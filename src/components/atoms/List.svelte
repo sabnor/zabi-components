@@ -10,6 +10,16 @@
         ariaLabel?: string;
         selectedId?: string;
         showArrow?: boolean;
+        /** Shape of every row's leading image or picture. See `ListItem`. */
+        leadingShape?: "circle" | "square" | "rounded";
+        /**
+         * Ids of the rows that are pressed: each gets `ListItem`'s `pressed`
+         * (`aria-pressed`, a fill and a check). Only button rows (`onclick`,
+         * no `href`) show it.
+         */
+        pressedIds?: readonly string[];
+        /** Makes every row's description an `aria-live="polite"` region. */
+        descriptionLive?: boolean;
         class?: string;
         /** @deprecated use `class`. */
         className?: string;
@@ -21,6 +31,9 @@
         ariaLabel = "List items",
         selectedId = "",
         showArrow = true,
+        leadingShape,
+        pressedIds,
+        descriptionLive,
         class: classAttr = "",
         className: legacyClass = "",
         onclick,
@@ -47,6 +60,9 @@
                 {item}
                 selected={item.id === selectedId}
                 {showArrow}
+                {leadingShape}
+                pressed={pressedIds ? pressedIds.includes(item.id) : undefined}
+                {descriptionLive}
                 {onclick}
             />
         </li>

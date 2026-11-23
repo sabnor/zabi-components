@@ -45,6 +45,8 @@ export { default as Divider } from './atoms/Divider.svelte';
 export { default as Container } from './atoms/Container.svelte';
 export { default as Text } from './atoms/Text.svelte';
 export { default as Table } from './atoms/Table.svelte';
+export { default as TableSortHeader } from './atoms/TableSortHeader.svelte';
+export type { TableSortDirection } from './util/table-sort.js';
 export { default as Toast } from './atoms/Toast.svelte';
 export { default as Tooltip } from './atoms/Tooltip.svelte';
 export { default as Progress } from './atoms/Progress.svelte';
@@ -82,6 +84,9 @@ export { default as Header } from './molecules/Header.svelte';
 export { default as EmptyState } from './molecules/EmptyState.svelte';
 export { default as Toaster } from './molecules/Toaster.svelte';
 export { default as ImageUpload } from './molecules/ImageUpload.svelte';
+export { default as FileUpload } from './molecules/FileUpload.svelte';
+export { FILE_UPLOAD_STRINGS, fileMatchesAccept } from './util/file-upload.js';
+export type { FileUploadRejectReason, FileUploadStrings } from './util/file-upload.js';
 export { default as MediaGrid } from './molecules/MediaGrid.svelte';
 export type {
     MediaGridItemType,

@@ -79,9 +79,14 @@ export const RADIO_GROUP_CONTROL_SHELL = `${SELECTION_CONTROL_SHELL_STATE} mt-0.
  * reach each other. The 44 is in px and the centring is by halves: in rem it
  * grew with the text (88px at 200%, 34px out on each side of a 20px box, and
  * past the screen's edge from a box at the end of a row, Z-128).
+ *
+ * With nothing after the box in its row (no label, or `controlPosition="end"`), centring would reach
+ * 12px past the row's end and scroll the page sideways, so the target ends at
+ * the box's end edge and grows toward the start. It stays 44px. A box with a
+ * label stays centred: growing toward the start there could cover a neighbour.
  */
 export const SELECTION_CONTROL_INPUT =
-    "absolute -top-0.5 -left-0.5 m-0 size-5 cursor-pointer appearance-none opacity-0 disabled:cursor-not-allowed pointer-coarse:top-1/2 pointer-coarse:left-1/2 pointer-coarse:size-[44px] pointer-coarse:-translate-x-1/2 pointer-coarse:-translate-y-1/2";
+    "absolute -top-0.5 -left-0.5 m-0 size-5 cursor-pointer appearance-none opacity-0 disabled:cursor-not-allowed pointer-coarse:top-1/2 pointer-coarse:left-1/2 pointer-coarse:size-[44px] pointer-coarse:-translate-x-1/2 pointer-coarse:-translate-y-1/2 pointer-coarse:[:is(:last-child,.order-last)>&]:inset-x-auto pointer-coarse:[:is(:last-child,.order-last)>&]:-end-0.5 pointer-coarse:[:is(:last-child,.order-last)>&]:translate-x-0";
 
 /** Full-bleed ring behind the mark (same geometry as SelectionControl inner ring). Lets a press through to the input. */
 export function selectionControlRingOverlayClasses(

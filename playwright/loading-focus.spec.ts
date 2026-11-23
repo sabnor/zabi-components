@@ -141,7 +141,8 @@ test.describe("loading keeps focus", () => {
             const rect = (await control.boundingBox())!;
             return { width: Math.round(rect.width * 10) / 10, height: Math.round(rect.height * 10) / 10 };
         };
-        let pair: string | undefined;
+        // Ghost and link stay see-through and only dim the label; the rest share the disabled fill.
+        const pairs: { filled?: string; quiet?: string } = {};
         for (const variant of VARIANTS) {
             const button = page.getByTestId(`button-${variant}`);
             const resting = await box(button);
@@ -150,8 +151,11 @@ test.describe("loading keeps focus", () => {
             await expect(button).toHaveAttribute("aria-busy", "true");
             await settled(page);
             const loading = await look(button);
-            pair ??= loading;
-            expect(loading, `${variant}: the same disabled pair as every other variant`).toBe(pair);
+            const group = variant === "ghost" || variant === "link" ? "quiet" : "filled";
+            pairs[group] ??= loading;
+            expect(loading, `${variant}: the same disabled pair as the rest of its group`).toBe(pairs[group]);
+            if (group === "quiet") expect(loading, `${variant}: no fill while loading`).toMatch(/^rgba\(0, 0, 0, 0\) /);
+            else expect(loading, `${variant}: a disabled fill while loading`).not.toMatch(/^rgba\(0, 0, 0, 0\) /);
             expect(loading).toContain("not-allowed");
             expect(loading, "No underline on a loading link variant").toContain("none");
 

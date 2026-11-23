@@ -70,6 +70,12 @@
         backgroundClass?: string;
         /** Keep drawing `background` while `loading` (not while `disabled`). Default false. */
         backgroundWhileLoading?: boolean;
+        /**
+         * The soft gradient and top highlight on a solid fill (primary,
+         * accent, danger). `false` draws the flat fill. For a whole app, set
+         * `--gradient-control: none` and `--shadow-control-highlight: none`.
+         */
+        gradient?: boolean;
     };
 
     let {
@@ -89,6 +95,7 @@
         background,
         backgroundClass = "",
         backgroundWhileLoading = false,
+        gradient = true,
         ...restProps
     }: Props = $props();
 
@@ -238,8 +245,8 @@
         // disabled button is the flat neutral pair, so it is left off rather
         // than cleared; `disabledClass` also clears it for a button that is
         // disabled from outside (a `fieldset`).
-        const veil = disabled ? "" : "bg-control-gradient ";
-        const veilAccent = disabled ? "" : "bg-control-gradient-accent ";
+        const veil = disabled || !gradient ? "" : "bg-control-gradient ";
+        const veilAccent = disabled || !gradient ? "" : "bg-control-gradient-accent ";
         switch (variant) {
             case "secondary":
                 return "bg-action-secondary text-headline hover:bg-action-secondary-hover active:bg-action-secondary-active active:scale-[0.98] motion-reduce:active:scale-100";

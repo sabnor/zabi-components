@@ -12,6 +12,35 @@ Whenever token or CSS import API surface changes, include:
 
 ## [Unreleased]
 
+## [9.1.0-alpha.13] - 2026-11-23
+
+For the gaps reported by music-bingo, cms-admin and projectsunshine, and the first components for Företagsadmin
+(ZB-01, ZB-02, ZB-17). Every new prop and export is optional; nothing removed or renamed.
+Run: `npm run check`, the vitest suite (4,125; one of five runs had 2 failures that were not captured, the other four
+passed), the theme output tests, `npm run build:lib`, `npm pack --dry-run`, Playwright in Chromium (1,495 of 1,497; the
+two failures then passed in their spec files, one after its test was updated for alpha.12's transparent quiet buttons).
+Not run: a QA pass or a real device. `FileUpload`, `TableSortHeader`, the new `BottomSheet` options and the touch target
+are covered by jsdom tests only.
+
+CSS size, raw / gzip -9: `zabi-components.css` 361,697 / 41,047 (+1.0 KB / +0.1 KB), `theme-only` 111,074 / 22,772.
+
+### Added
+
+- `FileUpload`: a chooser and drop area for any file type, with `accept`, `maxSize`, `maxFiles` and per-file rejection (ZB-02).
+- `TableSortHeader`: a sortable `<th>` for `Table`, with `aria-sort`. The app sorts its rows (ZB-01).
+- `Button` `gradient` (default `true`); `false` draws a solid fill flat (ZB-17).
+- `List` `leadingShape`, `pressedIds` and `descriptionLive`, passed to its rows.
+- `BottomSheet` `fitMax` takes a share such as `0.85`; `headerHairline` draws a line under the header while content
+  is scrolled under it; `focusOnOpen="panel"` focuses the dialog so the title is announced with no focus ring.
+
+### Fixed
+
+- `createTheme` with `pin` and a stored `brandRamp` no longer reports a dark fill under 3:1 on the page or a card as
+  pinned: `pinned.brand.dark` is `pinned: false` and `failed` names the pair. The stored ramp is still used as given,
+  so a ramp whose step 600 is that colour still paints it; store zabi's ramp (`generateBrandRamp`) to get a passing fill.
+- `Checkbox` and `Radio`: with nothing after the box in its row, the 44px touch target ends at the box instead of
+  reaching past the row and scrolling the page sideways.
+
 ## [9.1.0-alpha.12] - 2026-11-11
 
 A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.11, for music-bingo's gaps list (D336).

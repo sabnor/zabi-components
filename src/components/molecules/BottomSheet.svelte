@@ -112,9 +112,20 @@
         /**
          * With `fit`: the tallest the sheet grows before its content scrolls.
          * `half` (the default) is half the screen; `full` is down from the
-         * status bar, like the `full` snap point. Ignored without `fit`.
+         * status bar, like the `full` snap point; a number above 0 and up to 1
+         * is that share of the screen (`0.85`), never past the status bar.
+         * Ignored without `fit`.
          */
-        fitMax?: "half" | "full";
+        fitMax?: "half" | "full" | number;
+        /** Draws a hairline under the fixed header while the content is scrolled under it. Off by default. */
+        headerHairline?: boolean;
+        /**
+         * Where focus goes on open when `initialFocus` is not set. `first`
+         * (default) is the first control. `panel` is the dialog itself: a
+         * screen reader announces the title and no focus ring is drawn until
+         * the user tabs to a control.
+         */
+        focusOnOpen?: "first" | "panel";
         /**
          * Render the overlay in `document.body`, so an ancestor with a
          * transform, filter or clipped overflow cannot trap it; pass `false`
@@ -165,6 +176,8 @@
         snap = $bindable(),
         fit = false,
         fitMax = "half",
+        headerHairline = false,
+        focusOnOpen = "first",
         portal = true,
         dismissible = true,
         onclose,
@@ -234,6 +247,14 @@
     const FULL = "calc(100% - env(safe-area-inset-top, 0px))";
     const HALF = `min(max(50%, 18rem), ${FULL})`;
     const snapHeight = $derived(currentSnap === "full" ? FULL : HALF);
+    const fitMaxHeight = $derived(
+        fitMax === "full"
+            ? FULL
+            : typeof fitMax === "number" && fitMax > 0 && fitMax <= 1
+              ? `min(${fitMax * 100}%, ${FULL})`
+              : HALF,
+    );
+    let scrolledUnder = $state(false);
 
     /** While a drag is on: the height and offset it has moved the panel to, in px. */
     let dragging = $state(false);
@@ -313,6 +334,18 @@
         return watchScrollerNeedsFocus(box, (needsFocus) => (scrollerNeedsFocus = needsFocus));
     });
 
+    $effect(() => {
+        const box = scroller;
+        if (!isOpen || !box || !headerHairline) {
+            scrolledUnder = false;
+            return;
+        }
+        const update = () => (scrolledUnder = box.scrollTop > 0);
+        update();
+        box.addEventListener("scroll", update, { passive: true });
+        return () => box.removeEventListener("scroll", update);
+    });
+
     // Where the on-screen keyboard covers the page, the overlay keeps to what
     // is left above it. The snap heights are shares of the overlay, so half
     // is half of what can be seen, and the footer stays above the keyboard.
@@ -353,6 +386,10 @@
                 const active = document.activeElement;
                 const inside = !!active && active !== container && container.contains(active);
                 if (inside && !(initialFocus && container.querySelector(initialFocus))) return;
+                if (focusOnOpen === "panel" && !(initialFocus && container.querySelector(initialFocus))) {
+                    container.focus();
+                    return;
+                }
                 focusFirstElement(container, initialFocus);
             }, 0);
             // If the focused control is disabled or removed, focus lands on
@@ -522,10 +559,11 @@ a background is dropped there, and the grip would be gone. -->
                 "transition-[height,transform] duration-(--zabi-sheet-duration,var(--duration-slow)) ease-(--zabi-sheet-ease,var(--ease-standard)) motion-reduce:transition-none",
                 "after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-8 after:content-[''] after:bg-(--color-material-thick)",
                 "md:w-[min(100%,40rem)]",
+                focusOnOpen === "panel" && "outline-none",
                 className,
             )}
             style:height={dragHeight !== null ? `${dragHeight}px` : fit ? "auto" : snapHeight}
-            style:max-height={fit ? (fitMax === "full" ? FULL : HALF) : undefined}
+            style:max-height={fit ? fitMaxHeight : undefined}
             style:transform={dragOffset > 0 ? `translateY(${dragOffset}px)` : undefined}
             style:transition={dragging || !arrived ? "none" : undefined}
             role="dialog"
@@ -600,6 +638,9 @@ a background is dropped there, and the grip would be gone. -->
                         <X size={20} aria-hidden="true" />
                     </button>
                 </div>
+                {#if scrolledUnder}
+                    <span class="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-border-overlay" aria-hidden="true" data-sheet-hairline></span>
+                {/if}
             </div>
 
             <!-- `pt-1`: a scroll container clips, and the focus ring of a

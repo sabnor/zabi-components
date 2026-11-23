@@ -2114,3 +2114,18 @@ test('the focus tints follow an overridden --color-focus, per mode, unless the a
   // Nothing set: nothing written.
   assert.doesNotMatch(createTheme({ brand: '#0026EA' }).css, /--color-focus/);
 });
+
+/* ---------- 9.1.0-alpha.13: a stored ramp cannot pin a dark fill that fails ---------- */
+
+const FAILING_STORED_RAMP = { 50: '#f5f0ff', 100: '#ebe0ff', 200: '#d6c2ff', 300: '#bb99ff', 400: '#a370ff', 500: '#9050f5', 600: '#7c3aed', 700: '#6426cc', 800: '#4f1ea3', 900: '#3a1678', 950: '#240d4d' };
+
+test('pin with brandRamp: a dark fill under 3:1 on a card is reported, not pinned', () => {
+  const { dark } = createTheme({ brand: '#7c3aed', pin: true, brandRamp: FAILING_STORED_RAMP }).pinned.brand;
+  assert.equal(dark.pinned, false);
+  assert.ok(dark.failed.includes('pinned primary fill against a card'));
+});
+
+test('pin.dark force still pins that fill', () => {
+  const { dark } = createTheme({ brand: '#7c3aed', pin: { brand: true, dark: 'force' }, brandRamp: FAILING_STORED_RAMP }).pinned.brand;
+  assert.equal(dark.pinned, true);
+});

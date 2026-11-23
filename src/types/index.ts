@@ -117,6 +117,8 @@ export interface ButtonProps extends Omit<HTMLButtonAttributes, 'class'> {
     backgroundClass?: string;
     /** Keep drawing `background` while `loading` (not while `disabled`). Default false. */
     backgroundWhileLoading?: boolean;
+    /** `false` draws a solid fill flat, without the gradient and top highlight. Default true. */
+    gradient?: boolean;
     /** @deprecated never accepted by the component; use `class`. */
     className?: string;
     /** @deprecated never accepted by the component; render the icon in `children`. */
@@ -1131,7 +1133,9 @@ export interface BottomSheetProps
     /** As tall as the content, up to half the screen; one resting height, the grip only drags. */
     fit?: boolean;
     /** With `fit`: the tallest the sheet grows before its content scrolls. */
-    fitMax?: 'half' | 'full';
+    fitMax?: 'half' | 'full' | number;
+    headerHairline?: boolean;
+    focusOnOpen?: 'first' | 'panel';
     /** Render the overlay in `document.body`; `false` renders in place. */
     portal?: boolean;
     /** When false, Escape, the backdrop, the close button and a swipe down do not close it. */

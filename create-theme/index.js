@@ -606,7 +606,10 @@ function pinColour(name, colour, tokens, earlierDark, userOverrides, extraPairs,
     const darkBest = bestFill('dark', (group) => attempt('dark', light, { ...restated(), ...group }));
     const darkFill = keep(roles.fill(colour.hex, darkBest.states));
     let darkCurrent = darkBest.result;
-    if (darkPolicy !== 'ramp' && (darkPolicy === 'force' || noWorse(darkCurrent.failures, unpinned.failures))) {
+    // "No worse than the ramp" is not enough when the ramp fails too, which a
+    // stored `brandRamp` can: the fill itself has to be seen on the page and a card.
+    const fillFails = roles.pairs.map((pair) => pair.name).filter((pair) => darkBest.result.failures.has(pair));
+    if (darkPolicy !== 'ramp' && (darkPolicy === 'force' || (fillFails.length === 0 && noWorse(darkCurrent.failures, unpinned.failures)))) {
         Object.assign(dark, darkFill);
         report.dark.pinned = true;
         report.dark.states = darkBest.direction;
@@ -632,7 +635,7 @@ function pinColour(name, colour, tokens, earlierDark, userOverrides, extraPairs,
         darkCurrent = unpinned;
         report.dark.onRamp.push(...Object.keys(roles.follow));
         if (darkPolicy === 'ramp') report.dark.policy = 'ramp';
-        else report.dark.failed = [...darkBest.result.failures].filter((pair) => !unpinned.failures.has(pair));
+        else report.dark.failed = [...new Set([...[...darkBest.result.failures].filter((pair) => !unpinned.failures.has(pair)), ...fillFails])];
     }
     knobs[darkCurrent.knob] = darkCurrent.value;
 

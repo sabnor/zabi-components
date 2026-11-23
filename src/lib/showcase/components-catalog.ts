@@ -8,6 +8,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 description:
                     "Nine variants, from primary to link, including tonal and text for quieter actions; four sizes up to 56px, with loading and disabled states.",
                 props: [
+                    { name: "gradient", type: "boolean", required: false, defaultValue: "true", description: "The gradient and top highlight on a solid fill. false draws it flat." },
                     {
                         name: "variant",
                         type: "string",
@@ -881,6 +882,9 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         defaultValue: "true",
                         description: "Toggle the right arrow icon visibility",
                     },
+                    { name: "leadingShape", type: "'circle' | 'square' | 'rounded'", required: false, defaultValue: "circle", description: "Shape of every row's leading image or picture." },
+                    { name: "pressedIds", type: "readonly string[]", required: false, description: "Ids of the pressed rows. Button rows get aria-pressed, a fill and a check." },
+                    { name: "descriptionLive", type: "boolean", required: false, defaultValue: "false", description: "Makes every row's description a polite live region." },
                     {
                         name: "class",
                         type: "string",
@@ -2960,6 +2964,25 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 ],
             },
             {
+                name: "TableSortHeader",
+                category: "atoms",
+                description:
+                    "A sortable column header for Table. The app sorts its rows and passes the direction back.",
+                props: [
+                    { name: "label", type: "string", required: true, description: "The column name" },
+                    { name: "direction", type: "'asc' | 'desc' | null", required: false, defaultValue: "null", description: "This column's order; null when another column is sorted" },
+                    { name: "onsort", type: "(next, event) => void", required: false, description: "Called on press with the next order" },
+                    { name: "align", type: "'start' | 'end'", required: false, defaultValue: "start", description: "Side the label sits on" },
+                ],
+                examples: [
+                    {
+                        title: "Sorted column",
+                        description: "A sortable column header for Table. The app sorts its rows and passes the direction back.",
+                        code: `<TableSortHeader label="Name" direction="asc" onsort={(next) => (order = next)} />`,
+                    },
+                ],
+            },
+            {
                 name: "Toggle",
                 category: "atoms",
                 description:
@@ -4668,6 +4691,34 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "With Validation",
                         description: "Form with validation rules",
                         code: "&lt;Form fields={fields} validation={rules} /&gt;",
+                    },
+                ],
+            },
+            {
+                name: "FileUpload",
+                category: "molecules",
+                description:
+                    "File chooser and drop area for any file type, with accept, size and count checks.",
+                props: [
+                    { name: "label", type: "string", required: true, description: "Visible label and accessible name" },
+                    { name: "id", type: "string", required: false, description: "Id of the input" },
+                    { name: "accept", type: "string", required: false, description: "Native accept, also applied to a drop" },
+                    { name: "multiple", type: "boolean", required: false, defaultValue: "false", description: "Take several files" },
+                    { name: "maxSize", type: "number", required: false, description: "Largest file in bytes" },
+                    { name: "maxFiles", type: "number", required: false, description: "With multiple: how many files are taken" },
+                    { name: "disabled", type: "boolean", required: false, defaultValue: "false", description: "Turns the control off" },
+                    { name: "required", type: "boolean", required: false, defaultValue: "false", description: "Native required" },
+                    { name: "hint", type: "string", required: false, description: "Help under the drop area" },
+                    { name: "error", type: "string", required: false, description: "Error under the drop area; marks the input invalid" },
+                    { name: "strings", type: "Partial<FileUploadStrings>", required: false, description: "Replaces the default texts" },
+                    { name: "onfiles", type: "(files: File[]) => void", required: false, description: "The files that passed" },
+                    { name: "onfilereject", type: "(file, reason) => void", required: false, description: "Each file turned away, with type, size or count" },
+                ],
+                examples: [
+                    {
+                        title: "SIE import",
+                        description: "File chooser and drop area for any file type, with accept, size and count checks.",
+                        code: `<FileUpload label="SIE file" accept=".se,.si" maxSize={10485760} onfiles={importFiles} />`,
                     },
                 ],
             },
@@ -8062,11 +8113,26 @@ pushToast({
                     },
                     {
                         name: "fitMax",
-                        type: "'half' | 'full'",
+                        type: "'half' | 'full' | number",
                         required: false,
                         defaultValue: "half",
                         description:
-                            "With fit: the tallest the sheet grows before its content scrolls. half is half the screen; full is down from the status bar.",
+                            "With fit: the tallest the sheet grows before its content scrolls. half is half the screen; full is down from the status bar; a number above 0 and up to 1 is that share of the screen.",
+                    },
+                    {
+                        name: "headerHairline",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description: "A hairline under the fixed header while the content is scrolled under it.",
+                    },
+                    {
+                        name: "focusOnOpen",
+                        type: "'first' | 'panel'",
+                        required: false,
+                        defaultValue: "first",
+                        description:
+                            "Where focus goes on open without initialFocus. panel focuses the dialog, so the title is announced and no ring is drawn until the user tabs.",
                     },
                     {
                         name: "dismissible",

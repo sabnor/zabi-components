@@ -10,6 +10,9 @@ export type {
 } from '../util/dropdown.js';
 export { default as Form } from './Form.svelte';
 export { default as ImageUpload } from './ImageUpload.svelte';
+export { default as FileUpload } from './FileUpload.svelte';
+export { FILE_UPLOAD_STRINGS, fileMatchesAccept } from '../util/file-upload.js';
+export type { FileUploadRejectReason, FileUploadStrings } from '../util/file-upload.js';
 export { default as MediaGrid } from './MediaGrid.svelte';
 export type {
     MediaGridItemType,
