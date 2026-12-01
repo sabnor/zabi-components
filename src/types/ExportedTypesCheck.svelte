@@ -40,6 +40,7 @@
     import BottomSheet from "../components/molecules/BottomSheet.svelte";
     import StickyActionBar from "../components/molecules/StickyActionBar.svelte";
     import DateField from "../components/atoms/DateField.svelte";
+    import DateRangeField from "../components/molecules/DateRangeField.svelte";
     import TimeField from "../components/atoms/TimeField.svelte";
     import Calendar from "../components/molecules/Calendar.svelte";
     import PhotoGrid from "../components/molecules/PhotoGrid.svelte";
@@ -84,6 +85,7 @@
         BottomSheetProps,
         StickyActionBarProps,
         DateFieldProps,
+        DateRangeFieldProps,
         TimeFieldProps,
         CalendarProps,
         PhotoGridProps,
@@ -131,6 +133,7 @@
         bottomSheet?: BottomSheetProps;
         stickyActionBar?: StickyActionBarProps;
         dateField?: DateFieldProps;
+        dateRangeField?: DateRangeFieldProps;
         timeField?: TimeFieldProps;
         calendar?: CalendarProps;
         photoGrid?: PhotoGridProps;
@@ -177,6 +180,7 @@
         bottomSheet = { title: "" },
         stickyActionBar = {},
         dateField = {},
+        dateRangeField = { label: "Period" },
         timeField = {},
         calendar = {},
         photoGrid = { photos: [] },
@@ -223,6 +227,7 @@
 <BottomSheet {...bottomSheet} />
 <StickyActionBar {...stickyActionBar} />
 <DateField {...dateField} />
+<DateRangeField {...dateRangeField} />
 <TimeField {...timeField} />
 <Calendar {...calendar} />
 <PhotoGrid {...photoGrid} />

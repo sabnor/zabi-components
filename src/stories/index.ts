@@ -45,6 +45,7 @@ export { default as CalendarStories } from './molecules/Calendar.stories';
 export { default as CollapsibleStories } from './molecules/Collapsible.stories';
 export { default as ConfirmDialogStories } from './molecules/ConfirmDialog.stories';
 export { default as ContactFormStories } from './molecules/ContactForm.stories';
+export { default as DateRangeFieldStories } from './molecules/DateRangeField.stories';
 export { default as DrawerStories } from './molecules/Drawer.stories';
 export { default as DropdownStories } from './molecules/Dropdown.stories';
 export { default as EmptyStateStories } from './molecules/EmptyState.stories';
@@ -119,6 +120,7 @@ export const storyCategories = {
         'Collapsible',
         'ConfirmDialog',
         'ContactForm',
+        'DateRangeField',
         'Drawer',
         'Dropdown',
         'EmptyState',

@@ -357,6 +357,14 @@ inside says those instead of English, without a prop on any of them:
             selected: "vald",
             unavailable: "inte valbar",
         },
+        dateRangeField: {
+            start: "Startdatum",
+            end: "Slutdatum",
+            endBeforeStart: "Slutdatumet ligger före startdatumet. Välj ett slutdatum samma dag eller senare, eller ett tidigare startdatum.",
+            bothRequired: "Båda datumen krävs. Välj ett startdatum och ett slutdatum.",
+            startRequired: "Startdatum krävs. Välj ett startdatum.",
+            endRequired: "Slutdatum krävs. Välj ett slutdatum.",
+        },
     };
 </script>
 

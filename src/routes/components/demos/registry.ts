@@ -30,6 +30,7 @@ import SlideUpDemo from "./SlideUpDemo.svelte";
 import StickyActionBarDemo from "./StickyActionBarDemo.svelte";
 import CalendarDemo from "./CalendarDemo.svelte";
 import DateFieldDemo from "./DateFieldDemo.svelte";
+import DateRangeFieldDemo from "./DateRangeFieldDemo.svelte";
 import TimeFieldDemo from "./TimeFieldDemo.svelte";
 import PhotoGridDemo from "./PhotoGridDemo.svelte";
 import PhotoViewerDemo from "./PhotoViewerDemo.svelte";
@@ -76,6 +77,7 @@ const registry: Record<string, Component<DemoRendererProps>> = {
     StickyActionBar: StickyActionBarDemo,
     Calendar: CalendarDemo,
     DateField: DateFieldDemo,
+    DateRangeField: DateRangeFieldDemo,
     TimeField: TimeFieldDemo,
     PhotoGrid: PhotoGridDemo,
     PhotoViewer: PhotoViewerDemo,
