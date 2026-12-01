@@ -25,6 +25,7 @@ import { MEDIA_GRID_STRINGS } from "../src/components/util/media-grid";
 import { PHOTO_GRID_STRINGS, PHOTO_VIEWER_STRINGS } from "../src/components/util/photo";
 import { FILE_UPLOAD_STRINGS } from "../src/components/util/file-upload";
 import { PROGRESS_STRINGS } from "../src/components/util/progress";
+import { TABLE_SELECTION_STRINGS } from "../src/components/util/table-selection";
 import { RATING_STRINGS } from "../src/components/util/rating";
 import { DATE_FIELD_STRINGS, TIME_FIELD_STRINGS } from "../src/components/util/temporal-field";
 import { SORTABLE_LIST_STRINGS } from "../src/components/util/sortable-list";
@@ -471,6 +472,7 @@ const ENTRY_DEFAULTS: Record<keyof ZabiStrings, Words> = {
     skeleton: DEFAULT_SKELETON_STRINGS as unknown as Words,
     fileUpload: FILE_UPLOAD_STRINGS as unknown as Words,
     imageUpload: DEFAULT_IMAGE_UPLOAD_TEXTS as unknown as Words,
+    tableSelection: TABLE_SELECTION_STRINGS as unknown as Words,
     pullToRefresh: DEFAULT_PULL_TO_REFRESH_STRINGS as unknown as Words,
     swipeableListItem: DEFAULT_SWIPEABLE_LIST_ITEM_STRINGS as unknown as Words,
     toast: DEFAULT_TOAST_TEXTS as unknown as Words,
@@ -584,6 +586,7 @@ const PROVIDED: {
     { kind: "Skeleton", entries: ["skeleton"] },
     { kind: "FileUpload", entries: ["fileUpload"] },
     { kind: "ImageUpload", entries: ["imageUpload"] },
+    { kind: "TableSelection", entries: ["tableSelection"] },
     { kind: "UnsavedChangesBar", entries: ["unsavedChangesBar"] },
     // Select's own entry names the sheet's buttons too, and wins over `common`: see the test for that below.
     { kind: "SelectSheet", entries: ["select"] },

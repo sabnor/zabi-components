@@ -52,6 +52,7 @@ import type {
 import type { SortableListStrings } from "./sortable-list.js";
 import type { StepperStrings } from "./stepper.js";
 import type { SwipeableListItemStrings } from "./swipeable-list-item.js";
+import type { TableSelectionStrings } from "./table-selection.js";
 import type { ThemeToggleLabels } from "./theme-mode.js";
 import type { ToasterStrings } from "./toaster.js";
 import type { TopNavbarStrings } from "./top-navbar.js";
@@ -188,6 +189,7 @@ export interface ZabiStrings {
     sortableList?: Partial<SortableListStrings>;
     stepper?: Partial<StepperStrings>;
     swipeableListItem?: Partial<SwipeableListItemStrings>;
+    tableSelection?: Partial<TableSelectionStrings>;
     themeToggle?: Partial<ThemeToggleLabels>;
     timeField?: Partial<TimeFieldStrings>;
     toast?: Partial<ToastTexts>;

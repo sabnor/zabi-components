@@ -1,8 +1,9 @@
 <script lang="ts">
-    import type { Snippet } from 'svelte';
+    import { setContext, type Snippet } from 'svelte';
     import type { HTMLTableAttributes } from 'svelte/elements';
     import { cn } from "../util/cn.js";
     import { generateId } from "../util/ssr-safe.js";
+    import { TABLE_CONTEXT } from "../util/table-selection.js";
 
     /** `true` stacks at every width; a breakpoint name stacks below it. */
     export type TableStacked = boolean | "sm" | "md" | "lg";
@@ -32,6 +33,13 @@
         ...restProps
     }: Props = $props();
 
+    /** For `TableSelectAll`, which draws its label while the rows are stacked. */
+    setContext(TABLE_CONTEXT, {
+        get stacked() {
+            return stacked;
+        },
+    });
+
     const captionId = generateId("table-caption");
     let tableElement = $state<HTMLTableElement>();
 
@@ -50,6 +58,11 @@
      * pressed and focused, so they must be seen. They wrap in a row above the
      * others, and only the headers that do not sort are hidden. Those rules win
      * by specificity (`:has()` counts its argument), whatever order they are in.
+     * NOTE: `data-table-sort` is not only for sort headers. `TableSelectAll`
+     * carries it too, and that is what keeps the select-all checkbox in view
+     * (and focusable) in a stacked table, with or without sort headers beside
+     * it. The name is alpha.14's and stays; any header cell that holds a
+     * control the person must reach can carry the mark.
      *
      * The label takes the start of the line with an auto margin after it, and
      * the cell packs everything else at the end. So a cell's own children stay

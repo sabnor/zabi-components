@@ -47,6 +47,10 @@ export { default as Text } from './atoms/Text.svelte';
 export { default as Table } from './atoms/Table.svelte';
 export { default as TableSortHeader } from './atoms/TableSortHeader.svelte';
 export type { TableSortDirection } from './util/table-sort.js';
+export { default as TableSelectAll } from './atoms/TableSelectAll.svelte';
+export { default as TableRowSelect } from './atoms/TableRowSelect.svelte';
+export { TABLE_SELECTION_STRINGS, summarizeSelection } from './util/table-selection.js';
+export type { SelectableRow, SelectionSummary, TableSelectionStrings } from './util/table-selection.js';
 export { default as Toast } from './atoms/Toast.svelte';
 export { default as Tooltip } from './atoms/Tooltip.svelte';
 export { default as Progress } from './atoms/Progress.svelte';
@@ -149,6 +153,7 @@ export type {
     DrawerSize,
 } from './util/drawer.js';
 export { default as UnsavedChangesBar } from './molecules/UnsavedChangesBar.svelte';
+export { default as TableBulkBar } from './molecules/TableBulkBar.svelte';
 export { default as AppBar } from './molecules/AppBar.svelte';
 export { default as BottomTabBar } from './molecules/BottomTabBar.svelte';
 export type {

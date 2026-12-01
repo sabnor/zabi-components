@@ -35,6 +35,8 @@ export { default as Text } from './Text.svelte';
 export { default as Table } from './Table.svelte';
 export { default as TableSortHeader } from './TableSortHeader.svelte';
 export type { TableSortDirection } from '../util/table-sort.js';
+export { default as TableSelectAll } from './TableSelectAll.svelte';
+export { default as TableRowSelect } from './TableRowSelect.svelte';
 export { default as Toast } from './Toast.svelte';
 export { default as Tooltip } from './Tooltip.svelte';
 export { default as Progress } from './Progress.svelte';
