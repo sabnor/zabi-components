@@ -13,6 +13,7 @@
     import Toast from "../../src/components/atoms/Toast.svelte";
     import Alert from "../../src/components/molecules/Alert.svelte";
     import AvatarGroup from "../../src/components/molecules/AvatarGroup.svelte";
+    import FileUpload from "../../src/components/molecules/FileUpload.svelte";
     import ImageUpload from "../../src/components/molecules/ImageUpload.svelte";
     import UnsavedChangesBar from "../../src/components/molecules/UnsavedChangesBar.svelte";
     import SwipePullHarness from "./SwipePullHarness.svelte";
@@ -121,6 +122,8 @@
         <CodeField name="code" />
     {:else if kind === "Skeleton"}
         <Skeleton />
+    {:else if kind === "FileUpload"}
+        <FileUpload label="Bild" accept=".se" />
     {:else if kind === "ImageUpload"}
         <ImageUpload label="Bild" />
     {:else if kind === "UnsavedChangesBar"}

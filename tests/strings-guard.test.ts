@@ -23,6 +23,7 @@ import { DEFAULT_TOP_NAVBAR_STRINGS, type TopNavbarStrings } from "../src/compon
 import { DEFAULT_CALENDAR_STRINGS } from "../src/components/util/calendar";
 import { MEDIA_GRID_STRINGS } from "../src/components/util/media-grid";
 import { PHOTO_GRID_STRINGS, PHOTO_VIEWER_STRINGS } from "../src/components/util/photo";
+import { FILE_UPLOAD_STRINGS } from "../src/components/util/file-upload";
 import { PROGRESS_STRINGS } from "../src/components/util/progress";
 import { RATING_STRINGS } from "../src/components/util/rating";
 import { DATE_FIELD_STRINGS, TIME_FIELD_STRINGS } from "../src/components/util/temporal-field";
@@ -468,6 +469,7 @@ const ENTRY_DEFAULTS: Record<keyof ZabiStrings, Words> = {
     codeBlock: DEFAULT_CODE_BLOCK_TEXTS as unknown as Words,
     codeField: DEFAULT_CODE_FIELD_STRINGS as unknown as Words,
     skeleton: DEFAULT_SKELETON_STRINGS as unknown as Words,
+    fileUpload: FILE_UPLOAD_STRINGS as unknown as Words,
     imageUpload: DEFAULT_IMAGE_UPLOAD_TEXTS as unknown as Words,
     pullToRefresh: DEFAULT_PULL_TO_REFRESH_STRINGS as unknown as Words,
     swipeableListItem: DEFAULT_SWIPEABLE_LIST_ITEM_STRINGS as unknown as Words,
@@ -580,6 +582,7 @@ const PROVIDED: {
     { kind: "CodeBlock", entries: ["codeBlock"] },
     { kind: "CodeField", entries: ["codeField"] },
     { kind: "Skeleton", entries: ["skeleton"] },
+    { kind: "FileUpload", entries: ["fileUpload"] },
     { kind: "ImageUpload", entries: ["imageUpload"] },
     { kind: "UnsavedChangesBar", entries: ["unsavedChangesBar"] },
     // Select's own entry names the sheet's buttons too, and wins over `common`: see the test for that below.
@@ -604,6 +607,12 @@ if (typeof Element.prototype.animate !== "function") {
 
 /** Brings a provider-harness kind into the state that says the most. */
 async function revealProvided(kind: string) {
+    if (kind === "FileUpload") {
+        // A file of the wrong type: the message under the area.
+        const dataTransfer = { types: ["Files"], files: [new File(["a"], "a.txt")] };
+        await fireEvent.drop(document.querySelector("label[for]")!, { dataTransfer });
+        return;
+    }
     if (kind === "SelectSheet") {
         await fireEvent.click(document.querySelector<HTMLElement>('button[aria-haspopup="listbox"]')!);
         await waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull());

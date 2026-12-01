@@ -2967,7 +2967,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 name: "TableSortHeader",
                 category: "atoms",
                 description:
-                    "A sortable column header for Table. The app sorts its rows and passes the direction back.",
+                    "A sortable column header for Table. The app sorts its rows and passes the direction back. In a stacked Table the sort buttons stay in view above the rows.",
                 props: [
                     { name: "label", type: "string", required: true, description: "The column name" },
                     { name: "direction", type: "'asc' | 'desc' | null", required: false, defaultValue: "null", description: "This column's order; null when another column is sorted" },
@@ -2979,6 +2979,20 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "Sorted column",
                         description: "A sortable column header for Table. The app sorts its rows and passes the direction back.",
                         code: `<TableSortHeader label="Name" direction="asc" onsort={(next) => (order = next)} />`,
+                    },
+                    {
+                        title: "In a stacked table",
+                        description: "On a phone the rows stack, and the sort buttons stay in a row above them.",
+                        code: `<Table caption="Invoices" stacked="sm">
+    <thead>
+        <tr>
+            <TableSortHeader label="Customer" direction="asc" onsort={sortByCustomer} />
+            <th>Status</th>
+            <TableSortHeader label="Amount" align="end" onsort={sortByAmount} />
+        </tr>
+    </thead>
+    <tbody>…</tbody>
+</Table>`,
                     },
                 ],
             },
@@ -4698,18 +4712,21 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 name: "FileUpload",
                 category: "molecules",
                 description:
-                    "File chooser and drop area for any file type, with accept, size and count checks.",
+                    "File chooser and drop area for any file type, with accept, size and count checks. With name or required it keeps the accepted files for the form.",
                 props: [
                     { name: "label", type: "string", required: true, description: "Visible label and accessible name" },
                     { name: "id", type: "string", required: false, description: "Id of the input" },
+                    { name: "name", type: "string", required: false, description: "Submits the accepted files under this name" },
                     { name: "accept", type: "string", required: false, description: "Native accept, also applied to a drop" },
                     { name: "multiple", type: "boolean", required: false, defaultValue: "false", description: "Take several files" },
                     { name: "maxSize", type: "number", required: false, description: "Largest file in bytes" },
                     { name: "maxFiles", type: "number", required: false, description: "With multiple: how many files are taken" },
                     { name: "disabled", type: "boolean", required: false, defaultValue: "false", description: "Turns the control off" },
-                    { name: "required", type: "boolean", required: false, defaultValue: "false", description: "Native required" },
+                    { name: "required", type: "boolean", required: false, defaultValue: "false", description: "A file must be chosen before the form is submitted" },
                     { name: "hint", type: "string", required: false, description: "Help under the drop area" },
-                    { name: "error", type: "string", required: false, description: "Error under the drop area; marks the input invalid" },
+                    { name: "error", type: "string", required: false, description: "Error under the drop area; marks the input invalid and shows instead of a rejection" },
+                    { name: "showRejections", type: "boolean", required: false, defaultValue: "true", description: "Says under the drop area why files were turned away; false when the app says it" },
+                    { name: "aria-describedby", type: "string | null", required: false, description: "Ids of other elements that describe the input" },
                     { name: "strings", type: "Partial<FileUploadStrings>", required: false, description: "Replaces the default texts" },
                     { name: "onfiles", type: "(files: File[]) => void", required: false, description: "The files that passed" },
                     { name: "onfilereject", type: "(file, reason) => void", required: false, description: "Each file turned away, with type, size or count" },
@@ -4719,6 +4736,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "SIE import",
                         description: "File chooser and drop area for any file type, with accept, size and count checks.",
                         code: `<FileUpload label="SIE file" accept=".se,.si" maxSize={10485760} onfiles={importFiles} />`,
+                    },
+                    {
+                        title: "In a form",
+                        description: "With name, the accepted files are submitted with the form. With required, one must be chosen first.",
+                        code: `<FileUpload label="Receipts" name="receipts" accept=".pdf" multiple maxFiles={2} required />`,
                     },
                 ],
             },
@@ -8257,6 +8279,14 @@ pushToast({
         <Button variant="ghost" onclick={() => (open = false)}>Cancel</Button>
         <Button onclick={save}>Save</Button>
     {/snippet}
+</BottomSheet>`,
+                    },
+                    {
+                        title: "Text to read",
+                        description:
+                            "As tall as its content, up to 85% of the screen. Focus starts on the panel, so its title is read first, and a line shows under the header while the text is scrolled",
+                        code: `<BottomSheet bind:isOpen={open} title="Rules" fit fitMax={0.85} headerHairline focusOnOpen="panel">
+    <ol>…</ol>
 </BottomSheet>`,
                     },
                 ],

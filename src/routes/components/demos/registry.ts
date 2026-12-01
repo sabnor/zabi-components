@@ -42,6 +42,8 @@ import SparklineDemo from "./SparklineDemo.svelte";
 import LineChartDemo from "./LineChartDemo.svelte";
 import BarChartDemo from "./BarChartDemo.svelte";
 import PieChartDemo from "./PieChartDemo.svelte";
+import FileUploadDemo from "./FileUploadDemo.svelte";
+import TableSortHeaderDemo from "./TableSortHeaderDemo.svelte";
 import type { DemoRendererProps } from "./types";
 
 const registry: Record<string, Component<DemoRendererProps>> = {
@@ -88,6 +90,8 @@ const registry: Record<string, Component<DemoRendererProps>> = {
     LineChart: LineChartDemo,
     BarChart: BarChartDemo,
     PieChart: PieChartDemo,
+    FileUpload: FileUploadDemo,
+    TableSortHeader: TableSortHeaderDemo,
 };
 
 export function getComponentDemo(

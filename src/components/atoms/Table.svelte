@@ -46,6 +46,11 @@
      * content it is given an empty one, so a screen reader reads the column
      * header once instead of the header and then the label.
      *
+     * A header row with a `TableSortHeader` is the exception: its buttons can be
+     * pressed and focused, so they must be seen. They wrap in a row above the
+     * others, and only the headers that do not sort are hidden. Those rules win
+     * by specificity (`:has()` counts its argument), whatever order they are in.
+     *
      * The label takes the start of the line with an auto margin after it, and
      * the cell packs everything else at the end. So a cell's own children stay
      * together however many there are, and a cell with no label still has its
@@ -64,6 +69,10 @@
             "[&>*>tr>[data-label]:not(:empty)]:before:font-medium " +
             "[&>*>tr>[data-label]:not(:empty)]:before:text-headline " +
             "[&>*>tr>[data-label]:not(:empty)]:before:content-[attr(data-label)] " +
+            "[&>thead:has([data-table-sort])]:not-sr-only [&>thead:has([data-table-sort])]:block " +
+            "[&>thead:has([data-table-sort])>tr]:relative [&>thead:has([data-table-sort])>tr]:flex [&>thead:has([data-table-sort])>tr]:flex-wrap " +
+            "[&>thead:has([data-table-sort])>tr>:not([data-table-sort])]:sr-only " +
+            "[&>thead>tr>[data-table-sort]]:py-0 " +
             "supports-[content:'x'/'']:[&>*>tr>[data-label]:not(:empty)]:before:content-[attr(data-label)/'']",
         sm:
             "max-sm:block max-sm:min-w-0 max-sm:[&>:not(thead)]:block max-sm:[&>thead]:sr-only " +
@@ -77,6 +86,10 @@
             "max-sm:[&>*>tr>[data-label]:not(:empty)]:before:font-medium " +
             "max-sm:[&>*>tr>[data-label]:not(:empty)]:before:text-headline " +
             "max-sm:[&>*>tr>[data-label]:not(:empty)]:before:content-[attr(data-label)] " +
+            "max-sm:[&>thead:has([data-table-sort])]:not-sr-only max-sm:[&>thead:has([data-table-sort])]:block " +
+            "max-sm:[&>thead:has([data-table-sort])>tr]:relative max-sm:[&>thead:has([data-table-sort])>tr]:flex max-sm:[&>thead:has([data-table-sort])>tr]:flex-wrap " +
+            "max-sm:[&>thead:has([data-table-sort])>tr>:not([data-table-sort])]:sr-only " +
+            "max-sm:[&>thead>tr>[data-table-sort]]:py-0 " +
             "max-sm:supports-[content:'x'/'']:[&>*>tr>[data-label]:not(:empty)]:before:content-[attr(data-label)/'']",
         md:
             "max-md:block max-md:min-w-0 max-md:[&>:not(thead)]:block max-md:[&>thead]:sr-only " +
@@ -90,6 +103,10 @@
             "max-md:[&>*>tr>[data-label]:not(:empty)]:before:font-medium " +
             "max-md:[&>*>tr>[data-label]:not(:empty)]:before:text-headline " +
             "max-md:[&>*>tr>[data-label]:not(:empty)]:before:content-[attr(data-label)] " +
+            "max-md:[&>thead:has([data-table-sort])]:not-sr-only max-md:[&>thead:has([data-table-sort])]:block " +
+            "max-md:[&>thead:has([data-table-sort])>tr]:relative max-md:[&>thead:has([data-table-sort])>tr]:flex max-md:[&>thead:has([data-table-sort])>tr]:flex-wrap " +
+            "max-md:[&>thead:has([data-table-sort])>tr>:not([data-table-sort])]:sr-only " +
+            "max-md:[&>thead>tr>[data-table-sort]]:py-0 " +
             "max-md:supports-[content:'x'/'']:[&>*>tr>[data-label]:not(:empty)]:before:content-[attr(data-label)/'']",
         lg:
             "max-lg:block max-lg:min-w-0 max-lg:[&>:not(thead)]:block max-lg:[&>thead]:sr-only " +
@@ -103,6 +120,10 @@
             "max-lg:[&>*>tr>[data-label]:not(:empty)]:before:font-medium " +
             "max-lg:[&>*>tr>[data-label]:not(:empty)]:before:text-headline " +
             "max-lg:[&>*>tr>[data-label]:not(:empty)]:before:content-[attr(data-label)] " +
+            "max-lg:[&>thead:has([data-table-sort])]:not-sr-only max-lg:[&>thead:has([data-table-sort])]:block " +
+            "max-lg:[&>thead:has([data-table-sort])>tr]:relative max-lg:[&>thead:has([data-table-sort])>tr]:flex max-lg:[&>thead:has([data-table-sort])>tr]:flex-wrap " +
+            "max-lg:[&>thead:has([data-table-sort])>tr>:not([data-table-sort])]:sr-only " +
+            "max-lg:[&>thead>tr>[data-table-sort]]:py-0 " +
             "max-lg:supports-[content:'x'/'']:[&>*>tr>[data-label]:not(:empty)]:before:content-[attr(data-label)/'']",
     } as const;
 

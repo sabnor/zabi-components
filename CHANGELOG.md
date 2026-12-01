@@ -12,6 +12,44 @@ Whenever token or CSS import API surface changes, include:
 
 ## [Unreleased]
 
+## [9.1.0-alpha.14] - 2026-11-30
+
+Fixes and finishes the components new in 9.1.0-alpha.13 (`FileUpload`, `TableSortHeader`). No prop or export removed
+or renamed; what `FileUpload` does differently is under Changed.
+Run: `npm run check`, the whole vitest suite (4,144), the theme output tests (132), `npm run build:lib`, and 68
+Playwright tests in Chromium (`alpha-14`, `table-stacked`, `bottom-sheet`, `qa-image-upload`, `catalog-links`, and the
+touch targets of the components touched). Not run: the rest of Playwright, `npm pack`, a QA pass, a screen reader or
+a real device.
+
+CSS size, raw / gzip -9: `zabi-components.css` 368,211 / 41,486 (+6.5 KB / +0.4 KB, the stacked header rules),
+`theme-only` 111,074 / 22,745.
+
+### Added
+
+- `FileUpload` `name`: the accepted files are submitted with the form. With `name` or `required` the input keeps them
+  (a drop too), never a rejected one, and shows their names. A new choice replaces them; `clear()` and a form reset
+  empty the field. With neither it holds nothing, as before.
+- `ZabiStrings` `fileUpload`, and `FileUploadStrings` `rejectedType`, `rejectedSize` and `rejectedCount`. `readableFileSize(bytes)` is exported for them.
+
+### Changed
+
+- `FileUpload` says under the area why files were turned away. An app that already says it in `onfilereject` passes
+  `showRejections={false}`; an `error` from the app shows instead.
+- `FileUpload` puts `aria-describedby` on the input, before the hint and the message, not on the box around it.
+- `FileUpload` draws its error as the other fields do (icon, announced), and a required one has the asterisk. The
+  error's id ends in `-message`, not `-error`.
+
+### Fixed
+
+- `FileUpload` `required` could never be met: the input was cleared after each choice, so the browser blocked the form.
+- `Table` `stacked`: a header row with a `TableSortHeader` stays in view, so its sort buttons can be pressed and their
+  focus seen. Headers that do not sort are still hidden from view, and tables with no sort header are unchanged.
+
+### Documentation
+
+- README lists every entry `ZabiStringsProvider` reads. Stories and demos for `FileUpload` and `TableSortHeader`, and
+  browser tests for them and for alpha.13's `BottomSheet` options (with a new example) and touch target.
+
 ## [9.1.0-alpha.13] - 2026-11-23
 
 For the gaps reported by music-bingo, cms-admin and projectsunshine, and the first components for Företagsadmin

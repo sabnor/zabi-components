@@ -11,6 +11,7 @@
      * button. It sorts nothing itself. The app keeps the column and direction,
      * sorts its rows in `onsort`, and passes `direction` back. Only the sorted
      * column has `aria-sort`, and its arrow shows the order without colour.
+     * In a stacked `Table` the sort buttons stay, in a row above the rows.
      */
     type Props = Omit<HTMLThAttributes, "class" | "children" | "align"> & {
         /** The column's name. */
@@ -38,7 +39,7 @@
     );
 </script>
 
-<th scope="col" aria-sort={ariaSort} class={cn("p-0 font-medium", align === "end" && "text-end", className)} {...restProps}>
+<th scope="col" aria-sort={ariaSort} class={cn("p-0 font-medium", align === "end" && "text-end", className)} {...restProps} data-table-sort>
     <button
         type="button"
         class={cn(

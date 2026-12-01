@@ -15,6 +15,8 @@
     let chosen = $state("Team 1");
     let lastClose = $state("none yet");
 
+    let termsOpen = $state(false);
+
     let formOpen = $state(false);
     let teamName = $state("");
     let savedName = $state("none yet");
@@ -65,7 +67,7 @@
             {/snippet}
         </BottomSheet>
     </div>
-{:else}
+{:else if exampleIndex === 1}
     <div class="w-full space-y-3">
         <Button onclick={() => (formOpen = true)} data-testid="bottom-sheet-demo-form-open">
             Rename team
@@ -86,6 +88,27 @@
                 <Button variant="ghost" size="lg" onclick={() => (formOpen = false)}>Cancel</Button>
                 <Button size="lg" onclick={saveName}>Save</Button>
             {/snippet}
+        </BottomSheet>
+    </div>
+{:else}
+    <div class="w-full">
+        <Button onclick={() => (termsOpen = true)} data-testid="bottom-sheet-demo-terms-open">
+            Read the rules
+        </Button>
+        <BottomSheet
+            bind:isOpen={termsOpen}
+            title="Rules"
+            fit
+            fitMax={0.85}
+            headerHairline
+            focusOnOpen="panel"
+            data-testid="bottom-sheet-demo-terms"
+        >
+            <ol class="m-0 space-y-3 ps-5">
+                {#each teams as team (team)}
+                    <li>{team} plays one round, then passes the turn on.</li>
+                {/each}
+            </ol>
         </BottomSheet>
     </div>
 {/if}

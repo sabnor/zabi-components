@@ -85,7 +85,7 @@ export { default as EmptyState } from './molecules/EmptyState.svelte';
 export { default as Toaster } from './molecules/Toaster.svelte';
 export { default as ImageUpload } from './molecules/ImageUpload.svelte';
 export { default as FileUpload } from './molecules/FileUpload.svelte';
-export { FILE_UPLOAD_STRINGS, fileMatchesAccept } from './util/file-upload.js';
+export { FILE_UPLOAD_STRINGS, fileMatchesAccept, readableFileSize } from './util/file-upload.js';
 export type { FileUploadRejectReason, FileUploadStrings } from './util/file-upload.js';
 export { default as MediaGrid } from './molecules/MediaGrid.svelte';
 export type {
