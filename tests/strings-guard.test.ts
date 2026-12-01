@@ -22,6 +22,7 @@ import { DEFAULT_SELECT_STRINGS } from "../src/components/util/select";
 import { DEFAULT_TOP_NAVBAR_STRINGS, type TopNavbarStrings } from "../src/components/util/top-navbar";
 import { DEFAULT_CALENDAR_STRINGS } from "../src/components/util/calendar";
 import { MEDIA_GRID_STRINGS } from "../src/components/util/media-grid";
+import { DEFAULT_NUMBER_FIELD_STRINGS } from "../src/components/util/number-field";
 import { PHOTO_GRID_STRINGS, PHOTO_VIEWER_STRINGS } from "../src/components/util/photo";
 import { PROGRESS_STRINGS } from "../src/components/util/progress";
 import { RATING_STRINGS } from "../src/components/util/rating";
@@ -479,6 +480,7 @@ const ENTRY_DEFAULTS: Record<keyof ZabiStrings, Words> = {
     componentDemo: DEFAULT_COMPONENT_DEMO_STRINGS as unknown as Words,
     contactForm: DEFAULT_CONTACT_FORM_STRINGS as unknown as Words,
     mediaGrid: MEDIA_GRID_STRINGS as unknown as Words,
+    numberField: DEFAULT_NUMBER_FIELD_STRINGS as unknown as Words,
     photoGrid: PHOTO_GRID_STRINGS as unknown as Words,
     photoViewer: PHOTO_VIEWER_STRINGS as unknown as Words,
     propsTable: DEFAULT_PROPS_TABLE_STRINGS as unknown as Words,
@@ -579,6 +581,7 @@ const PROVIDED: {
     { kind: "Alert", entries: ["alert"] },
     { kind: "CodeBlock", entries: ["codeBlock"] },
     { kind: "CodeField", entries: ["codeField"] },
+    { kind: "NumberField", entries: ["numberField"] },
     { kind: "Skeleton", entries: ["skeleton"] },
     { kind: "ImageUpload", entries: ["imageUpload"] },
     { kind: "UnsavedChangesBar", entries: ["unsavedChangesBar"] },
@@ -611,6 +614,15 @@ async function revealProvided(kind: string) {
     }
     if (kind === "Toaster") {
         await waitFor(() => expect(document.querySelector("[data-toast-id]")).not.toBeNull());
+        return;
+    }
+    if (kind === "NumberField") {
+        // Text that is not a number, and the field left: the message under it.
+        const input = document.querySelector<HTMLInputElement>("input[data-number-field]")!;
+        input.focus();
+        await fireEvent.input(input, { target: { value: "abc" } });
+        await fireEvent.blur(input);
+        await waitFor(() => expect(document.querySelector('[role="alert"]')).not.toBeNull());
         return;
     }
     if (kind === "DateField" || kind === "TimeField") {

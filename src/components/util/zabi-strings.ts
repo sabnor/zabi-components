@@ -29,6 +29,7 @@ import type { CalendarStrings } from "./calendar.js";
 import type { ComboboxStrings } from "./combobox.js";
 import type { DateFieldStrings, TimeFieldStrings } from "./temporal-field.js";
 import type { MediaGridStrings } from "./media-grid.js";
+import type { NumberFieldStrings } from "./number-field.js";
 import type { CodeFieldStrings } from "./code-field.js";
 import type { PhotoGridStrings, PhotoViewerStrings } from "./photo.js";
 import type { ProgressStrings } from "./progress.js";
@@ -171,6 +172,7 @@ export interface ZabiStrings {
     contactForm?: Partial<ContactFormStrings>;
     imageUpload?: Partial<ImageUploadTexts>;
     mediaGrid?: Partial<MediaGridStrings>;
+    numberField?: Partial<NumberFieldStrings>;
     photoGrid?: Partial<PhotoGridStrings>;
     photoViewer?: Partial<PhotoViewerStrings>;
     propsTable?: Partial<PropsTableStrings>;

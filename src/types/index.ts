@@ -52,6 +52,7 @@ import type { ChartColor, ChartDatum, ChartFormat, ChartSeries } from '../compon
 import type { ProgressStrings } from '../components/util/progress.js';
 import type { SkeletonStrings } from '../components/util/skeleton.js';
 import type { CodeFieldMode, CodeFieldStrings } from '../components/util/code-field.js';
+import type { NumberFieldStrings, NumberIssue } from '../components/util/number-field.js';
 import type { RatingStrings } from '../components/util/rating.js';
 import type {
     StepperItem,
@@ -1026,6 +1027,80 @@ export interface CodeFieldProps
     'aria-describedby'?: string | null;
 }
 
+// NumberField component props: an amount or a quantity, as text in the person's locale, held as a number
+export interface NumberFieldProps
+    extends Omit<
+        HTMLInputAttributes,
+        | 'class'
+        | 'size'
+        | 'value'
+        | 'type'
+        | 'id'
+        | 'name'
+        | 'placeholder'
+        | 'required'
+        | 'disabled'
+        | 'readonly'
+        | 'min'
+        | 'max'
+        | 'step'
+        | 'maxlength'
+        | 'minlength'
+        | 'pattern'
+        | 'oninput'
+        | 'onblur'
+        | 'onchange'
+        | 'aria-label'
+        | 'aria-describedby'
+    > {
+    /** Omit to auto-generate; pair with FormField `id` when used inside FormField. */
+    id?: string;
+    /** The number, or `null` while empty (or while the text is not a number). Supports `bind:value`. */
+    value?: number | null;
+    /** Name the number is submitted under, as a plain number such as "1234.5". */
+    name?: string;
+    class?: string;
+    label?: string;
+    /** True when FormField supplies the visible `<label>`. */
+    hideLabel?: boolean;
+    placeholder?: string;
+    required?: boolean;
+    disabled?: boolean;
+    /** Shows the number without letting it be changed; it is still submitted. */
+    readonly?: boolean;
+    size?: SizeVariant;
+    variant?: SemanticVariant;
+    /** Status text under the field. Shown with a `success`, `warning` or `error` variant; for neutral help, use `hint`. */
+    message?: string;
+    /** Help text under the field, read out with it. */
+    hint?: string;
+    /** An error under the field. It marks the field invalid and is announced; it wins over `variant` and `message` and over the field's own. */
+    error?: string;
+    /** The least the number may be. Never applied to what is typed: a smaller one is an error. */
+    min?: number;
+    /** The most the number may be. */
+    max?: number;
+    /** Most decimals. Default: the currency's own (2 for SEK, 0 for JPY), else 2. A whole number from 0 to 20. */
+    decimals?: number;
+    /** The page's language, as a BCP 47 tag or a list of them. Default "en", on the server and in the browser alike. */
+    locale?: string | string[];
+    /** A currency code (`SEK`, `USD`): shown after the number, and its symbol or code may be pasted with it. */
+    currency?: string;
+    /** A unit (`kg`, `pcs`) shown after the number. Ignored beside a `currency`. */
+    unit?: string;
+    /** The field's words: what it says about text that is not a number. A `ZabiStringsProvider` above may give them as `numberField`. */
+    strings?: Partial<NumberFieldStrings>;
+    /** Called with the new number (or `null`) when the person changes it, or the form is reset. Not for a change made from outside. */
+    onchange?: (value: number | null) => void;
+    /** Called with what is wrong with the text, or `null` once it is right. */
+    onissuechange?: (issue: NumberIssue | null) => void;
+    oninput?: (event: Event) => void;
+    onblur?: (event: Event) => void;
+    'aria-label'?: string;
+    /** Ids of other elements that describe the field. The currency or unit, the hint and the message are added after them. */
+    'aria-describedby'?: string | null;
+}
+
 // Rating component props
 export interface RatingProps
     extends Omit<
@@ -1533,6 +1608,7 @@ export type AppShell = ZabiComponent<AppShellProps>;
 export type AppNavigation = ZabiComponent<AppNavigationProps>;
 export type Rating = ZabiComponent<RatingProps>;
 export type CodeField = ZabiComponent<CodeFieldProps>;
+export type NumberField = ZabiComponent<NumberFieldProps>;
 export type SegmentedControl = ZabiComponent<SegmentedControlProps>;
 export type FloatingActionButton = ZabiComponent<FloatingActionButtonProps>;
 export type StickyActionBar = ZabiComponent<StickyActionBarProps>;

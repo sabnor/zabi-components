@@ -19,6 +19,7 @@
     import Heading from "../components/atoms/Heading.svelte";
     import Input from "../components/atoms/Input.svelte";
     import CodeField from "../components/atoms/CodeField.svelte";
+    import NumberField from "../components/atoms/NumberField.svelte";
     import Progress from "../components/atoms/Progress.svelte";
     import Rating from "../components/atoms/Rating.svelte";
     import PickerField from "../components/atoms/PickerField.svelte";
@@ -64,6 +65,7 @@
         HeadingProps,
         InputProps,
         CodeFieldProps,
+        NumberFieldProps,
         ModalProps,
         ProgressProps,
         RatingProps,
@@ -111,6 +113,7 @@
         heading?: HeadingProps;
         input?: InputProps;
         codeField?: CodeFieldProps;
+        numberField?: NumberFieldProps;
         modal?: ModalProps;
         progress?: ProgressProps;
         rating?: RatingProps;
@@ -157,6 +160,7 @@
         heading = {},
         input = {},
         codeField = {},
+        numberField = {},
         modal = {},
         progress = {},
         rating = {},
@@ -203,6 +207,7 @@
 <Heading {...heading} />
 <Input {...input} />
 <CodeField {...codeField} />
+<NumberField {...numberField} />
 <Modal {...modal} />
 <Progress {...progress} />
 <Rating {...rating} />

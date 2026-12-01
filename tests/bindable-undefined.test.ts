@@ -7,6 +7,7 @@ import Checkbox from "../src/components/atoms/Checkbox.svelte";
 import ColorPicker from "../src/components/atoms/ColorPicker.svelte";
 import DateField from "../src/components/atoms/DateField.svelte";
 import Input from "../src/components/atoms/Input.svelte";
+import NumberField from "../src/components/atoms/NumberField.svelte";
 import Radio from "../src/components/atoms/Radio.svelte";
 import Rating from "../src/components/atoms/Rating.svelte";
 import Select from "../src/components/atoms/Select.svelte";
@@ -94,6 +95,7 @@ const cases: Case[] = [
     { name: "ChipGroup", component: ChipGroup, prop: "value", becomes: [], props: { label: "Days", type: "checkbox" } },
     { name: "Input", component: Input, prop: "value", becomes: "", props: { label: "Name" } },
     { name: "CodeField", component: CodeField, prop: "value", becomes: "", props: { name: "code" } },
+    { name: "NumberField", component: NumberField, prop: "value", becomes: null, props: { label: "Amount" } },
     { name: "Textarea", component: Textarea, prop: "value", becomes: "", props: { label: "Notes" } },
     { name: "DateField", component: DateField, prop: "value", becomes: "", props: { label: "Date" } },
     { name: "TimeField", component: TimeField, prop: "value", becomes: "", props: { label: "Time" } },

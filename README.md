@@ -304,6 +304,35 @@ cut content off.
 A `Tooltip` opens on a tap as well as on hover and focus, and stays until it is
 dismissed. Do not put information the user needs in one.
 
+## Amounts and quantities
+
+`NumberField` shows an amount or a quantity the way people write it where they
+live (`1 234,50` in Swedish, `1,234.50` in English) and gives the app a real
+`number`, or `null` while it is empty. Pass the page's `locale`; without it the
+field is English on the server and in the browser alike.
+
+```svelte
+<NumberField label="Belopp" locale="sv" currency="SEK" min={0} bind:value={amount} name="amount" />
+```
+
+- **Forms need scripts.** With `name` the field submits a plain number
+  (`1234.5`), written by script. Without scripts, or before the page has
+  hydrated, **it submits nothing**: sending local text or an old amount would be
+  worse. The server must treat a missing amount as missing, never as 0 or as
+  unchanged, and must reject a form that needs it: the browser's `required`
+  check only sees the text that is shown, so it cannot catch a missing amount.
+  The text is not sent under another name either; a server could read it
+  without knowing the locale.
+- **Nothing is rounded or guessed.** Too many decimals, more than 15 digits, a
+  value out of range, and text that could mean two amounts (`1.234` in Swedish)
+  are errors that keep the text as typed. Round a calculated amount (`0.1 + 0.2`)
+  before passing it in: it is shown whole and flagged, never rounded for you.
+- **Changing `locale` or `currency`** never changes `value`: a number is written
+  again in the new options, and text that was not a number stays as typed and
+  stays invalid until it is edited.
+- **Phones.** `min={0}` (no negative amounts) opens the number pad; otherwise the
+  full keyboard opens, because a phone's decimal pad may have no minus key.
+
 ## Texts and other languages
 
 Every word a component says by itself, shown or only read out, can be
@@ -350,6 +379,17 @@ inside says those instead of English, without a prop on any of them:
                 `Steg ${step} av ${total}: ${label}, ${{ completed: "klart", current: "pågår", upcoming: "kommer" }[state]}`,
             announcement: (step, total, label) => `Steg ${step} av ${total}: ${label}`,
         },
+        numberField: {
+            notANumber: (example) => `Skriv ett tal, till exempel ${example}.`,
+            ambiguous: (text, decimal, example) =>
+                `"${text}" kan tolkas på två sätt. Skriv decimaltecknet som "${decimal}" och utelämna tusentalsavgränsare, till exempel ${example}.`,
+            required: "Skriv ett tal.",
+            outdated: "Fältets inställningar har ändrats sedan detta skrevs. Skriv in det igen.",
+            tooManyDecimals: (max) => `Använd högst ${max} decimaler.`,
+            tooManyDigits: (max) => `Använd högst ${max} siffror totalt, decimaler inräknade. Skriv beloppet igen.`,
+            belowMin: (min) => `Skriv ${min} eller mer.`,
+            aboveMax: (max) => `Skriv ${max} eller mindre.`,
+        },
         calendar: {
             previousMonth: "Föregående månad",
             nextMonth: "Nästa månad",
@@ -382,7 +422,7 @@ What a component says is decided in this order, the later winning:
 So a provider changes nothing for a component that already has its texts set,
 and outside a provider everything is as it was. The entries are `alert`,
 `avatarGroup`, `calendar`, `codeBlock`, `colorPicker`, `componentDemo`,
-`contactForm`, `imageUpload`, `mediaGrid`, `photoGrid`, `photoViewer`,
+`contactForm`, `imageUpload`, `mediaGrid`, `numberField`, `photoGrid`, `photoViewer`,
 `propsTable`, `pullToRefresh`, `rating`, `select`, `sidebarAccountPanel`,
 `sidebarBrandHeader`, `sidebarFooter`, `sidebarNavigation`, `sortableList`,
 `stepper`, `swipeableListItem`, `themeToggle`, `toast`, `toaster`, `topNavbar`
