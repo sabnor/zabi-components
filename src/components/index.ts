@@ -203,6 +203,8 @@ export type {
     StepperStepState,
     StepperStrings,
 } from './util/stepper.js';
+export { default as Pagination } from './molecules/Pagination.svelte';
+export type { PaginationItem, PaginationStrings } from './util/pagination.js';
 
 export {
     toastStore,

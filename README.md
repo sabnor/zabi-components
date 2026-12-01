@@ -382,7 +382,7 @@ What a component says is decided in this order, the later winning:
 So a provider changes nothing for a component that already has its texts set,
 and outside a provider everything is as it was. The entries are `alert`,
 `avatarGroup`, `calendar`, `codeBlock`, `colorPicker`, `componentDemo`,
-`contactForm`, `imageUpload`, `mediaGrid`, `photoGrid`, `photoViewer`,
+`contactForm`, `imageUpload`, `mediaGrid`, `pagination`, `photoGrid`, `photoViewer`,
 `propsTable`, `pullToRefresh`, `rating`, `select`, `sidebarAccountPanel`,
 `sidebarBrandHeader`, `sidebarFooter`, `sidebarNavigation`, `sortableList`,
 `stepper`, `swipeableListItem`, `themeToggle`, `toast`, `toaster`, `topNavbar`
