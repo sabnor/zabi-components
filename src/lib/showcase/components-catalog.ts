@@ -8572,6 +8572,239 @@ pushToast({
                 ],
             },
             {
+                name: "DateRangeField",
+                category: "molecules",
+                description:
+                    "A from date and a to date in one labelled group, for reports and filters. Either may be left empty; an end before the start is reported, never changed.",
+                props: [
+                    {
+                        name: "label",
+                        type: "string",
+                        required: true,
+                        description:
+                            "The group's name, drawn as its legend: Report period. Each date has its own label, Start date and End date.",
+                    },
+                    {
+                        name: "start",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "The first date as YYYY-MM-DD, or an empty string while it is not chosen. Bindable.",
+                    },
+                    {
+                        name: "end",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "The last date as YYYY-MM-DD, or an empty string while it is not chosen. Bindable.",
+                    },
+                    {
+                        name: "startName",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Name the first date is submitted under in a form.",
+                    },
+                    {
+                        name: "endName",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Name the last date is submitted under in a form. The two dates are two form values.",
+                    },
+                    {
+                        name: "min",
+                        type: "string",
+                        required: false,
+                        description:
+                            "Earliest date either field can be, as YYYY-MM-DD. The two fields are not limited by each other.",
+                    },
+                    {
+                        name: "max",
+                        type: "string",
+                        required: false,
+                        description:
+                            "Latest date either field can be, as YYYY-MM-DD.",
+                    },
+                    {
+                        name: "required",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Both dates are needed to send the form; there is no requiring just one. Without it, one date is a range with an open end.",
+                    },
+                    {
+                        name: "disabled",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description: "Neither date can be changed, and neither is submitted.",
+                    },
+                    {
+                        name: "readonly",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Shows the dates without letting them be changed; they are still submitted.",
+                    },
+                    {
+                        name: "hint",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Help text under the fields, read out with each of them.",
+                    },
+                    {
+                        name: "error",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "An error for the range, from the app. It marks both fields invalid and is announced once; it wins over the end-before-start message.",
+                    },
+                    {
+                        name: "hideLabel",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Hides the legend from view. It stays the group's name.",
+                    },
+                    {
+                        name: "size",
+                        type: "'sm' | 'md' | 'lg'",
+                        required: false,
+                        defaultValue: "md",
+                        description: "Height of both fields, on the scale Input and Button use.",
+                    },
+                    {
+                        name: "locale",
+                        type: "string | string[]",
+                        required: false,
+                        description:
+                            "Language of both fields, as for DateField: with it each shows its date in that language and opens the library's Calendar in a sheet.",
+                    },
+                    {
+                        name: "format",
+                        type: "Intl.DateTimeFormatOptions",
+                        required: false,
+                        description:
+                            "With locale: how the dates are shown. The values stay YYYY-MM-DD.",
+                    },
+                    {
+                        name: "picker",
+                        type: "'library' | 'native'",
+                        required: false,
+                        defaultValue: "library",
+                        description:
+                            "With locale: the library's Calendar in a sheet, or the platform's own picker.",
+                    },
+                    {
+                        name: "form",
+                        type: "string",
+                        required: false,
+                        description:
+                            "Id of the form the two fields belong to, when they are not inside it.",
+                    },
+                    {
+                        name: "strings",
+                        type: "Partial<DateRangeFieldStrings>",
+                        required: false,
+                        description:
+                            "The words the group says: start, end, endBeforeStart, bothRequired, startRequired, endRequired. A ZabiStringsProvider can set them once as dateRangeField.",
+                    },
+                    {
+                        name: "onrangechange",
+                        type: "(range: { start: string; end: string }) => void",
+                        required: false,
+                        description:
+                            "Runs once for each change a person makes to either date, after start and end are updated, with both. Not for the app's own changes, a form reset or mount.",
+                    },
+                    {
+                        name: "id",
+                        type: "string",
+                        required: false,
+                        defaultValue: "generated",
+                        description:
+                            "Id of the fieldset. The two fields, the hint and the message get ids made from it.",
+                    },
+                    {
+                        name: "class",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Extra classes for the fieldset. Other attributes land on it too.",
+                    },
+                ],
+                variants: ["sm", "md", "lg", "required", "disabled", "readonly"],
+                examples: [
+                    {
+                        title: "Two dates in a form",
+                        description:
+                            "start and end are bound separately and submitted under two names. The same day twice is one day, and leaving a date empty is an open range. An end before the start is said under the fields and stops the form being sent; neither date is changed. Only the browser with scripts checks the order, so the server must check it too",
+                        code: `<script lang="ts">
+    import { DateRangeField } from "zabi-components";
+
+    let start = $state("2026-10-01");
+    let end = $state("2026-10-31");
+</script>
+
+<form method="GET">
+    <DateRangeField label="Report period" startName="from" endName="to" bind:start bind:end />
+    <button type="submit">Show report</button>
+</form>`,
+                    },
+                    {
+                        title: "A locale and the words in Swedish",
+                        description:
+                            "locale, format and picker go to both fields as DateField takes them. The labels and messages are replaced with strings, or once for the app with a ZabiStringsProvider entry named dateRangeField",
+                        code: `<DateRangeField
+    label="Rapportperiod"
+    locale="sv"
+    bind:start
+    bind:end
+    strings={{
+        start: "Startdatum",
+        end: "Slutdatum",
+        endBeforeStart: "Slutdatumet ligger före startdatumet. Välj ett slutdatum samma dag eller senare, eller ett tidigare startdatum.",
+    }}
+/>`,
+                    },
+                    {
+                        title: "Limits, required, a hint and a callback",
+                        description:
+                            "min and max apply to both dates, and neither date limits the other, so a period can be moved later or earlier in either order. required needs both. onrangechange runs after each change a person makes",
+                        code: `<DateRangeField
+    label="Booking"
+    hint="Bookings run from the first day to the last, both included."
+    min="2026-01-01"
+    max="2026-12-31"
+    required
+    bind:start
+    bind:end
+    onrangechange={({ start, end }) => load(start, end)}
+/>`,
+                    },
+                    {
+                        title: "Sizes and states",
+                        description:
+                            "The three sizes of Input, read only and disabled. The fields sit side by side where the group is wide enough for two, and one above the other where it is not",
+                        code: `<DateRangeField label="Small" size="sm" bind:start bind:end />
+<DateRangeField label="Large" size="lg" bind:start bind:end />
+<DateRangeField label="Read only" readonly bind:start bind:end />
+<DateRangeField label="Disabled" disabled bind:start bind:end />`,
+                    },
+                ],
+            },
+            {
                 name: "Calendar",
                 category: "molecules",
                 description:

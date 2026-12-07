@@ -21,6 +21,7 @@ import Toggle from "../src/components/atoms/Toggle.svelte";
 import Alert from "../src/components/molecules/Alert.svelte";
 import BottomSheet from "../src/components/molecules/BottomSheet.svelte";
 import Calendar from "../src/components/molecules/Calendar.svelte";
+import DateRangeField from "../src/components/molecules/DateRangeField.svelte";
 import ChipGroup from "../src/components/molecules/ChipGroup.svelte";
 import Collapsible from "../src/components/molecules/Collapsible.svelte";
 import ConfirmDialog from "../src/components/molecules/ConfirmDialog.svelte";
@@ -100,6 +101,8 @@ const cases: Case[] = [
     { name: "Textarea", component: Textarea, prop: "value", becomes: "", props: { label: "Notes" } },
     { name: "DateField", component: DateField, prop: "value", becomes: "", props: { label: "Date" } },
     { name: "TimeField", component: TimeField, prop: "value", becomes: "", props: { label: "Time" } },
+    { name: "DateRangeField", component: DateRangeField, prop: "start", becomes: "", props: { label: "Period" } },
+    { name: "DateRangeField end", component: DateRangeField, prop: "end", becomes: "", props: { label: "Period" } },
     { name: "ColorPicker", component: ColorPicker, prop: "value", becomes: "" },
     { name: "Slider", component: Slider, prop: "value", becomes: 10, props: { label: "Volume", min: 10, max: 50 } },
     { name: "Rating", component: Rating, prop: "value", becomes: null, props: { label: "Quiz" } },

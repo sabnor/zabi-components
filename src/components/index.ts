@@ -172,6 +172,8 @@ export type {
     CalendarStrings,
     CalendarTone,
 } from './util/calendar.js';
+export { default as DateRangeField } from './molecules/DateRangeField.svelte';
+export type { DateRange, DateRangeFieldStrings } from './util/date-range.js';
 export { default as PhotoGrid } from './molecules/PhotoGrid.svelte';
 export { default as PhotoViewer } from './molecules/PhotoViewer.svelte';
 export type {

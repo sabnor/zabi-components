@@ -28,6 +28,7 @@
     import AppBarHarness from "./AppBarHarness.svelte";
     import ConfirmDialogHarness from "./ConfirmDialogHarness.svelte";
     import DateHarness from "./DateHarness.svelte";
+    import DateRangeHarness from "./DateRangeHarness.svelte";
     import DropdownOptionsHarness from "./DropdownOptionsHarness.svelte";
     import GalleryHarness from "./GalleryHarness.svelte";
     import MediaGridHarness from "./MediaGridHarness.svelte";
@@ -138,6 +139,8 @@
         <RatingHarness initial={3} clearable />
     {:else if kind === "DateField"}
         <DateHarness piece="date" locale="sv" initialValue="2026-10-06" label="" />
+    {:else if kind === "DateRangeField"}
+        <DateRangeHarness locale="sv" required label="Period" initialStart="2026-10-20" initialEnd="2026-10-06" />
     {:else if kind === "TimeField"}
         <DateHarness piece="time" locale="sv" initialValue="18:30" label="" />
     {:else if kind === "Portals"}

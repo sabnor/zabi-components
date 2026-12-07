@@ -28,6 +28,7 @@ import { FILE_UPLOAD_STRINGS } from "../src/components/util/file-upload";
 import { PROGRESS_STRINGS } from "../src/components/util/progress";
 import { RATING_STRINGS } from "../src/components/util/rating";
 import { DATE_FIELD_STRINGS, TIME_FIELD_STRINGS } from "../src/components/util/temporal-field";
+import { DATE_RANGE_FIELD_STRINGS } from "../src/components/util/date-range";
 import { SORTABLE_LIST_STRINGS } from "../src/components/util/sortable-list";
 import { DEFAULT_TOASTER_STRINGS } from "../src/components/util/toaster";
 import { DEFAULT_CODE_FIELD_STRINGS } from "../src/components/util/code-field";
@@ -488,6 +489,7 @@ const ENTRY_DEFAULTS: Record<keyof ZabiStrings, Words> = {
     photoViewer: PHOTO_VIEWER_STRINGS as unknown as Words,
     propsTable: DEFAULT_PROPS_TABLE_STRINGS as unknown as Words,
     dateField: DATE_FIELD_STRINGS as unknown as Words,
+    dateRangeField: DATE_RANGE_FIELD_STRINGS as unknown as Words,
     timeField: TIME_FIELD_STRINGS as unknown as Words,
     progress: PROGRESS_STRINGS as unknown as Words,
     rating: RATING_STRINGS as unknown as Words,
@@ -578,6 +580,7 @@ const PROVIDED: {
     { kind: "Toaster", entries: ["toaster"] },
     { kind: "Rating", entries: ["rating"] },
     { kind: "DateField", entries: ["dateField"] },
+    { kind: "DateRangeField", entries: ["dateRangeField"], common: ["required"] },
     { kind: "TimeField", entries: ["timeField"] },
     { kind: "AvatarGroup", entries: ["avatarGroup"] },
     { kind: "SwipeableListItem", entries: ["swipeableListItem"] },
@@ -634,6 +637,11 @@ async function revealProvided(kind: string) {
         input.focus();
         await fireEvent.input(input, { target: { value: "abc" } });
         await fireEvent.blur(input);
+        await waitFor(() => expect(document.querySelector('[role="alert"]')).not.toBeNull());
+        return;
+    }
+    if (kind === "DateRangeField") {
+        // The reversed range is said once it has stayed reversed; here it is rendered so.
         await waitFor(() => expect(document.querySelector('[role="alert"]')).not.toBeNull());
         return;
     }

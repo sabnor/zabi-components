@@ -28,6 +28,7 @@ import type { AvatarGroupStrings } from "./avatar.js";
 import type { CalendarStrings } from "./calendar.js";
 import type { ComboboxStrings } from "./combobox.js";
 import type { DateFieldStrings, TimeFieldStrings } from "./temporal-field.js";
+import type { DateRangeFieldStrings } from "./date-range.js";
 import type { FileUploadStrings } from "./file-upload.js";
 import type { MediaGridStrings } from "./media-grid.js";
 import type { NumberFieldStrings } from "./number-field.js";
@@ -170,6 +171,7 @@ export interface ZabiStrings {
     colorPicker?: Partial<ColorPickerStrings>;
     combobox?: Partial<ComboboxStrings>;
     dateField?: Partial<DateFieldStrings>;
+    dateRangeField?: Partial<DateRangeFieldStrings>;
     componentDemo?: Partial<ComponentDemoStrings>;
     contactForm?: Partial<ContactFormStrings>;
     fileUpload?: Partial<FileUploadStrings>;

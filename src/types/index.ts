@@ -1279,6 +1279,59 @@ export interface DateFieldProps
     strings?: Partial<{ clear: string; chooseDate: string }>;
 }
 
+// DateRangeField component props
+export interface DateRangeFieldProps
+    extends Omit<
+        HTMLFieldsetAttributes,
+        'class' | 'id' | 'name' | 'disabled' | 'form' | 'onchange' | 'onfocusout' | 'aria-describedby'
+    > {
+    /** Omit to auto-generate. The two fields' ids, and those of the hint and the error, are made from it. */
+    id?: string;
+    /** The name of the group, as its `<legend>`: "Report period". */
+    label: string;
+    /** True when the legend is not to be drawn (it is still the group's name). */
+    hideLabel?: boolean;
+    /** Help text under the fields, read out with each of them. */
+    hint?: string;
+    /** An error for the range, from the app. It marks both fields invalid and is announced; it wins over the field's own words. */
+    error?: string;
+    /** The first date as `YYYY-MM-DD`, or `""` while it is not chosen. Supports `bind:start`. */
+    start?: string;
+    /** The last date as `YYYY-MM-DD`, or `""` while it is not chosen. Supports `bind:end`. */
+    end?: string;
+    /** Name the first date is submitted under in a form. */
+    startName?: string;
+    /** Name the last date is submitted under in a form. */
+    endName?: string;
+    /** Earliest date either can be, as `YYYY-MM-DD`. */
+    min?: string;
+    /** Latest date either can be, as `YYYY-MM-DD`. */
+    max?: string;
+    /** Both dates are needed to send the form. There is no requiring just one. */
+    required?: boolean;
+    disabled?: boolean;
+    /** Shows the dates without letting them be changed; they are still submitted. */
+    readonly?: boolean;
+    /** Id of the form the two fields belong to, when they are not inside it. */
+    form?: string;
+    /** Height of the fields, on the scale Input and Button use. */
+    size?: SizeVariant;
+    /** Extra classes for the `<fieldset>`. */
+    class?: string;
+    /** Language of both fields; see DateField. */
+    locale?: string | string[];
+    /** With `locale`: how the dates are shown; see DateField. */
+    format?: Intl.DateTimeFormatOptions;
+    /** With `locale`: `library` (default) or `native`; see DateField. */
+    picker?: 'library' | 'native';
+    /** The words the group says; replace any of them to translate. */
+    strings?: Partial<{ start: string; end: string; endBeforeStart: string; bothRequired: string; startRequired: string; endRequired: string }>;
+    /** After a person changed either date: once for each change, after `start` and `end` are updated. Not for a change the app makes, a form reset or mount. */
+    onrangechange?: (range: { start: string; end: string }) => void;
+    /** Ids of other elements that describe the group; they go on the `<fieldset>`. */
+    'aria-describedby'?: string | null;
+}
+
 // TimeField component props
 export interface TimeFieldProps
     extends Omit<
@@ -1640,6 +1693,7 @@ export type FloatingActionButton = ZabiComponent<FloatingActionButtonProps>;
 export type StickyActionBar = ZabiComponent<StickyActionBarProps>;
 export type BottomSheet = ZabiComponent<BottomSheetProps>;
 export type DateField = ZabiComponent<DateFieldProps>;
+export type DateRangeField = ZabiComponent<DateRangeFieldProps>;
 export type TimeField = ZabiComponent<TimeFieldProps>;
 export type Calendar = ZabiComponent<CalendarProps>;
 export type PhotoGrid = ZabiComponent<PhotoGridProps>;
