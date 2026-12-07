@@ -8,6 +8,7 @@
     import FormField from "../../src/components/molecules/FormField.svelte";
     import Modal from "../../src/components/molecules/Modal.svelte";
     import CodeField from "../../src/components/atoms/CodeField.svelte";
+    import NumberField from "../../src/components/atoms/NumberField.svelte";
     import Skeleton from "../../src/components/atoms/Skeleton.svelte";
     import CodeBlock from "../../src/components/atoms/CodeBlock.svelte";
     import Toast from "../../src/components/atoms/Toast.svelte";
@@ -123,6 +124,8 @@
         <CodeBlock code="let a = 1;" />
     {:else if kind === "CodeField"}
         <CodeField name="code" />
+    {:else if kind === "NumberField"}
+        <NumberField label="Belopp" locale="sv" currency="SEK" />
     {:else if kind === "Skeleton"}
         <Skeleton />
     {:else if kind === "FileUpload"}

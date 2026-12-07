@@ -53,6 +53,8 @@ export type { ProgressStrings } from '../util/progress.js';
 export type { RatingStrings } from '../util/rating.js';
 export { default as FloatingActionButton } from './FloatingActionButton.svelte';
 export { default as DateField } from './DateField.svelte';
+export { default as NumberField } from './NumberField.svelte';
+export type { NumberFieldStrings, NumberIssue } from '../util/number-field.js';
 export { default as Avatar } from './Avatar.svelte';
 export type { AvatarSize } from '../util/avatar.js';
 export { default as TimeField } from './TimeField.svelte';

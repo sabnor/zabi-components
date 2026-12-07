@@ -66,6 +66,9 @@ export type { ProgressStrings } from './util/progress.js';
 export type { RatingStrings } from './util/rating.js';
 export { default as FloatingActionButton } from './atoms/FloatingActionButton.svelte';
 export { default as DateField } from './atoms/DateField.svelte';
+export { default as NumberField } from './atoms/NumberField.svelte';
+export { DEFAULT_NUMBER_FIELD_STRINGS } from './util/number-field.js';
+export type { NumberFieldStrings, NumberIssue } from './util/number-field.js';
 export { default as TimeField } from './atoms/TimeField.svelte';
 
 export { default as Alert } from './molecules/Alert.svelte';
