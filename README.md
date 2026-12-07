@@ -431,12 +431,13 @@ So a provider changes nothing for a component that already has its texts set,
 and outside a provider everything is as it was. The entries are `alert`,
 `appNavigation`, `avatarGroup`, `calendar`, `codeBlock`, `codeField`,
 `colorPicker`, `combobox`, `componentDemo`, `contactForm`, `dateField`,
-`fileUpload`, `imageUpload`, `mediaGrid`, `numberField`, `pagination`, `photoGrid`, `photoViewer`,
-`progress`, `propsTable`, `pullToRefresh`, `rating`, `select`,
-`sidebarAccountPanel`, `sidebarBrandHeader`, `sidebarFooter`,
-`sidebarNavigation`, `skeleton`, `sortableList`, `stepper`,
-`swipeableListItem`, `tableSelection`, `themeToggle`, `timeField`, `toast`,
-`toaster`, `topNavbar` and `unsavedChangesBar`; the type is `ZabiStrings`, and `ZabiCommonStrings`
+`dateRangeField`, `fileUpload`, `imageUpload`, `mediaGrid`, `numberField`,
+`pagination`, `photoGrid`, `photoViewer`, `progress`, `propsTable`,
+`pullToRefresh`, `rating`, `select`, `sidebarAccountPanel`,
+`sidebarBrandHeader`, `sidebarFooter`, `sidebarNavigation`, `skeleton`,
+`sortableList`, `stepper`, `swipeableListItem`, `tableSelection`, `themeToggle`,
+`timeField`, `toast`, `toaster`, `topNavbar` and `unsavedChangesBar`; the type
+is `ZabiStrings`, and `ZabiCommonStrings`
 lists the common words. For Alert, CodeBlock, ImageUpload, Toast and
 UnsavedChangesBar the entry's keys are the names of their text props
 (`alert: { closeLabel }`, `codeBlock: { copyLabel, copiedLabel }`). Leave out what the app does not

@@ -12,6 +12,43 @@ Whenever token or CSS import API surface changes, include:
 
 ## [Unreleased]
 
+Four new components and table row selection. Nothing is removed or renamed. Changes to existing components:
+`Checkbox` takes `indeterminate`, and `Table` passes its stacked state to `TableSelectAll`.
+Each feature was tested on its own before it was merged. The combined code is covered by the checks run for the
+merge. Not yet: the whole Playwright suite, `npm pack`, a screen reader, Safari, Firefox or a real device.
+
+### Added
+
+- `Pagination`: Previous, Next and numbered pages, as buttons (`bind:page`, `onpagechange`) or as real links (`href`).
+  With `href`, the address decides the current page, so a cancelled navigation highlights the right one. Focus
+  stays on the pagination when the page or page count changes. `siblings` sets how many pages are shown next to the
+  current one. Text in `strings` or as `pagination` in `ZabiStringsProvider`. Types `PaginationItem` and
+  `PaginationStrings`.
+- `NumberField`: an amount or a quantity written for the `locale` (`1 234,50` in Swedish, `1,234.50` in English),
+  held as a `number`, or `null` while empty. `currency` or `unit`, `decimals`, `min` and `max`; it is submitted as a
+  plain number under `name`. Text it cannot read for sure, such as `0,500` in English, is refused with a message
+  instead of guessed. `onissuechange` reports what is wrong. Text in `strings` or as `numberField`; exports
+  `DEFAULT_NUMBER_FIELD_STRINGS` and the types `NumberFieldStrings` and `NumberIssue`.
+- `DateRangeField`: a start and an end date in one group, built on `DateField` (`bind:start`, `bind:end`,
+  `startName`, `endName`, `min`, `max`, `required`). A range whose end is before its start blocks the form and is
+  explained once the person has left the group. With the library's picker and `required`, the group's name says
+  "(required)". Text in `strings` or as `dateRangeField`. Types `DateRange` and `DateRangeFieldStrings`.
+- Table row selection: `TableRowSelect` and `TableSelectAll` (checked, unchecked or mixed) and `TableBulkBar` for
+  actions on the chosen rows. The boxes always show what the app holds, also after a refused change or a form
+  reset. Pass `tableId` when a page has more than one selectable table, or the bar is placed away from its table.
+  Text as `tableSelection`; exports `TABLE_SELECTION_STRINGS`, `summarizeSelection` and the types `SelectableRow`,
+  `SelectionSummary` and `TableSelectionStrings`.
+- `Checkbox` `indeterminate`: the native mixed state, drawn as a dash and announced as "mixed".
+- `NumberField` and `DateRangeField` show a message that appears on leaving the field only once a press has ended,
+  so the message does not move a button away from the click.
+
+### Known limits
+
+- Cancelling a form reset after it has started can still empty bound fields: Svelte checks too early whether the
+  reset was cancelled. Ask for confirmation before the reset instead.
+- `DateRangeField` with `picker="native"`, a `locale` and `required` does not yet say "required" where the
+  browser shows the library's buttons. `DateField` has the same gap.
+
 ## [9.1.0-alpha.14] - 2026-11-30
 
 Fixes and finishes the components new in 9.1.0-alpha.13 (`FileUpload`, `TableSortHeader`). No prop or export removed
