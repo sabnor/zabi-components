@@ -33,6 +33,7 @@
     import SidebarShellHarness from "./SidebarShellHarness.svelte";
     import SortableListHarness from "./SortableListHarness.svelte";
     import StepperHarness from "./StepperHarness.svelte";
+    import PaginationHarness from "./PaginationHarness.svelte";
     import StringsHarness from "./StringsHarness.svelte";
     import ZabiStringsProbe from "./ZabiStringsProbe.svelte";
 
@@ -66,6 +67,8 @@
         <SortableListHarness />
     {:else if kind === "Stepper"}
         <StepperHarness />
+    {:else if kind === "Pagination"}
+        <PaginationHarness />
     {:else if kind === "Gallery"}
         <!-- `label` is the app's: the viewer's name, "Photo viewer" by default. -->
         <GalleryHarness initialOpen label="Bilder" />

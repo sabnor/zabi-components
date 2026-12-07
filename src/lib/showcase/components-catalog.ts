@@ -9045,6 +9045,138 @@ pushToast({
                 ],
             },
             {
+                name: "Pagination",
+                category: "molecules",
+                description:
+                    "Page navigation for tables and lists: numbered pages with Previous and Next, as buttons or as real links. The app owns the data and the page.",
+                props: [
+                    {
+                        name: "pageCount",
+                        type: "number",
+                        required: true,
+                        description:
+                            "How many pages there are. Nothing is rendered for fewer than 2; if the row goes away while focus is in it, the app has to move focus. A fraction is dropped (4.9 is 4 pages). A total that is not a finite number is 0 pages. Any large total is fine. Page numbers are plain digits, not formatted for a locale, so they match on the server and in the browser.",
+                    },
+                    {
+                        name: "page",
+                        type: "number",
+                        required: false,
+                        defaultValue: "1",
+                        description:
+                            "The current page, counted from 1. Bindable. A value outside the pages is shown as the nearest page (below the first: the first; past the last: the last); the bound value is left as given. With href a press never changes it: the address, or the data loaded for it, decides, so pass the page from there. A bind:page that is not connected to the address does not change on a click.",
+                    },
+                    {
+                        name: "onpagechange",
+                        type: "(page: number) => void",
+                        required: false,
+                        description:
+                            "Called with the page a press asked for. As buttons it is called after page has changed. With href it is called for a plain click and page is not changed: the person asked for that page, and the navigation may still be cancelled, fail or end elsewhere. Not called for a press on the current page, or for a link opened with a modifier key.",
+                    },
+                    {
+                        name: "href",
+                        type: "(page: number) => string",
+                        required: false,
+                        description:
+                            "Gives the address of a page. Every page, Previous and Next is then a real link: Cmd-click works, and so does the row without JavaScript. Left out, they are buttons. A plain click follows the link and calls onpagechange, but leaves page to the app, so a cancelled, refused or failed navigation leaves the row on the page that is really shown. Keep filters and sorting in the address too. SvelteKit puts focus on the page after a navigation unless data-sveltekit-keepfocus is on the Pagination.",
+                    },
+                    {
+                        name: "siblings",
+                        type: "number",
+                        required: false,
+                        defaultValue: "1",
+                        description:
+                            "Pages shown either side of the current one, from 0 to 5. With more than 2 * siblings + 5 pages the row is always that long, so it does not change length as someone steps through it. A gap never hides a single page: that page is shown.",
+                    },
+                    {
+                        name: "label",
+                        type: "string",
+                        required: false,
+                        defaultValue: "Pagination",
+                        description:
+                            "Accessible name of the navigation landmark. Give each one on a page its own name, such as Orders pages. Translate the default with strings.",
+                    },
+                    {
+                        name: "strings",
+                        type: "Partial<PaginationStrings>",
+                        required: false,
+                        description:
+                            "Overrides for the built-in strings: label, previous, next, pageLabel (the name of a page's control, a function) and status (read out when the page changes, a function). Two paginations for one table each read the page out.",
+                    },
+                    {
+                        name: "class",
+                        type: "string",
+                        required: false,
+                        description: "Extra classes for the nav element. Other attributes land on it as well.",
+                    },
+                ],
+                examples: [
+                    {
+                        title: "Basic pagination",
+                        description:
+                            "Buttons, with the page bound and the rows the app shows worked out from it. Previous and Next are unavailable at the two ends",
+                        code: `<script lang="ts">
+    const perPage = 10;
+    let page = $state(1);
+    const rows = $derived(orders.slice((page - 1) * perPage, page * perPage));
+</script>
+
+<Table {rows} />
+<Pagination bind:page pageCount={Math.ceil(orders.length / perPage)} label="Orders pages" />`,
+                    },
+                    {
+                        title: "Links",
+                        description:
+                            "With href every control is a real link, so Cmd-click and the row without JavaScript both work. The page comes from the address and the app loads the data for it; a click does not change page by itself, so a cancelled or failed navigation cannot leave the row on the wrong page. Filters and sorting stay in the address by copying it",
+                        code: `<script lang="ts">
+    import { page as route } from "$app/state";
+
+    let { data } = $props();
+
+    /** The address of a page: this one, with only the page number changed, so ?status=open&sort=date stay. */
+    function addressOf(n: number) {
+        const query = new URLSearchParams(route.url.searchParams);
+        query.set("page", String(n));
+        return \`\${route.url.pathname}?\${query}\`;
+    }
+</script>
+
+<!-- page comes from the load for the address, not from a binding. data-sveltekit-keepfocus keeps focus on the
+     control after the navigation, and the control moves it to the current page if Next or Previous went away. -->
+<Pagination
+    page={data.page}
+    pageCount={data.pageCount}
+    href={addressOf}
+    label="Orders pages"
+    data-sveltekit-keepfocus
+/>`,
+                    },
+                    {
+                        title: "Large totals and siblings",
+                        description:
+                            "A thousand pages is the same short row: the first and last page, the current one and its siblings, and a gap where pages are left out. A gap that would hide one page shows that page",
+                        code: `<Pagination bind:page pageCount={1000} />
+<Pagination bind:page pageCount={1000} siblings={2} />
+<Pagination bind:page pageCount={1000} siblings={0} />`,
+                    },
+                    {
+                        title: "Translated",
+                        description:
+                            "Every built-in string is replaceable. The visible text of a page is its number, so pageLabel only changes what a screen reader says",
+                        code: `<Pagination
+    bind:page
+    pageCount={12}
+    strings={{
+        label: "Sidnumrering",
+        previous: "Föregående",
+        next: "Nästa",
+        pageLabel: (page) => \`Sida \${page}\`,
+        status: (page, total) => \`Sida \${page} av \${total}\`,
+    }}
+/>`,
+                    },
+                ],
+            },
+            {
                 name: "AvatarGroup",
                 category: "molecules",
                 description:

@@ -1,0 +1,316 @@
+<script lang="ts">
+    import { mergeStrings } from "../util/ready-made-strings.js";
+    import { zabiStringsFor } from "../util/zabi-strings.js";
+    import ChevronLeft from "@lucide/svelte/icons/chevron-left";
+    import ChevronRight from "@lucide/svelte/icons/chevron-right";
+    import { untrack } from "svelte";
+    import type { HTMLAttributes } from "svelte/elements";
+    import { cn } from "../util/cn.js";
+    import { inSkeletonGroup } from "../util/skeleton.js";
+    import {
+        PAGINATION_STRINGS,
+        clampPage,
+        normalizePageCount,
+        paginationRange,
+        type PaginationStrings,
+    } from "../util/pagination.js";
+    import Button from "../atoms/Button.svelte";
+
+    /** Other attributes (`data-*`, `id`, `aria-labelledby`, ...) land on the `<nav>`. */
+    type Props = Omit<HTMLAttributes<HTMLElement>, "class"> & {
+        /** Extra classes for the `<nav>`. */
+        class?: string;
+        /**
+         * The current page, counted from 1; supports `bind:page`. A value
+         * outside the pages is shown as the nearest page (below the first:
+         * the first; past the last: the last) and the bound value is left as
+         * it was given.
+         *
+         * With `href` a press never changes it: the address, or the data the
+         * app loads for it, decides which page is current, so pass the page
+         * from there (`page={data.page}`). A `bind:page` that is not
+         * connected to the address does not change on a click.
+         */
+        page?: number;
+        /**
+         * How many pages there are. Nothing is rendered for fewer than 2: a
+         * list that fits on one page has nowhere to go. A fraction is
+         * dropped (4.9 is 4 pages, 1.9 is 1 page and so nothing), and a total
+         * that is not a finite number is 0 pages. If the row goes away while
+         * focus is in it, the app has to put focus somewhere.
+         *
+         * The page numbers are drawn as plain digits, not formatted for a
+         * locale: a formatted number can differ between the server and the
+         * browser, which breaks hydration, and the app knows its own
+         * language. A spoken name such as "Page 1,000" comes from
+         * `strings.pageLabel`.
+         */
+        pageCount: number;
+        /**
+         * Called with the page a press asked for. Not called for a press on
+         * the current page.
+         *
+         * As buttons (no `href`) it is called after `page` has changed.
+         *
+         * With `href` it is called for a plain click on a link, and `page` is
+         * NOT changed: the person asked for that page, and the navigation may
+         * still be cancelled, fail or end somewhere else. Do not take the
+         * call for the page having changed; use it to start loading or to
+         * record the request, or leave it out. A click with a modifier key,
+         * or the middle button, only follows the link and does not call it.
+         */
+        onpagechange?: (page: number) => void;
+        /**
+         * Gives the address of a page, which makes every page, Previous and
+         * Next a real link: Cmd-click and "open in new tab" work, and so does
+         * the row without JavaScript. Left out, they are buttons.
+         *
+         * With it the address is the one source of truth. A plain click
+         * follows the link and calls `onpagechange`, but `page` stays as the
+         * app passed it until the app passes another, so a cancelled
+         * (`beforeNavigate`), refused or failed navigation leaves the row on
+         * the page that is really shown. Keep filters and sorting in the
+         * address too, and build it from the current one:
+         * `href={(n) => { const q = new URLSearchParams(url.searchParams); q.set("page", String(n)); return "?" + q; }}`.
+         *
+         * SvelteKit puts focus on the page after a navigation unless
+         * `data-sveltekit-keepfocus` is on the Pagination (other attributes
+         * land on the `<nav>`).
+         */
+        href?: (page: number) => string;
+        /** Pages shown either side of the current one, from 0 to 5. */
+        siblings?: number;
+        /** Accessible name of the navigation landmark. Default: the `label` string, "Pagination". */
+        label?: string;
+        /** Overrides for the built-in strings. */
+        strings?: Partial<PaginationStrings>;
+    };
+
+    let {
+        class: className = "",
+        page = $bindable<Exclude<Props["page"], undefined>>(),
+        pageCount,
+        onpagechange,
+        href,
+        siblings = 1,
+        label,
+        strings,
+        ...restProps
+    }: Props = $props();
+
+    // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
+    // one that has a fallback (`props_invalid_value`), and a page that throws
+    // while it hydrates never becomes interactive. The default is applied
+    // here instead: at once, for the server and the first render, and again
+    // whenever a parent hands back `undefined`.
+    const applyDefaults = () => {
+        if (page === undefined) page = 1;
+    };
+    applyDefaults();
+    $effect.pre(applyDefaults);
+
+    /** The app-wide words for this component, from a `ZabiStringsProvider` above it, if there is one. */
+    const provided = zabiStringsFor("pagination");
+    const text = $derived(mergeStrings(PAGINATION_STRINGS, provided(), strings));
+    const total = $derived(normalizePageCount(pageCount));
+    /** The page shown as current: `page` held within the pages. */
+    const shown = $derived(clampPage(page, total));
+    const items = $derived(paginationRange({ current: shown, total, siblings }));
+    const hasPrevious = $derived(shown > 1);
+    const hasNext = $derived(shown < total);
+
+    /** The `<nav>`. Not state: the effects below read it, and must not run again because it was set. */
+    // svelte-ignore non_reactive_update
+    let root: HTMLElement | undefined;
+    /** Links or buttons: a change of kind replaces every control, so it is a change for the focus effects; the function itself is not (an inline one is new on every update of the parent). */
+    const linked = $derived(!!href);
+
+    /**
+     * A press on a page, Previous or Next. A link (`href`) pressed with a
+     * modifier key, or the middle button, is the browser's to open elsewhere
+     * and changes nothing here. A button has no such meaning for a modifier:
+     * a Shift-click on a button is a press.
+     *
+     * As buttons the press is the change: `page` is set, then `onpagechange`
+     * is called. With `href` the address decides: `page` is left to the app,
+     * and `onpagechange` says what was asked for.
+     */
+    function go(target: number, event: MouseEvent) {
+        if (
+            href &&
+            (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+        ) {
+            return;
+        }
+        const next = clampPage(target, total);
+        if (next === shown) return;
+        if (!href) page = next;
+        onpagechange?.(next);
+    }
+
+    /**
+     * Focus, for a press and for a change from outside alike (including a
+     * navigation that ends later). Previous and Next are `disabled` when there
+     * is nowhere to go, and a disabled control cannot keep focus: pressing
+     * Next on the second last page, or the app setting the page to the last
+     * one, would leave focus on `<body>` (or, in some browsers, on a disabled
+     * button that is not a Tab stop).
+     *
+     * So before each update the control of this row that has focus is
+     * remembered, and after it, if that control is unavailable or gone and
+     * focus has not gone anywhere else, focus goes to the current page, which
+     * is in the row whenever the row is drawn. Focus that is elsewhere on the
+     * page, or on another control of the row, is left alone, and nothing
+     * happens on mount. If the whole row goes away (fewer than 2 pages) while
+     * it has focus, there is no page to move to: the app has to move focus.
+     */
+    let focused: HTMLElement | null = null;
+    /** This component put focus on the current page in the latest update. */
+    let movedFocus = false;
+
+    $effect.pre(() => {
+        // The values that change what is drawn: this runs before it is.
+        void [shown, total, siblings, linked];
+        const active = document.activeElement;
+        focused = root && active instanceof HTMLElement && root.contains(active) ? active : null;
+    });
+
+    $effect(() => {
+        void [shown, total, siblings, linked];
+        movedFocus = false;
+        const before = focused;
+        focused = null;
+        if (!before || !root) return;
+        const active = document.activeElement;
+        const unavailable =
+            !before.isConnected ||
+            (before as HTMLButtonElement).disabled ||
+            before.getAttribute("aria-disabled") === "true";
+        const stillThere = !active || active === document.body || active === before;
+        if (!unavailable || !stillThere) return;
+        const current = root.querySelector<HTMLElement>('[aria-current="page"]');
+        if (current) {
+            current.focus();
+            movedFocus = true;
+        }
+    });
+
+    /** Inside a `SkeletonGroup` the group is the one status; a second one in it would be a live region in a live region. */
+    const inGroup = inSkeletonGroup();
+
+    /**
+     * Read out once when the page changes, and never for the first render,
+     * for the row first appearing (fewer than 2 pages before), or when focus
+     * was just put on the current page: focus reads that out by itself. With
+     * `href` that is when the app passes the new page, so a navigation that
+     * is cancelled or fails says nothing.
+     *
+     * Every Pagination says the page it is on: two for the same table (above
+     * and below) both announce it.
+     */
+    let announced = $state("");
+    let previous: number | undefined;
+    let previousTotal = 0;
+
+    $effect(() => {
+        const current = shown;
+        const count = total;
+        // Whatever an earlier run said is over: its timer was cancelled by this run, so it would
+        // otherwise stay, and a page that is no longer the current one (or a total that is no
+        // longer the total) would be left in the status for good. Every path below starts here.
+        untrack(() => (announced = ""));
+        const first = previous === undefined || previous < 1 || previousTotal < 2;
+        const same = current === previous;
+        previous = current;
+        previousTotal = count;
+        if (first || same || current < 1) return;
+        if (movedFocus) return;
+        announced = untrack(() => text.status(current, count));
+        // Taken away again, so the list stays the one place the pages are read from.
+        const timer = setTimeout(() => (announced = ""), 3000);
+        return () => clearTimeout(timer);
+    });
+
+    /** The same on every control; the box is the Button's, 32px and 44px on a coarse pointer. */
+    const PAGE_BOX = "min-w-8 px-2 tabular-nums pointer-coarse:min-w-11";
+    /**
+     * The current page is told apart by its fill, which forced colours take
+     * away (Button only gives a fill variant a 1px border there). An outline
+     * stays: the same mark as Chip and BottomTabBar.
+     */
+    const CURRENT_MARK =
+        "forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[color:Highlight]";
+</script>
+
+{#if total > 1}
+    <nav
+        bind:this={root}
+        class={cn("pagination", className)}
+        data-pagination
+        aria-label={restProps["aria-labelledby"] ? undefined : (label ?? text.label)}
+        {...restProps}
+    >
+        <!-- `role`, because a list without bullets loses its role in Safari.
+        The row wraps instead of overflowing: at 320px the nine controls of
+        the default row do not fit on one line. -->
+        <ul class="m-0 flex min-w-0 list-none flex-wrap items-center justify-center gap-1 p-0" role="list">
+            <li class="flex">
+                <Button
+                    variant="outline"
+                    size="sm"
+                    class="min-w-8 px-2 pointer-coarse:min-w-11 sm:px-3"
+                    disabled={!hasPrevious}
+                    href={href ? href(Math.max(1, shown - 1)) : undefined}
+                    aria-label={text.previous}
+                    data-pagination-previous
+                    onclick={(event) => go(shown - 1, event)}
+                >
+                    <ChevronLeft class="size-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
+                    <span class="hidden sm:inline" aria-hidden="true">{text.previous}</span>
+                </Button>
+            </li>
+            {#each items as item (item.type === "page" ? item.page : item.key)}
+                {#if item.type === "page"}
+                    <li class="flex">
+                        <Button
+                            variant={item.current ? "primary" : "ghost"}
+                            size="sm"
+                            class={item.current ? `${PAGE_BOX} ${CURRENT_MARK}` : PAGE_BOX}
+                            href={href ? href(item.page) : undefined}
+                            aria-label={text.pageLabel(item.page, total)}
+                            aria-current={item.current ? "page" : undefined}
+                            data-page={item.page}
+                            onclick={(event) => go(item.page, event)}
+                        >
+                            {item.page}
+                        </Button>
+                    </li>
+                {:else}
+                    <!-- Not focusable, and not read: it stands for pages the
+                    list does not name. -->
+                    <li class="flex min-w-8 items-center justify-center text-sm text-description pointer-coarse:min-w-11" aria-hidden="true" data-pagination-gap>
+                        &hellip;
+                    </li>
+                {/if}
+            {/each}
+            <li class="flex">
+                <Button
+                    variant="outline"
+                    size="sm"
+                    class="min-w-8 px-2 pointer-coarse:min-w-11 sm:px-3"
+                    disabled={!hasNext}
+                    href={href ? href(Math.min(total, shown + 1)) : undefined}
+                    aria-label={text.next}
+                    data-pagination-next
+                    onclick={(event) => go(shown + 1, event)}
+                >
+                    <span class="hidden sm:inline" aria-hidden="true">{text.next}</span>
+                    <ChevronRight class="size-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
+                </Button>
+            </li>
+        </ul>
+        {#if !inGroup}
+            <span class="sr-only" role="status" data-pagination-status>{announced}</span>
+        {/if}
+    </nav>
+{/if}

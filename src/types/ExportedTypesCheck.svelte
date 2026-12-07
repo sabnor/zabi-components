@@ -45,6 +45,7 @@
     import PhotoGrid from "../components/molecules/PhotoGrid.svelte";
     import PhotoViewer from "../components/molecules/PhotoViewer.svelte";
     import Stepper from "../components/molecules/Stepper.svelte";
+    import Pagination from "../components/molecules/Pagination.svelte";
     import Avatar from "../components/atoms/Avatar.svelte";
     import AvatarGroup from "../components/molecules/AvatarGroup.svelte";
     import LineChart from "../components/molecules/LineChart.svelte";
@@ -89,6 +90,7 @@
         PhotoGridProps,
         PhotoViewerProps,
         StepperProps,
+        PaginationProps,
         AvatarProps,
         AvatarGroupProps,
         LineChartProps,
@@ -136,6 +138,7 @@
         photoGrid?: PhotoGridProps;
         photoViewer?: PhotoViewerProps;
         stepper?: StepperProps;
+        pagination?: PaginationProps;
         avatar?: AvatarProps;
         avatarGroup?: AvatarGroupProps;
         lineChart?: LineChartProps;
@@ -182,6 +185,7 @@
         photoGrid = { photos: [] },
         photoViewer = { photos: [] },
         stepper = { steps: [] },
+        pagination = { pageCount: 1 },
         avatar = { name: "" },
         avatarGroup = { people: [] },
         lineChart,
@@ -228,6 +232,7 @@
 <PhotoGrid {...photoGrid} />
 <PhotoViewer {...photoViewer} />
 <Stepper {...stepper} />
+<Pagination {...pagination} />
 <Avatar {...avatar} />
 <AvatarGroup {...avatarGroup} />
 {#if lineChart}<LineChart {...lineChart} />{/if}

@@ -129,6 +129,8 @@ export type {
     StepperStepState,
     StepperStrings,
 } from '../util/stepper.js';
+export { default as Pagination } from './Pagination.svelte';
+export type { PaginationItem, PaginationStrings } from '../util/pagination.js';
 export * from './toast-store.js';
 export { DEFAULT_TOASTER_STRINGS, TOAST_DURATIONS } from '../util/toaster.js';
 export type { ToasterStrings, ToasterMode, ToastPauseChange, ToastDuration } from '../util/toaster.js';

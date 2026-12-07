@@ -36,6 +36,7 @@ import RadioGroup from "../src/components/molecules/RadioGroup.svelte";
 import SegmentedControl from "../src/components/molecules/SegmentedControl.svelte";
 import SidebarFooter from "../src/components/molecules/SidebarFooter.svelte";
 import SlideUp from "../src/components/molecules/SlideUp.svelte";
+import Pagination from "../src/components/molecules/Pagination.svelte";
 import Stepper from "../src/components/molecules/Stepper.svelte";
 import SwipeableListItem from "../src/components/molecules/SwipeableListItem.svelte";
 import Tabs from "../src/components/molecules/Tabs.svelte";
@@ -124,6 +125,7 @@ const cases: Case[] = [
     // Tabs goes on from its default to the first tab, as it always has.
     { name: "Tabs", component: Tabs, prop: "activeTab", becomes: "a", props: { tabs: [{ id: "a", label: "A" }] } },
     { name: "Stepper", component: Stepper, prop: "current", becomes: 0, props: { steps: ["One", "Two"] } },
+    { name: "Pagination", component: Pagination, prop: "page", becomes: 1, props: { pageCount: 5 } },
     { name: "Calendar", component: Calendar, prop: "selected", becomes: null },
     { name: "ImageUpload", component: ImageUpload, prop: "value", becomes: null },
     { name: "MediaGrid selected", component: MediaGrid, prop: "selected", becomes: null, props: { ...media } },

@@ -41,6 +41,7 @@ import type {
     ContactFormStrings,
     PropsTableStrings,
 } from "./ready-made-strings.js";
+import type { PaginationStrings } from "./pagination.js";
 import type { SelectStrings } from "./select.js";
 import type { SkeletonStrings } from "./skeleton.js";
 import type {
@@ -174,6 +175,7 @@ export interface ZabiStrings {
     imageUpload?: Partial<ImageUploadTexts>;
     mediaGrid?: Partial<MediaGridStrings>;
     photoGrid?: Partial<PhotoGridStrings>;
+    pagination?: Partial<PaginationStrings>;
     photoViewer?: Partial<PhotoViewerStrings>;
     propsTable?: Partial<PropsTableStrings>;
     progress?: Partial<ProgressStrings>;

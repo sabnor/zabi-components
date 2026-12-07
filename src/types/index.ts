@@ -58,6 +58,7 @@ import type {
     StepperLayout,
     StepperStrings,
 } from '../components/util/stepper.js';
+import type { PaginationStrings } from '../components/util/pagination.js';
 import type { SegmentedControlOption } from '../components/util/segmented-control.js';
 
 export type ZabiComponent<T extends Record<string, any> = Record<string, any>, E extends Record<string, any> = Record<string, any>> = Component<T, E>;
@@ -1363,6 +1364,31 @@ export interface StepperProps extends Omit<HTMLAttributes<HTMLElement>, 'class'>
     onstepchange?: (index: number) => void;
 }
 
+// Pagination component props
+export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
+    class?: string;
+    /**
+     * The current page, counted from 1. Bindable. A value outside the pages is shown as the nearest page; the bound value is left as given.
+     * With `href` a press never changes it: the address, or the data loaded for it, decides, so pass the page from there.
+     */
+    page?: number;
+    /** How many pages there are. Nothing is rendered for fewer than 2. A fraction is dropped. */
+    pageCount: number;
+    /**
+     * Called with the page a press asked for. As buttons it is called after `page` has changed. With `href` it is called for a
+     * plain click and `page` is not changed: the navigation may still be cancelled or fail.
+     */
+    onpagechange?: (page: number) => void;
+    /** The address of a page: makes every page, Previous and Next a real link. The address is then the source of truth for `page`. */
+    href?: (page: number) => string;
+    /** Pages shown either side of the current one, from 0 to 5. */
+    siblings?: number;
+    /** Accessible name of the navigation landmark. */
+    label?: string;
+    /** Overrides for the built-in strings. */
+    strings?: Partial<PaginationStrings>;
+}
+
 // Avatar component props
 export interface AvatarProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'class' | 'role' | 'aria-label'> {
     /** The person's name: the accessible name, and where the initials come from. */
@@ -1549,3 +1575,4 @@ export type BarChart = ZabiComponent<BarChartProps>;
 export type PieChart = ZabiComponent<PieChartProps>;
 export type Sparkline = ZabiComponent<SparklineProps>;
 export type Stepper = ZabiComponent<StepperProps>;
+export type Pagination = ZabiComponent<PaginationProps>;
