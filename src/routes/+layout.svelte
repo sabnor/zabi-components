@@ -68,8 +68,14 @@
     />
 </svelte:head>
 
-<!-- The labs under /chaos-lab that test a TopNavbar of their own leave this one out. -->
-{#if $page.url.pathname !== "/chaos-lab" && $page.url.pathname !== "/chaos-lab/top-navbar"}
+<!-- The labs under /chaos-lab that test a TopNavbar of their own leave this one out, and so does the
+     table selection lab: this sticky site header would cover the focused control, and the lab asks
+     whether the table's own bar does. -->
+{#if
+    $page.url.pathname !== "/chaos-lab" &&
+    $page.url.pathname !== "/chaos-lab/top-navbar" &&
+    $page.url.pathname !== "/chaos-lab/table-selection"
+}
     <TopNavbar
         brand="Zabi Components"
         brandHref="/"

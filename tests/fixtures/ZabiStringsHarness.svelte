@@ -18,6 +18,7 @@
     import ImageUpload from "../../src/components/molecules/ImageUpload.svelte";
     import UnsavedChangesBar from "../../src/components/molecules/UnsavedChangesBar.svelte";
     import SwipePullHarness from "./SwipePullHarness.svelte";
+    import TableSelectionHarness from "./TableSelectionHarness.svelte";
     import SlideUp from "../../src/components/molecules/SlideUp.svelte";
     import Toaster from "../../src/components/molecules/Toaster.svelte";
     import { pushToast } from "../../src/components/molecules/toast-store.js";
@@ -131,6 +132,9 @@
         <Skeleton />
     {:else if kind === "FileUpload"}
         <FileUpload label="Bild" accept=".se" />
+    {:else if kind === "TableSelection"}
+        <!-- Two of the rows selected: the bar is up, with its count. -->
+        <TableSelectionHarness initial={["a", "b"]} stacked />
     {:else if kind === "ImageUpload"}
         <ImageUpload label="Bild" />
     {:else if kind === "UnsavedChangesBar"}

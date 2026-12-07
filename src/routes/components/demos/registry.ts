@@ -47,6 +47,7 @@ import BarChartDemo from "./BarChartDemo.svelte";
 import PieChartDemo from "./PieChartDemo.svelte";
 import FileUploadDemo from "./FileUploadDemo.svelte";
 import TableSortHeaderDemo from "./TableSortHeaderDemo.svelte";
+import TableSelectionDemo from "./TableSelectionDemo.svelte";
 import type { DemoRendererProps } from "./types";
 
 const registry: Record<string, Component<DemoRendererProps>> = {
@@ -98,6 +99,10 @@ const registry: Record<string, Component<DemoRendererProps>> = {
     PieChart: PieChartDemo,
     FileUpload: FileUploadDemo,
     TableSortHeader: TableSortHeaderDemo,
+    // One demo for the three parts: sorting, selection and stacked rows together.
+    TableSelectAll: TableSelectionDemo,
+    TableRowSelect: TableSelectionDemo,
+    TableBulkBar: TableSelectionDemo,
 };
 
 export function getComponentDemo(

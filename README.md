@@ -435,8 +435,8 @@ and outside a provider everything is as it was. The entries are `alert`,
 `progress`, `propsTable`, `pullToRefresh`, `rating`, `select`,
 `sidebarAccountPanel`, `sidebarBrandHeader`, `sidebarFooter`,
 `sidebarNavigation`, `skeleton`, `sortableList`, `stepper`,
-`swipeableListItem`, `themeToggle`, `timeField`, `toast`, `toaster`,
-`topNavbar` and `unsavedChangesBar`; the type is `ZabiStrings`, and `ZabiCommonStrings`
+`swipeableListItem`, `tableSelection`, `themeToggle`, `timeField`, `toast`,
+`toaster`, `topNavbar` and `unsavedChangesBar`; the type is `ZabiStrings`, and `ZabiCommonStrings`
 lists the common words. For Alert, CodeBlock, ImageUpload, Toast and
 UnsavedChangesBar the entry's keys are the names of their text props
 (`alert: { closeLabel }`, `codeBlock: { copyLabel, copiedLabel }`). Leave out what the app does not
@@ -491,6 +491,9 @@ A `strings` key and an older prop for the same text: the prop wins.
 | SidebarPanel | `ariaLabel`, `title`, `subtitle`, `searchPlaceholder`, `emptyStateTitle`, `emptyStateDescription`, `selectLabel`, `closeLabel` |
 | SidebarShell | `ariaLabel` |
 | Skeleton | `aria-label` |
+| TableBulkBar | `strings` (`selected` takes the count, so each language does its own plural) |
+| TableRowSelect | `label` (the row's own name; "Select" and the rest come from the `tableSelection` entry) |
+| TableSelectAll | `label` |
 | ThemeToggle | `labels` |
 | Toast | `closeLabel` |
 | Toaster | `strings`, `aria-label` |

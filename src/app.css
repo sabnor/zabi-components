@@ -3051,6 +3051,25 @@ body {
   }
 }
 
+/* A selected row of a table with `TableRowSelect`: a tint, with the tick in
+   the row's checkbox as the mark that does not rest on colour. Only a row
+   with that cell matches, so other tables are as they were. In the layer, so
+   a `bg-*` on the row wins. */
+@layer components {
+  tr:has(> .table-select-cell :checked) {
+    background-color: color-mix(in srgb, var(--color-action-primary) 8%, transparent);
+  }
+}
+
+/* Forced colours drop the tint, so the selected row is outlined instead. The
+   tick in its checkbox says it as well. Outside the layers, like the rules below. */
+@media (forced-colors: active) {
+  tr:has(> .table-select-cell :checked) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
 /* ========================================
    SWITCH AND TICK BOXES IN FORCED COLOURS
    ========================================
@@ -3127,6 +3146,15 @@ body {
   .selection-control-label-row-interaction:has(:disabled) {
     opacity: 1;
     color: GrayText;
+  }
+  /* The dash of a mixed Checkbox: the same pair as a tick. */
+  .selection-control-mixed {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+  .selection-control-shell:has(:disabled) .selection-control-mixed {
+    background-color: GrayText;
+    color: Canvas;
   }
 }
 

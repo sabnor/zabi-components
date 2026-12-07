@@ -5,7 +5,13 @@
     import SelectionControl from "./SelectionControl.svelte";
     import type { SelectionControlMarkProps } from "./SelectionControl.svelte";
 
-    /** Other attributes (`required`, `data-*`, `aria-*`, ...) land on the `<input>`. */
+    /**
+     * Other attributes (`required`, `data-*`, `aria-*`, ...) land on the `<input>`.
+     * `indeterminate` is the native mixed state, for a box that stands for a
+     * partly chosen set (TableSelectAll): drawn as a dash, announced as
+     * "mixed", and cleared by the browser on the next press. It is a
+     * property, not a value: set it from your own state.
+     */
     type Props = Omit<
         HTMLInputAttributes,
         "class" | "id" | "name" | "value" | "disabled" | "checked" | "type" | "onchange"
@@ -79,6 +85,7 @@
         description,
         descriptionSpoken,
         controlPosition = "start",
+        indeterminate,
         ...restProps
     }: Props = $props();
 
@@ -123,6 +130,22 @@
                 d="M5 13l4 4L19 7"
             />
         </svg>
+        <!-- A mixed state is drawn as a dash on the filled box: a different shape
+             from the tick, so it does not rest on colour. The fill covers the
+             border, and forced colours restate it in app.css. Only there for a
+             Checkbox that is given `indeterminate`: the prop is the supported
+             way. A page that sets the native property by itself gets the
+             browser's "mixed" for assistive technology but no dash. -->
+        {#if indeterminate != null}
+            <span
+                class="selection-control-mixed pointer-events-none absolute -inset-0.5 z-10 flex items-center justify-center rounded-[inherit] bg-(color:--color-control-checked,var(--color-action-primary)) text-(color:--color-control-checked-text,var(--color-action-primary-text)) opacity-0 group-has-[input:indeterminate]/control:opacity-100"
+                aria-hidden="true"
+            >
+                <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-width="2.5" d="M6 12h12" />
+                </svg>
+            </span>
+        {/if}
     {/if}
 {/snippet}
 
@@ -147,4 +170,5 @@
     {controlPosition}
     class={className}
     {...restProps}
+    {...indeterminate == null ? {} : { indeterminate }}
 />

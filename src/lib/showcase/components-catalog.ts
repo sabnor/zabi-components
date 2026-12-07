@@ -3175,6 +3175,54 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 ],
             },
             {
+                name: "TableSelectAll",
+                category: "atoms",
+                description:
+                    "The select-all header cell for Table. A mixed box for a partial selection; the app keeps the selection and applies the change.",
+                props: [
+                    { name: "selected", type: "number", required: true, description: "How many of the selectable rows are selected" },
+                    { name: "total", type: "number", required: true, description: "How many rows can be selected; the box is disabled at 0" },
+                    { name: "onchange", type: "(checked: boolean, event: Event) => void", required: false, description: "Pressed: true selects all, false clears. A press while mixed selects all" },
+                    { name: "label", type: "string", required: false, defaultValue: "Select all rows", description: "The box's name. Drawn beside it in a stacked table, hidden from view otherwise" },
+                    { name: "disabled", type: "boolean", required: false, defaultValue: "false", description: "Disables the box" },
+                    { name: "class", type: "string", required: false, defaultValue: '""', description: "Extra classes on the header cell" },
+                ],
+                variants: [],
+                examples: [
+                    {
+                        title: "Default",
+                        description: "The first header cell of a table with row checkboxes. Stays in view when the table is stacked.",
+                        code: `<TableSelectAll selected={summary.count} total={summary.total} onchange={(all) => (selected = all ? new Set(enabledIds) : new Set())} />`,
+                    },
+                ],
+            },
+            {
+                name: "TableRowSelect",
+                category: "atoms",
+                description:
+                    "A row's checkbox cell for Table, named from the row so every box has its own name. The app keeps the selection.",
+                props: [
+                    { name: "label", type: "string", required: true, description: "The row's own name, such as a customer; the box is named Select and this" },
+                    { name: "checked", type: "boolean", required: false, defaultValue: "false", description: "Whether the row is selected, from the app's selection" },
+                    { name: "disabled", type: "boolean", required: false, defaultValue: "false", description: "A row that cannot be selected; the box is dimmed and not focusable" },
+                    { name: "name", type: "string", required: false, description: "Submitted with a form, with value" },
+                    { name: "value", type: "string", required: false, description: "Submitted with a form, as the row's id" },
+                    { name: "onchange", type: "(checked: boolean, event: Event) => void", required: false, description: "Pressed: add or remove the row in the app's selection" },
+                    { name: "class", type: "string", required: false, defaultValue: '""', description: "Extra classes on the cell" },
+                ],
+                variants: [],
+                examples: [
+                    {
+                        title: "Default",
+                        description: "The first cell of a row. A selected row is tinted, and the tick says it without colour.",
+                        code: `<tr>
+    <TableRowSelect label={row.customer} checked={selected.has(row.id)} onchange={(on) => toggle(row.id, on)} />
+    <td data-label="Customer">{row.customer}</td>
+</tr>`,
+                    },
+                ],
+            },
+            {
                 name: "Toggle",
                 category: "atoms",
                 description:
@@ -7812,6 +7860,39 @@ pushToast({
         <p class="mt-1 text-sm text-description">{note.text}</p>
     {/each}
 </Drawer>`,
+                    },
+                ],
+            },
+            {
+                name: "TableBulkBar",
+                category: "molecules",
+                description:
+                    "The bar for acting on the selected rows of a Table: the count, Clear, and the buttons you give it.",
+                props: [
+                    { name: "count", type: "number", required: true, description: "How many rows are selected; the bar shows while it is above 0" },
+                    { name: "onclear", type: "() => void", required: false, description: "Clear was pressed: empty the selection" },
+                    { name: "actions", type: "Snippet", required: false, description: "The action buttons, placed before Clear" },
+                    { name: "returnFocus", type: "() => HTMLElement | null | undefined", required: false, description: "Where focus goes when the bar goes and the box it came from is gone; default is the table's first control" },
+                    { name: "tableId", type: "string", required: false, description: "The id of this bar's table, for focus after a delete; needed with two tables or the bar between them" },
+                    { name: "strings", type: "Partial<TableSelectionStrings>", required: false, description: "Replaces the default texts; selected takes the count, for its plural" },
+                    { name: "class", type: "string", required: false, defaultValue: '""', description: "Extra classes for the bar" },
+                ],
+                variants: [],
+                examples: [
+                    {
+                        title: "Default",
+                        description: "Put it before the table. The count is announced politely, and focus returns to the row's box when the bar goes.",
+                        code: `<TableBulkBar count={summary.count} onclear={() => (selected = new Set())}>
+    {#snippet actions()}
+        <Button variant="danger" size="sm" onclick={() => remove(summary.ids)}>Delete</Button>
+    {/snippet}
+</TableBulkBar>`,
+                    },
+                    {
+                        title: "After the table",
+                        description: "For a long table, put the bar after it: whoever picks a row near the end is already there. It works the same in both places.",
+                        code: `<Table caption="Invoices">…</Table>
+<TableBulkBar count={summary.count} onclear={() => (selected = new Set())}>…</TableBulkBar>`,
                     },
                 ],
             },
