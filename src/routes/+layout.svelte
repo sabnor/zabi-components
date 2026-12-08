@@ -24,6 +24,12 @@
         { label: "GitHub", href: GITHUB_URL },
     ];
 
+    /**
+     * The catalog keeps its sidebar inside the content area, so its skip
+     * target is the `main` beside that sidebar (src/routes/components/+layout.svelte).
+     */
+    const inCatalog = $derived($page.url.pathname.startsWith("/components"));
+
     /** QA pages that render whole app screens; see the note on safe areas below. */
     const isLab = $derived(
         $page.url.pathname.startsWith("/chaos-lab") || $page.url.pathname.startsWith("/phone-lab"),
@@ -68,6 +74,12 @@
     />
 </svelte:head>
 
+<!-- First in the tab order, shown only while it has focus. The labs render
+     app screens of their own and have no site content to skip to. -->
+{#if !isLab}
+    <a href="#content" class="skip-link focus-ring">Skip to content</a>
+{/if}
+
 <!-- The labs under /chaos-lab that test a TopNavbar of their own leave this one out, and so does the
      table selection lab: this sticky site header would cover the focused control, and the lab asks
      whether the table's own bar does. -->
@@ -95,7 +107,10 @@
 {#if isLab}
     {@render children()}
 {:else}
-    <div class="site-content">
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+    <!-- -1 keeps it out of the tab order; it only lets the skip link move
+    focus here, so the next Tab starts in the page. -->
+    <div class="site-content" id={inCatalog ? undefined : "content"} tabindex={inCatalog ? undefined : -1}>
         {@render children()}
     </div>
 {/if}
@@ -140,5 +155,37 @@
     .site-content {
         padding-left: env(safe-area-inset-left, 0px);
         padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    /* The skip link moves focus here; a region this size needs no ring. The
+       margin keeps the jump from sliding the content under the sticky header. */
+    :global(#content) {
+        scroll-margin-top: var(--site-header-height);
+    }
+
+    :global(#content:focus) {
+        outline: none;
+    }
+
+    /* Clipped away until focused, then above the sticky header. Colors are the
+       primary action's, a pair the contrast check covers. */
+    .skip-link {
+        position: fixed;
+        top: calc(0.5rem + env(safe-area-inset-top, 0px));
+        left: calc(0.5rem + env(safe-area-inset-left, 0px));
+        z-index: var(--z-toast);
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+        padding: 0 1rem;
+        border-radius: var(--radius-control, 0.75rem);
+        background-color: var(--color-action-primary);
+        color: var(--color-action-primary-text);
+        font-weight: 600;
+        clip-path: inset(50%);
+    }
+
+    .skip-link:focus {
+        clip-path: none;
     }
 </style>

@@ -57,6 +57,8 @@
         `${SITE_URL}${$page.url.pathname === "/" ? "/" : $page.url.pathname.replace(/\/$/, "")}`,
     );
     const image = `${SITE_URL}/og.png`;
+    const imageAlt =
+        "Zabi Components: accessible Svelte 5 components, themed by tokens.";
 
     /**
      * SoftwareSourceCode rather than SoftwareApplication: the latter only earns
@@ -122,15 +124,13 @@
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta
-        property="og:image:alt"
-        content="Zabi Components: accessible Svelte 5 components, themed by tokens."
-    />
+    <meta property="og:image:alt" content={imageAlt} />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={imageAlt} />
 
     {#each schemas as schema}
         {@html jsonLdTag(schema)}

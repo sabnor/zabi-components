@@ -6,6 +6,7 @@
     import ExternalLink from "@lucide/svelte/icons/external-link";
     import { asset } from "$app/paths";
     import {
+        CHANGELOG_URL,
         GITHUB_URL,
         INSTALL_COMMAND,
         ISSUES_URL,
@@ -26,6 +27,8 @@
         { id: "imports", label: "Import paths" },
         { id: "next", label: "Next steps" },
     ];
+
+    const iconsCode = `npm install @lucide/svelte@">=0.544.0 <1.0.0"`;
 
     const noTailwindCode = `@import "zabi-components/css";`;
 
@@ -56,7 +59,10 @@ import { Modal } from "zabi-components/molecules";
 import { TopNavbar } from "zabi-components/organisms";
 
 // Prop types for your own code.
-import type { ButtonVariant } from "zabi-components/types";`;
+import type { ButtonVariant } from "zabi-components/types";
+
+// The map. It needs maplibre-gl in your app.
+import { MapView } from "zabi-components/map";`;
 
     // A token name is one word, so it moves to the next line whole instead of
     // breaking at a hyphen.
@@ -120,7 +126,7 @@ import type { ButtonVariant } from "zabi-components/types";`;
                         <div class="rounded-2xl border border-border bg-card shadow-sm p-5">
                             <dt class="text-sm font-semibold text-headline">SvelteKit</dt>
                             <dd class="mt-1 text-base leading-7 text-description">
-                                Optional. Version 2 if you use it; components render on the server.
+                                Optional. Version 2 or 3 if you use it; components render on the server.
                             </dd>
                         </div>
                     </dl>
@@ -134,6 +140,18 @@ import type { ButtonVariant } from "zabi-components/types";`;
                         One package. Svelte is the only peer dependency you have to install.
                     </p>
                     <CodeBlock class="mt-6" code={INSTALL_COMMAND} language="bash" />
+
+                    <h3 class="display mt-10 text-xl font-bold text-headline">Icons</h3>
+                    <p class="mt-3 max-w-3xl text-base leading-7 text-description">
+                        The library depends on
+                        <code class={inlineCode}>@lucide/svelte</code> for its own icons. For
+                        the icons in your app, install it at a version inside the range the
+                        library depends on, so both use one copy. Import each icon from its
+                        own file, such as
+                        <code class={inlineCode}>@lucide/svelte/icons/house</code>. The
+                        package's barrel makes a bundler compile every icon.
+                    </p>
+                    <CodeBlock class="mt-4" code={iconsCode} language="bash" />
                 </section>
 
                 <section id="theme" aria-labelledby="theme-title">
@@ -262,6 +280,12 @@ import type { ButtonVariant } from "zabi-components/types";`;
                         want imports to mirror the structure of the library.
                     </p>
                     <CodeBlock class="mt-6" code={importsCode} language="typescript" />
+                    <p class="mt-6 max-w-3xl text-base leading-7 text-description">
+                        <code class={inlineCode}>maplibre-gl</code> is an optional peer
+                        dependency, version 5 or newer. Install it only if you use
+                        <code class={inlineCode}>MapView</code>, which is in no other entry
+                        of the package.
+                    </p>
                 </section>
 
                 <section id="next" aria-labelledby="next-title">
@@ -312,6 +336,20 @@ import type { ButtonVariant } from "zabi-components/types";`;
                             </a>
                         </div>
                     </div>
+                    <p class="mt-6 max-w-3xl text-base leading-7 text-description">
+                        What changed between versions is in the
+                        <a
+                            href={CHANGELOG_URL}
+                            class={textLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >changelog on GitHub<ExternalLink
+                                size={14}
+                                class="ml-1 inline-block shrink-0 align-[-0.1em] opacity-70"
+                                aria-hidden="true"
+                            /><span class="sr-only">(opens in a new tab)</span></a
+                        >.
+                    </p>
                 </section>
             </div>
         </div>

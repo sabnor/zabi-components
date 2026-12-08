@@ -1,5 +1,7 @@
 <script lang="ts">
     import ComponentShowcaseExampleDemos from "../ComponentShowcaseExampleDemos.svelte";
+    import CodeBlock from "../../../components/atoms/CodeBlock.svelte";
+    import Heading from "../../../components/atoms/Heading.svelte";
     import Header from "../../../components/molecules/Header.svelte";
     import Page from "../../../components/molecules/Page.svelte";
     import PropsTable from "../../../components/molecules/PropsTable.svelte";
@@ -63,6 +65,17 @@
         category={component.category}
         variantsStates={component.variants}
     />
+
+    <!-- An h2 at the size of a label, so the live example stays near the top.
+    The side padding is Section's, which keeps the block in line with the
+    sections under it. -->
+    <section class="space-y-2 px-4 sm:px-6 lg:px-8" aria-labelledby="import-title">
+        <Heading level={2} size={6} id="import-title" text="Import" />
+        <CodeBlock
+            code={`import { ${component.name} } from "zabi-components";`}
+            language="typescript"
+        />
+    </section>
 
     <Section
         title="Live example"

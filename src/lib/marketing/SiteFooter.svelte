@@ -4,7 +4,7 @@
     import Badge from "../../components/atoms/Badge.svelte";
     import Heading from "../../components/atoms/Heading.svelte";
     import Text from "../../components/atoms/Text.svelte";
-    import { GITHUB_URL, NPM_URL, STORYBOOK_URL, SITE_NAME, VERSION } from "./content";
+    import { CHANGELOG_URL, GITHUB_URL, NPM_URL, STORYBOOK_URL, SITE_NAME, VERSION } from "./content";
 
     interface FooterLink {
         label: string;
@@ -27,7 +27,7 @@
                 { label: "Storybook", href: STORYBOOK_URL, external: true },
                 { label: "GitHub", href: GITHUB_URL, external: true },
                 { label: "npm", href: NPM_URL, external: true },
-                { label: "Changelog", href: `${GITHUB_URL}/blob/main/CHANGELOG.md`, external: true },
+                { label: "Changelog", href: CHANGELOG_URL, external: true },
             ],
         },
     ];
