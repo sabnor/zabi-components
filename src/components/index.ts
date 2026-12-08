@@ -215,6 +215,9 @@ export type {
 } from './util/stepper.js';
 export { default as Pagination } from './molecules/Pagination.svelte';
 export type { PaginationItem, PaginationStrings } from './util/pagination.js';
+export { default as Breadcrumbs } from './molecules/Breadcrumbs.svelte';
+export { BREADCRUMBS_STRINGS } from './util/breadcrumbs.js';
+export type { BreadcrumbItem, BreadcrumbsStrings } from './util/breadcrumbs.js';
 
 export {
     toastStore,

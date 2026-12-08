@@ -6,6 +6,7 @@ import { createRawSnippet } from "svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import MapView from "../src/components/molecules/MapView.svelte";
+import MapViewStringsHarness from "./fixtures/MapViewStringsHarness.svelte";
 import {
     attributionText,
     boundsOf,
@@ -632,5 +633,44 @@ describe("MapView: the first view drawn is the fit, and onpainted says when it i
         map.fire("idle");
         await waitFor(() => expect(host().getAttribute("data-status")).toBe("tiles-error"));
         expect(onpainted).not.toHaveBeenCalled();
+    });
+});
+
+describe("MapView under a ZabiStringsProvider", () => {
+    const words = {
+        mapView: { label: "Karta", cluster: (count: number) => `${count} ställen`, viewer: "Din position" },
+    };
+
+    async function mountUnder(props: Record<string, unknown>) {
+        const load = vi.fn(async () => ({ Map: FakeMap }));
+        const view = render(MapViewStringsHarness, { props: { points, load, ...props } });
+        await waitFor(() => expect(FakeMap.last?.listeners.has("load")).toBe(true));
+        return { ...view, map: FakeMap.last };
+    }
+
+    it("says the provider's words for the map, a count marker and the viewer's dot", async () => {
+        const { map } = await mountUnder({ words, viewer: { lng: 18.05, lat: 59.31 } });
+        map.fire("load");
+        await waitFor(() => expect(host().querySelector("[data-map-viewer]")).not.toBeNull());
+        expect(host().getAttribute("aria-label")).toBe("Karta");
+        expect(host().querySelector("[data-map-viewer]")!.getAttribute("aria-label")).toBe("Din position");
+        await waitFor(() => expect(markers()).toHaveLength(2));
+        expect(markers()[1].getAttribute("aria-label")).toBe("2 ställen");
+    });
+
+    it("keeps the English defaults without a provider entry, and lets the instance's strings win", async () => {
+        const { map } = await mountUnder({ words: {}, strings: { cluster: (count: number) => `${count} pubar` } });
+        map.fire("load");
+        expect(host().getAttribute("aria-label")).toBe("Map");
+        await waitFor(() => expect(markers()).toHaveLength(2));
+        expect(markers()[1].getAttribute("aria-label")).toBe("2 pubar");
+    });
+
+    it("takes one word from the provider and the others from the defaults", async () => {
+        const { map } = await mountUnder({ words: { mapView: { label: "Kartan" } } });
+        map.fire("load");
+        expect(host().getAttribute("aria-label")).toBe("Kartan");
+        await waitFor(() => expect(markers()).toHaveLength(2));
+        expect(markers()[1].getAttribute("aria-label")).toBe("2 places");
     });
 });

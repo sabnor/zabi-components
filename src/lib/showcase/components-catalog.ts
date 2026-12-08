@@ -9698,6 +9698,111 @@ pushToast({
                 ],
             },
             {
+                name: "Breadcrumbs",
+                category: "molecules",
+                description:
+                    "The trail from the top of a site to the current page, as links. A long trail collapses its middle behind a button that shows it all.",
+                props: [
+                    {
+                        name: "items",
+                        type: "{ label: string; href?: string }[]",
+                        required: true,
+                        description:
+                            "The trail, from the top level to the current page, which is the last one. Nothing is rendered for an empty list. A level with an href is a plain link, so SvelteKit's own link handling and Cmd-click work; one without is text. The last level has aria-current=\"page\" and is not a link, whatever its href, unless linkCurrent is set.",
+                    },
+                    {
+                        name: "maxItems",
+                        type: "number",
+                        required: false,
+                        description:
+                            "The most levels drawn at once, from 3. A longer trail shows the first level, a button naming how many are hidden, and the last maxItems - 2 levels. Pressing the button shows them all and moves focus to the first one that was hidden. The button always stands for at least two levels, so a trail one over the limit is shown whole. Left out, or 0: never collapsed.",
+                    },
+                    {
+                        name: "linkCurrent",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Make the last level a link too, when it has an href. It keeps aria-current=\"page\".",
+                    },
+                    {
+                        name: "item",
+                        type: "Snippet<[BreadcrumbItem, { index: number; current: boolean }]>",
+                        required: false,
+                        description:
+                            "Draws the inside of a level in place of its label, for an icon beside the text. It is drawn inside the link or the text, so the level keeps its focus ring, its touch target and its title.",
+                    },
+                    {
+                        name: "label",
+                        type: "string",
+                        required: false,
+                        defaultValue: "Breadcrumb",
+                        description:
+                            "Accessible name of the navigation landmark. Give each trail on a page its own name when there is more than one. Translate the default with strings.",
+                    },
+                    {
+                        name: "strings",
+                        type: "Partial<BreadcrumbsStrings>",
+                        required: false,
+                        description:
+                            "Overrides for the built-in strings: label, and showAll (the name of the button for the hidden levels, a function of how many are hidden).",
+                    },
+                    {
+                        name: "class",
+                        type: "string",
+                        required: false,
+                        description: "Extra classes for the nav element. Other attributes land on it as well.",
+                    },
+                ],
+                examples: [
+                    {
+                        title: "Basic breadcrumbs",
+                        description:
+                            "Links down the trail and the current page last, as text. The separators are decoration: they are not read, and they turn over in a right-to-left page",
+                        code: `<Breadcrumbs
+    label="Product path"
+    items={[
+        { label: "Home", href: "/" },
+        { label: "Shop", href: "/shop" },
+        { label: "Clothes", href: "/shop/clothes" },
+        { label: "Jackets" },
+    ]}
+/>`,
+                    },
+                    {
+                        title: "Collapsed",
+                        description:
+                            "With maxItems the middle of a long trail is behind a button. Pressing it shows every level, and focus goes to the first one that was hidden so a keyboard or a screen reader carries on from there",
+                        code: `<Breadcrumbs items={trail} maxItems={4} />`,
+                    },
+                    {
+                        title: "Long labels",
+                        description:
+                            "The trail wraps onto more lines on a narrow screen and never scrolls sideways. A label longer than the line wraps within it, so all of it can be read at any zoom",
+                        code: `<Breadcrumbs
+    items={[
+        { label: "Home", href: "/" },
+        { label: "A category with a name so long that it cannot fit on a phone in one line", href: "/category" },
+        { label: "An even longer page title that is the current page" },
+    ]}
+/>`,
+                    },
+                    {
+                        title: "Translated",
+                        description:
+                            "Every built-in string is replaceable, one component at a time or for the whole app with ZabiStringsProvider",
+                        code: `<Breadcrumbs
+    items={trail}
+    maxItems={4}
+    strings={{
+        label: "Sökväg",
+        showAll: (hidden) => \`Visa alla nivåer, \${hidden} dolda\`,
+    }}
+/>`,
+                    },
+                ],
+            },
+            {
                 name: "AvatarGroup",
                 category: "molecules",
                 description:

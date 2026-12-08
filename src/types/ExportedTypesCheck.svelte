@@ -48,6 +48,7 @@
     import PhotoViewer from "../components/molecules/PhotoViewer.svelte";
     import Stepper from "../components/molecules/Stepper.svelte";
     import Pagination from "../components/molecules/Pagination.svelte";
+    import Breadcrumbs from "../components/molecules/Breadcrumbs.svelte";
     import Avatar from "../components/atoms/Avatar.svelte";
     import AvatarGroup from "../components/molecules/AvatarGroup.svelte";
     import LineChart from "../components/molecules/LineChart.svelte";
@@ -95,6 +96,7 @@
         PhotoViewerProps,
         StepperProps,
         PaginationProps,
+        BreadcrumbsProps,
         AvatarProps,
         AvatarGroupProps,
         LineChartProps,
@@ -145,6 +147,7 @@
         photoViewer?: PhotoViewerProps;
         stepper?: StepperProps;
         pagination?: PaginationProps;
+        breadcrumbs?: BreadcrumbsProps;
         avatar?: AvatarProps;
         avatarGroup?: AvatarGroupProps;
         lineChart?: LineChartProps;
@@ -194,6 +197,7 @@
         photoViewer = { photos: [] },
         stepper = { steps: [] },
         pagination = { pageCount: 1 },
+        breadcrumbs = { items: [] },
         avatar = { name: "" },
         avatarGroup = { people: [] },
         lineChart,
@@ -243,6 +247,7 @@
 <PhotoViewer {...photoViewer} />
 <Stepper {...stepper} />
 <Pagination {...pagination} />
+<Breadcrumbs {...breadcrumbs} />
 <Avatar {...avatar} />
 <AvatarGroup {...avatarGroup} />
 {#if lineChart}<LineChart {...lineChart} />{/if}

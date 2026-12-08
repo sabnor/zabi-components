@@ -37,6 +37,8 @@
     import SortableListHarness from "./SortableListHarness.svelte";
     import StepperHarness from "./StepperHarness.svelte";
     import PaginationHarness from "./PaginationHarness.svelte";
+    import Breadcrumbs from "../../src/components/molecules/Breadcrumbs.svelte";
+    import MapView from "../../src/components/molecules/MapView.svelte";
     import StringsHarness from "./StringsHarness.svelte";
     import ZabiStringsProbe from "./ZabiStringsProbe.svelte";
 
@@ -72,6 +74,22 @@
         <StepperHarness />
     {:else if kind === "Pagination"}
         <PaginationHarness />
+    {:else if kind === "Breadcrumbs"}
+        <!-- Six levels with at most four drawn: the landmark's name and the button for the hidden ones. -->
+        <Breadcrumbs
+            maxItems={4}
+            items={[
+                { label: "Hem", href: "/" },
+                { label: "Butik", href: "/butik" },
+                { label: "Kläder", href: "/butik/klader" },
+                { label: "Jackor", href: "/butik/klader/jackor" },
+                { label: "Vinter", href: "/butik/klader/jackor/vinter" },
+                { label: "Parkas" },
+            ]}
+        />
+    {:else if kind === "MapView"}
+        <!-- A library that never arrives: the map's own name is all it says without one. -->
+        <MapView points={[]} styleLight="light.json" load={() => new Promise(() => {})} />
     {:else if kind === "Gallery"}
         <!-- `label` is the app's: the viewer's name, "Photo viewer" by default. -->
         <GalleryHarness initialOpen label="Bilder" />

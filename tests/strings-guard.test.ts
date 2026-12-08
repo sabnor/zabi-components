@@ -36,6 +36,8 @@ import { DEFAULT_CODE_FIELD_STRINGS } from "../src/components/util/code-field";
 import { DEFAULT_SKELETON_STRINGS } from "../src/components/util/skeleton";
 import { STEPPER_STRINGS } from "../src/components/util/stepper";
 import { PAGINATION_STRINGS } from "../src/components/util/pagination";
+import { BREADCRUMBS_STRINGS } from "../src/components/util/breadcrumbs";
+import { MAP_VIEW_STRINGS } from "../src/components/util/map-view";
 import { DEFAULT_AVATAR_GROUP_STRINGS } from "../src/components/util/avatar";
 import { APP_NAVIGATION_STRINGS } from "../src/components/util/bottom-tab-bar";
 import { DEFAULT_PULL_TO_REFRESH_STRINGS } from "../src/components/util/pull-to-refresh";
@@ -504,6 +506,8 @@ const ENTRY_DEFAULTS: Record<keyof ZabiStrings, Words> = {
     sortableList: SORTABLE_LIST_STRINGS as unknown as Words,
     stepper: STEPPER_STRINGS as unknown as Words,
     pagination: PAGINATION_STRINGS as unknown as Words,
+    breadcrumbs: BREADCRUMBS_STRINGS as unknown as Words,
+    mapView: MAP_VIEW_STRINGS as unknown as Words,
     themeToggle: THEME_TOGGLE_DEFAULTS,
     topNavbar: DEFAULT_TOP_NAVBAR_STRINGS as unknown as Words,
 };
@@ -565,6 +569,8 @@ const PROVIDED: {
     { kind: "SortableList", entries: ["sortableList"] },
     { kind: "Stepper", entries: ["stepper"] },
     { kind: "Pagination", entries: ["pagination"] },
+    { kind: "Breadcrumbs", entries: ["breadcrumbs"] },
+    { kind: "MapView", entries: ["mapView"] },
     { kind: "Gallery", entries: ["photoGrid", "photoViewer"] },
     { kind: "ThemeToggle", entries: ["themeToggle"] },
     { kind: "AppBar", entries: [], common: ["back"] },
