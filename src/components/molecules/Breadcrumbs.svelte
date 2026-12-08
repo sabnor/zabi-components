@@ -108,12 +108,13 @@
 
     /**
      * The link and the text share the box: at least 24px high (44px on a touch screen) with room either side, so
-     * the target is big enough with the gap between levels. Long text wraps (it is never cut, so it can be read at
+     * the target is big enough with the gap between levels; on a coarse pointer a link is also 44px wide however
+     * short its label (the text stays centred; a fine pointer sees no change). Long text wraps (it is never cut, so it can be read at
      * any zoom, by keyboard and by touch); the box may then be taller.
      */
     const BOX = "inline-flex min-h-6 min-w-0 items-center rounded-control px-1 text-sm pointer-coarse:min-h-11";
     const LINK =
-        "focus-ring text-description underline-offset-4 transition-colors underline hover:text-link active:text-link";
+        "focus-ring justify-center text-description underline-offset-4 pointer-coarse:min-w-11 transition-colors underline hover:text-link active:text-link";
     const CURRENT = "font-medium text-headline";
 </script>
 

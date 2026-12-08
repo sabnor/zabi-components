@@ -80,6 +80,18 @@ describe("Breadcrumbs", () => {
         expect(nav().querySelector('[aria-current="page"]')!.hasAttribute("title")).toBe(false);
     });
 
+    it("gives every link and the button a 44px touch width on a coarse pointer, whatever the label", () => {
+        render(Breadcrumbs, { items: [{ label: "A", href: "/a" }, { label: "B", href: "/b" }, { label: "C", href: "/c" }, { label: "D", href: "/d" }, { label: "Page" }], maxItems: 3 });
+        const controls = [...within(nav()).getAllByRole("link"), more()!];
+        expect(controls.length).toBeGreaterThan(1);
+        for (const control of controls) {
+            const classes = control.className.split(/\s+/);
+            expect(classes, control.outerHTML).toContain("pointer-coarse:min-w-11");
+            expect(classes, control.outerHTML).toContain("pointer-coarse:min-h-11");
+            expect(classes).toContain("justify-center");
+        }
+    });
+
     it("underlines every link all the time, not only on hover", () => {
         render(Breadcrumbs, { items: trail.slice(0, 3) });
         for (const link of within(nav()).getAllByRole("link")) {
