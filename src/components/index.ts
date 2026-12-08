@@ -177,6 +177,9 @@ export type {
     CalendarStrings,
     CalendarTone,
 } from './util/calendar.js';
+export { default as MultiSelect } from './molecules/MultiSelect.svelte';
+export { DEFAULT_MULTI_SELECT_STRINGS } from './util/multi-select.js';
+export type { MultiSelectOption, MultiSelectStrings } from './util/multi-select.js';
 export { default as DateRangeField } from './molecules/DateRangeField.svelte';
 export type { DateRange, DateRangeFieldStrings } from './util/date-range.js';
 export { default as PhotoGrid } from './molecules/PhotoGrid.svelte';

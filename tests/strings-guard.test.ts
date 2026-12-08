@@ -22,6 +22,7 @@ import { DEFAULT_SELECT_STRINGS } from "../src/components/util/select";
 import { DEFAULT_TOP_NAVBAR_STRINGS, type TopNavbarStrings } from "../src/components/util/top-navbar";
 import { DEFAULT_CALENDAR_STRINGS } from "../src/components/util/calendar";
 import { MEDIA_GRID_STRINGS } from "../src/components/util/media-grid";
+import { DEFAULT_MULTI_SELECT_STRINGS } from "../src/components/util/multi-select";
 import { DEFAULT_NUMBER_FIELD_STRINGS } from "../src/components/util/number-field";
 import { PHOTO_GRID_STRINGS, PHOTO_VIEWER_STRINGS } from "../src/components/util/photo";
 import { FILE_UPLOAD_STRINGS } from "../src/components/util/file-upload";
@@ -486,6 +487,7 @@ const ENTRY_DEFAULTS: Record<keyof ZabiStrings, Words> = {
     componentDemo: DEFAULT_COMPONENT_DEMO_STRINGS as unknown as Words,
     contactForm: DEFAULT_CONTACT_FORM_STRINGS as unknown as Words,
     mediaGrid: MEDIA_GRID_STRINGS as unknown as Words,
+    multiSelect: DEFAULT_MULTI_SELECT_STRINGS as unknown as Words,
     numberField: DEFAULT_NUMBER_FIELD_STRINGS as unknown as Words,
     photoGrid: PHOTO_GRID_STRINGS as unknown as Words,
     photoViewer: PHOTO_VIEWER_STRINGS as unknown as Words,
@@ -591,6 +593,7 @@ const PROVIDED: {
     { kind: "Alert", entries: ["alert"] },
     { kind: "CodeBlock", entries: ["codeBlock"] },
     { kind: "CodeField", entries: ["codeField"] },
+    { kind: "MultiSelect", entries: ["multiSelect"] },
     { kind: "NumberField", entries: ["numberField"] },
     { kind: "Skeleton", entries: ["skeleton"] },
     { kind: "FileUpload", entries: ["fileUpload"] },
@@ -632,6 +635,14 @@ async function revealProvided(kind: string) {
     }
     if (kind === "Toaster") {
         await waitFor(() => expect(document.querySelector("[data-toast-id]")).not.toBeNull());
+        return;
+    }
+    if (kind === "MultiSelect") {
+        // Focused, with something typed that matches nothing: the list says so.
+        const input = document.querySelector<HTMLInputElement>('input[role="combobox"]')!;
+        input.focus();
+        await fireEvent.input(input, { target: { value: "zzz" } });
+        await waitFor(() => expect(document.querySelector("[data-multi-select-empty]")).not.toBeNull());
         return;
     }
     if (kind === "NumberField") {

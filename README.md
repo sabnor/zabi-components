@@ -304,6 +304,45 @@ cut content off.
 A `Tooltip` opens on a tap as well as on hover and focus, and stays until it is
 dismissed. Do not put information the user needs in one.
 
+## Choosing several options
+
+`MultiSelect` is a search field with a list of options under it, for choosing
+more than one. The chosen options are chips in the field, each with a remove
+button (`Remove Stockholm`); the list stays open while you choose.
+
+```svelte
+<MultiSelect label="Cities" name="city" {options} max={3} bind:value={cities} />
+```
+
+- **Keys.** Arrow Down and Up open the list and move through it. Home and End
+  go to the first and last option while the list is open; with the list closed,
+  or with Ctrl, Cmd, Shift or Alt held, they move the caret as in any text
+  field. Enter toggles the highlighted option, and so does Space while nothing
+  has been typed (once there is text, a space is part of it). Escape closes the
+  list, and then clears the text. Backspace in an empty field takes off the
+  last chip.
+- **Chips are one place for the keyboard, not one Tab stop each.** Their remove
+  buttons have `tabindex="-1"`, so ten chips do not mean ten stops before the
+  field. Arrow Left with the caret at the start of an empty field (Arrow Right
+  in a right-to-left page) moves into the last chip; Left and Right move
+  between chips; Right past the last chip, or Escape, goes back to the field;
+  Delete or Backspace on a chip removes it and focus goes to the next chip,
+  else the one before, else the field. The buttons stay real, named buttons,
+  so a tap and a screen reader's virtual cursor still remove a chip.
+- **Announcements.** A polite live region says which option was chosen or
+  removed and how many are chosen (`Stockholm selected, 2 selected`), also when
+  Backspace took a chip off, and after typing has paused, how many options
+  match (`3 results`). It says nothing when the field is merely focused.
+- **`value` is an array of option values**, in the order they were chosen;
+  `bind:value` never gives `undefined`. A value that is not in `options` is
+  shown as it is and kept.
+- **Forms.** With `name` it submits one entry per value (`city=a&city=b`). A
+  `required` field with nothing chosen holds the form back with
+  `strings.required`; a form reset puts back the choice the field was rendered
+  with. The list needs scripts; the chosen values are submitted without them.
+- **`max`** refuses a choice beyond it and says so (`Maximum reached: you can
+  choose up to 3.`); taking one off always works.
+
 ## Amounts and quantities
 
 `NumberField` shows an amount or a quantity the way people write it where they
@@ -379,6 +418,17 @@ inside says those instead of English, without a prop on any of them:
                 `Steg ${step} av ${total}: ${label}, ${{ completed: "klart", current: "pågår", upcoming: "kommer" }[state]}`,
             announcement: (step, total, label) => `Steg ${step} av ${total}: ${label}`,
         },
+        multiSelect: {
+            selected: (count) => (count === 0 ? "Inget valt" : count === 1 ? "1 vald" : `${count} valda`),
+            chosen: (label, summary) => `${label} vald, ${summary}`,
+            removed: (label, summary) => `${label} borttagen, ${summary}`,
+            results: (count) => (count === 1 ? "1 träff" : `${count} träffar`),
+            noResults: "Inga träffar",
+            remove: (label) => `Ta bort ${label}`,
+            chosenLabel: "Valda",
+            required: "Välj minst ett alternativ.",
+            maxReached: (max) => `Maximalt antal nått: du kan välja högst ${max}.`,
+        },
         numberField: {
             notANumber: (example) => `Skriv ett tal, till exempel ${example}.`,
             ambiguous: (text, decimal, example) =>
@@ -431,8 +481,8 @@ So a provider changes nothing for a component that already has its texts set,
 and outside a provider everything is as it was. The entries are `alert`,
 `appNavigation`, `avatarGroup`, `calendar`, `codeBlock`, `codeField`,
 `colorPicker`, `combobox`, `componentDemo`, `contactForm`, `dateField`,
-`dateRangeField`, `fileUpload`, `imageUpload`, `mediaGrid`, `numberField`,
-`pagination`, `photoGrid`, `photoViewer`, `progress`, `propsTable`,
+`dateRangeField`, `fileUpload`, `imageUpload`, `mediaGrid`, `multiSelect`,
+`numberField`, `pagination`, `photoGrid`, `photoViewer`, `progress`, `propsTable`,
 `pullToRefresh`, `rating`, `select`, `sidebarAccountPanel`,
 `sidebarBrandHeader`, `sidebarFooter`, `sidebarNavigation`, `skeleton`,
 `sortableList`, `stepper`, `swipeableListItem`, `tableSelection`, `themeToggle`,

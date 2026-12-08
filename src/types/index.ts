@@ -53,6 +53,7 @@ import type { ProgressStrings } from '../components/util/progress.js';
 import type { SkeletonStrings } from '../components/util/skeleton.js';
 import type { CodeFieldMode, CodeFieldStrings } from '../components/util/code-field.js';
 import type { NumberFieldStrings, NumberIssue } from '../components/util/number-field.js';
+import type { MultiSelectOption, MultiSelectStrings } from '../components/util/multi-select.js';
 import type { RatingStrings } from '../components/util/rating.js';
 import type {
     StepperItem,
@@ -1332,6 +1333,65 @@ export interface DateRangeFieldProps
     'aria-describedby'?: string | null;
 }
 
+// MultiSelect component props: several options chosen from a list, with a search field
+export interface MultiSelectProps
+    extends Omit<
+        HTMLInputAttributes,
+        | 'class'
+        | 'size'
+        | 'value'
+        | 'type'
+        | 'id'
+        | 'name'
+        | 'placeholder'
+        | 'disabled'
+        | 'required'
+        | 'readonly'
+        | 'form'
+        | 'max'
+        | 'oninput'
+        | 'onchange'
+        | 'children'
+        | 'aria-describedby'
+        | 'aria-label'
+    > {
+    /** The choices: `{ value, label, disabled? }`. */
+    options: MultiSelectOption[];
+    /** The values of the chosen options, in the order they were chosen. Supports `bind:value`. */
+    value?: string[];
+    /** Name each chosen value is submitted under in a form (one entry per value). */
+    name?: string;
+    /** Id of the form the field belongs to, when it is not inside it. */
+    form?: string;
+    /** Omit to auto-generate. */
+    id?: string;
+    /** Extra classes for the root element. */
+    class?: string;
+    label?: string;
+    /** The label is still the field's name, but not drawn. */
+    hideLabel?: boolean;
+    /** Shown in the text field while nothing is chosen. */
+    placeholder?: string;
+    /** At least one choice is needed to send the form. */
+    required?: boolean;
+    disabled?: boolean;
+    /** Shows the choice without letting it be changed; it is still submitted. */
+    readonly?: boolean;
+    /** The most options that can be chosen. Choosing one more says so; taking one off is always possible. */
+    max?: number;
+    size?: 'sm' | 'md' | 'lg';
+    variant?: SemanticVariant;
+    message?: string;
+    hint?: string;
+    error?: string;
+    'aria-label'?: string;
+    'aria-describedby'?: string | null;
+    /** The words the field says; replace any of them to translate. A `ZabiStringsProvider` above may give them as `multiSelect`. */
+    strings?: Partial<MultiSelectStrings>;
+    /** After a person changed the choice, with the values now chosen. Not for a change the app makes to `value`, or a form reset. */
+    onchange?: (value: string[]) => void;
+}
+
 // TimeField component props
 export interface TimeFieldProps
     extends Omit<
@@ -1694,6 +1754,7 @@ export type StickyActionBar = ZabiComponent<StickyActionBarProps>;
 export type BottomSheet = ZabiComponent<BottomSheetProps>;
 export type DateField = ZabiComponent<DateFieldProps>;
 export type DateRangeField = ZabiComponent<DateRangeFieldProps>;
+export type MultiSelect = ZabiComponent<MultiSelectProps>;
 export type TimeField = ZabiComponent<TimeFieldProps>;
 export type Calendar = ZabiComponent<CalendarProps>;
 export type PhotoGrid = ZabiComponent<PhotoGridProps>;

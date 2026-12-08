@@ -47,6 +47,7 @@ export { default as ConfirmDialogStories } from './molecules/ConfirmDialog.stori
 export { default as ContactFormStories } from './molecules/ContactForm.stories';
 export { default as DateRangeFieldStories } from './molecules/DateRangeField.stories';
 export { default as DrawerStories } from './molecules/Drawer.stories';
+export { default as MultiSelectStories } from './molecules/MultiSelect.stories';
 export { default as DropdownStories } from './molecules/Dropdown.stories';
 export { default as EmptyStateStories } from './molecules/EmptyState.stories';
 export { default as FormStories } from './molecules/Form.stories';
@@ -129,6 +130,7 @@ export const storyCategories = {
         'ImageUpload',
         'MediaGrid',
         'Modal',
+        'MultiSelect',
         'NavigationMenu',
         'Page',
         'Section',

@@ -42,6 +42,7 @@
     import StickyActionBar from "../components/molecules/StickyActionBar.svelte";
     import DateField from "../components/atoms/DateField.svelte";
     import DateRangeField from "../components/molecules/DateRangeField.svelte";
+    import MultiSelect from "../components/molecules/MultiSelect.svelte";
     import TimeField from "../components/atoms/TimeField.svelte";
     import Calendar from "../components/molecules/Calendar.svelte";
     import PhotoGrid from "../components/molecules/PhotoGrid.svelte";
@@ -89,6 +90,7 @@
         StickyActionBarProps,
         DateFieldProps,
         DateRangeFieldProps,
+        MultiSelectProps,
         TimeFieldProps,
         CalendarProps,
         PhotoGridProps,
@@ -139,6 +141,7 @@
         stickyActionBar?: StickyActionBarProps;
         dateField?: DateFieldProps;
         dateRangeField?: DateRangeFieldProps;
+        multiSelect?: MultiSelectProps;
         timeField?: TimeFieldProps;
         calendar?: CalendarProps;
         photoGrid?: PhotoGridProps;
@@ -188,6 +191,7 @@
         stickyActionBar = {},
         dateField = {},
         dateRangeField = { label: "Period" },
+        multiSelect = { options: [] },
         timeField = {},
         calendar = {},
         photoGrid = { photos: [] },
@@ -237,6 +241,7 @@
 <StickyActionBar {...stickyActionBar} />
 <DateField {...dateField} />
 <DateRangeField {...dateRangeField} />
+<MultiSelect {...multiSelect} />
 <TimeField {...timeField} />
 <Calendar {...calendar} />
 <PhotoGrid {...photoGrid} />

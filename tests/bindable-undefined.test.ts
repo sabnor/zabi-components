@@ -12,6 +12,7 @@ import Radio from "../src/components/atoms/Radio.svelte";
 import Rating from "../src/components/atoms/Rating.svelte";
 import Select from "../src/components/atoms/Select.svelte";
 import Combobox from "../src/components/molecules/Combobox.svelte";
+import MultiSelect from "../src/components/molecules/MultiSelect.svelte";
 import AppNavigation from "../src/components/organisms/AppNavigation.svelte";
 import House from "@lucide/svelte/icons/house";
 import Slider from "../src/components/atoms/Slider.svelte";
@@ -109,6 +110,7 @@ const cases: Case[] = [
     { name: "Select", component: Select, prop: "value", becomes: undefined, props: { label: "Team", options } },
     { name: "Combobox", component: Combobox, prop: "value", becomes: "", props: { label: "Place", search: () => [] } },
     { name: "Combobox", component: Combobox, prop: "selected", becomes: null, props: { label: "Place", search: () => [] } },
+    { name: "MultiSelect", component: MultiSelect, prop: "value", becomes: [], props: { label: "Cities", options } },
     { name: "SegmentedControl", component: SegmentedControl, prop: "value", becomes: undefined, props: { label: "Size", options } },
     { name: "RadioGroup", component: RadioGroup, prop: "value", becomes: undefined, props: { legend: "Answer", options } },
     { name: "RadioGroup with defaultValue", component: RadioGroup, prop: "value", becomes: "b", props: { legend: "Answer", options, defaultValue: "b" } },

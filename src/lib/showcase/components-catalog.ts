@@ -6631,6 +6631,199 @@ pushToast({
                 ],
             },
             {
+                name: "MultiSelect",
+                category: "molecules",
+                description:
+                    "Choose several options from a list with a search field; chosen options are removable chips, and each value is submitted under one name.",
+                props: [
+                    {
+                        name: "options",
+                        type: "MultiSelectOption[]",
+                        required: true,
+                        description:
+                            "The choices: { value, label, disabled? }. A chosen option that is disabled can still be taken off.",
+                    },
+                    {
+                        name: "value",
+                        type: "string[]",
+                        required: false,
+                        defaultValue: "[]",
+                        description:
+                            "The values of the chosen options, in the order they were chosen. Supports bind:value; there is no fallback on the bindable prop, the empty list is applied inside.",
+                    },
+                    {
+                        name: "name",
+                        type: "string",
+                        required: false,
+                        description:
+                            "Name each chosen value is submitted under: one entry per value, so a form sends name=a&name=b.",
+                    },
+                    {
+                        name: "form",
+                        type: "string",
+                        required: false,
+                        description:
+                            "Id of the form the field belongs to, when it is not inside it.",
+                    },
+                    {
+                        name: "label",
+                        type: "string",
+                        required: false,
+                        defaultValue: "\"\"",
+                        description:
+                            "Label of the field; it is also the accessible name of the list.",
+                    },
+                    {
+                        name: "hideLabel",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "The label is still the field's name but is not drawn.",
+                    },
+                    {
+                        name: "placeholder",
+                        type: "string",
+                        required: false,
+                        defaultValue: "\"\"",
+                        description:
+                            "Shown in the text field while nothing is chosen.",
+                    },
+                    {
+                        name: "required",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "At least one choice is needed to send the form. The browser holds the form back and the field says so in strings.required.",
+                    },
+                    {
+                        name: "disabled",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Cannot be used and is not submitted.",
+                    },
+                    {
+                        name: "readonly",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Shows the choice without letting it be changed; it is still submitted.",
+                    },
+                    {
+                        name: "max",
+                        type: "number",
+                        required: false,
+                        description:
+                            "The most options that can be chosen. Choosing one more is refused and says so (strings.maxReached); taking one off is always possible.",
+                    },
+                    {
+                        name: "size",
+                        type: "'sm' | 'md' | 'lg'",
+                        required: false,
+                        defaultValue: "\"md\"",
+                        description:
+                            "Height of the field, on the scale of Input and Select; 44px tall on a coarse pointer at sm and md.",
+                    },
+                    {
+                        name: "variant",
+                        type: "'default' | 'success' | 'warning' | 'error'",
+                        required: false,
+                        defaultValue: "\"default\"",
+                        description:
+                            "Colour of the edge and the message.",
+                    },
+                    {
+                        name: "message",
+                        type: "string",
+                        required: false,
+                        defaultValue: "\"\"",
+                        description:
+                            "Message under the field, in the variant colour.",
+                    },
+                    {
+                        name: "hint",
+                        type: "string",
+                        required: false,
+                        defaultValue: "\"\"",
+                        description:
+                            "Help text under the field.",
+                    },
+                    {
+                        name: "error",
+                        type: "string",
+                        required: false,
+                        defaultValue: "\"\"",
+                        description:
+                            "Error text under the field. Sets the error state.",
+                    },
+                    {
+                        name: "onchange",
+                        type: "(value: string[]) => void",
+                        required: false,
+                        description:
+                            "After a person changed the choice, with the values now chosen. Not for a change the app makes to value, nor for a form reset.",
+                    },
+                    {
+                        name: "strings",
+                        type: "Partial<MultiSelectStrings>",
+                        required: false,
+                        description:
+                            "Every word the component says by itself: selected(count), chosen(label, summary), removed(label, summary), results(count), noResults, remove(label), chosenLabel, required and maxReached(max). Set once for the app with ZabiStringsProvider under the key multiSelect.",
+                    },
+                ],
+                variants: ["sm", "md", "lg", "error", "disabled"],
+                examples: [
+                    {
+                        title: "Cities",
+                        description:
+                            "Type to filter, Enter or Space to choose, Backspace in the empty field to take off the last one",
+                        code: `<script lang="ts">
+    import { MultiSelect } from "zabi-components";
+
+    const options = [
+        { value: "stockholm", label: "Stockholm" },
+        { value: "goteborg", label: "Göteborg" },
+        { value: "malmo", label: "Malmö" },
+    ];
+    let cities = $state<string[]>(["stockholm"]);
+</script>
+
+<MultiSelect label="Cities" name="city" placeholder="Search cities" {options} bind:value={cities} />`,
+                    },
+                    {
+                        title: "At most three, required",
+                        description:
+                            "A form with no choice is held back; a fourth choice is refused with a message",
+                        code: `<form>
+    <MultiSelect label="Cities" name="city" {options} max={3} required />
+    <button type="submit">Send</button>
+</form>`,
+                    },
+                    {
+                        title: "Swedish strings",
+                        description: "The count, no-results, remove and message words in another language",
+                        code: `<MultiSelect
+    label="Orter"
+    {options}
+    strings={{
+        selected: (count) => (count === 0 ? "Inget valt" : count === 1 ? "1 vald" : \`\${count} valda\`),
+        chosen: (label, summary) => \`\${label} vald, \${summary}\`,
+        removed: (label, summary) => \`\${label} borttagen, \${summary}\`,
+        results: (count) => (count === 1 ? "1 träff" : \`\${count} träffar\`),
+        noResults: "Inga träffar",
+        remove: (label) => \`Ta bort \${label}\`,
+        required: "Välj minst ett alternativ.",
+        maxReached: (max) => \`Maximalt antal nått: du kan välja högst \${max}.\`,
+    }}
+/>`,
+                    },
+                ],
+            },
+            {
                 name: "EmptyState",
                 category: "molecules",
                 description:
