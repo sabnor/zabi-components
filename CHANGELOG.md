@@ -12,17 +12,23 @@ Whenever token or CSS import API surface changes, include:
 
 ## [Unreleased]
 
-Four new components and table row selection. Nothing is removed or renamed. Changes to existing components:
-`Checkbox` takes `indeterminate`, and `Table` passes its stacked state to `TableSelectAll`.
-Each feature was tested on its own before it was merged. The combined code is covered by the checks run for the
-merge. Not yet: the whole Playwright suite, `npm pack`, a screen reader, Safari, Firefox or a real device.
+## [9.1.0-alpha.15] - 2026-12-08
+
+New in 9.1 since alpha.13: `Pagination`, `NumberField`, `DateRangeField`, table row selection, `MultiSelect` and
+`Breadcrumbs`. Nothing is removed or renamed. Changes to existing components are under Changed.
+Run on the merged code: `npm run check`, the whole vitest suite (5,252), the theme output tests (132), `npm run build:lib` and the whole
+Playwright suite in Chromium (1,813). Not run: a screen reader, Safari, Firefox or a real device.
+
+CSS size, raw / gzip -9: `zabi-components.css` 374,444 / 42,119.
 
 ### Added
 
 - `Pagination`: Previous, Next and numbered pages, as buttons (`bind:page`, `onpagechange`) or as real links (`href`).
-  With `href`, the address decides the current page, so a cancelled navigation highlights the right one. Focus
-  stays on the pagination when the page or page count changes. `siblings` sets how many pages are shown next to the
-  current one. Text in `strings` or as `pagination` in `ZabiStringsProvider`. Types `PaginationItem` and
+  With `href`, the address decides the current page, so a cancelled navigation highlights the right one, and focus
+  stays on the pagination after the navigation (`data-sveltekit-keepfocus`, which an app can set to `"off"`). Focus
+  also stays when the page or page count changes. `siblings` sets how many pages are shown next to the current one.
+  In forced colours the current page is outlined and underlined. The README covers showing and announcing loading,
+  and the page title. Text in `strings` or as `pagination` in `ZabiStringsProvider`. Types `PaginationItem` and
   `PaginationStrings`.
 - `NumberField`: an amount or a quantity written for the `locale` (`1 234,50` in Swedish, `1,234.50` in English),
   held as a `number`, or `null` while empty. `currency` or `unit`, `decimals`, `min` and `max`; it is submitted as a
@@ -31,23 +37,46 @@ merge. Not yet: the whole Playwright suite, `npm pack`, a screen reader, Safari,
   `DEFAULT_NUMBER_FIELD_STRINGS` and the types `NumberFieldStrings` and `NumberIssue`.
 - `DateRangeField`: a start and an end date in one group, built on `DateField` (`bind:start`, `bind:end`,
   `startName`, `endName`, `min`, `max`, `required`). A range whose end is before its start blocks the form and is
-  explained once the person has left the group. With the library's picker and `required`, the group's name says
-  "(required)". Text in `strings` or as `dateRangeField`. Types `DateRange` and `DateRangeFieldStrings`.
+  explained once the person has left the group. The end calendar opens at the start date's month, and the hint is
+  read with the group and the start field. Text in `strings` or as `dateRangeField`. Types `DateRange` and
+  `DateRangeFieldStrings`.
 - Table row selection: `TableRowSelect` and `TableSelectAll` (checked, unchecked or mixed) and `TableBulkBar` for
   actions on the chosen rows. The boxes always show what the app holds, also after a refused change or a form
-  reset. Pass `tableId` when a page has more than one selectable table, or the bar is placed away from its table.
-  Text as `tableSelection`; exports `TABLE_SELECTION_STRINGS`, `summarizeSelection` and the types `SelectableRow`,
-  `SelectionSummary` and `TableSelectionStrings`.
+  reset. When the app removes the chosen rows later, focus goes back to the app's `returnFocus`, the table or the
+  bar. The README says when `tableId` is needed. Text as `tableSelection`; exports `TABLE_SELECTION_STRINGS`,
+  `summarizeSelection`, `FOCUS_FOLLOW_MS` and the types `SelectableRow`, `SelectionSummary` and
+  `TableSelectionStrings`.
+- `MultiSelect`: several choices from a searchable list, shown as removable chips. It submits one value per choice
+  under `name` and supports `required`, `max` and form reset. The chips are reached with the arrow keys from the
+  start of the field, and the live status names what was chosen or removed and how many options match. Text in
+  `strings` or as `multiSelect`.
+- `Breadcrumbs`: where a page sits, with the current page marked, a collapsed middle behind a "Show all levels"
+  button (`maxItems`), labels that wrap and right-to-left support. Text in `strings` or as `breadcrumbs`.
 - `Checkbox` `indeterminate`: the native mixed state, drawn as a dash and announced as "mixed".
+- `DateField` and `TimeField` `onpick`: runs with the value a person chose in a picker, before `onchange` (with
+  `""` for Clear). `DateField` `openAt`: the month the calendar opens at while the field is empty.
+- `PickerField` `required`, and the date and time buttons say it: their name is "Label, (required), value".
+- `CodeBlock` `compact`: no title bar, for one-line snippets.
+- `Section` `padding="flush"`: no padding on any side.
+- `SidebarNavigation` items take a `badge`, such as "New", read as part of the link's name. The
+  `SidebarNavigationItem` type is exported.
+- `FileUpload` `locale`: file sizes are written for it ("1,5 MB" in Swedish). `readableFileSize` takes a locale.
+- `MapView` reads its words from `ZabiStringsProvider` as `mapView`.
+
+### Changed
+
+- `FileUpload`: a `maxFiles` below 1 means no limit (with a warning in development) instead of turning every file
+  away. Files added right after a form reset are kept. File names are isolated so right-to-left names read
+  correctly, and the message about turned-away files is cleared when the picker is cancelled.
 - `NumberField` and `DateRangeField` show a message that appears on leaving the field only once a press has ended,
-  so the message does not move a button away from the click.
+  so the message does not move a button away from the click. A cancelled reset no longer repeats the message.
+- `Card` has no transition when reduced motion is preferred.
+- The table selection text "No rows selected" is now "Nothing selected".
 
 ### Known limits
 
-- Cancelling a form reset after it has started can still empty bound fields: Svelte checks too early whether the
+- Cancelling a form reset after it has started can still empty bound fields: Svelte decides too early whether the
   reset was cancelled. Ask for confirmation before the reset instead.
-- `DateRangeField` with `picker="native"`, a `locale` and `required` does not yet say "required" where the
-  browser shows the library's buttons. `DateField` has the same gap.
 
 ## [9.1.0-alpha.14] - 2026-11-30
 
