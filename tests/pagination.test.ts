@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/svelte";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -515,5 +515,41 @@ describe("Pagination, round 2", () => {
             await fireEvent.click(page(6), { metaKey: true });
             expect(onpagechange).not.toHaveBeenCalled();
         });
+    });
+});
+
+describe("Pagination in link mode keeps focus after a navigation", () => {
+    const href = (n: number) => `?page=${n}`;
+
+    it("the nav carries data-sveltekit-keepfocus with href, and not without it", () => {
+        const { unmount } = render(Pagination, { page: 2, pageCount: 5, href });
+        expect(nav().hasAttribute("data-sveltekit-keepfocus")).toBe(true);
+        expect(nav().getAttribute("data-sveltekit-keepfocus")).not.toBe("off");
+        unmount();
+        render(Pagination, { page: 2, pageCount: 5 });
+        expect(nav().hasAttribute("data-sveltekit-keepfocus")).toBe(false);
+    });
+
+    it("the app can opt out with data-sveltekit-keepfocus=off", () => {
+        render(Pagination, { page: 2, pageCount: 5, href, "data-sveltekit-keepfocus": "off" });
+        expect(nav().getAttribute("data-sveltekit-keepfocus")).toBe("off");
+    });
+
+    it("every link is inside the element that carries it", () => {
+        render(Pagination, { page: 2, pageCount: 5, href });
+        for (const link of nav().querySelectorAll("a[href]")) {
+            expect(link.closest("[data-sveltekit-keepfocus]")).toBe(nav());
+        }
+    });
+
+    it("the page number can be left out of the status, to avoid saying it twice with a page title", async () => {
+        const plain = render(Pagination, { page: 2, pageCount: 5, href });
+        await plain.rerender({ page: 3 });
+        await waitFor(() => expect(status().textContent).toBe("Page 3 of 5"));
+        plain.unmount();
+        const silenced = render(Pagination, { page: 2, pageCount: 5, href, strings: { status: () => "" } });
+        await silenced.rerender({ page: 3 });
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        expect(status().textContent).toBe("");
     });
 });

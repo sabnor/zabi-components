@@ -51,9 +51,8 @@ test.describe("FileUpload in a form", () => {
     test("only accepted files are held and submitted, from the chooser", async ({ page }) => {
         await input(page).setInputFiles([file("a.pdf"), file("b.txt"), file("c.pdf"), file("d.pdf")]);
         expect(await held(page)).toEqual(["a.pdf", "c.pdf"]);
-        await expect(form(page).getByRole("alert")).toContainText(
-            "\"b.txt\" can't be used. Accepted types: .pdf. \"d.pdf\" was left out. Choose up to 2 files at a time.",
-        );
+        // The names are isolated for right-to-left text (U+2068 ... U+2069): the visible words are what is checked.
+        await expect(form(page).getByRole("alert")).toHaveText(/\s*"[⁨]?b\.txt[⁩]?" can't be used\. Accepted types: \.pdf\. "[⁨]?d\.pdf[⁩]?" was left out\. Choose up to 2 files at a time\.\s*/);
         await submit(page);
         await expect(sent(page)).toHaveText("Sent: a.pdf, c.pdf");
     });

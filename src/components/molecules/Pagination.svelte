@@ -65,7 +65,8 @@
          * Next a real link: Cmd-click and "open in new tab" work, and so does
          * the row without JavaScript. Left out, they are buttons.
          *
-         * With it the address is the one source of truth. A plain click
+         * With it the address is the one source of truth, so `bind:page` does
+         * not change `page` on a press (see `page`). A plain click
          * follows the link and calls `onpagechange`, but `page` stays as the
          * app passed it until the app passes another, so a cancelled
          * (`beforeNavigate`), refused or failed navigation leaves the row on
@@ -73,9 +74,31 @@
          * address too, and build it from the current one:
          * `href={(n) => { const q = new URLSearchParams(url.searchParams); q.set("page", String(n)); return "?" + q; }}`.
          *
-         * SvelteKit puts focus on the page after a navigation unless
-         * `data-sveltekit-keepfocus` is on the Pagination (other attributes
-         * land on the `<nav>`).
+         * Focus stays where it is (on the link that was pressed, which becomes
+         * the current page) after a SvelteKit navigation: the `<nav>` carries
+         * `data-sveltekit-keepfocus` while `href` is given, so focus is not
+         * thrown to the top of the page on every press. To let SvelteKit
+         * reset focus instead, pass `data-sveltekit-keepfocus="off"` (other
+         * attributes land on the `<nav>`, and win).
+         *
+         * Loading. The page changes only when the new data has arrived, so
+         * show that something is loading yourself, and say it, but only
+         * once it has lasted about 300 ms (a quick navigation should not
+         * announce a flash of "Loading…"): while `navigating.to`
+         * (`$app/state`) has been set that long, put `aria-busy="true"` and a
+         * skeleton or spinner on the list the pages are of, and render a
+         * `<p role="status">Loading page 3…</p>` (an element that is always in
+         * the page, whose text you change). Pagination announces "Page 3 of
+         * 10" once the page has changed, so the two read in turn: loading,
+         * then done. Nothing is announced for a navigation that fails or is
+         * cancelled, because `page` never changes.
+         *
+         * A page title that changes with the page ("Invoices, page 3") is
+         * announced by SvelteKit's route announcer, and so is our status:
+         * the person may hear it twice. Silence ours with
+         * `strings={{ status: () => "" }}` (a title that names the page is
+         * good practice, WCAG 2.4.2), or else leave the page number out of
+         * the title.
          */
         href?: (page: number) => string;
         /** Pages shown either side of the current one, from 0 to 5. */
@@ -235,11 +258,14 @@
     const PAGE_BOX = "min-w-8 px-2 tabular-nums pointer-coarse:min-w-11";
     /**
      * The current page is told apart by its fill, which forced colours take
-     * away (Button only gives a fill variant a 1px border there). An outline
-     * stays: the same mark as Chip and BottomTabBar.
+     * away (Button only gives a fill variant a 1px border there). Two marks
+     * stay, neither of them a colour: an outline (the same as Chip and
+     * BottomTabBar) and an underline. The underline is the second because
+     * the focus ring is an outline too and replaces the first one while the
+     * current page has focus, which is where it is put after a press.
      */
     const CURRENT_MARK =
-        "forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[color:Highlight]";
+        "forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[color:Highlight] forced-colors:underline forced-colors:decoration-2 forced-colors:underline-offset-4";
 </script>
 
 {#if total > 1}
@@ -247,6 +273,7 @@
         bind:this={root}
         class={cn("pagination", className)}
         data-pagination
+        data-sveltekit-keepfocus={href ? "" : undefined}
         aria-label={restProps["aria-labelledby"] ? undefined : (label ?? text.label)}
         {...restProps}
     >

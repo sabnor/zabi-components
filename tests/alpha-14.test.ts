@@ -102,7 +102,7 @@ describe("FileUpload messages", () => {
         render(FileUpload, { props: { label: "SIE", accept: ".se", hint: "One file", "aria-describedby": "own" } });
         await drop(wrong());
         const alert = screen.getByRole("alert");
-        expect(alert.textContent).toContain("\"b.txt\" can't be used. Accepted types: .se.");
+        expect(alert.textContent!.replace(/[\u2068\u2069]/g, "")).toContain("\"b.txt\" can't be used. Accepted types: .se.");
         expect(input().getAttribute("aria-describedby")).toBe(`own ${input().id}-hint ${alert.id}`);
         // Nothing wrong with the field itself: it can still be left empty.
         expect(input().getAttribute("aria-invalid")).toBeNull();
@@ -120,7 +120,10 @@ describe("FileUpload messages", () => {
     });
 
     it("names the files, says what to do, and never overstates the limit", () => {
-        const { rejectedSize, rejectedCount } = FILE_UPLOAD_STRINGS;
+        const { rejectedSize: sized, rejectedCount: counted } = FILE_UPLOAD_STRINGS;
+        // The names are isolated for right-to-left text (U+2068 ... U+2069); the words around them are what is read here.
+        const rejectedSize = (...args: Parameters<typeof sized>) => sized(...args).replace(/[\u2068\u2069]/g, "");
+        const rejectedCount = (...args: Parameters<typeof counted>) => counted(...args).replace(/[\u2068\u2069]/g, "");
         expect(rejectedSize(["a"], 10 * 1024 * 1024)).toBe('"a" is too large. Choose files of 10 MB or less.');
         expect(rejectedSize(["a", "b"], 5_000_000)).toBe('"a", "b" are too large. Choose files of 4.7 MB or less.');
         expect(rejectedCount(["a"], 2)).toBe('"a" was left out. Choose up to 2 files at a time.');

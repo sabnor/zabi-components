@@ -428,7 +428,8 @@ describe("what a form submits", () => {
         (screen.getByTestId("form") as HTMLFormElement).reset();
         await waitFor(() => expect(field().value).toBe(""));
         expect(out("value")).toBe("null");
-        expect(field().getAttribute("aria-invalid")).toBeNull();
+        // The message is held until the task that decides the reset, so a cancelled one is not announced twice.
+        await waitFor(() => expect(field().getAttribute("aria-invalid")).toBeNull());
     });
 });
 

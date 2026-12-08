@@ -3,6 +3,7 @@
     import { untrack } from "svelte";
     import type { HTMLAttributes } from "svelte/elements";
     import FieldMessages from "../atoms/FieldMessages.svelte";
+    import { isDevBuild } from "../util/app-shell.js";
     import { cn } from "../util/cn.js";
     import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
     import {
@@ -39,8 +40,17 @@
         multiple?: boolean;
         /** The largest file taken, in bytes. */
         maxSize?: number;
-        /** With `multiple`: how many files are taken from one choice. */
+        /**
+         * With `multiple`: how many files are taken from one choice. A whole
+         * number of 1 or more (a fraction is dropped: 2.7 is 2). Left out, or
+         * anything below 1 or not a number (0, -1, NaN), there is no limit:
+         * a limit of 0 would turn every file away with a message that tells
+         * the person to choose "up to 0 files", so it is taken as a mistake
+         * and ignored, with a warning in development.
+         */
         maxFiles?: number;
+        /** Language of the sizes in the default messages, such as `"sv"` ("1,5 MB"). English, or none, gives "1.5 MB". */
+        locale?: string;
         disabled?: boolean;
         /** A file must be chosen before the form is submitted. */
         required?: boolean;
@@ -69,6 +79,7 @@
         multiple = false,
         maxSize,
         maxFiles,
+        locale,
         disabled = false,
         required = false,
         hint = "",
@@ -98,9 +109,16 @@
     /** Counts the choices that turned files away: the same words twice are only announced if drawn anew. */
     let rejections = $state(0);
 
-    const limit = $derived(
-        !multiple ? 1 : maxFiles !== undefined && maxFiles >= 0 ? Math.floor(maxFiles) : Infinity,
-    );
+    // Below 1 (or not a number) is no limit, never "none allowed".
+    const validLimit = $derived(maxFiles !== undefined && maxFiles !== null && maxFiles >= 1);
+    const limit = $derived(!multiple ? 1 : validLimit ? Math.floor(maxFiles as number) : Infinity);
+    $effect(() => {
+        if (isDevBuild() && multiple && maxFiles !== undefined && maxFiles !== null && !validLimit) {
+            console.warn(
+                `FileUpload: maxFiles={${maxFiles}} is not a limit (it must be 1 or more), so every file is taken. Leave it out for no limit.`,
+            );
+        }
+    });
     const rejection = $derived.by(() => {
         if (!showRejections) return "";
         const names = (reason: FileUploadRejectReason) =>
@@ -108,7 +126,7 @@
         const [type, size, count] = [names("type"), names("size"), names("count")];
         return [
             type.length > 0 ? texts.rejectedType(type, accept) : "",
-            size.length > 0 ? texts.rejectedSize(size, maxSize ?? 0) : "",
+            size.length > 0 ? texts.rejectedSize(size, maxSize ?? 0, locale) : "",
             count.length > 0 ? texts.rejectedCount(count, limit) : "",
         ]
             .filter(Boolean)
@@ -139,7 +157,11 @@
         input.files = transfer.files;
     }
 
+    /** Counts the choices (and drops) taken: a reset that waits for its task can tell whether one came after it. */
+    let choices = 0;
+
     function take(files: File[]) {
+        choices += 1;
         const taken: File[] = [];
         const turnedAway: typeof rejected = [];
         for (const file of files) {
@@ -162,6 +184,15 @@
         if (taken.length > 0) onfiles?.(taken);
     }
 
+    /**
+     * The person closed the file chooser without choosing. What was said about
+     * the choice before it is over (it was read when it came): the files stay,
+     * and the app's own `error` is not ours to clear.
+     */
+    function handleCancel() {
+        if (rejected.length > 0) rejected = [];
+    }
+
     function handleChange(event: Event) {
         if (!disabled) take(Array.from((event.currentTarget as HTMLInputElement).files ?? []));
     }
@@ -177,13 +208,28 @@
     // A reset empties the input natively; what is shown about it follows. The
     // event comes before the reset and any later listener can cancel it. A task,
     // not a microtask: after a real press, microtasks run between listeners.
+    // Files the app added after the reset are what the field holds now, not
+    // emptied by the task: a choice or drop taken since the event, or files
+    // the app put in the input itself (`input.files = …`) before the task runs.
+    // An app that only sets state of its own (no input, no event) should do
+    // it after the reset task, as the field cannot see that.
     $effect(() => {
         const field = input;
         if (!field) return;
         const onreset = (event: Event) => {
             if (event.target !== field.form) return;
+            const before = choices;
+            const held = Array.from(field.files ?? []);
             setTimeout(() => {
-                if (!event.defaultPrevented) clear();
+                if (event.defaultPrevented || choices !== before) return;
+                // The browser emptied the input with the reset: files in it now were put there by the
+                // app (`input.files = …`, with no `change`), and are what the field holds.
+                const set = Array.from(field.files ?? []);
+                const changed = set.length !== held.length || set.some((file, index) => file !== held[index]);
+                if (keepsFiles && set.length > 0 && changed) {
+                    kept = set;
+                    rejected = [];
+                } else clear();
             });
         };
         // On the document: the form can be another one later (the `form` attribute, a moved field).
@@ -259,17 +305,20 @@
             aria-describedby={fieldDescribedBy(controlId, status, describedBy)}
             aria-invalid={error ? "true" : undefined}
             onchange={handleChange}
+            oncancel={handleCancel}
         />
         <Upload size={20} aria-hidden="true" />
         <span>{texts.prompt}</span>
         {#if keepsFiles && kept.length > 0}
             <span class="w-full min-w-0 font-medium break-words text-headline" data-file-upload-names>
-                {kept.map((file) => file.name).join(", ")}
+                {#each kept as file, index}{#if index > 0}, {/if}<bdi>{file.name}</bdi>{/each}
             </span>
         {/if}
     </label>
     <!-- The app's own error is not announced again for a choice: only a rejection is drawn anew. -->
     {#key error ? 0 : rejections}
-        <FieldMessages fieldId={controlId} {status} {hint} />
+        <FieldMessages fieldId={controlId} status={{ ...status, showHint: false }} />
     {/key}
+    <!-- The hint is not part of what is drawn anew: it did not change. -->
+    <FieldMessages fieldId={controlId} status={{ ...status, showMessage: false }} {hint} />
 </div>

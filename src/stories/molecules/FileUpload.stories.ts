@@ -38,6 +38,9 @@ export const Swedish: Story = {
     args: {
         label: 'SIE-fil',
         accept: '.se',
+        maxSize: 1.5 * 1024 * 1024,
+        // Sizes in the messages follow the locale: "1,5 MB".
+        locale: 'sv',
         strings: {
             prompt: 'Välj en fil eller släpp den här',
             rejectedType: (names, accept) => `${names.join(', ')} kan inte användas. Tillåtna filtyper: ${accept}.`

@@ -301,6 +301,32 @@ describe("a reset that is cancelled keeps the message that was showing", () => {
         expect(field().getAttribute("aria-invalid")).toBe("true");
     });
 
+    it("the message is not drawn anew (so not announced again) when the reset is cancelled", async () => {
+        await show({ initial: 5, locale: "en", form: "ext-cancel", externals: true });
+        await typedWithCaret("12abc");
+        field().blur();
+        await tick();
+        const before = screen.getByRole("alert");
+        let drawnAgain = 0;
+        const watch = new MutationObserver((records) => {
+            for (const record of records) {
+                for (const node of Array.from(record.addedNodes)) {
+                    if (node instanceof Element && (node.matches("[role=alert]") || node.querySelector("[role=alert]"))) drawnAgain += 1;
+                }
+            }
+        });
+        watch.observe(document.body, { childList: true, subtree: true });
+        const stop = svelteEmptiesTheInputFirst();
+        await fireEvent.click(screen.getByTestId("ext-cancel-reset"));
+        await settle();
+        stop();
+        watch.disconnect();
+        expect(screen.getByRole("alert")).toBe(before);
+        expect(drawnAgain).toBe(0);
+        expect(field().getAttribute("aria-invalid")).toBe("true");
+        expect(field().value).toBe("12abc");
+    });
+
     it("a reset that goes ahead still clears it", async () => {
         await show({ initial: 5, locale: "en", form: "ext-a", externals: true });
         await typedWithCaret("12abc");

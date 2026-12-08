@@ -44,7 +44,7 @@ export const AsLinks: Story = {
     parameters: {
         docs: {
             description: {
-                story: 'With href every control is a link to its page. Open one in a new tab. A click does not change the page: this story stands in for an app\'s router and changes the page when its simulated navigation ends, as an app\'s page changes when its address does.'
+                story: 'With href every control is a link to its page. Open one in a new tab. A click does not change the page: this story stands in for an app\'s router and changes the page when its simulated navigation ends, as an app\'s page changes when its address does. Focus stays on the pressed link after a SvelteKit navigation (the nav carries data-sveltekit-keepfocus; pass data-sveltekit-keepfocus="off" to opt out). A bind:page does not change on a press. To show loading, set aria-busy and a skeleton on the list once navigating.to has been set for about 300 ms and keep your own status text in the page ("Loading page 3"); Pagination then announces "Page 3 of 10" once. If the page title also carries the page number it may be announced twice: set strings.status to return an empty string (a title with the page number is good practice), or else leave the number out of the title.'
             }
         }
     }

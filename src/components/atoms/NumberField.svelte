@@ -540,8 +540,15 @@
     });
 
     const missing = $derived(failedSubmit && required && reading.parsed.ok && reading.parsed.value === null);
+    /**
+     * The message as it was when a reset began, until the task that decides the reset has run. Svelte
+     * empties the text first, which would take the message away and draw it anew if the reset is
+     * cancelled: a new live region, announced a second time. Held, the same element stays.
+     */
+    let heldMessage = $state<string | null>(null);
     const shownError = $derived(
-        error || (shown !== null && shown === issue ? issueMessage : missing ? words.required : ""),
+        heldMessage ??
+            (error || (shown !== null && shown === issue ? issueMessage : missing ? words.required : "")),
     );
 
     // ---- the form -----------------------------------------------------------
@@ -570,8 +577,10 @@
             // Svelte empties the text first, which takes the message away with the problem: a reset that is cancelled gives it back.
             const shownBefore = shown;
             const failedBefore = failedSubmit;
+            heldMessage = shownError;
             clearTimeout(task);
             task = setTimeout(() => {
+                heldMessage = null;
                 if (event.defaultPrevented) {
                     if (text !== textBefore) text = textBefore;
                     textKey = keyBefore;
@@ -592,6 +601,7 @@
         return () => {
             window.removeEventListener("reset", reset, true);
             clearTimeout(task);
+            heldMessage = null;
         };
     });
 

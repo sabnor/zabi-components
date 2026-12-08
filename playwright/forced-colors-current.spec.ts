@@ -84,6 +84,22 @@ test.describe("the current item keeps a mark in forced colours", () => {
         );
     });
 
+    test("Pagination: the current page is outlined and underlined, also while it has focus", async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 900 });
+        await gotoHydrated(page, "/components/Pagination");
+        const nav = page.getByTestId("pagination-demo-basic");
+        const current = nav.locator('[aria-current="page"]');
+        const other = nav.locator("[data-page]:not([aria-current])").first();
+        await expectMarked(page, current, other, "pagination");
+        const underline = (item: Locator) => item.evaluate((element) => getComputedStyle(element).textDecorationLine);
+        expect(await underline(current), "the current page is underlined").toContain("underline");
+        expect(await underline(other), "and only the current one").not.toContain("underline");
+        // The focus ring is an outline too and takes the place of the first mark: the underline is the one that stays.
+        await current.focus();
+        await expect(current).toBeFocused();
+        expect(await underline(current), "still underlined with focus on it").toContain("underline");
+    });
+
     test("the site header: the page you are on", async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 900 });
         await gotoHydrated(page, "/docs");

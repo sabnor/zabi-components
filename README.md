@@ -536,6 +536,42 @@ pushToast({ message: "Utkastet är sparat.", type: "success" });
 | **Composable misuse** | Missing `NavigationMenu` / `NavigationMenuList` wrapper, or orphan `CardHeader` without `Card`. | Follow the documented parent chain; copy structure from Storybook or package demos. |
 | **`outline-none` on custom controls** | WCAG failure — keyboard users see no focus. | Use `.focus-ring`, theme rings, or mirror the focus styles inputs/buttons use. |
 | **Legacy Svelte events** | Handlers never run — this library uses `onclick`, not `on:click`. | Use `onclick={handler}` on components that expose it; use `oninput` / native props per component. |
+| **`bind:page` on a `Pagination` with `href`** | `page` does not change when a link is pressed. | With `href` the address decides: pass `page={data.page}` (from the URL or the loaded data) instead of binding it. `onpagechange` says what was asked for, not that the page changed. |
+| **Pagination announced twice** | A page title that changes with the page ("Invoices, page 3") is read by SvelteKit's route announcer, and `Pagination` says "Page 3 of 10" as well. | Silence ours with `strings={{ status: () => "" }}` (a title with the page number is good practice, WCAG 2.4.2), or else leave the page number out of the title. |
+
+### Pagination: loading and focus (`href`)
+
+With `href` every control is a link and the `<nav>` carries `data-sveltekit-keepfocus`, so focus stays on the pressed link instead of going back to the top of the page after each navigation. Pass `data-sveltekit-keepfocus="off"` to `Pagination` to let SvelteKit reset focus instead.
+
+The page changes only when the new data has arrived, so show and announce the wait yourself, but only once it has lasted about 300 ms, so a quick navigation does not announce a flash of "Loading…". While `navigating.to` (from `$app/state`) has been set that long, put `aria-busy="true"` and a skeleton on the list the pages belong to, and keep a status element in the page whose text you change:
+
+```svelte
+<script>
+    import { navigating } from "$app/state";
+    let { data } = $props();
+
+    // True only when a navigation has taken longer than 300 ms.
+    let slow = $state(false);
+    $effect(() => {
+        if (!navigating.to) {
+            slow = false;
+            return;
+        }
+        const timer = setTimeout(() => (slow = true), 300);
+        return () => clearTimeout(timer);
+    });
+</script>
+
+<p role="status" class="sr-only">{slow ? "Loading page " + (navigating.to?.url.searchParams.get("page") ?? 1) + "…" : ""}</p>
+<ul aria-busy={slow ? "true" : undefined}>…</ul>
+<Pagination
+    page={data.page}
+    pageCount={data.pageCount}
+    href={(n) => "?page=" + n}
+/>
+```
+
+When the data arrives `Pagination` announces "Page 3 of 10" once, so the two read in turn: loading, then done. Nothing is announced for a navigation that is cancelled or fails, because `page` never changes.
 
 ---
 
