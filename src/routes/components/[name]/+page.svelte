@@ -66,17 +66,6 @@
         variantsStates={component.variants}
     />
 
-    <!-- An h2 at the size of a label, so the live example stays near the top.
-    The side padding is Section's, which keeps the block in line with the
-    sections under it. -->
-    <section class="space-y-2 px-4 sm:px-6 lg:px-8" aria-labelledby="import-title">
-        <Heading level={2} size={6} id="import-title" text="Import" />
-        <CodeBlock
-            code={`import { ${component.name} } from "zabi-components";`}
-            language="typescript"
-        />
-    </section>
-
     <Section
         title="Live example"
         description="Default usage you can copy and adapt."
@@ -98,6 +87,18 @@
             bind:selectedProjectId
         />
     </Section>
+
+    <!-- After the examples, not before them: the first example stays where it
+    was on the first screen, which a demo that opens a popover depends on. An
+    h2 at the size of a label; the side padding is Section's, which keeps the
+    block in line with the sections around it. -->
+    <section class="space-y-2 px-4 sm:px-6 lg:px-8" aria-labelledby="import-title">
+        <Heading level={2} size={6} id="import-title" text="Import" />
+        <CodeBlock
+            code={`import { ${component.name} } from "zabi-components";`}
+            language="typescript"
+        />
+    </section>
 
     <Section
         title="Props"
