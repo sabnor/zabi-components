@@ -971,6 +971,25 @@ export interface AppNavigationProps extends Omit<HTMLAttributes<HTMLDivElement>,
     class?: string;
 }
 
+// CodeBlock component props: a block of code with a copy button
+export interface CodeBlockProps {
+    /** Raw source; escaped unless `trustHtml`. */
+    code: string;
+    language?: string;
+    class?: string;
+    /** @deprecated use `class`. */
+    className?: string;
+    showCopyButton?: boolean;
+    /** Accessible name of the copy button. */
+    copyLabel?: string;
+    /** Its name for the two seconds after the code was copied. */
+    copiedLabel?: string;
+    /** If true, `{@html code}`; only trusted, sanitized input. */
+    trustHtml?: boolean;
+    /** No title bar and less padding, for a one-line snippet. The copy button stays, in the corner. */
+    compact?: boolean;
+}
+
 // CodeField component props: one input under drawn boxes, for a verification code
 export interface CodeFieldProps
     extends Omit<
@@ -1686,6 +1705,7 @@ export type AppBar = ZabiComponent<AppBarProps>;
 export type AppShell = ZabiComponent<AppShellProps>;
 export type AppNavigation = ZabiComponent<AppNavigationProps>;
 export type Rating = ZabiComponent<RatingProps>;
+export type CodeBlock = ZabiComponent<CodeBlockProps>;
 export type CodeField = ZabiComponent<CodeFieldProps>;
 export type NumberField = ZabiComponent<NumberFieldProps>;
 export type SegmentedControl = ZabiComponent<SegmentedControlProps>;

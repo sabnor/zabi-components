@@ -31,6 +31,14 @@
         icon?: Component<{ size?: number; class?: string }>;
         badgeText?: string | number;
         badgeCount?: number;
+        /**
+         * A short text that marks the row, such as "New" or "Beta". Wording is
+         * the app's, so it comes in its own language. It is part of the link's
+         * name ("Pagination, New"), shown as a badge when expanded and as a dot
+         * when collapsed. When set, it is shown instead of `badgeText` and
+         * `badgeCount`.
+         */
+        badge?: string;
         group?: "primary" | "secondary";
         /** Groups items under a section heading in the rail. */
         section?: string;
@@ -320,7 +328,20 @@
         }
     }
 
+    /** The `badge` text, or null when empty or not given. */
+    function getItemMark(item: SidebarNavigationItem): string | null {
+        const mark = item.badge?.trim();
+        return mark ? mark : null;
+    }
+
+    /** Link name: "Pagination, New" when the row carries a `badge`, else the label. */
+    function getItemName(item: SidebarNavigationItem): string {
+        const mark = getItemMark(item);
+        return mark ? `${item.label}, ${mark}` : item.label;
+    }
+
     function getItemBadgeText(item: SidebarNavigationItem): string | null {
+        if (getItemMark(item) !== null) return null;
         if (item.badgeText !== undefined) {
             return String(item.badgeText);
         }
@@ -342,6 +363,24 @@
         return undefined;
     }
 </script>
+
+{#snippet itemMark(mark: string)}
+    {#if isCollapsed}
+        <!-- Text does not fit in the icon-only row. A dot keeps the mark in
+        sight; the words are in the link's name. `end`, not `right`, so the
+        dot sits in the same corner in a right-to-left page. -->
+        <span
+            data-sidebar-item-badge
+            class="absolute end-2 top-2 size-2 rounded-pill bg-info"
+            aria-hidden="true"
+        ></span>
+    {:else}
+        <!-- Hidden from the tree: the link's aria-label already says it. -->
+        <span data-sidebar-item-badge class="ms-auto" aria-hidden="true">
+            <Badge variant="info" size="sm" text={mark} />
+        </span>
+    {/if}
+{/snippet}
 
 <SidebarShell
     {mode}
@@ -453,7 +492,7 @@
                                       affordance at all.
                                     -->
                                     <Tooltip
-                                        content={item.label}
+                                        content={getItemName(item)}
                                         placement="right"
                                         disabled={!isCollapsed}
                                         block
@@ -464,7 +503,7 @@
                                         class={getNavItemClasses(item)}
                                         onclick={(event) => handleNavigate(item, event)}
                                         aria-current={getAriaCurrent(item)}
-                                        aria-label={isCollapsed ? item.label : undefined}
+                                        aria-label={getItemMark(item) !== null || isCollapsed ? getItemName(item) : undefined}
                                     >
                                         {#if Icon}
                                             <span
@@ -479,6 +518,9 @@
                                                 class="text-sm leading-snug text-inherit"
                                                 >{item.label}</span
                                             >
+                                        {/if}
+                                        {#if getItemMark(item) !== null}
+                                            {@render itemMark(getItemMark(item) ?? "")}
                                         {/if}
                                         {#if getItemBadgeText(item) !== null}
                                             {#if isCollapsed}
@@ -531,8 +573,8 @@
                                     onclick={(event) =>
                                         handleNavigate(item, event)}
                                     aria-current={getAriaCurrent(item)}
-                                    aria-label={isCollapsed
-                                        ? item.label
+                                    aria-label={getItemMark(item) !== null || isCollapsed
+                                        ? getItemName(item)
                                         : undefined}
                                 >
                                     {#if Icon}
@@ -548,6 +590,9 @@
                                             class="text-sm leading-snug text-inherit"
                                             >{item.label}</span
                                         >
+                                    {/if}
+                                    {#if getItemMark(item) !== null}
+                                        {@render itemMark(getItemMark(item) ?? "")}
                                     {/if}
                                 </a>
                             </li>

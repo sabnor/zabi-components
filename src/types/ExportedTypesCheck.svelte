@@ -18,6 +18,7 @@
     import Checkbox from "../components/atoms/Checkbox.svelte";
     import Heading from "../components/atoms/Heading.svelte";
     import Input from "../components/atoms/Input.svelte";
+    import CodeBlock from "../components/atoms/CodeBlock.svelte";
     import CodeField from "../components/atoms/CodeField.svelte";
     import NumberField from "../components/atoms/NumberField.svelte";
     import Progress from "../components/atoms/Progress.svelte";
@@ -66,6 +67,7 @@
         CheckboxProps,
         HeadingProps,
         InputProps,
+        CodeBlockProps,
         CodeFieldProps,
         NumberFieldProps,
         ModalProps,
@@ -116,6 +118,7 @@
         checkbox?: CheckboxProps;
         heading?: HeadingProps;
         input?: InputProps;
+        codeBlock?: CodeBlockProps;
         codeField?: CodeFieldProps;
         numberField?: NumberFieldProps;
         modal?: ModalProps;
@@ -165,6 +168,7 @@
         checkbox = {},
         heading = {},
         input = {},
+        codeBlock,
         codeField = {},
         numberField = {},
         modal = {},
@@ -214,6 +218,7 @@
 <Checkbox {...checkbox} />
 <Heading {...heading} />
 <Input {...input} />
+{#if codeBlock}<CodeBlock {...codeBlock} />{/if}
 <CodeField {...codeField} />
 <NumberField {...numberField} />
 <Modal {...modal} />

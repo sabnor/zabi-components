@@ -2,6 +2,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 import { readFileSync } from 'node:fs';
 import { brandThemes } from './vite-plugin-brand-themes.js';
+import { watchIgnored } from './watch-ignore.js';
 
 // Read here rather than importing package.json from src: a source-level import
 // makes the dev server fetch it over HTTP, and the repo root is outside
@@ -15,7 +16,9 @@ export default defineConfig({
       // Other checkouts of this repo live under .claude/worktrees. Vite
       // watched their generated tsconfig files too and reloaded every open
       // page, a running Playwright test included, whenever one of them built.
-      ignored: ['**/.claude/**']
+      // Only this checkout's own .claude folder is ignored: a blanket
+      // `**/.claude/**` also matched a checkout that lives inside one.
+      ignored: watchIgnored(process.cwd())
     }
   },
   define: {
