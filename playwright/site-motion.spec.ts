@@ -42,6 +42,14 @@ async function siteAnimations(page: Page): Promise<string[]> {
     );
 }
 
+/** How far the page has scrolled: the document, or the catalog's scroll area inside it. */
+async function scrollOffset(page: Page): Promise<number> {
+    return page.evaluate(() => {
+        const inner = document.querySelector("main#content")?.parentElement;
+        return window.scrollY + (inner?.scrollTop ?? 0);
+    });
+}
+
 async function sidewaysOverflow(page: Page): Promise<number> {
     return page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -68,8 +76,12 @@ test.describe("reduced motion", () => {
             expect(await notAtRest(page), "every block is opaque and unmoved").toEqual([]);
 
             // Scrolling changes nothing either: there is no parallax to start.
+            // The pointer is put over the content first, so the wheel reaches
+            // the catalog's own scroll area as well as the document.
+            const before = await scrollOffset(page);
+            await page.mouse.move(700, 500);
             await page.mouse.wheel(0, 900);
-            await page.waitForTimeout(200);
+            await expect.poll(() => scrollOffset(page), "the page scrolled").toBeGreaterThan(before);
             expect(await siteAnimations(page)).toEqual([]);
             expect(await notAtRest(page)).toEqual([]);
         });
@@ -190,10 +202,32 @@ test.describe("with motion", () => {
         expect(await translateY(page, '[data-testid="hero-surface"]')).toBe(0);
         expect(await translateY(page, ".satellite-stat")).toBe(0);
 
-        await page.evaluate(() => window.scrollTo(0, 400));
+        await page.evaluate(() => window.scrollTo(0, 700));
         // The surface lags behind the page; the satellite above the form runs ahead.
         await expect.poll(() => translateY(page, '[data-testid="hero-surface"]')).toBeGreaterThan(5);
         await expect.poll(() => translateY(page, ".satellite-stat")).toBeLessThan(-5);
+    });
+
+    test("on a phone the hero's planes are at rest when the stage is reached", async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await gotoHydrated(page, "/");
+        // The stage starts below the first screen here. Scrolled to, it is as it was drawn.
+        await page.getByRole("heading", { name: "Invite a teammate" }).evaluate((element) =>
+            element.scrollIntoView({ block: "center" }),
+        );
+        expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+        expect(await translateY(page, ".satellite-stat")).toBe(0);
+        expect(await translateY(page, '[data-testid="hero-surface"]')).toBe(0);
+    });
+
+    test("a link that takes focus is shown whole, wherever it is in its reveal", async ({ page }) => {
+        await gotoHydrated(page, "/");
+        const link = page.getByRole("link", { name: "TableBulkBar" }).first();
+        const tile = page.locator("li.m-reveal", { has: link });
+        expect(await tile.evaluate((element) => getComputedStyle(element).opacity)).toBe("0");
+        // Focus without scrolling: the worst case, the block still out of its range.
+        await link.evaluate((element: HTMLElement) => element.focus({ preventScroll: true }));
+        expect(await tile.evaluate((element) => getComputedStyle(element).opacity)).toBe("1");
     });
 
     test("the band of components moves with the scroll and cannot be focused", async ({ page }) => {
@@ -293,27 +327,44 @@ test.describe("without scroll-driven animations", () => {
         });
     });
 
+    /** Takes the scroll-driven reveals away, as a browser without them would have it. */
+    const withoutScrollTimelines = (page: Page) =>
+        page.addStyleTag({ content: ".m-reveal { animation: none !important; }" });
+
     test("blocks below the fold wait, blocks on screen are left alone, and scrolling releases them", async ({
         page,
     }) => {
         await gotoHydrated(page, "/");
+        await withoutScrollTimelines(page);
         await expect(page.locator("html")).toHaveClass(/\bm-io\b/);
 
         const later = page.locator(".m-reveal", {
             has: page.getByRole("heading", { name: "Running in three steps." }),
         });
         await expect(later).toHaveClass(/\bm-pending\b/);
-        // Nothing in the first screen is touched.
+        await expect.poll(() => later.evaluate((element) => getComputedStyle(element).opacity)).toBe("0");
+        // Nothing that has a pixel on the first screen is touched.
         expect(
             await page.evaluate(() =>
                 [...document.querySelectorAll(".m-pending")].filter(
-                    (element) => element.getBoundingClientRect().top < window.innerHeight * 0.9,
+                    (element) => element.getBoundingClientRect().top < window.innerHeight,
                 ).length,
             ),
         ).toBe(0);
 
         await later.evaluate((element) => element.scrollIntoView({ block: "center" }));
         await expect(later).not.toHaveClass(/\bm-pending\b/);
+        await expect.poll(() => later.evaluate((element) => getComputedStyle(element).opacity)).toBe("1");
+    });
+
+    test("a waiting block is shown as soon as something in it takes focus", async ({ page }) => {
+        await gotoHydrated(page, "/");
+        await withoutScrollTimelines(page);
+        const link = page.getByRole("link", { name: "TableBulkBar" }).first();
+        const tile = page.locator("li.m-reveal", { has: link });
+        await expect(tile).toHaveClass(/\bm-pending\b/);
+        await link.evaluate((element: HTMLElement) => element.focus({ preventScroll: true }));
+        await expect(tile).not.toHaveClass(/\bm-pending\b/);
     });
 
     test("with reduced motion nothing is ever marked as waiting", async ({ browser }) => {
@@ -370,7 +421,8 @@ test.describe("live components on the home page", () => {
         await gotoHydrated(page, "/");
         const group = page.getByRole("group", { name: "More live components" });
         await expect(group.getByText("128")).toBeVisible();
-        await group.getByRole("radio", { name: "Month" }).check({ force: true });
+        await group.getByText("Month", { exact: true }).click();
+        await expect(group.getByRole("radio", { name: "Month" })).toBeChecked();
         await expect(group.getByText("512")).toBeVisible();
     });
 });

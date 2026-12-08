@@ -21,8 +21,10 @@ export function supportsScrollTimelines(): boolean {
  * `--py` from -1 to 1, for `.m-pointer` children to read. Mouse and pen
  * only; a finger that scrolls past is not pointing at anything.
  *
- * The node's box is read once per `pointerenter`, never while moving, and the
- * two properties are written at most once a frame.
+ * The node's box is read once when the pointer starts moving over it, and
+ * again only after the page has scrolled (the scroll listener reads nothing:
+ * it marks the box as out of date). The two properties are written at most
+ * once a frame.
  */
 export function pointerDepth(node: HTMLElement) {
     if (prefersReducedMotion()) return {};
@@ -38,13 +40,13 @@ export function pointerDepth(node: HTMLElement) {
         node.style.setProperty("--py", y.toFixed(3));
     }
 
-    function enter(event: PointerEvent) {
-        if (event.pointerType === "touch") return;
-        rect = node.getBoundingClientRect();
+    function forget() {
+        rect = undefined;
     }
 
     function move(event: PointerEvent) {
-        if (event.pointerType === "touch" || !rect) return;
+        if (event.pointerType === "touch") return;
+        rect ??= node.getBoundingClientRect();
         x = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
         y = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1));
         if (!frame) frame = requestAnimationFrame(write);
@@ -57,16 +59,18 @@ export function pointerDepth(node: HTMLElement) {
         if (!frame) frame = requestAnimationFrame(write);
     }
 
-    node.addEventListener("pointerenter", enter);
     node.addEventListener("pointermove", move, { passive: true });
     node.addEventListener("pointerleave", leave);
+    window.addEventListener("scroll", forget, { passive: true });
+    window.addEventListener("resize", forget, { passive: true });
 
     return {
         destroy() {
             if (frame) cancelAnimationFrame(frame);
-            node.removeEventListener("pointerenter", enter);
             node.removeEventListener("pointermove", move);
             node.removeEventListener("pointerleave", leave);
+            window.removeEventListener("scroll", forget);
+            window.removeEventListener("resize", forget);
         },
     };
 }
@@ -92,31 +96,42 @@ export function installRevealFallback(root: ParentNode = document): () => void {
 
     document.documentElement.classList.add("m-io");
 
-    const observer = new IntersectionObserver(
-        (entries) => {
-            for (const entry of entries) {
-                const node = entry.target as HTMLElement;
-                if (entry.isIntersecting) {
-                    node.classList.remove("m-pending");
-                    observer.unobserve(node);
-                } else if (!node.dataset.mSeen) {
-                    // First report: below the fold waits; above it stays as it is.
-                    const below = entry.boundingClientRect.top >= (entry.rootBounds?.bottom ?? 0);
-                    if (below) node.classList.add("m-pending");
-                    else observer.unobserve(node);
-                }
-                node.dataset.mSeen = "true";
+    // No margin: the root is the screen itself, so "below the fold" below
+    // means exactly that, and a block is released with its first visible pixel.
+    const observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+            const node = entry.target as HTMLElement;
+            if (entry.isIntersecting) {
+                node.classList.remove("m-pending");
+                observer.unobserve(node);
+            } else if (!node.dataset.mSeen) {
+                // First report: below the fold waits; above it stays as it is.
+                const below = entry.boundingClientRect.top >= (entry.rootBounds?.bottom ?? 0);
+                if (below) node.classList.add("m-pending");
+                else observer.unobserve(node);
             }
-        },
-        { rootMargin: "0px 0px -8% 0px" },
-    );
+            node.dataset.mSeen = "true";
+        }
+    });
 
     for (const node of root.querySelectorAll<HTMLElement>(".m-reveal")) {
         if (!node.dataset.mSeen) observer.observe(node);
     }
 
+    // Whatever takes keyboard focus is shown at once, whether or not the
+    // observer has reported it yet.
+    function showFocused(event: Event) {
+        let node = event.target instanceof Element ? event.target.closest(".m-pending") : null;
+        while (node) {
+            node.classList.remove("m-pending");
+            node = node.parentElement?.closest(".m-pending") ?? null;
+        }
+    }
+    document.addEventListener("focusin", showFocused);
+
     return () => {
         observer.disconnect();
+        document.removeEventListener("focusin", showFocused);
         for (const node of root.querySelectorAll<HTMLElement>(".m-pending")) {
             node.classList.remove("m-pending");
         }

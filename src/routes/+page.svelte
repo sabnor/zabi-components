@@ -101,7 +101,7 @@
                 scrolls at its own speed (`m-depth`); the front one also leans
                 away from the pointer. -->
                 <div
-                    class="stage relative lg:col-span-6 xl:col-span-5 xl:col-start-8"
+                    class="stage m-stage relative lg:col-span-6 xl:col-span-5 xl:col-start-8"
                     use:pointerDepth
                     data-testid="hero-stage"
                 >
@@ -283,15 +283,9 @@
                 </h2>
                 <dl class="mt-14 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                     {#each guarantees as item, index (item.title)}
-                        <!-- The rule is drawn from the left as the item arrives. A
-                        border, so forced colours keep it. -->
-                        <div class="guarantee relative pt-5">
-                            <span
-                                class="m-reveal absolute inset-x-0 top-0 border-t-2 border-headline"
-                                data-reveal="draw-x"
-                                style="--i: {index % 3}"
-                                aria-hidden="true"
-                            ></span>
+                        <!-- The rule above each item is the group's ::before, drawn
+                        from the left as the item arrives (see .guarantee below). -->
+                        <div class="guarantee relative pt-5" style="--i: {index % 3}">
                             <dt class="display m-reveal text-xl font-bold text-headline" style="--i: {index % 3}">
                                 {item.title}
                             </dt>
@@ -513,10 +507,38 @@
         }
     }
 
+    /* The rule above a guarantee. A border, so forced colours keep it; a
+       pseudo-element, because a group in a <dl> may hold only dt and dd.
+       Where scroll-driven animations exist it is drawn from the left as the
+       group enters; anywhere else it is simply there. */
+    .guarantee::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        border-top: 2px solid var(--color-headline);
+        transform-origin: left center;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        @supports (animation-timeline: view()) {
+            .guarantee {
+                view-timeline: --guarantee block;
+            }
+
+            .guarantee::before {
+                animation: m-draw-x linear both;
+                animation-timeline: --guarantee;
+                animation-range: entry calc(var(--i, 0) * var(--m-step))
+                    entry calc(min(32vh, 260px) + var(--i, 0) * var(--m-step));
+            }
+        }
+    }
+
     /* Dots on the right half of the panel, clear of the text, drifting as
        the panel crosses the screen. Taller than the panel so the drift never
        shows an edge. */
     .cta-pattern {
+        display: none;
         position: absolute;
         inset: -3rem 0 -3rem 45%;
         background-image: radial-gradient(
@@ -525,6 +547,13 @@
         );
         background-size: 1.5rem 1.5rem;
         mask-image: linear-gradient(to right, transparent, black 60%);
+    }
+
+    /* From `sm` only: on a phone the text runs the full width of the panel. */
+    @media (min-width: 640px) {
+        .cta-pattern {
+            display: block;
+        }
     }
 
     /* The rail runs through the middle of the 3rem step numbers. */

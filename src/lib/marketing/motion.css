@@ -62,8 +62,8 @@
     }
 }
 
-/* `--depth` is the distance in px the plane has travelled, upwards, once the
-   first screen has scrolled away. Negative values lag behind instead. */
+/* `--depth` is the distance in px the plane has travelled, upwards, once its
+   stage has left the screen. Negative values lag behind instead. */
 @keyframes m-depth {
     to {
         transform: translate3d(0, calc(var(--depth, 0) * -1px), 0);
@@ -90,8 +90,8 @@
 }
 
 @keyframes m-progress {
-    from {
-        transform: scaleX(0);
+    to {
+        transform: scaleX(1);
     }
 }
 
@@ -123,7 +123,9 @@
 
     @media (min-width: 640px) {
         :root {
-            --m-step: 44px;
+            /* Small enough that a 60px tile third in its row has begun to
+               show before the whole of it is on screen. */
+            --m-step: 24px;
         }
     }
 
@@ -139,9 +141,7 @@
 
     /* Hover lift for the site's own cards and tiles. */
     .m-lift {
-        transition:
-            translate 180ms ease-out,
-            border-color 180ms ease-out;
+        transition: translate 180ms ease-out;
     }
 
     .m-lift:hover {
@@ -169,6 +169,12 @@
                 entry calc(min(32vh, 260px) + var(--i, 0) * var(--m-step));
         }
 
+        /* Whatever holds keyboard focus is shown whole, wherever it is in its
+           range: a focus ring inside a transparent block cannot be seen. */
+        .m-reveal:focus-within {
+            animation: none;
+        }
+
         .m-reveal[data-reveal="fade"] {
             animation-name: m-fade;
         }
@@ -188,11 +194,21 @@
             animation-range: entry 0% cover 60%;
         }
 
-        /* Hero planes: at rest on the first paint, apart as the first screen leaves. */
+        /*
+         * Planes of a stage (`m-stage`): at rest while the stage arrives and
+         * is read, apart as it leaves through the top of the screen. The
+         * timeline is the stage's own, so it is the same on a phone, where
+         * the stage starts below the first screen, as on a desktop, where it
+         * is drawn at rest on the first paint.
+         */
+        .m-stage {
+            view-timeline: --m-stage block;
+        }
+
         .m-depth {
             animation: m-depth linear both;
-            animation-timeline: scroll(root block);
-            animation-range: 0px 100vh;
+            animation-timeline: --m-stage;
+            animation-range: exit 0% exit 100%;
         }
 
         /* Planes further down the page: drift through rest while they cross the viewport. */
@@ -208,8 +224,10 @@
             animation-range: cover 0% cover 100%;
         }
 
+        /* Empty at rest, so a page too short to scroll shows no bar at all. */
         .m-progress {
             display: block;
+            transform: scaleX(0);
             transform-origin: left center;
             animation: m-progress linear both;
             animation-timeline: scroll(root block);
@@ -253,13 +271,15 @@
         transform-origin: center top;
     }
 
-    /* Page to page: a short cross-fade (the layout starts the view transition). */
+    /* Page to page: a short cross-fade (the layout starts the view transition).
+       One duration and one curve for both, so the two always add up to
+       opaque: what is the same on both pages, the header, does not dim. */
     ::view-transition-old(root) {
-        animation: m-page-out 160ms ease-out both;
+        animation: m-page-out 220ms ease-out both;
     }
 
     ::view-transition-new(root) {
-        animation: m-page-in 240ms ease-out both;
+        animation: m-page-in 220ms ease-out both;
     }
 }
 

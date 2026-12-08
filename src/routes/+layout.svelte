@@ -220,13 +220,14 @@
         clip-path: none;
     }
 
-    /* On the header's lower edge, under anything the header opens. */
+    /* Right under the header, and one step below it in the stack: the
+       header and the menus it opens are drawn over the bar, never under it. */
     .site-progress {
         position: fixed;
-        top: calc(var(--site-header-height) - 2px);
+        top: var(--site-header-height);
         left: 0;
         right: 0;
-        z-index: var(--z-sticky);
+        z-index: calc(var(--z-sticky) - 1);
         height: 2px;
         background-color: var(--color-action-primary);
         pointer-events: none;
