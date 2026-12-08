@@ -26,8 +26,9 @@
     } from "$lib/marketing/content";
     import { pointerDepth } from "$lib/marketing/motion";
 
+    // The transparent border is what forced colours draw: a fill alone disappears there.
     const primaryLink =
-        "focus-ring inline-flex h-12 items-center justify-center rounded-xl bg-action-primary px-6 text-base font-semibold text-action-primary transition-colors hover:bg-action-primary-hover";
+        "focus-ring inline-flex h-12 items-center justify-center rounded-xl border border-transparent bg-action-primary px-6 text-base font-semibold text-action-primary transition-colors hover:bg-action-primary-hover";
     const secondaryLink =
         "focus-ring inline-flex h-12 items-center justify-center rounded-xl border border-border-medium px-6 text-base font-semibold text-headline transition-colors hover:bg-card";
 </script>
@@ -454,9 +455,8 @@
         font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     }
 
-    /* Hero stage: a dotted drafting surface behind the live specimen.
-    Light takes the primary tint as it is. Mixed with the page, as dark does,
-    it came out at 1.01:1 against the page and the stage disappeared. */
+    /* Hero stage. Each plane fills the stage and carries one layer; the
+       plane scrolls at its own speed, the layer inside it has the entrance. */
     .stage-plane {
         position: absolute;
         inset: 0;
@@ -473,6 +473,9 @@
         );
     }
 
+    /* A dotted drafting surface behind the live specimen.
+    Light takes the primary tint as it is. Mixed with the page, as dark does,
+    it came out at 1.01:1 against the page and the stage disappeared. */
     .stage-grid {
         position: absolute;
         inset: 0;

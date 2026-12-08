@@ -279,6 +279,56 @@ test.describe("with motion", () => {
     });
 });
 
+test.describe("without scroll-driven animations", () => {
+    // This browser has them, so the script is told it does not. The CSS half
+    // still runs here; what is checked is the script's part: which blocks it
+    // marks as waiting, and that it lets each one go when it is reached.
+    test.beforeEach(async ({ page }) => {
+        await page.addInitScript(() => {
+            const supports = CSS.supports.bind(CSS);
+            CSS.supports = ((...args: [string, string?]) =>
+                String(args[0]).includes("animation-timeline")
+                    ? false
+                    : supports(...(args as [string]))) as typeof CSS.supports;
+        });
+    });
+
+    test("blocks below the fold wait, blocks on screen are left alone, and scrolling releases them", async ({
+        page,
+    }) => {
+        await gotoHydrated(page, "/");
+        await expect(page.locator("html")).toHaveClass(/\bm-io\b/);
+
+        const later = page.locator(".m-reveal", {
+            has: page.getByRole("heading", { name: "Running in three steps." }),
+        });
+        await expect(later).toHaveClass(/\bm-pending\b/);
+        // Nothing in the first screen is touched.
+        expect(
+            await page.evaluate(() =>
+                [...document.querySelectorAll(".m-pending")].filter(
+                    (element) => element.getBoundingClientRect().top < window.innerHeight * 0.9,
+                ).length,
+            ),
+        ).toBe(0);
+
+        await later.evaluate((element) => element.scrollIntoView({ block: "center" }));
+        await expect(later).not.toHaveClass(/\bm-pending\b/);
+    });
+
+    test("with reduced motion nothing is ever marked as waiting", async ({ browser }) => {
+        const context = await browser.newContext({ reducedMotion: "reduce" });
+        const page = await context.newPage();
+        await page.addInitScript(() => {
+            CSS.supports = (() => false) as typeof CSS.supports;
+        });
+        await gotoHydrated(page, "/");
+        await expect(page.locator("html")).not.toHaveClass(/\bm-io\b/);
+        await expect(page.locator(".m-pending")).toHaveCount(0);
+        await context.close();
+    });
+});
+
 test.describe("live components on the home page", () => {
     test("the new components work in their tiles", async ({ page }) => {
         await gotoHydrated(page, "/");

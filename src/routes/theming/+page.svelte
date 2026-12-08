@@ -150,11 +150,14 @@ writeFileSync("src/lib/brand.generated.css", css);`;
 
 <div class="guide bg-background text-body">
     <main class="mx-auto max-w-7xl px-4 pb-20 pt-14 sm:px-6 sm:pt-20 lg:px-8 lg:pb-28">
+        <!-- Only the header moves on this page. Its sections hold menus and
+        pickers, and a section that fades in is a stacking context: what it
+        opens would be painted under the section after it. -->
         <header class="max-w-3xl">
-            <h1 class="display text-5xl font-bold leading-none text-headline sm:text-6xl">
+            <h1 class="display m-enter text-5xl font-bold leading-none text-headline sm:text-6xl">
                 Theming
             </h1>
-            <p class="mt-6 text-lg leading-8 text-description sm:text-xl sm:leading-9">
+            <p class="m-enter mt-6 text-lg leading-8 text-description sm:text-xl sm:leading-9" style="--i: 1">
                 One generated file gives every component your brand, in light and dark.
                 No component CSS, and nothing to repeat for dark mode.
             </p>
