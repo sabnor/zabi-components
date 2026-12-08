@@ -110,7 +110,7 @@
                     <div class="stage-plane m-depth" style="--depth: -36" aria-hidden="true" data-testid="hero-surface">
                         <div class="stage-grid m-enter" style="--i: 1; --m-distance: 0px"></div>
                     </div>
-                    <div class="m-enter relative px-3 py-24 sm:px-10 xl:px-0" style="--i: 2">
+                    <div class="m-enter relative px-3 py-20 sm:px-10 xl:px-0" style="--i: 2">
                         <InviteSpecimen />
                     </div>
                     <HeroSatellites />

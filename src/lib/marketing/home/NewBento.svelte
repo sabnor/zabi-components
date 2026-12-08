@@ -87,8 +87,9 @@
             <div class="mt-6 flex min-w-0 flex-1 flex-col justify-end">
                 {#if name === "Pagination"}
                     <Pagination bind:page pageCount={12} label="Sample pages" />
-                    <p class="mt-3 text-sm text-description" aria-live="polite">
-                        Page {page} of 12
+                    <!-- Not a live region: Pagination announces the page itself. -->
+                    <p class="mt-3 text-sm text-description">
+                        Showing page {page} of 12
                     </p>
                 {:else if name === "NumberField"}
                     <NumberField
@@ -133,6 +134,17 @@
 {/if}
 
 <style>
+    /* While it fades in, each tile is a stacking context of its own, so a
+       list that MultiSelect opens would be painted under the tiles after it.
+       The tile in use is lifted above them. */
+    .tile {
+        position: relative;
+    }
+
+    .tile:focus-within {
+        z-index: 1;
+    }
+
     .tile-link :global(.arrow),
     .link-tile :global(.arrow) {
         opacity: 0.6;
