@@ -69,7 +69,7 @@
     <Section
         title="Live example"
         description="Default usage you can copy and adapt."
-        padding="flush"
+        padding="none"
         background="transparent"
         maxWidth="none"
         className="pt-2"
@@ -103,7 +103,7 @@
     <Section
         title="Props"
         description="The props you are most likely to need, with types and defaults."
-        padding="flush"
+        padding="none"
         background="transparent"
         maxWidth="none"
     >
