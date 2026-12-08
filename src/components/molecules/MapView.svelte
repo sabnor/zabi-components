@@ -32,6 +32,7 @@
         type MapViewStrings,
     } from "../util/map-view.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
+    import { zabiStringsFor } from "../util/zabi-strings.js";
     import { isThemeDark } from "../util/theme-mode.js";
 
     /** MapLibre's own map type; a type only, so nothing of the library is imported here. */
@@ -225,7 +226,9 @@
     applyDefaults();
     $effect.pre(applyDefaults);
 
-    const text = $derived(mergeStrings(MAP_VIEW_STRINGS, strings));
+    /** The app-wide words for this component, from a `ZabiStringsProvider` above it, if there is one. */
+    const provided = zabiStringsFor("mapView");
+    const text = $derived(mergeStrings(MAP_VIEW_STRINGS, provided(), strings));
 
     let host = $state<HTMLDivElement>();
     let surface = $state<HTMLDivElement>();

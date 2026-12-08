@@ -405,6 +405,15 @@ inside says those instead of English, without a prop on any of them:
             startRequired: "Startdatum krävs. Välj ett startdatum.",
             endRequired: "Slutdatum krävs. Välj ett slutdatum.",
         },
+        breadcrumbs: {
+            label: "Sökväg",
+            showAll: (hidden) => `Visa alla nivåer, ${hidden} dolda`,
+        },
+        mapView: {
+            label: "Karta",
+            cluster: (count) => `${count} platser`,
+            viewer: "Din position",
+        },
     };
 </script>
 
@@ -429,14 +438,14 @@ What a component says is decided in this order, the later winning:
 
 So a provider changes nothing for a component that already has its texts set,
 and outside a provider everything is as it was. The entries are `alert`,
-`appNavigation`, `avatarGroup`, `calendar`, `codeBlock`, `codeField`,
-`colorPicker`, `combobox`, `componentDemo`, `contactForm`, `dateField`,
-`dateRangeField`, `fileUpload`, `imageUpload`, `mediaGrid`, `numberField`,
-`pagination`, `photoGrid`, `photoViewer`, `progress`, `propsTable`,
-`pullToRefresh`, `rating`, `select`, `sidebarAccountPanel`,
-`sidebarBrandHeader`, `sidebarFooter`, `sidebarNavigation`, `skeleton`,
-`sortableList`, `stepper`, `swipeableListItem`, `tableSelection`, `themeToggle`,
-`timeField`, `toast`, `toaster`, `topNavbar` and `unsavedChangesBar`; the type
+`appNavigation`, `avatarGroup`, `breadcrumbs`, `calendar`, `codeBlock`, `codeField`, `colorPicker`, `combobox`,
+`componentDemo`, `contactForm`, `dateField`, `dateRangeField`, `fileUpload`,
+`imageUpload`, `mapView`, `mediaGrid`, `numberField`, `pagination`, `photoGrid`,
+`photoViewer`, `progress`, `propsTable`, `pullToRefresh`, `rating`, `select`,
+`sidebarAccountPanel`, `sidebarBrandHeader`, `sidebarFooter`,
+`sidebarNavigation`, `skeleton`, `sortableList`, `stepper`, `swipeableListItem`,
+`tableSelection`, `themeToggle`, `timeField`, `toast`, `toaster`, `topNavbar`
+and `unsavedChangesBar`; the type
 is `ZabiStrings`, and `ZabiCommonStrings`
 lists the common words. For Alert, CodeBlock, ImageUpload, Toast and
 UnsavedChangesBar the entry's keys are the names of their text props

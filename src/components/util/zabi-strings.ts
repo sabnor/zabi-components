@@ -25,11 +25,13 @@ import { getContext, setContext } from "svelte";
 
 import type { AppNavigationStrings } from "./bottom-tab-bar.js";
 import type { AvatarGroupStrings } from "./avatar.js";
+import type { BreadcrumbsStrings } from "./breadcrumbs.js";
 import type { CalendarStrings } from "./calendar.js";
 import type { ComboboxStrings } from "./combobox.js";
 import type { DateFieldStrings, TimeFieldStrings } from "./temporal-field.js";
 import type { DateRangeFieldStrings } from "./date-range.js";
 import type { FileUploadStrings } from "./file-upload.js";
+import type { MapViewStrings } from "./map-view.js";
 import type { MediaGridStrings } from "./media-grid.js";
 import type { NumberFieldStrings } from "./number-field.js";
 import type { CodeFieldStrings } from "./code-field.js";
@@ -166,6 +168,7 @@ export interface ZabiStrings {
     alert?: Partial<AlertTexts>;
     appNavigation?: Partial<AppNavigationStrings>;
     avatarGroup?: Partial<AvatarGroupStrings>;
+    breadcrumbs?: Partial<BreadcrumbsStrings>;
     calendar?: Partial<CalendarStrings>;
     codeBlock?: Partial<CodeBlockTexts>;
     codeField?: Partial<CodeFieldStrings>;
@@ -177,6 +180,7 @@ export interface ZabiStrings {
     contactForm?: Partial<ContactFormStrings>;
     fileUpload?: Partial<FileUploadStrings>;
     imageUpload?: Partial<ImageUploadTexts>;
+    mapView?: Partial<MapViewStrings>;
     mediaGrid?: Partial<MediaGridStrings>;
     numberField?: Partial<NumberFieldStrings>;
     photoGrid?: Partial<PhotoGridStrings>;

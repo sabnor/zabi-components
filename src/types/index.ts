@@ -60,6 +60,7 @@ import type {
     StepperStrings,
 } from '../components/util/stepper.js';
 import type { PaginationStrings } from '../components/util/pagination.js';
+import type { BreadcrumbItem, BreadcrumbsStrings } from '../components/util/breadcrumbs.js';
 import type { SegmentedControlOption } from '../components/util/segmented-control.js';
 
 export type ZabiComponent<T extends Record<string, any> = Record<string, any>, E extends Record<string, any> = Record<string, any>> = Component<T, E>;
@@ -1517,6 +1518,23 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'clas
     strings?: Partial<PaginationStrings>;
 }
 
+// Breadcrumbs component props
+export interface BreadcrumbsProps extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
+    class?: string;
+    /** The trail, from the top level to the current page, which is the last one. Nothing is rendered for an empty list. */
+    items: BreadcrumbItem[];
+    /** The most levels drawn at once, from 3. A longer trail collapses its middle behind a button. Left out, or 0: never collapsed. */
+    maxItems?: number;
+    /** Make the last level a link too (when it has an `href`), still marked `aria-current="page"`. */
+    linkCurrent?: boolean;
+    /** The inside of a level, in place of its label. */
+    item?: Snippet<[BreadcrumbItem, { index: number; current: boolean }]>;
+    /** Accessible name of the navigation landmark. */
+    label?: string;
+    /** Overrides for the built-in strings. */
+    strings?: Partial<BreadcrumbsStrings>;
+}
+
 // Avatar component props
 export interface AvatarProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'class' | 'role' | 'aria-label'> {
     /** The person's name: the accessible name, and where the initials come from. */
@@ -1706,3 +1724,4 @@ export type PieChart = ZabiComponent<PieChartProps>;
 export type Sparkline = ZabiComponent<SparklineProps>;
 export type Stepper = ZabiComponent<StepperProps>;
 export type Pagination = ZabiComponent<PaginationProps>;
+export type Breadcrumbs = ZabiComponent<BreadcrumbsProps>;
