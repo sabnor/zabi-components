@@ -117,7 +117,7 @@
 </svelte:head>
 
 <Page class="catalog max-w-6xl">
-    <header class="max-w-3xl space-y-3">
+    <header class="m-enter max-w-3xl space-y-3">
         <Heading level={1} text="Components" />
         <p class="text-lg leading-8 text-description">
             All {componentCount} components, grouped by layer. Each one opens a page with
@@ -125,7 +125,7 @@
         </p>
     </header>
 
-    <div data-catalog-filter class="max-w-lg">
+    <div data-catalog-filter class="m-enter max-w-lg" style="--i: 1">
         <Input
             id={FILTER_ID}
             type="search"
@@ -149,7 +149,10 @@
     </div>
 
     {#each visibleGroups as group (group.id)}
-        <section aria-labelledby={`group-${group.id}`}>
+        <!-- Each group fades in as it scrolls into the catalog's own scroll
+        area. Opacity only: the cards are a filtered list, and a group that
+        moved while its cards changed would be two movements at once. -->
+        <section class="m-reveal" data-reveal="fade" aria-labelledby={`group-${group.id}`}>
             <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
                 <Heading level={2} id={`group-${group.id}`} text={group.title} />
                 <p class="text-sm font-semibold text-description">

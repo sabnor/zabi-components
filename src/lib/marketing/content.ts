@@ -24,12 +24,23 @@ export interface Layer {
     title: string;
     summary: string;
     names: string[];
+    /** The names the home page shows for the layer; the catalog index lists them all. */
+    featured: string[];
 }
 
 function namesFor(category: ComponentMetadata["category"]): string[] {
     return (componentsCatalog[category] ?? [])
         .map((component) => component.name)
         .sort((a, b) => a.localeCompare(b));
+}
+
+/**
+ * A layer's best-known components, in the order given. A name that is not in
+ * the catalog is left out, so the home page never links to a missing page.
+ */
+function featuredFor(category: ComponentMetadata["category"], wanted: string[]): string[] {
+    const names = namesFor(category);
+    return wanted.filter((name) => names.includes(name));
 }
 
 export const layers: Layer[] = [
@@ -39,6 +50,24 @@ export const layers: Layer[] = [
         summary:
             "Single controls and text: buttons, inputs, number fields, checkboxes, badges, tables and tooltips.",
         names: namesFor("atoms"),
+        featured: featuredFor("atoms", [
+            "Button",
+            "Input",
+            "Checkbox",
+            "Toggle",
+            "Select",
+            "Slider",
+            "NumberField",
+            "Badge",
+            "Chip",
+            "Avatar",
+            "Card",
+            "Table",
+            "Tooltip",
+            "Rating",
+            "Progress",
+            "Sparkline",
+        ]),
     },
     {
         id: "molecules",
@@ -46,6 +75,24 @@ export const layers: Layer[] = [
         summary:
             "Atoms combined into patterns: form fields, date ranges, file upload, pagination, modals, charts and toasts.",
         names: namesFor("molecules"),
+        featured: featuredFor("molecules", [
+            "Modal",
+            "Drawer",
+            "Dropdown",
+            "Tabs",
+            "Combobox",
+            "MultiSelect",
+            "Calendar",
+            "DateRangeField",
+            "FileUpload",
+            "Pagination",
+            "Breadcrumbs",
+            "SegmentedControl",
+            "RadioGroup",
+            "AvatarGroup",
+            "LineChart",
+            "Toaster",
+        ]),
     },
     {
         id: "organisms",
@@ -53,6 +100,7 @@ export const layers: Layer[] = [
         summary:
             "Whole regions of an app: a top navigation bar, a sidebar with search and an account panel, and an app shell for phone layouts.",
         names: namesFor("organisms"),
+        featured: namesFor("organisms"),
     },
 ];
 

@@ -1,10 +1,14 @@
 <script lang="ts">
     import CopyButton from "$lib/marketing/CopyButton.svelte";
     import CopyCommand from "$lib/marketing/CopyCommand.svelte";
+    import ComponentRiver from "$lib/marketing/home/ComponentRiver.svelte";
+    import HeroSatellites from "$lib/marketing/home/HeroSatellites.svelte";
+    import NewBento from "$lib/marketing/home/NewBento.svelte";
     import InviteSpecimen from "$lib/marketing/InviteSpecimen.svelte";
     import RebrandDemo from "$lib/marketing/RebrandDemo.svelte";
     import Seo from "$lib/marketing/Seo.svelte";
     import SiteFooter from "$lib/marketing/SiteFooter.svelte";
+    import ArrowRight from "@lucide/svelte/icons/arrow-right";
     import ExternalLink from "@lucide/svelte/icons/external-link";
     import { asset } from "$app/paths";
     import {
@@ -20,6 +24,7 @@
         newComponents,
         quickStart,
     } from "$lib/marketing/content";
+    import { pointerDepth } from "$lib/marketing/motion";
 
     const primaryLink =
         "focus-ring inline-flex h-12 items-center justify-center rounded-xl bg-action-primary px-6 text-base font-semibold text-action-primary transition-colors hover:bg-action-primary-hover";
@@ -47,33 +52,38 @@
 
 <div class="landing bg-background text-body">
     <main>
-        <!-- Hero -->
-        <section class="hero overflow-hidden" aria-labelledby="hero-title">
+        <!-- Hero. The text arrives first (`m-enter`, in order of `--i`); the
+        stage on the right is three planes that part as the page scrolls. -->
+        <section class="hero overflow-x-clip" aria-labelledby="hero-title">
             <div
-                class="mx-auto grid max-w-7xl gap-14 px-4 pb-20 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:pb-28 lg:pt-24"
+                class="mx-auto grid max-w-7xl gap-10 px-4 pb-16 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:pb-24 lg:pt-24"
             >
                 <div class="lg:col-span-6 lg:pt-6 xl:col-span-6">
+                    <!-- No delay on the headline: it is the largest paint. -->
                     <h1
                         id="hero-title"
-                        class="display max-w-4xl text-[2.75rem] font-bold leading-[0.98] text-headline sm:text-7xl lg:text-[4.25rem] xl:text-[4.75rem]"
+                        class="display m-enter max-w-4xl text-[2.75rem] font-bold leading-[0.98] text-headline sm:text-7xl lg:text-[4.25rem] xl:text-[4.75rem]"
                     >
-                        Accessible Svelte&nbsp;5 components, themed by tokens.
+                        Accessible Svelte&nbsp;5 components,
+                        <span class="text-link">themed by tokens.</span>
                     </h1>
-                    <p class="mt-8 max-w-lg text-lg leading-8 text-description sm:text-xl sm:leading-9">
+                    <p
+                        class="m-enter mt-8 max-w-lg text-lg leading-8 text-description sm:text-xl sm:leading-9"
+                        style="--i: 1"
+                    >
                         {componentCount} components for Svelte and SvelteKit, from buttons and form fields
                         to tables, charts and app navigation. Keyboard support, typed props and light
                         and dark themes come built in.
                     </p>
 
-                    <div class="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                    <div class="m-enter mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap" style="--i: 2">
                         <a href="/components" class={primaryLink}>Browse components</a>
                         <a href="/docs" class={secondaryLink}>Get started</a>
                     </div>
 
-                    <div class="mt-10">
+                    <div class="m-enter mt-10" style="--i: 3">
                         <CopyCommand command={INSTALL_COMMAND} />
                         <ul class="proof mt-3 flex flex-wrap items-center gap-y-1 text-sm text-description">
-                            <li>{componentCount} components</li>
                             <li>v{VERSION}</li>
                             <li>MIT licensed</li>
                             <li>SSR-safe</li>
@@ -85,57 +95,64 @@
                     </div>
                 </div>
 
-                <div class="stage relative lg:col-span-6 xl:col-span-5 xl:col-start-8">
-                    <div class="stage-grid" aria-hidden="true"></div>
-                    <div class="relative px-3 py-8 sm:px-10 sm:py-12 xl:px-0">
+                <!-- The stage. Back to front: a glow, the dotted surface, the
+                invite form, and small live components around it. Each plane
+                scrolls at its own speed (`m-depth`); the front one also leans
+                away from the pointer. -->
+                <div
+                    class="stage relative lg:col-span-6 xl:col-span-5 xl:col-start-8"
+                    use:pointerDepth
+                    data-testid="hero-stage"
+                >
+                    <div class="stage-plane m-depth m-decor" style="--depth: -70" aria-hidden="true">
+                        <div class="stage-glow m-enter" style="--i: 1; --m-distance: 0px"></div>
+                    </div>
+                    <div class="stage-plane m-depth" style="--depth: -36" aria-hidden="true" data-testid="hero-surface">
+                        <div class="stage-grid m-enter" style="--i: 1; --m-distance: 0px"></div>
+                    </div>
+                    <div class="m-enter relative px-3 py-24 sm:px-10 xl:px-0" style="--i: 2">
                         <InviteSpecimen />
                     </div>
+                    <HeroSatellites />
                 </div>
             </div>
         </section>
 
+        <!-- A band of the components themselves, moved by the scroll. -->
+        <ComponentRiver />
+
         <!-- New in this release line. Left out when the catalog holds none of them. -->
         {#if newComponents.length > 0}
-            <section class="border-t border-border" aria-labelledby="new-title">
-                <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-                    <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
-                        <h2
-                            id="new-title"
-                            class="display text-3xl font-bold leading-tight text-headline sm:text-4xl"
-                        >
-                            New in {NEW_RELEASE}
-                        </h2>
-                        <a
-                            href={CHANGELOG_URL}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="focus-ring relative rounded-sm text-base font-semibold text-link underline underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-3 hover:text-link-hover"
-                            >Changelog<ExternalLink
-                                size={14}
-                                class="ml-1 inline-block shrink-0 align-[-0.1em] opacity-70"
-                                aria-hidden="true"
-                            /><span class="sr-only">(opens in a new tab)</span></a
-                        >
+            <section aria-labelledby="new-title">
+                <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+                    <div class="m-reveal">
+                        <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
+                            <h2
+                                id="new-title"
+                                class="display text-4xl font-bold leading-tight text-headline sm:text-5xl"
+                            >
+                                New in {NEW_RELEASE}
+                            </h2>
+                            <a
+                                href={CHANGELOG_URL}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="focus-ring relative rounded-sm text-base font-semibold text-link underline underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-3 hover:text-link-hover"
+                                >Changelog<ExternalLink
+                                    size={14}
+                                    class="ml-1 inline-block shrink-0 align-[-0.1em] opacity-70"
+                                    aria-hidden="true"
+                                /><span class="sr-only">(opens in a new tab)</span></a
+                            >
+                        </div>
+                        <p class="mt-4 max-w-lg text-lg leading-8 text-description">
+                            Added in the {NEW_RELEASE} releases. Try four of them here; each one has
+                            a page with examples, the import line and its props.
+                        </p>
                     </div>
-                    <p class="mt-4 max-w-lg text-lg leading-8 text-description">
-                        Added in the {NEW_RELEASE} releases. Each one has a page with a live example,
-                        the import line and its props.
-                    </p>
-                    <ul class="mt-8 grid gap-3 sm:mt-10 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-                        {#each newComponents as component (component.name)}
-                            <li class="flex">
-                                <a
-                                    href={`/components/${component.name}`}
-                                    class="focus-ring flex w-full flex-col justify-center rounded-2xl border border-border bg-card px-5 py-3 transition-colors hover:border-border-strong sm:justify-start sm:py-5"
-                                >
-                                    <span class="display text-lg font-bold text-headline">{component.name}</span>
-                                    <!-- On a phone a description per card is screens of text
-                                    before the rest of the page; the names alone are a list. -->
-                                    <span class="mt-2 hidden text-sm leading-6 text-description sm:block">{component.description}</span>
-                                </a>
-                            </li>
-                        {/each}
-                    </ul>
+                    <div class="mt-8 sm:mt-10">
+                        <NewBento components={newComponents} />
+                    </div>
                 </div>
             </section>
         {/if}
@@ -144,7 +161,7 @@
         <section class="border-t border-border bg-card" aria-labelledby="layers-title">
             <div class="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-28">
                 <div class="lg:col-span-4">
-                    <div class="lg:sticky lg:top-28">
+                    <div class="m-reveal lg:sticky lg:top-28">
                         <h2
                             id="layers-title"
                             class="display text-4xl font-bold leading-tight text-headline sm:text-5xl"
@@ -181,7 +198,10 @@
 
                 <ol class="space-y-4 lg:col-span-8">
                     {#each layers as layer, index (layer.id)}
-                        <li class="layer rounded-3xl border border-border bg-background p-6 sm:p-8" style="--depth: {index}">
+                        <li
+                            class="layer m-reveal rounded-3xl border border-border bg-background p-6 sm:p-8"
+                            style="--depth: {index}"
+                        >
                             <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
                                 <h3 class="display text-3xl font-bold text-headline">
                                     {layer.title}
@@ -193,8 +213,9 @@
                             <p class="mt-3 max-w-lg text-base leading-7 text-description">
                                 {layer.summary}
                             </p>
+                            <!-- The best-known of the layer; the catalog index lists every one. -->
                             <ul class="mt-6 flex flex-wrap gap-2">
-                                {#each layer.names as name (name)}
+                                {#each layer.featured as name (name)}
                                     <li>
                                         <!-- The pseudo-element widens the tap area into the
                                         gap around each chip (4px past the 1px border on
@@ -208,6 +229,15 @@
                                     </li>
                                 {/each}
                             </ul>
+                            {#if layer.featured.length < layer.names.length}
+                                <a
+                                    href={`/components#group-${layer.id}`}
+                                    class="more focus-ring relative mt-6 inline-flex items-center gap-1 rounded-sm text-sm font-semibold text-link underline underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-3 hover:text-link-hover"
+                                >
+                                    All {layer.names.length} {layer.title.toLowerCase()}
+                                    <ArrowRight size={14} class="arrow shrink-0" aria-hidden="true" />
+                                </a>
+                            {/if}
                         </li>
                     {/each}
                 </ol>
@@ -217,7 +247,7 @@
         <!-- Theming -->
         <section class="border-t border-border" aria-labelledby="theming-title">
             <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-28">
-                <div class="lg:col-span-5">
+                <div class="m-reveal lg:col-span-5">
                     <h2
                         id="theming-title"
                         class="display text-4xl font-bold leading-tight text-headline sm:text-5xl"
@@ -235,7 +265,7 @@
                         whole page.
                     </p>
                 </div>
-                <div class="lg:col-span-7">
+                <div class="m-reveal lg:col-span-7" data-reveal="scale" style="--i: 1">
                     <RebrandDemo />
                 </div>
             </div>
@@ -246,15 +276,27 @@
             <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
                 <h2
                     id="guarantees-title"
-                    class="display max-w-4xl text-4xl font-bold leading-tight text-headline sm:text-5xl"
+                    class="display m-reveal max-w-4xl text-4xl font-bold leading-tight text-headline sm:text-5xl"
                 >
                     The details you would otherwise write yourself.
                 </h2>
                 <dl class="mt-14 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-                    {#each guarantees as item (item.title)}
-                        <div class="border-t-2 border-headline pt-5">
-                            <dt class="display text-xl font-bold text-headline">{item.title}</dt>
-                            <dd class="mt-2 text-base leading-7 text-description">{item.body}</dd>
+                    {#each guarantees as item, index (item.title)}
+                        <!-- The rule is drawn from the left as the item arrives. A
+                        border, so forced colours keep it. -->
+                        <div class="guarantee relative pt-5">
+                            <span
+                                class="m-reveal absolute inset-x-0 top-0 border-t-2 border-headline"
+                                data-reveal="draw-x"
+                                style="--i: {index % 3}"
+                                aria-hidden="true"
+                            ></span>
+                            <dt class="display m-reveal text-xl font-bold text-headline" style="--i: {index % 3}">
+                                {item.title}
+                            </dt>
+                            <dd class="m-reveal mt-2 text-base leading-7 text-description" style="--i: {index % 3}">
+                                {item.body}
+                            </dd>
                         </div>
                     {/each}
                 </dl>
@@ -264,7 +306,7 @@
         <!-- Quick start -->
         <section class="border-t border-border" aria-labelledby="start-title">
             <div class="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-28">
-                <div class="lg:col-span-4">
+                <div class="m-reveal lg:col-span-4">
                     <h2
                         id="start-title"
                         class="display text-4xl font-bold leading-tight text-headline sm:text-5xl"
@@ -282,9 +324,13 @@
                         Full setup guide, with theming and dark mode
                     </a>
                 </div>
-                <ol class="space-y-8 lg:col-span-8">
+                <div class="relative lg:col-span-8">
+                    <!-- A rail through the step numbers, drawn downwards as the
+                    steps scroll past. From `sm`, where the numbers form a column. -->
+                    <span class="rail m-reveal" data-reveal="draw-y" aria-hidden="true"></span>
+                    <ol class="relative space-y-8">
                     {#each quickStart as step, index (step.title)}
-                        <li class="grid gap-4 sm:grid-cols-[3rem_1fr]">
+                        <li class="m-reveal relative grid gap-4 sm:grid-cols-[3rem_1fr]">
                             <span
                                 class="display flex size-12 items-center justify-center rounded-full bg-action-primary text-lg font-bold text-action-primary"
                                 aria-hidden="true"
@@ -308,14 +354,19 @@
                             </div>
                         </li>
                     {/each}
-                </ol>
+                    </ol>
+                </div>
             </div>
         </section>
 
         <!-- Final call to action -->
         <section class="px-4 pb-20 sm:px-6 lg:px-8 lg:pb-28" aria-labelledby="cta-title">
-            <div class="cta mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-action-primary px-6 py-16 sm:px-12 lg:py-20">
-                <div class="grid items-end gap-10 lg:grid-cols-12">
+            <div
+                class="cta m-reveal relative mx-auto max-w-7xl overflow-clip rounded-[2rem] bg-action-primary px-6 py-16 sm:px-12 lg:py-20"
+                data-reveal="scale"
+            >
+                <div class="cta-pattern m-drift m-decor" style="--depth: 40" aria-hidden="true"></div>
+                <div class="relative grid items-end gap-10 lg:grid-cols-12">
                     <div class="lg:col-span-8">
                         <h2
                             id="cta-title"
@@ -388,6 +439,17 @@
         color: var(--color-border-strong);
     }
 
+    /* "All 56 molecules": the arrow leans towards where the link goes. */
+    @media (prefers-reduced-motion: no-preference) {
+        .more :global(.arrow) {
+            transition: translate 180ms ease-out;
+        }
+
+        .more:hover :global(.arrow) {
+            translate: 3px 0;
+        }
+    }
+
     .landing pre {
         font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     }
@@ -395,6 +457,22 @@
     /* Hero stage: a dotted drafting surface behind the live specimen.
     Light takes the primary tint as it is. Mixed with the page, as dark does,
     it came out at 1.01:1 against the page and the stage disappeared. */
+    .stage-plane {
+        position: absolute;
+        inset: 0;
+    }
+
+    /* The furthest plane: the primary colour as light behind the stage. */
+    .stage-glow {
+        position: absolute;
+        inset: -18% -12%;
+        background: radial-gradient(
+            closest-side,
+            color-mix(in srgb, var(--color-action-primary) 22%, transparent),
+            transparent
+        );
+    }
+
     .stage-grid {
         position: absolute;
         inset: 0;
@@ -429,6 +507,36 @@
     @media (max-width: 639px) {
         .layer {
             margin-left: 0;
+        }
+    }
+
+    /* Dots on the right half of the panel, clear of the text, drifting as
+       the panel crosses the screen. Taller than the panel so the drift never
+       shows an edge. */
+    .cta-pattern {
+        position: absolute;
+        inset: -3rem 0 -3rem 45%;
+        background-image: radial-gradient(
+            color-mix(in srgb, var(--color-action-primary-text) 28%, transparent) 1.5px,
+            transparent 1.5px
+        );
+        background-size: 1.5rem 1.5rem;
+        mask-image: linear-gradient(to right, transparent, black 60%);
+    }
+
+    /* The rail runs through the middle of the 3rem step numbers. */
+    .rail {
+        display: none;
+    }
+
+    @media (min-width: 640px) {
+        .rail {
+            display: block;
+            position: absolute;
+            top: 1.5rem;
+            bottom: 1.5rem;
+            left: calc(1.5rem - 1px);
+            border-left: 2px solid var(--color-border-medium);
         }
     }
 

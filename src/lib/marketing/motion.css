@@ -1,0 +1,295 @@
+/*
+ * Motion for the marketing site.
+ *
+ * Rules every class here keeps:
+ *
+ * 1. Only `transform`, `translate` and `opacity` are animated. Nothing changes
+ *    size, so nothing moves the layout.
+ * 2. The base style of an element is its finished, visible state. A hidden
+ *    state exists only as the `from` keyframe of an animation, or behind
+ *    `.m-pending`, a class that only the script in motion.ts adds and removes.
+ *    A page whose animations or scripts do not run shows everything.
+ * 3. All of it sits inside `prefers-reduced-motion: no-preference`. With
+ *    reduced motion nothing here applies and the page is complete and still.
+ * 4. After the entrance, movement is a response to the reader: scroll, the
+ *    pointer, a press. Nothing loops, so there is nothing to pause.
+ *
+ * Scroll-linked effects use scroll-driven animations (`animation-timeline`),
+ * which the browser runs on the compositor: no scroll listener, no layout
+ * read per frame. Where they are missing, parallax and the river stay still
+ * and reveals fall back to an IntersectionObserver (motion.ts).
+ *
+ * `animation` resets `animation-timeline` and `animation-range`, so those two
+ * always come after it.
+ */
+
+@keyframes m-enter {
+    from {
+        opacity: 0;
+        transform: translate3d(0, var(--m-distance, 20px), 0);
+    }
+}
+
+@keyframes m-rise {
+    from {
+        opacity: 0;
+        transform: translate3d(0, var(--m-distance, 24px), 0);
+    }
+}
+
+@keyframes m-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes m-scale {
+    from {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+}
+
+@keyframes m-draw-x {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+@keyframes m-draw-y {
+    from {
+        transform: scaleY(0);
+    }
+}
+
+/* `--depth` is the distance in px the plane has travelled, upwards, once the
+   first screen has scrolled away. Negative values lag behind instead. */
+@keyframes m-depth {
+    to {
+        transform: translate3d(0, calc(var(--depth, 0) * -1px), 0);
+    }
+}
+
+/* Passes through rest at the middle of the viewport. */
+@keyframes m-drift {
+    from {
+        transform: translate3d(0, calc(var(--depth, 0) * 1px), 0);
+    }
+    to {
+        transform: translate3d(0, calc(var(--depth, 0) * -1px), 0);
+    }
+}
+
+@keyframes m-river {
+    from {
+        transform: translate3d(var(--river-from, 0%), 0, 0);
+    }
+    to {
+        transform: translate3d(var(--river-to, -12%), 0, 0);
+    }
+}
+
+@keyframes m-progress {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+@keyframes m-page-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes m-page-in {
+    from {
+        opacity: 0;
+    }
+}
+
+/* The reading-progress bar under the site header. Shown only where it can move. */
+.m-progress {
+    display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    :root {
+        --m-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+        /* How far one step of `--i` pushes a reveal back. Zero on a phone,
+           where the items of a grid sit under each other and each already
+           arrives in its own time. */
+        --m-step: 0px;
+    }
+
+    @media (min-width: 640px) {
+        :root {
+            --m-step: 44px;
+        }
+    }
+
+    /*
+     * Entrance: once, when the page is drawn. Pure CSS, so it runs from the
+     * server's markup without waiting for scripts. `backwards` only: when it
+     * ends, nothing of the animation is left on the element.
+     */
+    .m-enter {
+        animation: m-enter 640ms var(--m-ease-out) backwards;
+        animation-delay: calc(var(--i, 0) * 70ms);
+    }
+
+    /* Hover lift for the site's own cards and tiles. */
+    .m-lift {
+        transition:
+            translate 180ms ease-out,
+            border-color 180ms ease-out;
+    }
+
+    .m-lift:hover {
+        translate: 0 -2px;
+    }
+
+    /* Pointer depth (motion.ts sets --px and --py, each -1 to 1, on an ancestor). */
+    .m-pointer {
+        translate: calc(var(--px, 0) * var(--pointer-depth, 8) * 1px)
+            calc(var(--py, 0) * var(--pointer-depth, 8) * 1px);
+        transition: translate 400ms ease-out;
+    }
+
+    @supports (animation-timeline: view()) {
+        /*
+         * Reveal: scrubbed by scroll as the element enters the viewport. The
+         * range is a length, not a share of the element, so a tall block is
+         * readable after the same short distance as a small one, and the last
+         * block of a page still gets there.
+         */
+        .m-reveal {
+            animation: m-rise linear both;
+            animation-timeline: view();
+            animation-range: entry calc(var(--i, 0) * var(--m-step))
+                entry calc(min(32vh, 260px) + var(--i, 0) * var(--m-step));
+        }
+
+        .m-reveal[data-reveal="fade"] {
+            animation-name: m-fade;
+        }
+
+        .m-reveal[data-reveal="scale"] {
+            animation-name: m-scale;
+        }
+
+        .m-reveal[data-reveal="draw-x"] {
+            animation-name: m-draw-x;
+            transform-origin: left center;
+        }
+
+        .m-reveal[data-reveal="draw-y"] {
+            animation-name: m-draw-y;
+            transform-origin: center top;
+            animation-range: entry 0% cover 60%;
+        }
+
+        /* Hero planes: at rest on the first paint, apart as the first screen leaves. */
+        .m-depth {
+            animation: m-depth linear both;
+            animation-timeline: scroll(root block);
+            animation-range: 0px 100vh;
+        }
+
+        /* Planes further down the page: drift through rest while they cross the viewport. */
+        .m-drift {
+            animation: m-drift linear both;
+            animation-timeline: view();
+            animation-range: cover 0% cover 100%;
+        }
+
+        .m-river {
+            animation: m-river linear both;
+            animation-timeline: view();
+            animation-range: cover 0% cover 100%;
+        }
+
+        .m-progress {
+            display: block;
+            transform-origin: left center;
+            animation: m-progress linear both;
+            animation-timeline: scroll(root block);
+        }
+    }
+
+    /*
+     * Fallback reveal, for browsers without scroll-driven animations.
+     * motion.ts puts `m-io` on <html> and `m-pending` on blocks that are
+     * still below the fold, and takes `m-pending` off as each one arrives.
+     */
+    .m-io .m-reveal {
+        transition:
+            opacity 520ms var(--m-ease-out),
+            transform 520ms var(--m-ease-out);
+        transition-delay: calc(var(--i, 0) * 60ms);
+    }
+
+    .m-io .m-reveal.m-pending {
+        opacity: 0;
+        transform: translate3d(0, var(--m-distance, 24px), 0);
+    }
+
+    .m-io .m-reveal.m-pending[data-reveal="fade"] {
+        transform: none;
+    }
+
+    .m-io .m-reveal.m-pending[data-reveal="scale"] {
+        transform: scale(0.94);
+    }
+
+    .m-io .m-reveal.m-pending[data-reveal="draw-x"] {
+        opacity: 1;
+        transform: scaleX(0);
+        transform-origin: left center;
+    }
+
+    .m-io .m-reveal.m-pending[data-reveal="draw-y"] {
+        opacity: 1;
+        transform: scaleY(0);
+        transform-origin: center top;
+    }
+
+    /* Page to page: a short cross-fade (the layout starts the view transition). */
+    ::view-transition-old(root) {
+        animation: m-page-out 160ms ease-out both;
+    }
+
+    ::view-transition-new(root) {
+        animation: m-page-in 240ms ease-out both;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}
+
+/* Decoration that is only colour: forced colours would paint it as a block. */
+@media (forced-colors: active) {
+    .m-decor {
+        display: none;
+    }
+}
+
+@media print {
+    .m-enter,
+    .m-reveal,
+    .m-depth,
+    .m-drift,
+    .m-river {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .m-progress {
+        display: none !important;
+    }
+}

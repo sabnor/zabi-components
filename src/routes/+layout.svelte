@@ -1,7 +1,10 @@
 <script lang="ts">
     import "../app.css";
+    import "$lib/marketing/motion.css";
     import type { Snippet } from "svelte";
+    import { afterNavigate, onNavigate } from "$app/navigation";
     import { page } from "$app/stores";
+    import { installRevealFallback, shouldCrossFade } from "$lib/marketing/motion";
     import TopNavbar, { type TopNavbarNavItem } from "../components/organisms/TopNavbar.svelte";
     import BrandSwitcher from "$lib/marketing/BrandSwitcher.svelte";
     import { GITHUB_URL, STORYBOOK_URL } from "$lib/marketing/content";
@@ -56,6 +59,28 @@
     $effect(() => {
         document.documentElement.dataset.zabiHydrated = "true";
     });
+
+    // Page to page, the old and the new page cross-fade where the browser has
+    // view transitions (motion.css sets the timing). Without them, with
+    // reduced motion, and inside the labs, a navigation is as it was.
+    onNavigate((navigation) => {
+        if (!shouldCrossFade(navigation.from?.url, navigation.to?.url)) return;
+        return new Promise<void>((resolve) => {
+            document.startViewTransition(async () => {
+                resolve();
+                await navigation.complete;
+            });
+        });
+    });
+
+    // Reveals are CSS where scroll-driven animations exist. Elsewhere this
+    // watches the blocks of each page as it arrives (see motion.ts).
+    let stopReveals: (() => void) | undefined;
+    afterNavigate(() => {
+        stopReveals?.();
+        stopReveals = installRevealFallback();
+    });
+    $effect(() => () => stopReveals?.());
 </script>
 
 <svelte:head>
@@ -102,6 +127,12 @@
             <BrandSwitcher />
         {/snippet}
     </TopNavbar>
+{/if}
+
+<!-- Reading progress, drawn by the page's own scroll position (motion.css).
+     The catalog scrolls inside its own area, so the page never moves there. -->
+{#if !isLab && !inCatalog}
+    <div class="m-progress site-progress" aria-hidden="true"></div>
 {/if}
 
 {#if isLab}
@@ -187,5 +218,23 @@
 
     .skip-link:focus {
         clip-path: none;
+    }
+
+    /* On the header's lower edge, under anything the header opens. */
+    .site-progress {
+        position: fixed;
+        top: calc(var(--site-header-height) - 2px);
+        left: 0;
+        right: 0;
+        z-index: var(--z-sticky);
+        height: 2px;
+        background-color: var(--color-action-primary);
+        pointer-events: none;
+    }
+
+    @media (forced-colors: active) {
+        .site-progress {
+            background-color: Highlight;
+        }
     }
 </style>
