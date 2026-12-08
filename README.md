@@ -210,6 +210,24 @@ Components use **DOM-style props** (`onclick`, `oninput`), not legacy `on:click`
 <RadioGroup legend="Plan" options={[{ value: "pro", label: "Pro" }]} bind:value={plan} />
 ```
 
+**Table row selection** — `TableSelectAll`, `TableRowSelect` and `TableBulkBar`. The app keeps the rows and the selection; `summarizeSelection` counts what is really there.
+
+When does `TableBulkBar` need `tableId`? When it is not certain which table is its own. When the bar is done (the selection is cleared and its button is gone) it returns focus, and the last place it can choose is the table's first control. Without `tableId` it picks the table only when exactly one `<table>` is in the bar's parent and the bar stands right beside it. So give `tableId` when:
+
+- more than one selectable table is on the page, **including an unrelated neighbouring table** in the same parent (it does not have to use selection);
+- the bar is placed away from its table (another section, a toolbar, a portal) or the table is nested in another;
+- always safe to add, even with one table.
+
+The id goes on the table with `Table`'s `id`, and **must be unique on the page** (the first match wins). A `tableId` that matches nothing means no table, never a guess; focus then goes to `returnFocus()` or the bar itself.
+
+```svelte
+<TableBulkBar count={invoices.count} onclear={clearInvoices} tableId="invoices">…</TableBulkBar>
+<Table id="invoices" caption="Invoices">…</Table>
+<Table id="customers" caption="Customers">…</Table>
+```
+
+If the app removes the rows after an await, focus that was put back on a row's box and then lost with the row is placed again when it falls to the page (or is left on a box that was disabled, hidden or made inert), for up to 5 seconds and only if the person has not moved it; see `FOCUS_FOLLOW_MS`. The order is your `returnFocus()`, then the table's first control (usually select-all), then the bar. The bar's accessible name while it holds focus with nothing selected is "Nothing selected" (`strings.nothingSelected`).
+
 ---
 
 ## Design tokens (short)

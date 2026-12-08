@@ -24,7 +24,10 @@
      * - `form=1` puts everything in a form with a reset button;
      * - `other=before|after` adds a second table beside the bar's, `tableid=1` gives the bar its table's id;
      * - `n=40` makes a long table, `nested=1` puts it in a scroller of its own;
-     * - `delete=later` clears the selection first and removes the rows 150ms later.
+     * - `delete=later` clears the selection first and removes the rows 150ms later;
+     * - `flush=1` adds two full-width scrollers, one with the select column first and one with it last, its
+     *   cells without padding (`px-0`) so the box is flush with the table's edge: the box's hit area must
+     *   not add sideways scroll to the table, its scrollers or the page.
      */
     const params = $derived($page.url.searchParams);
     const stackedParam = $derived(params.get("stacked"));
@@ -38,6 +41,7 @@
     const inForm = $derived(params.get("form") === "1");
     const nested = $derived(params.get("nested") === "1");
     const deleteLater = $derived(params.get("delete") === "later");
+    const flush = $derived(params.get("flush") === "1");
     /** A second table before or after the first (`other=before|after`), and the bar given its own table (`tableid=1`). */
     const other = $derived(params.get("other"));
     const tableIdOption = $derived(params.get("tableid") === "1");
@@ -198,6 +202,41 @@
         {/if}
     </div>
 
+    {#if flush}
+        <!-- Full-width scrollers. `w-px` shrinks the select column to its box, so the box is flush with the table's edge. -->
+        <div data-testid="lab-flush-start" class="relative w-full overflow-x-auto">
+            <Table caption="Flush at the start" captionHidden>
+                <thead>
+                    <tr>
+                        <TableSelectAll class="px-0 w-px" selected={0} total={1} label="Select all flush start" />
+                        <th class="px-4 py-3">Name</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <TableRowSelect class="px-0 w-px" label="Flush start row" checked={false} />
+                        <td class="px-4 py-3">Ada</td>
+                    </tr>
+                </tbody>
+            </Table>
+        </div>
+        <div data-testid="lab-flush-end" class="relative w-full overflow-x-auto">
+            <Table caption="Flush at the end" captionHidden>
+                <thead>
+                    <tr>
+                        <th class="px-4 py-3">Name</th>
+                        <TableSelectAll class="px-0 w-px" selected={0} total={1} label="Select all flush end" />
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="px-4 py-3">Ada</td>
+                        <TableRowSelect class="px-0 w-px" label="Flush end row" checked={false} />
+                    </tr>
+                </tbody>
+            </Table>
+        </div>
+    {/if}
     {#if other === "before"}{@render otherTable()}{/if}
     {#if !barAfter}{@render bar()}{/if}
     {#if nested}

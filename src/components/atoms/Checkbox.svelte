@@ -11,6 +11,13 @@
      * partly chosen set (TableSelectAll): drawn as a dash, announced as
      * "mixed", and cleared by the browser on the next press. It is a
      * property, not a value: set it from your own state.
+     *
+     * The row reaches 8px past the box on every side for the hit area
+     * (`p-2 -m-2`), so a Checkbox flush with the edge of a scrolling container
+     * sticks out 8px there. On the end side that adds sideways scroll. The
+     * table select cells move the whole reach to the start side, the one a
+     * scroller cannot scroll to, with `class="[&>label]:-ms-4 [&>label]:ps-4
+     * [&>label]:me-0 [&>label]:pe-0"`; do the same, or leave 8px of room, elsewhere.
      */
     type Props = Omit<
         HTMLInputAttributes,

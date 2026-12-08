@@ -829,7 +829,7 @@ test.describe("which table the bar sends focus to, and what it is when there is 
             await expect(bar(page)).toBeFocused();
             // Named while it holds focus, so it is not read out as nothing; nothing is announced twice.
             await expect(bar(page)).toHaveAttribute("role", "group");
-            await expect(bar(page)).toHaveAccessibleName("No rows selected");
+            await expect(bar(page)).toHaveAccessibleName("Nothing selected");
             await expect(count(page)).toHaveText("");
             // Tab goes on from the bar's place, and the name and role go once focus has left.
             await page.keyboard.press("Tab");
@@ -850,7 +850,103 @@ test.describe("which table the bar sends focus to, and what it is when there is 
         await all(page).click();
         await bar(page).getByTestId("lab-delete").click();
         await expect(bar(page)).toBeFocused();
-        await expect(bar(page)).toHaveAccessibleName("No rows selected");
+        await expect(bar(page)).toHaveAccessibleName("Nothing selected");
+    });
+});
+
+test.describe("rows removed after an await", () => {
+    test("focus goes back to the box, then to select-all when the row goes (not to the page)", async ({ page }) => {
+        await open(page, "?delete=later", { width: 1024, height: 800 });
+        await row(page, "Dan").click();
+        await bar(page).getByTestId("lab-delete").click();
+        // The selection is clear at once and focus is on the box; the rows go 150ms later.
+        await expect(row(page, "Dan")).toBeFocused();
+        await expect(page.locator("tbody tr")).toHaveCount(4);
+        await expect(all(page)).toBeFocused();
+        await expect(page.locator(":focus")).toHaveAccessibleName("Select all rows");
+    });
+
+    test("focus the person moved elsewhere meanwhile is not taken", async ({ page }) => {
+        await open(page, "?delete=later", { width: 1024, height: 800 });
+        await row(page, "Dan").click();
+        await bar(page).getByTestId("lab-delete").click();
+        await expect(row(page, "Dan")).toBeFocused();
+        await page.getByTestId("lab-after").focus();
+        await expect(page.locator("tbody tr")).toHaveCount(4);
+        await expect(page.getByTestId("lab-after")).toBeFocused();
+    });
+
+    test("a click on empty page in between is the person's: focus stays on the page", async ({ page }) => {
+        await open(page, "?delete=later", { width: 1024, height: 800 });
+        await row(page, "Dan").click();
+        await bar(page).getByTestId("lab-delete").click();
+        await expect(row(page, "Dan")).toBeFocused();
+        await page.mouse.click(1010, 790);
+        await expect(page.locator("tbody tr")).toHaveCount(4);
+        expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+    });
+});
+
+test.describe("the box's hit area and sideways scroll", () => {
+    /**
+     * A full-width scroller around a full-width table whose select column has no padding, so the box
+     * is flush with the table's edge. `start`: the column is first, `end`: last. The box's row
+     * reached 8px past the box on every side before: at the start that is the side a scroller cannot
+     * scroll to (so `start` passes either way and guards the new start-side reach), but at the end it
+     * added 8px of sideways scroll, which is what `end` catches.
+     */
+    for (const [edge, size] of [
+        ["start", { width: 1024, height: 800 }],
+        ["end", { width: 1024, height: 800 }],
+        // Table has a 20rem minimum, so it fits its scroller from about 354px (320 + the lab's 32px padding + borders).
+        // Narrower, the wrapper scrolls by design with or without the select column, which would not be like with like.
+        ["end", { width: 400, height: 800 }],
+    ] as const) {
+        test(`select cells with no padding flush at the ${edge} of a scroller add no sideways scroll (${size.width}px)`, async ({ page }) => {
+            await open(page, "?flush=1", size);
+            const over = await page.evaluate((testid) => {
+                const wrapper = document.querySelector(`[data-testid="${testid}"]`) as HTMLElement;
+                const describe = (el: Element) =>
+                    `${el.tagName.toLowerCase()}${el.getAttribute("data-testid") ? `[data-testid=${el.getAttribute("data-testid")}]` : ""}.${String(el.className).trim().replace(/\s+/g, ".").slice(0, 80)}`;
+                // The wrapper, everything inside it, and every ancestor up to the page.
+                const ancestors: HTMLElement[] = [];
+                for (let el = wrapper.parentElement; el; el = el.parentElement) ancestors.push(el);
+                const candidates = [wrapper, ...wrapper.querySelectorAll<HTMLElement>("*"), ...ancestors];
+                return candidates
+                    .filter((el) => {
+                        // Only what can scroll sideways: not sr-only text or anything that clips (overflow hidden/clip).
+                        if (el.classList.contains("sr-only")) return false;
+                        const overflowX = getComputedStyle(el).overflowX;
+                        return el === document.documentElement || overflowX === "auto" || overflowX === "scroll";
+                    })
+                    .map((el) => ({
+                        el: describe(el),
+                        extra: el.scrollWidth - el.clientWidth,
+                        scrollWidth: el.scrollWidth,
+                        clientWidth: el.clientWidth,
+                    }))
+                    // One pixel of rounding is allowed.
+                    .filter((entry) => entry.extra > 1);
+            }, `lab-flush-${edge}`);
+            expect(
+                over,
+                `Scrolls sideways: ${over.map((o) => `${o.el} by ${o.extra}px (scrollWidth ${o.scrollWidth}, clientWidth ${o.clientWidth})`).join("; ")}`,
+            ).toEqual([]);
+        });
+    }
+
+    test("the box's hit area is still 44px tall on a coarse pointer, and as wide as before", async ({ browser }) => {
+        const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: PHONE });
+        const page = await context.newPage();
+        await gotoHydrated(page, LAB);
+        const target = await row(page, "Ada").evaluate((input) => {
+            const rect = input.closest("label")!.getBoundingClientRect();
+            return { height: rect.height, width: rect.width };
+        });
+        expect(target.height).toBeGreaterThanOrEqual(44);
+        // 20px box and 8px padding on each side.
+        expect(target.width).toBeGreaterThanOrEqual(36);
+        await context.close();
     });
 });
 

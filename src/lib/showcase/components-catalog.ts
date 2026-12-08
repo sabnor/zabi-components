@@ -7873,7 +7873,7 @@ pushToast({
                     { name: "onclear", type: "() => void", required: false, description: "Clear was pressed: empty the selection" },
                     { name: "actions", type: "Snippet", required: false, description: "The action buttons, placed before Clear" },
                     { name: "returnFocus", type: "() => HTMLElement | null | undefined", required: false, description: "Where focus goes when the bar goes and the box it came from is gone; default is the table's first control" },
-                    { name: "tableId", type: "string", required: false, description: "The id of this bar's table, for focus after a delete; needed with two tables or the bar between them" },
+                    { name: "tableId", type: "string", required: false, description: "The id of this bar's table (Table's id), for focus after a delete. Needed with another table in the bar's parent, even an unrelated one, or a bar away from its table. Ids must be unique" },
                     { name: "strings", type: "Partial<TableSelectionStrings>", required: false, description: "Replaces the default texts; selected takes the count, for its plural" },
                     { name: "class", type: "string", required: false, defaultValue: '""', description: "Extra classes for the bar" },
                 ],
@@ -7893,6 +7893,13 @@ pushToast({
                         description: "For a long table, put the bar after it: whoever picks a row near the end is already there. It works the same in both places.",
                         code: `<Table caption="Invoices">…</Table>
 <TableBulkBar count={summary.count} onclear={() => (selected = new Set())}>…</TableBulkBar>`,
+                    },
+                    {
+                        title: "Two tables: tableId",
+                        description: "With more than one table in the bar's parent, or a bar away from its table, give the table an id and name it. Ids must be unique on the page.",
+                        code: `<TableBulkBar count={invoices.count} tableId="invoices">…</TableBulkBar>
+<Table id="invoices" caption="Invoices">…</Table>
+<Table id="customers" caption="Customers">…</Table>`,
                     },
                 ],
             },

@@ -8,7 +8,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'Row selection for Table, in three small pieces: TableSelectAll (a header cell with a mixed state), TableRowSelect (a cell with a named box) and TableBulkBar (the count, Clear and your actions). The app owns the rows, the selection and the actions; summarizeSelection counts what is really there.'
+                    'Row selection for Table, in three small pieces: TableSelectAll (a header cell with a mixed state), TableRowSelect (a cell with a named box) and TableBulkBar (the count, Clear and your actions). The app owns the rows, the selection and the actions; summarizeSelection counts what is really there. Give TableBulkBar a tableId (and the Table the same id) when more than one table shares its parent, even an unrelated one, or when the bar is placed away from its table; ids must be unique on the page.'
             }
         }
     },
