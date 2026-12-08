@@ -498,9 +498,9 @@
 
     const SIZES = {
         // The chip is at least as tall as its 24px remove button; the box keeps the height scale.
-        sm: { box: "min-h-8 px-2 py-0 pointer-coarse:min-h-11", chip: "h-6 text-xs", gap: "gap-1" },
-        md: { box: "min-h-10 px-2 py-1 pointer-coarse:min-h-11", chip: "h-7 text-sm", gap: "gap-2" },
-        lg: { box: "min-h-12 px-3 py-1", chip: "h-8 text-sm", gap: "gap-2" },
+        sm: { box: "min-h-8 px-2 py-0 pointer-coarse:min-h-11", chip: "h-6 text-xs", gap: "gap-1", input: "pointer-coarse:min-h-11" },
+        md: { box: "min-h-10 px-2 py-1 pointer-coarse:min-h-11", chip: "h-7 text-sm", gap: "gap-2", input: "pointer-coarse:min-h-11 pointer-coarse:-my-1" },
+        lg: { box: "min-h-12 px-3 py-1", chip: "h-8 text-sm", gap: "gap-2", input: "pointer-coarse:min-h-11 pointer-coarse:-my-1" },
     } as const;
     const sz = $derived(SIZES[size] ?? SIZES.md);
     const fieldText = $derived(fieldControlSize(size).text);
@@ -590,7 +590,11 @@
                 {readonly}
                 {form}
                 value={query}
-                class="min-w-16 flex-1 border-0 bg-transparent p-0 text-[inherit] outline-none placeholder:text-input-placeholder focus:outline-none focus-visible:outline-none disabled:cursor-not-allowed pointer-coarse:min-h-9"
+                class={cn(
+                    "min-w-16 flex-1 border-0 bg-transparent p-0 text-[inherit] outline-none placeholder:text-input-placeholder focus:outline-none focus-visible:outline-none disabled:cursor-not-allowed",
+                    // The text field itself is the 44px touch target on a coarse pointer; the box's own padding is taken back.
+                    sz.input,
+                )}
                 oninput={handleInput}
                 onkeydown={handleKeydown}
                 onclick={handleClick}
