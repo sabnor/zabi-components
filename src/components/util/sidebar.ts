@@ -1,3 +1,5 @@
+import type { Component } from "svelte";
+
 /**
  * The words the sidebar components say by themselves. Each takes its own as
  * `strings`; `SidebarNavigation` takes them all and hands the footer and the
@@ -97,3 +99,24 @@ export const DEFAULT_SIDEBAR_NAVIGATION_STRINGS: SidebarNavigationStrings = {
     noMatchesTitle: "No matching navigation items",
     noMatchesDescription: (term) => `No results found for "${term}". Try another keyword.`,
 };
+
+/** One row of SidebarNavigation. */
+export interface SidebarNavigationItem {
+    id: string;
+    label: string;
+    href: string;
+    icon?: Component<{ size?: number; class?: string }>;
+    badgeText?: string | number;
+    badgeCount?: number;
+    /**
+     * A short text that marks the row, such as "New" or "Beta". Wording is
+     * the app's, so it comes in its own language. It is part of the link's
+     * name ("Pagination, New"), shown as a badge when expanded and as a dot
+     * when collapsed. When set, it is shown instead of `badgeText` and
+     * `badgeCount`.
+     */
+    badge?: string;
+    group?: "primary" | "secondary";
+    /** Groups items under a section heading in the rail. */
+    section?: string;
+}

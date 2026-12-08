@@ -21,28 +21,13 @@
     import type { ButtonVariant, SizeVariant } from "../types/variants.js";
     import {
         DEFAULT_SIDEBAR_NAVIGATION_STRINGS,
+        type SidebarNavigationItem as SidebarNavigationRow,
         type SidebarNavigationStrings,
     } from "../util/sidebar.js";
 
-    export interface SidebarNavigationItem {
-        id: string;
-        label: string;
-        href: string;
-        icon?: Component<{ size?: number; class?: string }>;
-        badgeText?: string | number;
-        badgeCount?: number;
-        /**
-         * A short text that marks the row, such as "New" or "Beta". Wording is
-         * the app's, so it comes in its own language. It is part of the link's
-         * name ("Pagination, New"), shown as a badge when expanded and as a dot
-         * when collapsed. When set, it is shown instead of `badgeText` and
-         * `badgeCount`.
-         */
-        badge?: string;
-        group?: "primary" | "secondary";
-        /** Groups items under a section heading in the rail. */
-        section?: string;
-    }
+    /** The type of one row. It lives in `util/sidebar.ts`, so the package can export it. */
+    export type SidebarNavigationItem = SidebarNavigationRow;
+
 
     interface NavSectionGroup {
         sectionLabel: string | null;

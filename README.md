@@ -506,9 +506,10 @@ What a component says is decided in this order, the later winning:
 
 So a provider changes nothing for a component that already has its texts set,
 and outside a provider everything is as it was. The entries are `alert`,
-`appNavigation`, `avatarGroup`, `breadcrumbs`, `calendar`, `codeBlock`, `codeField`, `colorPicker`, `combobox`,
-`componentDemo`, `contactForm`, `dateField`, `dateRangeField`, `fileUpload`,
-`imageUpload`, `mapView`, `mediaGrid`, `multiSelect`, `numberField`, `pagination`, `photoGrid`,
+`appNavigation`, `avatarGroup`, `breadcrumbs`, `calendar`, `codeBlock`,
+`codeField`, `colorPicker`, `combobox`, `componentDemo`, `contactForm`,
+`dateField`, `dateRangeField`, `fileUpload`, `imageUpload`, `mapView`,
+`mediaGrid`, `multiSelect`, `numberField`, `pagination`, `photoGrid`,
 `photoViewer`, `progress`, `propsTable`, `pullToRefresh`, `rating`, `select`,
 `sidebarAccountPanel`, `sidebarBrandHeader`, `sidebarFooter`,
 `sidebarNavigation`, `skeleton`, `sortableList`, `stepper`, `swipeableListItem`,
