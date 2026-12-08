@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import Checkbox from "../src/components/atoms/Checkbox.svelte";
+import TableRowSelect from "../src/components/atoms/TableRowSelect.svelte";
 import { summarizeSelection, TABLE_SELECTION_STRINGS } from "../src/components/util/table-selection";
 import TableSelectionHarness from "./fixtures/TableSelectionHarness.svelte";
 import ZabiStringsHarness from "./fixtures/ZabiStringsHarness.svelte";
@@ -301,6 +302,36 @@ describe("Checkbox's mixed state", () => {
     });
 });
 
+describe("the box's hit area has no reach on the end side", () => {
+    it("the box's row reaches 16px to the start only, and the cell keeps its own px padding", () => {
+        render(TableSelectionHarness);
+        for (const input of [all(), row("Ada")]) {
+            const host = input.closest("label")!.parentElement!;
+            for (const name of ["[&>label]:-ms-4", "[&>label]:ps-4", "[&>label]:me-0", "[&>label]:pe-0"]) {
+                expect(host.className).toContain(name);
+            }
+            const cell = input.closest("th, td")!;
+            expect(cell.className).toMatch(/(^|\s)px-4(\s|$)/);
+            expect(cell.className).not.toMatch(/(^|\s)p[se]-/);
+        }
+    });
+
+    it("a px-* class on the cell replaces px-4, as it did before (no ps-/pe- is left to win over it)", () => {
+        render(TableRowSelect, { props: { label: "Flush", class: "px-0" } });
+        const cell = screen.getByRole("checkbox").closest("td")!;
+        expect(cell.className).toMatch(/(^|\s)px-0(\s|$)/);
+        expect(cell.className).not.toMatch(/(^|\s)px-4(\s|$)/);
+        expect(cell.className).not.toMatch(/(^|\s)p[se]-/);
+    });
+
+    it("a plain Checkbox keeps its reach on every side", () => {
+        render(Checkbox, { props: { label: "Plain" } });
+        const label = screen.getByRole("checkbox").closest("label")!;
+        expect(label.className).toContain("-m-2");
+        expect(label.parentElement!.className).not.toContain("me-0");
+    });
+});
+
 describe("words", () => {
     it("come from a ZabiStringsProvider, with the plural in the app's language", async () => {
         render(ZabiStringsHarness, {
@@ -313,6 +344,7 @@ describe("words", () => {
                     cleared: "Markeringen rensades",
                     clear: "Rensa markering",
                     actions: "Åtgärder för markerade rader",
+                    nothingSelected: "Ingenting markerat",
                 },
             },
         });

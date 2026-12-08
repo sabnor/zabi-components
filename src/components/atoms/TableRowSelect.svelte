@@ -70,9 +70,23 @@
 </script>
 
 <!-- `justify-start!`: a stacked Table packs a cell's contents at the end, where a lone box looks lost. -->
+<!--
+  The box's row reaches 8px past the box on each side for the hit area (`-m-2 p-2`). Here the whole 16px
+  of horizontal reach is on the start side instead (`-ms-4 ps-4`, no end margin or padding): the box is
+  where it was, the row is as wide (36px) and as tall, and the cell keeps its own padding (so a `px-*`
+  override still works). The start side is the one a scroller cannot scroll to, so a cell at the flush
+  edge of a scrolling wrapper adds no sideways scroll.
+-->
 <td bind:this={cell} class={cn("table-select-cell px-4 py-1 align-middle justify-start!", className)} {...restProps}>
     <!-- Bound to the prop and never written to: the box shows what the app holds. -->
-    <Checkbox bind:checked={() => checked, () => {}} {disabled} {name} {value} onchange={handleChange}>
+    <Checkbox
+        class="[&>label]:-ms-4 [&>label]:ps-4 [&>label]:me-0 [&>label]:pe-0"
+        bind:checked={() => checked, () => {}}
+        {disabled}
+        {name}
+        {value}
+        onchange={handleChange}
+    >
         {#snippet labelContent()}
             <span class="sr-only">{boxName}</span>
         {/snippet}

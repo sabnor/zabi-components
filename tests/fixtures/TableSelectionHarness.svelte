@@ -32,6 +32,8 @@
         inForm?: boolean;
         /** Delete removes the rows but clears the selection first, and the rows a moment later. */
         deleteLater?: boolean;
+        /** How long `deleteLater` waits, in ms. */
+        deleteDelay?: number;
         onselection?: (ids: string[]) => void;
     }
 
@@ -50,6 +52,7 @@
         barAfter = false,
         inForm = false,
         deleteLater = false,
+        deleteDelay = 30,
         onselection,
     }: Props = $props();
 
@@ -96,7 +99,7 @@
         const ids = summary.ids;
         if (deleteLater) {
             selected = new Set();
-            setTimeout(() => (rows = rows.filter((row) => !ids.includes(row.id))), 30);
+            setTimeout(() => (rows = rows.filter((row) => !ids.includes(row.id))), deleteDelay);
         } else {
             rows = rows.filter((row) => !ids.includes(row.id));
         }

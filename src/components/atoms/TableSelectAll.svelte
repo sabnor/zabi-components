@@ -94,11 +94,16 @@
     );
 </script>
 
-<!-- `data-table-sort` is the mark Table keeps a header cell in view by; this one holds a control too. -->
+<!--
+  `data-table-sort` is the mark Table keeps a header cell in view by; this one holds a control too.
+  The box's row reaches 16px past it on the start side only (`-ms-4 ps-4`, no end reach), so a flush cell
+  adds no sideways scroll and the cell keeps its own padding. See TableRowSelect.
+-->
 <th bind:this={cell} scope="col" class={cn("px-4 py-1 text-start font-medium", className)} {...restProps} data-table-sort data-table-select-all>
     <div class="flex min-h-11 items-center">
         <!-- Bound to what the counts say and never written to: the box shows what the app holds. -->
         <Checkbox
+            class="[&>label]:-ms-4 [&>label]:ps-4 [&>label]:me-0 [&>label]:pe-0"
             bind:checked={() => all, () => {}}
             indeterminate={mixed}
             disabled={disabled || total === 0}

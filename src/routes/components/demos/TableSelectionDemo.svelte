@@ -74,7 +74,13 @@
 </script>
 
 {#snippet bar()}
-    <TableBulkBar count={summary.count} onclear={() => (selected = new Set())} data-testid="table-selection-demo-bar-{exampleIndex}">
+    <!-- tableId: this page shows several of these demos, each with a table of its own. Ids are unique per example. -->
+    <TableBulkBar
+        count={summary.count}
+        onclear={() => (selected = new Set())}
+        tableId="table-selection-demo-table-{exampleIndex}"
+        data-testid="table-selection-demo-bar-{exampleIndex}"
+    >
         {#snippet actions()}
             <Button variant="danger" size="sm" onclick={removeSelected}>Delete</Button>
         {/snippet}
@@ -83,7 +89,7 @@
 
 <div class="w-full" data-testid="table-selection-demo-{exampleIndex}">
     {#if !barAfter}{@render bar()}{/if}
-    <Table caption="Invoices" captionHidden stacked="sm">
+    <Table caption="Invoices" captionHidden stacked="sm" id="table-selection-demo-table-{exampleIndex}">
         <thead>
             <tr class="border-b border-border bg-surface-elevated">
                 <TableSelectAll selected={summary.count} total={summary.total} onchange={toggleAll} />

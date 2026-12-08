@@ -4,7 +4,7 @@
     import Button from "../atoms/Button.svelte";
     import { cn } from "../util/cn.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
-    import { TABLE_SELECTION_STRINGS, type TableSelectionStrings } from "../util/table-selection.js";
+    import { FOCUS_FOLLOW_MS, TABLE_SELECTION_STRINGS, type TableSelectionStrings } from "../util/table-selection.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
 
     /**
@@ -33,11 +33,23 @@
      * The count is a polite live region that is in the page before it has
      * words. It says how many are selected and nothing about which: the
      * checkbox already says that. It says "Selection cleared" only when Clear
-     * was pressed in this bar, and takes it away at the next key press (not a
-     * key held down) or press of a pointer, or when something is selected
-     * again. When the selection ends some other way (a delete, a filter) the
-     * bar says nothing: it cannot know what happened, so the app announces the
-     * result itself ("3 invoices deleted"), for example with a toast.
+     * was pressed in this bar. When the selection ends some other way (a
+     * delete, a filter) the bar says nothing: it cannot know what happened, so
+     * the app announces the result itself ("3 invoices deleted"), for example
+     * with a toast.
+     *
+     * When "Selection cleared" goes, precisely: it is replaced by the count if
+     * something is selected again, and otherwise removed at the first
+     * `keydown` or `pointerdown` anywhere in the document after the one that
+     * pressed Clear. That is any key, a modifier alone included (Shift,
+     * Control, a screen reader's own key), except one held down and repeating
+     * (`event.repeat`). The Enter that pressed Clear is not counted (its click
+     * comes after its keydown, so it has already passed); a Space that pressed
+     * it is not either (its click comes on keyup). There is no timer. Removing
+     * the text does not take back what a screen reader has already been
+     * given; the one thing not ruled out is a screen reader that reads the
+     * region's final state a moment after the change and meets a key press
+     * first. That has not been seen, so nothing is done about it.
      *
      * When the bar goes while focus is in it, focus goes to the box it came
      * from, if that is still there and can be focused. Failing that, to
@@ -49,18 +61,47 @@
      * bar, no table is chosen: from a bar between two tables
      * nothing says which is its own, and a wrong guess would put focus, and
      * the next Space, in the wrong table. Last, to the bar itself, which then
-     * has the name "No rows selected" and the role group while it holds focus
+     * has the name "Nothing selected" and the role group while it holds focus
      * (a region with no name would be an empty landmark), and Tab goes on from
-     * its place. Focus the person has already moved elsewhere is never taken.
+     * its place. The name is the bar's only for that move: it goes again if
+     * focus does not land on the bar, or has gone elsewhere by the time the
+     * name is in place. Focus the person has already moved elsewhere is never
+     * taken.
      *
-     * The target is chosen once the app's update has been applied, so clear the
-     * selection and remove the rows in the same update, including for a delete
-     * that waits for a server: a box that was refused or has not been answered
-     * yet goes back and can change again while a slow app answers. If the rows
-     * are removed in a later update, focus that was moved to a row is lost
-     * with it. After a delete, a heading or the table's caption with
-     * `tabindex="-1"`, given through `returnFocus`, is a calmer place to land
-     * than the select-all box, whose press would select every row.
+     * Rows removed after an await. Clear the selection and remove the rows in
+     * the same update when you can: the target is chosen once that update has
+     * been applied. When the app clears the selection first and removes the
+     * rows later (a delete that waits for the server), focus goes back to the
+     * box it came from, and that box is then removed. So that focus is not
+     * left on the page, the bar keeps watching that one element for
+     * `FOCUS_FOLLOW_MS` (5 seconds). If it is removed in that time and focus
+     * has fallen to `<body>`, focus is placed once more, by the same rules as
+     * above without the box that is gone: `returnFocus()`, the table's first
+     * control, the bar. The watch ends, and focus is never taken, as soon as
+     * focus goes to another element, or is let go of while the element is
+     * still there (a click on empty page), when the bar is shown again, and
+     * when the bar is removed. Rows removed later than the limit are the
+     * app's to handle with `returnFocus` or its own `focus()`. A heading or
+     * the table's caption with `tabindex="-1"`, given through `returnFocus`,
+     * is a calmer place to land than the select-all box, whose press would
+     * select every row.
+     *
+     * When `tableId` is needed. With one selectable table on the page and the
+     * bar right before or after it, never: the bar finds the table. Give it
+     * when more than one table on the page has a bar or a select-all (a
+     * neighbouring table counts, even an unrelated one that does not use
+     * selection at all, if it is in the bar's parent), when the bar is placed
+     * away from its table (another section, a sticky toolbar, a portal), or
+     * when the table is nested. The `id` goes on the table with `Table`'s
+     * `id` and must be unique on the page: the bar uses `getElementById`, so
+     * a repeated id means the first one wins. A `tableId` that matches nothing
+     * means no table, not a guess.
+     *
+     * ```svelte
+     * <TableBulkBar count={a.count} tableId="invoices">…</TableBulkBar>
+     * <Table id="invoices" caption="Invoices">…</Table>
+     * <Table id="customers" caption="Customers">…</Table>
+     * ```
      */
     type Props = Omit<HTMLAttributes<HTMLDivElement>, "class" | "role" | "children"> & {
         /** How many rows are selected. 0 hides the bar. Use `summarizeSelection(...).count`. */
@@ -72,8 +113,9 @@
         /** Where focus goes when the bar goes and the box it came from is not there; see above. */
         returnFocus?: () => HTMLElement | null | undefined;
         /**
-         * The `id` of the `<table>` this bar is for (`Table` passes `id` on to it). Sure where the
-         * bar's own neighbours are not: with two tables, or the bar between them. Not found: no table.
+         * The `id` of the `<table>` this bar is for (`Table` passes `id` on to it). Needed with more than
+         * one table in the bar's parent (even an unrelated one), or a bar away from its table; ids must be
+         * unique on the page. Not found: no table.
          */
         tableId?: string;
         /** Replaces the default texts, word by word. `selected` takes the count, for its plural. */
@@ -198,12 +240,105 @@
         };
     });
 
+    /** Where focus goes when the box it came from will not do: the app's choice, the table's first control, else the bar. */
+    function fallbackTarget(): HTMLElement | undefined {
+        const asked = returnFocus?.();
+        return (canTakeFocus(asked) ? asked : tableControl()) ?? host;
+    }
+
+    /** Whether focus is lost to the page: on nothing, or on <body>. */
+    const lost = () => !document.activeElement || document.activeElement === document.body;
+
+    /**
+     * Focus goes to `target`. The bar is named for the move only, and the name goes again if
+     * the move does not happen: after the wait that lets the name be read, focus is looked at
+     * once more, and left alone if it has gone somewhere else meanwhile.
+     */
+    async function place(target: HTMLElement | undefined): Promise<HTMLElement | undefined> {
+        if (!target) return undefined;
+        if (target === host) {
+            holding = true;
+            await tick();
+            if (!lost() && document.activeElement !== host) {
+                holding = false;
+                return undefined;
+            }
+        }
+        target.focus();
+        if (document.activeElement !== target) {
+            if (target === host) holding = false;
+            return undefined;
+        }
+        return target;
+    }
+
+    let stopFollowing: (() => void) | undefined;
+    /** Set when the bar is taken away: a move that was still on its way must not start a watch. */
+    let destroyed = false;
+
+    /** The attributes that can take an element out of reach without removing it. */
+    const REACH_ATTRIBUTES = ["disabled", "hidden", "inert", "aria-hidden", "style", "class"];
+
+    /**
+     * For `FOCUS_FOLLOW_MS` after focus was put back, watches the page for the element it was
+     * put on going (the app deleted the rows after an await, or disabled or hid them in place).
+     * If focus has then fallen to the page, or is still on an element that can no longer take it,
+     * it goes to the next place, once. Never when focus has been moved by the person or the app,
+     * or while the element can still take focus. A window that loses focus (another tab) does not
+     * end the watch; it is looked at again when the window gets focus back.
+     */
+    function follow(placed: HTMLElement) {
+        if (destroyed) return;
+        stopFollowing?.();
+        const check = () => {
+            if (canTakeFocus(placed)) return;
+            const stuck = document.activeElement === placed;
+            stop();
+            if (lost() || stuck) void place(fallbackTarget());
+        };
+        const observer = new MutationObserver(check);
+        const onFocusIn = (event: FocusEvent) => {
+            if (event.target !== placed) stop();
+        };
+        // Focus let go of while the element can still take it (a click on empty page) is the person's.
+        // Not while the window itself has lost focus: that is not a choice about this element.
+        const onFocusOut = (event: FocusEvent) => {
+            if (event.target !== placed || !document.hasFocus()) return;
+            queueMicrotask(() => canTakeFocus(placed) && stop());
+        };
+        const onWindowFocus = () => queueMicrotask(check);
+        const timer = setTimeout(() => stop(), FOCUS_FOLLOW_MS);
+        function stop() {
+            observer.disconnect();
+            document.removeEventListener("focusin", onFocusIn, true);
+            document.removeEventListener("focusout", onFocusOut, true);
+            window.removeEventListener("focus", onWindowFocus);
+            clearTimeout(timer);
+            if (stopFollowing === stop) stopFollowing = undefined;
+        }
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: REACH_ATTRIBUTES,
+        });
+        document.addEventListener("focusin", onFocusIn, true);
+        document.addEventListener("focusout", onFocusOut, true);
+        window.addEventListener("focus", onWindowFocus);
+        stopFollowing = stop;
+    }
+    $effect(() => () => {
+        destroyed = true;
+        stopFollowing?.();
+    });
+
     let wasShown = false;
     $effect.pre(() => {
         const now = shown;
         untrack(() => {
             const leaving = wasShown && !now;
             wasShown = now;
+            if (now) stopFollowing?.();
             // Read before the buttons go: afterwards focus is on <body>.
             if (!leaving || !host?.contains(document.activeElement)) return;
             const from = cameFrom;
@@ -214,14 +349,8 @@
                 if (active && active !== document.body && !host?.contains(active)) return;
                 // Chosen once the rows have settled: an action that deleted
                 // them took the box focus came from along with them.
-                const asked = returnFocus?.();
-                const target = canTakeFocus(from) ? from : canTakeFocus(asked) ? asked : (tableControl() ?? host);
-                if (target === host) {
-                    // The last place: named before it is focused, so it is not read out as nothing.
-                    holding = true;
-                    await tick();
-                }
-                target?.focus();
+                const placed = await place(canTakeFocus(from) ? from : fallbackTarget());
+                if (placed && placed !== host) follow(placed);
             });
         });
     });

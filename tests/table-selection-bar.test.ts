@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import Checkbox from "../src/components/atoms/Checkbox.svelte";
 import TableBulkBar from "../src/components/molecules/TableBulkBar.svelte";
+import { FOCUS_FOLLOW_MS } from "../src/components/util/table-selection.js";
 import TableSelectionHarness from "./fixtures/TableSelectionHarness.svelte";
 
 afterEach(cleanup);
@@ -332,7 +333,7 @@ describe("the bar as the last place for focus", () => {
     it("has a name and a role while it holds focus, and the name is right with nothing selected", async () => {
         const { host } = await landOnBar();
         expect(host.getAttribute("role")).toBe("group");
-        expect(host.getAttribute("aria-label")).toBe("No rows selected");
+        expect(host.getAttribute("aria-label")).toBe("Nothing selected");
         // Nothing is said twice: the status stays silent.
         expect(host.querySelector('[role="status"]')!.textContent!.trim()).toBe("");
     });
@@ -398,5 +399,202 @@ describe("Selection cleared does not stay", () => {
         expect(spy.mock.calls.some(([type]) => type === "keydown")).toBe(true);
         expect(spy.mock.calls.some(([type]) => type === "pointerdown")).toBe(true);
         spy.mockRestore();
+    });
+});
+
+describe("the bar when focus cannot be placed on it", () => {
+    async function dropWith(prepare: (host: HTMLElement) => void) {
+        const user = userEvent.setup();
+        const { default: Harness } = await import("./fixtures/TableBulkBarTablesHarness.svelte");
+        render(Harness, { props: { layout: "none" } });
+        await user.click(screen.getByTestId("hold"));
+        const host = screen.getByTestId("bar");
+        prepare(host);
+        await user.click(screen.getByTestId("drop-bar"));
+        await waitFor(() => expect(host.getAttribute("role")).not.toBe("region"));
+        // Let the bar's own ticks run.
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        return host;
+    }
+
+    it("takes back the name it set when focus does not land", async () => {
+        const host = await dropWith((el) => {
+            // The browser refuses: nothing moves.
+            Object.defineProperty(el, "focus", { value: () => {} });
+        });
+        expect(host.getAttribute("aria-label")).toBeNull();
+        expect(host.getAttribute("role")).toBeNull();
+    });
+
+    it("looks again after its last wait: focus moved on meanwhile is not taken, and the name goes", async () => {
+        const host = await dropWith((el) => {
+            // As the temporary name appears, focus moves on to the next control.
+            new MutationObserver(() => {
+                if (el.getAttribute("aria-label")) screen.getByTestId("chosen").focus();
+            }).observe(el, { attributes: true, attributeFilter: ["aria-label"] });
+        });
+        expect(document.activeElement).toBe(screen.getByTestId("chosen"));
+        expect(host.getAttribute("aria-label")).toBeNull();
+        expect(host.getAttribute("role")).toBeNull();
+    });
+});
+
+describe("rows removed after an await", () => {
+    const gone = () => expect(screen.queryByRole("checkbox", { name: "Select Dan" })).toBeNull();
+
+    it("focus that was on a row, lost with it, goes to select-all", async () => {
+        const user = userEvent.setup();
+        render(TableSelectionHarness, { props: { deleteLater: true } });
+        await user.click(row("Dan"));
+        row("Dan").focus();
+        await user.click(screen.getByTestId("delete"));
+        await waitFor(() => expect(bar().getAttribute("role")).toBeNull());
+        await waitFor(() => expect(document.activeElement).toBe(row("Dan")));
+        await waitFor(gone);
+        await waitFor(() => expect(document.activeElement).toBe(all()));
+    });
+
+    it("does not take focus the person has moved to something else", async () => {
+        const user = userEvent.setup();
+        render(TableSelectionHarness, { props: { deleteLater: true } });
+        await user.click(row("Dan"));
+        await user.click(screen.getByTestId("delete"));
+        await waitFor(() => expect(document.activeElement).toBe(row("Dan")));
+        screen.getByTestId("drop-a").focus();
+        await waitFor(gone);
+        expect(document.activeElement).toBe(screen.getByTestId("drop-a"));
+    });
+
+    it("does not take focus the person has let go of", async () => {
+        const user = userEvent.setup();
+        render(TableSelectionHarness, { props: { deleteLater: true } });
+        await user.click(row("Dan"));
+        await user.click(screen.getByTestId("delete"));
+        await waitFor(() => expect(document.activeElement).toBe(row("Dan")));
+        // The window has focus (jsdom's does not say so): this is the person's own click on empty page.
+        const hasFocus = vi.spyOn(document, "hasFocus").mockReturnValue(true);
+        try {
+            (document.activeElement as HTMLElement).blur();
+            await waitFor(gone);
+            expect(document.activeElement).toBe(document.body);
+        } finally {
+            hasFocus.mockRestore();
+        }
+    });
+
+    it("gives up after FOCUS_FOLLOW_MS: rows that go later than that are the app's to handle", async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        try {
+            const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTime(ms) });
+            render(TableSelectionHarness, { props: { deleteLater: true, deleteDelay: FOCUS_FOLLOW_MS + 1000 } });
+            await user.click(row("Dan"));
+            await user.click(screen.getByTestId("delete"));
+            await vi.advanceTimersByTimeAsync(100);
+            expect(document.activeElement).toBe(row("Dan"));
+            await vi.advanceTimersByTimeAsync(FOCUS_FOLLOW_MS + 2000);
+            gone();
+            expect(document.activeElement).toBe(document.body);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("stops watching when the bar is taken away", async () => {
+        const user = userEvent.setup();
+        const { unmount } = render(TableSelectionHarness, { props: { deleteLater: true } });
+        await user.click(row("Dan"));
+        await user.click(screen.getByTestId("delete"));
+        await waitFor(() => expect(document.activeElement).toBe(row("Dan")));
+        const spy = vi.spyOn(MutationObserver.prototype, "disconnect");
+        unmount();
+        expect(spy).toHaveBeenCalled();
+        spy.mockRestore();
+    });
+});
+
+describe("the watch after focus was put back: window blur, in-place changes, unmount", () => {
+    const gone = () => expect(screen.queryByRole("checkbox", { name: "Select Dan" })).toBeNull();
+
+    async function placedOnDan(props: Record<string, unknown>) {
+        const user = userEvent.setup();
+        render(TableSelectionHarness, { props: { deleteLater: true, ...props } as never });
+        await user.click(row("Dan"));
+        await user.click(screen.getByTestId("delete"));
+        await waitFor(() => expect(document.activeElement).toBe(row("Dan")));
+    }
+
+    it("a window that loses focus (another tab) does not end the watch", async () => {
+        const hasFocus = vi.spyOn(document, "hasFocus").mockReturnValue(false);
+        try {
+            await placedOnDan({});
+            // The window blurs: the box loses focus while it is still there.
+            row("Dan").blur();
+            await waitFor(gone);
+            await waitFor(() => expect(document.activeElement).toBe(all()));
+        } finally {
+            hasFocus.mockRestore();
+        }
+    });
+
+    it("when the window gets focus back the watch is still running", async () => {
+        const hasFocus = vi.spyOn(document, "hasFocus").mockReturnValue(false);
+        try {
+            await placedOnDan({ deleteDelay: 300 });
+            row("Dan").blur();
+            hasFocus.mockReturnValue(true);
+            window.dispatchEvent(new Event("focus"));
+            await waitFor(gone);
+            await waitFor(() => expect(document.activeElement).toBe(all()));
+        } finally {
+            hasFocus.mockRestore();
+        }
+    });
+
+    it("a box disabled in place, with the rows still there, is not left holding focus", async () => {
+        await placedOnDan({ deleteDelay: 4000 });
+        row("Dan").disabled = true;
+        await waitFor(() => expect(document.activeElement).toBe(all()));
+    });
+
+    it("a row hidden in place moves focus on too", async () => {
+        await placedOnDan({ deleteDelay: 4000 });
+        row("Dan").closest("tr")!.hidden = true;
+        await waitFor(() => expect(document.activeElement).toBe(all()));
+    });
+
+    it("a row made inert in place moves focus on too", async () => {
+        await placedOnDan({ deleteDelay: 4000 });
+        row("Dan").closest("tr")!.setAttribute("inert", "");
+        await waitFor(() => expect(document.activeElement).toBe(all()));
+    });
+
+    it("a bar taken away before the watch would start leaves no listener behind", async () => {
+        const added: string[] = [];
+        const removed: string[] = [];
+        const add = vi.spyOn(document, "addEventListener").mockImplementation(function (this: Document, type: string, ...rest: unknown[]) {
+            added.push(type);
+            return (EventTarget.prototype.addEventListener as (...a: unknown[]) => void).call(this, type, ...rest);
+        } as never);
+        const remove = vi.spyOn(document, "removeEventListener").mockImplementation(function (this: Document, type: string, ...rest: unknown[]) {
+            removed.push(type);
+            return (EventTarget.prototype.removeEventListener as (...a: unknown[]) => void).call(this, type, ...rest);
+        } as never);
+        try {
+            const outside = document.createElement("button");
+            document.body.append(outside);
+            const view = render(TableBulkBar, { props: { count: 1, returnFocus: () => outside } });
+            screen.getByRole("button", { name: "Clear selection" }).focus();
+            void view.rerender({ count: 0 });
+            // Gone before the bar has put focus back.
+            view.unmount();
+            await new Promise((resolve) => setTimeout(resolve, 50));
+            const open = (type: string) => added.filter((t) => t === type).length - removed.filter((t) => t === type).length;
+            expect(open("focusin")).toBe(0);
+            expect(open("focusout")).toBe(0);
+            outside.remove();
+        } finally {
+            add.mockRestore();
+            remove.mockRestore();
+        }
     });
 });

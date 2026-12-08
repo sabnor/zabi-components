@@ -24,7 +24,7 @@ export interface TableSelectionStrings {
     clear: string;
     /** Name of the bar as a region. */
     actions: string;
-    /** Name of the bar while it holds focus with nothing selected (after the last row was deleted, say). Never drawn. */
+    /** Name of the bar while it holds focus with nothing selected (after the last row was deleted, say). Never drawn. Swedish: "Ingenting markerat". */
     nothingSelected: string;
 }
 
@@ -35,8 +35,17 @@ export const TABLE_SELECTION_STRINGS: TableSelectionStrings = {
     cleared: "Selection cleared",
     clear: "Clear selection",
     actions: "Actions for selected rows",
-    nothingSelected: "No rows selected",
+    nothingSelected: "Nothing selected",
 };
+
+/**
+ * How long `TableBulkBar` keeps an eye on the place it returned focus to, in
+ * ms. If that element is removed within this time (the app deleted the rows
+ * after an await) and focus has fallen to the page, focus is placed again.
+ * After it the bar lets go: a delete slower than this is the app's to handle,
+ * with `returnFocus` or its own `focus()`.
+ */
+export const FOCUS_FOLLOW_MS = 5000;
 
 /** What `summarizeSelection` needs of a row. */
 export interface SelectableRow<K> {
