@@ -4181,6 +4181,20 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         description:
                             "The words the field says: clear, chooseDate (the sheet's name when the field has no label). A ZabiStringsProvider can set them once as dateField.",
                     },
+                    {
+                        name: "openAt",
+                        type: "string",
+                        required: false,
+                        description:
+                            "With locale, while the field is empty: the day whose month the calendar opens in, as YYYY-MM-DD, kept within min and max. Nothing is chosen by it. A value wins. Only a valid YYYY-MM-DD counts; anything else is ignored.",
+                    },
+                    {
+                        name: "onpick",
+                        type: "(value: string) => void",
+                        required: false,
+                        description:
+                            "With locale: runs with the value chosen in the library's or the platform's picker, just before onchange; \"\" when Clear is pressed. Not for a typed date.",
+                    },
                 ],
                 variants: [
                     "sm",
@@ -4414,6 +4428,13 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         description:
                             "With locale, while the field is empty: the time the sheet's columns stand at when it opens, as HH:mm (\"18:30\"). Only where to scroll to: no row is chosen and value stays empty until the person chooses. Left out: now, on the minute step.",
+                    },
+                    {
+                        name: "onpick",
+                        type: "(value: string) => void",
+                        required: false,
+                        description:
+                            "With locale: runs with the value chosen in the library's or the platform's picker, just before onchange; \"\" when Clear is pressed. Not for a typed time.",
                     },
                 ],
                 variants: [
@@ -8740,7 +8761,7 @@ pushToast({
                         required: false,
                         defaultValue: '""',
                         description:
-                            "Help text under the fields, read out with each of them.",
+                            "Help text under the fields, read out once, with the group.",
                     },
                     {
                         name: "error",

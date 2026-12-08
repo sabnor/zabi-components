@@ -141,16 +141,18 @@ test.describe("native fields", () => {
         await open(page);
     });
 
-    test("is a group named by its legend, with two labelled date inputs and the hint on each", async ({ page }) => {
+    test("is a group named by its legend, with two labelled date inputs and the hint on the group", async ({ page }) => {
         const group = page.getByRole("group", { name: "Native period" });
         await expect(group).toBeVisible();
         await expect(fromInput(page, "native")).toHaveAttribute("type", "date");
         await expect(lab(page, "native").getByLabel("Start date", { exact: true })).toHaveValue("2026-10-06");
         await expect(lab(page, "native").getByLabel("End date", { exact: true })).toHaveValue("2026-10-20");
-        // The hint describes each field, not the group: nothing is read as both.
+        // The hint describes the group, once: neither field repeats it.
+        await expect(group).toHaveAccessibleDescription("Both days are included.");
+        await expect(group).toHaveAttribute("aria-describedby", "native-range-hint");
+        // The start field repeats it (a safety for VoiceOver and other ways in); the end field does not.
         await expect(fromInput(page, "native")).toHaveAccessibleDescription("Both days are included.");
-        await expect(toInput(page, "native")).toHaveAccessibleDescription("Both days are included.");
-        await expect(group).not.toHaveAttribute("aria-describedby", /.+/);
+        await expect(toInput(page, "native")).not.toHaveAttribute("aria-describedby", /.+/);
         for (const input of [fromInput(page, "native"), toInput(page, "native")]) {
             await expect(input).toHaveAttribute("min", "2026-01-01");
             await expect(input).toHaveAttribute("max", "2026-12-31");
@@ -203,11 +205,10 @@ test.describe("native fields", () => {
         await expect(to).toHaveAttribute("aria-invalid", "true");
         // Neither date was swapped or cleared.
         await expect(values(page, "native")).toHaveText("2026-12-01|2026-10-20");
-        // Described to both fields, after the hint; the group says nothing of it.
-        for (const input of [from, to]) {
-            await expect(input).toHaveAttribute("aria-describedby", "native-range-hint native-range-message");
-        }
-        await expect(lab(page, "native").getByRole("group")).not.toHaveAttribute("aria-describedby", /.+/);
+        // The message is described to both fields; the hint is the group's, and the start field's.
+        await expect(from).toHaveAttribute("aria-describedby", "native-range-hint native-range-message");
+        await expect(to).toHaveAttribute("aria-describedby", "native-range-message");
+        await expect(lab(page, "native").getByRole("group")).toHaveAttribute("aria-describedby", "native-range-hint");
         // Focus is where the person put it: the message did not take it.
         await expect(send).toBeFocused();
         // The browser's own validation holds the form, in the same words.
@@ -712,15 +713,45 @@ test.describe("presses that are not on a button, and old presses", () => {
 });
 
 test.describe("the legend and the group's name", () => {
-    test("native inputs say required themselves: the name is the legend alone; the library's buttons get the shared word", async ({ page }) => {
+    test("the group's name is the legend alone in every mode; the fields say required, each once", async ({ page }) => {
         await page.setViewportSize({ width: 800, height: 900 });
         await open(page);
         await expect(page.getByRole("group", { name: "Required period", exact: true })).toBeVisible();
-        // Once the page has run, in library mode, the word is added to the name.
-        await expect(page.getByRole("group", { name: "Required library period (required)", exact: true })).toBeVisible();
-        // Not without required, in either mode.
+        await expect(page.getByRole("group", { name: "Required library period", exact: true })).toBeVisible();
         await expect(page.getByRole("group", { name: "Native period", exact: true })).toBeVisible();
         await expect(page.getByRole("group", { name: "Rapportperiod", exact: true })).toBeVisible();
+        // Native inputs: Chromium's own "required" is in their state.
+        await expect(fromInput(page, "required")).toHaveAttribute("required", "");
+        // The library's buttons: the shared word is in the accessible name, once, and nothing else in the group says it.
+        await expect(lab(page, "libreq").getByRole("button", { name: /\(required\)/ })).toHaveCount(2);
+        await expect(lab(page, "libreq").getByRole("button", { name: /^Start date, \(required\)/ })).toHaveCount(1);
+        await expect(lab(page, "libreq").getByRole("button", { name: /^End date, \(required\)/ })).toHaveCount(1);
+        await expect(lab(page, "libreq").getByRole("button", { name: /\(required\).*\(required\)/ })).toHaveCount(0);
+        // Not without required.
+        await expect(lab(page, "library").getByRole("button", { name: /\(required\)/ })).toHaveCount(0);
+        await expect(lab(page, "library").getByRole("button", { name: /^Startdatum/ })).toHaveCount(1);
+    });
+});
+
+test.describe("the end date's calendar opens near the start", () => {
+    test("with a start chosen in a later month and no end, the end's calendar shows that month", async ({ page }) => {
+        await page.setViewportSize({ width: 800, height: 900 });
+        await open(page);
+        const group = lab(page, "libreq");
+        await group.getByRole("button", { name: /^Start date/ }).click();
+        const sheet = page.getByRole("dialog");
+        await sheet.getByRole("button", { name: "Next month" }).click();
+        await sheet.getByRole("button", { name: "Next month" }).click();
+        const day = sheet.locator("[data-date]:not([disabled])").nth(10);
+        const chosen = (await day.getAttribute("data-date"))!;
+        await day.click();
+        await expect(sheet).toBeHidden();
+        await expect(values(page, "libreq")).toHaveText(`${chosen}|-`);
+        await group.getByRole("button", { name: /^End date/ }).click();
+        // The same month as the start's, two months on from today's: the chosen day is on the page.
+        await expect(page.getByRole("dialog").locator(`[data-date="${chosen}"]`)).toBeVisible();
+        // Nothing was chosen by opening it.
+        await expect(values(page, "libreq")).toHaveText(`${chosen}|-`);
     });
 });
 

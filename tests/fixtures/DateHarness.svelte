@@ -16,6 +16,7 @@
         inFormField?: boolean;
         fieldError?: string;
         label?: string;
+        hideLabel?: boolean;
         hint?: string;
         error?: string;
         min?: string;
@@ -42,8 +43,9 @@
         format?: Intl.DateTimeFormatOptions;
         placeholder?: string;
         picker?: "library" | "native";
-        /** Time piece only: where an empty field's columns open. */
+        /** Where an empty field's picker opens: a time, or for a date a day or month. */
         openAt?: string;
+        onpick?: (value: string) => void;
         onfieldchange?: (event: Event) => void;
         onfieldinput?: (event: Event) => void;
         oninvalid?: (event: Event) => void;
@@ -55,6 +57,7 @@
         inFormField = false,
         fieldError,
         label = piece === "time" ? "Starts" : "Quiz date",
+        hideLabel,
         hint,
         error,
         min,
@@ -79,6 +82,7 @@
         placeholder,
         picker,
         openAt,
+        onpick,
         onfieldchange,
         onfieldinput,
         oninvalid,
@@ -92,7 +96,7 @@
     let selected = $state<string | null>(initialSelected);
 
     const Field = $derived(piece === "time" ? TimeField : DateField);
-    const timeOnly = $derived(piece === "time" && openAt !== undefined ? { openAt } : {});
+    const timeOnly = $derived(openAt !== undefined ? { openAt } : {});
 
     function submit(event: SubmitEvent) {
         event.preventDefault();
@@ -133,6 +137,7 @@
         {:else}
             <Field
                 {label}
+                {hideLabel}
                 name="when"
                 bind:value
                 {hint}
@@ -151,6 +156,7 @@
                 {picker}
                 {strings}
                 {...timeOnly}
+                {onpick}
                 onchange={onfieldchange}
                 oninput={onfieldinput}
                 {oninvalid}

@@ -139,12 +139,32 @@ describe("the group", () => {
 });
 
 describe("the hint", () => {
-    it("describes each field, and not the group: nothing is read as both", () => {
+    it("describes the group once, and neither field: nothing is read twice", () => {
         render(DateRangeHarness, { props: { hint: "Reports cover whole days." } });
         const hint = screen.getByText("Reports cover whole days.");
-        expect(fieldset().hasAttribute("aria-describedby")).toBe(false);
+        expect(fieldset().getAttribute("aria-describedby")).toBe(hint.id);
+        // The start field repeats it as a safety for assistive technology that does not read a group's
+        // description on entering it; the end field does not, so tabbing in reads it at most once.
         expect(startInput().getAttribute("aria-describedby")).toBe(hint.id);
-        expect(endInput().getAttribute("aria-describedby")).toBe(hint.id);
+        expect(endInput().hasAttribute("aria-describedby")).toBe(false);
+    });
+
+    it("comes after the app's own descriptions of the group, and is the same with a locale", async () => {
+        render(DateRangeHarness, { props: { hint: "Whole days.", describedBy: "outside-note", locale: "sv" } });
+        const hint = screen.getByText("Whole days.");
+        expect(fieldset().getAttribute("aria-describedby")).toBe(`outside-note ${hint.id}`);
+        await waitFor(() => expect(document.querySelectorAll('button[aria-haspopup="dialog"]')).toHaveLength(2));
+        const [startButton, endButton] = document.querySelectorAll('button[aria-haspopup="dialog"]');
+        expect(startButton.getAttribute("aria-describedby")).toBe(hint.id);
+        expect(endButton.hasAttribute("aria-describedby")).toBe(false);
+    });
+
+    it("the message is still described to the fields it concerns, not the group", () => {
+        render(DateRangeHarness, { props: { hint: "Whole days.", ...REVERSED } });
+        const hint = screen.getByText("Whole days.");
+        expect(fieldset().getAttribute("aria-describedby")).toBe(hint.id);
+        expect(startInput().getAttribute("aria-describedby")).toBe(`${hint.id} ${alerts()[0].id}`);
+        expect(endInput().getAttribute("aria-describedby")).toBe(alerts()[0].id);
     });
 });
 
@@ -226,8 +246,9 @@ describe("an end before the start", () => {
         expect(startInput().getAttribute("aria-invalid")).toBe("true");
         expect(endInput().getAttribute("aria-invalid")).toBe("true");
         expect(startInput().getAttribute("aria-describedby")).toBe(`${hint.id} ${message.id}`);
-        expect(endInput().getAttribute("aria-describedby")).toBe(`${hint.id} ${message.id}`);
-        expect(fieldset().hasAttribute("aria-describedby")).toBe(false);
+        expect(endInput().getAttribute("aria-describedby")).toBe(message.id);
+        // The hint is the group's, and the start field's as a safety; not the end's.
+        expect(fieldset().getAttribute("aria-describedby")).toBe(hint.id);
         // One announcement: the live region is the message.
         expect(document.querySelectorAll("[aria-live]")).toHaveLength(1);
     });
@@ -594,6 +615,54 @@ describe("a reset pressed while the message waits for the press", () => {
         expect(vi.getTimerCount()).toBe(0);
     });
 
+    it("two resets in a row, both cancelled: one decision is left, the last one's, and it says the message once", async () => {
+        await pressingReset();
+        const cancel = (event: Event) => event.preventDefault();
+        window.addEventListener("reset", cancel, true);
+        releaseAndReset();
+        const afterFirst = vi.getTimerCount();
+        form().dispatchEvent(new Event("reset", { bubbles: true, cancelable: true }));
+        window.removeEventListener("reset", cancel, true);
+        // The first one's timer was replaced, not added to.
+        expect(vi.getTimerCount()).toBe(afterFirst);
+        await task();
+        await task();
+        expect(alerts()).toHaveLength(1);
+        expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("two resets in a row, the first cancelled and the second not: the second decides and nothing is said", async () => {
+        await pressingReset();
+        const cancel = (event: Event) => event.preventDefault();
+        window.addEventListener("reset", cancel, true);
+        releaseAndReset();
+        window.removeEventListener("reset", cancel, true);
+        const afterFirst = vi.getTimerCount();
+        form().dispatchEvent(new Event("reset", { bubbles: true, cancelable: true }));
+        expect(vi.getTimerCount()).toBe(afterFirst);
+        await fireEvent.input(startInput(), { target: { value: "" } });
+        await fireEvent.input(endInput(), { target: { value: "" } });
+        await task();
+        await task();
+        expect(alerts()).toHaveLength(0);
+        expect(endInput().validity.customError).toBe(false);
+    });
+
+    it("cancelled, and focus is back in the group before the task runs: it waits for the next time the group is left", async () => {
+        await pressingReset();
+        const cancel = (event: Event) => event.preventDefault();
+        window.addEventListener("reset", cancel, true);
+        releaseAndReset();
+        window.removeEventListener("reset", cancel, true);
+        endInput().focus();
+        await task();
+        await task();
+        expect(alerts()).toHaveLength(0);
+        resetButton().focus();
+        await fireEvent.focusOut(endInput(), { relatedTarget: resetButton() });
+        expect(alerts()).toHaveLength(1);
+    });
+
     it("not cancelled: no old message, however the dates are after it", async () => {
         await pressingReset();
         releaseAndReset();
@@ -620,38 +689,66 @@ describe("a reset pressed while the message waits for the press", () => {
     });
 });
 
-describe("the legend says the group is required where the buttons cannot", () => {
-    const hiddenWord = () => fieldset().querySelector("legend .sr-only");
+describe("required is said once, by the fields, in every mode", () => {
+    const buttons = () => [...document.querySelectorAll<HTMLButtonElement>('button[aria-haspopup="dialog"]')];
+    const words = (text: string) => text.split("(required)").length - 1;
 
-    it("native inputs say it themselves: the group's name is the legend alone", () => {
+    it("the legend is the group's name alone, whatever the mode", async () => {
         render(DateRangeHarness, { props: { required: true } });
         expect(screen.getByRole("group", { name: "Report period" })).toBe(fieldset());
-        expect(hiddenWord()).toBeNull();
-    });
-
-    it("with the library's buttons it adds the shared word, once the page has run", async () => {
-        render(DateRangeHarness, { props: { required: true, locale: "sv" } });
-        await waitFor(() => expect(document.querySelectorAll('button[aria-haspopup="dialog"]')).toHaveLength(2));
-        await waitFor(() => expect(hiddenWord()).not.toBeNull());
-        expect(hiddenWord()!.textContent!.trim()).toBe("(required)");
-        expect(screen.getByRole("group", { name: "Report period (required)" })).toBe(fieldset());
-    });
-
-    it("also with the legend hidden", async () => {
-        render(DateRangeHarness, { props: { required: true, locale: "sv", hideLabel: true } });
-        await waitFor(() => expect(hiddenWord()).not.toBeNull());
-        expect(screen.getByRole("group", { name: "Report period (required)" })).toBe(fieldset());
-    });
-
-    it("not without required, and not with the platform's own picker, which the component cannot be sure of", async () => {
-        render(DateRangeHarness, { props: { locale: "sv" } });
-        await waitFor(() => expect(document.querySelectorAll('button[aria-haspopup="dialog"]')).toHaveLength(2));
-        expect(hiddenWord()).toBeNull();
-        expect(screen.getByRole("group", { name: "Report period" })).toBe(fieldset());
+        expect(fieldset().querySelector("legend .sr-only")).toBeNull();
         cleanup();
+        render(DateRangeHarness, { props: { required: true, locale: "sv" } });
+        await waitFor(() => expect(buttons()).toHaveLength(2));
+        expect(screen.getByRole("group", { name: "Report period" })).toBe(fieldset());
+        expect(fieldset().querySelector("legend .sr-only")).toBeNull();
+    });
+
+    it("native inputs say it themselves", () => {
+        render(DateRangeHarness, { props: { required: true } });
+        expect(screen.getByLabelText("Start date")).toHaveProperty("required", true);
+    });
+
+    it("the library's buttons say it, each once, so a field reached directly says it too", async () => {
+        render(DateRangeHarness, { props: { required: true, locale: "sv" } });
+        await waitFor(() => expect(buttons()).toHaveLength(2));
+        expect(screen.getByRole("button", { name: /^Start date, \(required\)/ })).toBe(buttons()[0]);
+        expect(screen.getByRole("button", { name: /^End date, \(required\)/ })).toBe(buttons()[1]);
+        expect(screen.queryAllByRole("textbox")).toHaveLength(0);
+        for (const input of [startInput(), endInput()]) expect(input.getAttribute("aria-hidden")).toBe("true");
+    });
+
+    it("so do the buttons of the platform's own picker, where there is one", async () => {
+        prototype.showPicker = vi.fn();
+        render(DateRangeHarness, { props: { required: true, locale: "sv", picker: "native" } });
+        await waitFor(() => expect(buttons()).toHaveLength(2));
+        for (const button of buttons()) expect(words(button.getAttribute("aria-label")!)).toBe(1);
+        expect(fieldset().querySelector("legend .sr-only")).toBeNull();
+    });
+
+    it("where the platform's picker is missing the native inputs are what is there, and say it", async () => {
         render(DateRangeHarness, { props: { required: true, locale: "sv", picker: "native" } });
         await new Promise((resolve) => setTimeout(resolve, 20));
-        expect(hiddenWord()).toBeNull();
+        expect(buttons()).toHaveLength(0);
+        expect(startInput().required).toBe(true);
+        expect(screen.getByRole("group", { name: "Report period" })).toBe(fieldset());
+    });
+
+    it("not without required, and not on the legend when it is hidden", async () => {
+        render(DateRangeHarness, { props: { locale: "sv" } });
+        await waitFor(() => expect(buttons()).toHaveLength(2));
+        expect(document.body.textContent).not.toContain("(required)");
+        cleanup();
+        render(DateRangeHarness, { props: { required: true, locale: "sv", hideLabel: true } });
+        await waitFor(() => expect(buttons()).toHaveLength(2));
+        expect(screen.getByRole("group", { name: "Report period" })).toBe(fieldset());
+        expect(buttons().every((button) => words(button.getAttribute("aria-label")!) === 1)).toBe(true);
+    });
+
+    it("the word is the provider's", async () => {
+        render(ZabiStringsHarness, { kind: "DateRangeField", strings: { common: { required: "(obligatoriskt)" } } });
+        await waitFor(() => expect(buttons()).toHaveLength(2));
+        expect(buttons().every((button) => /^[^,]+, \(obligatoriskt\), /.test(button.getAttribute("aria-label")!))).toBe(true);
     });
 });
 
@@ -932,6 +1029,40 @@ describe("with a locale", () => {
         await waitFor(() => expect(buttons()).toHaveLength(2));
         expect(alerts()).toHaveLength(1);
         expect(endInput().validationMessage).toBe(SAID);
+    });
+});
+
+describe("the end date's calendar opens near the start", () => {
+    const buttons = () => document.querySelectorAll<HTMLButtonElement>('button[aria-haspopup="dialog"]');
+    const openEnd = async () => {
+        await waitFor(() => expect(buttons()).toHaveLength(2));
+        await userEvent.click(buttons()[1]);
+        return screen.findByRole("dialog");
+    };
+
+    it("with a start and no end it shows the start's month, and chooses nothing", async () => {
+        render(DateRangeHarness, { props: { locale: "sv", initialStart: "2027-03-14" } });
+        const sheet = await openEnd();
+        expect(sheet.querySelector('[data-date="2027-03-14"]')).not.toBeNull();
+        expect(state()).toBe("2027-03-14|");
+    });
+
+    it("an end that is there decides the month; the start's own calendar is not moved by the end", async () => {
+        render(DateRangeHarness, { props: { locale: "sv", initialStart: "2027-03-14", initialEnd: "2027-05-02" } });
+        const sheet = await openEnd();
+        expect(sheet.querySelector('[data-date="2027-05-02"]')).not.toBeNull();
+        cleanup();
+        render(DateRangeHarness, { props: { locale: "sv", initialEnd: "2027-05-02" } });
+        await waitFor(() => expect(buttons()).toHaveLength(2));
+        await userEvent.click(buttons()[0]);
+        const today = await screen.findByRole("dialog");
+        expect(today.querySelector('[data-date="2027-05-02"]')).toBeNull();
+    });
+
+    it("without a start it opens as any date field does", async () => {
+        render(DateRangeHarness, { props: { locale: "sv", min: "2027-02-01", max: "2027-02-28" } });
+        const sheet = await openEnd();
+        expect(sheet.querySelector('[data-date="2027-02-15"]')).not.toBeNull();
     });
 });
 

@@ -7,8 +7,7 @@
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { afterPress, watchPresses } from "../util/press-guard.js";
     import { generateId } from "../util/ssr-safe.js";
-    import { hasLocale } from "../util/temporal-field.js";
-    import { zabiCommonStrings, zabiStringsFor } from "../util/zabi-strings.js";
+    import { zabiStringsFor } from "../util/zabi-strings.js";
     import DateField from "../atoms/DateField.svelte";
     import FieldMessages from "../atoms/FieldMessages.svelte";
 
@@ -27,7 +26,13 @@
      * With `required` the legend carries the marker (an asterisk the screen
      * reader does not say), and the two fields' own markers are not drawn, so
      * the native and the library's picker look alike; with `hideLabel` the
-     * fields keep theirs.
+     * fields keep theirs. A screen reader is told by the fields, in every
+     * mode: a native input says "required" itself, and the library's button
+     * (and the platform picker's, with a `locale`) has "(required)" in its
+     * name, as DateField says it. The group's name does not repeat it. That
+     * way each field says it once whichever way it is reached, a person who
+     * tabs straight to the end date included, and a group is never named
+     * "required" in one mode and not in another.
      *
      * The two fields are not limited by each other. `min` and `max` are the
      * outer limits and apply to both; a start date is never held back by the
@@ -64,9 +69,18 @@
      *
      * The message is described to the fields it concerns, not to the group:
      * both for a reversed range or an `error`, one for a missing date. The hint
-     * is described to both fields. The legend is the group's name and nothing
-     * more. Years of five and six digits, which a native date input accepts,
-     * are compared as the numbers they are.
+     * is about the whole period, so it describes the group (the `<fieldset>`,
+     * after any `aria-describedby` of the app's own) and is read when focus
+     * enters the group. The start field is described by it too, as a safety
+     * for screen readers that do not read a group's description; the end
+     * field is not, so tabbing from the first to the second reads it at most
+     * once. The legend is the
+     * group's name and nothing more. Years of five and six digits, which a
+     * native date input accepts, are compared as the numbers they are.
+     *
+     * With a `locale`, the end date's calendar, opened while there is no end
+     * date, shows the month of the start date, so a period is chosen where it
+     * begins. Nothing is chosen by it, and an end date that is there wins.
      *
      * ```svelte
      * <DateRangeField label="Period" startName="from" endName="to" bind:start bind:end min="2026-01-01" />
@@ -97,7 +111,7 @@
         label: string;
         /** True when the legend is not to be drawn (it is still the group's name). */
         hideLabel?: boolean;
-        /** Help text under the fields, read out with each of them. */
+        /** Help text under the fields, read out once with the group. */
         hint?: string;
         /** An error for the range, from the app. It marks both fields invalid and is announced; it wins over the field's own words. */
         error?: string;
@@ -178,7 +192,6 @@
     $effect.pre(applyDefaults);
 
     /** The words of a provider above, then this field's own. */
-    const common = zabiCommonStrings();
     const provided = zabiStringsFor("dateRangeField");
     const text = $derived(mergeStrings(DATE_RANGE_FIELD_STRINGS, provided(), strings));
 
@@ -220,20 +233,8 @@
         cancelReveal = undefined;
     }
 
-    /** True once the page has run: until then, and on the server, the fields are the native inputs. */
-    let mounted = $state(false);
-
-    /**
-     * The library's buttons have no required state of their own, so the legend says it, in the shared word
-     * (`common.required`, as FormField). Native inputs say it themselves, so there it is left out: it would be
-     * said twice. Only where the buttons are certain: a `locale` with the library's picker, once mounted
-     * (`picker="native"` may or may not show the buttons, which the group cannot tell from here).
-     */
-    const legendSaysRequired = $derived(required && mounted && hasLocale(locale) && picker === "library");
-
     // Watching presses is for as long as the group is mounted; on the server nothing runs.
     $effect(() => {
-        mounted = true;
         const release = watchPresses();
         return () => {
             cancelWait();
@@ -342,12 +343,16 @@
     const endInvalid = $derived(bothInvalid || missing.end);
 
     /**
-     * What a field is described by: the hint, and the message when it is one
-     * the field is named in. Not the fieldset, so nothing is read both as the
-     * group's description and as the field's.
+     * What a field is described by: the message, when it is one the field is named in, and for the start
+     * field the hint too. The hint is the group's (below), and the start field repeats it as a safety: some
+     * screen readers do not read a group's description on entering it, and a field can be reached by other
+     * ways in. Not the end field, so tabbing from the start to the end never reads it a second time.
      */
-    const describedFor = (invalid: boolean) =>
-        fieldDescribedBy(baseId, { showHint: status.showHint, showMessage: status.showMessage && invalid });
+    const describedFor = (invalid: boolean, withHint = false) =>
+        fieldDescribedBy(baseId, { showHint: withHint && status.showHint, showMessage: status.showMessage && invalid });
+
+    /** The fieldset is described by the app's own ids, then the hint. */
+    const groupDescribedBy = $derived(fieldDescribedBy(baseId, { showHint: status.showHint, showMessage: false }, describedBy));
 
     /**
      * The error edge on whatever the field shows: the native input, or with a
@@ -388,9 +393,16 @@
     function changed(part: "start" | "end", event: Event) {
         const input = event.currentTarget as HTMLInputElement;
         const range = part === "start" ? { start: input.value, end } : { start, end: input.value };
-        // A choice in the library's sheet (or the platform's picker) is one deliberate act, not a year being typed.
-        if (input.hasAttribute("data-temporal-native") && isRangeReversed(range.start, range.end)) revealed = true;
         onrangechange?.(range);
+    }
+
+    /**
+     * A choice in the library's sheet (or the platform's picker) is one deliberate act, not a year being typed:
+     * DateField's `onpick` says so, just before the change listener, and a reversed range is said at once.
+     */
+    function picked(part: "start" | "end", value: string) {
+        const range = part === "start" ? { start: value, end } : { start, end: value };
+        if (isRangeReversed(range.start, range.end)) revealed = true;
     }
 </script>
 
@@ -399,7 +411,7 @@
     {...restProps}
     id={baseId}
     class={cn("m-0 min-w-0 border-0 p-0", required && !hideLabel && "[&_label]:after:hidden", className)}
-    aria-describedby={describedBy || undefined}
+    aria-describedby={groupDescribedBy}
     onfocusout={handleFocusOut}
 >
     <legend
@@ -407,7 +419,7 @@
             "mb-2 p-0 text-sm font-medium text-label",
             required && "after:ms-1 after:text-error after:content-['*'_/_'']",
             hideLabel && "sr-only",
-        )}>{label}{#if legendSaysRequired}{" "}<span class="sr-only">{common().required}</span>{/if}</legend
+        )}>{label}</legend
     >
     <!-- Side by side when the group is wide enough for two dates of 12rem, one above the other when not
     (rem, so larger text stacks them sooner). In RTL the first is at the right. No container query here: in
@@ -432,8 +444,9 @@
                     {format}
                     {picker}
                     aria-invalid={startInvalid ? "true" : undefined}
-                    aria-describedby={describedFor(startInvalid)}
+                    aria-describedby={describedFor(startInvalid, true)}
                     data-range-part="start"
+                    onpick={(value: string) => picked("start", value)}
                     onchange={(event: Event) => changed("start", event)}
                     oninvalid={(event: Event) => handleInvalid("start", event)}
                 />
@@ -457,6 +470,8 @@
                     aria-invalid={endInvalid ? "true" : undefined}
                     aria-describedby={describedFor(endInvalid)}
                     data-range-part="end"
+                    openAt={start || undefined}
+                    onpick={(value: string) => picked("end", value)}
                     onchange={(event: Event) => changed("end", event)}
                     oninvalid={(event: Event) => handleInvalid("end", event)}
                 />

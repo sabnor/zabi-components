@@ -88,6 +88,14 @@
          * chosen and `value` stays empty until the person chooses. Left out: now, on the step.
          */
         openAt?: string;
+        /**
+         * Runs with the new value when a person chooses it in the library's picker or the
+         * platform's, just before `onchange` listeners, and not for a time typed into a native
+         * input. Pressing Clear in the sheet (or clearing in the platform's picker) calls it with
+         * `""`: the person chose nothing. Needs a `locale`: without one the field is the native
+         * input, and every change is typing.
+         */
+        onpick?: (value: string) => void;
     };
 
     let {
@@ -112,6 +120,7 @@
         picker = "library",
         strings,
         openAt,
+        onpick,
         ...restProps
     }: Props = $props();
 
@@ -150,5 +159,6 @@
     {picker}
     {strings}
     {openAt}
+    {onpick}
     {...restProps}
 />
