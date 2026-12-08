@@ -33,6 +33,7 @@ import type { DateRangeFieldStrings } from "./date-range.js";
 import type { FileUploadStrings } from "./file-upload.js";
 import type { MapViewStrings } from "./map-view.js";
 import type { MediaGridStrings } from "./media-grid.js";
+import type { MultiSelectStrings } from "./multi-select.js";
 import type { NumberFieldStrings } from "./number-field.js";
 import type { CodeFieldStrings } from "./code-field.js";
 import type { PhotoGridStrings, PhotoViewerStrings } from "./photo.js";
@@ -182,6 +183,7 @@ export interface ZabiStrings {
     imageUpload?: Partial<ImageUploadTexts>;
     mapView?: Partial<MapViewStrings>;
     mediaGrid?: Partial<MediaGridStrings>;
+    multiSelect?: Partial<MultiSelectStrings>;
     numberField?: Partial<NumberFieldStrings>;
     photoGrid?: Partial<PhotoGridStrings>;
     pagination?: Partial<PaginationStrings>;

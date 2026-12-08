@@ -9,6 +9,7 @@
     import Modal from "../../src/components/molecules/Modal.svelte";
     import CodeField from "../../src/components/atoms/CodeField.svelte";
     import NumberField from "../../src/components/atoms/NumberField.svelte";
+    import MultiSelect from "../../src/components/molecules/MultiSelect.svelte";
     import Skeleton from "../../src/components/atoms/Skeleton.svelte";
     import CodeBlock from "../../src/components/atoms/CodeBlock.svelte";
     import Toast from "../../src/components/atoms/Toast.svelte";
@@ -144,6 +145,8 @@
         <CodeBlock code="let a = 1;" />
     {:else if kind === "CodeField"}
         <CodeField name="code" />
+    {:else if kind === "MultiSelect"}
+        <MultiSelect label="Orter" options={[{ value: "a", label: "Alingsås" }, { value: "b", label: "Borås" }]} value={["a"]} max={1} required />
     {:else if kind === "NumberField"}
         <NumberField label="Belopp" locale="sv" currency="SEK" />
     {:else if kind === "Skeleton"}
