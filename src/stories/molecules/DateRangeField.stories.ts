@@ -62,7 +62,7 @@ export const RequiredWithLimitsAndHint: Story = {
 export const Swedish: Story = {
     args: { swedish: true, initialStart: '2026-10-12', initialEnd: '2026-10-09' },
     parameters: {
-        docs: { description: { story: 'With a locale each field shows its date in Swedish and opens the Calendar in a sheet. The labels and messages come from strings; an app sets them once with a ZabiStringsProvider entry named dateRangeField.' } }
+        docs: { description: { story: 'With a locale each field shows its date in Swedish and opens the Calendar in a sheet. The labels and messages come from strings; an app sets them once with a ZabiStringsProvider entry named dateRangeField. The end date opens on the month of the start date while it is empty.' } }
     }
 };
 

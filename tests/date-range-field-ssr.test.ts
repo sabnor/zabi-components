@@ -61,10 +61,10 @@ describe("DateRangeField on the server", () => {
         const fieldset = /<fieldset[^>]*>/.exec(body)![0];
         const hintId = /<p id="([^"]+)"[^>]*>A hint\./.exec(body)![1];
         const messageId = /<p id="([^"]+)"[^>]*role="alert"/.exec(body)![1];
-        // Described to the two fields, not to the group.
-        expect(fieldset).not.toContain("aria-describedby");
+        // The message to the two fields; the hint, once, to the group.
+        expect(fieldset).toContain(`aria-describedby="${hintId}"`);
         expect(start).toContain(`aria-describedby="${hintId} ${messageId}"`);
-        expect(end).toContain(`aria-describedby="${hintId} ${messageId}"`);
+        expect(end).toContain(`aria-describedby="${messageId}"`);
         // The values are what was entered, in the order they were entered.
         expect(start).toContain('value="2026-10-20"');
         expect(end).toContain('value="2026-10-06"');

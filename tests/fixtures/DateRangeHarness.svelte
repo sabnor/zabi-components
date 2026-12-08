@@ -14,6 +14,7 @@
         label?: string;
         hideLabel?: boolean;
         hint?: string;
+        describedBy?: string;
         error?: string;
         min?: string;
         max?: string;
@@ -37,6 +38,7 @@
         label = "Report period",
         hideLabel,
         hint,
+        describedBy,
         error,
         min,
         max,
@@ -75,6 +77,7 @@
         {label}
         {hideLabel}
         {hint}
+        aria-describedby={describedBy}
         {error}
         {min}
         {max}

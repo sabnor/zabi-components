@@ -6,6 +6,7 @@
     import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
     import { FIELD_CONTROL_TRIGGER, fieldControlEdge, fieldControlSize } from "../util/field-control.js";
     import { generateId } from "../util/ssr-safe.js";
+    import { zabiCommonStrings } from "../util/zabi-strings.js";
     import FieldMessages from "./FieldMessages.svelte";
 
     /**
@@ -24,6 +25,17 @@
      * kept. Name it with `label` or, without a visible one, `aria-label`.
      * A `success`, `warning` or `error` status keeps its edge colour on the
      * row, which reads as a ring around it, and its message below.
+     *
+     * `required` is for a control the field owns the label of. A button has no
+     * `aria-required` (that belongs to the roles of fields), so the shared
+     * word (`common.required`, as FormField says it) is in the name, between
+     * the label and the value, with a break at each: "Start date, (required),
+     * 6 Oct 2026". The name is one `aria-label` string, so it cannot run the
+     * three together, and no hidden text sits in the page before or after the
+     * label. It also draws the label's asterisk, as Input does. Without a
+     * `label` it does nothing: the name is then the caller's (`aria-label`,
+     * or a label elsewhere), and it says the word there. A caller's own
+     * `aria-label` wins.
      */
     type Props = Omit<
         HTMLButtonAttributes,
@@ -67,6 +79,8 @@
         /** `"field"` is the boxed field; `"row"` has no edge, fill or shadow at rest and fills on hover and press, as a navigation row. Default `"field"`. */
         appearance?: "field" | "row";
         disabled?: boolean;
+        /** Reads "(required)" in the name, between the label and the value, and draws the label's asterisk. Needs a `label`. */
+        required?: boolean;
         /** Status text under the field. Shown with a `success`, `warning` or `error` variant; for neutral help, use `hint`. */
         message?: string;
         variant?: "default" | "success" | "warning" | "error";
@@ -114,6 +128,7 @@
         size = "md",
         appearance = "field",
         disabled = false,
+        required = false,
         variant = "default",
         message = "",
         hint = "",
@@ -136,11 +151,20 @@
     const fieldId = $derived(idProp ?? fallbackId);
     const labelId = $derived(`${fieldId}-label`);
     const valueId = $derived(`${fieldId}-value`);
+    const common = zabiCommonStrings();
+    const saysRequired = $derived(required && !!label);
+    /** The name with the word in it: label, word and value, set apart by commas as a hidden label's name is. */
+    const requiredName = $derived(
+        saysRequired ? [label, common().required, value === "" ? placeholder : value].filter(Boolean).join(", ") : undefined,
+    );
 
     const isLink = $derived(href !== undefined && href !== null);
     const status = $derived(fieldMessageState({ variant, message, hint, error }));
     const isEmpty = $derived(value === "");
     const sizeClass = $derived(fieldControlSize(size));
+
+    /** Input's asterisk: drawn by the label, with an empty alternative so a screen reader does not say it. */
+    const REQUIRED_MARK = "after:ms-1 after:text-error after:content-['*'_/_'']";
 
     const isRow = $derived(appearance === "row");
 
@@ -172,7 +196,7 @@
      * none), as a Select's is. Without a label the content names it. A
      * caller's own `aria-label` or `aria-labelledby` wins.
      */
-    const labelledBy = $derived(label ? `${labelId} ${valueId}` : undefined);
+    const labelledBy = $derived(label ? (saysRequired ? undefined : `${labelId} ${valueId}`) : undefined);
 
     /** A disabled link has no `href`, but a pointer can still press it. */
     function handleLinkClick(event: MouseEvent) {
@@ -225,9 +249,9 @@
     {#if label}
         {#if isLink}
             <!-- A link cannot be a label's control. -->
-            <span id={labelId} class="mb-2 block text-sm font-medium text-label">{label}</span>
+            <span id={labelId} class={cn("mb-2 block text-sm font-medium text-label", saysRequired && REQUIRED_MARK)}>{label}</span>
         {:else}
-            <label id={labelId} for={fieldId} class="mb-2 block text-sm font-medium text-label">{label}</label>
+            <label id={labelId} for={fieldId} class={cn("mb-2 block text-sm font-medium text-label", saysRequired && REQUIRED_MARK)}>{label}</label>
         {/if}
     {/if}
 
@@ -247,6 +271,7 @@
             aria-labelledby={labelledBy}
             aria-describedby={fieldDescribedBy(fieldId, status, describedBy)}
             {...(restProps as unknown as HTMLAnchorAttributes)}
+            aria-label={restProps["aria-label"] ?? requiredName}
             onclick={handleLinkClick}
         >
             {@render content()}
@@ -264,6 +289,7 @@
             aria-labelledby={labelledBy}
             aria-describedby={fieldDescribedBy(fieldId, status, describedBy)}
             {...restProps}
+            aria-label={restProps["aria-label"] ?? requiredName}
             {onclick}
         >
             {@render content()}

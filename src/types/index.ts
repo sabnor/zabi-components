@@ -477,6 +477,8 @@ export interface PickerFieldProps
     children?: Snippet;
     size?: 'sm' | 'md' | 'lg';
     disabled?: boolean;
+    /** Reads "(required)" (the shared word) in the name, between the label and the value, and draws the label's asterisk. Needs a `label`. */
+    required?: boolean;
     /** Status text under the field. Shown with a `success`, `warning` or `error` variant; for neutral help, use `hint`. */
     message?: string;
     variant?: 'default' | 'success' | 'warning' | 'error';
@@ -1277,6 +1279,10 @@ export interface DateFieldProps
     picker?: 'library' | 'native';
     /** With `locale`: the words the field says; replace any of them to translate. */
     strings?: Partial<{ clear: string; chooseDate: string }>;
+    /** With `locale`, while the field is empty: the day whose month the calendar opens in, as `YYYY-MM-DD`, kept within `min` and `max`. Not chosen; `value` stays empty. Only a valid `YYYY-MM-DD` counts: anything else (a month alone, a year above 9999) is ignored. Left out: today's month. */
+    openAt?: string;
+    /** With `locale`: runs with the value a person chose in the library's picker or the platform's, just before `onchange`; `""` when Clear was pressed (nothing chosen). Not for a date typed into a native input. */
+    onpick?: (value: string) => void;
 }
 
 // DateRangeField component props
@@ -1291,7 +1297,7 @@ export interface DateRangeFieldProps
     label: string;
     /** True when the legend is not to be drawn (it is still the group's name). */
     hideLabel?: boolean;
-    /** Help text under the fields, read out with each of them. */
+    /** Help text under the fields, read out once, with the group. */
     hint?: string;
     /** An error for the range, from the app. It marks both fields invalid and is announced; it wins over the field's own words. */
     error?: string;
@@ -1377,6 +1383,8 @@ export interface TimeFieldProps
     strings?: Partial<{ clear: string; done: string; hours: string; minutes: string; chosenTime: string; chooseTime: string }>;
     /** With `locale`, while the field is empty: the time the columns stand at when the sheet opens, as `HH:mm`. Not chosen; `value` stays empty. Left out: now, on the step. */
     openAt?: string;
+    /** With `locale`: runs with the value a person chose in the library's picker or the platform's, just before `onchange`; `""` when Clear was pressed (nothing chosen). Not for a time typed into a native input. */
+    onpick?: (value: string) => void;
 }
 
 // Calendar component props

@@ -29,7 +29,7 @@
         type DateFieldStrings,
         type TimeFieldStrings,
     } from "../util/temporal-field.js";
-    import { zabiStringsFor } from "../util/zabi-strings.js";
+    import { zabiCommonStrings, zabiStringsFor } from "../util/zabi-strings.js";
     import BottomSheet from "../molecules/BottomSheet.svelte";
     import Calendar from "../molecules/Calendar.svelte";
     import Button from "./Button.svelte";
@@ -54,6 +54,21 @@
      * its place: it shows the value written by `Intl.DateTimeFormat` and opens
      * the library's picker in a BottomSheet (a Calendar; two columns for a
      * time), or, with `picker="native"`, the platform's own.
+     *
+     * `required`: the native input says it itself while it is the control
+     * (the server, the first render, no locale, a platform picker that is not
+     * there). Once the button has taken its place the input is out of the
+     * accessibility tree, so the button says it: a button has no
+     * `aria-required`, so "(required)", the shared word (`common.required`, as
+     * FormField), is in its name: "Label, (required), value". Never both, and not when a
+     * FormField owns the label (it says the word in its own). The same asterisk
+     * as Input's is drawn on the label.
+     *
+     * `onpick` is the hook for "a person chose this", as distinct from typing:
+     * it runs, with the new value, for a change made in the library's picker
+     * or the platform's, and not for a change typed into a native input
+     * (where a date passes through years such as 0002 on its way to 2026). It
+     * runs just before `onchange` listeners, for the same event.
      */
     interface Props {
         kind: "date" | "time";
@@ -78,6 +93,7 @@
         picker?: "library" | "native";
         strings?: Partial<DateFieldStrings> | Partial<TimeFieldStrings>;
         openAt?: string;
+        onpick?: (value: string) => void;
         "aria-describedby"?: string | null;
     }
 
@@ -104,6 +120,7 @@
         picker = "library",
         strings,
         openAt,
+        onpick,
         "aria-describedby": describedBy,
         ...restProps
     }: Props = $props();
@@ -122,6 +139,7 @@
     /** The words of a provider above, then this field's own. */
     const dateProvided = zabiStringsFor("dateField");
     const timeProvided = zabiStringsFor("timeField");
+    const common = zabiCommonStrings();
     const dateText = $derived(mergeStrings(DATE_FIELD_STRINGS, dateProvided(), strings as Partial<DateFieldStrings>));
     const timeText = $derived(mergeStrings(TIME_FIELD_STRINGS, timeProvided(), strings as Partial<TimeFieldStrings>));
 
@@ -169,8 +187,16 @@
 
     const text = $derived(kind === "date" ? dateText : timeText);
 
-    /** What the button is named by when the label is not on the page: the label and the value. */
-    const hiddenLabelName = $derived(hideLabel && label ? [label, display || placeholder].filter(Boolean).join(", ") : undefined);
+    /**
+     * What the button is named by when the label is not on the page: the label, the word for
+     * required, and the value. (With the label on the page, PickerField puts the word in the
+     * name itself; with no label here, the one outside, a FormField's, says it.)
+     */
+    const hiddenLabelName = $derived(
+        hideLabel && label
+            ? [label, required ? common().required : "", display || placeholder].filter(Boolean).join(", ")
+            : undefined,
+    );
 
     const nativeInput = () => root?.querySelector<HTMLInputElement>("input[data-temporal-native]") ?? null;
 
@@ -214,7 +240,9 @@
             return;
         }
         if (kind === "date") {
-            calendarMonth = monthOf(isIsoDate(value) ? value : clampDate(todayIso(), min, max)) ?? undefined;
+            // The value's month; with none, `openAt`'s day (kept within min and max), else today's.
+            const anchor = isIsoDate(value) ? value : clampDate(isIsoDate(openAt) ? openAt : todayIso(), min, max);
+            calendarMonth = monthOf(anchor) ?? undefined;
             sheetSnap = typeof window !== "undefined" && window.innerHeight >= 900 ? "half" : "full";
         } else {
             const now = parseHourMinute(value);
@@ -308,6 +336,12 @@
         trigger?.focus();
     }
 
+    /** A change of the hidden input is the picker's, not typing: say so first, then the app's own listener. */
+    function handleChange(event: Event) {
+        if (enhanced) onpick?.((event.currentTarget as HTMLInputElement).value);
+        (restProps as { onchange?: (event: Event) => void }).onchange?.(event);
+    }
+
     /** What Input does not declare, but passes on to the `<input>`. */
     const native = $derived({
         min,
@@ -317,6 +351,7 @@
         "data-empty": value ? undefined : "",
         ...restProps,
         ...(hasLocale(locale) ? { oninvalid: handleInvalid } : {}),
+        ...(onpick ? { onchange: handleChange } : {}),
         ...(enhanced
             ? {
                   tabindex: -1,
@@ -352,6 +387,7 @@
             {placeholder}
             {size}
             {disabled}
+            {required}
             {hint}
             {error}
             expanded={isOpen}

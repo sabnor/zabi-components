@@ -28,7 +28,9 @@
      * scripts, it is the native input as above and submits as before; once
      * it has, the native input stays as the form control, out of sight, and a
      * button in its place shows the date. `picker="native"` opens the
-     * platform's own picker instead.
+     * platform's own picker instead. A `required` field says so to a screen
+     * reader in either case: the native input does, and the button that
+     * replaces it has "(required)" in its name.
      *
      * ```svelte
      * <DateField label="Datum" locale="sv" bind:value format={{ weekday: "short", day: "numeric", month: "short" }} />
@@ -84,6 +86,22 @@
         picker?: "library" | "native";
         /** With `locale`: the words the field says; replace any of them to translate. */
         strings?: Partial<DateFieldStrings>;
+        /**
+         * With `locale`, while the field is empty: the day whose month the calendar opens in, as
+         * `YYYY-MM-DD`, kept within `min` and `max`. It only says where to look: nothing is chosen
+         * and `value` stays empty until a day is. A value wins; left out: today's month. Only a
+         * valid `YYYY-MM-DD` is used: anything else (a month alone, a made-up date, a year above
+         * 9999) is ignored and the calendar opens as if it were left out.
+         */
+        openAt?: string;
+        /**
+         * Runs with the new value when a person chooses it in the library's picker or the
+         * platform's, just before `onchange` listeners, and not for a date typed into a native
+         * input. Pressing Clear in the sheet (or clearing in the platform's picker) calls it with
+         * `""`: the person chose nothing. Needs a `locale`: without one the field is the native
+         * input, and every change is typing.
+         */
+        onpick?: (value: string) => void;
     };
 
     let {
@@ -107,6 +125,8 @@
         placeholder,
         picker = "library",
         strings,
+        openAt,
+        onpick,
         ...restProps
     }: Props = $props();
 
@@ -144,5 +164,7 @@
     {placeholder}
     {picker}
     {strings}
+    {openAt}
+    {onpick}
     {...restProps}
 />

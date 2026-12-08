@@ -457,6 +457,159 @@ describe("time field with a locale", () => {
     });
 });
 
+// These come before the tests that make showPicker throw: that is remembered for the page's life.
+describe("required, said by the visible control", () => {
+    const named = (name: RegExp) => screen.findByRole("button", { name });
+    const wordsIn = (text: string) => text.split("(required)").length - 1;
+
+    it.each([
+        ["date", /^Quiz date, \(required\), 10 nov\. 2026$/],
+        ["time", /^Starts, \(required\), 18:30$/],
+    ] as const)("%s: the button's name says required once, after the label", async (piece, name) => {
+        render(DateHarness, { props: { piece, locale: "sv", initialValue: piece === "date" ? "2026-11-10" : "18:30", required: true } });
+        const button = await named(name);
+        // A button cannot carry aria-required: the word is in its name, and only there.
+        expect(button.hasAttribute("aria-required")).toBe(false);
+        // The same punctuation as with a hidden label: the name is one string, with breaks, and nothing sits before the label.
+        expect(button.hasAttribute("aria-labelledby")).toBe(false);
+        expect(button.getAttribute("aria-label")).toMatch(/^[^,]+, \(required\), /);
+        expect(document.querySelector(".sr-only")?.textContent ?? "").not.toContain("(required)");
+        // The hidden native input is out of the tree, so it does not say it a second time.
+        expect(native().getAttribute("aria-hidden")).toBe("true");
+        expect(screen.queryAllByRole("textbox")).toHaveLength(0);
+    });
+
+    it("an empty field: label, the word, then the placeholder", async () => {
+        render(DateHarness, { props: { piece: "date", locale: "sv", required: true, placeholder: "Välj dag" } });
+        await named(/^Quiz date, \(required\), Välj dag$/);
+    });
+
+    it("with a hidden label the name is built with the word once", async () => {
+        render(DateHarness, { props: { piece: "date", locale: "sv", initialValue: "2026-11-10", required: true, hideLabel: true } });
+        const button = await named(/Quiz date/);
+        expect(button.getAttribute("aria-label")).toBe("Quiz date, (required), 10 nov. 2026");
+        expect(wordsIn(button.getAttribute("aria-label")!)).toBe(1);
+    });
+
+    it("not without required", async () => {
+        render(DateHarness, { props: { piece: "date", locale: "sv", initialValue: "2026-11-10" } });
+        const button = await named(/^Quiz date/);
+        expect(button.textContent).not.toContain("required");
+        expect(document.getElementById(button.getAttribute("aria-labelledby")!.split(" ")[0])).not.toBeNull();
+        expect(button.getAttribute("aria-labelledby")!.split(" ")).toHaveLength(2);
+    });
+
+    it("inside a FormField the FormField's label says it, so the button does not add it again", async () => {
+        render(DateHarness, { props: { piece: "date", locale: "sv", initialValue: "2026-11-10", required: true, inFormField: true } });
+        const button = await named(/Quiz date/);
+        expect(wordsIn(button.textContent ?? "")).toBe(0);
+        expect(button.hasAttribute("aria-label")).toBe(false);
+        expect(document.querySelector(`label[for="${button.id}"]`)!.textContent).toMatch(/\(required\)/);
+        expect(button.getAttribute("aria-labelledby")).toBeNull();
+    });
+
+    it("with the platform's own picker, where it exists, the button says it too; where it does not the native input does", async () => {
+        prototype.showPicker = vi.fn();
+        render(DateHarness, { props: { piece: "date", locale: "sv", initialValue: "2026-11-10", required: true, picker: "native" } });
+        await named(/^Quiz date, \(required\), 10 nov\. 2026$/);
+        cleanup();
+        delete prototype.showPicker;
+        render(DateHarness, { props: { piece: "date", locale: "sv", initialValue: "2026-11-10", required: true, picker: "native" } });
+        const input = (await screen.findByLabelText("Quiz date")) as HTMLInputElement;
+        expect(input.required).toBe(true);
+        expect(screen.queryByRole("button", { name: /Quiz date/ })).toBeNull();
+    });
+
+    it("without a locale it is the native input alone", () => {
+        render(DateHarness, { props: { piece: "date", required: true } });
+        expect((screen.getByLabelText(/Quiz date/) as HTMLInputElement).required).toBe(true);
+        expect(document.body.textContent).not.toContain("(required)");
+    });
+
+    it("follows the locale and the picker as they change, still once", async () => {
+        const { rerender } = render(DateHarness, { props: { piece: "date", locale: "sv", initialValue: "2026-11-10", required: true } });
+        await named(/^Quiz date, \(required\)/);
+        await rerender({ piece: "date", initialValue: "2026-11-10", required: true, locale: undefined });
+        await waitFor(() => expect(screen.queryByRole("button", { name: /Quiz date/ })).toBeNull());
+        expect((screen.getByLabelText(/Quiz date/) as HTMLInputElement).required).toBe(true);
+        await rerender({ piece: "date", initialValue: "2026-11-10", required: true, locale: "sv" });
+        const again = await named(/^Quiz date, \(required\), 10 nov/);
+        expect(wordsIn(again.getAttribute("aria-labelledby") ? again.textContent! : "")).toBe(0);
+    });
+});
+
+describe("a date field that opens near a given day", () => {
+    it("openAt on a date field: the calendar opens in that month while the field is empty", async () => {
+        render(DateHarness, { props: { piece: "date", locale: "sv", openAt: "2027-03-14" } });
+        await userEvent.click(await trigger(/^Quiz date/));
+        const sheet = await screen.findByRole("dialog");
+        expect(sheet.querySelector('[data-date="2027-03-14"]')).not.toBeNull();
+        // Nothing is chosen by it.
+        expect(state()).toBe("");
+    });
+
+    it("a value wins over openAt, and openAt outside min and max is clamped", async () => {
+        render(DateHarness, { props: { piece: "date", locale: "sv", initialValue: "2026-11-10", openAt: "2027-03-14" } });
+        await userEvent.click(await trigger(/^Quiz date/));
+        expect((await screen.findByRole("dialog")).querySelector('[data-date="2026-11-10"]')).not.toBeNull();
+        cleanup();
+        render(DateHarness, { props: { piece: "date", locale: "sv", openAt: "2030-01-05", min: "2026-01-01", max: "2026-12-31" } });
+        await userEvent.click(await trigger(/^Quiz date/));
+        expect((await screen.findByRole("dialog")).querySelector('[data-date="2026-12-15"]')).not.toBeNull();
+    });
+});
+
+describe("onpick: a value chosen in a picker, not typed", () => {
+    it("the library's picker: once, with the value, before the change listener", async () => {
+        const calls: string[] = [];
+        render(DateHarness, {
+            props: { piece: "date", locale: "sv", initialValue: "2026-11-10", onpick: (value: string) => calls.push(`pick ${value}`), onfieldchange: () => calls.push("change") },
+        });
+        await userEvent.click(await trigger(/^Quiz date/));
+        await userEvent.click((await screen.findByRole("dialog")).querySelector<HTMLElement>('[data-date="2026-11-20"]')!);
+        await waitFor(() => expect(state()).toBe("2026-11-20"));
+        expect(calls).toEqual(["pick 2026-11-20", "change"]);
+    });
+
+    it("the platform's picker, where the field has a locale: a change of the native input is a pick", async () => {
+        prototype.showPicker = vi.fn();
+        const onpick = vi.fn();
+        render(DateHarness, { props: { piece: "date", locale: "sv", initialValue: "2026-11-10", picker: "native", onpick } });
+        await trigger(/^Quiz date/);
+        await fireEvent.input(native(), { target: { value: "2026-11-21" } });
+        await fireEvent.change(native());
+        expect(onpick).toHaveBeenCalledWith("2026-11-21");
+    });
+
+    it("Clear in the sheet is a pick of nothing: onpick gets an empty string, once, before the change listener", async () => {
+        const calls: string[] = [];
+        render(DateHarness, {
+            props: { piece: "date", locale: "sv", initialValue: "2026-11-10", onpick: (value: string) => calls.push(`pick [${value}]`), onfieldchange: () => calls.push("change") },
+        });
+        await userEvent.click(await trigger(/^Quiz date/));
+        await screen.findByRole("dialog");
+        await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+        await waitFor(() => expect(state()).toBe(""));
+        expect(calls).toEqual(["pick []", "change"]);
+    });
+
+    it("an openAt that is not a valid day is ignored: the calendar opens in the usual month", async () => {
+        render(DateHarness, { props: { piece: "date", locale: "sv", openAt: "2027-03", min: "2026-01-01", max: "2026-12-31" } });
+        await userEvent.click(await trigger(/^Quiz date/));
+        const sheet = await screen.findByRole("dialog");
+        expect(sheet.querySelector('[data-date^="2027-03"]')).toBeNull();
+    });
+
+    it("typing into a native input is not a pick, with or without a locale", async () => {
+        const onpick = vi.fn();
+        render(DateHarness, { props: { piece: "date", initialValue: "2026-11-10", onpick } });
+        const input = screen.getByLabelText("Quiz date");
+        await fireEvent.input(input, { target: { value: "2026-11-21" } });
+        await fireEvent.change(input);
+        expect(onpick).not.toHaveBeenCalled();
+    });
+});
+
 describe("picker native", () => {
     it.each([
         ["date", "2026-11-10", /^Quiz date/],
