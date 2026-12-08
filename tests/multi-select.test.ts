@@ -573,6 +573,8 @@ describe("MultiSelect states", () => {
         render(MultiSelect, { props: { label: "Cities", options: OPTIONS, value: ["sto"] } });
         const html = document.body.innerHTML;
         expect(html).toContain("pointer-coarse:min-h-11");
+        // The text field itself is 44px tall on a coarse pointer, whatever the size.
+        expect(field().className).toContain("pointer-coarse:min-h-11");
         const remove = document.querySelector("[data-multi-remove]")!.className;
         expect(remove).toContain("pointer-coarse:size-11");
         // 24px at least on a fine pointer.
