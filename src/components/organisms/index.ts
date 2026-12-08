@@ -23,3 +23,4 @@ export {
     DEFAULT_SIDEBAR_NAVIGATION_STRINGS,
 } from '../util/sidebar.js';
 export type { SidebarAccountPanelStrings, SidebarNavigationStrings } from '../util/sidebar.js';
+export type { SidebarNavigationItem } from './SidebarNavigation.svelte';

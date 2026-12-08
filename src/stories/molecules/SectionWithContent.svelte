@@ -11,7 +11,7 @@
         size?: "sm" | "md" | "lg";
         maxWidth?: "sm" | "md" | "lg" | "xl" | "2xl" | "full" | "none";
         background?: "default" | "muted" | "accent" | "transparent";
-        padding?: "none" | "sm" | "md" | "lg" | "xl";
+        padding?: "none" | "flush" | "sm" | "md" | "lg" | "xl";
         centered?: boolean;
         variant?:
             | "default"

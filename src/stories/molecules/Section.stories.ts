@@ -47,7 +47,7 @@ const meta = {
         },
         padding: {
             control: 'select',
-            options: ['none', 'sm', 'md', 'lg', 'xl'],
+            options: ['none', 'flush', 'sm', 'md', 'lg', 'xl'],
             description: 'Padding variant'
         },
         centered: {

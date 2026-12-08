@@ -26,6 +26,14 @@ export const SvelteExample: Story = {
     }
 };
 
+export const Compact: Story = {
+    args: {
+        language: 'bash',
+        compact: true,
+        code: 'npm install zabi-components'
+    }
+};
+
 export const TypeScriptExample: Story = {
     args: {
         language: 'typescript',

@@ -171,7 +171,9 @@
     const cardClasses = $derived(
         cn(
             // Colour, shadow and transform only: a change of size is not animated.
-            "rounded-container transition duration-150",
+            // The motion token is 150ms, and 0s under reduced motion; the
+            // utility says the same in the class list for tools that read it.
+            "rounded-container transition duration-(--duration-base) motion-reduce:transition-none",
             variantClasses,
             interactiveClasses,
             linkClasses,

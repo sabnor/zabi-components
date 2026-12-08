@@ -12,7 +12,12 @@
         size?: SizeVariant;
         maxWidth?: "sm" | "md" | "lg" | "xl" | "2xl" | "full" | "none";
         background?: "default" | "muted" | "accent" | "transparent";
-        padding?: "none" | "sm" | "md" | "lg" | "xl";
+        /**
+         * Vertical padding of the section; the horizontal gutter stays.
+         * `"none"` removes only the vertical padding. `"flush"` removes the
+         * vertical and the horizontal padding, for a parent that owns the gutter.
+         */
+        padding?: "none" | "flush" | "sm" | "md" | "lg" | "xl";
         centered?: boolean;
         class?: string;
         /** @deprecated use `class`. */
@@ -87,6 +92,7 @@
     const paddingClasses = $derived.by(() => {
         switch (padding) {
             case "none":
+            case "flush":
                 return "";
             case "sm":
                 return "py-8 sm:py-12";
@@ -109,7 +115,8 @@
     });
 
     const contentClasses = $derived.by(() => {
-        const base = "px-4 sm:px-6 lg:px-8";
+        // Only "flush" drops the gutter; "none" is vertical-only, as it was in 9.0.
+        const base = padding === "flush" ? "" : "px-4 sm:px-6 lg:px-8";
         const centeredClass = centered ? "text-center" : "";
         return cn(`${base} ${centeredClass}`);
     });

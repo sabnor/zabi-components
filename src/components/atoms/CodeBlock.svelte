@@ -19,6 +19,8 @@
         copiedLabel?: string;
         /** If true, `{@html code}` — only trusted, sanitized input. */
         trustHtml?: boolean;
+        /** No title bar and less padding, for a one-line snippet. The copy button stays, in the corner. */
+        compact?: boolean;
     }
 
     let {
@@ -30,6 +32,7 @@
         copyLabel: copyLabelGiven,
         copiedLabel: copiedLabelGiven,
         trustHtml = false,
+        compact = false,
         ...restProps
     }: Props & Record<string, unknown> = $props();
 
@@ -57,38 +60,51 @@
     }
 </script>
 
+{#snippet copyControl()}
+    <IconButton
+        variant="ghost"
+        size="sm"
+        label={copied ? copiedLabel : copyLabel}
+        onclick={copyToClipboard}
+    >
+        {#if copied}
+            <Check size={16} class="shrink-0" aria-hidden="true" />
+        {:else}
+            <Copy size={16} class="shrink-0" aria-hidden="true" />
+        {/if}
+    </IconButton>
+    <!-- A button's new name is not read out while it keeps focus.
+    This says it: always in the page, filled when the code is copied. -->
+    <span class="sr-only" role="status" data-code-block-status>{copied ? copiedLabel : ""}</span>
+{/snippet}
+
 <div
     class={cn("code-block relative bg-surface-1 border border-border rounded-control overflow-hidden", className)}
     {...restProps}
 >
-    <div
-        class="flex items-center justify-between px-4 py-2 bg-surface-2 border-b border-border"
-    >
-        <div class="flex items-center gap-2" aria-hidden="true">
-            <div class="w-3 h-3 rounded-full bg-error"></div>
-            <div class="w-3 h-3 rounded-full bg-warning"></div>
-            <div class="w-3 h-3 rounded-full bg-success"></div>
-        </div>
+    {#if compact}
         {#if showCopyButton}
-            <IconButton
-                variant="ghost"
-                size="sm"
-                label={copied ? copiedLabel : copyLabel}
-                onclick={copyToClipboard}
-            >
-                {#if copied}
-                    <Check size={16} class="shrink-0" aria-hidden="true" />
-                {:else}
-                    <Copy size={16} class="shrink-0" aria-hidden="true" />
-                {/if}
-            </IconButton>
-            <!-- A button's new name is not read out while it keeps focus.
-            This says it: always in the page, filled when the code is copied. -->
-            <span class="sr-only" role="status" data-code-block-status>{copied ? copiedLabel : ""}</span>
+            <!-- end, not right: the corner follows the text direction. -->
+            <div class="absolute end-0.5 top-0.5">
+                {@render copyControl()}
+            </div>
         {/if}
-    </div>
+    {:else}
+        <div
+            class="flex items-center justify-between px-4 py-2 bg-surface-2 border-b border-border"
+        >
+            <div class="flex items-center gap-2" aria-hidden="true">
+                <div class="w-3 h-3 rounded-full bg-error"></div>
+                <div class="w-3 h-3 rounded-full bg-warning"></div>
+                <div class="w-3 h-3 rounded-full bg-success"></div>
+            </div>
+            {#if showCopyButton}
+                {@render copyControl()}
+            {/if}
+        </div>
+    {/if}
 
-    <pre class="p-4 overflow-x-auto text-sm text-base-900 leading-relaxed"><code
+    <pre class={cn("overflow-x-auto text-sm text-base-900 leading-relaxed", compact ? (showCopyButton ? "min-h-10 pointer-coarse:min-h-12 py-2 ps-3 pe-12" : "py-2 px-3") : "p-4")}><code
             class="language-{language}"
             >{#if trustHtml}{@html code}{:else}{code}{/if}</code
         ></pre>

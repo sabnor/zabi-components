@@ -2531,6 +2531,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         description:
                             "Render the code as HTML. Only for trusted, sanitised input.",
                     },
+                    {
+                        name: "compact",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Hide the title bar and tighten the padding, for a one-line snippet. The copy button stays, in the corner.",
+                    },
                 ],
                 variants: [],
                 examples: [
@@ -2544,6 +2552,12 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "With Line Numbers",
                         description: "Code block with line numbers",
                         code: '&lt;CodeBlock code="function example() {\n  return \'Hello\';\n}" language="javascript" showLineNumbers={true} /&gt;',
+                    },
+                    {
+                        title: "Compact",
+                        description:
+                            "One-line snippet without the title bar; the copy button stays in the corner",
+                        code: '&lt;CodeBlock compact code="npm install zabi-components" language="bash" /&gt;',
                     },
                     {
                         title: "Pre-highlighted HTML",
@@ -6953,7 +6967,7 @@ pushToast({
                         type: "string",
                         required: false,
                         defaultValue: "lg",
-                        description: "none | sm | md | lg | xl",
+                        description: "none (no vertical padding) | flush (no vertical or horizontal padding) | sm | md | lg | xl",
                     },
                 ],
                 variants: [],
@@ -10669,7 +10683,7 @@ pushToast({
                         type: "SidebarNavigationItem[]",
                         required: false,
                         defaultValue: "[]",
-                        description: "Primary and secondary sidebar items; optional section groups primary rows under headings",
+                        description: "Primary and secondary rows; section groups rows under headings; badge ('New') marks a row, shown as a dot when collapsed, and is part of the link's name",
                     },
                     {
                         name: "currentPath",
