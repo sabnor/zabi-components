@@ -608,3 +608,27 @@ for (const mode of ["unbound", "bound", "callback"]) {
         });
     });
 }
+
+test.describe("Pagination with href keeps focus after a SvelteKit navigation, with no attribute from the app", () => {
+    test("focus stays on the pressed link, which is now the current page", async ({ page }) => {
+        await gotoNavLab(page, "unbound");
+        // The lab does not set data-sveltekit-keepfocus: the component does.
+        await expect(navControl(page)).toHaveAttribute("data-sveltekit-keepfocus", "");
+        const link = pageOf(navControl(page), 5);
+        await link.focus();
+        await page.keyboard.press("Enter");
+        await expect(page.getByTestId("nav-data-page")).toHaveText("5");
+        await expect(currentOf(navControl(page))).toHaveAttribute("data-page", "5");
+        // Not <body>, which is where SvelteKit puts focus on a navigation without keepfocus.
+        await expect(currentOf(navControl(page))).toBeFocused();
+    });
+
+    test("with data-sveltekit-keepfocus=off SvelteKit's own focus handling applies", async ({ page }) => {
+        await gotoNavLab(page, "unbound");
+        await navControl(page).evaluate((nav) => nav.setAttribute("data-sveltekit-keepfocus", "off"));
+        await pageOf(navControl(page), 5).focus();
+        await page.keyboard.press("Enter");
+        await expect(page.getByTestId("nav-data-page")).toHaveText("5");
+        await expect(navControl(page).locator(":focus")).toHaveCount(0);
+    });
+});

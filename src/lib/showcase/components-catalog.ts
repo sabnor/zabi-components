@@ -4967,7 +4967,8 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     { name: "accept", type: "string", required: false, description: "Native accept, also applied to a drop" },
                     { name: "multiple", type: "boolean", required: false, defaultValue: "false", description: "Take several files" },
                     { name: "maxSize", type: "number", required: false, description: "Largest file in bytes" },
-                    { name: "maxFiles", type: "number", required: false, description: "With multiple: how many files are taken" },
+                    { name: "maxFiles", type: "number", required: false, description: "With multiple: how many files are taken from one choice, 1 or more (a fraction is dropped). Left out, below 1 or NaN means no limit (0 is a mistake, not a way to turn files away; development warns)" },
+                    { name: "locale", type: "string", required: false, description: "Language of the sizes in the default messages, such as sv for 1,5 MB. English or none gives 1.5 MB" },
                     { name: "disabled", type: "boolean", required: false, defaultValue: "false", description: "Turns the control off" },
                     { name: "required", type: "boolean", required: false, defaultValue: "false", description: "A file must be chosen before the form is submitted" },
                     { name: "hint", type: "string", required: false, description: "Help under the drop area" },
@@ -9590,7 +9591,7 @@ pushToast({
                         type: "(page: number) => string",
                         required: false,
                         description:
-                            "Gives the address of a page. Every page, Previous and Next is then a real link: Cmd-click works, and so does the row without JavaScript. Left out, they are buttons. A plain click follows the link and calls onpagechange, but leaves page to the app, so a cancelled, refused or failed navigation leaves the row on the page that is really shown. Keep filters and sorting in the address too. SvelteKit puts focus on the page after a navigation unless data-sveltekit-keepfocus is on the Pagination.",
+                            "Gives the address of a page. Every page, Previous and Next is then a real link: Cmd-click works, and so does the row without JavaScript. Left out, they are buttons. A plain click follows the link and calls onpagechange, but leaves page to the app, so a cancelled, refused or failed navigation leaves the row on the page that is really shown. Keep filters and sorting in the address too. With href, bind:page does not change page on a press: the address decides. Focus stays on the pressed link after a SvelteKit navigation (the nav carries data-sveltekit-keepfocus; pass data-sveltekit-keepfocus=\"off\" to opt out). Loading: once navigating.to has been set for about 300 ms, put aria-busy and a skeleton on the list and show your own status text such as Loading page 3; Pagination announces Page 3 of 10 when the page has changed. A page title that includes the page number may be announced as well as our status: set strings.status to return an empty string (a title with the page number is good practice), or else leave the number out of the title.",
                     },
                     {
                         name: "siblings",

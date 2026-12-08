@@ -50,9 +50,14 @@
  * - `pointercancel` (the browser took the touch for scrolling), a window that
  *   loses focus or a tab that is hidden, and a mouse seen moving with no button
  *   down (its button came up where nothing heard it) end the press.
- * - A press with the right or middle button is not a press: it sends no click
- *   (a Ctrl+click on a Mac is button 0, opens a context menu and sends no
- *   click either: it is waited for like a touch, `TOUCH_WAIT` at most).
+ * - A press with the right or middle button is not a press: it sends no click.
+ *   A Ctrl+click on a Mac is reported as button 0, opens a context menu and
+ *   sends no click either, so it is waited for, and how long depends on what
+ *   the browser reported. If it sent a `pointerdown` with button 0 and no
+ *   `pointerup`, the press counts as down until the mouse moves (a move with
+ *   no button down ends it) or `PRESS_MAX` (10 s), not `TOUCH_WAIT`. If only a
+ *   `mousedown` with button 0 was seen (no mouse `pointerdown`), it is a
+ *   compatibility event and the wait is `TOUCH_WAIT` (1000 ms).
  * - A press that nothing has ended is not one `PRESS_MAX` ms after IT began
  *   (not after something started waiting for it). Each pointer has its own
  *   clock, so another finger that is really down is not ended with it. 10 s is

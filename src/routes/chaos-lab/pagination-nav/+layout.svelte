@@ -21,8 +21,7 @@
      * `pagination-nav-lab` with `{ block: boolean }`, makes the next
      * navigations be cancelled, like `beforeNavigate` does for unsaved
      * changes; it moves no focus. Page 7 is refused (redirect to 3) and page 10
-     * fails (error 500). `data-sveltekit-keepfocus` is on the control, as the
-     * docs advise, so what the component does with focus can be seen.
+     * fails (error 500). The control gets `data-sveltekit-keepfocus` from `Pagination` itself (with `href`), so what the component does with focus can be seen.
      */
     let { data, children }: { data: { mode: string; page: number }; children: Snippet } = $props();
 
@@ -73,7 +72,6 @@
             pageCount={12}
             {href}
             label="Lab pages"
-            data-sveltekit-keepfocus
             data-testid="nav-pagination"
         />
     {:else if data.mode === "callback"}
@@ -83,7 +81,6 @@
             {href}
             onpagechange={(n) => (told = [...told, n])}
             label="Lab pages"
-            data-sveltekit-keepfocus
             data-testid="nav-pagination"
         />
     {:else}
@@ -92,7 +89,6 @@
             pageCount={12}
             {href}
             label="Lab pages"
-            data-sveltekit-keepfocus
             data-testid="nav-pagination"
         />
     {/if}
