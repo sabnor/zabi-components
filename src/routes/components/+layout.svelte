@@ -20,6 +20,9 @@
     /** `/components` itself lists every component; the pages under it link back to it. */
     const onOverview = $derived($page.url.pathname.replace(/\/$/, "") === "/components");
 
+    const backLink =
+        "focus-ring relative inline-flex items-center gap-1 rounded-sm text-sm font-semibold text-link underline underline-offset-4 before:absolute before:-inset-x-2 before:-inset-y-3 hover:text-link-hover";
+
     let sidebarOpen = $state(false);
     let componentsNavSearch = $state("");
 
@@ -171,16 +174,25 @@
                     <span class="text-sm font-semibold text-headline"
                         >Browse components</span
                     >
+                    <!-- The way back to the index takes no room of its own, so a
+                    component page starts where it did before the index existed:
+                    here it shares the row, and from `lg` it sits in the padding
+                    above the page (below). -->
+                    {#if !onOverview}
+                        <a href="/components" class="{backLink} ml-auto">
+                            <ArrowLeft size={14} class="shrink-0" aria-hidden="true" />
+                            Overview
+                        </a>
+                    {/if}
                 </div>
 
                 {#if !onOverview}
-                    <a
-                        href="/components"
-                        class="focus-ring relative mb-4 inline-flex items-center gap-1 rounded-sm text-sm font-semibold text-link underline underline-offset-4 before:absolute before:-inset-x-2 before:-inset-y-3 hover:text-link-hover"
-                    >
-                        <ArrowLeft size={14} class="shrink-0" aria-hidden="true" />
-                        All components
-                    </a>
+                    <div class="hidden h-0 lg:block">
+                        <a href="/components" class="{backLink} -top-7">
+                            <ArrowLeft size={14} class="shrink-0" aria-hidden="true" />
+                            All components
+                        </a>
+                    </div>
                 {/if}
 
                 {@render children()}
