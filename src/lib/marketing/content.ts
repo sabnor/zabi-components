@@ -1,4 +1,5 @@
 import { componentsCatalog } from "$lib/showcase/components-catalog";
+import { getComponentDocByName } from "$lib/showcase/component-docs";
 import type { ComponentMetadata } from "../../types/page.types";
 
 export const INSTALL_COMMAND = "npm install zabi-components";
@@ -10,6 +11,7 @@ export const SITE_NAME = "Zabi Components";
 export const GITHUB_URL = "https://github.com/sabnor/zabi-components";
 export const NPM_URL = "https://www.npmjs.com/package/zabi-components";
 export const ISSUES_URL = `${GITHUB_URL}/issues`;
+export const CHANGELOG_URL = `${GITHUB_URL}/blob/main/CHANGELOG.md`;
 /**
  * Storybook is built into static/storybook by `npm run build:site`, so it is a
  * file on this origin rather than a route. The explicit index.html makes the
@@ -35,21 +37,21 @@ export const layers: Layer[] = [
         id: "atoms",
         title: "Atoms",
         summary:
-            "Single controls and text: buttons, inputs, checkboxes, badges, progress bars and tooltips.",
+            "Single controls and text: buttons, inputs, number fields, checkboxes, badges, tables and tooltips.",
         names: namesFor("atoms"),
     },
     {
         id: "molecules",
         title: "Molecules",
         summary:
-            "Atoms combined into patterns: form fields, dropdowns, tabs, modals, alerts and toasts.",
+            "Atoms combined into patterns: form fields, date ranges, file upload, pagination, modals, charts and toasts.",
         names: namesFor("molecules"),
     },
     {
         id: "organisms",
         title: "Organisms",
         summary:
-            "Whole regions of an app: a top navigation bar and a sidebar with search and an account panel.",
+            "Whole regions of an app: a top navigation bar, a sidebar with search and an account panel, and an app shell for phone layouts.",
         names: namesFor("organisms"),
     },
 ];
@@ -66,6 +68,53 @@ export function layerPath(id: ComponentMetadata["category"]): string {
 export const componentCount = layers.reduce(
     (total, layer) => total + layer.names.length,
     0,
+);
+
+/** The release line the "new" markers refer to, as it is written on the site. */
+export const NEW_RELEASE = "9.1";
+
+/**
+ * Components added in the NEW_RELEASE line, in the order the site lists them.
+ * A name that is not in the catalog yet is left out everywhere, so one can be
+ * written here before its page exists and shows up the day it does.
+ */
+const NEW_COMPONENT_NAMES = [
+    "FileUpload",
+    "NumberField",
+    "DateRangeField",
+    "MultiSelect",
+    "Pagination",
+    "Breadcrumbs",
+    "TableSortHeader",
+    "TableSelectAll",
+    "TableRowSelect",
+    "TableBulkBar",
+];
+
+export interface CatalogEntry {
+    name: string;
+    category: ComponentMetadata["category"];
+    description: string;
+    isNew: boolean;
+}
+
+/** Every component in the catalog, by layer and then by name. */
+export const catalogEntries: CatalogEntry[] = layers.flatMap((layer) =>
+    (componentsCatalog[layer.id] ?? [])
+        .map((component) => ({
+            name: component.name,
+            category: layer.id,
+            // A migrated doc overrides the catalog text on the component's page.
+            description:
+                getComponentDocByName(component.name)?.description ??
+                component.description,
+            isNew: NEW_COMPONENT_NAMES.includes(component.name),
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+);
+
+export const newComponents: CatalogEntry[] = NEW_COMPONENT_NAMES.flatMap(
+    (name) => catalogEntries.find((entry) => entry.name === name) ?? [],
 );
 
 export interface Guarantee {

@@ -1,5 +1,6 @@
 <script lang="ts">
     import type { Snippet } from "svelte";
+    import ArrowLeft from "@lucide/svelte/icons/arrow-left";
     import { page } from "$app/stores";
     import SidebarNavigation from "../../components/organisms/SidebarNavigation.svelte";
     import type { SidebarNavigationItem } from "../../components/organisms/SidebarNavigation.svelte";
@@ -15,6 +16,9 @@
     }
 
     let { children }: Props = $props();
+
+    /** `/components` itself lists every component; the pages under it link back to it. */
+    const onOverview = $derived($page.url.pathname.replace(/\/$/, "") === "/components");
 
     let sidebarOpen = $state(false);
     let componentsNavSearch = $state("");
@@ -150,7 +154,8 @@
             <div
                 class="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain"
             >
-                <main class="flex-1 p-4 sm:p-8">
+                <!-- The site's skip link lands here, past the top bar and the catalog. -->
+                <main id="content" tabindex="-1" class="flex-1 p-4 sm:p-8">
                 <div class="mb-6 flex items-center gap-3 lg:hidden">
                     <button
                         type="button"
@@ -167,6 +172,16 @@
                         >Browse components</span
                     >
                 </div>
+
+                {#if !onOverview}
+                    <a
+                        href="/components"
+                        class="focus-ring relative mb-4 inline-flex items-center gap-1 rounded-sm text-sm font-semibold text-link underline underline-offset-4 before:absolute before:-inset-x-2 before:-inset-y-3 hover:text-link-hover"
+                    >
+                        <ArrowLeft size={14} class="shrink-0" aria-hidden="true" />
+                        All components
+                    </a>
+                {/if}
 
                 {@render children()}
                 </main>

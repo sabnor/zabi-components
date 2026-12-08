@@ -4,7 +4,7 @@ This route is the **interactive catalog** for Zabi Components. It mirrors the da
 
 ## URL routing
 
-- **`/components`** redirects (302) to the first catalog component (currently the first atom).
+- **`/components`** — the index: every component by layer with its one-line description, a filter field, and the components new in the current release line first (`newComponents` in `src/lib/marketing/content.ts`).
 - **`/components/{Name}`** — live page for that component, e.g. **`/components/SidebarNavigation`**. Names match `ComponentMetadata.name` (PascalCase). Wrong casing is corrected with a 301 to the canonical name. Unknown names return **404**.
 - **`?catalog=atoms|molecules|organisms`** — narrows the left list to one category, and stays in the address while you open components in it. With no query the list shows every component and **All** is marked.
 

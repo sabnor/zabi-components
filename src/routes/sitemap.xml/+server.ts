@@ -8,6 +8,7 @@ export const GET: RequestHandler = () => {
         "/",
         "/docs",
         "/theming",
+        "/components",
         ...layers.flatMap((layer) =>
             layer.names.map((name) => `/components/${name}`),
         ),

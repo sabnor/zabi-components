@@ -8,13 +8,16 @@
     import ExternalLink from "@lucide/svelte/icons/external-link";
     import { asset } from "$app/paths";
     import {
+        CHANGELOG_URL,
         GITHUB_URL,
         INSTALL_COMMAND,
+        NEW_RELEASE,
         STORYBOOK_URL,
         VERSION,
         componentCount,
         guarantees,
         layers,
+        newComponents,
         quickStart,
     } from "$lib/marketing/content";
 
@@ -57,9 +60,9 @@
                         Accessible Svelte&nbsp;5 components, themed by tokens.
                     </h1>
                     <p class="mt-8 max-w-lg text-lg leading-8 text-description sm:text-xl sm:leading-9">
-                        {componentCount} components for Svelte and SvelteKit, from buttons and inputs to
-                        navigation and sidebars. Keyboard support, typed props and light and dark
-                        themes come built in.
+                        {componentCount} components for Svelte and SvelteKit, from buttons and form fields
+                        to tables, charts and app navigation. Keyboard support, typed props and light
+                        and dark themes come built in.
                     </p>
 
                     <div class="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -90,6 +93,52 @@
                 </div>
             </div>
         </section>
+
+        <!-- New in this release line. Left out when the catalog holds none of them. -->
+        {#if newComponents.length > 0}
+            <section class="border-t border-border" aria-labelledby="new-title">
+                <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+                    <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
+                        <h2
+                            id="new-title"
+                            class="display text-3xl font-bold leading-tight text-headline sm:text-4xl"
+                        >
+                            New in {NEW_RELEASE}
+                        </h2>
+                        <a
+                            href={CHANGELOG_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="focus-ring relative rounded-sm text-base font-semibold text-link underline underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-3 hover:text-link-hover"
+                            >Changelog<ExternalLink
+                                size={14}
+                                class="ml-1 inline-block shrink-0 align-[-0.1em] opacity-70"
+                                aria-hidden="true"
+                            /><span class="sr-only">(opens in a new tab)</span></a
+                        >
+                    </div>
+                    <p class="mt-4 max-w-lg text-lg leading-8 text-description">
+                        Added in the {NEW_RELEASE} releases. Each one has a page with a live example,
+                        the import line and its props.
+                    </p>
+                    <ul class="mt-8 grid gap-3 sm:mt-10 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+                        {#each newComponents as component (component.name)}
+                            <li class="flex">
+                                <a
+                                    href={`/components/${component.name}`}
+                                    class="focus-ring flex w-full flex-col justify-center rounded-2xl border border-border bg-card px-5 py-3 transition-colors hover:border-border-strong sm:justify-start sm:py-5"
+                                >
+                                    <span class="display text-lg font-bold text-headline">{component.name}</span>
+                                    <!-- On a phone a description per card is screens of text
+                                    before the rest of the page; the names alone are a list. -->
+                                    <span class="mt-2 hidden text-sm leading-6 text-description sm:block">{component.description}</span>
+                                </a>
+                            </li>
+                        {/each}
+                    </ul>
+                </div>
+            </section>
+        {/if}
 
         <!-- Library structure -->
         <section class="border-t border-border bg-card" aria-labelledby="layers-title">
