@@ -91,6 +91,8 @@ describe("Rating on the server", () => {
 
 describe("Rating server output without the new props", () => {
     // Captured from the code before compact, empty and the larger sizes.
+    // `a` changed once on purpose since (9.1): the radiogroup holds an empty
+    // block marker where the value goes when there is no clear button.
     // The scoped-style hash changes with the stylesheet, so it is removed.
     // The server counter in ids and the index of the top-level branch marker
     // (a new `compact` branch was added before the old ones) are removed too.

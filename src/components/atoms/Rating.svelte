@@ -355,6 +355,9 @@
                         {@render glyph(undefined)}
                     </label>
                 {/each}
+                {#if valueShown && !clearable}
+                    {@render valueOutput()}
+                {/if}
             </div>
             {#if clearable}
                 <!-- No `disabled:opacity-50`: the host dims a disabled rating
@@ -374,7 +377,8 @@
                     <X class="size-4" aria-hidden="true" />
                 </button>
             {/if}
-            {#if valueShown}
+            <!-- With a clear button the value stays after it, outside the group. -->
+            {#if valueShown && clearable}
                 {@render valueOutput()}
             {/if}
         </div>
@@ -486,36 +490,41 @@
     }
 
     /*
-     * The stars, the clear button and the value are items of one wrapping
-     * row. The stars used to wrap in a box of their own inside it: once they
-     * took two lines that box was as wide as the row, and the value went to
-     * a third line of its own however much room the second line had. So the
-     * stars' box is not a box (`display: contents`); it keeps its element,
-     * its radiogroup role and its name, and its stars are laid out with the
-     * rest. The markup is what it was.
+     * The radiogroup is a real box that wraps its stars, so its role and its
+     * name are on a box, as they always were. Without a clear button the
+     * value is inside it, after the stars: it is `aria-hidden`, so the group
+     * still holds only radios for assistive technology, and it shares the
+     * last line of stars instead of going to a line of its own once they
+     * wrap (the row around the group only sees the group, as wide as the row).
      */
-    .rating > :has(> .rating-stars) {
+    .rating-stars {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
         /* The 44px target reaches past the first glyph; pulled back so the
            glyph lines up with the label above. Only at the start: overflow
-           there cannot make the page scroll sideways, at the end it could.
-           The whole row, so that a second line of stars lines up too. */
+           there cannot make the page scroll sideways, at the end it could. */
         --zabi-rating-inset: calc((var(--zabi-rating-target) - var(--zabi-rating-star)) / 2);
-        gap: 0;
         margin-inline-start: calc(var(--zabi-rating-inset) * -1);
+        max-width: calc(100% + var(--zabi-rating-inset));
     }
 
-    .rating-stars {
-        display: contents;
-    }
-
-    /* The row's 8px, after the stars: before the clear button and the value. */
-    .rating-stars ~ :global(*) {
+    /* The row's 8px, between the last star and the value inside the group. */
+    .rating-stars > [data-rating-value] {
         margin-inline-start: 0.5rem;
     }
 
+    /*
+     * Read-only, the whole rating is one image (`role="img"`) and the stars'
+     * box has no role, so it is not a box at all: the stars and the value
+     * wrap as one row, and the value shares the last line of stars.
+     */
     .rating[data-readonly] > :has(> .rating-stars) {
         gap: 0.125rem;
-        margin-inline-start: 0;
+    }
+
+    .rating[data-readonly] .rating-stars {
+        display: contents;
     }
 
     .rating[data-readonly] .rating-stars ~ :global(*) {
