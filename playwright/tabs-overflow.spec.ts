@@ -240,9 +240,7 @@ for (const width of [375, 320]) {
             expect(widths[1]).toBeCloseTo(widths[0], 0);
             expect(widths[2]).toBeCloseTo(widths[0], 0);
             const row = (await section(page, "shared").getByRole("tablist").boundingBox())!;
-            // The row less the focus ring's 4px of room at the end, which is
-            // inside the row so that a row as wide as the page does not scroll it.
-            expect(widths[0] * 3).toBeCloseTo(row.width - 4, 0);
+            expect(widths[0] * 3).toBeCloseTo(row.width, 0);
             expect((await state(list)).hidden).toBeLessThanOrEqual(0);
             expect((await state(list)).mask).toBe("none");
 
