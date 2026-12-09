@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import AppBarHarness from "./fixtures/AppBarHarness.svelte";
 
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 describe("AppBar largeTitle on the server", () => {
     it("renders the whole header at top 0 with the large heading and a hidden small title", () => {

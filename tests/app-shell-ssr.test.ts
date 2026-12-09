@@ -10,7 +10,7 @@ import AppShellHarness from "./fixtures/AppShellHarness.svelte";
  * properties must still have a usable value. The shared Vitest config resolves
  * `svelte` with the `browser` condition, so the server runtime is named by path.
  */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 describe("AppShell on the server", () => {
     it("renders header, main and footer in order, without a document", () => {

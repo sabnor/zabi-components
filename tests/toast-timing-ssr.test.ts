@@ -13,7 +13,7 @@ import * as toaster from "../src/components/util/toaster";
  * shared Vitest config resolves `svelte` with the `browser` condition, so the
  * server runtime is named by path.
  */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 type Resolve = (
     toast: { duration?: unknown; type: string; hasAction: boolean; textLength: number },

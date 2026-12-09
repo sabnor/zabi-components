@@ -15,7 +15,7 @@ import TooltipTouchHarness from "./fixtures/TooltipTouchHarness.svelte";
  * shared Vitest config resolves `svelte` with the `browser` condition, so the
  * server runtime is named by path.
  */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 describe("Tooltip on the server", () => {
     it("renders a closed, parked bubble with no position of its own yet", () => {

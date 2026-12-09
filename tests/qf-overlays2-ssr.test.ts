@@ -14,7 +14,7 @@ import TwoTooltipsHarness from "./fixtures/TwoTooltipsHarness.svelte";
  * resolves `svelte` with the `browser` condition, so the server runtime is
  * named by path.
  */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 describe("SlideUp with a footer, on the server", () => {
     it("renders the content as the scrolling box and the footer after it, with nothing registered", () => {

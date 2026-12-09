@@ -10,7 +10,7 @@ import AvatarGroup from "../src/components/molecules/AvatarGroup.svelte";
  * resolves `svelte` with the `browser` condition, so the server runtime is
  * named by path.
  */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 describe("Avatar on the server", () => {
     it("renders the picture with the initials under it, so nothing moves when the picture arrives or fails", () => {

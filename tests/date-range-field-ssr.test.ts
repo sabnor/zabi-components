@@ -9,7 +9,7 @@ import DateRangeHarness from "./fixtures/DateRangeHarness.svelte";
  * browser will agree with on hydration. The shared Vitest config resolves
  * `svelte` with the `browser` condition, so the server runtime is named by path.
  */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 afterEach(() => vi.unstubAllEnvs());
 

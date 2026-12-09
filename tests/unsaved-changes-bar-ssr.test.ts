@@ -9,7 +9,7 @@ import UnsavedChangesBarHarness from "./fixtures/UnsavedChangesBarHarness.svelte
  * reach for one while rendering. The shared Vitest config resolves `svelte`
  * with the `browser` condition, so the server runtime is named by path.
  */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 describe("UnsavedChangesBar on the server", () => {
     it("renders an empty host with a silent status while clean", () => {

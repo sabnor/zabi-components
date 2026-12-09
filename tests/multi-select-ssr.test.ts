@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import MultiSelect from "../src/components/molecules/MultiSelect.svelte";
 
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 const options = [
     { value: "sto", label: "Stockholm" },

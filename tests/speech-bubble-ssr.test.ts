@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import SpeechBubble from "../src/components/atoms/SpeechBubble.svelte";
 
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 describe("SpeechBubble (server render)", () => {
     it("renders the caption, then the quotation, with the decoration hidden", () => {

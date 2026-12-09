@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import DateHarness from "./fixtures/DateHarness.svelte";
 
 /** Compiled for the server, as in date-calendar-ssr.test.ts. */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 /** The markup without hydration comments and without the counter that numbers generated ids. */
 const bare = (body: string) => body.replace(/<!--.*?-->/g, "").replace(/-ssr-\d+/g, "-ssr-N");

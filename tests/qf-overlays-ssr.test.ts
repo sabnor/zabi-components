@@ -17,7 +17,7 @@ import TooltipTouchHarness from "./fixtures/TooltipTouchHarness.svelte";
  * `svelte` with the `browser` condition, so the server runtime is named by
  * path.
  */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 describe("overlays with a toaster, on the server", () => {
     it.each(["modal", "sheet", "drawer", "slide"] as const)(

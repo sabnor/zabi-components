@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import NumberField from "../src/components/atoms/NumberField.svelte";
 import { formatNumber } from "../src/components/util/number-field";
 
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 const NBSP = " ";
 const inputOf = (body: string) => /<input[^>]*data-number-field[^>]*>/.exec(body)?.[0] ?? "";

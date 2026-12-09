@@ -12,6 +12,12 @@ Whenever token or CSS import API surface changes, include:
 
 ## [Unreleased]
 
+### Development
+
+- The vitest setup and the SSR tests find `@testing-library/svelte` and Svelte's server build through module resolution
+  instead of `node_modules/...` paths, so the tests also run from a git worktree that uses the parent checkout's
+  `node_modules`. The SSR tests share `tests/svelte-server.ts`.
+
 ## [9.1.0-alpha.15] - 2026-12-08
 
 New in 9.1 since alpha.13: `Pagination`, `NumberField`, `DateRangeField`, table row selection, `MultiSelect` and

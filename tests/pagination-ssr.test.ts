@@ -14,7 +14,7 @@ import PaginationHarness from "./fixtures/PaginationHarness.svelte";
  * of real links when there is an `href`, and nothing that needs script to be
  * right.
  */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 describe("Pagination on the server", () => {
     it("renders the landmark, the list and the current page", () => {

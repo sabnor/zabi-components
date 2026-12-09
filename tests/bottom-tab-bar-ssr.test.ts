@@ -13,7 +13,7 @@ import BottomTabBar from "../src/components/molecules/BottomTabBar.svelte";
  * resolves `svelte` with the `browser` condition, so the server runtime is
  * named by path.
  */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 const items = [
     { href: "/", label: "Home", icon: House },

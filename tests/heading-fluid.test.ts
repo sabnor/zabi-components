@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import Heading from "../src/components/atoms/Heading.svelte";
 
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 const classesOf = (props: Record<string, unknown>) =>
     /class="([^"]*)"/.exec(renderOnServer(Heading, { props: { text: "x", ...props } }).body)![1].split(/\s+/);

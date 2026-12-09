@@ -12,7 +12,7 @@ import { mapViewSupported } from "../src/components/util/map-view";
  * resolves `svelte` with the `browser` condition, so the server runtime is
  * named by path.
  */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 describe("MapView on the server", () => {
     it("renders its box, loading, with no marker and without asking for the library", () => {

@@ -16,7 +16,7 @@ import FormHarness from "./fixtures/FormHarness.svelte";
  * from the markup alone. The shared Vitest config resolves `svelte` with the
  * `browser` condition, so the server runtime is named by path.
  */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 const body = (component: unknown, props: Record<string, unknown>) =>
     renderOnServer(component as never, { props: props as never }).body;

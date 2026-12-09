@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import Progress from "../src/components/atoms/Progress.svelte";
 
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 describe("Progress on the server", () => {
     it("renders every segment, the count and the value text", () => {

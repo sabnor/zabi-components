@@ -15,7 +15,7 @@ import {
  * The shared Vitest config resolves `svelte` with the `browser` condition, so
  * the server runtime is named by path (as in modal-ssr.test.ts).
  */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 /** The class attribute of the first `<svg>` that carries `marker`. */
 function iconClass(html: string, marker: string): string {

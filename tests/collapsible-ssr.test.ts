@@ -14,7 +14,7 @@ import CollapsibleHarness from "./fixtures/CollapsibleHarness.svelte";
  * here by path. Without it `getContext` comes from the client runtime and
  * throws inside a server render.
  */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 /** The `<details ...>` start tags of a render, in order. */
 const detailsTags = (body: string) => [...body.matchAll(/<details[^>]*>/g)].map((m) => m[0]);
 const isOpenTag = (tag: string) => /\sopen(=|\s|>)/.test(tag);

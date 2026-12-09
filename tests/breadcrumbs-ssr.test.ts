@@ -8,7 +8,7 @@ import Breadcrumbs from "../src/components/molecules/Breadcrumbs.svelte";
  * Compiled for the server, with no `document`: the trail that leaves the
  * server is the whole component, links and all, and works without script.
  */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 const trail = [
     { label: "Home", href: "/" },

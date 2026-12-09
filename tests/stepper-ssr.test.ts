@@ -14,7 +14,7 @@ import StepperHarness from "./fixtures/StepperHarness.svelte";
  * server is already right for every width: one list, and one line for the
  * compact layout that is hidden from assistive technology.
  */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 const steps = (body: string) => body.match(/<li[^>]*class="stepper-step[^"]*"[^>]*>/g) ?? [];
 
