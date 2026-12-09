@@ -6,49 +6,26 @@
  * 1. Only `transform`, `translate` and `opacity` are animated. Nothing changes
  *    size, so nothing moves the layout.
  * 2. The base style of an element is its finished, visible state. A hidden
- *    state exists only as the `from` keyframe of an animation, or behind
- *    `.m-pending`, a class that only the script in motion.ts adds and removes.
- *    A page whose animations or scripts do not run shows everything.
+ *    state exists only as the `from` keyframe of an animation. A page whose
+ *    animations or scripts do not run shows everything.
  * 3. All of it sits inside `prefers-reduced-motion: no-preference`. With
  *    reduced motion nothing here applies and the page is complete and still.
  * 4. After the entrance, movement is a response to the reader: scroll, the
  *    pointer, a press. Nothing loops, so there is nothing to pause.
  *
+ * Reveals and entrances are not here: the site uses the library's
+ * (`data-zabi-reveal` and `data-zabi-entrance`, in the theme CSS, with `watchReveals`
+ * in the layout), the same ones an app gets. What is left is what only the
+ * site does: parallax, the river, the drawn rules, the progress bar, the
+ * hover lift, pointer depth and the page cross-fade.
+ *
  * Scroll-linked effects use scroll-driven animations (`animation-timeline`),
  * which the browser runs on the compositor: no scroll listener, no layout
- * read per frame. Where they are missing, parallax and the river stay still
- * and reveals fall back to an IntersectionObserver (motion.ts).
+ * read per frame. Where they are missing, they stay still.
  *
  * `animation` resets `animation-timeline` and `animation-range`, so those two
  * always come after it.
  */
-
-@keyframes m-enter {
-    from {
-        opacity: 0;
-        transform: translate3d(0, var(--m-distance, 20px), 0);
-    }
-}
-
-@keyframes m-rise {
-    from {
-        opacity: 0;
-        transform: translate3d(0, var(--m-distance, 24px), 0);
-    }
-}
-
-@keyframes m-fade {
-    from {
-        opacity: 0;
-    }
-}
-
-@keyframes m-scale {
-    from {
-        opacity: 0;
-        transform: scale(0.94);
-    }
-}
 
 @keyframes m-draw-x {
     from {
@@ -114,10 +91,10 @@
 
 @media (prefers-reduced-motion: no-preference) {
     :root {
-        --m-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-        /* How far one step of `--i` pushes a reveal back. Zero on a phone,
-           where the items of a grid sit under each other and each already
-           arrives in its own time. */
+        /* How far one step of `--i` pushes a drawn rule back (the guarantee
+           rules on the home page). Zero on a phone, where the items of a grid
+           sit under each other and each already arrives in its own time. The
+           library's reveals step `--zabi-reveal-index` by the same 24px. */
         --m-step: 0px;
     }
 
@@ -127,16 +104,6 @@
                show before the whole of it is on screen. */
             --m-step: 24px;
         }
-    }
-
-    /*
-     * Entrance: once, when the page is drawn. Pure CSS, so it runs from the
-     * server's markup without waiting for scripts. `backwards` only: when it
-     * ends, nothing of the animation is left on the element.
-     */
-    .m-enter {
-        animation: m-enter 640ms var(--m-ease-out) backwards;
-        animation-delay: calc(var(--i, 0) * 70ms);
     }
 
     /* Hover lift for the site's own cards and tiles. */
@@ -156,41 +123,13 @@
     }
 
     @supports (animation-timeline: view()) {
-        /*
-         * Reveal: scrubbed by scroll as the element enters the viewport. The
-         * range is a length, not a share of the element, so a tall block is
-         * readable after the same short distance as a small one, and the last
-         * block of a page still gets there.
-         */
-        .m-reveal {
-            animation: m-rise linear both;
-            animation-timeline: view();
-            animation-range: entry calc(var(--i, 0) * var(--m-step))
-                entry calc(min(32vh, 260px) + var(--i, 0) * var(--m-step));
-        }
-
-        /* Whatever holds keyboard focus is shown whole, wherever it is in its
-           range: a focus ring inside a transparent block cannot be seen. */
-        .m-reveal:focus-within {
-            animation: none;
-        }
-
-        .m-reveal[data-reveal="fade"] {
-            animation-name: m-fade;
-        }
-
-        .m-reveal[data-reveal="scale"] {
-            animation-name: m-scale;
-        }
-
-        .m-reveal[data-reveal="draw-x"] {
-            animation-name: m-draw-x;
-            transform-origin: left center;
-        }
-
-        .m-reveal[data-reveal="draw-y"] {
-            animation-name: m-draw-y;
+        /* The rail beside the quick-start steps, drawn downwards as the
+           steps scroll past. Decoration: where this is missing it is simply
+           drawn. */
+        .m-draw-y {
             transform-origin: center top;
+            animation: m-draw-y linear both;
+            animation-timeline: view();
             animation-range: entry 0% cover 60%;
         }
 
@@ -234,43 +173,6 @@
         }
     }
 
-    /*
-     * Fallback reveal, for browsers without scroll-driven animations.
-     * motion.ts puts `m-io` on <html> and `m-pending` on blocks that are
-     * still below the fold, and takes `m-pending` off as each one arrives.
-     */
-    .m-io .m-reveal {
-        transition:
-            opacity 520ms var(--m-ease-out),
-            transform 520ms var(--m-ease-out);
-        transition-delay: calc(var(--i, 0) * 60ms);
-    }
-
-    .m-io .m-reveal.m-pending {
-        opacity: 0;
-        transform: translate3d(0, var(--m-distance, 24px), 0);
-    }
-
-    .m-io .m-reveal.m-pending[data-reveal="fade"] {
-        transform: none;
-    }
-
-    .m-io .m-reveal.m-pending[data-reveal="scale"] {
-        transform: scale(0.94);
-    }
-
-    .m-io .m-reveal.m-pending[data-reveal="draw-x"] {
-        opacity: 1;
-        transform: scaleX(0);
-        transform-origin: left center;
-    }
-
-    .m-io .m-reveal.m-pending[data-reveal="draw-y"] {
-        opacity: 1;
-        transform: scaleY(0);
-        transform-origin: center top;
-    }
-
     /* Page to page: a short cross-fade (the layout starts the view transition).
        One duration and one curve for both, so the two always add up to
        opaque: what is the same on both pages, the header, does not dim. */
@@ -299,8 +201,7 @@
 }
 
 @media print {
-    .m-enter,
-    .m-reveal,
+    .m-draw-y,
     .m-depth,
     .m-drift,
     .m-river {

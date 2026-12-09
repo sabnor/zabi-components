@@ -800,7 +800,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 name: "Card",
                 category: "atoms",
                 description:
-                    "Container with four surface treatments, a tone or a fill of your own, a padding step, and a clickable or link mode.",
+                    "Container with four surface treatments, a tone or a fill of your own, a padding step, a clickable or link mode, and an optional reveal.",
                 props: [
                     {
                         name: "variant",
@@ -921,6 +921,30 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         description:
                             "Accessible name. Required when onclick is set.",
                     },
+                    {
+                        name: "reveal",
+                        type: 'boolean | "rise" | "fade" | "scale"',
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "The card arrives with motion: rise (or true), fade or scale. Transform and opacity only, and nothing is left on the card once it has arrived, so a menu inside is not trapped. Under reduced motion it is simply there.",
+                    },
+                    {
+                        name: "revealOn",
+                        type: '"scroll" | "load"',
+                        required: false,
+                        defaultValue: "scroll",
+                        description:
+                            "With reveal: scroll shows the card as it scrolls into view, scrubbed by the scroll position; load shows it once, when it is first drawn.",
+                    },
+                    {
+                        name: "revealIndex",
+                        type: "number",
+                        required: false,
+                        defaultValue: "0",
+                        description:
+                            "With reveal: the card's place in a stagger. Each step is 70ms later on load and 24px further down the scroll (not on a phone).",
+                    },
                 ],
                 variants: [
                     "default",
@@ -951,6 +975,19 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
 <Card tone="tint">…</Card>
 <Card tone="brand">…</Card>
 <Card tone="accent">…</Card>`,
+                    },
+                    {
+                        title: "Reveal",
+                        description:
+                            "Cards that arrive as they scroll into view, a row staggered. Off by default; with reduced motion they are simply there.",
+                        code: `{#each pubs as pub, index (pub.id)}
+  <Card href={pub.href} reveal revealIndex={index % 3}>
+    <CardHeader title={pub.name} />
+  </Card>
+{/each}
+
+<!-- Once, when the page is drawn -->
+<Card reveal="fade" revealOn="load">…</Card>`,
                     },
                 ],
             },

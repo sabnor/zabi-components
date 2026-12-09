@@ -30,7 +30,7 @@
 <div class="satellites" role="group" aria-label="More live components">
     <div class="satellite satellite-stat m-depth" style="--depth: 70">
         <div class="m-pointer" style="--pointer-depth: -10">
-            <div class="plate m-enter" style="--i: 5">
+            <div class="plate" data-zabi-entrance="rise" style="--zabi-reveal-index: 5">
                 <Stat value={shown.total} label="Tasks done" size="sm" />
                 <Sparkline
                     points={shown.points}
@@ -44,7 +44,7 @@
 
     <div class="satellite satellite-range m-depth" style="--depth: -36">
         <div class="m-pointer" style="--pointer-depth: 12">
-            <div class="plate m-enter" style="--i: 6">
+            <div class="plate" data-zabi-entrance="rise" style="--zabi-reveal-index: 6">
                 <SegmentedControl
                     aria-label="Range for tasks done"
                     fullWidth={false}
@@ -62,7 +62,7 @@
 
     <div class="satellite satellite-rating m-depth" style="--depth: -64">
         <div class="m-pointer" style="--pointer-depth: -14">
-            <div class="plate m-enter" style="--i: 7">
+            <div class="plate" data-zabi-entrance="rise" style="--zabi-reveal-index: 7">
                 <Rating label="Rate this form" hideLabel size="sm" bind:value={stars} />
             </div>
         </div>

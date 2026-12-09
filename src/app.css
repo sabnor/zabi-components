@@ -806,6 +806,10 @@
   --duration-base: 150ms;
   --duration-moderate: 200ms;
   --duration-slow: 300ms;
+  /* How long an entrance (data-zabi-entrance) takes, and a reveal where the
+   * browser has no scroll-driven animations. Scroll-driven reveals follow the
+   * scroll, not a clock. See "Reveal and entrance" below. */
+  --duration-reveal: 600ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
@@ -1592,10 +1596,151 @@ body {
     --duration-base: 0s;
     --duration-moderate: 0s;
     --duration-slow: 0s;
+    --duration-reveal: 0s;
     --ease-spring: var(--ease-standard);
   }
 }
 /* @motion-reduced-end */
+
+/* ========================================
+   REVEAL AND ENTRANCE
+   ========================================
+ * Blocks that arrive, for app pages (src/components/util/reveal.ts is the
+ * script half; Card's `reveal` prop sets the same attributes).
+ *
+ *   data-zabi-reveal="rise|fade|scale"     shown as it scrolls into view
+ *   data-zabi-entrance="rise|fade|scale"   shown once, when it is first drawn
+ *   --zabi-reveal-index               its place in a stagger (default 0)
+ *   --zabi-reveal-distance            how far `rise` travels (default 24px)
+ *
+ * Rules:
+ * 1. Only transform and opacity move, so nothing changes the layout.
+ * 2. The base style is the visible state. Hidden is only the `from` keyframe
+ *    of an animation, or `data-zabi-reveal-state="pending"`, which only the script
+ *    sets and clears. Without scripts, or without animations, all is shown.
+ * 3. Everything is inside `prefers-reduced-motion: no-preference`.
+ * 4. Fill mode `backwards` only, so once a block has arrived no animation
+ *    has an effect on it. An entrance is then gone. A finished scroll-driven
+ *    reveal stays attached (scrolling back would replay it), and the browser
+ *    keeps treating the block as a stacking context and a containing block,
+ *    so the script marks it `data-zabi-reveal-state="done"`, which takes the
+ *    animation away. A menu opened inside an arrived block is then not
+ *    trapped under the next block. While it is still arriving it is.
+ *
+ * The attributes are namespaced (`data-zabi-*`), so markup of an app's own or
+ * of another library is never picked up. Only the three effect names match.
+ * Not layered: inside at-rules, like the other motion rules.
+ * `animation` resets `animation-timeline` and `animation-range`, so those
+ * always come after it. */
+@keyframes zabi-reveal-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--zabi-reveal-distance, 24px), 0);
+  }
+}
+
+@keyframes zabi-reveal-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes zabi-reveal-scale {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Entrance: pure CSS, so it runs from the server's markup before any script.
+   * 70ms per step of the stagger. */
+  :is([data-zabi-entrance="rise"], [data-zabi-entrance="fade"], [data-zabi-entrance="scale"]) {
+    animation: zabi-reveal-rise var(--duration-reveal) var(--ease-spring) backwards;
+    animation-delay: calc(var(--zabi-reveal-index, 0) * 70ms);
+  }
+
+  [data-zabi-entrance="fade"] {
+    animation-name: zabi-reveal-fade;
+  }
+
+  [data-zabi-entrance="scale"] {
+    animation-name: zabi-reveal-scale;
+  }
+
+  /* Reveal: scrubbed by scroll as the block enters its scroll container. The
+   * range is a length, not a share of the block, so a tall block is whole
+   * after the same short distance as a small one. It never ends later than
+   * `entry 100%`, the moment the block is fully in view, so a short block at
+   * the very end of a page, or on a page that does not scroll, is whole as
+   * soon as it can be seen whole. A block with a `data-zabi-reveal-state` (set by the
+   * script: done, or the fallback below) has no scroll-driven reveal. */
+  @supports (animation-timeline: view()) {
+    :is([data-zabi-reveal="rise"], [data-zabi-reveal="fade"], [data-zabi-reveal="scale"]):not([data-zabi-reveal-state]) {
+      animation: zabi-reveal-rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0px entry min(100%, 32vh, 260px);
+    }
+
+    [data-zabi-reveal="fade"]:not([data-zabi-reveal-state]) {
+      animation-name: zabi-reveal-fade;
+    }
+
+    [data-zabi-reveal="scale"]:not([data-zabi-reveal-state]) {
+      animation-name: zabi-reveal-scale;
+    }
+
+    /* The stagger pushes each step 24px further down the scroll. Not on a
+     * phone, where the items of a grid stand under each other and each
+     * already arrives in its own time. */
+    @media (min-width: 640px) {
+      :is([data-zabi-reveal="rise"], [data-zabi-reveal="fade"], [data-zabi-reveal="scale"]):not([data-zabi-reveal-state]) {
+        animation-range: entry min(50%, calc(var(--zabi-reveal-index, 0) * 24px))
+          entry min(100%, calc(min(32vh, 260px) + var(--zabi-reveal-index, 0) * 24px));
+      }
+    }
+
+    /* Whatever holds keyboard focus is shown whole, wherever it is in its
+     * range: a focus ring inside a transparent block cannot be seen. */
+    :is([data-zabi-reveal="rise"], [data-zabi-reveal="fade"], [data-zabi-reveal="scale"]):focus-within {
+      animation: none;
+    }
+  }
+
+  /* Where there are no scroll-driven animations the script (reveal.ts) marks
+   * blocks below the fold `pending`, then `in` as each one arrives, then
+   * `done` when its one-off arrival has ended. No transitions meanwhile: a
+   * component's own `transition` (Card's covers opacity) would otherwise run
+   * the 0 to 1 change itself, and a transition wins over an animation. */
+  :is([data-zabi-reveal="rise"], [data-zabi-reveal="fade"], [data-zabi-reveal="scale"])[data-zabi-reveal-state="pending"] {
+    opacity: 0;
+    transition-property: none;
+  }
+
+  :is([data-zabi-reveal="rise"], [data-zabi-reveal="fade"], [data-zabi-reveal="scale"])[data-zabi-reveal-state="in"] {
+    transition-property: none;
+    animation: zabi-reveal-rise var(--duration-reveal) var(--ease-spring) backwards;
+    animation-delay: calc(var(--zabi-reveal-index, 0) * 70ms);
+  }
+
+  [data-zabi-reveal="fade"][data-zabi-reveal-state="in"] {
+    animation-name: zabi-reveal-fade;
+  }
+
+  [data-zabi-reveal="scale"][data-zabi-reveal-state="in"] {
+    animation-name: zabi-reveal-scale;
+  }
+}
+
+@media print {
+  :is([data-zabi-reveal="rise"], [data-zabi-reveal="fade"], [data-zabi-reveal="scale"], [data-zabi-entrance="rise"], [data-zabi-entrance="fade"], [data-zabi-entrance="scale"]) {
+    animation: none !important;
+  }
+
+  :is([data-zabi-reveal="rise"], [data-zabi-reveal="fade"], [data-zabi-reveal="scale"])[data-zabi-reveal-state="pending"] {
+    opacity: 1 !important;
+  }
+}
 
 /* Fill, backdrop filter, edge and shadow, together. They set no position,
  * radius or overflow: `rounded-*` and the component's own layout still apply,

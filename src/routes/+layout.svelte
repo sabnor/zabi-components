@@ -4,7 +4,8 @@
     import type { Snippet } from "svelte";
     import { afterNavigate, onNavigate } from "$app/navigation";
     import { page } from "$app/stores";
-    import { installRevealFallback, shouldCrossFade } from "$lib/marketing/motion";
+    import { shouldCrossFade } from "$lib/marketing/motion";
+    import { watchReveals } from "../components/util/reveal.js";
     import TopNavbar, { type TopNavbarNavItem } from "../components/organisms/TopNavbar.svelte";
     import BrandSwitcher from "$lib/marketing/BrandSwitcher.svelte";
     import { GITHUB_URL, STORYBOOK_URL } from "$lib/marketing/content";
@@ -73,12 +74,16 @@
         });
     });
 
-    // Reveals are CSS where scroll-driven animations exist. Elsewhere this
-    // watches the blocks of each page as it arrives (see motion.ts).
+    // Reveals are the library's: CSS where scroll-driven animations exist.
+    // Elsewhere this watches the `data-zabi-reveal` blocks of each page as it
+    // arrives (src/components/util/reveal.ts). It does nothing otherwise.
     let stopReveals: (() => void) | undefined;
     afterNavigate(() => {
-        stopReveals?.();
-        stopReveals = installRevealFallback();
+        // The new page's blocks first, then let go of the last call's, so a
+        // block on both is never released and hidden again.
+        const previous = stopReveals;
+        stopReveals = watchReveals();
+        previous?.();
     });
     $effect(() => () => stopReveals?.());
 </script>

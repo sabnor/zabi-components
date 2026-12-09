@@ -12,6 +12,34 @@ Whenever token or CSS import API surface changes, include:
 
 ## [Unreleased]
 
+### Added
+
+- Reveal and entrance motion, with no CSS of your own. `data-zabi-reveal="rise" | "fade" | "scale"` shows a block as it
+  scrolls into view, scrubbed by the scroll position (`animation-timeline: view()`); `data-zabi-entrance` shows it once,
+  when it is first drawn. `--zabi-reveal-index` staggers a row, `--zabi-reveal-distance` sets how far `rise` travels.
+  The rules ship in the theme files (`theme`, `theme-only`, `css`). Only transform and opacity move; without scripts,
+  without CSS animations and under `prefers-reduced-motion: reduce` every block is simply there, and a block that
+  takes focus is shown whole. The `reveal` attachment and `watchReveals()` add a fallback for browsers without
+  scroll-driven animations (blocks below the fold wait and are shown as they arrive) and take a reveal off its block
+  once it has ended, so nothing of the motion is left on it and it is no longer a stacking context. Exports
+  `reveal`, `watchReveals`, `REVEAL_EFFECTS` and the types `RevealEffect` and `RevealTrigger`. See "Reveal and
+  entrance" in THEMING.md.
+- `Card`: `reveal` (`true` or `"rise"`, `"fade"`, `"scale"`), `revealOn` (`"scroll"`, the default, or `"load"`) and
+  `revealIndex`. Off by default.
+- The attributes are namespaced (`data-zabi-reveal`, `data-zabi-entrance`, and `data-zabi-reveal-state`, which only the
+  script sets), so no attribute an app or another library already uses is picked up.
+- Token `--duration-reveal` (600ms; `0s` under reduced motion, like the other durations): the length of an
+  entrance, and of a reveal where there are no scroll-driven animations. Added to `theme`, `theme-only`, `css` and
+  `colors`; no token is renamed or removed and no package export changes.
+
+### Site
+
+- The marketing site has a reworked home page: a layered hero with live components and scroll parallax, a row of components that moves with scroll, working "New in 9.1" tiles, and sections that reveal as you scroll. Pages cross-fade between routes, a reading progress bar sits under the header, and the catalog sidebar marks new components. With reduced motion nothing moves, and all content shows without JavaScript. The site is not part of the npm package.
+- The site's reveals and entrances are now the library's (`data-zabi-reveal`, `data-zabi-entrance`, `watchReveals`), and the
+  cards on the components index arrive one by one until the filter is first used. Timings moved to the library's:
+  entrances take 600ms (was 640ms), rise 24px (was 20px) on `--ease-spring`, and the fallback stagger is 70ms (was
+  60ms). The quick-start rail is simply drawn where there are no scroll-driven animations.
+
 ### Fixed
 
 - `Stepper`: with `layout="auto"` (the default), six long labels broke inside their words at 600 to 768px ("Betalningsuppg / ifter") and spilled 4px, which scrolled the page sideways. `auto` now turns full only where the labels fit: 30rem as before for a few short labels, more for long ones. The width is worked out from the labels' length, so the server's markup already has it and the layout does not change as the page hydrates.
@@ -21,13 +49,6 @@ Whenever token or CSS import API surface changes, include:
 - `Rating`: when the stars took two lines (10 stars at 430px and less), the value went to a third line of its own, although the second line had room. Without a clear button the value now sits inside the stars' group, after the last star, so it shares that line; it is hidden from assistive technology as before, so the radiogroup still holds only the stars. With a clear button the value stays after it, as before. Read-only ratings wrap their stars and value as one row.
 - `AppBar`: a long title was cut with an ellipsis and nothing showed the rest. While the title is cut, the heading's `title` now holds the whole of it; when it fits there is none. It is the heading's own text, which Chromium does not repeat as a description (checked in its accessibility tree; not checked in Safari or Firefox).
 - `SidebarBrandHeader`, `SidebarFooter`, `SidebarPanel`, `SidebarNavigation` (the search button), `ActionPanel` and `TopNavbar` (the brand): text cut with an ellipsis or a line clamp now has a `title` with the whole of it while it is cut, as `Chip` and `AppBar` do.
-
-### Site
-
-- The marketing site has a reworked home page: a layered hero with live components and scroll parallax, a row of components that moves with scroll, working "New in 9.1" tiles, and sections that reveal as you scroll. Pages cross-fade between routes, a reading progress bar sits under the header, and the catalog sidebar marks new components. With reduced motion nothing moves, and all content shows without JavaScript. The site is not part of the npm package.
-
-### Fixed
-
 - `SegmentedControl` beside other items in a flex row no longer stacks its segments into a column. As a flex item it
   was shrunk with its neighbours, down to one segment a row, while they still had room to give. The control is now
   never narrower than one row at 3.5rem a segment unless its container is, and with `fullWidth={false}` the segments

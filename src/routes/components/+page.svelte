@@ -92,6 +92,18 @@
         ready = true;
     });
 
+    // Each card arrives on its own as it scrolls into view, until the filter
+    // is first used. From then on the cards are a list of results that
+    // change as the reader types: they are shown as they are, without a
+    // reveal to scrub through or to replay. Once arrived a card carries no
+    // animation, so the 124 cards are not 124 running animations.
+    let filtered = $state(false);
+
+    // Before the DOM update, so the first results already render without a reveal.
+    $effect.pre(() => {
+        if (term) filtered = true;
+    });
+
     function clearFilter(): void {
         query = "";
         document.getElementById(FILTER_ID)?.focus();
@@ -117,7 +129,7 @@
 </svelte:head>
 
 <Page class="catalog max-w-6xl">
-    <header class="m-enter max-w-3xl space-y-3">
+    <header class="max-w-3xl space-y-3" data-zabi-entrance="rise">
         <Heading level={1} text="Components" />
         <p class="text-lg leading-8 text-description">
             All {componentCount} components, grouped by layer. Each one opens a page with
@@ -125,7 +137,7 @@
         </p>
     </header>
 
-    <div data-catalog-filter class="m-enter max-w-lg" style="--i: 1">
+    <div data-catalog-filter class="max-w-lg" data-zabi-entrance="rise" style="--zabi-reveal-index: 1">
         <Input
             id={FILTER_ID}
             type="search"
@@ -149,28 +161,29 @@
     </div>
 
     {#each visibleGroups as group (group.id)}
-        <!-- Each group fades in as it scrolls into the catalog's own scroll
-        area. Opacity only: the cards are a filtered list, and a group that
-        moved while its cards changed would be two movements at once. -->
-        <section class="m-reveal" data-reveal="fade" aria-labelledby={`group-${group.id}`}>
-            <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                <Heading level={2} id={`group-${group.id}`} text={group.title} />
-                <p class="text-sm font-semibold text-description">
-                    {#if term}
-                        {group.shown.length} of {group.entries.length}
-                    {:else}
-                        {group.entries.length}
-                        {group.entries.length === 1 ? "component" : "components"}
-                    {/if}
-                </p>
+        <!-- The group's heading fades in, and then each card rises, as they
+        scroll into the catalog's own scroll area (the library's reveal). -->
+        <section aria-labelledby={`group-${group.id}`}>
+            <div data-zabi-reveal={filtered ? undefined : "fade"}>
+                <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                    <Heading level={2} id={`group-${group.id}`} text={group.title} />
+                    <p class="text-sm font-semibold text-description">
+                        {#if term}
+                            {group.shown.length} of {group.entries.length}
+                        {:else}
+                            {group.entries.length}
+                            {group.entries.length === 1 ? "component" : "components"}
+                        {/if}
+                    </p>
+                </div>
+                {#if group.summary}
+                    <p class="mt-2 max-w-3xl text-base leading-7 text-description">
+                        {group.summary}
+                    </p>
+                {/if}
             </div>
-            {#if group.summary}
-                <p class="mt-2 max-w-3xl text-base leading-7 text-description">
-                    {group.summary}
-                </p>
-            {/if}
             <ul class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {#each group.shown as entry (entry.name)}
+                {#each group.shown as entry, index (entry.name)}
                     <li class="min-w-0">
                         <!-- Named by the component alone; the description is its
                         description, not part of 120 link names. The ids carry
@@ -179,6 +192,8 @@
                             href={`/components/${entry.name}`}
                             size="sm"
                             class="h-full"
+                            reveal={filtered ? false : "rise"}
+                            revealIndex={index % 3}
                             aria-labelledby={`card-${group.id}-${entry.name}`}
                             aria-describedby={`card-${group.id}-${entry.name}-about`}
                         >

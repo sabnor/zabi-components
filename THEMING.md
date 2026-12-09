@@ -239,6 +239,7 @@ the dark one under the dark selectors (see
 | Token | Default | What follows |
 |---|---|---|
 | `--duration-fast`, `--duration-base`, `--duration-moderate`, `--duration-slow` | 100, 150, 200, 300ms | `--duration-base` is Tailwind's default transition duration; use the others as `duration-(--duration-moderate)` |
+| `--duration-reveal` | 600ms | An entrance (`data-zabi-entrance`, Card's `revealOn="load"`), and a reveal where the browser has no scroll-driven animations. See [Reveal and entrance](#reveal-and-entrance) |
 | `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | Tailwind's default transition curve, and the `ease-standard` utility |
 | `--ease-out` | `cubic-bezier(0, 0, 0.2, 1)` | The `ease-out` utility (Tailwind's own name and value) |
 | `--ease-spring` | `cubic-bezier(0.22, 1, 0.36, 1)`: a quick start that settles softly, with no overshoot | The `ease-spring` utility; where `linear()` is supported the same curve is drawn with it. Until 9.1 it overshot by about 5% |
@@ -249,6 +250,65 @@ Under `prefers-reduced-motion: reduce` the durations are `0s` and
 reduced-motion users, set the token inside your own
 `@media (prefers-reduced-motion: reduce) { :root:root:root { … } }`. To get
 Tailwind's old curve back, set `--default-transition-timing-function`.
+
+### Reveal and entrance
+
+Blocks that arrive with motion, with no CSS of your own. The theme files carry
+it; the markup says what moves:
+
+| In the markup | What happens |
+|---|---|
+| `data-zabi-reveal="rise"`, `"fade"` or `"scale"` | Shown as it scrolls into view, scrubbed by the scroll position (`animation-timeline: view()`, in its own scroll container) |
+| `data-zabi-entrance="rise"`, `"fade"` or `"scale"` | Shown once, when it is first drawn: on load, or when it is inserted |
+| `--zabi-reveal-index` | Its place in a stagger, from 0: 70ms later per step for an entrance, 24px further down the scroll for a reveal (not below 640px) |
+| `--zabi-reveal-distance` | How far `rise` travels; `24px` |
+
+`Card` has it as props: `reveal` (`true` is `rise`), `revealOn` (`"scroll"` or
+`"load"`) and `revealIndex`. Any component that passes its other attributes on,
+such as `Section`, `Block` or `Stat`, takes the attributes as they are.
+
+```svelte
+<script>
+  import { Card, reveal } from "zabi-components";
+</script>
+
+<h1 data-zabi-entrance="rise">Your pubs</h1>
+
+{#each pubs as pub, index (pub.id)}
+  <Card href={pub.href} reveal revealIndex={index % 3}>…</Card>
+{/each}
+
+<section data-zabi-reveal="fade" {@attach reveal}>…</section>
+```
+
+The motion is CSS, so it runs from the server's markup, before the scripts.
+`reveal` (an attachment; Card attaches it itself) or `watchReveals()` (every
+`[data-zabi-reveal]` in the page when it is called: call it again after each
+navigation, then stop the previous call) adds two things: it takes
+a scroll reveal off its block once it has ended, so the block stays shown,
+and in a browser without scroll-driven animations it hides blocks that are
+still below the fold and shows each as it arrives.
+
+What it promises:
+
+- Only `transform` and `opacity` move, so nothing shifts the layout.
+- The base style is the visible one. Without scripts, without CSS animations,
+  and under `prefers-reduced-motion: reduce`, every block is simply there.
+- A block, or anything in it, that takes keyboard focus is shown whole at once.
+- An element with both attributes gets the scroll reveal.
+- The script reads `prefers-reduced-motion` when a block is attached. If the
+  setting changes during a visit, the CSS follows at once; the script follows
+  from the next navigation.
+- Once a block has arrived nothing of the motion is left on it: no animation,
+  no transform, no opacity. While it is arriving it is a stacking context, as
+  anything with a running transform or opacity is, so a menu opened inside a
+  block that is still arriving can be drawn under the block after it. A block
+  is whole after `min(32vh, 260px)` of scroll (plus 24px per stagger step), or
+  as soon as it is fully in view if that comes first. A scroll reveal without the script
+  (`reveal`, `watchReveals` or Card) keeps its finished animation and stays a
+  stacking context. A menu drawn in the top layer is never trapped; for one
+  drawn in place (`Dropdown`, `Select` and `MultiSelect` lists today), leave
+  the reveal off the block that holds it.
 
 ### Not on the list
 

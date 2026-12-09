@@ -5,6 +5,13 @@
 
     import { cn } from "../util/cn.js";
     import { toneSurface } from "../util/tone-surface.js";
+    import {
+        resolveRevealEffect,
+        reveal as revealFallback,
+        revealIndexStyle,
+        type RevealEffect,
+        type RevealTrigger,
+    } from "../util/reveal.js";
     type Props = Omit<HTMLAttributes<HTMLDivElement>, "class"> & {
         onclick?: (event: MouseEvent) => void | Promise<void>;
         size?: SizeVariant;
@@ -65,6 +72,28 @@
         class?: string;
         /** @deprecated use `class` — kept so 7.x call sites keep working. */
         className?: string;
+        /**
+         * The card arrives with motion: `true` or `"rise"` (moves up into
+         * place), `"fade"` or `"scale"`. Off by default. By default it is
+         * shown as it scrolls into view (`revealOn`). Transform and opacity
+         * only; once it has arrived nothing of the motion is left on the
+         * card, so a menu opened inside it is not trapped under the next
+         * card. Under reduced motion, and without CSS animations, the card
+         * is simply there. See "Reveal and entrance" in THEMING.md.
+         */
+        reveal?: boolean | RevealEffect;
+        /**
+         * With `reveal`: `"scroll"` (the default) shows the card as it
+         * scrolls into view, scrubbed by the scroll position; `"load"` shows
+         * it once, when it is first drawn.
+         */
+        revealOn?: RevealTrigger;
+        /**
+         * With `reveal`: the card's place in a stagger, from 0. Each step is
+         * 70ms later with `"load"`, and 24px further down the scroll with
+         * `"scroll"` (not on a phone). Give the cards of a row 0, 1, 2.
+         */
+        revealIndex?: number;
         /** Names the card when it is interactive and its content does not (the content names a link well enough in most cases). */
         ariaLabel?: string;
         children?: Snippet;
@@ -90,6 +119,9 @@
         class: classProp = "",
         className = "",
         ariaLabel,
+        reveal = false,
+        revealOn = "scroll",
+        revealIndex,
         style: styleProp,
         children,
         ...restProps
@@ -184,8 +216,20 @@
         ),
     );
 
+    const revealEffect = $derived(resolveRevealEffect(reveal));
+    /** `data-zabi-reveal` or `data-zabi-entrance`: the theme's CSS does the motion, from the server's markup. */
+    const revealAttributes = $derived(
+        revealEffect
+            ? revealOn === "load"
+                ? { "data-zabi-entrance": revealEffect }
+                : { "data-zabi-reveal": revealEffect }
+            : {},
+    );
+    /** The fallback for browsers without scroll-driven animations (it does nothing elsewhere). */
+    const revealAttachment = $derived(revealEffect && revealOn !== "load" ? revealFallback : undefined);
+
     const cardStyle = $derived(
-        [surface.style, typeof styleProp === "string" ? styleProp : undefined].filter(Boolean).join("; ") || undefined,
+        [surface.style, revealEffect ? revealIndexStyle(revealIndex) : undefined, typeof styleProp === "string" ? styleProp : undefined].filter(Boolean).join("; ") || undefined,
     );
 
     /** A busy card is not `disabled`, so the press reaches it: it ends here, and submits nothing. */
@@ -217,6 +261,8 @@
         {rel}
         {onclick}
         aria-label={ariaLabel}
+        {...revealAttributes}
+        {@attach revealAttachment}
         {...restProps as HTMLAnchorAttributes}
     >
         {@render children?.()}
@@ -233,6 +279,8 @@
         aria-label={ariaLabel}
         aria-busy={isBusy ? "true" : undefined}
         aria-disabled={isBusy ? "true" : undefined}
+        {...revealAttributes}
+        {@attach revealAttachment}
         {...restProps as HTMLAttributes<HTMLButtonElement>}
         onclick={handleButtonClick}
     >
@@ -247,6 +295,8 @@
         {...onclick ? { tabindex: 0 } : {}}
         aria-label={ariaLabel}
         onkeydown={onclick ? handleKeydown : undefined}
+        {...revealAttributes}
+        {@attach revealAttachment}
         {...restProps}
     >
         {@render children?.()}

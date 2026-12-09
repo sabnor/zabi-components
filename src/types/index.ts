@@ -23,6 +23,7 @@ import type {
     AppShellNavigationMode,
 } from '../components/util/app-shell.js';
 import type { CalendarEvent, CalendarStrings } from '../components/util/calendar.js';
+import type { RevealEffect, RevealTrigger } from '../components/util/reveal.js';
 import type {
     Photo,
     PhotoGridSelectDetail,
@@ -235,6 +236,12 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'class'>
     onclick?: (event: MouseEvent) => void | Promise<void>;
     /** Required when card is interactive (has onclick) for accessibility */
     ariaLabel?: string;
+    /** The card arrives with motion: `true` or `"rise"`, `"fade"`, `"scale"`. Off by default; nothing is left on the card once it has arrived. */
+    reveal?: boolean | RevealEffect;
+    /** With `reveal`: `"scroll"` (default, as it scrolls into view) or `"load"` (once, when first drawn). */
+    revealOn?: RevealTrigger;
+    /** With `reveal`: the card's place in a stagger, from 0. */
+    revealIndex?: number;
     children?: Snippet;
 }
 
