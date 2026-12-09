@@ -19,6 +19,7 @@ Whenever token or CSS import API surface changes, include:
 - `AvatarGroup`: a `max` larger than the row had room for (`max={12}` at size `lg` in a 280 to 430px column) made the page scroll sideways. Once the page runs, the group shows as many avatars as fit, never more than `max`, and the "+N" counts the rest and names them as before. The server and the first render still show `max`. As an item of a flex row or a grid it can now be narrower than its avatars, so it fits there too.
 - `Tabs`: the room kept for the focus ring reached 4px past the end of the row, so tabs as wide as the page made it scroll 4px sideways at every width. That room is now inside the row at the end (above, below and at the start it is as before), and the focus ring is still drawn whole. A list that fits looks the same; with `fullWidth` the tabs share the row less 4px.
 - `Rating`: when the stars took two lines (10 stars at 430px and less), the value went to a third line of its own, although the second line had room. The stars, the clear button and the value now wrap as one row, and a second line of stars lines up with the first. The markup is unchanged: the stars' group keeps its radiogroup role and name, and only stops being a box of its own (`display: contents`).
+- `AppBar`: a long title was cut with an ellipsis and nothing showed the rest. While the title is cut, the heading's `title` now holds the whole of it; when it fits there is none. It is the heading's own text, so a screen reader does not read it a second time (checked in Chromium's accessibility tree).
 
 ### Site
 

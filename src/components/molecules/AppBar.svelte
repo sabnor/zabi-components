@@ -5,6 +5,7 @@
     import ArrowLeft from "@lucide/svelte/icons/arrow-left";
     import { findScrollParent, getAppShell, isDevBuild } from "../util/app-shell.js";
     import { cn } from "../util/cn.js";
+    import { cutTitle } from "../util/cut-title.js";
     import { resolveScrolledUnder, watchScrollEdge, type ScrollEdgeMode } from "../util/scroll-edge.js";
 
     /**
@@ -515,7 +516,9 @@
         {@render leading?.()}
         {#if hasTitle}
             <!-- One line, cut with an ellipsis; two before it is cut with
-            `titleLines={2}`. 1.125rem, and no more than 1.3 times that
+            `titleLines={2}`. While it is cut, the heading's `title` holds the
+            whole of it for the eye (`cutTitle`); it is the heading's own text,
+            so it is not read a second time as a description. 1.125rem, and no more than 1.3 times that
             (23.4px) however large the text is set.
             One branch per level, not a dynamic element: hydration takes a dynamic
             element out and puts it back, which blurs a control inside it that the
@@ -532,19 +535,20 @@
                     class={cn(titleClasses, "transition-opacity duration-(--duration-base)", condensed ? "opacity-100" : "opacity-0")}
                     data-appbar-part="title"
                     aria-hidden="true"
+                    {@attach cutTitle}
                 >{@render titleText()}</p>
             {:else if headingLevel === 1}
-                <h1 class={titleClasses} data-appbar-part="title">{@render titleText()}</h1>
+                <h1 class={titleClasses} data-appbar-part="title" {@attach cutTitle}>{@render titleText()}</h1>
             {:else if headingLevel === 2}
-                <h2 class={titleClasses} data-appbar-part="title">{@render titleText()}</h2>
+                <h2 class={titleClasses} data-appbar-part="title" {@attach cutTitle}>{@render titleText()}</h2>
             {:else if headingLevel === 3}
-                <h3 class={titleClasses} data-appbar-part="title">{@render titleText()}</h3>
+                <h3 class={titleClasses} data-appbar-part="title" {@attach cutTitle}>{@render titleText()}</h3>
             {:else if headingLevel === 4}
-                <h4 class={titleClasses} data-appbar-part="title">{@render titleText()}</h4>
+                <h4 class={titleClasses} data-appbar-part="title" {@attach cutTitle}>{@render titleText()}</h4>
             {:else if headingLevel === 5}
-                <h5 class={titleClasses} data-appbar-part="title">{@render titleText()}</h5>
+                <h5 class={titleClasses} data-appbar-part="title" {@attach cutTitle}>{@render titleText()}</h5>
             {:else}
-                <h6 class={titleClasses} data-appbar-part="title">{@render titleText()}</h6>
+                <h6 class={titleClasses} data-appbar-part="title" {@attach cutTitle}>{@render titleText()}</h6>
             {/if}
         {:else}
             <!-- Nothing to show: no width, so no 72px to find room for. -->
@@ -595,17 +599,17 @@
             class={cn("px-[16px] pt-[4px] pb-[8px]", tone === "brand" && "bg-bar-brand")}
         >
             {#if headingLevel === 1}
-                <h1 class={largeClasses}>{@render titleText()}</h1>
+                <h1 class={largeClasses} {@attach cutTitle}>{@render titleText()}</h1>
             {:else if headingLevel === 2}
-                <h2 class={largeClasses}>{@render titleText()}</h2>
+                <h2 class={largeClasses} {@attach cutTitle}>{@render titleText()}</h2>
             {:else if headingLevel === 3}
-                <h3 class={largeClasses}>{@render titleText()}</h3>
+                <h3 class={largeClasses} {@attach cutTitle}>{@render titleText()}</h3>
             {:else if headingLevel === 4}
-                <h4 class={largeClasses}>{@render titleText()}</h4>
+                <h4 class={largeClasses} {@attach cutTitle}>{@render titleText()}</h4>
             {:else if headingLevel === 5}
-                <h5 class={largeClasses}>{@render titleText()}</h5>
+                <h5 class={largeClasses} {@attach cutTitle}>{@render titleText()}</h5>
             {:else}
-                <h6 class={largeClasses}>{@render titleText()}</h6>
+                <h6 class={largeClasses} {@attach cutTitle}>{@render titleText()}</h6>
             {/if}
         </div>
     {:else}

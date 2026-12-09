@@ -73,13 +73,6 @@ const KNOWN: Known[] = [
         why: "MultiSelect: the text field takes a line of its own after wrapped chips (fixed on the popover branch)",
         report: "layout-audit.md#f1-multiselect-text-field-stranded-under-wrapped-chips",
     },
-    {
-        fixture: "appbar-actions",
-        widths: [280, 320, 390, 430],
-        kinds: ["clipped-text"],
-        why: "AppBar: a long title is cut with an ellipsis and no title attribute",
-        report: "layout-audit.md#f7-appbar-truncates-the-title-with-no-way-to-read-it",
-    },
 ];
 
 /** Findings the probe makes that are what the component means to do. */
@@ -196,6 +189,17 @@ test.describe("the fixes keep their promises", () => {
         await page.setViewportSize({ width: 1280, height: 900 });
         await expect(group.locator("[data-avatar]")).toHaveCount(12);
         await expect(more).toHaveCount(0);
+    });
+
+    test("AppBar: a cut title has its whole text as a title, and one that fits has none", async ({ page }) => {
+        await open(page);
+        const heading = page.locator('[data-stress="appbar-actions"] h1');
+        await page.setViewportSize({ width: 390, height: 900 });
+        await expect(heading).toHaveAttribute("title", "Arbetsmiljöverksinspektionsrapporten");
+        // The heading's name is its text, read once: the title is not a second, different text.
+        await expect(heading).toHaveAccessibleName("Arbetsmiljöverksinspektionsrapporten");
+        await page.setViewportSize({ width: 1280, height: 900 });
+        await expect(heading).not.toHaveAttribute("title");
     });
 });
 
