@@ -9,28 +9,38 @@ import { gotoHydrated } from "./helpers/hydration";
  * field dropped to a third, empty row that could never be filled.
  *
  * The page is src/routes/chaos-lab/float-layer: five chips (Svelte, Tailwind
- * CSS, Vitest, Vite, SvelteKit) in a 430px box, as reported.
+ * CSS, Vitest, Vite, SvelteKit) in a 430px box, as reported, and nine chips
+ * in a 700px box.
  */
 
-test("the text field shares the last chip row", async ({ page }) => {
+for (const { id, count } of [
+    { id: "chip-row", count: 5 },
+    { id: "chip-row-nine", count: 9 },
+]) {
+    test(`${count} chips: the text field shares the last chip row`, async ({ page }) => {
+        await page.setViewportSize({ width: 1024, height: 900 });
+        await gotoHydrated(page, "/chaos-lab/float-layer");
+        const lab = page.getByTestId(id);
+        const chips = lab.locator("[data-multi-select-chip]");
+        await expect(chips).toHaveCount(count);
+
+        const first = (await chips.first().boundingBox())!;
+        const last = (await chips.last().boundingBox())!;
+        const field = (await lab.getByRole("combobox").boundingBox())!;
+        // More than one row of chips, or the case is not the one reported.
+        expect(last.y).toBeGreaterThan(first.y + first.height / 2);
+
+        // The field is in line with the last chip, after it, not on a row below.
+        const middle = (box: { y: number; height: number }) => box.y + box.height / 2;
+        expect(Math.abs(middle(field) - middle(last))).toBeLessThan(last.height / 2);
+        expect(field.x).toBeGreaterThanOrEqual(last.x + last.width);
+    });
+}
+
+test("the chips are still a named list, and the arrows still move between their buttons", async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 900 });
     await gotoHydrated(page, "/chaos-lab/float-layer");
     const lab = page.getByTestId("chip-row");
-    const chips = lab.locator("[data-multi-select-chip]");
-    await expect(chips).toHaveCount(5);
-
-    const first = (await chips.first().boundingBox())!;
-    const last = (await chips.last().boundingBox())!;
-    const field = (await lab.getByRole("combobox").boundingBox())!;
-    // Two rows of chips, or the case is not the one reported.
-    expect(last.y).toBeGreaterThan(first.y + first.height / 2);
-
-    // The field is in line with the last chip, after it, not on a row below.
-    const middle = (box: { y: number; height: number }) => box.y + box.height / 2;
-    expect(Math.abs(middle(field) - middle(last))).toBeLessThan(last.height / 2);
-    expect(field.x).toBeGreaterThanOrEqual(last.x + last.width);
-
-    // The chips are still a named list, and the arrows still move between their buttons.
     const list = lab.getByRole("list", { name: "Chosen" });
     await expect(list.getByRole("listitem")).toHaveCount(5);
     await lab.getByRole("combobox").focus();

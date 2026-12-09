@@ -7,6 +7,7 @@
     import Modal from "../../../components/molecules/Modal.svelte";
     import MultiSelect from "../../../components/molecules/MultiSelect.svelte";
     import NavigationMenu from "../../../components/molecules/NavigationMenu.svelte";
+    import Tooltip from "../../../components/atoms/Tooltip.svelte";
     import type { DropdownOption } from "../../../components/util/dropdown.js";
 
     /**
@@ -40,6 +41,10 @@
         { value: "vite", label: "Vite" },
         { value: "kit", label: "SvelteKit" },
         { value: "playwright", label: "Playwright" },
+        { value: "typescript", label: "TypeScript" },
+        { value: "storybook", label: "Storybook" },
+        { value: "postcss", label: "PostCSS" },
+        { value: "lucide", label: "Lucide" },
     ];
     const search = (query: string) =>
         cities.filter((city) => city.label.toLowerCase().includes(query.toLowerCase()));
@@ -50,6 +55,7 @@
     let chosenInModal = $state<string[]>([]);
     let color = $state("#3366cc");
     let chipValues = $state(["svelte", "tailwind", "vitest", "vite", "kit"]);
+    let nineChips = $state(["svelte", "tailwind", "vitest", "vite", "kit", "playwright", "typescript", "storybook", "postcss"]);
 </script>
 
 <svelte:head>
@@ -82,6 +88,13 @@
 {#snippet comboboxBody()}<Combobox label="Town" search={search} debounce={0} />{/snippet}
 {#snippet multiBody()}<MultiSelect label="Cities" options={cities} bind:value={chosen} />{/snippet}
 {#snippet colorBody()}<div class="flex justify-end"><div class="w-72"><ColorPicker label="Colour" bind:value={color} /></div></div>{/snippet}
+{#snippet tooltipBody()}
+    <div class="flex h-full items-end">
+        <Tooltip placement="bottom" content="A tooltip long enough to reach out of the box it is in and over the next one.">
+            <Button size="sm" variant="outline">Hover me</Button>
+        </Tooltip>
+    </div>
+{/snippet}
 {#snippet navBody()}
     <NavigationMenu
         menuId="float-nav"
@@ -102,19 +115,26 @@
 
 <main class="p-4">
     <h1 class="text-lg font-semibold text-headline">Float layer lab</h1>
+    <!-- Room above, so any trap can be scrolled down to the bottom of the screen, for the flip. -->
+    <div style="height: 100vh" aria-hidden="true"></div>
 
-    <div class="mt-4 max-w-sm space-y-0">
+    <div class="mt-4 max-w-xs">
         {@render trap("dropdown", dropdownBody)}
         {@render trap("select", selectBody)}
         {@render trap("combobox", comboboxBody)}
         {@render trap("multi", multiBody)}
         {@render trap("color", colorBody)}
         {@render trap("nav", navBody)}
+        {@render trap("tooltip", tooltipBody)}
     </div>
 
     <!-- The chips and the text field share the last row: five chips in a 430px box. -->
     <div class="mt-6" style="width: 430px" data-testid="chip-row">
         <MultiSelect label="Stack" options={tools} bind:value={chipValues} />
+    </div>
+    <!-- Nine chips in a 700px box: the same case, a row further down. -->
+    <div class="mt-6" style="width: 700px" data-testid="chip-row-nine">
+        <MultiSelect label="Whole stack" options={tools} bind:value={nineChips} />
     </div>
 
     <div class="mt-6">
@@ -123,7 +143,7 @@
         </Button>
     </div>
     <Modal bind:isOpen={modalOpen} title="Panels in a dialog">
-        <div class="space-y-0" data-testid="modal-body">
+        <div data-testid="modal-body">
             {@render trap("modal-dropdown", modalDropdown)}
             {@render trap("modal-select", selectBody)}
             {@render trap("modal-combobox", comboboxBody)}
@@ -133,7 +153,7 @@
     {#snippet modalDropdown()}{@render menu("modal")}{/snippet}
     {#snippet modalMulti()}<MultiSelect label="Cities" options={cities} bind:value={chosenInModal} />{/snippet}
 
-    <!-- Room to scroll any trap down to the bottom of the screen, for the flip. -->
+    <!-- Room below, so any trap can be scrolled up to the top of the screen. -->
     <div style="height: 150vh" aria-hidden="true"></div>
 </main>
 
