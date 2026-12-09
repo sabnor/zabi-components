@@ -78,7 +78,18 @@ function measure(page: Page, rootSelector: string, topmostOnly = false): Promise
             const selector =
                 'button, a[href], input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], [role="option"], [role="radio"], [role="checkbox"]';
             const roots = [...document.querySelectorAll(rootSelector)];
-            const controls = (topmostOnly ? roots.slice(-1) : roots).flatMap((root) => [
+            // The copy drawn on top: in the top layer that is the one shown last, which need not
+            // be the last in the document, so ask the page what is at each root's centre.
+            const topmost = () => {
+                const onTop = roots.filter((root) => {
+                    const box = root.getBoundingClientRect();
+                    if (box.width === 0 || box.height === 0) return false;
+                    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+                    return !!hit && (hit === root || root.contains(hit));
+                });
+                return onTop.length > 0 ? onTop.slice(-1) : roots.slice(-1);
+            };
+            const controls = (topmostOnly ? topmost() : roots).flatMap((root) => [
                 ...root.querySelectorAll<HTMLElement>(selector),
             ]);
             const out: Measured[] = [];

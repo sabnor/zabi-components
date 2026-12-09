@@ -308,13 +308,19 @@ test.describe("TopNavbar at 320px with text at 200%", () => {
         expect(button.x + button.width).toBeLessThanOrEqual(320);
 
         const brand = bar(page).getByRole("link", { name: "Zabi Components" });
-        const cut = await brand.evaluate((element) => ({
-            truncated: element.scrollWidth > element.clientWidth,
-            overflow: getComputedStyle(element).textOverflow,
-            right: element.getBoundingClientRect().right,
-        }));
+        // The brand's text sits in a span inside the link, which is what cuts it (and carries the title).
+        const cut = await brand.evaluate((link) => {
+            const element = link.querySelector("span") ?? link;
+            return {
+                truncated: element.scrollWidth > element.clientWidth,
+                overflow: getComputedStyle(element).textOverflow,
+                right: link.getBoundingClientRect().right,
+                title: element.getAttribute("title"),
+            };
+        });
         expect(cut.truncated).toBe(true);
         expect(cut.overflow).toBe("ellipsis");
+        expect(cut.title, "the whole brand is shown on hover while it is cut").toBe("Zabi Components");
         expect(cut.right).toBeLessThanOrEqual(button.x);
         // The bar itself does not widen the page.
         expect(await bar(page).evaluate((nav) => nav.scrollWidth - nav.clientWidth)).toBe(0);

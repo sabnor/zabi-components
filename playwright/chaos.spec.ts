@@ -187,17 +187,27 @@ test.describe("Chaos lab — browser-only interaction risks", () => {
         const trapBox = (await trap.boundingBox())!;
         const viewport = page.viewportSize()!;
 
-        // Control: the ancestor really does trap an in-place modal, otherwise
-        // the portalled assertions below would pass without a portal.
+        // Control: the ancestor really is a trap (a transform makes it the containing block of
+        // fixed children, and it clips), otherwise the assertions below would pass without one.
+        const trapStyle = await trap.evaluate((element) => {
+            const style = getComputedStyle(element);
+            return { transform: style.transform, overflow: style.overflow };
+        });
+        expect(trapStyle.transform, "the trap is transformed").not.toBe("none");
+        expect(trapStyle.overflow, "the trap clips").not.toBe("visible");
+        expect(trapBox.width, "the trap is smaller than the page").toBeLessThan(viewport.width);
+
+        // A modal rendered in place, inside the trap, now escapes it too: the overlay opens in
+        // the browser's top layer, so its backdrop covers the viewport rather than the trap.
         await page.getByTestId("chaos-open-trapped").click();
         const trapped = page.getByTestId("chaos-modal-trapped");
         await expect(trapped).toBeAttached();
         const trappedBackdrop = (await trapped.locator("..").boundingBox())!;
         expect(
             trappedBackdrop.width,
-            "An in-place backdrop is sized by the transformed ancestor, not the viewport",
-        ).toBeLessThanOrEqual(trapBox.width);
-        expect(trappedBackdrop.height).toBeLessThanOrEqual(trapBox.height);
+            "An in-place backdrop in the top layer is sized by the viewport, not the transformed ancestor",
+        ).toBeGreaterThanOrEqual(viewport.width - 1);
+        expect(trappedBackdrop.height).toBeGreaterThanOrEqual(viewport.height - 1);
         await waitForFocusInside(
             page,
             trapped,
