@@ -64,22 +64,7 @@ const FIXTURES = [
     "topnavbar-long",
 ] as const;
 
-const KNOWN: Known[] = [
-    {
-        fixture: "multiselect-5",
-        widths: [280, 320, 390, 430],
-        kinds: ["lonely-empty"],
-        why: "MultiSelect: the text field takes a line of its own after wrapped chips (fixed on the popover branch)",
-        report: "layout-audit.md#f1-multiselect-text-field-stranded-under-wrapped-chips",
-    },
-    {
-        fixture: "multiselect-9",
-        widths: [280, 430, 600, 768],
-        kinds: ["lonely-empty"],
-        why: "MultiSelect: the text field takes a line of its own after wrapped chips (fixed on the popover branch)",
-        report: "layout-audit.md#f1-multiselect-text-field-stranded-under-wrapped-chips",
-    },
-];
+const KNOWN: Known[] = [];
 
 /** Findings the probe makes that are what the component means to do. */
 /** `detail`, when given, must match too: an allowance for one edge does not cover the other. */
