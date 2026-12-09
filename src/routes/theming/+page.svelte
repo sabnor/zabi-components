@@ -154,10 +154,10 @@ writeFileSync("src/lib/brand.generated.css", css);`;
         pickers, and a section that fades in is a stacking context: what it
         opens would be painted under the section after it. -->
         <header class="max-w-3xl">
-            <h1 class="display m-enter text-5xl font-bold leading-none text-headline sm:text-6xl">
+            <h1 class="display text-5xl font-bold leading-none text-headline sm:text-6xl" data-entrance="rise">
                 Theming
             </h1>
-            <p class="m-enter mt-6 text-lg leading-8 text-description sm:text-xl sm:leading-9" style="--i: 1">
+            <p class="mt-6 text-lg leading-8 text-description sm:text-xl sm:leading-9" data-entrance="rise" style="--zabi-reveal-index: 1">
                 One generated file gives every component your brand, in light and dark.
                 No component CSS, and nothing to repeat for dark mode.
             </p>

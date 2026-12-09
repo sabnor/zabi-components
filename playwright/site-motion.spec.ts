@@ -3,7 +3,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { gotoHydrated, holdScripts } from "./helpers/hydration";
 
 /**
- * The marketing site's motion (src/lib/marketing/motion.css and motion.ts).
+ * The marketing site's motion (src/lib/marketing/motion.css and motion.ts),
+ * and the library's reveals and entrances it uses (`data-reveal`,
+ * `data-entrance`, src/components/util/reveal.ts).
  *
  * What is promised, and checked here:
  *
@@ -17,7 +19,7 @@ import { gotoHydrated, holdScripts } from "./helpers/hydration";
  *   - Motion never widens the page.
  */
 
-const MOTION = ".m-enter, .m-reveal, .m-depth, .m-drift, .m-river";
+const MOTION = "[data-entrance], [data-reveal], .m-draw-y, .m-depth, .m-drift, .m-river";
 
 /** Motion elements that are not fully shown at rest: transparent, or moved. */
 async function notAtRest(page: Page): Promise<string[]> {
@@ -32,13 +34,16 @@ async function notAtRest(page: Page): Promise<string[]> {
     }, MOTION);
 }
 
-/** The site's own animations that are running or waiting to. The library's are not counted. */
+/**
+ * The site's own animations, and the library's reveals and entrances, that
+ * are running or waiting to. The library's other animations are not counted.
+ */
 async function siteAnimations(page: Page): Promise<string[]> {
     return page.evaluate(() =>
         document
             .getAnimations()
             .map((animation) => (animation as CSSAnimation).animationName ?? "")
-            .filter((name) => name.startsWith("m-")),
+            .filter((name) => name.startsWith("m-") || name.startsWith("zabi-reveal-")),
     );
 }
 
@@ -223,7 +228,7 @@ test.describe("with motion", () => {
     test("a link that takes focus is shown whole, wherever it is in its reveal", async ({ page }) => {
         await gotoHydrated(page, "/");
         const link = page.getByRole("link", { name: "TableBulkBar" }).first();
-        const tile = page.locator("li.m-reveal", { has: link });
+        const tile = page.locator("li[data-reveal]", { has: link });
         expect(await tile.evaluate((element) => getComputedStyle(element).opacity)).toBe("0");
         // Focus without scrolling: the worst case, the block still out of its range.
         await link.evaluate((element: HTMLElement) => element.focus({ preventScroll: true }));
@@ -267,7 +272,7 @@ test.describe("with motion", () => {
     test("the catalog's groups arrive inside its own scroll area", async ({ page }) => {
         await gotoHydrated(page, "/components");
         const heading = page.getByRole("heading", { level: 2, name: "Organisms" });
-        const group = page.locator("section.m-reveal", { has: heading });
+        const group = page.locator("[data-reveal]", { has: heading });
         expect(await group.evaluate((element) => getComputedStyle(element).opacity)).toBe("0");
         await heading.evaluate((element) => element.scrollIntoView({ block: "center" }));
         await expect.poll(() => group.evaluate((element) => getComputedStyle(element).opacity)).toBe("1");
@@ -329,31 +334,29 @@ test.describe("without scroll-driven animations", () => {
 
     /** Takes the scroll-driven reveals away, as a browser without them would have it. */
     const withoutScrollTimelines = (page: Page) =>
-        page.addStyleTag({ content: ".m-reveal { animation: none !important; }" });
+        page.addStyleTag({ content: "[data-reveal]:not([data-reveal-state]) { animation: none !important; }" });
 
     test("blocks below the fold wait, blocks on screen are left alone, and scrolling releases them", async ({
         page,
     }) => {
         await gotoHydrated(page, "/");
         await withoutScrollTimelines(page);
-        await expect(page.locator("html")).toHaveClass(/\bm-io\b/);
-
-        const later = page.locator(".m-reveal", {
+        const later = page.locator("[data-reveal]", {
             has: page.getByRole("heading", { name: "Running in three steps." }),
         });
-        await expect(later).toHaveClass(/\bm-pending\b/);
+        await expect(later).toHaveAttribute("data-reveal-state", "pending");
         await expect.poll(() => later.evaluate((element) => getComputedStyle(element).opacity)).toBe("0");
         // Nothing that has a pixel on the first screen is touched.
         expect(
             await page.evaluate(() =>
-                [...document.querySelectorAll(".m-pending")].filter(
+                [...document.querySelectorAll('[data-reveal-state="pending"]')].filter(
                     (element) => element.getBoundingClientRect().top < window.innerHeight,
                 ).length,
             ),
         ).toBe(0);
 
         await later.evaluate((element) => element.scrollIntoView({ block: "center" }));
-        await expect(later).not.toHaveClass(/\bm-pending\b/);
+        await expect(later).not.toHaveAttribute("data-reveal-state", "pending");
         await expect.poll(() => later.evaluate((element) => getComputedStyle(element).opacity)).toBe("1");
     });
 
@@ -361,10 +364,10 @@ test.describe("without scroll-driven animations", () => {
         await gotoHydrated(page, "/");
         await withoutScrollTimelines(page);
         const link = page.getByRole("link", { name: "TableBulkBar" }).first();
-        const tile = page.locator("li.m-reveal", { has: link });
-        await expect(tile).toHaveClass(/\bm-pending\b/);
+        const tile = page.locator("li[data-reveal]", { has: link });
+        await expect(tile).toHaveAttribute("data-reveal-state", "pending");
         await link.evaluate((element: HTMLElement) => element.focus({ preventScroll: true }));
-        await expect(tile).not.toHaveClass(/\bm-pending\b/);
+        await expect(tile).not.toHaveAttribute("data-reveal-state", "pending");
     });
 
     test("with reduced motion nothing is ever marked as waiting", async ({ browser }) => {
@@ -374,8 +377,7 @@ test.describe("without scroll-driven animations", () => {
             CSS.supports = (() => false) as typeof CSS.supports;
         });
         await gotoHydrated(page, "/");
-        await expect(page.locator("html")).not.toHaveClass(/\bm-io\b/);
-        await expect(page.locator(".m-pending")).toHaveCount(0);
+        await expect(page.locator("[data-reveal-state]")).toHaveCount(0);
         await context.close();
     });
 });
