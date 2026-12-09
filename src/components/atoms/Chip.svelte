@@ -203,7 +203,7 @@
     /**
      * 28 / 32 / 40 / 44px, a fixed height: a chip never wraps its label, so
      * one line is all it ever holds. The padding is 10 / 12 / 16 / 20px.
-     * `max-w-full`: never wider than the row or cell it is in, so a label
+     * `[max-inline-size:100%]`: never wider than the row or cell it is in, so a label
      * longer than that is cut with an ellipsis (its `title` then holds the
      * whole label) instead of making the page scroll sideways.
      */
@@ -211,7 +211,7 @@
     const FORCED = "forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[color:Highlight]";
 
     const base = $derived(
-        `group/chip chip-edge relative inline-flex max-w-full shrink-0 cursor-pointer select-none items-center justify-center gap-[6px] whitespace-nowrap rounded-pill text-sm transition-colors duration-(--duration-base) motion-reduce:transition-none ${SIZE[size] ?? SIZE.md} ${TOUCH_HIT_AREA} ${isDisabled ? "pointer-events-none cursor-not-allowed opacity-50" : ""}`,
+        `group/chip chip-edge relative inline-flex [max-inline-size:100%] shrink-0 cursor-pointer select-none items-center justify-center gap-[6px] whitespace-nowrap rounded-pill text-sm transition-colors duration-(--duration-base) motion-reduce:transition-none ${SIZE[size] ?? SIZE.md} ${TOUCH_HIT_AREA} ${isDisabled ? "pointer-events-none cursor-not-allowed opacity-50" : ""}`,
     );
 
     /**
