@@ -532,9 +532,16 @@
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div class={boxClasses} onmousedown={handleBoxMousedown} data-multi-select-box>
             {#if chosen.length > 0}
-                <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+                <!-- `contents`: the chips are items of the box's own wrapping row,
+                so the text field goes on after the last chip when there is room
+                there. A list of its own wrapped inside and took the whole width
+                of the box, which pushed the field to an empty row of its own.
+                `role="list"` because `display: contents` dropped a list's
+                semantics in older Safari and Chromium. -->
+                <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_no_redundant_roles -->
                 <ul
-                    class={cn("m-0 flex min-w-0 list-none flex-wrap p-0", sz.gap)}
+                    class="contents"
+                    role="list"
                     aria-label={text.chosenLabel}
                     onkeydown={handleChipKeydown}
                     data-multi-select-chips
