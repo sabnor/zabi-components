@@ -74,13 +74,6 @@ const KNOWN: Known[] = [
         report: "layout-audit.md#f1-multiselect-text-field-stranded-under-wrapped-chips",
     },
     {
-        fixture: "stepper-6",
-        widths: [600, 768],
-        kinds: ["squeezed"],
-        why: "Stepper: auto stays full at 30rem and up whatever the step count, so six labels break inside words",
-        report: "layout-audit.md#f2-stepper-labels-break-inside-words-at-600-768px",
-    },
-    {
         fixture: "chipgroup-12",
         widths: [280, 320],
         kinds: ["overflow"],

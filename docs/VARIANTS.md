@@ -246,7 +246,7 @@ export type SizeVariant = 'sm' | 'md' | 'lg';
 
 ### Stepper
 - Sizes: `sm`, `md`, `lg`
-- Layouts: `auto` (default: compact while the Stepper itself is narrower than 30rem, full from there), `full`, `compact`
+- Layouts: `auto` (default: compact while the Stepper itself is narrower than 30rem, or than its labels need to keep every word whole when that is more; full from there), `full`, `compact`
 - States of a step: completed, current, upcoming (set by `current`, not by a prop of the step)
 - Modes: `interactive` (completed steps are buttons that go back)
 

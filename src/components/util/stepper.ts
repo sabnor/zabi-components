@@ -68,3 +68,58 @@ export function stepState(index: number, current: number): StepperStepState {
     if (index < current) return "completed";
     return index === current ? "current" : "upcoming";
 }
+
+/** The text and the marker of each `size`, in rem. */
+const FULL_METRICS = {
+    sm: { text: 0.75, marker: 1.5 },
+    md: { text: 0.875, marker: 2 },
+    lg: { text: 1, marker: 2.5 },
+} as const;
+
+/**
+ * What one character is wide, in em: a little more than the system fonts
+ * draw Swedish and English labels in (0.45 to 0.57em, the current step's
+ * semibold included). Too wide only makes `auto` compact a little sooner;
+ * too narrow breaks a word.
+ */
+const CHARACTER_EM = 0.6;
+
+/**
+ * The least width, in rem, at which the full layout draws these steps
+ * without breaking a word inside. Worked out from the text, not measured,
+ * so it is the same on the server and in the browser and `layout="auto"`
+ * never changes layout as the page hydrates. Never under 30rem, where
+ * `auto` has always turned full.
+ *
+ * Each step asks for its marker, its label on one line and its connector;
+ * when they do not fit, each gives up the same share of what it asked for.
+ * A step whose longest word is most of its label reaches that word first,
+ * so the width is the one at which the most cramped step still holds it.
+ */
+export function stepperFullWidth(steps: readonly StepperStep[], size: "sm" | "md" | "lg" = "md"): number {
+    const { text, marker } = FULL_METRICS[size] ?? FULL_METRICS.md;
+    /** 8px between a marker and its label; a connector's least length and its margins, 16px and 16px. */
+    const GAP = 0.5;
+    const CONNECTOR = 2;
+    /** A description is 0.75rem at every size. */
+    const DESCRIPTION = 0.75;
+    const length = (line: string) => [...line].length;
+    const longestWord = (line: string) => Math.max(0, ...line.split(/\s+/).map(length));
+    let asked = 0;
+    const parts = steps.map((step, index) => {
+        const fixed = marker + GAP + (index < steps.length - 1 ? CONNECTOR : 0);
+        const description = step.description ?? "";
+        const line = Math.max(length(step.label) * text, length(description) * DESCRIPTION) * CHARACTER_EM;
+        const word = Math.max(longestWord(step.label) * text, longestWord(description) * DESCRIPTION) * CHARACTER_EM;
+        asked += fixed + line;
+        return { fixed, line, word };
+    });
+    let width = 30;
+    let least = 0;
+    for (const { fixed, line, word } of parts) {
+        least += fixed + word;
+        width = Math.max(width, (asked * (fixed + word)) / (fixed + line));
+    }
+    // To a quarter rem: a new character does not move the switch by a hair.
+    return Math.ceil(Math.max(width, least) * 4) / 4;
+}

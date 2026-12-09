@@ -12,6 +12,10 @@ Whenever token or CSS import API surface changes, include:
 
 ## [Unreleased]
 
+### Fixed
+
+- `Stepper`: with `layout="auto"` (the default), six long labels broke inside their words at 600 to 768px ("Betalningsuppg / ifter") and spilled 4px, which scrolled the page sideways. `auto` now turns full only where the labels fit: 30rem as before for a few short labels, more for long ones. The width is worked out from the labels' length, so the server's markup already has it and the layout does not change as the page hydrates.
+
 ### Site
 
 - The marketing site has a reworked home page: a layered hero with live components and scroll parallax, a row of components that moves with scroll, working "New in 9.1" tiles, and sections that reveal as you scroll. Pages cross-fade between routes, a reading progress bar sits under the header, and the catalog sidebar marks new components. With reduced motion nothing moves, and all content shows without JavaScript. The site is not part of the npm package.

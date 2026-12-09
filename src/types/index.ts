@@ -1568,7 +1568,7 @@ export interface StepperProps extends Omit<HTMLAttributes<HTMLElement>, 'class'>
     current?: number;
     /** Size of the markers and the text. */
     size?: SizeVariant;
-    /** `auto` is compact while the Stepper itself is narrower than 30rem. */
+    /** `auto` is compact while the Stepper itself is narrower than 30rem, or than its labels need, if more. */
     layout?: StepperLayout;
     /** Makes the completed steps buttons that go back to that step. */
     interactive?: boolean;
