@@ -61,7 +61,7 @@
 
     <div class="h-[60vh]" aria-hidden="true"></div>
 
-    <section class="rounded-container border border-border p-6" data-reveal="fade" {@attach reveal} data-testid="plain">
+    <section class="rounded-container border border-border p-6" data-zabi-reveal="fade" {@attach reveal} data-testid="plain">
         <p>A plain element with the attribute and the attachment.</p>
     </section>
 

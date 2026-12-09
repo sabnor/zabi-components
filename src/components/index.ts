@@ -43,7 +43,7 @@ export {
 export type { SetThemeModeOptions, ThemeMode, ThemeToggleLabels } from './util/theme-mode.js';
 /**
  * Reveal and entrance motion. The motion is CSS in the theme, driven by
- * `data-reveal` / `data-entrance` in the markup; `reveal` (an attachment) and
+ * `data-zabi-reveal` / `data-zabi-entrance` in the markup; `reveal` (an attachment) and
  * `watchReveals` (a whole page) add the fallback for browsers without
  * scroll-driven animations.
  */

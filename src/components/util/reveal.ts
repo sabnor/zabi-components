@@ -4,9 +4,9 @@
  *
  * The markup carries what moves and how:
  *
- *   - `data-reveal="rise" | "fade" | "scale"`: shown as it scrolls into view,
+ *   - `data-zabi-reveal="rise" | "fade" | "scale"`: shown as it scrolls into view,
  *     scrubbed by the scroll position (`animation-timeline: view()`).
- *   - `data-entrance="rise" | "fade" | "scale"`: shown once, when it is first
+ *   - `data-zabi-entrance="rise" | "fade" | "scale"`: shown once, when it is first
  *     drawn: on page load, or when it is inserted later.
  *   - `--zabi-reveal-index` (a number, default 0): its place in a stagger.
  *   - `--zabi-reveal-distance` (a length, default 24px): how far `rise` travels.
@@ -15,7 +15,7 @@
  *
  *   - Only `transform` and `opacity` move.
  *   - The base style is the visible one. A hidden state is only the `from`
- *     keyframe of an animation, or `data-reveal-state="pending"`, which only
+ *     keyframe of an animation, or `data-zabi-reveal-state="pending"`, which only
  *     this file sets and clears. A page whose scripts or animations do not run
  *     shows everything.
  *   - Under `prefers-reduced-motion: reduce` nothing applies.
@@ -62,7 +62,7 @@ export function revealIndexStyle(index: number | undefined): string | undefined 
 }
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
-const STATE = "data-reveal-state";
+const STATE = "data-zabi-reveal-state";
 
 function prefersReducedMotion(): boolean {
     return typeof matchMedia === "function" && matchMedia(REDUCED).matches;
@@ -203,7 +203,7 @@ function fallback(node: HTMLElement): () => void {
 }
 
 function watch(node: HTMLElement): () => void {
-    if (!node.hasAttribute("data-reveal") || !scriptApplies()) return () => {};
+    if (!node.hasAttribute("data-zabi-reveal") || !scriptApplies()) return () => {};
     const entry = watched.get(node);
     if (entry) {
         entry.count += 1;
@@ -229,10 +229,10 @@ function watch(node: HTMLElement): () => void {
 }
 
 /**
- * The script half for one `data-reveal` block, as an attachment:
+ * The script half for one `data-zabi-reveal` block, as an attachment:
  *
  * ```svelte
- * <section data-reveal="rise" {@attach reveal}>…</section>
+ * <section data-zabi-reveal="rise" {@attach reveal}>…</section>
  * ```
  *
  * The attribute goes in the markup, so the server renders it and the CSS
@@ -244,13 +244,13 @@ function watch(node: HTMLElement): () => void {
  * something in it takes focus. Under reduced motion it does nothing.
  *
  * An attachment on a component goes through to its element (Svelte 5.29+),
- * so `<Section data-reveal="fade" {@attach reveal}>` works on any component
+ * so `<Section data-zabi-reveal="fade" {@attach reveal}>` works on any component
  * that spreads its other attributes.
  */
 export const reveal: Attachment<HTMLElement> = (node) => watch(node);
 
 /**
- * The same for every `[data-reveal]` block inside `root` (the document by
+ * The same for every `[data-zabi-reveal]` block inside `root` (the document by
  * default), for a page that sets the attributes itself. It looks once, when
  * called: call it again after each navigation, in the browser, and stop the
  * previous call after that (in that order, so a block on both pages is not let
@@ -260,7 +260,7 @@ export const reveal: Attachment<HTMLElement> = (node) => watch(node);
  */
 export function watchReveals(root?: ParentNode): () => void {
     if (!scriptApplies()) return () => {};
-    const stops = [...(root ?? document).querySelectorAll<HTMLElement>("[data-reveal]")].map(watch);
+    const stops = [...(root ?? document).querySelectorAll<HTMLElement>("[data-zabi-reveal]")].map(watch);
     return () => {
         for (const stopOne of stops) stopOne();
     };

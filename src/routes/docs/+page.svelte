@@ -92,10 +92,10 @@ import { MapView } from "zabi-components/map";`;
 <div class="guide bg-background text-body">
     <main class="mx-auto max-w-7xl px-4 pb-20 pt-14 sm:px-6 sm:pt-20 lg:px-8 lg:pb-28">
         <header class="max-w-3xl">
-            <h1 class="display text-5xl font-bold leading-none text-headline sm:text-6xl" data-entrance="rise">
+            <h1 class="display text-5xl font-bold leading-none text-headline sm:text-6xl" data-zabi-entrance="rise">
                 Get started
             </h1>
-            <p class="mt-6 text-lg leading-8 text-description sm:text-xl sm:leading-9" data-entrance="rise" style="--zabi-reveal-index: 1">
+            <p class="mt-6 text-lg leading-8 text-description sm:text-xl sm:leading-9" data-zabi-entrance="rise" style="--zabi-reveal-index: 1">
                 Three steps from an empty project to a themed component: install the
                 package, import the theme, render a button.
             </p>
@@ -108,7 +108,7 @@ import { MapView } from "zabi-components/map";`;
                 <!-- Sections fade in as they are scrolled to. Opacity only:
                 OnThisPage measures where each section is, and a section
                 that also moved would be measured mid-move. -->
-                <section data-reveal="fade" id="requirements" aria-labelledby="requirements-title">
+                <section data-zabi-reveal="fade" id="requirements" aria-labelledby="requirements-title">
                     <h2 id="requirements-title" class="display text-3xl font-bold text-headline">
                         Requirements
                     </h2>
@@ -135,7 +135,7 @@ import { MapView } from "zabi-components/map";`;
                     </dl>
                 </section>
 
-                <section data-reveal="fade" id="install" aria-labelledby="install-title">
+                <section data-zabi-reveal="fade" id="install" aria-labelledby="install-title">
                     <h2 id="install-title" class="display text-3xl font-bold text-headline">
                         1. Install the package
                     </h2>
@@ -157,7 +157,7 @@ import { MapView } from "zabi-components/map";`;
                     <CodeBlock class="mt-4" code={iconsCode} language="bash" />
                 </section>
 
-                <section data-reveal="fade" id="theme" aria-labelledby="theme-title">
+                <section data-zabi-reveal="fade" id="theme" aria-labelledby="theme-title">
                     <h2 id="theme-title" class="display text-3xl font-bold text-headline">
                         2. Import the theme
                     </h2>
@@ -184,7 +184,7 @@ import { MapView } from "zabi-components/map";`;
                     <CodeBlock class="mt-4" code={noTailwindCode} language="css" />
                 </section>
 
-                <section data-reveal="fade" id="use" aria-labelledby="use-title">
+                <section data-zabi-reveal="fade" id="use" aria-labelledby="use-title">
                     <h2 id="use-title" class="display text-3xl font-bold text-headline">
                         3. Use a component
                     </h2>
@@ -201,7 +201,7 @@ import { MapView } from "zabi-components/map";`;
                     </p>
                 </section>
 
-                <section data-reveal="fade" id="dark-mode" aria-labelledby="dark-mode-title">
+                <section data-zabi-reveal="fade" id="dark-mode" aria-labelledby="dark-mode-title">
                     <h2 id="dark-mode-title" class="display text-3xl font-bold text-headline">
                         Dark mode
                     </h2>
@@ -224,7 +224,7 @@ import { MapView } from "zabi-components/map";`;
                     </p>
                 </section>
 
-                <section data-reveal="fade" id="theming" aria-labelledby="theming-title">
+                <section data-zabi-reveal="fade" id="theming" aria-labelledby="theming-title">
                     <h2 id="theming-title" class="display text-3xl font-bold text-headline">
                         Theming
                     </h2>
@@ -274,7 +274,7 @@ import { MapView } from "zabi-components/map";`;
                     </p>
                 </section>
 
-                <section data-reveal="fade" id="imports" aria-labelledby="imports-title">
+                <section data-zabi-reveal="fade" id="imports" aria-labelledby="imports-title">
                     <h2 id="imports-title" class="display text-3xl font-bold text-headline">
                         Import paths
                     </h2>
@@ -291,7 +291,7 @@ import { MapView } from "zabi-components/map";`;
                     </p>
                 </section>
 
-                <section data-reveal="fade" id="next" aria-labelledby="next-title">
+                <section data-zabi-reveal="fade" id="next" aria-labelledby="next-title">
                     <h2 id="next-title" class="display text-3xl font-bold text-headline">
                         Next steps
                     </h2>

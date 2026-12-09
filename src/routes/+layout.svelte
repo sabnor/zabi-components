@@ -75,7 +75,7 @@
     });
 
     // Reveals are the library's: CSS where scroll-driven animations exist.
-    // Elsewhere this watches the `data-reveal` blocks of each page as it
+    // Elsewhere this watches the `data-zabi-reveal` blocks of each page as it
     // arrives (src/components/util/reveal.ts). It does nothing otherwise.
     let stopReveals: (() => void) | undefined;
     afterNavigate(() => {

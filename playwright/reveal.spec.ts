@@ -3,7 +3,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { gotoHydrated, holdScripts } from "./helpers/hydration";
 
 /**
- * The library's reveals and entrances (`data-reveal`, `data-entrance`, Card's
+ * The library's reveals and entrances (`data-zabi-reveal`, `data-zabi-entrance`, Card's
  * `reveal`), on src/routes/chaos-lab/reveal and on the catalog index.
  *
  * What is promised, and checked here:
@@ -146,7 +146,7 @@ test.describe("reduced motion", () => {
 
     test("everything is shown and nothing moves, before and after scrolling", async ({ page }) => {
         await gotoHydrated(page, LAB);
-        const blocks = page.locator("[data-reveal], [data-entrance]");
+        const blocks = page.locator("[data-zabi-reveal], [data-zabi-entrance]");
         expect(await blocks.count()).toBeGreaterThan(5);
         const notAtRest = () =>
             blocks.evaluateAll((elements) =>
@@ -161,7 +161,7 @@ test.describe("reduced motion", () => {
         expect(await revealAnimations(page)).toBe(0);
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2));
         expect(await notAtRest()).toEqual([]);
-        expect(await page.locator("[data-reveal-state]").count()).toBe(0);
+        expect(await page.locator("[data-zabi-reveal-state]").count()).toBe(0);
     });
 });
 
@@ -194,21 +194,21 @@ test.describe("without scroll-driven animations", () => {
     });
 
     const withoutScrollTimelines = (page: Page) =>
-        page.addStyleTag({ content: "[data-reveal]:not([data-reveal-state]) { animation: none !important; }" });
+        page.addStyleTag({ content: "[data-zabi-reveal]:not([data-zabi-reveal-state]) { animation: none !important; }" });
 
     test("a block below the fold waits, and arrives once and leaves nothing behind", async ({ page }) => {
         await gotoHydrated(page, LAB);
         await withoutScrollTimelines(page);
         const card = page.getByTestId("reveal-fade");
-        await expect(card).toHaveAttribute("data-reveal-state", "pending");
+        await expect(card).toHaveAttribute("data-zabi-reveal-state", "pending");
         expect(await opacity(card)).toBe("0");
         // The entrance on the first screen is not the script's.
-        await expect(page.getByTestId("entrance")).not.toHaveAttribute("data-reveal-state");
+        await expect(page.getByTestId("entrance")).not.toHaveAttribute("data-zabi-reveal-state");
 
         await center(card);
-        await expect(card).toHaveAttribute("data-reveal-state", "done");
+        await expect(card).toHaveAttribute("data-zabi-reveal-state", "done");
         await expectArrived(card);
-        await expect(page.getByTestId("plain")).toHaveAttribute("data-reveal-state", "pending");
+        await expect(page.getByTestId("plain")).toHaveAttribute("data-zabi-reveal-state", "pending");
     });
 
     test("the arrival only ever gets more opaque: no transition of the card's own runs it", async ({ page }) => {
@@ -216,7 +216,7 @@ test.describe("without scroll-driven animations", () => {
         await withoutScrollTimelines(page);
         // The third of the row, so the arrival waits 140ms for its turn.
         const card = page.getByTestId("reveal-scale");
-        await expect(card).toHaveAttribute("data-reveal-state", "pending");
+        await expect(card).toHaveAttribute("data-zabi-reveal-state", "pending");
         const samples = await card.evaluate(
             (element) =>
                 new Promise<number[]>((resolve) => {
@@ -242,9 +242,9 @@ test.describe("without scroll-driven animations", () => {
         await gotoHydrated(page, LAB);
         await withoutScrollTimelines(page);
         const card = page.getByTestId("reveal-link");
-        await expect(card).toHaveAttribute("data-reveal-state", "pending");
+        await expect(card).toHaveAttribute("data-zabi-reveal-state", "pending");
         await card.evaluate((element: HTMLElement) => element.focus({ preventScroll: true }));
-        await expect(card).toHaveAttribute("data-reveal-state", "done");
+        await expect(card).toHaveAttribute("data-zabi-reveal-state", "done");
         await expect.poll(() => opacity(card)).toBe("1");
     });
 
@@ -253,8 +253,8 @@ test.describe("without scroll-driven animations", () => {
         await withoutScrollTimelines(page);
         const next = page.getByTestId("popup-next");
         await center(next);
-        await expect(next).toHaveAttribute("data-reveal-state", "done");
-        await expect(page.getByTestId("popup-host")).toHaveAttribute("data-reveal-state", "done");
+        await expect(next).toHaveAttribute("data-zabi-reveal-state", "done");
+        await expect(page.getByTestId("popup-host")).toHaveAttribute("data-zabi-reveal-state", "done");
         const onTop = await page.getByTestId("popup").evaluate((menu) => {
             const box = menu.getBoundingClientRect();
             return document.elementFromPoint(box.left + 20, box.bottom - 10) === menu;
@@ -267,7 +267,7 @@ test.describe("the catalog's cards", () => {
     test("each card arrives on its own, and few animations are left once scrolled past", async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 800 });
         await gotoHydrated(page, "/components");
-        const cards = page.locator("main a[data-reveal]");
+        const cards = page.locator("main a[data-zabi-reveal]");
         const total = await cards.count();
         expect(total).toBeGreaterThan(100);
 
@@ -289,7 +289,7 @@ test.describe("the catalog's cards", () => {
     test("once the filter is used the results are shown as they are", async ({ page }) => {
         await gotoHydrated(page, "/components");
         await page.getByLabel("Filter this list").fill("table");
-        await expect(page.locator("main [data-reveal]")).toHaveCount(0);
+        await expect(page.locator("main [data-zabi-reveal]")).toHaveCount(0);
         const shown = page.locator("main ul a");
         expect(await shown.count()).toBeGreaterThan(0);
         expect(
@@ -297,6 +297,6 @@ test.describe("the catalog's cards", () => {
         ).toBe(0);
         // Cleared, the full list comes back without reveals to replay.
         await page.getByLabel("Filter this list").fill("");
-        await expect(page.locator("main [data-reveal]")).toHaveCount(0);
+        await expect(page.locator("main [data-zabi-reveal]")).toHaveCount(0);
     });
 });

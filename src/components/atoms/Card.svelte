@@ -217,12 +217,12 @@
     );
 
     const revealEffect = $derived(resolveRevealEffect(reveal));
-    /** `data-reveal` or `data-entrance`: the theme's CSS does the motion, from the server's markup. */
+    /** `data-zabi-reveal` or `data-zabi-entrance`: the theme's CSS does the motion, from the server's markup. */
     const revealAttributes = $derived(
         revealEffect
             ? revealOn === "load"
-                ? { "data-entrance": revealEffect }
-                : { "data-reveal": revealEffect }
+                ? { "data-zabi-entrance": revealEffect }
+                : { "data-zabi-reveal": revealEffect }
             : {},
     );
     /** The fallback for browsers without scroll-driven animations (it does nothing elsewhere). */

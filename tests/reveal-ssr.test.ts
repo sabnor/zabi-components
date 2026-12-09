@@ -16,22 +16,22 @@ const html = (props: Record<string, unknown>) => renderOnServer(Card, { props })
 describe("Card reveal on the server", () => {
     it("is off by default", () => {
         const body = html({});
-        expect(body).not.toContain("data-reveal");
-        expect(body).not.toContain("data-entrance");
+        expect(body).not.toContain("data-zabi-reveal");
+        expect(body).not.toContain("data-zabi-entrance");
         expect(body).not.toContain("--zabi-reveal-index");
     });
 
     it("reveal is a scroll reveal, rise when true", () => {
         expect(typeof document).toBe("undefined");
-        expect(html({ reveal: true })).toMatch(/<div\b[^>]*data-reveal="rise"/);
-        expect(html({ reveal: "fade" })).toMatch(/data-reveal="fade"/);
-        expect(html({ reveal: "scale" })).toMatch(/data-reveal="scale"/);
+        expect(html({ reveal: true })).toMatch(/<div\b[^>]*data-zabi-reveal="rise"/);
+        expect(html({ reveal: "fade" })).toMatch(/data-zabi-reveal="fade"/);
+        expect(html({ reveal: "scale" })).toMatch(/data-zabi-reveal="scale"/);
     });
 
     it("revealOn load is an entrance, not a scroll reveal", () => {
         const body = html({ reveal: "fade", revealOn: "load" });
-        expect(body).toMatch(/data-entrance="fade"/);
-        expect(body).not.toContain("data-reveal");
+        expect(body).toMatch(/data-zabi-entrance="fade"/);
+        expect(body).not.toContain("data-zabi-reveal");
     });
 
     it("revealIndex is a stagger in the style, before the app's own style", () => {
@@ -44,13 +44,13 @@ describe("Card reveal on the server", () => {
     });
 
     it("works on a link card and a button card", () => {
-        expect(html({ reveal: true, href: "/x" })).toMatch(/<a\b[^>]*data-reveal="rise"/);
-        expect(html({ reveal: "scale", type: "button" })).toMatch(/<button\b[^>]*data-reveal="scale"/);
+        expect(html({ reveal: true, href: "/x" })).toMatch(/<a\b[^>]*data-zabi-reveal="rise"/);
+        expect(html({ reveal: "scale", type: "button" })).toMatch(/<button\b[^>]*data-zabi-reveal="scale"/);
     });
 
     it("an effect it does not know is no reveal", () => {
-        expect(html({ reveal: "spin" })).not.toContain("data-reveal");
-        expect(html({ reveal: false })).not.toContain("data-reveal");
+        expect(html({ reveal: "spin" })).not.toContain("data-zabi-reveal");
+        expect(html({ reveal: false })).not.toContain("data-zabi-reveal");
     });
 
     it("the script half is safe to import and call on the server", () => {

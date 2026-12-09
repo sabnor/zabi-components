@@ -129,7 +129,7 @@
 </svelte:head>
 
 <Page class="catalog max-w-6xl">
-    <header class="max-w-3xl space-y-3" data-entrance="rise">
+    <header class="max-w-3xl space-y-3" data-zabi-entrance="rise">
         <Heading level={1} text="Components" />
         <p class="text-lg leading-8 text-description">
             All {componentCount} components, grouped by layer. Each one opens a page with
@@ -137,7 +137,7 @@
         </p>
     </header>
 
-    <div data-catalog-filter class="max-w-lg" data-entrance="rise" style="--zabi-reveal-index: 1">
+    <div data-catalog-filter class="max-w-lg" data-zabi-entrance="rise" style="--zabi-reveal-index: 1">
         <Input
             id={FILTER_ID}
             type="search"
@@ -164,7 +164,7 @@
         <!-- The group's heading fades in, and then each card rises, as they
         scroll into the catalog's own scroll area (the library's reveal). -->
         <section aria-labelledby={`group-${group.id}`}>
-            <div data-reveal={filtered ? undefined : "fade"}>
+            <div data-zabi-reveal={filtered ? undefined : "fade"}>
                 <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
                     <Heading level={2} id={`group-${group.id}`} text={group.title} />
                     <p class="text-sm font-semibold text-description">

@@ -3,7 +3,7 @@
  *
  * Everything here is optional: the pages are complete without it. It adds
  * pointer depth on the hero and the page-to-page cross-fade. Reveals and
- * entrances are the library's (`data-reveal`, `data-entrance` and
+ * entrances are the library's (`data-zabi-reveal`, `data-zabi-entrance` and
  * `watchReveals`, in src/components/util/reveal.ts).
  */
 

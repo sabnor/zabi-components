@@ -54,13 +54,13 @@
 @import "./lib/theme.css";`;
 
     const autoCode = `<html lang="en" data-theme="auto">`;
-    const revealCode = `<h1 data-entrance="rise">Your pubs</h1>
+    const revealCode = `<h1 data-zabi-entrance="rise">Your pubs</h1>
 
 {#each pubs as pub, index (pub.id)}
   <Card href={pub.href} reveal revealIndex={index % 3}>…</Card>
 {/each}
 
-<section data-reveal="fade" {@attach reveal}>…</section>`;
+<section data-zabi-reveal="fade" {@attach reveal}>…</section>`;
 
     const switchCode = `document.documentElement.dataset.theme = "dark"; // "light" | "auto"`;
 
@@ -162,10 +162,10 @@ writeFileSync("src/lib/brand.generated.css", css);`;
         pickers, and a section that fades in is a stacking context: what it
         opens would be painted under the section after it. -->
         <header class="max-w-3xl">
-            <h1 class="display text-5xl font-bold leading-none text-headline sm:text-6xl" data-entrance="rise">
+            <h1 class="display text-5xl font-bold leading-none text-headline sm:text-6xl" data-zabi-entrance="rise">
                 Theming
             </h1>
-            <p class="mt-6 text-lg leading-8 text-description sm:text-xl sm:leading-9" data-entrance="rise" style="--zabi-reveal-index: 1">
+            <p class="mt-6 text-lg leading-8 text-description sm:text-xl sm:leading-9" data-zabi-entrance="rise" style="--zabi-reveal-index: 1">
                 One generated file gives every component your brand, in light and dark.
                 No component CSS, and nothing to repeat for dark mode.
             </p>
@@ -463,8 +463,8 @@ writeFileSync("src/lib/brand.generated.css", css);`;
                     </h2>
                     <p class="mt-4 max-w-3xl text-base leading-7 text-description">
                         Blocks can arrive with motion, with no CSS of your own.
-                        <code class={inlineCode}>data-reveal</code> shows a block as it scrolls
-                        into view, <code class={inlineCode}>data-entrance</code> once when it is
+                        <code class={inlineCode}>data-zabi-reveal</code> shows a block as it scrolls
+                        into view, <code class={inlineCode}>data-zabi-entrance</code> once when it is
                         drawn, each as <code class={inlineCode}>rise</code>,
                         <code class={inlineCode}>fade</code> or <code class={inlineCode}>scale</code>.
                         <code class={inlineCode}>--zabi-reveal-index</code> staggers a row. Card has

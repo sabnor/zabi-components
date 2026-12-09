@@ -14,7 +14,7 @@
  *    pointer, a press. Nothing loops, so there is nothing to pause.
  *
  * Reveals and entrances are not here: the site uses the library's
- * (`data-reveal` and `data-entrance`, in the theme CSS, with `watchReveals`
+ * (`data-zabi-reveal` and `data-zabi-entrance`, in the theme CSS, with `watchReveals`
  * in the layout), the same ones an app gets. What is left is what only the
  * site does: parallax, the river, the drawn rules, the progress bar, the
  * hover lift, pointer depth and the page cross-fade.

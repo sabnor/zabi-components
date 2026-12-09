@@ -53,7 +53,7 @@
 
 <div class="landing bg-background text-body">
     <main>
-        <!-- Hero. The text arrives first (the library's `data-entrance`, in
+        <!-- Hero. The text arrives first (the library's `data-zabi-entrance`, in
         order of `--zabi-reveal-index`); the stage on the right is three planes that part as the page scrolls. -->
         <section class="hero overflow-x-clip" aria-labelledby="hero-title">
             <div
@@ -64,14 +64,14 @@
                     <h1
                         id="hero-title"
                         class="display max-w-4xl text-[2.75rem] font-bold leading-[0.98] text-headline sm:text-7xl lg:text-[4.25rem] xl:text-[4.75rem]"
-                        data-entrance="rise"
+                        data-zabi-entrance="rise"
                     >
                         Accessible Svelte&nbsp;5 components,
                         <span class="text-link">themed by tokens.</span>
                     </h1>
                     <p
                         class="mt-8 max-w-lg text-lg leading-8 text-description sm:text-xl sm:leading-9"
-                        data-entrance="rise"
+                        data-zabi-entrance="rise"
                         style="--zabi-reveal-index: 1"
                     >
                         {componentCount} components for Svelte and SvelteKit, from buttons and form fields
@@ -79,12 +79,12 @@
                         and dark themes come built in.
                     </p>
 
-                    <div class="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap" data-entrance="rise" style="--zabi-reveal-index: 2">
+                    <div class="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap" data-zabi-entrance="rise" style="--zabi-reveal-index: 2">
                         <a href="/components" class={primaryLink}>Browse components</a>
                         <a href="/docs" class={secondaryLink}>Get started</a>
                     </div>
 
-                    <div class="mt-10" data-entrance="rise" style="--zabi-reveal-index: 3">
+                    <div class="mt-10" data-zabi-entrance="rise" style="--zabi-reveal-index: 3">
                         <CopyCommand command={INSTALL_COMMAND} />
                         <ul class="proof mt-3 flex flex-wrap items-center gap-y-1 text-sm text-description">
                             <li>v{VERSION}</li>
@@ -108,12 +108,12 @@
                     data-testid="hero-stage"
                 >
                     <div class="stage-plane m-depth m-decor" style="--depth: -70" aria-hidden="true">
-                        <div class="stage-glow" data-entrance="fade" style="--zabi-reveal-index: 1"></div>
+                        <div class="stage-glow" data-zabi-entrance="fade" style="--zabi-reveal-index: 1"></div>
                     </div>
                     <div class="stage-plane m-depth" style="--depth: -36" aria-hidden="true" data-testid="hero-surface">
-                        <div class="stage-grid" data-entrance="fade" style="--zabi-reveal-index: 1"></div>
+                        <div class="stage-grid" data-zabi-entrance="fade" style="--zabi-reveal-index: 1"></div>
                     </div>
-                    <div class="relative px-3 py-20 sm:px-10 xl:px-0" data-entrance="rise" style="--zabi-reveal-index: 2">
+                    <div class="relative px-3 py-20 sm:px-10 xl:px-0" data-zabi-entrance="rise" style="--zabi-reveal-index: 2">
                         <InviteSpecimen />
                     </div>
                     <HeroSatellites />
@@ -128,7 +128,7 @@
         {#if newComponents.length > 0}
             <section aria-labelledby="new-title">
                 <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-                    <div data-reveal="rise">
+                    <div data-zabi-reveal="rise">
                         <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
                             <h2
                                 id="new-title"
@@ -164,7 +164,7 @@
         <section class="border-t border-border bg-card" aria-labelledby="layers-title">
             <div class="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-28">
                 <div class="lg:col-span-4">
-                    <div class="lg:sticky lg:top-28" data-reveal="rise">
+                    <div class="lg:sticky lg:top-28" data-zabi-reveal="rise">
                         <h2
                             id="layers-title"
                             class="display text-4xl font-bold leading-tight text-headline sm:text-5xl"
@@ -203,7 +203,7 @@
                     {#each layers as layer, index (layer.id)}
                         <li
                             class="layer rounded-3xl border border-border bg-background p-6 sm:p-8"
-                            data-reveal="rise"
+                            data-zabi-reveal="rise"
                             style="--depth: {index}"
                         >
                             <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
@@ -251,7 +251,7 @@
         <!-- Theming -->
         <section class="border-t border-border" aria-labelledby="theming-title">
             <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-28">
-                <div class="lg:col-span-5" data-reveal="rise">
+                <div class="lg:col-span-5" data-zabi-reveal="rise">
                     <h2
                         id="theming-title"
                         class="display text-4xl font-bold leading-tight text-headline sm:text-5xl"
@@ -269,7 +269,7 @@
                         whole page.
                     </p>
                 </div>
-                <div class="lg:col-span-7" data-reveal="scale" style="--zabi-reveal-index: 1">
+                <div class="lg:col-span-7" data-zabi-reveal="scale" style="--zabi-reveal-index: 1">
                     <RebrandDemo />
                 </div>
             </div>
@@ -281,7 +281,7 @@
                 <h2
                     id="guarantees-title"
                     class="display max-w-4xl text-4xl font-bold leading-tight text-headline sm:text-5xl"
-                    data-reveal="rise"
+                    data-zabi-reveal="rise"
                 >
                     The details you would otherwise write yourself.
                 </h2>
@@ -290,10 +290,10 @@
                         <!-- The rule above each item is the group's ::before, drawn
                         from the left as the item arrives (see .guarantee below). -->
                         <div class="guarantee relative pt-5" style="--i: {index % 3}">
-                            <dt class="display text-xl font-bold text-headline" data-reveal="rise" style="--zabi-reveal-index: {index % 3}">
+                            <dt class="display text-xl font-bold text-headline" data-zabi-reveal="rise" style="--zabi-reveal-index: {index % 3}">
                                 {item.title}
                             </dt>
-                            <dd class="mt-2 text-base leading-7 text-description" data-reveal="rise" style="--zabi-reveal-index: {index % 3}">
+                            <dd class="mt-2 text-base leading-7 text-description" data-zabi-reveal="rise" style="--zabi-reveal-index: {index % 3}">
                                 {item.body}
                             </dd>
                         </div>
@@ -305,7 +305,7 @@
         <!-- Quick start -->
         <section class="border-t border-border" aria-labelledby="start-title">
             <div class="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-28">
-                <div class="lg:col-span-4" data-reveal="rise">
+                <div class="lg:col-span-4" data-zabi-reveal="rise">
                     <h2
                         id="start-title"
                         class="display text-4xl font-bold leading-tight text-headline sm:text-5xl"
@@ -329,7 +329,7 @@
                     <span class="rail m-draw-y" aria-hidden="true"></span>
                     <ol class="relative space-y-8">
                     {#each quickStart as step, index (step.title)}
-                        <li class="relative grid gap-4 sm:grid-cols-[3rem_1fr]" data-reveal="rise">
+                        <li class="relative grid gap-4 sm:grid-cols-[3rem_1fr]" data-zabi-reveal="rise">
                             <span
                                 class="display flex size-12 items-center justify-center rounded-full bg-action-primary text-lg font-bold text-action-primary"
                                 aria-hidden="true"
@@ -362,7 +362,7 @@
         <section class="px-4 pb-20 sm:px-6 lg:px-8 lg:pb-28" aria-labelledby="cta-title">
             <div
                 class="cta relative mx-auto max-w-7xl overflow-clip rounded-[2rem] bg-action-primary px-6 py-16 sm:px-12 lg:py-20"
-                data-reveal="scale"
+                data-zabi-reveal="scale"
             >
                 <div class="cta-pattern m-drift m-decor" style="--depth: 40" aria-hidden="true"></div>
                 <div class="relative grid items-end gap-10 lg:grid-cols-12">

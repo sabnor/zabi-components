@@ -74,7 +74,7 @@
         of anything a component inside opens. -->
         <li
             class="tile flex min-w-0 flex-col rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8 {span[name]}"
-            data-reveal="fade"
+            data-zabi-reveal="fade"
             style="--zabi-reveal-index: {index % 2}"
         >
             <h3 class="display text-2xl font-bold text-headline">
@@ -120,7 +120,7 @@
 {#if linked.length > 0}
     <ul class="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {#each linked as entry, index (entry.name)}
-            <li class="flex" data-reveal="rise" style="--zabi-reveal-index: {index % 3}">
+            <li class="flex" data-zabi-reveal="rise" style="--zabi-reveal-index: {index % 3}">
                 <a
                     href={`/components/${entry.name}`}
                     class="link-tile m-lift focus-ring flex w-full items-center justify-between gap-4 rounded-2xl border border-border bg-card px-5 py-4 hover:border-border-strong"
