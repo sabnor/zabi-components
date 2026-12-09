@@ -1190,7 +1190,12 @@ export interface SegmentedControlProps
     'aria-label'?: string;
     'aria-labelledby'?: string;
     size?: SizeVariant;
-    /** Equal-width segments that fill the row. */
+    /**
+     * Equal-width segments that fill the container (default). `false`: each
+     * segment as wide as its label, for a flex row or toolbar, where `true`
+     * takes the whole row. Either way one row, folding into rows only when
+     * the container is narrower than 3.5rem a segment.
+     */
     fullWidth?: boolean;
     name?: string;
     /** Look of the selected segment: a card-coloured thumb (`neutral`, default) or the solid primary fill. */

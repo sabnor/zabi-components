@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/sveltekit';
 import CalendarDays from '@lucide/svelte/icons/calendar-days';
 import List from '@lucide/svelte/icons/list';
 import SegmentedControl from '../../components/molecules/SegmentedControl.svelte';
+import SegmentedToolbarStory from './SegmentedToolbarStory.svelte';
 
 const meta = {
     title: 'Design System/Molecules/SegmentedControl',
@@ -11,7 +12,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'Two to six choices in one row, such as List and Month, or Going, Maybe and Can\'t. It is a radio group of native radio inputs, not tabs: one segment is selected, the arrow keys move and select, the group is one Tab stop, and name submits the value with a form. Pressing the selected segment again does nothing. Give the group a name with label, or with aria-labelledby when a visible heading already says it. Segments share the row equally and stay at least 44px tall on a touch screen; a long label wraps onto a second line, and the segments fold into rows when the text is zoomed too far for one row.'
+                    'Two to six choices in one row, such as List and Month, or Going, Maybe and Can\'t. It is a radio group of native radio inputs, not tabs: one segment is selected, the arrow keys move and select, the group is one Tab stop, and name submits the value with a form. Pressing the selected segment again does nothing. Give the group a name with label, or with aria-labelledby when a visible heading already says it. Segments share the row equally and stay at least 44px tall on a touch screen; a long label wraps onto a second line, and the segments fold into rows only when the control\'s container is narrower than 3.5rem a segment, as when the text is zoomed too far for one row. Beside other items in a flex row or toolbar, set fullWidth={false}.'
             }
         }
     },
@@ -181,6 +182,20 @@ export const ContentWidth: Story = {
         docs: {
             description: {
                 story: 'With fullWidth off the control is as wide as its labels, for a toolbar.'
+            }
+        }
+    }
+};
+
+export const InAToolbar: Story = {
+    name: 'In a toolbar',
+    // The story renders its own control; args only satisfy the required props.
+    args: { label: 'Period', options: views },
+    render: (() => ({ Component: SegmentedToolbarStory })) as unknown as Story['render'],
+    parameters: {
+        docs: {
+            description: {
+                story: 'Beside other items in a flex row, set fullWidth={false}: with the default the control takes the whole row. Either way it keeps one row, its labels on two lines before it gets any narrower. Give the row flex-wrap: wrap, so that where the row is narrower than its items the control moves to a line of its own instead of overflowing.'
             }
         }
     }

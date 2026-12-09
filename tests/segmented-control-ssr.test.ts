@@ -25,6 +25,8 @@ describe("SegmentedControl on the server", () => {
         expect(group).toContain('aria-label="Answer"');
         expect(group).toContain('data-size="md"');
         expect(group).toContain("data-full-width");
+        // The one-row minimum width is in place before the page hydrates.
+        expect(group).toMatch(/style="[^"]*--zabi-segment-count: 3/);
 
         const inputs = radios(body);
         expect(inputs.map((input) => /value="([^"]+)"/.exec(input)?.[1])).toEqual([

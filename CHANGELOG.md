@@ -14,6 +14,14 @@ Whenever token or CSS import API surface changes, include:
 
 ### Fixed
 
+- `SegmentedControl` beside other items in a flex row no longer stacks its segments into a column. As a flex item it
+  was shrunk with its neighbours, down to one segment a row, while they still had room to give. The control is now
+  never narrower than one row at 3.5rem a segment unless its container is, and with `fullWidth={false}` the segments
+  narrow (their labels on two lines) before they fold. Folding into rows remains for a container narrower than that,
+  as with zoomed text. Where a row can be narrower than its items together, give it `flex-wrap: wrap`; without it
+  the control now overflows that row instead of stacking. The `fullWidth` docs, the catalog and a new "In a toolbar"
+  example and story say when to use `fullWidth={false}`: beside other items in a flex row or toolbar, where the
+  default takes the whole row. The default is unchanged.
 - `Progress` accepts the attributes of a `div` (`id`, `style`, `data-testid`, `data-*`, ...) in its types. They were
   already passed to the wrapper, but svelte-check rejected them. They land on the wrapper, not on the bar: in a test,
   find the bar with `getByRole("progressbar")`. `aria-label` and `aria-labelledby` still go to the progressbar.

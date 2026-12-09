@@ -13,6 +13,7 @@
     let medium = $state<string | undefined>("list");
     let large = $state<string | undefined>("list");
     let plan = $state<string | undefined>("free");
+    let toolbarPeriod = $state<string | undefined>("week");
 
     const views = [
         { value: "list", label: "List" },
@@ -79,6 +80,21 @@
         <SegmentedControl label="Small" size="sm" options={views} bind:value={small} />
         <SegmentedControl label="Medium" options={views} bind:value={medium} />
         <SegmentedControl label="Large" size="lg" options={views} bind:value={large} />
+    </div>
+{:else if exampleIndex === 5}
+    <div class="flex w-full flex-wrap items-center justify-between gap-3" data-testid="segmented-demo-toolbar">
+        <h3 class="text-base font-semibold text-headline">Bookings</h3>
+        <SegmentedControl
+            label="Period"
+            fullWidth={false}
+            options={[
+                { value: "day", label: "Day" },
+                { value: "week", label: "Week" },
+                { value: "month", label: "Month" },
+                { value: "year", label: "This year" },
+            ]}
+            bind:value={toolbarPeriod}
+        />
     </div>
 {:else}
     <div class="w-full space-y-4">

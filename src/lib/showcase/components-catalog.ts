@@ -6355,7 +6355,7 @@ pushToast({
                         required: false,
                         defaultValue: "true",
                         description:
-                            "Equal-width segments that fill the row. Off: each segment is as wide as its label.",
+                            "Equal-width segments that fill the container, for a form or a card. Off: each segment is as wide as its label; use it beside other items in a flex row or toolbar, where on takes the whole row. Either way the control keeps one row, 3.5rem a segment at the least, and folds into rows only in a container narrower than that, as with zoomed text.",
                     },
                     {
                         name: "name",
@@ -6473,6 +6473,15 @@ pushToast({
     bind:value={plan}
 />
 <SegmentedControl label="View" options={views} value="month" disabled />`,
+                    },
+                    {
+                        title: "In a toolbar",
+                        description:
+                            "Beside a heading in a flex row: fullWidth={false}, and a row that wraps so the control gets a line of its own where both do not fit",
+                        code: `<div class="flex flex-wrap items-center justify-between gap-3">
+    <h3>Bookings</h3>
+    <SegmentedControl label="Period" fullWidth={false} options={periods} bind:value={period} />
+</div>`,
                     },
                 ],
             },
