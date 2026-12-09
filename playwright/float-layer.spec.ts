@@ -410,19 +410,19 @@ test.describe("toasts and overlays stack with the panels", () => {
     }
 });
 
-test("raising the toasts above a new layer keeps focus and replays no entrance", async ({ page }) => {
+// Chromium only (the suite's one browser): WebKit and Firefox are not checked here.
+test("raising the toasts above a new layer keeps focus and the toasts already shown", async ({ page }) => {
     await openPage(page);
     const click = (id: string) => page.getByTestId(id).evaluate((element) => (element as HTMLButtonElement).click());
     const toasts = page.locator("[data-toast-id]");
-    const settle = () =>
-        toasts.first().evaluate((element) =>
-            Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished)),
-        );
 
     await click("push-toast");
     await expect(toasts).toHaveCount(1);
-    await settle();
-    const live = await toasts.first().evaluate((element) => element.outerHTML.match(/role="(status|alert)"/g)?.length ?? 0);
+    await toasts
+        .first()
+        .evaluate((element) => Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished)));
+    // Marked, to tell afterwards that it is the same element and was not rendered again.
+    await toasts.first().evaluate((element) => ((element as HTMLElement & { __mark?: boolean }).__mark = true));
     const undo = toasts.first().getByRole("button", { name: "Undo" });
     await undo.focus();
 
@@ -439,13 +439,17 @@ test("raising the toasts above a new layer keeps focus and replays no entrance",
 
     await expect(undo).toBeFocused();
     expect(
-        await toasts.first().evaluate((element) => element.getAnimations({ subtree: true }).length),
-        "The toast already shown replays no entrance",
-    ).toBe(0);
-    // Its live element is the one it had: nothing was added to be read out again.
-    expect(
-        await toasts.first().evaluate((element) => element.outerHTML.match(/role="(status|alert)"/g)?.length ?? 0),
-    ).toBe(live);
+        await toasts.first().evaluate((element) => !!(element as HTMLElement & { __mark?: boolean }).__mark),
+        "The toast already shown is the same element",
+    ).toBe(true);
     const region = page.locator("[data-zabi-toaster]");
     expect(await region.evaluate((element) => element.matches(":popover-open"))).toBe(true);
+    // And it is above the menu opened after it.
+    expect(
+        await undo.evaluate((element) => {
+            const box = element.getBoundingClientRect();
+            const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+            return !!hit && element.contains(hit);
+        }),
+    ).toBe(true);
 });

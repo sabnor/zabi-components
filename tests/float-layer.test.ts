@@ -16,6 +16,9 @@ import DropdownOptionsHarness from "./fixtures/DropdownOptionsHarness.svelte";
 
 afterEach(() => {
     cleanup();
+    if (Object.getOwnPropertyDescriptor(document, "adoptedStyleSheets")?.configurable) {
+        delete (document as Partial<Document> & { adoptedStyleSheets?: unknown }).adoptedStyleSheets;
+    }
     vi.restoreAllMocks();
     delete (HTMLElement.prototype as Partial<HTMLElement>).showPopover;
     delete (HTMLElement.prototype as Partial<HTMLElement>).hidePopover;
@@ -251,41 +254,111 @@ describe("liftOverlay (Modal, Drawer, BottomSheet, SlideUp, PhotoViewer, the toa
         expect(node.hasAttribute("data-float-overlay")).toBe(false);
     });
 
-    it("keeps the toasts above a panel or an overlay lifted after them", () => {
+    /** Shows and hides, in order, as `show:name` and `hide:name`. */
+    function logged() {
         const api = stubPopover();
         stubSheets();
-        const order: Element[] = [];
+        const log: string[] = [];
+        const name = (element: Element) => element.getAttribute("data-name") ?? element.tagName;
         api.show.mockImplementation(function (this: HTMLElement) {
             api.open.add(this);
-            order.push(this);
+            log.push(`show:${name(this)}`);
         });
-        const toaster = document.createElement("div");
-        document.body.append(toaster);
+        api.hide.mockImplementation(function (this: HTMLElement) {
+            api.open.delete(this);
+            log.push(`hide:${name(this)}`);
+        });
+        return { api, log };
+    }
+    function named(name: string, parent: Element = document.body) {
+        const element = document.createElement("div");
+        element.setAttribute("data-name", name);
+        parent.append(element);
+        return element;
+    }
+
+    it("keeps the toasts above a panel or an overlay lifted after them", () => {
+        const { api, log } = logged();
+        const toaster = named("toaster");
+        named("toast", toaster);
         const toasts = liftOverlay(toaster, { keepOnTop: true })!;
 
-        const modal = document.createElement("div");
-        document.body.append(modal);
-        const overlay = liftOverlay(modal)!;
-        expect(order.at(-1)).toBe(toaster);
+        log.length = 0;
+        const overlay = liftOverlay(named("modal"))!;
+        // Hidden and shown again straight after, in the same task: never laid out hidden.
+        expect(log).toEqual(["show:modal", "hide:toaster", "show:toaster"]);
 
+        log.length = 0;
         const { frame, layer } = layerWithPanel();
+        layer.setAttribute("data-name", "panel");
         vi.spyOn(frame, "getBoundingClientRect").mockReturnValue(rect(0, 0, 100, 40));
         const panel = liftLayer(layer, { frame })!;
-        expect(order.at(-1)).toBe(toaster);
-        // Shown again in the same task: never hidden long enough to lose focus or an animation.
+        expect(log).toEqual(["show:panel", "hide:toaster", "show:toaster"]);
         expect(api.open.has(toaster)).toBe(true);
 
         // A new toast: raised again.
-        order.length = 0;
+        log.length = 0;
         toasts.raise();
-        expect(order).toEqual([toaster]);
+        expect(log).toEqual(["hide:toaster", "show:toaster"]);
 
         panel.close();
         overlay.close();
         toasts.close();
         // Closed, it is no longer raised.
-        order.length = 0;
-        liftOverlay(modal)!.close();
-        expect(order).toEqual([modal]);
+        log.length = 0;
+        liftOverlay(named("other"))!.close();
+        expect(log).toEqual(["show:other", "hide:other"]);
+    });
+
+    it("does not raise an empty toast region, nor one above a panel lifted from inside it", () => {
+        const { log } = logged();
+        const toaster = named("toaster");
+        const toasts = liftOverlay(toaster, { keepOnTop: true })!;
+        log.length = 0;
+        const overlay = liftOverlay(named("modal"))!;
+        expect(log).toEqual(["show:modal"]);
+
+        // A toast with a menu of its own: the menu stays above it.
+        const frame = named("frame", toaster);
+        const layer = named("panel", frame);
+        named("menu", layer);
+        vi.spyOn(frame, "getBoundingClientRect").mockReturnValue(rect(0, 0, 100, 40));
+        log.length = 0;
+        const panel = liftLayer(layer, { frame })!;
+        expect(log).toEqual(["show:panel"]);
+        panel.close();
+        overlay.close();
+        toasts.close();
+    });
+
+    it("shows again, above the overlay, a panel lifted inside it before it", () => {
+        const { log } = logged();
+        const root = named("drawer");
+        const frame = named("frame", root);
+        const layer = named("panel", frame);
+        named("menu", layer);
+        vi.spyOn(frame, "getBoundingClientRect").mockReturnValue(rect(0, 0, 100, 40));
+        const panel = liftLayer(layer, { frame })!;
+        log.length = 0;
+        const overlay = liftOverlay(root)!;
+        expect(log).toEqual(["show:drawer", "hide:panel", "show:panel"]);
+        panel.close();
+        overlay.close();
+    });
+
+    it("shows a lifted overlay again when a move in the DOM hid it", async () => {
+        const { api } = logged();
+        const root = named("modal");
+        const overlay = liftOverlay(root)!;
+        // The browser hides a popover that is moved: what it does, and the event it sends.
+        api.open.delete(root);
+        root.dispatchEvent(Object.assign(new Event("toggle"), { newState: "closed" }));
+        await Promise.resolve();
+        expect(api.open.has(root)).toBe(true);
+        // Closed on purpose, it stays closed.
+        overlay.close();
+        root.dispatchEvent(Object.assign(new Event("toggle"), { newState: "closed" }));
+        await Promise.resolve();
+        expect(api.open.has(root)).toBe(false);
     });
 });

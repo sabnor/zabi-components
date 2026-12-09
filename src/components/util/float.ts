@@ -187,6 +187,8 @@ const POINTER_RULE = `@layer base {
         margin: 0; padding: 0; border: 0; overflow: visible;
         color: inherit; background-color: transparent;
     }
+    [data-float-overlay]:popover-open, [data-float-layer^="top"] { margin: 0 !important; border-width: 0 !important; }
+    [data-float-overlay]::backdrop, [data-float-layer^="top"]::backdrop { display: none !important; }
 }`;
 let pointerRuleAdded = false;
 function addPointerRule(): boolean {
@@ -378,6 +380,10 @@ function reshow(element: HTMLElement): void {
 function raiseKept(except?: HTMLElement): void {
     for (const element of kept) {
         if (element === except || !element.isConnected) continue;
+        // A panel lifted from inside a toast (its own content) stays above it.
+        if (except && element.contains(except)) continue;
+        // Nothing to show: an empty toast region is raised with the next toast.
+        if (!element.firstElementChild) continue;
         try {
             if (!element.matches(":popover-open")) continue;
             reshow(element);
@@ -428,9 +434,37 @@ export function liftOverlay(node: HTMLElement, options: OverlayOptions = {}): Li
         node.removeAttribute("data-float-overlay");
         return null;
     }
+    // Panels (or a nested overlay) lifted inside it in the same update were
+    // shown before it, and would be under its backdrop: shown again, in order.
+    for (const inner of node.querySelectorAll<HTMLElement>("[data-float-layer^='top'], [data-float-overlay]")) {
+        try {
+            if (inner.matches(":popover-open")) reshow(inner);
+        } catch {
+            // Gone meanwhile.
+        }
+    }
     if (options.keepOnTop) kept.add(node);
-    raiseKept(node);
+    // A new toast is on top already; anything else goes under the toasts.
+    else raiseKept(node);
     let closed = false;
+    // Moving an open popover in the DOM (a portal given a new target, a keyed
+    // list reordered) hides it, and it would stay hidden while its focus trap
+    // and scroll lock went on: shown again where it now is.
+    const onToggle = (event: Event) => {
+        if (closed || (event as Event & { newState?: string }).newState !== "closed") return;
+        queueMicrotask(() => {
+            if (closed || !node.isConnected) return;
+            try {
+                if (!node.matches(":popover-open")) {
+                    node.showPopover();
+                    if (!options.keepOnTop) raiseKept(node);
+                }
+            } catch {
+                // Not showable here.
+            }
+        });
+    };
+    node.addEventListener("toggle", onToggle);
     return {
         raise() {
             if (closed || !node.isConnected) return;
@@ -445,6 +479,7 @@ export function liftOverlay(node: HTMLElement, options: OverlayOptions = {}): Li
         close() {
             if (closed) return;
             closed = true;
+            node.removeEventListener("toggle", onToggle);
             kept.delete(node);
             try {
                 if (node.isConnected && node.matches(":popover-open")) node.hidePopover();
