@@ -31,6 +31,8 @@ Whenever token or CSS import API surface changes, include:
 - Token `--duration-reveal` (600ms; `0s` under reduced motion, like the other durations): the length of an
   entrance, and of a reveal where there are no scroll-driven animations. Added to `theme`, `theme-only`, `css` and
   `colors`; no token is renamed or removed and no package export changes.
+- `topLayer` on `Dropdown`, `Select`, `Combobox`, `MultiSelect`, `ColorPicker` and `Tooltip` (default `true`):
+  `false` keeps the panel in the page's flow, as before this release.
 
 ### Site
 
@@ -42,6 +44,30 @@ Whenever token or CSS import API surface changes, include:
 
 ### Fixed
 
+- Floating panels are no longer covered or cut off by what is around their trigger. `Dropdown`'s menu (and with it
+  `Select`'s list), `Combobox`'s and `MultiSelect`'s lists, `ColorPicker`'s panel, `NavigationMenu`'s panels and
+  `Tooltip`'s bubble were placed in the page's flow with a z-index, so an ancestor that forms a stacking context (a
+  running transform or opacity animation, `filter`, `will-change`, `contain`, `isolation`) painted later siblings over
+  them, and an `overflow: hidden` ancestor clipped them: a scroll-driven reveal covered a MultiSelect's list with the
+  next tile. They now open in the browser's top layer with the Popover API (`popover="manual"`), in a wrapper kept
+  over the box they were positioned against, so their width, offset, radius, shadow, height limit and animations are
+  the ones they had. Each component still decides when it opens and closes: Escape, the outside press, focus and Tab
+  order are unchanged, and the panel stays in the DOM where it was declared, so it keeps its ARIA links, a dialog's
+  focus trap and an inherited `.dark` or `dir`. It is placed above a Modal, Drawer or BottomSheet opened before it.
+  While open, the layer is checked once a frame and follows the trigger when it moves for any reason (a scroll, a
+  resize, content added above it, an animation); a trigger scrolled right out of the boxes around it takes its panel
+  with it, cut where they end. In the top layer `Combobox` and `MultiSelect` also open their list above the field
+  when only that side has room, and limit its height when neither has. Where the Popover API is missing (an older
+  browser, jsdom) or with `topLayer={false}`, the panels stay in the flow, positioned exactly as before. The
+  sidebar's profile flyout already moved itself to `<body>` and is unchanged. So that they still cover the panels
+  as their z-index did, the overlays and the toasts are in the top layer too while they are open: `Modal` (and
+  `ConfirmDialog`), `Drawer`, `BottomSheet`, `SlideUp`, `PhotoViewer`, the `Toaster`'s region and a viewport `Toast`.
+  An overlay opened while a panel is open is above it, a panel opened inside an overlay is above that overlay, and
+  the toasts are shown again above anything opened after them, keeping focus and their animations. Their classes,
+  focus traps, scroll lock and backdrops are unchanged, and without the Popover API they keep their z-index. Known
+  limit: under an ancestor `scale()` or `zoom` a panel no longer scales with its trigger.
+- `MultiSelect`: once the chips wrap, the text field goes on after the last chip when there is room there. The chips'
+  list took the whole width of the box and pushed the field to an empty third row.
 - `Stepper`: with `layout="auto"` (the default), six long labels broke inside their words at 600 to 768px ("Betalningsuppg / ifter") and spilled 4px, which scrolled the page sideways. `auto` now turns full only where the labels fit: 30rem as before for a few short labels, more for long ones. The width is worked out from the labels' length, so the server's markup already has it and the layout does not change as the page hydrates.
 - `Chip`: a label longer than the row it is in made the page scroll sideways at 280 to 320px. A chip is now never wider than its row or cell, and a label cut with an ellipsis gets a `title` with the whole label while it is cut. The `title` is on the label itself, not the control, so a screen reader reads the name once, as before. A chip stays one line, at the same fixed heights.
 - `AvatarGroup`: a `max` larger than the row had room for (`max={12}` at size `lg` in a 280 to 430px column) made the page scroll sideways. Once the page runs, the group shows as many avatars as fit, never more than `max`, and the "+N" counts the rest and names them as before. The server and the first render still show `max`. As an item of a flex row it keeps the width of its avatars, as before; with `class="min-w-0"` it fits that row too.

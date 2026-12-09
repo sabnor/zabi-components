@@ -12,12 +12,14 @@
     } from "../util/dropdown.js";
     import type { BottomSheetSnap } from "../util/bottom-sheet.js";
     import {
+        measureFit,
         measurePlacement,
         unfitted,
         watchViewport,
         type PanelPlacement,
     } from "../util/fit-in-viewport.js";
     import { isInsideToastRegion } from "../util/focus-utils.js";
+    import { liftLayer } from "../util/float.js";
     import BottomSheet from './BottomSheet.svelte';
     import DropdownItem from './DropdownItem.svelte';
 
@@ -53,6 +55,11 @@
          * stays as it is.
          */
         fullWidth?: boolean;
+        /**
+         * The pop-over menu opens in the browser's top layer, so no transformed,
+         * animated or clipping ancestor can cover or cut it. False keeps it in the page's flow.
+         */
+        topLayer?: boolean;
         /** Heading of the sheet. Without it, `ariaLabel` is. */
         sheetTitle?: string;
         /**
@@ -93,6 +100,7 @@
         placement = 'bottom-start',
         presentation = 'popover',
         fullWidth = false,
+        topLayer = true,
         sheetTitle = undefined,
         sheetSnap = undefined,
         sheetFit = false,
@@ -515,6 +523,11 @@
 
     // Runs after the menu is in the DOM and before the browser paints it, so
     // it is never seen on the wrong side; then again when the screen changes.
+    //
+    // In the top layer (`topLayer`, where the browser has the Popover API) no
+    // box around the menu clips it, so only the screen decides: the side and
+    // the limits, never `fixed`. The layer itself follows the trigger.
+    let layerElement = $state<HTMLElement | null>(null);
     $effect(() => {
         const side = preferred;
         if (!isOpen || !menuElement || !rootEl) {
@@ -523,13 +536,16 @@
         }
         const anchor = rootEl;
         const panel = menuElement;
+        let layer: ReturnType<typeof liftLayer> = null;
         const update = () => {
-            measured = measurePlacement(anchor, panel, side, {
-                margin: VIEWPORT_MARGIN,
-                gap: triggerGap(panel),
-            });
+            const options = { margin: VIEWPORT_MARGIN, gap: triggerGap(panel) };
+            measured = layer
+                ? { ...measureFit(anchor, panel, side, options), fixed: null }
+                : measurePlacement(anchor, panel, side, options);
         };
+        if (topLayer && layerElement) layer = liftLayer(layerElement, { frame: anchor, onplace: update });
         update();
+        if (layer) return () => layer?.close();
         return watchViewport(update, panel);
     });
 
@@ -635,6 +651,9 @@
         does. A scrollbar on the panel was drawn in the panel's square box, on
         and outside its 16px corners; the list is 9px inside them (the panel's
         padding and border), and a header (Select's search field) stays put. -->
+        <!-- The layer: display: contents until it is lifted into the top
+        layer, where it is kept over the host (see util/float.ts). -->
+        <div bind:this={layerElement} data-float-layer style="display: contents">
         <div
             bind:this={menuElement}
             class={dropdownContentClasses()}
@@ -678,6 +697,7 @@
             >
             {@render items()}
             </div>
+        </div>
         </div>
     {/if}
 </div>

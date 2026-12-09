@@ -89,6 +89,11 @@
          * keeps the half-height sheet.
          */
         sheetFit?: boolean;
+        /**
+         * The list opens in the browser's top layer, so no transformed, animated
+         * or clipping ancestor can cover or cut it. False keeps it in the page's flow.
+         */
+        topLayer?: boolean;
         noResultsText?: string;
         isLoading?: boolean;
         loadingText?: string;
@@ -132,6 +137,7 @@
         menuWidth = "100%",
         presentation = "auto",
         sheetFit = true,
+        topLayer = true,
         noResultsText,
         isLoading = false,
         loadingText,
@@ -525,6 +531,7 @@
         ariaLabelledby={strings?.listLabel || label ? undefined : (restProps["aria-labelledby"] as string | undefined)}
         menuRole="listbox"
         fullWidth
+        {topLayer}
         presentation={presentation === "native" ? "popover" : presentation}
         sheetTitle={label || text.placeholder}
         sheetCloseLabel={text.closeLabel}

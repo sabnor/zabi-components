@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { topLayerOverlay } from "../util/float.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import type { Snippet } from 'svelte';
     import {
@@ -233,6 +234,7 @@
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <div
         class="group/overlay fixed inset-0 z-modal cursor-pointer bg-overlay"
+        use:topLayerOverlay
         style:z-index={depth > 0 ? `calc(var(--z-modal) + ${depth})` : undefined}
         data-overlay-depth={depth}
         onclick={handleBackdropClick}

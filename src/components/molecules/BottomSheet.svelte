@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { topLayerOverlay } from "../util/float.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import type { Snippet } from "svelte";
     import type { HTMLAttributes } from "svelte/elements";
@@ -532,6 +533,7 @@ a background is dropped there, and the grip would be gone. -->
         style:z-index={depth > 0 ? `calc(var(--z-modal) + ${depth})` : undefined}
         data-overlay-depth={depth}
         use:portalTo={portal}
+        use:topLayerOverlay
         onclick={handleBackdropClick}
         onkeydown={handleKeydown}
         role="presentation"
