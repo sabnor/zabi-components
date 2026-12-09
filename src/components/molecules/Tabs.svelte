@@ -77,6 +77,16 @@
     /** Physical sides, since a mask is drawn in physical directions. */
     let fadeLeft = $state(false);
     let fadeRight = $state(false);
+    /**
+     * Whether the tabs fit, once measured: then the list neither scrolls nor
+     * clips and keeps no room past the row's end (see the style block).
+     * Null before it is measured (the server, the first render), when the
+     * list is drawn exactly as it always was.
+     */
+    let fits = $state<boolean | null>(null);
+
+    /** The focus ring's room at the end, which the list has only while it scrolls. */
+    const END_ROOM = 4;
 
     /** Room kept between a revealed tab and the edge: the fade, and the tab's focus ring. */
     const REVEAL_MARGIN = 32;
@@ -85,11 +95,18 @@
         const list = listElement;
         if (!list) return;
         const hidden = list.scrollWidth - list.clientWidth;
-        if (hidden <= 1) {
+        // Whether they fit is counted against the same content width in both
+        // states: a scrolling list has END_ROOM more padding at the end, which
+        // is not tabs. Untracked: the effects that call this must not re-run
+        // (and reveal the tab again) because it changed `fits`.
+        const room = untrack(() => fits) === false ? END_ROOM : 0;
+        if (hidden - room <= 1) {
+            fits = true;
             fadeLeft = false;
             fadeRight = false;
             return;
         }
+        fits = false;
         // Right to left, `scrollLeft` runs from 0 down to minus the hidden width.
         const rtl = getComputedStyle(list).direction === "rtl";
         const fromLeft = rtl ? hidden + list.scrollLeft : list.scrollLeft;
@@ -319,6 +336,8 @@
         tabindex="-1"
         data-fade-left={fadeLeft ? "" : undefined}
         data-fade-right={fadeRight ? "" : undefined}
+        data-fits={fits === true ? "" : undefined}
+        data-scrolls={fits === false ? "" : undefined}
         onfocusin={handleFocusIn}
         onscroll={updateFades}
     >
@@ -382,6 +401,25 @@
         overflow-y: hidden;
         overscroll-behavior-x: contain;
         scrollbar-width: none;
+    }
+
+    /*
+     * The ring room at the end reached 4px past the row, and a row as wide
+     * as the page made the page scroll 4px sideways. A list whose tabs fit
+     * has nothing to scroll, so it does not need to be a scroll box: it
+     * stops at the row's end and does not clip, so the ring of the last tab
+     * is drawn whole, as ink that takes no room. Its tabs have exactly the
+     * width they had (the content box is the same), `fullWidth` too. A list
+     * that scrolls keeps its room at the end inside the row instead.
+     */
+    .tabs-list[data-scrolls] {
+        margin-inline-end: 0;
+    }
+
+    .tabs-list[data-fits] {
+        margin-inline-end: 0;
+        padding-inline-end: 0;
+        overflow: visible;
     }
 
     .tabs-list::-webkit-scrollbar {

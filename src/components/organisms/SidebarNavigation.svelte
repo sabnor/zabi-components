@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { cutTitle } from "../util/cut-title.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { zabiStringsFor, zabiCommonStrings } from "../util/zabi-strings.js";
     import Badge from "../atoms/Badge.svelte";
@@ -426,7 +427,7 @@
                                     <span class={iconContainerClasses} aria-hidden="true">
                                         <TriggerIcon size={17} />
                                     </span>
-                                    <span class="truncate text-sm text-inherit">
+                                    <span class="truncate text-sm text-inherit" {@attach cutTitle}>
                                         {searchValue || searchPlaceholder}
                                     </span>
                                 </span>

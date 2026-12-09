@@ -172,6 +172,22 @@ test.describe("AppBar at 360px", () => {
         );
         const snapshot = await page.getByTestId("lab-appbar").ariaSnapshot();
         expect(snapshot).toContain("79 poäng, The Bishops Arms på Vasagatan");
+        // While it is cut, the whole of it is the heading's title, for the eye
+        // (a pointer resting on it shows it).
+        const heading = page.getByRole("heading", { level: 1 });
+        await expect(heading).toHaveAttribute("title", "79 poäng, The Bishops Arms på Vasagatan");
+        // And not read twice: a title that is the heading's own name is no
+        // description of it in the browser's accessibility tree.
+        const cdp = await page.context().newCDPSession(page);
+        const { nodes } = await cdp.send("Accessibility.getFullAXTree");
+        const node = nodes.find((n) => !n.ignored && n.role?.value === "heading" && n.name?.value === "79 poäng, The Bishops Arms på Vasagatan");
+        expect(node).toBeDefined();
+        expect(node!.description?.value ?? "").toBe("");
+    });
+
+    test("a title that fits has no title attribute", async ({ page }) => {
+        await gotoLab(page, `title=${encodeURIComponent("Pubar")}`);
+        expect((await measure(page)).cut).toBe(false);
         await expect(page.getByRole("heading", { level: 1 })).not.toHaveAttribute("title", /.*/);
     });
 

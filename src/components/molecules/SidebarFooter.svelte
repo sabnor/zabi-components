@@ -4,6 +4,7 @@
     import type { Snippet } from "svelte";
     import { fixedSidebarFlyout } from "../util/fixed-sidebar-flyout.js";
     import { cn } from "../util/cn.js";
+    import { cutTitle } from "../util/cut-title.js";
     import { DEFAULT_SIDEBAR_FOOTER_STRINGS, type SidebarFooterStrings } from "../util/sidebar.js";
 
     interface Props {
@@ -116,12 +117,12 @@
                         {#if !collapsed}
                             <span class="min-w-0">
                                 <span
-                                    class="block truncate text-sm font-semibold {getTextToneClass()}"
+                                    class="block truncate text-sm font-semibold {getTextToneClass()}" {@attach cutTitle}
                                 >
                                     {profileName}
                                 </span>
                                 <span
-                                    class="block truncate text-xs {getTextToneClass(true)}"
+                                    class="block truncate text-xs {getTextToneClass(true)}" {@attach cutTitle}
                                 >
                                     {profileEmail}
                                 </span>

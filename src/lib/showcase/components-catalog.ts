@@ -9649,7 +9649,7 @@ pushToast({
                         required: false,
                         defaultValue: "md",
                         description:
-                            "Size of the markers (24, 32 and 40px at the default text size) and the text. A step that can be pressed is a 44px target on a touch screen at every size in the full layout. In the compact layout the segments share the width: with interactive they are narrower than 44px from seven steps on a 320px screen and from eight at 375px, so keep to six there. layout auto suits about five short labels.",
+                            "Size of the markers (24, 32 and 40px at the default text size) and the text. A step that can be pressed is a 44px target on a touch screen at every size in the full layout. In the compact layout the segments share the width: with interactive they are narrower than 44px from seven steps on a 320px screen and from eight at 375px, so keep to six there. With long labels, layout auto turns compact sooner.",
                     },
                     {
                         name: "layout",
@@ -9657,7 +9657,7 @@ pushToast({
                         required: false,
                         defaultValue: "auto",
                         description:
-                            "full draws every step with its marker and label; compact draws one line of text under a segmented bar. auto is compact while the Stepper itself is narrower than 30rem and full from there, whatever the width of the screen.",
+                            "full draws every step with its marker and label; compact draws one line of text under a segmented bar. auto is compact while the Stepper itself is narrower than 30rem, or than its labels need to keep every word whole when that is more, and full from there, whatever the width of the screen.",
                     },
                     {
                         name: "interactive",
@@ -10057,7 +10057,7 @@ pushToast({
                         required: false,
                         defaultValue: "4",
                         description:
-                            "How many are shown before the rest become +N. Below 1 is 1. One person too many is shown and not counted, so there is never a +1.",
+                            "How many are shown before the rest become +N. Below 1 is 1. One person too many is shown and not counted, so there is never a +1. Fewer are shown when the row has no room for this many.",
                     },
                     {
                         name: "size",

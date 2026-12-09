@@ -1586,7 +1586,7 @@ export interface StepperProps extends Omit<HTMLAttributes<HTMLElement>, 'class'>
     current?: number;
     /** Size of the markers and the text. */
     size?: SizeVariant;
-    /** `auto` is compact while the Stepper itself is narrower than 30rem. */
+    /** `auto` is compact while the Stepper itself is narrower than 30rem, or than its labels need, if more. */
     layout?: StepperLayout;
     /** Makes the completed steps buttons that go back to that step. */
     interactive?: boolean;
@@ -1663,7 +1663,7 @@ export interface AvatarProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'clas
 export interface AvatarGroupProps extends Omit<HTMLAttributes<HTMLUListElement>, 'class' | 'aria-label'> {
     /** The people, in the order they are shown. */
     people: AvatarPerson[];
-    /** How many are shown before the rest become "+N". */
+    /** How many are shown before the rest become "+N"; fewer when the row has no room for this many. */
     max?: number;
     /** Diameter of each avatar: 24, 32 and 48px at the default text size. */
     size?: AvatarSize;

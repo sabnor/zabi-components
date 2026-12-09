@@ -12,6 +12,7 @@
         clampStep,
         normalizeSteps,
         stepState,
+        stepperFullWidth,
         type StepperItem,
         type StepperStep,
         type StepperStepState,
@@ -36,7 +37,9 @@
         /**
          * `full` draws every step with its marker and label; `compact` draws
          * one line of text under a segmented bar. `auto` is compact while the
-         * Stepper itself is narrower than 30rem, and full from there.
+         * Stepper itself is narrower than 30rem, or than its labels need to
+         * keep every word whole when that is more (worked out from their
+         * length, so it is the same on the server), and full from there.
          */
         layout?: "auto" | "full" | "compact";
         /**
@@ -83,6 +86,12 @@
     /** The step shown as current: `current` held within the steps. */
     const shown = $derived(clampStep(current, items.length));
     const currentStep = $derived(items[shown]);
+    /**
+     * Where `auto` turns full, in rem: 30, or what the labels need when that
+     * is more. Six long labels would otherwise break inside their words at
+     * 600px. Only `auto` reads it.
+     */
+    const fullFrom = $derived(layout === "auto" ? stepperFullWidth(items, size) : 30);
 
     /** What a step is drawn in: a button while it can be pressed, a span otherwise. */
     const bodies: (HTMLElement | undefined)[] = $state([]);
@@ -153,57 +162,61 @@
         aria-label={restProps["aria-labelledby"] ? undefined : label}
         {...restProps}
     >
-        <div class="stepper-frame">
-            <!-- The one list, in both layouts: the compact layout draws its
-            markers as the segments of a bar and clips the text, so a screen
-            reader reads the same steps either way. `role`, because a list
-            without bullets loses its role in Safari. -->
-            <ol class="stepper-list" role="list">
-                {#each items as step, index (index)}
-                    {@const state = stepState(index, shown)}
-                    <li
-                        class="stepper-step"
-                        data-state={state}
-                        aria-current={state === "current" ? "step" : undefined}
-                    >
-                        {#if interactive && state === "completed"}
-                            <button
-                                bind:this={bodies[index]}
-                                type="button"
-                                class="stepper-body focus-ring"
-                                onclick={() => go(index)}
-                            >
-                                {@render content(step, index, state)}
-                            </button>
-                        {:else}
-                            <!-- Never a Tab stop: -1, so that a step can take
-                            focus from the button that was pressed to reach it. -->
-                            <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-                            <span
-                                bind:this={bodies[index]}
-                                class="stepper-body focus-ring"
-                                tabindex={interactive ? -1 : undefined}
-                            >
-                                {@render content(step, index, state)}
-                            </span>
-                        {/if}
-                        {#if index < items.length - 1}
-                            <span class="stepper-connector" aria-hidden="true"></span>
-                        {/if}
-                    </li>
-                {/each}
-            </ol>
-            <!-- What the compact layout shows instead of the labels. Not in
-            the layout at all in the full one, and never read: the list says it. -->
-            <div class="stepper-summary" aria-hidden="true" data-stepper-summary>
-                <p class="stepper-summary-line">
-                    <span>{text.position(shown + 1, items.length)}</span>
-                    <span>—</span>
-                    <span class="stepper-summary-label">{currentStep.label}</span>
-                </p>
-                {#if currentStep.description}
-                    <p class="stepper-summary-description">{currentStep.description}</p>
-                {/if}
+        <!-- The gauge is the box the container query measures, scaled so that
+        its 30rem is where the full layout fits (see the style block). -->
+        <div class="stepper-gauge" style:--zabi-stepper-full={fullFrom === 30 ? undefined : fullFrom}>
+            <div class="stepper-frame">
+                <!-- The one list, in both layouts: the compact layout draws its
+                markers as the segments of a bar and clips the text, so a screen
+                reader reads the same steps either way. `role`, because a list
+                without bullets loses its role in Safari. -->
+                <ol class="stepper-list" role="list">
+                    {#each items as step, index (index)}
+                        {@const state = stepState(index, shown)}
+                        <li
+                            class="stepper-step"
+                            data-state={state}
+                            aria-current={state === "current" ? "step" : undefined}
+                        >
+                            {#if interactive && state === "completed"}
+                                <button
+                                    bind:this={bodies[index]}
+                                    type="button"
+                                    class="stepper-body focus-ring"
+                                    onclick={() => go(index)}
+                                >
+                                    {@render content(step, index, state)}
+                                </button>
+                            {:else}
+                                <!-- Never a Tab stop: -1, so that a step can take
+                                focus from the button that was pressed to reach it. -->
+                                <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+                                <span
+                                    bind:this={bodies[index]}
+                                    class="stepper-body focus-ring"
+                                    tabindex={interactive ? -1 : undefined}
+                                >
+                                    {@render content(step, index, state)}
+                                </span>
+                            {/if}
+                            {#if index < items.length - 1}
+                                <span class="stepper-connector" aria-hidden="true"></span>
+                            {/if}
+                        </li>
+                    {/each}
+                </ol>
+                <!-- What the compact layout shows instead of the labels. Not in
+                the layout at all in the full one, and never read: the list says it. -->
+                <div class="stepper-summary" aria-hidden="true" data-stepper-summary>
+                    <p class="stepper-summary-line">
+                        <span>{text.position(shown + 1, items.length)}</span>
+                        <span>—</span>
+                        <span class="stepper-summary-label">{currentStep.label}</span>
+                    </p>
+                    {#if currentStep.description}
+                        <p class="stepper-summary-description">{currentStep.description}</p>
+                    {/if}
+                </div>
             </div>
         </div>
         {#if !inGroup}
@@ -265,7 +278,22 @@
         }
     }
 
+    /*
+     * `auto` turns full where the labels fit, which is 30rem or more, but a
+     * container query takes no variable. So the query measures this box,
+     * whose content is 30/n of the Stepper's width when the labels need n
+     * rem: the rest is padding at the end. The frame reaches over that
+     * padding with a negative margin, so it is as wide as the Stepper and
+     * nothing overflows. "The gauge is under 30rem" is "the Stepper is under
+     * n rem", in one query.
+     */
+    .stepper-gauge {
+        container-type: inline-size;
+        padding-inline-end: calc(100% * (1 - 30 / var(--zabi-stepper-full, 30)));
+    }
+
     .stepper-frame {
+        margin-inline-end: calc(-100% * (var(--zabi-stepper-full, 30) / 30 - 1));
         --zabi-stepper-row: max(var(--zabi-stepper-min-row), var(--zabi-stepper-marker));
         --zabi-stepper-gap: 0px;
         --zabi-stepper-step-flex: 1 1 auto;
@@ -308,7 +336,8 @@
         --zabi-stepper-text-space: nowrap;
     }
 
-    /* COMPACT, again: in rem, so enlarged text goes compact sooner. */
+    /* COMPACT, again: in rem, so enlarged text goes compact sooner. The
+       gauge is the container here, so 30rem stands for `--zabi-stepper-full`. */
     @container (width < 30rem) {
         .stepper[data-layout="auto"] .stepper-frame {
             --zabi-stepper-row: max(var(--zabi-stepper-min-row), var(--zabi-stepper-bar));
@@ -316,7 +345,7 @@
             --zabi-stepper-step-flex: 1 1 0;
             --zabi-stepper-last-flex: 1 1 0;
             --zabi-stepper-body-size: 100%;
-        --zabi-stepper-body-least: 0px;
+            --zabi-stepper-body-least: 0px;
             --zabi-stepper-marker-inline: 100%;
             --zabi-stepper-marker-block: var(--zabi-stepper-bar);
             --zabi-stepper-marker-edge: 1px;

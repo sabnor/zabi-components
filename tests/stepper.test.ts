@@ -8,6 +8,7 @@ import {
     clampStep,
     normalizeSteps,
     stepState,
+    stepperFullWidth,
 } from "../src/components/util/stepper";
 import StepperHarness from "./fixtures/StepperHarness.svelte";
 
@@ -72,6 +73,32 @@ describe("stepper helpers", () => {
             "Step 3 of 3: Result, upcoming",
         );
         expect(STEPPER_STRINGS.announcement(2, 3, "Ratings")).toBe("Step 2 of 3: Ratings");
+    });
+
+    it("turns full at 30rem for a few short labels, as it always has", () => {
+        expect(stepperFullWidth(normalizeSteps(["Details", "Ratings", "Done"]))).toBe(30);
+        expect(stepperFullWidth([])).toBe(30);
+    });
+
+    it("turns full later for labels that would break inside their words at 30rem", () => {
+        const six = normalizeSteps([
+            "Uppgifter",
+            "Leveransadress",
+            "Betalningsuppgifter",
+            "Granska beställning",
+            "Bekräftelse",
+            "Klart",
+        ]);
+        // These six need 57.9rem in the system font (measured in Chromium); the estimate is a little more.
+        const width = stepperFullWidth(six);
+        expect(width).toBeGreaterThanOrEqual(58);
+        expect(width).toBeLessThan(70);
+        // Larger text and markers need more room, smaller less.
+        expect(stepperFullWidth(six, "lg")).toBeGreaterThan(width);
+        expect(stepperFullWidth(six, "sm")).toBeLessThan(width);
+        // A long word in a description counts as one in the label does.
+        const described = normalizeSteps(["A", "B", "C"]).map((step) => ({ ...step, description: "Försäkringsalternativen" }));
+        expect(stepperFullWidth(described)).toBeGreaterThan(30);
     });
 });
 

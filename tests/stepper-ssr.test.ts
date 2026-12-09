@@ -19,6 +19,16 @@ vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServe
 const steps = (body: string) => body.match(/<li[^>]*class="stepper-step[^"]*"[^>]*>/g) ?? [];
 
 describe("Stepper on the server", () => {
+    it("says on the server where auto turns full, so hydrating never switches layout", () => {
+        const six = ["Uppgifter", "Leveransadress", "Betalningsuppgifter", "Granska beställning", "Bekräftelse", "Klart"];
+        const short = renderOnServer(StepperHarness, { props: { initial: 1 } }).body;
+        expect(short).not.toContain("--zabi-stepper-full");
+        const long = renderOnServer(StepperHarness, { props: { initial: 1, steps: six } }).body;
+        expect(long).toMatch(/class="stepper-gauge[^"]*"[^>]*style="--zabi-stepper-full: \d+(\.\d+)?;?"/);
+        const fixed = renderOnServer(StepperHarness, { props: { initial: 1, layout: "full", steps: six } }).body;
+        expect(fixed).not.toContain("--zabi-stepper-full");
+    });
+
     it("renders the landmark, one list and the state of every step", () => {
         expect(typeof document).toBe("undefined");
         const { body } = renderOnServer(StepperHarness, { props: { initial: 1 } });

@@ -6,6 +6,7 @@
     import X from "@lucide/svelte/icons/x";
     import type { Component } from "svelte";
     import { cn } from "../util/cn.js";
+    import { cutTitle } from "../util/cut-title.js";
 
     export interface SidebarPanelItem {
         id: string;
@@ -134,7 +135,7 @@
 <aside class={containerClasses} aria-label={ariaLabel} {...restProps}>
     <div class="mb-5 flex items-start justify-between gap-3">
         <div class="min-w-0 pr-1">
-            <h3 class="truncate text-base font-semibold tracking-tight text-headline">
+            <h3 class="truncate text-base font-semibold tracking-tight text-headline" {@attach cutTitle}>
                 {title}
             </h3>
             <p class="mt-0.5 text-sm leading-relaxed text-description">{subtitle}</p>
@@ -191,13 +192,13 @@
                                 {/if}
                                 <span class="min-w-0">
                                     <span
-                                        class={cn("block truncate text-sm text-current", selectedItemId === item.id ? "font-semibold" : "font-medium")}
+                                        class={cn("block truncate text-sm text-current", selectedItemId === item.id ? "font-semibold" : "font-medium")} {@attach cutTitle}
                                     >
                                         {item.label}
                                     </span>
                                     {#if item.description}
                                         <span
-                                            class="mt-0.5 block truncate text-xs text-description"
+                                            class="mt-0.5 block truncate text-xs text-description" {@attach cutTitle}
                                         >
                                             {item.description}
                                         </span>
