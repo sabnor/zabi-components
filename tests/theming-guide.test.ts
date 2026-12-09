@@ -108,6 +108,9 @@ const COMPONENT_PROPERTIES: Record<string, string> = {
     // One bar's fill and hairline, read by `.material-bar`.
     "--zabi-bar-fill": "src/app.css",
     "--zabi-bar-edge": "src/app.css",
+    // A block's place in a reveal's stagger and how far `rise` travels, read by the reveal rules.
+    "--zabi-reveal-index": "src/app.css",
+    "--zabi-reveal-distance": "src/app.css",
 };
 
 function mentioned(text: string): string[] {

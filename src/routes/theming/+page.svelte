@@ -27,6 +27,7 @@
         { id: "roles", label: "Roles to read" },
         { id: "modes", label: "Light, dark and auto" },
         { id: "generator", label: "The generator" },
+        { id: "motion", label: "Reveal and entrance" },
         { id: "limits", label: "What does not follow" },
         { id: "stability", label: "Stability" },
     ];
@@ -53,6 +54,13 @@
 @import "./lib/theme.css";`;
 
     const autoCode = `<html lang="en" data-theme="auto">`;
+    const revealCode = `<h1 data-entrance="rise">Your pubs</h1>
+
+{#each pubs as pub, index (pub.id)}
+  <Card href={pub.href} reveal revealIndex={index % 3}>…</Card>
+{/each}
+
+<section data-reveal="fade" {@attach reveal}>…</section>`;
 
     const switchCode = `document.documentElement.dataset.theme = "dark"; // "light" | "auto"`;
 
@@ -446,6 +454,33 @@ writeFileSync("src/lib/brand.generated.css", css);`;
                         It does not put your exact hex in the ramp, write fonts or radius unless
                         you pass them with <code class={inlineCode}>--set</code>, or check that a
                         token you set exists.
+                    </p>
+                </section>
+
+                <section id="motion" aria-labelledby="motion-title">
+                    <h2 id="motion-title" class="display text-3xl font-bold text-headline">
+                        Reveal and entrance
+                    </h2>
+                    <p class="mt-4 max-w-3xl text-base leading-7 text-description">
+                        Blocks can arrive with motion, with no CSS of your own.
+                        <code class={inlineCode}>data-reveal</code> shows a block as it scrolls
+                        into view, <code class={inlineCode}>data-entrance</code> once when it is
+                        drawn, each as <code class={inlineCode}>rise</code>,
+                        <code class={inlineCode}>fade</code> or <code class={inlineCode}>scale</code>.
+                        <code class={inlineCode}>--zabi-reveal-index</code> staggers a row. Card has
+                        the same as its <code class={inlineCode}>reveal</code>,
+                        <code class={inlineCode}>revealOn</code> and
+                        <code class={inlineCode}>revealIndex</code> props. This site uses them.
+                    </p>
+                    <CodeBlock class="mt-6" code={revealCode} language="svelte" />
+                    <p class="mt-4 max-w-3xl text-base leading-7 text-description">
+                        Only transform and opacity move. Without scripts, and with reduced motion,
+                        every block is simply there. The
+                        <code class={inlineCode}>reveal</code> attachment adds a fallback for
+                        browsers without scroll-driven animations, and takes the motion off a
+                        block once it has arrived, so a menu opened inside it is not drawn under
+                        the next block. <code class={inlineCode}>--duration-reveal</code> sets the
+                        length of an entrance.
                     </p>
                 </section>
 

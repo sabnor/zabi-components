@@ -12,9 +12,29 @@ Whenever token or CSS import API surface changes, include:
 
 ## [Unreleased]
 
+### Added
+
+- Reveal and entrance motion, with no CSS of your own. `data-reveal="rise" | "fade" | "scale"` shows a block as it
+  scrolls into view, scrubbed by the scroll position (`animation-timeline: view()`); `data-entrance` shows it once,
+  when it is first drawn. `--zabi-reveal-index` staggers a row, `--zabi-reveal-distance` sets how far `rise` travels.
+  The rules ship in the theme files (`theme`, `theme-only`, `css`). Only transform and opacity move; without scripts,
+  without CSS animations and under `prefers-reduced-motion: reduce` every block is simply there, and a block that
+  takes focus is shown whole. The `reveal` attachment and `watchReveals()` add a fallback for browsers without
+  scroll-driven animations (blocks below the fold wait and are shown as they arrive) and take a reveal off its block
+  once it has ended, so nothing of the motion is left on it and it is no longer a stacking context. Exports
+  `reveal`, `watchReveals`, `REVEAL_EFFECTS` and the types `RevealEffect` and `RevealTrigger`. See "Reveal and
+  entrance" in THEMING.md.
+- `Card`: `reveal` (`true` or `"rise"`, `"fade"`, `"scale"`), `revealOn` (`"scroll"`, the default, or `"load"`) and
+  `revealIndex`. Off by default.
+- Token `--duration-reveal` (600ms; `0s` under reduced motion, like the other durations): the length of an
+  entrance, and of a reveal where there are no scroll-driven animations. Added to `theme`, `theme-only`, `css` and
+  `colors`; no token is renamed or removed and no package export changes.
+
 ### Site
 
 - The marketing site has a reworked home page: a layered hero with live components and scroll parallax, a row of components that moves with scroll, working "New in 9.1" tiles, and sections that reveal as you scroll. Pages cross-fade between routes, a reading progress bar sits under the header, and the catalog sidebar marks new components. With reduced motion nothing moves, and all content shows without JavaScript. The site is not part of the npm package.
+- The site's reveals and entrances are now the library's (`data-reveal`, `data-entrance`, `watchReveals`), and the
+  cards on the components index arrive one by one until the filter is first used.
 
 ## [9.1.0-alpha.15] - 2026-12-08
 

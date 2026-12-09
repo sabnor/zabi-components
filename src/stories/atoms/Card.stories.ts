@@ -5,6 +5,7 @@ import CardTonesStory from './CardTonesStory.svelte';
 import CardLinkStory from './CardLinkStory.svelte';
 import CardButtonStory from './CardButtonStory.svelte';
 import CardFlatLayersStory from './CardFlatLayersStory.svelte';
+import CardRevealStory from './CardRevealStory.svelte';
 
 const meta = {
     title: 'Design System/Atoms/Card',
@@ -192,4 +193,17 @@ export const FlatLayers: Story = {
         }
     },
     render: (args) => ({ Component: CardFlatLayersStory, props: args })
+};
+
+export const Reveal: Story = {
+    name: 'Reveal',
+    parameters: {
+        layout: 'padded',
+        docs: {
+            description: {
+                story: 'With `reveal` the card arrives: `rise` (or `true`), `fade` or `scale`. `revealOn="load"` shows it once when it is drawn; the default shows it as it scrolls into view, scrubbed by the scroll. `revealIndex` staggers a row. Transform and opacity only, nothing is left on the card once it has arrived, and under reduced motion every card is simply there.'
+            }
+        }
+    },
+    render: (args) => ({ Component: CardRevealStory, props: args })
 };
