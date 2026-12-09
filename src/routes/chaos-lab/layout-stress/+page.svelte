@@ -6,6 +6,7 @@
     import Star from "@lucide/svelte/icons/star";
     import Badge from "../../../components/atoms/Badge.svelte";
     import Button from "../../../components/atoms/Button.svelte";
+    import ActionPanel from "../../../components/atoms/ActionPanel.svelte";
     import Chip from "../../../components/atoms/Chip.svelte";
     import CodeField from "../../../components/atoms/CodeField.svelte";
     import IconButton from "../../../components/atoms/IconButton.svelte";
@@ -21,11 +22,17 @@
     import LineChart from "../../../components/molecules/LineChart.svelte";
     import MultiSelect from "../../../components/molecules/MultiSelect.svelte";
     import Pagination from "../../../components/molecules/Pagination.svelte";
+    import SidebarBrandHeader from "../../../components/molecules/SidebarBrandHeader.svelte";
+    import SidebarFooter from "../../../components/molecules/SidebarFooter.svelte";
     import Stepper from "../../../components/molecules/Stepper.svelte";
     import StickyActionBar from "../../../components/molecules/StickyActionBar.svelte";
     import TableBulkBar from "../../../components/molecules/TableBulkBar.svelte";
     import Tabs from "../../../components/molecules/Tabs.svelte";
     import UnsavedChangesBar from "../../../components/molecules/UnsavedChangesBar.svelte";
+    import SidebarNavigation from "../../../components/organisms/SidebarNavigation.svelte";
+    import SidebarPanel from "../../../components/organisms/SidebarPanel.svelte";
+    import TopNavbar from "../../../components/organisms/TopNavbar.svelte";
+    import House from "@lucide/svelte/icons/house";
 
     /**
      * Components with the content counts real apps give them: many chips,
@@ -295,6 +302,68 @@
             closable
             title="Arbetsmiljöverksinspektionsrapporten är försenad"
             message="Rapporten för lagerlokalen kommer senast på fredag. Kontakta Arbetsmiljöverket om du har frågor."
+        />
+    </section>
+
+    <!-- Static places that cut text with an ellipsis, from the audit's
+    static pass: each with a label too long for the room it has, in the
+    width a sidebar has (16rem) or the width of the page. -->
+    <section data-stress="sidebar-brand-long" aria-label="SidebarBrandHeader with a long name">
+        <div class="w-64 max-w-full">
+            <SidebarBrandHeader brandName="Arbetsmiljöverkets inspektionsportal" />
+        </div>
+    </section>
+
+    <section data-stress="sidebar-footer-long" aria-label="SidebarFooter with a long name and address">
+        <div class="w-64 max-w-full">
+            <SidebarFooter
+                collapsed={false}
+                profileName="Margareta Johansson-Lindqvist"
+                profileEmail="margareta.johansson-lindqvist@arbetsmiljoverket.se"
+            />
+        </div>
+    </section>
+
+    <section data-stress="sidebar-panel-long" aria-label="SidebarPanel with long labels">
+        <SidebarPanel
+            title="Projektväljare för arbetsmiljöinspektioner"
+            subtitle="Sök och byt mellan projekt"
+            searchPlaceholder="Sök projekt"
+            ariaLabel="Projektväljare"
+            widthClass="w-full min-w-0 max-w-xs"
+            items={[
+                { id: "a", label: "Arbetsmiljöverksinspektionsrapporten", description: "Lagerlokalen i Västerås, andra våningen, norra flygeln" },
+                { id: "b", label: "Kort", description: "Ett" },
+            ]}
+            selectedItemId="a"
+        />
+    </section>
+
+    <section data-stress="sidebar-search-long" aria-label="SidebarNavigation with a long search placeholder">
+        <SidebarNavigation
+            mode="expanded"
+            searchMode="button"
+            searchPlaceholder="Sök bland arbetsmiljöverksinspektionsrapporterna"
+            items={[{ id: "start", label: "Startsida", href: "/chaos-lab", icon: House }]}
+            currentPath="/chaos-lab"
+        />
+    </section>
+
+    <section data-stress="actionpanel-long" aria-label="ActionPanel with a long title and description">
+        <ActionPanel
+            title="Webhooks för arbetsmiljöverksinspektionsrapporterna"
+            description="Skicka händelser till din server när en inspektionsrapport skapas, ändras eller arkiveras, med fullständiga uppgifter om lagerlokalen, inspektören och de åtgärder som krävs."
+            href="/chaos-lab"
+            badgeText="Ny"
+        />
+    </section>
+
+    <section data-stress="topnavbar-long" aria-label="TopNavbar with a long brand">
+        <TopNavbar
+            brand="Arbetsmiljöverkets inspektionsportal för lagerlokaler"
+            brandHref="/chaos-lab"
+            showThemeToggle={false}
+            items={[{ label: "Start", href: "/chaos-lab" }, { label: "Rapporter", href: "/chaos-lab/layout-stress" }]}
         />
     </section>
 </main>

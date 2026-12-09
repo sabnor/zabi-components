@@ -56,6 +56,12 @@ const FIXTURES = [
     "linechart-8",
     "badges-long",
     "alert-long",
+    "sidebar-brand-long",
+    "sidebar-footer-long",
+    "sidebar-panel-long",
+    "sidebar-search-long",
+    "actionpanel-long",
+    "topnavbar-long",
 ] as const;
 
 const KNOWN: Known[] = [
