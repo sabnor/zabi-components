@@ -371,12 +371,18 @@
      * The list scrolls sideways when its tabs do not fit, with no scrollbar:
      * the fade says there is more. A scroll container clips what is outside
      * it, and a tab's focus ring is 4px outside the tab, so the list is 4px
-     * larger on every side than the row it fills and pulled back by the same
-     * amount. A list that fits looks exactly as it did.
+     * larger than the row it fills above, below and at the start, and pulled
+     * back by the same amount. Not at the end: a box that reaches past the
+     * end of a row as wide as the page makes the page scroll sideways (by
+     * 4px, at every width), and no clip can keep the ring's room and drop
+     * that. So the room at the end is inside the row: a list that fits looks
+     * as it did, a scrolled one stops 4px short of the end, and `fullWidth`
+     * tabs share the row less those 4px.
      */
     .tabs-list {
         --tabs-ring-room: 4px;
         margin: calc(var(--tabs-ring-room) * -1);
+        margin-inline-end: 0;
         padding: var(--tabs-ring-room);
         overflow-x: auto;
         overflow-y: hidden;

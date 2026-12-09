@@ -74,13 +74,6 @@ const KNOWN: Known[] = [
         report: "layout-audit.md#f1-multiselect-text-field-stranded-under-wrapped-chips",
     },
     {
-        fixture: "tabs-8",
-        widths: [...STRESS_WIDTHS],
-        kinds: ["overflow"],
-        why: "Tabs: the focus-ring room (-4px margin) reaches 4px past the container and scrolls a flush page sideways",
-        report: "layout-audit.md#f5-tabs-reach-4px-past-their-container",
-    },
-    {
         fixture: "rating-10",
         widths: [280, 320, 390, 430],
         kinds: ["stranded"],
@@ -97,12 +90,21 @@ const KNOWN: Known[] = [
 ];
 
 /** Findings the probe makes that are what the component means to do. */
-const ALLOWED: Array<{ fixture: string; kind: Kind; path: RegExp; reason: string }> = [
+/** `detail`, when given, must match too: an allowance for one edge does not cover the other. */
+const ALLOWED: Array<{ fixture: string; kind: Kind; path: RegExp; detail?: RegExp; reason: string }> = [
     {
         fixture: "rating-10",
         kind: "overflow",
         path: /rating-stars.*> label/,
         reason: "the 44px target of the first star is pulled 8px back so the glyph lines up with the label; Rating.svelte says why",
+    },
+    {
+        fixture: "tabs-8",
+        kind: "overflow",
+        path: /flow-root.* > div(\[data-fade-(left|right)\]|\.tabs-list)/,
+        // From 4px before the start to exactly the end: the end is never passed.
+        detail: /^reaches -4\.\.(\d+)px of a \1px container$/,
+        reason: "the tabs' scroll box keeps 4px for the focus ring before the start, where it cannot scroll the page; Tabs.svelte says why",
     },
 ];
 
@@ -128,7 +130,13 @@ async function problemsAt(page: Page, fixture: string, width: number, skip: Know
     const found = failures(await probeFixture(page, fixture));
     return found.filter(
         (finding) =>
-            !ALLOWED.some((allow) => allow.fixture === fixture && allow.kind === finding.kind && allow.path.test(finding.path)) &&
+            !ALLOWED.some(
+                (allow) =>
+                    allow.fixture === fixture &&
+                    allow.kind === finding.kind &&
+                    allow.path.test(finding.path) &&
+                    (!allow.detail || allow.detail.test(finding.detail)),
+            ) &&
             !skip.some((known) => known.widths.includes(width) && known.kinds.includes(finding.kind)),
     );
 }
