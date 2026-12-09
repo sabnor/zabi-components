@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import Card from "../src/components/atoms/Card.svelte";
 import { reveal, watchReveals } from "../src/components/util/reveal";
 
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 const html = (props: Record<string, unknown>) => renderOnServer(Card, { props }).body;
 
