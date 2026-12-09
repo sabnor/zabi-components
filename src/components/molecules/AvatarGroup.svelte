@@ -156,11 +156,11 @@
 </script>
 
 <!-- `role`, because a list without bullets loses its role in Safari. -->
-<!-- `min-w-0 max-w-full`: as an item of a flex row or a grid it can be
+<!-- `min-w-0` and a max-inline-size of 100%: as an item of a flex row or a grid it can be
 narrower than its circles, so it is measured at the width it has. -->
 <ul
     bind:this={list}
-    class={cn("m-0 flex max-w-full min-w-0 list-none items-center p-0", className)}
+    class={cn("m-0 flex [max-inline-size:100%] min-w-0 list-none items-center p-0", className)}
     role="list"
     aria-label={label || undefined}
     data-avatar-group
