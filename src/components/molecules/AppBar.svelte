@@ -532,7 +532,7 @@
                 <!-- The large row holds the heading. This one only repeats the text for the
                 eye, in the title's place so the row measures as before. -->
                 <p
-                    class={cn(titleClasses, "transition-opacity duration-(--duration-base)", condensed ? "opacity-100" : "opacity-0")}
+                    class={cn(titleClasses, "transition-opacity duration-(--duration-base)", condensed ? "opacity-100" : "pointer-events-none opacity-0")}
                     data-appbar-part="title"
                     aria-hidden="true"
                     {@attach cutTitle}
