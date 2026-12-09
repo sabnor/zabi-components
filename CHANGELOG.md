@@ -30,7 +30,9 @@ Whenever token or CSS import API surface changes, include:
 
 - The vitest setup and the SSR tests find `@testing-library/svelte` and Svelte's server build through module resolution
   instead of `node_modules/...` paths, so the tests also run from a git worktree that uses the parent checkout's
-  `node_modules`. The SSR tests share `tests/svelte-server.ts`.
+  `node_modules`. The SSR tests share `tests/svelte-server.ts`, and the vitest config allows Vite to load files from
+  the `node_modules` the packages resolve from. `scripts/build-css.js` (which the theme output tests run) resolves
+  `tailwindcss/theme.css` the same way.
 
 ## [9.1.0-alpha.15] - 2026-12-08
 
