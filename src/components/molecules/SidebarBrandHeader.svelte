@@ -1,6 +1,7 @@
 <script lang="ts">
     import { zabiStringsFor } from "../util/zabi-strings.js";
     import { cn } from "../util/cn.js";
+    import { cutTitle } from "../util/cut-title.js";
     import {
         DEFAULT_SIDEBAR_BRAND_HEADER_STRINGS,
         type SidebarBrandHeaderStrings,
@@ -78,7 +79,7 @@
         {/if}
         {#if showWordmark}
             <span
-                class="truncate text-base font-semibold tracking-tight text-headline"
+                class="truncate text-base font-semibold tracking-tight text-headline" {@attach cutTitle}
             >
                 {trimmedName}
             </span>
