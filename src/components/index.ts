@@ -41,6 +41,14 @@ export {
     themeInitScript,
 } from './util/theme-mode.js';
 export type { SetThemeModeOptions, ThemeMode, ThemeToggleLabels } from './util/theme-mode.js';
+/**
+ * Reveal and entrance motion. The motion is CSS in the theme, driven by
+ * `data-reveal` / `data-entrance` in the markup; `reveal` (an attachment) and
+ * `watchReveals` (a whole page) add the fallback for browsers without
+ * scroll-driven animations.
+ */
+export { REVEAL_EFFECTS, reveal, watchReveals } from './util/reveal.js';
+export type { RevealEffect, RevealTrigger } from './util/reveal.js';
 export { default as Divider } from './atoms/Divider.svelte';
 export { default as Container } from './atoms/Container.svelte';
 export { default as Text } from './atoms/Text.svelte';

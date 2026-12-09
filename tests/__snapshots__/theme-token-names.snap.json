@@ -304,6 +304,7 @@
   "--duration-base",
   "--duration-fast",
   "--duration-moderate",
+  "--duration-reveal",
   "--duration-slow",
   "--ease-out",
   "--ease-spring",
