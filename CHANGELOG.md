@@ -10,7 +10,59 @@ Whenever token or CSS import API surface changes, include:
 - mapping rule updates (for example dark semantic mapping)
 - migration guidance when compatibility aliases remain temporarily
 
-## [Unreleased]
+## [9.1.0] - 2026-12-09
+
+9.1.0 fills the gaps that apps on 9.0.0 reported. New components: `Combobox`, `MultiSelect`, `NumberField`,
+`DateRangeField`, `FileUpload`, `Pagination`, `Breadcrumbs`, `Icon`, and for `Table` sortable headers
+(`TableSortHeader`) and row selection (`TableRowSelect`, `TableSelectAll`, `TableBulkBar`). There are two new entries:
+`zabi-components/color`, with the brand ramp and the contrast helpers (`brandContrast`, `accessibleBrand`), and
+`zabi-components/map/support`. `createTheme` gains `pin`, `brandRamp`, `check: false` and `labels`. The theme gains
+`.zabi-theme-scope` for a subtree with its own brand and mode, and reveal and entrance motion
+(`data-zabi-reveal`). Floating panels, overlays and toasts open in the browser's top layer, so nothing around them
+covers or clips them. It is a minor release: nothing from 9.0.0 is removed or renamed, and every `exports` path, prop,
+variant, string key and token is still there. The `@sveltejs/kit` peer range now takes Kit 3 as well, and
+`@lucide/svelte` takes any 0.x from 0.544.
+
+The work was published as 16 previews (9.1.0-alpha.0 to alpha.15). Their sections below are the full record. The
+changes since alpha.15 come first, under this heading.
+
+Run on the release: `npm run check`, the whole vitest suite (5,306), the theme output tests, `npm run build:lib`
+and the whole Playwright suite in Chromium (1,925 of 1,927 passed). The two failures happened only under load: a
+touch tap on a toast that did not register and a TopNavbar click that stalled. Both passed when rerun, 23 and 3
+times. Not run: Safari, Firefox, a real device or a screen reader.
+
+### Upgrade notes
+
+Coming from 9.0.0, these change without a code change. The section in brackets has the details.
+
+- Dropdown, Select, Combobox, MultiSelect, ColorPicker, Tooltip and NavigationMenu panels open in the top layer. So
+  do Modal, ConfirmDialog, Drawer, BottomSheet, SlideUp, PhotoViewer and the toasts while they are open. To keep a
+  panel in the page's flow, pass `topLayer={false}`. Under an ancestor `scale()` or `zoom`, a panel no longer scales
+  with its trigger. [this section, Fixed]
+- Inside `.on-fill`, a primary Button and a solid brand Badge keep their own fill. For the 9.0.0 look, use
+  `class="on-fill on-fill-invert"`. [alpha.9]
+- In `theme` and `theme-only`, zabi's hand-written classes are in `@layer components`, so an app's own utilities
+  beat them. In `css`, the plain utilities and the zabi-only tokens are at specificity 0, so the app's variants and
+  `@theme` values win. [alpha.5, alpha.8]
+- `--ease-spring` no longer overshoots. The sliding parts of SegmentedControl, Tabs, Toggle and BottomSheet move on
+  `--ease-standard`. A floating toast leaves in 200ms. [alpha.1, alpha.6]
+- These fields show an asterisk when `required`: an Input or Textarea with its own label, DateField and TimeField.
+  [alpha.10]
+- AppNavigation with more than five destinations shows "More" on a phone (`maxTabs`). [alpha.8]
+- PickerField's value wraps (`lines={1}` cuts it as before). DateField and TimeField use tabular figures
+  (`class="proportional-nums"` turns them off). [alpha.4, alpha.5]
+- Contrast checks compare exact ratios, so a ratio just under 3:1 or 4.5:1 now fails. No built-in output moved.
+  [alpha.11]
+- A disabled `ghost`, `text` or `link` Button keeps a transparent background. [alpha.12]
+- FileUpload:
+  - It says under the area why files were turned away (`showRejections={false}` turns this off).
+  - A `maxFiles` below 1 means no limit.
+  - Its error id ends in `-message`.
+
+  [alpha.14, alpha.15]
+- MapView opens fitted to its markers, and its viewer dot is 20px. [alpha.1]
+- In a flex row, SegmentedControl no longer folds into a column. Where the row cannot wrap, it overflows instead.
+  AvatarGroup shows only as many avatars as fit. [this section, Fixed]
 
 ### Added
 
