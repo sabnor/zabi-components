@@ -7,6 +7,7 @@
     import type { ComponentMetadata } from "../../types/page.types";
     import { componentsCatalog as components } from "$lib/showcase/components-catalog";
     import SiteFooter from "$lib/marketing/SiteFooter.svelte";
+    import { newComponents } from "$lib/marketing/content";
     import { categories } from "$lib/showcase/components-showcase-constants";
 
     type ShowcaseCatalog = ComponentMetadata["category"] | "all";
@@ -22,6 +23,9 @@
 
     const backLink =
         "focus-ring relative inline-flex items-center gap-1 rounded-sm text-sm font-semibold text-link underline underline-offset-4 before:absolute before:-inset-x-2 before:-inset-y-3 hover:text-link-hover";
+
+    /** Components added in the current release line: their rows are marked "New". */
+    const newNames = new Set(newComponents.map((entry) => entry.name));
 
     let sidebarOpen = $state(false);
     let componentsNavSearch = $state("");
@@ -96,6 +100,7 @@
                 id: `component-${component.name.toLowerCase()}`,
                 label: component.name,
                 href: `/components/${component.name}${catalogQuerySuffix}`,
+                badge: newNames.has(component.name) ? "New" : undefined,
                 group: "secondary",
             }),
         );
