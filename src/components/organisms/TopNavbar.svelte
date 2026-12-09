@@ -12,6 +12,7 @@
     import { generateId } from "../util/ssr-safe.js";
     import { getAppShell } from "../util/app-shell.js";
     import { cn } from "../util/cn.js";
+    import { cutTitle } from "../util/cut-title.js";
     import { resolveScrolledUnder, watchScrollEdge, type ScrollEdgeMode } from "../util/scroll-edge.js";
     import type { ThemeToggleLabels } from "../util/theme-mode.js";
     import { DEFAULT_TOP_NAVBAR_STRINGS, type TopNavbarStrings } from "../util/top-navbar.js";
@@ -456,12 +457,12 @@
                     {#if brandHref}
                         <a
                             href={brandHref}
-                            class="focus-ring block min-w-0 truncate text-xl font-bold text-headline transition-colors hover:text-link active:text-link pointer-coarse:min-h-11 pointer-coarse:leading-[2.75rem]"
+                            class="focus-ring block min-w-0 truncate text-xl font-bold text-headline transition-colors hover:text-link active:text-link pointer-coarse:min-h-11 pointer-coarse:leading-[2.75rem]" {@attach cutTitle}
                         >
                             {brand}
                         </a>
                     {:else}
-                        <span class="block min-w-0 truncate text-xl font-bold text-headline">{brand}</span>
+                        <span class="block min-w-0 truncate text-xl font-bold text-headline" {@attach cutTitle}>{brand}</span>
                     {/if}
                 </div>
 
