@@ -1004,6 +1004,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         description:
                             "Runs when the value changes.",
                     },
+                    {
+                        name: "topLayer",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "true",
+                        description:
+                            "The panel opens in the browser's top layer, above any transformed, animated or clipping ancestor. False keeps it in the page's flow.",
+                    },
                 ],
                 variants: [],
                 examples: [
@@ -1892,6 +1900,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         description:
                             "Id of the trigger button, for a label of your own. Generated when omitted.",
+                    },
+                    {
+                        name: "topLayer",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "true",
+                        description:
+                            "The list opens in the browser's top layer, above any transformed, animated or clipping ancestor. False keeps it in the page's flow.",
                     },
                 ],
                 variants: ["default", "success", "warning", "error"],
@@ -3073,6 +3089,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         defaultValue: '"material"',
                         description:
                             "material: the bubble is thick glass with body text and no arrow. inverted: the 8.1 bubble, dark with light text and an arrow.",
+                    },
+                    {
+                        name: "topLayer",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "true",
+                        description:
+                            "The bubble opens in the browser's top layer, above any transformed, animated or clipping ancestor. False keeps it in the page's flow.",
                     },
                 ],
                 variants: ["material", "inverted"],
@@ -4825,6 +4849,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         description:
                             "Runs when an option is chosen.",
+                    },
+                    {
+                        name: "topLayer",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "true",
+                        description:
+                            "The menu opens in the browser's top layer, above any transformed, animated or clipping ancestor. False keeps it in the page's flow.",
                     },
                 ],
 
@@ -6622,6 +6654,14 @@ pushToast({
                         description:
                             "Every word the component says by itself: loading, empty and results(count). Set once for the app with ZabiStringsProvider under the key combobox.",
                     },
+                    {
+                        name: "topLayer",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "true",
+                        description:
+                            "The list opens in the browser's top layer, above any transformed, animated or clipping ancestor. False keeps it in the page's flow.",
+                    },
                 ],
                 variants: ["sm", "md", "lg", "error", "disabled"],
                 examples: [
@@ -6809,6 +6849,14 @@ pushToast({
                         required: false,
                         description:
                             "Every word the component says by itself: selected(count), chosen(label, summary), removed(label, summary), results(count), noResults, remove(label), chosenLabel, required and maxReached(max). Set once for the app with ZabiStringsProvider under the key multiSelect.",
+                    },
+                    {
+                        name: "topLayer",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "true",
+                        description:
+                            "The list opens in the browser's top layer, above any transformed, animated or clipping ancestor. False keeps it in the page's flow.",
                     },
                 ],
                 variants: ["sm", "md", "lg", "error", "disabled"],

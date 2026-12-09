@@ -8,6 +8,8 @@
     import { cn } from "../util/cn.js";
     import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
     import { fieldControlEdge, fieldControlSize } from "../util/field-control.js";
+    import { watchViewport } from "../util/fit-in-viewport.js";
+    import { fitBlock, liftLayer, type BlockFit } from "../util/float.js";
     import {
         DEFAULT_MULTI_SELECT_STRINGS,
         canAdd,
@@ -123,6 +125,11 @@
         "aria-describedby"?: string | null;
         /** The words the field says; replace any of them to translate. */
         strings?: Partial<MultiSelectStrings>;
+        /**
+         * The list opens in the browser's top layer, so no transformed, animated
+         * or clipping ancestor can cover or cut it. False keeps it in the page's flow.
+         */
+        topLayer?: boolean;
         /** After a person changed the choice, with the values now chosen. Not for a change the app makes to `value`, or a form reset. */
         onchange?: (value: string[]) => void;
     };
@@ -149,6 +156,7 @@
         "aria-label": ariaLabel,
         "aria-describedby": describedBy,
         strings,
+        topLayer = true,
         onchange,
         onkeydown,
         onfocus,
@@ -480,6 +488,31 @@
         open = true;
     }
 
+    let frame: HTMLElement | undefined = $state();
+    let layerElement: HTMLElement | undefined = $state();
+    let popup: HTMLElement | undefined = $state();
+    /** Which side of the box the list opens on, and its height limit when neither has room. */
+    let fit = $state<BlockFit>({ block: "bottom", maxHeight: null });
+
+    // The list opens under the box, or above it when only that side has room.
+    // In the top layer (`topLayer`) the layer follows the box, and the list is
+    // placed in it as it is in the box's wrapper.
+    $effect(() => {
+        if (!showList || !frame || !popup) {
+            fit = { block: "bottom", maxHeight: null };
+            return;
+        }
+        const panel = popup;
+        const anchor = frame;
+        const update = () => {
+            fit = fitBlock(anchor, panel, { gap: 4 });
+        };
+        const layer = topLayer && layerElement ? liftLayer(layerElement, { frame: anchor, onplace: update, watchPanel: true }) : null;
+        update();
+        if (layer) return () => layer.close();
+        return watchViewport(update, panel);
+    });
+
     // The highlighted option stays in view as the arrows move.
     $effect(() => {
         if (!showList || active < 0) return;
@@ -527,7 +560,7 @@
             )}>{label}</label
         >
     {/if}
-    <div class="relative">
+    <div class="relative" bind:this={frame}>
         <!-- A press on the box focuses the text field: the box is not itself a control. -->
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div class={boxClasses} onmousedown={handleBoxMousedown} data-multi-select-box>
@@ -612,11 +645,19 @@
             />
         </div>
         {#if showList}
+            <!-- The layer: display: contents until it is lifted into the top layer (util/float.ts). -->
+            <div bind:this={layerElement} data-float-layer style="display: contents">
             <div
-                class="absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-control border border-border bg-surface-overlay shadow-lg forced-colors:border-[CanvasText]"
+                bind:this={popup}
+                class={cn(
+                    "absolute inset-x-0 z-20 max-h-64 overflow-y-auto rounded-control border border-border bg-surface-overlay shadow-lg forced-colors:border-[CanvasText]",
+                    fit.block === "top" ? "bottom-full mb-1" : "top-full mt-1",
+                )}
+                style:max-height={fit.maxHeight !== null ? `${fit.maxHeight}px` : undefined}
                 onmousedown={(event) => event.preventDefault()}
                 role="presentation"
                 data-multi-select-popup
+                data-placement={fit.block}
             >
                 <ul
                     id={listId}
@@ -655,6 +696,7 @@
                 {#if filtered.length === 0}
                     <div class="min-h-9 px-3 py-2 text-sm text-description" data-multi-select-empty>{text.noResults}</div>
                 {/if}
+            </div>
             </div>
         {/if}
     </div>

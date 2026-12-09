@@ -3,7 +3,8 @@
     import { getContext } from "svelte";
     import { cn } from "../util/cn.js";
     import { isInsideToastRegion } from "../util/focus-utils.js";
-    import { measurePlacement, watchViewport } from "../util/fit-in-viewport.js";
+    import { measureFit, measurePlacement, watchViewport } from "../util/fit-in-viewport.js";
+    import { liftLayer } from "../util/float.js";
     import {
         NAVIGATION_MENU_CONTEXT_KEY,
         navigationMenuPanelId,
@@ -31,6 +32,8 @@
     const className = $derived(cn(`${classAttr} ${legacyClass}`));
 
     let contentElement = $state<HTMLElement | null>(null);
+    /** Wraps the panel: lifted into the browser's top layer while it is open (util/float.ts). */
+    let layerElement = $state<HTMLElement | null>(null);
 
     const context = getContext<NavigationMenuContextValue>(
         NAVIGATION_MENU_CONTEXT_KEY,
@@ -72,21 +75,27 @@
         }
         const panel: HTMLElement = contentElement;
         const anchor = panel.closest<HTMLElement>("[data-navigation-menu-item]") ?? panel;
+        // What `left-0` and `top-full` are measured from: read before the
+        // layer is lifted, while the panel is still in the page's flow.
+        const frame = panel.offsetParent instanceof HTMLElement ? panel.offsetParent : anchor;
+        let layer: ReturnType<typeof liftLayer> = null;
         const update = () => {
             // The panel always opens below, from the left edge of its item
             // (`left-0`, in either writing direction, as it always has), and
-            // is slid along that edge only as far as it takes to fit.
-            const fit = measurePlacement(
-                anchor,
-                panel,
-                { block: "bottom", inline: "start" },
-                { margin: VIEWPORT_MARGIN, flipBlock: false, flipInline: false, rtl: false },
-            );
+            // is slid along that edge only as far as it takes to fit. In the
+            // top layer nothing clips it: only the screen decides.
+            const side = { block: "bottom", inline: "start" } as const;
+            const options = { margin: VIEWPORT_MARGIN, flipBlock: false, flipInline: false, rtl: false };
+            const fit = layer
+                ? { ...measureFit(anchor, panel, side, options), fixed: null }
+                : measurePlacement(anchor, panel, side, options);
             leftOffset = fit.inlineOffset;
             maxWidth = fit.maxWidth;
             fixedAt = fit.fixed;
         };
+        if (layerElement) layer = liftLayer(layerElement, { frame, onplace: update });
         update();
+        if (layer) return () => layer?.close();
         return watchViewport(update, panel);
     });
 
@@ -127,6 +136,7 @@
 </script>
 
 {#if isActive}
+    <div bind:this={layerElement} data-float-layer style="display: contents">
     <div
         bind:this={contentElement}
         id={panelId || undefined}
@@ -142,5 +152,6 @@
         {...restProps}
     >
         {@render children?.()}
+    </div>
     </div>
 {/if}

@@ -373,6 +373,8 @@ export interface SelectProps
     presentation?: "auto" | "popover" | "sheet" | "native";
     /** In a sheet, a short list (up to six options) without a search field gets a sheet as tall as the list. Default `true`; `false` keeps the half-height sheet. */
     sheetFit?: boolean;
+    /** The list opens in the browser's top layer, above transformed, animated or clipping ancestors. Default `true`; `false` keeps it in the page's flow. */
+    topLayer?: boolean;
     /** The component's own texts; see `SelectStrings`. The single-text props win over it. */
     strings?: Partial<import("../components/util/select.js").SelectStrings>;
     noResultsText?: string;
@@ -848,6 +850,8 @@ export interface TooltipProps extends Omit<HTMLAttributes<HTMLDivElement>, 'clas
     touchDuration?: number;
     /** `material` (default): thick glass with body text and no arrow. `inverted`: the 8.1 dark bubble with an arrow. */
     tone?: 'material' | 'inverted';
+    /** The bubble opens in the browser's top layer, above transformed, animated or clipping ancestors. Default `true`; `false` keeps it in the page's flow. */
+    topLayer?: boolean;
     class?: string;
     children?: Snippet;
     /** @deprecated never accepted by the component; use `placement`. */
@@ -1414,6 +1418,8 @@ export interface MultiSelectProps
     'aria-describedby'?: string | null;
     /** The words the field says; replace any of them to translate. A `ZabiStringsProvider` above may give them as `multiSelect`. */
     strings?: Partial<MultiSelectStrings>;
+    /** The list opens in the browser's top layer, above transformed, animated or clipping ancestors. Default `true`; `false` keeps it in the page's flow. */
+    topLayer?: boolean;
     /** After a person changed the choice, with the values now chosen. Not for a change the app makes to `value`, or a form reset. */
     onchange?: (value: string[]) => void;
 }

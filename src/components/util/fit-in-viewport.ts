@@ -330,10 +330,16 @@ export function measureFit(
     preferred: { block: PanelBlock; inline: PanelInline },
     options: MeasureOptions = {},
 ): PanelFit {
-    const { maxWidth, maxHeight } = panel.style;
+    const { maxWidth, maxHeight, minWidth: givenMinWidth } = panel.style;
     // Without its limit the panel has nothing to scroll, and the browser
     // forgets how far it was scrolled: put that back as well.
     const restoreScroll = rememberScroll(panel);
+    // A panel narrowed by an earlier answer has its minimum set to the same
+    // width as its maximum (Dropdown does, so its own minimum cannot win). That
+    // minimum is part of the limit and is lifted with it, or the panel would be
+    // measured at the narrowed width and the next answer would lift the limit.
+    const narrowed = !!givenMinWidth && givenMinWidth === maxWidth;
+    if (narrowed) panel.style.minWidth = "";
     panel.style.maxWidth = "none";
     panel.style.maxHeight = "none";
     const natural = panel.getBoundingClientRect();
@@ -350,6 +356,7 @@ export function measureFit(
         panel.style.minWidth = minWidth;
     }
     const size = { width: natural.width, height };
+    if (narrowed) panel.style.minWidth = givenMinWidth;
     panel.style.maxWidth = maxWidth;
     panel.style.maxHeight = maxHeight;
     restoreScroll();

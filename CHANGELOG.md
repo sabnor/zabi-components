@@ -12,6 +12,30 @@ Whenever token or CSS import API surface changes, include:
 
 ## [Unreleased]
 
+### Fixed
+
+- Floating panels are no longer covered or cut off by what is around their trigger. `Dropdown`'s menu (and with it
+  `Select`'s list), `Combobox`'s and `MultiSelect`'s lists, `ColorPicker`'s panel, `NavigationMenu`'s panels and
+  `Tooltip`'s bubble were placed in the page's flow with a z-index, so an ancestor that forms a stacking context (a
+  running transform or opacity animation, `filter`, `will-change`, `contain`, `isolation`) painted later siblings over
+  them, and an `overflow: hidden` ancestor clipped them: a scroll-driven reveal covered a MultiSelect's list with the
+  next tile. They now open in the browser's top layer with the Popover API (`popover="manual"`), in a wrapper kept
+  over the box they were positioned against, so their width, offset, radius, shadow, height limit and animations are
+  the ones they had. Each component still decides when it opens and closes: Escape, the outside press, focus and Tab
+  order are unchanged, and the panel stays in the DOM where it was declared, so it keeps its ARIA links, a dialog's
+  focus trap and an inherited `.dark` or `dir`. It is placed above a Modal, Drawer or BottomSheet opened before it.
+  The layer follows the trigger on scroll, on resize and when the trigger or the panel changes size, once a frame.
+  `Combobox` and `MultiSelect` now open their list above the field when only that side has room, and limit its
+  height when neither has. Where the Popover API is missing (an older browser, jsdom) the panels stay in the flow,
+  positioned as before. The sidebar's profile flyout already moved itself to `<body>` and is unchanged.
+- `MultiSelect`: once the chips wrap, the text field goes on after the last chip when there is room there. The chips'
+  list took the whole width of the box and pushed the field to an empty third row.
+
+### Added
+
+- `topLayer` on `Dropdown`, `Select`, `Combobox`, `MultiSelect`, `ColorPicker` and `Tooltip` (default `true`):
+  `false` keeps the panel in the page's flow, as before this release.
+
 ## [9.1.0-alpha.15] - 2026-12-08
 
 New in 9.1 since alpha.13: `Pagination`, `NumberField`, `DateRangeField`, table row selection, `MultiSelect` and

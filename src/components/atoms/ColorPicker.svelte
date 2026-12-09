@@ -4,7 +4,9 @@
     import Input from "./Input.svelte";
     import { onMount, tick, untrack } from "svelte";
     import { isInsideToastRegion } from "../util/focus-utils.js";
+    import { liftLayer } from "../util/float.js";
     import {
+        measureFit,
         measurePlacement,
         watchViewport,
         type PanelPlacement,
@@ -34,6 +36,11 @@
          * `bind:value`.
          */
         oncommit?: (value: string) => void;
+        /**
+         * The panel opens in the browser's top layer, so no transformed, animated
+         * or clipping ancestor can cover or cut it. False keeps it in the page's flow.
+         */
+        topLayer?: boolean;
     }
 
     let {
@@ -45,6 +52,7 @@
         strings,
         onchange,
         oncommit,
+        topLayer = true,
         ...restProps
     }: Props = $props();
 
@@ -78,29 +86,36 @@
      */
     let popoverElement = $state<HTMLDivElement | null>(null);
     let placed = $state<PanelPlacement | null>(null);
+    /** The box around the swatch, which the popover is placed against. */
+    let frameElement = $state<HTMLDivElement | null>(null);
+    /** Wraps the popover: lifted into the top layer while it is open (`topLayer`, util/float.ts). */
+    let layerElement = $state<HTMLDivElement | null>(null);
 
     $effect(() => {
         const panel = popoverElement;
-        const anchor = panel?.parentElement;
+        const anchor = frameElement;
         if (!isOpen || !panel || !anchor) {
             placed = null;
             return;
         }
+        let layer: ReturnType<typeof liftLayer> = null;
         const update = () => {
             // `top-12` is 3rem from the top of the box around the swatch,
             // which can be a little taller than the swatch: the gap is what
             // is left under that box, so the popover is where the class puts it.
             const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
             const gap = rem * 3 - anchor.getBoundingClientRect().height;
-            placed = measurePlacement(
-                anchor,
-                panel,
-                { block: "bottom", inline: "end" },
-                // Placed with `right`, in either writing direction, and always below.
-                { margin: 8, gap, flipBlock: false, flipInline: false, rtl: false },
-            );
+            // Placed with `right`, in either writing direction, and always below.
+            const options = { margin: 8, gap, flipBlock: false, flipInline: false, rtl: false };
+            const side = { block: "bottom", inline: "end" } as const;
+            // In the top layer nothing clips the popover: only the screen decides.
+            placed = layer
+                ? { ...measureFit(anchor, panel, side, options), fixed: null }
+                : measurePlacement(anchor, panel, side, options);
         };
+        if (topLayer && layerElement) layer = liftLayer(layerElement, { frame: anchor, onplace: update });
         update();
+        if (layer) return () => layer?.close();
         return watchViewport(update, panel);
     });
     let colorMap = $state<HTMLCanvasElement | undefined>();
@@ -499,7 +514,7 @@
                 aria-label={label ? undefined : text.hexInput}
             />
         </div>
-        <div class="relative shrink-0 mt-6">
+        <div class="relative shrink-0 mt-6" bind:this={frameElement}>
             <button
                 type="button"
                 onclick={togglePicker}
@@ -514,6 +529,7 @@
             ></button>
 
             {#if isOpen}
+                <div bind:this={layerElement} data-float-layer style="display: contents">
                 <div
                     use:setPickerContainer
                     bind:this={popoverElement}
@@ -620,6 +636,7 @@
                             </div>
                         </div>
                     </div>
+                </div>
                 </div>
             {/if}
         </div>

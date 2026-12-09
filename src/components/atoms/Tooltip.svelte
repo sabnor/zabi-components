@@ -4,6 +4,7 @@
     import { onDestroy, untrack } from "svelte";
     import { generateId } from "../util/ssr-safe.js";
     import { claimOpenTooltip, releaseOpenTooltip } from "../util/tooltip.js";
+    import { liftLayer } from "../util/float.js";
     import {
         insideTriangle,
         pickSide,
@@ -50,6 +51,11 @@
          * arrow.
          */
         tone?: "material" | "inverted";
+        /**
+         * The bubble opens in the browser's top layer, so no transformed, animated
+         * or clipping ancestor can cover or cut it. False keeps it in the page's flow.
+         */
+        topLayer?: boolean;
         class?: string;
         children?: Snippet;
     };
@@ -75,6 +81,7 @@
         fixed = false,
         touchDuration = 0,
         tone = "material",
+        topLayer = true,
         class: className = "",
         children,
         ...restProps
@@ -214,6 +221,19 @@
             window.removeEventListener("scroll", onMove, true);
             window.removeEventListener("resize", onMove);
         };
+    });
+
+    /**
+     * The bubble's wrapper. While the bubble is out of its corner (shown, or
+     * fading out) the wrapper is lifted into the browser's top layer and kept
+     * over the trigger's box, so the bubble is placed in it exactly as it is in
+     * that box (util/float.ts). Back in its corner, it is put down again.
+     */
+    let layerElement: HTMLElement | null = $state(null);
+    $effect(() => {
+        if (!topLayer || parked || !layerElement || !containerElement) return;
+        const layer = liftLayer(layerElement, { frame: containerElement, pointerEvents: false });
+        return () => layer?.close();
     });
 
     const triggerId = generateId("tooltip-trigger");
@@ -601,6 +621,7 @@
     </div>
 
     {#if content && !disabled}
+        <div bind:this={layerElement} data-float-layer style="display: contents">
         <div
             bind:this={bubbleElement}
             id={tooltipId}
@@ -617,6 +638,7 @@
             style={bubbleStyle || undefined}
         >
             {content}
+        </div>
         </div>
     {/if}
 </div>

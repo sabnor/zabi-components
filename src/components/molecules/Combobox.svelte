@@ -6,6 +6,8 @@
     import { cn } from "../util/cn.js";
     import { DEFAULT_COMBOBOX_STRINGS, type ComboboxItem, type ComboboxStrings } from "../util/combobox.js";
     import { generateId } from "../util/ssr-safe.js";
+    import { watchViewport } from "../util/fit-in-viewport.js";
+    import { fitBlock, liftLayer, type BlockFit } from "../util/float.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
 
     /**
@@ -51,6 +53,11 @@
         hint?: string;
         error?: string;
         strings?: Partial<ComboboxStrings>;
+        /**
+         * The list opens in the browser's top layer, so no transformed, animated
+         * or clipping ancestor can cover or cut it. False keeps it in the page's flow.
+         */
+        topLayer?: boolean;
     };
 
     let {
@@ -75,6 +82,7 @@
         hint = "",
         error = "",
         strings,
+        topLayer = true,
         onkeydown,
         onfocus,
         onblur,
@@ -107,6 +115,12 @@
 
     let root: HTMLElement | undefined = $state();
     let listTop = $state(0);
+    /** From the bottom of `root` up to the top of the field, for a list that opens above it. */
+    let listBottom = $state(0);
+    let popup: HTMLElement | undefined = $state();
+    let layerElement: HTMLElement | undefined = $state();
+    /** Which side of the field the list opens on, and its height limit when neither has room. */
+    let fit = $state<BlockFit>({ block: "bottom", maxHeight: null });
     let timer: ReturnType<typeof setTimeout> | undefined;
     let controller: AbortController | undefined;
 
@@ -245,13 +259,34 @@
                 : "",
     );
 
+    /** Between the field and the list. */
+    const LIST_GAP = 4;
+
     // The list hangs under the field itself, not under the label above it or
-    // the hint below it: measured when it opens, since either may change.
+    // the hint below it: measured when it opens, since either may change. It
+    // opens above the field when only that side has room for it. In the top
+    // layer (`topLayer`) the layer follows `root`, and the list is placed in
+    // it as it is in `root`.
     $effect(() => {
-        if (!showList || !root) return;
-        const input = root.querySelector("input");
+        if (!showList || !root || !popup) {
+            fit = { block: "bottom", maxHeight: null };
+            return;
+        }
+        const frame = root;
+        const panel = popup;
+        const input = frame.querySelector("input");
         if (!input) return;
-        listTop = input.getBoundingClientRect().bottom - root.getBoundingClientRect().top + 4;
+        const update = () => {
+            const box = input.getBoundingClientRect();
+            const outer = frame.getBoundingClientRect();
+            listTop = box.bottom - outer.top + LIST_GAP;
+            listBottom = outer.bottom - box.top + LIST_GAP;
+            fit = fitBlock(input, panel, { gap: LIST_GAP });
+        };
+        const layer = topLayer && layerElement ? liftLayer(layerElement, { frame, onplace: update, watchPanel: true }) : null;
+        update();
+        if (layer) return () => layer.close();
+        return watchViewport(update, panel);
     });
 </script>
 
@@ -283,10 +318,16 @@
         {...restProps}
     />
     {#if showList}
+        <!-- The layer: display: contents until it is lifted into the top layer (util/float.ts). -->
+        <div bind:this={layerElement} data-float-layer style="display: contents">
         <div
+            bind:this={popup}
             class="absolute inset-x-0 z-20 max-h-64 overflow-y-auto rounded-control border border-border bg-surface-overlay shadow-lg"
-            style:top="{listTop}px"
+            style:top={fit.block === "bottom" ? `${listTop}px` : undefined}
+            style:bottom={fit.block === "top" ? `${listBottom}px` : undefined}
+            style:max-height={fit.maxHeight !== null ? `${fit.maxHeight}px` : undefined}
             data-combobox-popup
+            data-placement={fit.block}
         >
             <ul id={listId} role="listbox" aria-label={label || undefined} hidden={items.length === 0} class="m-0 list-none p-0">
                 {#each items as option, index (option.value)}
@@ -322,6 +363,7 @@
                     {loading ? words.loading : words.empty}
                 </div>
             {/if}
+        </div>
         </div>
     {/if}
     <span class="sr-only" aria-live="polite" data-combobox-live>{status}</span>
