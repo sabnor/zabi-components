@@ -1,6 +1,7 @@
 <script lang="ts">
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
+    import { tick } from "svelte";
     import type { HTMLAttributes } from "svelte/elements";
     import Avatar from "../atoms/Avatar.svelte";
     import {
@@ -17,6 +18,8 @@
      *
      * It is a list, each avatar named by its person. Past `max` the rest
      * stand behind a "+3" of the same size and shape. Not interactive.
+     * The row is never wider than the room it has: when `max` avatars do
+     * not fit, fewer are shown and the "+N" counts the rest.
      *
      * Between two avatars is a ring in the colour of the surface under the
      * group. It cannot read that colour, so it is the raised surface (a
@@ -33,7 +36,9 @@
         people: AvatarPerson[];
         /**
          * How many are shown before the rest become "+N". Below 1 is 1. One
-         * person too many is shown and not counted: there is no "+1".
+         * person too many is shown and not counted: there is no "+1". The
+         * most that are shown: once the page runs, fewer are when the row
+         * has no room for this many, and the "+N" counts the rest.
          */
         max?: number;
         /** Diameter of each avatar: 24, 32 and 48px at the default text size. */
@@ -69,7 +74,14 @@
     /** The app-wide words for this component, from a `ZabiStringsProvider` above it, if there is one. */
     const provided = zabiStringsFor("avatarGroup");
     const text = $derived(mergeStrings(DEFAULT_AVATAR_GROUP_STRINGS, provided(), strings));
-    const split = $derived(splitGroup(people.length, max));
+    /**
+     * How many circles (avatars and the "+N") the row has room for, once it
+     * has been measured; null before (the server, the first render) and
+     * while all of `max` fit. Only ever lowers `max`.
+     */
+    let room = $state<number | null>(null);
+    const fitted = $derived(room === null ? max : Math.min(max, Math.max(1, room - 1)));
+    const split = $derived(splitGroup(people.length, fitted));
     const shown = $derived(people.slice(0, split.shown));
     const hiddenNames = $derived(people.slice(split.shown).map((person) => person.name));
 
@@ -98,13 +110,57 @@
     const overlap = $derived(scale === "text" ? TEXT_OVERLAP : OVERLAP);
     const chip = $derived(scale === "text" ? TEXT_CHIP : CHIP);
 
+    let list: HTMLUListElement | undefined = $state();
+
+    /**
+     * Shows as many as fit. Each time: all of `max` first, then, if they
+     * reach past the row, as many circles as its width holds. Both happen
+     * before the browser paints, so nothing flickers. The parent is watched
+     * as well: in a flex row the list is as wide as its circles, so only the
+     * parent says that there is room again.
+     */
+    $effect(() => {
+        const ul = list;
+        if (!ul || typeof ResizeObserver === "undefined") return;
+        // Measured again when what is in the row can change.
+        void people.length;
+        void max;
+        void size;
+        void scale;
+        let stale = false;
+        const fit = async () => {
+            room = null;
+            await tick();
+            if (stale) return;
+            const items = [...ul.children] as HTMLElement[];
+            const width = ul.clientWidth;
+            if (items.length < 2 || !(width > 0) || ul.scrollWidth <= width + 1) return;
+            const circle = items[0].getBoundingClientRect().width;
+            // The step from one circle to the next: a circle less the part under the next one.
+            const step = circle + parseFloat(getComputedStyle(items[1]).marginInlineStart);
+            if (!(circle > 0) || !(step > 0)) return;
+            room = 1 + Math.max(0, Math.floor((width - circle + 0.5) / step));
+        };
+        void fit();
+        const sizes = new ResizeObserver(() => void fit());
+        sizes.observe(ul);
+        if (ul.parentElement) sizes.observe(ul.parentElement);
+        return () => {
+            stale = true;
+            sizes.disconnect();
+        };
+    });
+
     /** The ring that parts one circle from the next. A shadow, so it takes no room; forced colours draw the avatars' own borders instead. */
     const ring = "rounded-pill shadow-[0_0_0_2px_var(--zabi-avatar-ring,var(--color-surface-raised))]";
 </script>
 
 <!-- `role`, because a list without bullets loses its role in Safari. -->
+<!-- `min-w-0 max-w-full`: as an item of a flex row or a grid it can be
+narrower than its circles, so it is measured at the width it has. -->
 <ul
-    class={cn("m-0 flex list-none items-center p-0", className)}
+    bind:this={list}
+    class={cn("m-0 flex max-w-full min-w-0 list-none items-center p-0", className)}
     role="list"
     aria-label={label || undefined}
     data-avatar-group

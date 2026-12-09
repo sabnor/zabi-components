@@ -10028,7 +10028,7 @@ pushToast({
                         required: false,
                         defaultValue: "4",
                         description:
-                            "How many are shown before the rest become +N. Below 1 is 1. One person too many is shown and not counted, so there is never a +1.",
+                            "How many are shown before the rest become +N. Below 1 is 1. One person too many is shown and not counted, so there is never a +1. Fewer are shown when the row has no room for this many.",
                     },
                     {
                         name: "size",

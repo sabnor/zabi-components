@@ -74,13 +74,6 @@ const KNOWN: Known[] = [
         report: "layout-audit.md#f1-multiselect-text-field-stranded-under-wrapped-chips",
     },
     {
-        fixture: "avatars-12",
-        widths: [280, 320, 390, 430],
-        kinds: ["overflow"],
-        why: "AvatarGroup: a max larger than the row has room for overflows sideways",
-        report: "layout-audit.md#f4-avatargroup-overflows-when-max-is-larger-than-the-room",
-    },
-    {
         fixture: "tabs-8",
         widths: [...STRESS_WIDTHS],
         kinds: ["overflow"],
@@ -188,6 +181,20 @@ test.describe("the fixes keep their promises", () => {
         await page.setViewportSize({ width: 1280, height: 900 });
         await expect(long).not.toHaveAttribute("title");
         await expect(page.locator('[data-stress="chipgroup-12"] [title]')).toHaveCount(0);
+    });
+
+    test("AvatarGroup: shows as many as fit, and the +N names how many it stands for", async ({ page }) => {
+        await open(page);
+        const group = page.locator('[data-stress="avatars-12"] ul');
+        const more = group.locator("[data-avatar-more]");
+        // 48px circles, 36px apart: seven circles fit 280px, the seventh the "+6".
+        await page.setViewportSize({ width: 280, height: 900 });
+        await expect(more).toHaveAttribute("aria-label", "and 6 more");
+        await expect(group.locator("[data-avatar]")).toHaveCount(6);
+        // Room for all twelve again: max={12} is the limit, and nothing is counted.
+        await page.setViewportSize({ width: 1280, height: 900 });
+        await expect(group.locator("[data-avatar]")).toHaveCount(12);
+        await expect(more).toHaveCount(0);
     });
 });
 
