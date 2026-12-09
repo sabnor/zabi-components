@@ -79,7 +79,10 @@ test.describe("Dropdown inside a clipping ancestor", () => {
         const items = host(page, "in-scroller").getByRole("menuitem");
         await expect(items).toHaveCount(4);
         await page.getByTestId("lab-scroller").evaluate((element) => element.scrollBy(0, 200));
-        // Cut where the box ends, like the trigger above it.
+        // Cut where the box ends, like the trigger above it: the top layer is clipped to the box.
+        await expect
+            .poll(() => popup(page, "in-scroller").locator("xpath=..").evaluate((element) => (element as HTMLElement).style.clipPath))
+            .toContain("polygon");
         await expect.poll(() => visibleCount(items)).toBeLessThan(4);
         // Back in view, it is whole again.
         await page.getByTestId("lab-scroller").evaluate((element) => element.scrollTo(0, 0));
@@ -194,8 +197,7 @@ test.describe("Dropdown inside a clipping ancestor", () => {
         const panel = popup(page, "start-fits");
         await expect(panel).toHaveAttribute("data-resolved-placement", "bottom-start");
         expect(await panel.evaluate((element) => getComputedStyle(element).position)).toBe("absolute");
-        // The only inline style is the pointer the top layer lets through to the panel (util/float.ts).
-        expect(((await panel.getAttribute("style")) ?? "").replace("pointer-events: auto;", "").trim()).toBe("");
+        expect((await panel.getAttribute("style")) ?? "").toBe("");
     });
 });
 

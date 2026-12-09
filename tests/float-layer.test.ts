@@ -110,8 +110,13 @@ describe("float: with the Popover API", () => {
             "200px",
             "36px",
         ]);
-        // The panel takes the pointer the layer lets through.
-        expect(panel.style.pointerEvents).toBe("auto");
+        // The panel takes the pointer the layer lets through: a rule on
+        // \`[data-float-layer="top"] > *\` where the browser has constructable
+        // style sheets, else an inline style that is put back on close.
+        const rule = [...(document.adoptedStyleSheets ?? [])].some((sheet) =>
+            [...sheet.cssRules].some((cssRule) => cssRule.cssText.includes('[data-float-layer="top"] > *')),
+        );
+        expect(rule || panel.style.pointerEvents === "auto").toBe(true);
 
         lifted!.close();
         expect(api.hide).toHaveBeenCalledTimes(1);

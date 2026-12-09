@@ -8,7 +8,6 @@
     import { cn } from "../util/cn.js";
     import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
     import { fieldControlEdge, fieldControlSize } from "../util/field-control.js";
-    import { watchViewport } from "../util/fit-in-viewport.js";
     import { fitBlock, liftLayer, type BlockFit } from "../util/float.js";
     import {
         DEFAULT_MULTI_SELECT_STRINGS,
@@ -494,23 +493,25 @@
     /** Which side of the box the list opens on, and its height limit when neither has room. */
     let fit = $state<BlockFit>({ block: "bottom", maxHeight: null });
 
-    // The list opens under the box, or above it when only that side has room.
-    // In the top layer (`topLayer`) the layer follows the box, and the list is
-    // placed in it as it is in the box's wrapper.
+    // In the top layer (`topLayer`) the layer follows the box, the list is
+    // placed in it as it is in the box's wrapper, and it opens above the box
+    // when only that side has room. In the page's flow it is placed as it
+    // always was: under the box.
     $effect(() => {
         if (!showList || !frame || !popup) {
             fit = { block: "bottom", maxHeight: null };
             return;
         }
+        if (!topLayer || !layerElement) return;
         const panel = popup;
         const anchor = frame;
         const update = () => {
             fit = fitBlock(anchor, panel, { gap: 4 });
         };
-        const layer = topLayer && layerElement ? liftLayer(layerElement, { frame: anchor, onplace: update, watchPanel: true }) : null;
+        const layer = liftLayer(layerElement, { frame: anchor, onplace: update, watchPanel: true });
+        if (!layer) return;
         update();
-        if (layer) return () => layer.close();
-        return watchViewport(update, panel);
+        return () => layer.close();
     });
 
     // The highlighted option stays in view as the arrows move.

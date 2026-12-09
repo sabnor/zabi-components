@@ -24,10 +24,14 @@ Whenever token or CSS import API surface changes, include:
   the ones they had. Each component still decides when it opens and closes: Escape, the outside press, focus and Tab
   order are unchanged, and the panel stays in the DOM where it was declared, so it keeps its ARIA links, a dialog's
   focus trap and an inherited `.dark` or `dir`. It is placed above a Modal, Drawer or BottomSheet opened before it.
-  The layer follows the trigger on scroll, on resize and when the trigger or the panel changes size, once a frame.
-  `Combobox` and `MultiSelect` now open their list above the field when only that side has room, and limit its
-  height when neither has. Where the Popover API is missing (an older browser, jsdom) the panels stay in the flow,
-  positioned as before. The sidebar's profile flyout already moved itself to `<body>` and is unchanged.
+  While open, the layer is checked once a frame and follows the trigger when it moves for any reason (a scroll, a
+  resize, content added above it, an animation); a trigger scrolled right out of the boxes around it takes its panel
+  with it, cut where they end. In the top layer `Combobox` and `MultiSelect` also open their list above the field
+  when only that side has room, and limit its height when neither has. Where the Popover API is missing (an older
+  browser, jsdom) or with `topLayer={false}`, the panels stay in the flow, positioned exactly as before. The
+  sidebar's profile flyout already moved itself to `<body>` and is unchanged. Known limits: an open panel is now
+  above a toast, and above a Modal, Drawer or BottomSheet opened while it is still open, since those are placed with
+  a z-index; and under an ancestor `scale()` or `zoom` a panel no longer scales with its trigger.
 - `MultiSelect`: once the chips wrap, the text field goes on after the last chip when there is room there. The chips'
   list took the whole width of the box and pushed the field to an empty third row.
 

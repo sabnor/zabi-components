@@ -28,12 +28,19 @@
  * - Who decides. A manual popover never closes by itself: Escape, an outside
  *   press and focus stay the component's own logic.
  *
- * The layer is moved when anything scrolls (capture), when the window is
- * resized and when the frame changes size (and the panel, with `watchPanel`);
- * at most once a frame, and only while lifted. A trigger that moves with no
- * such event (an ancestor animating its transform on a timer) is followed at
- * the next one. A trigger scrolled right out of the box that scrolls around
- * it takes its panel with it: the layer is cut where that box ends.
+ * While lifted, and only then, the layer is checked once a frame
+ * (requestAnimationFrame) and moved when the frame has moved or changed size,
+ * or when anything scrolled (capture) or the window was resized; the panel
+ * changing size counts too with `watchPanel`. That follows what sends no
+ * event at all, such as content added above the trigger or an ancestor's
+ * transform animation. A trigger scrolled right out of the boxes that scroll
+ * around it takes its panel with it: the layer is cut to what they show.
+ *
+ * Known limits: the top layer is above everything that is not in it,
+ * including this library's Toaster, Modal, Drawer and BottomSheet, which are
+ * placed with a z-index. An open panel is therefore above a toast, and above
+ * an overlay opened while the panel is still open. And under an ancestor
+ * `scale()` or `zoom` the panel is no longer scaled with its trigger.
  *
  * Where the Popover API is missing (an older browser, jsdom in tests),
  * `liftLayer` returns null and the panel stays in the page's flow, positioned
@@ -41,7 +48,7 @@
  * module scope, so it is safe under SSR.
  */
 
-/** Marks a layer; `"top"` while it is lifted into the top layer. */
+/** Marks a layer; `"top"` (or `"top-passive"`, see `pointerEvents`) while it is lifted into the top layer. */
 export const FLOAT_LAYER_ATTRIBUTE = "data-float-layer";
 
 /**
@@ -73,9 +80,10 @@ export interface LiftOptions {
     /** Runs after every move, for a component that also flips or limits its panel. */
     onplace?: () => void;
     /**
-     * Gives the layer's children `pointer-events: auto`, since the layer lets
-     * the pointer through and the value is inherited. False for a panel whose
-     * own styles set it (Tooltip's bubble takes the pointer only while shown).
+     * Gives the layer's children the pointer back (`pointer-events: auto`),
+     * since the layer lets it through and the value is inherited. False for a
+     * panel whose own styles decide it (Tooltip's bubble takes the pointer
+     * only while shown).
      */
     pointerEvents?: boolean;
     /**
@@ -87,8 +95,13 @@ export interface LiftOptions {
     watchPanel?: boolean;
 }
 
-/** The nearest ancestor of `element` that clips (any `overflow` but `visible`), with the box it clips to. */
-function clipperOf(element: Element): DOMRect | null {
+/**
+ * Where every ancestor of `element` that clips (any `overflow` but `visible`)
+ * lets something be seen: the intersection of their insides, in viewport
+ * coordinates. Null when only the viewport clips.
+ */
+function visibleArea(element: Element): DOMRect | null {
+    let area: { left: number; top: number; right: number; bottom: number } | null = null;
     for (
         let current = element.parentElement;
         current && current !== document.body && current !== document.documentElement;
@@ -97,20 +110,29 @@ function clipperOf(element: Element): DOMRect | null {
         const style = getComputedStyle(current);
         if (style.overflowX === "visible" && style.overflowY === "visible") continue;
         const outer = current.getBoundingClientRect();
-        return new DOMRect(
-            outer.left + current.clientLeft,
-            outer.top + current.clientTop,
-            current.clientWidth,
-            current.clientHeight,
-        );
+        const left = outer.left + current.clientLeft;
+        const top = outer.top + current.clientTop;
+        const box = { left, top, right: left + current.clientWidth, bottom: top + current.clientHeight };
+        area = area
+            ? {
+                  left: Math.max(area.left, box.left),
+                  top: Math.max(area.top, box.top),
+                  right: Math.min(area.right, box.right),
+                  bottom: Math.min(area.bottom, box.bottom),
+              }
+            : box;
     }
-    return null;
+    return area
+        ? new DOMRect(area.left, area.top, Math.max(0, area.right - area.left), Math.max(0, area.bottom - area.top))
+        : null;
 }
 
 /**
  * The styles of a lifted layer. Every property the browser's own `[popover]`
  * rules set (inset, margin, padding, border, colours, overflow, size) is set
- * here inline: the layer has no classes, so nothing else applies to it.
+ * here inline, and so is everything a page's own `[popover]` or
+ * `:popover-open` rules commonly set (an entrance animation, a transform, a
+ * shadow): the layer has no classes, and only the panel inside it is styled.
  */
 const LIFTED_STYLE: Record<string, string> = {
     display: "block",
@@ -126,7 +148,41 @@ const LIFTED_STYLE: Record<string, string> = {
     "box-sizing": "border-box",
     "max-width": "none",
     "max-height": "none",
+    "min-width": "0",
+    "min-height": "0",
+    transform: "none",
+    translate: "none",
+    scale: "none",
+    rotate: "none",
+    opacity: "1",
+    filter: "none",
+    "box-shadow": "none",
+    animation: "none",
+    transition: "none",
 };
+
+/**
+ * The panel takes the pointer that the layer lets through. `pointer-events`
+ * is inherited, so a rule gives the layer's children `auto` back: a rule and
+ * not an inline style, which Svelte would wipe whenever it rewrites a panel's
+ * `style`. In the `base` layer, so a panel's own class (Tooltip's bubble,
+ * which takes the pointer only while shown) still wins. Added once, in the
+ * browser, when the first layer is lifted.
+ */
+const POINTER_RULE = `@layer base { [${"data-float-layer"}="top"] > * { pointer-events: auto; } }`;
+let pointerRuleAdded = false;
+function addPointerRule(): boolean {
+    if (pointerRuleAdded) return true;
+    try {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync(POINTER_RULE);
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+        pointerRuleAdded = true;
+    } catch {
+        // No constructable style sheets: the children get an inline style instead.
+    }
+    return pointerRuleAdded;
+}
 
 function frameOf(layer: HTMLElement, given?: HTMLElement | null): HTMLElement | null {
     if (given) return given;
@@ -146,49 +202,54 @@ export function liftLayer(layer: HTMLElement, options: LiftOptions = {}): FloatL
     if (!frame) return null;
 
     const restingStyle = layer.getAttribute("style");
-    // The panel takes the pointer that the layer lets through; `pointer-events`
-    // is inherited, so it is set on each child, and put back afterwards.
-    const children =
-        options.pointerEvents === false
-            ? []
-            : [...layer.children].filter((child): child is HTMLElement => child instanceof HTMLElement);
+    const restingMark = layer.getAttribute(FLOAT_LAYER_ATTRIBUTE);
+    // `top` gives the children the pointer (see POINTER_RULE); `top-passive`
+    // leaves it to the panel's own styles.
+    const passive = options.pointerEvents === false;
+    // Without the rule, an inline style on each child, put back on close.
+    const inlinePointer = !passive && !addPointerRule();
+    const children = inlinePointer
+        ? [...layer.children].filter((child): child is HTMLElement => child instanceof HTMLElement)
+        : [];
     const childPointer = children.map((child) => child.style.pointerEvents);
 
-    const restingMark = layer.getAttribute(FLOAT_LAYER_ATTRIBUTE);
     layer.setAttribute("popover", "manual");
-    layer.setAttribute(FLOAT_LAYER_ATTRIBUTE, "top");
+    layer.setAttribute(FLOAT_LAYER_ATTRIBUTE, passive ? "top-passive" : "top");
     for (const [name, value] of Object.entries(LIFTED_STYLE)) layer.style.setProperty(name, value);
     for (const child of children) if (!child.style.pointerEvents) child.style.pointerEvents = "auto";
 
+    /** Where the frame was at the last move, to tell whether it has moved since. */
+    let last = "";
     const place = () => {
         if (!frame.isConnected) return;
         const box = frame.getBoundingClientRect();
+        last = `${box.left},${box.top},${box.width},${box.height}`;
         const style = getComputedStyle(frame);
         const borderLeft = parseFloat(style.borderLeftWidth) || 0;
         const borderTop = parseFloat(style.borderTopWidth) || 0;
         const borderRight = parseFloat(style.borderRightWidth) || 0;
         const borderBottom = parseFloat(style.borderBottomWidth) || 0;
         // The frame's padding box: what `position: absolute` children are placed against.
-        layer.style.left = `${box.left + borderLeft}px`;
-        layer.style.top = `${box.top + borderTop}px`;
+        const left = box.left + borderLeft;
+        const top = box.top + borderTop;
+        layer.style.left = `${left}px`;
+        layer.style.top = `${top}px`;
         layer.style.width = `${Math.max(0, box.width - borderLeft - borderRight)}px`;
         layer.style.height = `${Math.max(0, box.height - borderTop - borderBottom)}px`;
-        // A trigger scrolled out of the box that scrolls around it takes its
-        // panel with it, as it did in the page's flow: the layer is cut where
-        // that box ends. Left whole, the panel would float over the page with
-        // nothing to show what it belongs to. While any of the trigger can be
-        // seen in the box, the panel reaches out of it.
-        const clip = clipperOf(frame);
+        // A trigger scrolled out of the boxes that scroll around it takes its
+        // panel with it, as it did in the page's flow: the layer is cut to
+        // what those boxes let be seen. Left whole, the panel would float over
+        // the page with nothing to show what it belongs to. While any of the
+        // trigger can be seen, the panel reaches out of them.
+        const area = visibleArea(frame);
         const outOfView =
-            !!clip &&
-            (box.bottom <= clip.top || box.top >= clip.bottom || box.right <= clip.left || box.left >= clip.right);
-        if (outOfView && clip) {
-            const left = box.left + borderLeft;
-            const top = box.top + borderTop;
-            const x1 = clip.left - left;
-            const y1 = clip.top - top;
-            const x2 = clip.right - left;
-            const y2 = clip.bottom - top;
+            !!area &&
+            (box.bottom <= area.top || box.top >= area.bottom || box.right <= area.left || box.left >= area.right);
+        if (outOfView && area) {
+            const x1 = area.left - left;
+            const y1 = area.top - top;
+            const x2 = area.right - left;
+            const y2 = area.bottom - top;
             layer.style.clipPath = `polygon(${x1}px ${y1}px, ${x2}px ${y1}px, ${x2}px ${y2}px, ${x1}px ${y2}px)`;
         } else {
             layer.style.clipPath = "";
@@ -203,24 +264,43 @@ export function liftLayer(layer: HTMLElement, options: LiftOptions = {}): FloatL
         return null;
     }
 
-    let frameRequest = 0;
     let closed = false;
+    let pending = false;
+    const move = () => {
+        place();
+        options.onplace?.();
+    };
+    // Something changed that may move the trigger, or the room around it:
+    // moved on the next frame.
     const schedule = (event?: Event) => {
         // The panel scrolling its own list moves nothing it is placed against.
         if (event?.type === "scroll" && event.target instanceof Node && layer.contains(event.target)) return;
-        if (frameRequest || closed) return;
-        frameRequest = requestAnimationFrame(() => {
-            frameRequest = 0;
-            if (closed) return;
-            place();
-            options.onplace?.();
-        });
+        pending = true;
     };
+    // Once a frame while lifted: moved when asked to, or when the frame is no
+    // longer where it was. The second catches what sends no event at all:
+    // content added above the trigger, an ancestor's transform animation.
+    // One `getBoundingClientRect` a frame, and only while a panel is open.
+    let frameRequest = 0;
+    const tick = () => {
+        frameRequest = 0;
+        if (closed) return;
+        if (frame.isConnected) {
+            const box = frame.getBoundingClientRect();
+            const now = `${box.left},${box.top},${box.width},${box.height}`;
+            if (pending || now !== last) {
+                pending = false;
+                move();
+            }
+        }
+        frameRequest = requestAnimationFrame(tick);
+    };
+    frameRequest = requestAnimationFrame(tick);
     window.addEventListener("scroll", schedule, true);
     window.addEventListener("resize", schedule);
-    const resized = typeof ResizeObserver === "function" ? new ResizeObserver(() => schedule()) : null;
-    resized?.observe(frame);
-    if (options.watchPanel) for (const child of layer.children) resized?.observe(child);
+    const resized =
+        options.watchPanel && typeof ResizeObserver === "function" ? new ResizeObserver(() => schedule()) : null;
+    if (resized) for (const child of layer.children) resized.observe(child);
 
     function restore() {
         layer.removeAttribute("popover");

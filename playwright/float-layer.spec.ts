@@ -261,8 +261,50 @@ test.describe("floating panels in a Modal", () => {
             // Below, or above when the dialog put the trigger low on the screen.
             const side = seen.panel.top >= seen.anchor.bottom - 1 ? "below" : "above";
             expectAgainst(seen, side, item.align);
-            // Still part of the dialog: a press on an option does not close it.
+            // Still part of the dialog: a press on an option is not a press outside it.
+            await panel.locator("[role=option], [role=menuitem]").first().click();
             await expect(dialog).toBeVisible();
         });
     }
+});
+
+test("the panel follows its trigger when content above it moves it, with no scroll", async ({ page }) => {
+    await openPage(page);
+    const trap = page.getByTestId("trap-dropdown");
+    await trapNearTop(trap);
+    const { panel, anchor } = await dropdown(trap);
+    const before = await settled(panel, anchor);
+    // A banner appears above: the trigger moves, nothing scrolls or resizes.
+    await trap.evaluate((element) => {
+        const banner = document.createElement("div");
+        banner.style.height = "48px";
+        banner.setAttribute("data-testid", "banner");
+        element.before(banner);
+    });
+    await expect.poll(async () => (await look(panel, anchor)).anchor.top).toBeCloseTo(before.anchor.top + 48, 0);
+    const after = await settled(panel, anchor);
+    expectAgainst(after, "below", "start");
+    expect(after.covered).toEqual([]);
+});
+
+test.describe("without the Popover API", () => {
+    test.beforeEach(async ({ page }) => {
+        await page.addInitScript(() => {
+            delete (HTMLElement.prototype as Partial<HTMLElement>).showPopover;
+        });
+    });
+
+    test("panels stay in the page's flow, positioned as before", async ({ page }) => {
+        await gotoHydrated(page, "/chaos-lab/dropdown");
+        const host = page.getByTestId("lab-in-scroller");
+        const trigger = host.getByRole("button").first();
+        await trigger.scrollIntoViewIfNeeded();
+        await trigger.click();
+        const panel = host.getByRole("menu").locator("xpath=..");
+        await expect(panel).toBeVisible();
+        // Not lifted: the old way out of a scrolling box, `position: fixed`.
+        await expect(panel.locator("xpath=..")).toHaveAttribute("data-float-layer", "");
+        await expect(panel.locator("xpath=..")).not.toHaveAttribute("popover");
+        expect(await panel.evaluate((element) => getComputedStyle(element).position)).toBe("fixed");
+    });
 });

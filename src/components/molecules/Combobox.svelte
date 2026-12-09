@@ -6,7 +6,6 @@
     import { cn } from "../util/cn.js";
     import { DEFAULT_COMBOBOX_STRINGS, type ComboboxItem, type ComboboxStrings } from "../util/combobox.js";
     import { generateId } from "../util/ssr-safe.js";
-    import { watchViewport } from "../util/fit-in-viewport.js";
     import { fitBlock, liftLayer, type BlockFit } from "../util/float.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
 
@@ -263,10 +262,10 @@
     const LIST_GAP = 4;
 
     // The list hangs under the field itself, not under the label above it or
-    // the hint below it: measured when it opens, since either may change. It
-    // opens above the field when only that side has room for it. In the top
-    // layer (`topLayer`) the layer follows `root`, and the list is placed in
-    // it as it is in `root`.
+    // the hint below it: measured when it opens, since either may change. In
+    // the top layer (`topLayer`) the layer follows `root`, the list is placed
+    // in it as it is in `root`, and it opens above the field when only that
+    // side has room for it. In the page's flow it is placed as it always was.
     $effect(() => {
         if (!showList || !root || !popup) {
             fit = { block: "bottom", maxHeight: null };
@@ -276,17 +275,17 @@
         const panel = popup;
         const input = frame.querySelector("input");
         if (!input) return;
+        let layer: ReturnType<typeof liftLayer> = null;
         const update = () => {
             const box = input.getBoundingClientRect();
             const outer = frame.getBoundingClientRect();
             listTop = box.bottom - outer.top + LIST_GAP;
             listBottom = outer.bottom - box.top + LIST_GAP;
-            fit = fitBlock(input, panel, { gap: LIST_GAP });
+            if (layer) fit = fitBlock(input, panel, { gap: LIST_GAP });
         };
-        const layer = topLayer && layerElement ? liftLayer(layerElement, { frame, onplace: update, watchPanel: true }) : null;
+        if (topLayer && layerElement) layer = liftLayer(layerElement, { frame, onplace: update, watchPanel: true });
         update();
-        if (layer) return () => layer.close();
-        return watchViewport(update, panel);
+        if (layer) return () => layer?.close();
     });
 </script>
 
