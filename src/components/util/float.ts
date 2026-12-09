@@ -36,11 +36,16 @@
  * transform animation. A trigger scrolled right out of the boxes that scroll
  * around it takes its panel with it: the layer is cut to what they show.
  *
- * Known limits: the top layer is above everything that is not in it,
- * including this library's Toaster, Modal, Drawer and BottomSheet, which are
- * placed with a z-index. An open panel is therefore above a toast, and above
- * an overlay opened while the panel is still open. And under an ancestor
- * `scale()` or `zoom` the panel is no longer scaled with its trigger.
+ * The top layer is above everything that is not in it, so the overlays and
+ * the toasts are lifted too (`liftOverlay`, `topLayerOverlay`): Modal,
+ * Drawer, BottomSheet, SlideUp, PhotoViewer (and ConfirmDialog, through
+ * Modal), the Toaster's region and a viewport Toast. An overlay shown after a
+ * panel is above it, a panel opened inside an overlay is above that overlay,
+ * and the toasts are shown again above anything lifted after them.
+ *
+ * Known limits: under an ancestor `scale()` or `zoom` a panel is no longer
+ * scaled with its trigger. Layers lifted inside a panel are not closed with
+ * it if the panel ever stays mounted while closed (today closing unmounts it).
  *
  * Where the Popover API is missing (an older browser, jsdom in tests),
  * `liftLayer` returns null and the panel stays in the page's flow, positioned
@@ -168,8 +173,21 @@ const LIFTED_STYLE: Record<string, string> = {
  * `style`. In the `base` layer, so a panel's own class (Tooltip's bubble,
  * which takes the pointer only while shown) still wins. Added once, in the
  * browser, when the first layer is lifted.
+ *
+ * The second rule is for an overlay lifted whole (`liftOverlay`): it undoes
+ * what the browser's own `[popover]` rules would add to its root (a
+ * fit-content size, `inset: 0`, auto overflow, the system's colours). Also in
+ * `base`, so the overlay's own classes (`fixed inset-0 bg-overlay`, `h-dvh`)
+ * decide everything they set, as they did before it was lifted.
  */
-const POINTER_RULE = `@layer base { [${"data-float-layer"}="top"] > * { pointer-events: auto; } }`;
+const POINTER_RULE = `@layer base {
+    [data-float-layer="top"] > * { pointer-events: auto; }
+    [data-float-overlay]:popover-open {
+        inset: auto; width: auto; height: auto; max-width: none; max-height: none;
+        margin: 0; padding: 0; border: 0; overflow: visible;
+        color: inherit; background-color: transparent;
+    }
+}`;
 let pointerRuleAdded = false;
 function addPointerRule(): boolean {
     if (pointerRuleAdded) return true;
@@ -263,6 +281,7 @@ export function liftLayer(layer: HTMLElement, options: LiftOptions = {}): FloatL
         restore();
         return null;
     }
+    raiseKept(layer);
 
     let closed = false;
     let pending = false;
@@ -327,6 +346,158 @@ export function liftLayer(layer: HTMLElement, options: LiftOptions = {}): FloatL
                 // Already hidden (removed from the page, say): nothing to undo.
             }
             restore();
+        },
+    };
+}
+
+/**
+ * Layers that stay above every other one: the toasts. The top layer is in
+ * the order things were shown, so each time anything else is lifted these are
+ * shown again (hidden and shown in the same task, so the browser never lays
+ * them out hidden: nothing inside loses focus or restarts an animation).
+ */
+const kept = new Set<HTMLElement>();
+
+/**
+ * Hides and shows `element` again, so it goes to the top of the top layer.
+ * Its box is rebuilt, and the browser forgets how far it and what is inside
+ * it were scrolled (the toast stack scrolls to its newest toast): put back.
+ */
+function reshow(element: HTMLElement): void {
+    const scrolled = [element, ...element.querySelectorAll<HTMLElement>("*")]
+        .filter((node) => node.scrollTop !== 0 || node.scrollLeft !== 0)
+        .map((node) => ({ node, top: node.scrollTop, left: node.scrollLeft }));
+    if (element.matches(":popover-open")) element.hidePopover();
+    element.showPopover();
+    for (const { node, top, left } of scrolled) {
+        node.scrollTop = top;
+        node.scrollLeft = left;
+    }
+}
+
+function raiseKept(except?: HTMLElement): void {
+    for (const element of kept) {
+        if (element === except || !element.isConnected) continue;
+        try {
+            if (!element.matches(":popover-open")) continue;
+            reshow(element);
+        } catch {
+            // Taken out of the page meanwhile: nothing to raise.
+        }
+    }
+}
+
+export interface OverlayOptions {
+    /** Shown again above anything lifted after it: for the toasts, which stay on top. */
+    keepOnTop?: boolean;
+}
+
+export interface LiftedOverlay {
+    /** Shows it again, above everything lifted since (a new toast). */
+    raise(): void;
+    /** Puts it back in the page's stacking, under its z-index. Safe to call twice. */
+    close(): void;
+}
+
+/**
+ * Lifts a whole overlay into the top layer: the root of a Modal, Drawer,
+ * BottomSheet, SlideUp or PhotoViewer (its backdrop, `fixed inset-0`), or the
+ * Toaster's region. Floating panels are lifted when they open, so an overlay
+ * placed with a z-index would stay under a panel opened before it; lifted
+ * when it opens too, it goes above that panel, and a panel opened from inside
+ * it goes above it in turn, since the top layer is in the order things were
+ * shown.
+ *
+ * Nothing moves in the DOM and nothing else changes: the overlay keeps its
+ * classes, focus trap, scroll lock, backdrop and animations. The browser's
+ * own `[popover]` rules are undone by a rule in the `base` layer (see
+ * POINTER_RULE), so the overlay's classes decide its size and colours.
+ *
+ * Returns null, changing nothing, without the Popover API or constructable
+ * style sheets: the overlay then stays under its z-index, as before.
+ */
+export function liftOverlay(node: HTMLElement, options: OverlayOptions = {}): LiftedOverlay | null {
+    if (!supportsTopLayer() || !node.isConnected || !addPointerRule()) return null;
+    if (node.hasAttribute("popover")) return null;
+    node.setAttribute("popover", "manual");
+    node.setAttribute("data-float-overlay", "");
+    try {
+        node.showPopover();
+    } catch {
+        node.removeAttribute("popover");
+        node.removeAttribute("data-float-overlay");
+        return null;
+    }
+    if (options.keepOnTop) kept.add(node);
+    raiseKept(node);
+    let closed = false;
+    return {
+        raise() {
+            if (closed || !node.isConnected) return;
+            try {
+                reshow(node);
+            } catch {
+                // Taken out of the page meanwhile.
+            }
+            // A new toast goes above everything; other kept layers stay above it in their order.
+            raiseKept(node);
+        },
+        close() {
+            if (closed) return;
+            closed = true;
+            kept.delete(node);
+            try {
+                if (node.isConnected && node.matches(":popover-open")) node.hidePopover();
+            } catch {
+                // Already hidden.
+            }
+            node.removeAttribute("popover");
+            node.removeAttribute("data-float-overlay");
+        },
+    };
+}
+
+/**
+ * `use:topLayerOverlay` on the root of an overlay: lifted when it is mounted
+ * (after a portal on the same element has moved it, since moving a shown
+ * popover hides it), put back when it is destroyed. `{ enabled: false }`
+ * keeps it under its z-index.
+ */
+export function topLayerOverlay(
+    node: HTMLElement,
+    params: (OverlayOptions & { enabled?: boolean }) | undefined = {},
+) {
+    let lifted: LiftedOverlay | null = null;
+    let current = params ?? {};
+    let destroyed = false;
+    const sync = () => {
+        if (destroyed) return;
+        if (current.enabled === false) {
+            lifted?.close();
+            lifted = null;
+            return;
+        }
+        // Moved by a portal since it was lifted: being moved hid it.
+        if (lifted && !node.matches(":popover-open")) {
+            lifted.close();
+            lifted = null;
+        }
+        lifted ??= liftOverlay(node, current);
+    };
+    // After the actions declared before this one (a portal) have run.
+    queueMicrotask(sync);
+    return {
+        update(next: (OverlayOptions & { enabled?: boolean }) | undefined) {
+            current = next ?? {};
+            queueMicrotask(sync);
+        },
+        destroy() {
+            destroyed = true;
+            lifted?.close();
+        },
+        /** For a component that has to bring it forward (a new toast). */
+        get lifted() {
+            return lifted;
         },
     };
 }

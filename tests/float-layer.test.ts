@@ -3,7 +3,7 @@ import { tick } from "svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import MultiSelect from "../src/components/molecules/MultiSelect.svelte";
-import { fitBlock, liftLayer, supportsTopLayer } from "../src/components/util/float.js";
+import { fitBlock, liftLayer, liftOverlay, supportsTopLayer } from "../src/components/util/float.js";
 import DropdownOptionsHarness from "./fixtures/DropdownOptionsHarness.svelte";
 
 /**
@@ -210,5 +210,82 @@ describe("fitBlock", () => {
 
     it("changes nothing without a layout", () => {
         expect(fitBlock(anchorAt(0, 0), panelOf(0))).toEqual({ block: "bottom", maxHeight: null });
+    });
+});
+
+describe("liftOverlay (Modal, Drawer, BottomSheet, SlideUp, PhotoViewer, the toasts)", () => {
+    /** jsdom has neither constructable style sheets in `adoptedStyleSheets` nor `replaceSync`: given here. */
+    function stubSheets() {
+        if (!("adoptedStyleSheets" in document)) {
+            Object.defineProperty(document, "adoptedStyleSheets", { value: [], writable: true, configurable: true });
+        }
+        if (typeof CSSStyleSheet.prototype.replaceSync !== "function") {
+            Object.defineProperty(CSSStyleSheet.prototype, "replaceSync", { value() {}, configurable: true });
+        }
+    }
+
+    it("changes nothing without the Popover API", () => {
+        const node = document.createElement("div");
+        document.body.append(node);
+        expect(liftOverlay(node)).toBeNull();
+        expect(node.hasAttribute("popover")).toBe(false);
+    });
+
+    it("lifts the overlay's own root, and puts it back", () => {
+        const api = stubPopover();
+        stubSheets();
+        const node = document.createElement("div");
+        node.className = "fixed inset-0 z-modal";
+        document.body.append(node);
+        const lifted = liftOverlay(node)!;
+        expect(lifted).not.toBeNull();
+        expect(node.getAttribute("popover")).toBe("manual");
+        expect(node.hasAttribute("data-float-overlay")).toBe(true);
+        expect(api.open.has(node)).toBe(true);
+        // Its classes and inline styles are its own.
+        expect(node.className).toBe("fixed inset-0 z-modal");
+        expect(node.getAttribute("style")).toBeNull();
+        lifted.close();
+        expect(api.open.has(node)).toBe(false);
+        expect(node.hasAttribute("popover")).toBe(false);
+        expect(node.hasAttribute("data-float-overlay")).toBe(false);
+    });
+
+    it("keeps the toasts above a panel or an overlay lifted after them", () => {
+        const api = stubPopover();
+        stubSheets();
+        const order: Element[] = [];
+        api.show.mockImplementation(function (this: HTMLElement) {
+            api.open.add(this);
+            order.push(this);
+        });
+        const toaster = document.createElement("div");
+        document.body.append(toaster);
+        const toasts = liftOverlay(toaster, { keepOnTop: true })!;
+
+        const modal = document.createElement("div");
+        document.body.append(modal);
+        const overlay = liftOverlay(modal)!;
+        expect(order.at(-1)).toBe(toaster);
+
+        const { frame, layer } = layerWithPanel();
+        vi.spyOn(frame, "getBoundingClientRect").mockReturnValue(rect(0, 0, 100, 40));
+        const panel = liftLayer(layer, { frame })!;
+        expect(order.at(-1)).toBe(toaster);
+        // Shown again in the same task: never hidden long enough to lose focus or an animation.
+        expect(api.open.has(toaster)).toBe(true);
+
+        // A new toast: raised again.
+        order.length = 0;
+        toasts.raise();
+        expect(order).toEqual([toaster]);
+
+        panel.close();
+        overlay.close();
+        toasts.close();
+        // Closed, it is no longer raised.
+        order.length = 0;
+        liftOverlay(modal)!.close();
+        expect(order).toEqual([modal]);
     });
 });

@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { topLayerOverlay } from "../util/float.js";
     import { DEFAULT_TOAST_TEXTS, zabiStringsFor } from "../util/zabi-strings.js";
     import { cn } from "../util/cn.js";
     import { TOUCH_HIT_AREA } from "../util/touch-target.js";
@@ -74,7 +75,9 @@
 
 {#if isVisible}
     {#if layout === 'viewport'}
+        <!-- In the top layer, above floating panels and overlays (util/float.ts). -->
         <div
+            use:topLayerOverlay={{ keepOnTop: true }}
             class="pointer-events-none fixed top-[calc(max(var(--app-shell-top-inset,0px),env(safe-area-inset-top,0px))_+_1rem)] right-[calc(env(safe-area-inset-right,0px)_+_1rem)] left-[calc(env(safe-area-inset-left,0px)_+_1rem)] z-toast flex justify-end sm:left-auto"
         >
             <div

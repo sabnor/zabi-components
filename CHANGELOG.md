@@ -29,9 +29,13 @@ Whenever token or CSS import API surface changes, include:
   with it, cut where they end. In the top layer `Combobox` and `MultiSelect` also open their list above the field
   when only that side has room, and limit its height when neither has. Where the Popover API is missing (an older
   browser, jsdom) or with `topLayer={false}`, the panels stay in the flow, positioned exactly as before. The
-  sidebar's profile flyout already moved itself to `<body>` and is unchanged. Known limits: an open panel is now
-  above a toast, and above a Modal, Drawer or BottomSheet opened while it is still open, since those are placed with
-  a z-index; and under an ancestor `scale()` or `zoom` a panel no longer scales with its trigger.
+  sidebar's profile flyout already moved itself to `<body>` and is unchanged. So that they still cover the panels
+  as their z-index did, the overlays and the toasts are in the top layer too while they are open: `Modal` (and
+  `ConfirmDialog`), `Drawer`, `BottomSheet`, `SlideUp`, `PhotoViewer`, the `Toaster`'s region and a viewport `Toast`.
+  An overlay opened while a panel is open is above it, a panel opened inside an overlay is above that overlay, and
+  the toasts are shown again above anything opened after them, keeping focus and their animations. Their classes,
+  focus traps, scroll lock and backdrops are unchanged, and without the Popover API they keep their z-index. Known
+  limit: under an ancestor `scale()` or `zoom` a panel no longer scales with its trigger.
 - `MultiSelect`: once the chips wrap, the text field goes on after the last chip when there is room there. The chips'
   list took the whole width of the box and pushed the field to an empty third row.
 

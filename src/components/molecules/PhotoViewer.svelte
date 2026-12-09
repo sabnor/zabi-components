@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { topLayerOverlay } from "../util/float.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
     import { tick, untrack } from "svelte";
@@ -940,6 +941,7 @@
         style:z-index={depth > 0 ? `calc(var(--z-modal) + ${depth})` : undefined}
         data-overlay-depth={depth}
         use:portalTo={portal}
+        use:topLayerOverlay
         role="presentation"
     >
         <!-- Black, and opaque: the overlay colour alone lets the page show

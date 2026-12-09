@@ -308,3 +308,144 @@ test.describe("without the Popover API", () => {
         expect(await panel.evaluate((element) => getComputedStyle(element).position)).toBe("fixed");
     });
 });
+
+/**
+ * Toasts and overlays are lifted too (util/float.ts `liftOverlay`): the top
+ * layer is in the order things were shown, so a toast or an overlay shown
+ * after a panel is above it, and a panel opened inside an overlay is above
+ * that overlay.
+ */
+test.describe("toasts and overlays stack with the panels", () => {
+    /** What is at the centre of `locator`: the element itself, or an overlay. */
+    async function hitAt(locator: Locator) {
+        return locator.evaluate((element) => {
+            const box = element.getBoundingClientRect();
+            const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+            return {
+                own: !!hit && (element === hit || element.contains(hit)),
+                inOverlay: !!hit?.closest("[data-overlay-depth]"),
+            };
+        });
+    }
+
+    const scriptClick = (page: Page, id: string) =>
+        page.getByTestId(id).evaluate((element) => (element as HTMLButtonElement).click());
+
+    test("a toast shown while a MultiSelect list is open is topmost and can be pressed", async ({ page }) => {
+        await page.setViewportSize({ width: 420, height: 620 });
+        await openPage(page);
+        const trap = page.getByTestId("trap-multi");
+        // The box ends 330px down: the list hangs over the bottom of the screen, where the toasts are.
+        await trap.evaluate((element) => {
+            const box = element.querySelector("[data-multi-select-box]")!;
+            box.scrollIntoView({ block: "start" });
+            window.scrollBy(0, -(330 - box.getBoundingClientRect().height));
+        });
+        await trap.getByRole("combobox").click();
+        const list = trap.locator("[data-multi-select-popup]");
+        await expect(list).toBeVisible();
+
+        await scriptClick(page, "push-toast");
+        const undo = page.getByRole("button", { name: "Undo" });
+        await expect(undo).toBeVisible();
+        // The list is still open, and lies over the toast's button: the case reported.
+        await expect(list).toBeVisible();
+        const listBox = (await list.boundingBox())!;
+        const undoBox = (await undo.boundingBox())!;
+        expect(undoBox.y + undoBox.height / 2).toBeGreaterThan(listBox.y);
+        expect(undoBox.y + undoBox.height / 2).toBeLessThan(listBox.y + listBox.height);
+
+        await expect.poll(async () => (await hitAt(undo)).own).toBe(true);
+        await page.mouse.click(undoBox.x + undoBox.width / 2, undoBox.y + undoBox.height / 2);
+        await expect(page.getByTestId("undone")).toHaveText("1");
+    });
+
+    for (const overlay of ["modal", "drawer", "sheet"]) {
+        test(`a ${overlay} opened while a Dropdown is open is above it`, async ({ page }) => {
+            await openPage(page);
+            const stack = page.getByTestId("stack");
+            await stack.evaluate((element) => {
+                element.scrollIntoView({ block: "start" });
+                window.scrollBy(0, -96);
+            });
+            await stack.getByRole("button", { name: "Actions" }).click();
+            const panel = stack.locator("[data-resolved-placement]");
+            await expect(panel).toBeVisible();
+            await expect.poll(async () => (await hitAt(panel)).own).toBe(true);
+
+            await scriptClick(page, `open-stack-${overlay}`);
+            await expect(page.getByTestId(`stack-${overlay}-body`)).toBeVisible();
+            // The menu is still open, under the overlay's backdrop or panel.
+            await expect(panel).toBeAttached();
+            await expect
+                .poll(async () => {
+                    const hit = await hitAt(panel);
+                    return !hit.own && hit.inOverlay;
+                })
+                .toBe(true);
+        });
+    }
+
+    for (const { overlay, id } of [
+        { overlay: "Drawer", id: "drawer" },
+        { overlay: "BottomSheet", id: "sheet" },
+    ]) {
+        test(`a Dropdown opened inside a ${overlay} is above it`, async ({ page }) => {
+            await openPage(page);
+            await scriptClick(page, `open-menu-${id}`);
+            const host = page.getByTestId(`${id}-menu`);
+            await expect(host).toBeVisible();
+            const anchor = host.getByRole("button", { name: "Actions" });
+            await anchor.click();
+            const panel = host.locator("[data-resolved-placement]");
+            const seen = await settled(panel, anchor);
+            expect(seen.covered, "Nothing covers the menu").toEqual([]);
+            expect(seen.onScreen).toBe(true);
+            expectAgainst(seen, seen.panel.top >= seen.anchor.bottom - 1 ? "below" : "above", "start");
+            // Choosing closes the menu, not the overlay around it.
+            await panel.getByRole("menuitem").first().click();
+            await expect(panel).toHaveCount(0);
+            await expect(host).toBeVisible();
+        });
+    }
+});
+
+test("raising the toasts above a new layer keeps focus and replays no entrance", async ({ page }) => {
+    await openPage(page);
+    const click = (id: string) => page.getByTestId(id).evaluate((element) => (element as HTMLButtonElement).click());
+    const toasts = page.locator("[data-toast-id]");
+    const settle = () =>
+        toasts.first().evaluate((element) =>
+            Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished)),
+        );
+
+    await click("push-toast");
+    await expect(toasts).toHaveCount(1);
+    await settle();
+    const live = await toasts.first().evaluate((element) => element.outerHTML.match(/role="(status|alert)"/g)?.length ?? 0);
+    const undo = toasts.first().getByRole("button", { name: "Undo" });
+    await undo.focus();
+
+    // A menu opens (by script, so focus stays on the toast): the toaster is shown again above it.
+    await page
+        .getByTestId("stack")
+        .getByRole("button", { name: "Actions" })
+        .evaluate((element) => (element as HTMLButtonElement).click());
+    await expect(page.getByTestId("stack").locator("[data-resolved-placement]")).toBeVisible();
+    // A second toast is added: the toaster is shown again once more.
+    await click("push-toast");
+    await expect(toasts).toHaveCount(2);
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+
+    await expect(undo).toBeFocused();
+    expect(
+        await toasts.first().evaluate((element) => element.getAnimations({ subtree: true }).length),
+        "The toast already shown replays no entrance",
+    ).toBe(0);
+    // Its live element is the one it had: nothing was added to be read out again.
+    expect(
+        await toasts.first().evaluate((element) => element.outerHTML.match(/role="(status|alert)"/g)?.length ?? 0),
+    ).toBe(live);
+    const region = page.locator("[data-zabi-toaster]");
+    expect(await region.evaluate((element) => element.matches(":popover-open"))).toBe(true);
+});

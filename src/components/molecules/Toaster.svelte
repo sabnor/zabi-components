@@ -4,6 +4,7 @@
     import ToasterToast from './ToasterToast.svelte';
     import { toastStore } from './toast-store.js';
     import { cn } from "../util/cn.js";
+    import { liftOverlay, type LiftedOverlay } from "../util/float.js";
     import { readKeyboardInset } from "../util/keyboard-inset.js";
     import { topOverlayFooter, topOverlayHeader, watchOverlayFooters } from "../util/overlay.js";
     import {
@@ -208,6 +209,34 @@
     ].join(" ");
 
     let region = $state<HTMLDivElement>();
+
+    /**
+     * The region is in the browser's top layer (util/float.ts), so a toast is
+     * above a floating panel or an overlay opened before it, as its z-index
+     * kept it before panels were lifted. Lifted once it is mounted and kept
+     * there, empty or not: its toasts carry their own live regions, which
+     * have to be in the page before a toast is added to be read out. It is
+     * shown again whenever a toast is added, above anything lifted since, and
+     * after anything else is lifted. Without the Popover API it stays under
+     * its z-index, as before.
+     */
+    let lifted: LiftedOverlay | null = null;
+    $effect(() => {
+        if (!region) return;
+        const layer = liftOverlay(region, { keepOnTop: true });
+        lifted = layer;
+        return () => {
+            layer?.close();
+            if (lifted === layer) lifted = null;
+        };
+    });
+    let liftedIds = new Set<string>();
+    $effect(() => {
+        const ids = $toastStore.map((toast) => toast.id);
+        const added = ids.some((id) => !liftedIds.has(id));
+        liftedIds = new Set(ids);
+        if (added) lifted?.raise();
+    });
 
     /** Below 640px (`sm`), for `mode="auto"`. */
     let narrow = $state(false);

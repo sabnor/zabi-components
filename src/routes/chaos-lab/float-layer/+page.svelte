@@ -8,6 +8,10 @@
     import MultiSelect from "../../../components/molecules/MultiSelect.svelte";
     import NavigationMenu from "../../../components/molecules/NavigationMenu.svelte";
     import Tooltip from "../../../components/atoms/Tooltip.svelte";
+    import BottomSheet from "../../../components/molecules/BottomSheet.svelte";
+    import Drawer from "../../../components/molecules/Drawer.svelte";
+    import Toaster from "../../../components/molecules/Toaster.svelte";
+    import { pushToast } from "../../../components/molecules/toast-store.js";
     import type { DropdownOption } from "../../../components/util/dropdown.js";
 
     /**
@@ -49,8 +53,22 @@
     const search = (query: string) =>
         cities.filter((city) => city.label.toLowerCase().includes(query.toLowerCase()));
 
-    let open = $state<Record<string, boolean>>({ page: false, modal: false });
+    let open = $state<Record<string, boolean>>({ page: false, modal: false, stack: false, drawer: false, sheet: false });
     let modalOpen = $state(false);
+    /** Overlays opened while the stack menu is open, and the ones that hold a menu of their own. */
+    let stackModal = $state(false);
+    let stackDrawer = $state(false);
+    let stackSheet = $state(false);
+    let menuDrawer = $state(false);
+    let menuSheet = $state(false);
+    let undone = $state(0);
+    function toast() {
+        pushToast({
+            message: "Saved the stack",
+            duration: "persistent",
+            action: { label: "Undo", onclick: () => (undone += 1), dismissOnClick: false },
+        });
+    }
     let chosen = $state<string[]>([]);
     let chosenInModal = $state<string[]>([]);
     let color = $state("#3366cc");
@@ -152,6 +170,29 @@
     </Modal>
     {#snippet modalDropdown()}{@render menu("modal")}{/snippet}
     {#snippet modalMulti()}<MultiSelect label="Cities" options={cities} bind:value={chosenInModal} />{/snippet}
+
+    <!-- Overlays and toasts above an open menu, opened by script (a click on a
+    page button would close the menu first). -->
+    <div class="mt-6 flex flex-wrap gap-2" data-testid="stack">
+        {@render menu("stack")}
+        <button type="button" data-testid="open-stack-modal" onclick={() => (stackModal = true)}>Modal</button>
+        <button type="button" data-testid="open-stack-drawer" onclick={() => (stackDrawer = true)}>Drawer</button>
+        <button type="button" data-testid="open-stack-sheet" onclick={() => (stackSheet = true)}>Sheet</button>
+        <button type="button" data-testid="push-toast" onclick={toast}>Toast</button>
+        <button type="button" data-testid="open-menu-drawer" onclick={() => (menuDrawer = true)}>Drawer with a menu</button>
+        <button type="button" data-testid="open-menu-sheet" onclick={() => (menuSheet = true)}>Sheet with a menu</button>
+        <span data-testid="undone">{undone}</span>
+    </div>
+    <Modal bind:isOpen={stackModal} title="Over the menu"><p data-testid="stack-modal-body">Above the menu.</p></Modal>
+    <Drawer bind:isOpen={stackDrawer} title="Over the menu"><p data-testid="stack-drawer-body">Above the menu.</p></Drawer>
+    <BottomSheet bind:isOpen={stackSheet} title="Over the menu"><p data-testid="stack-sheet-body">Above the menu.</p></BottomSheet>
+    <Drawer bind:isOpen={menuDrawer} title="A menu in a drawer">
+        <div data-testid="drawer-menu">{@render menu("drawer")}</div>
+    </Drawer>
+    <BottomSheet bind:isOpen={menuSheet} title="A menu in a sheet">
+        <div data-testid="sheet-menu">{@render menu("sheet")}</div>
+    </BottomSheet>
+    <Toaster />
 
     <!-- Room below, so any trap can be scrolled up to the top of the screen. -->
     <div style="height: 150vh" aria-hidden="true"></div>
