@@ -15,7 +15,9 @@
      * Other attributes (`id`, `style`, `data-*`, `data-testid`, ...) land on the
      * wrapper `<div>`, not on the progressbar: in a test, find the bar by its
      * role (`getByRole("progressbar")`) rather than by a test id. Only
-     * `aria-label` and `aria-labelledby` reach the progressbar itself.
+     * `aria-label` and `aria-labelledby` reach the progressbar itself; other
+     * `aria-*`, `aria-describedby` included, stay on the wrapper, which has no
+     * role, so a screen reader does not tie them to the bar.
      */
     type Props = Omit<
         HTMLAttributes<HTMLDivElement>,

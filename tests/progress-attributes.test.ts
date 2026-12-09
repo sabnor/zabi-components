@@ -8,8 +8,9 @@ afterEach(cleanup);
 
 describe("Progress attributes", () => {
     it("puts other attributes on the wrapper and keeps the name on the progressbar", () => {
-        // Typed as the component's props, so a Props that dropped the div's
-        // attributes would show up here in an editor and in the stories' check.
+        // Typed as the component's props, for an editor: svelte-check does not
+        // read tests/. The WrapperAttributes story in src/stories/atoms/
+        // Progress.stories.ts is what `npm run check` type-checks.
         const props = {
             value: 40,
             "aria-label": "Upload",

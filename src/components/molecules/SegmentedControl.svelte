@@ -264,12 +264,13 @@ one changes nothing, and the value goes with a form. -->
         grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--zabi-segment-min)), 1fr));
         /* One value for the padding and the gap, and for the segments' corner radius below. */
         --zabi-segment-inset: 0.125rem;
-        /* The segments and the gaps between them, the padding, and 2px for the border (none in the text tone). */
+        /* The segments and the gaps between them, the padding, 2px for the border (none in the text tone),
+           and 1px so that a fractional rem rounding down cannot leave room for one column fewer. */
         min-width: min(
             100%,
             calc(
                 var(--zabi-segment-count, 1) * (var(--zabi-segment-min) + var(--zabi-segment-inset)) +
-                    var(--zabi-segment-inset) + 2px
+                    var(--zabi-segment-inset) + 3px
             )
         );
         gap: var(--zabi-segment-inset);
@@ -282,15 +283,25 @@ one changes nothing, and the value goes with a form. -->
     }
 
     /*
-     * Content width: each column as wide as its label, and narrower, down to
+     * Content width: each segment as wide as its label, and narrower, down to
      * 3.5rem with the label on two lines, before the segments fold into rows.
-     * (As wrapping flex items they folded first, while there was still room
-     * to narrow them.)
+     * Flex items line-break at their basis, so the basis is the 3.5rem floor
+     * and they grow to the label's width; with the label's width as the basis
+     * they folded while there was still room to narrow them. A flex container
+     * still measures as the sum of its labels, so a parent that sizes to its
+     * content (a grid's auto column, w-fit, a popover) gives it one row.
      */
     .segmented:not([data-full-width]) {
-        display: inline-grid;
-        grid-template-columns: repeat(auto-fit, minmax(var(--zabi-segment-min), max-content));
+        display: inline-flex;
+        flex-wrap: wrap;
         max-width: 100%;
+    }
+
+    .segmented:not([data-full-width]) .segment {
+        flex: 1 1 var(--zabi-segment-min);
+        /* min-width wins over max-width: a short label still gets a 3.5rem segment. */
+        min-width: var(--zabi-segment-min);
+        max-width: max-content;
     }
 
     .segmented[data-size="sm"] {

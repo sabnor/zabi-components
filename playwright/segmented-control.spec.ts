@@ -398,6 +398,15 @@ test.describe("SegmentedControl: touch, keyboard and small screens", () => {
                     document.querySelector<HTMLElement>('[data-testid="segmented-demo-answer"]')!,
                     document.querySelector<HTMLElement>(".segmented:not([data-full-width])")!,
                 ];
+                // Four content-width segments: a copy of the period demo with fullWidth off.
+                const compactPeriod = hosts[0].cloneNode(true) as HTMLElement;
+                compactPeriod.removeAttribute("data-full-width");
+                compactPeriod.classList.remove("w-full");
+                compactPeriod.querySelector(".segment-indicator")?.remove();
+                compactPeriod.removeAttribute("data-testid");
+                compactPeriod.id = "compact-period-copy";
+                const existing = document.getElementById("compact-period-copy");
+                hosts.push(existing ?? compactPeriod);
                 let stage = document.getElementById("flex-row-stage");
                 if (!stage) {
                     stage = document.createElement("div");
@@ -448,6 +457,31 @@ test.describe("SegmentedControl: touch, keyboard and small screens", () => {
         }
         // Four segments at 7rem (112px) and more do not fit 340px: they fold.
         expect(zoomed[0].rows).toBeGreaterThan(1);
+    });
+
+    test("content width: a parent that sizes to its content gives the control one row", async ({ page }) => {
+        await page.setViewportSize({ width: 1024, height: 800 });
+        const rows = await page.evaluate(() => {
+            const host = document.querySelector<HTMLElement>('[data-testid="segmented-demo-toolbar"] .segmented')!;
+            const stage = document.createElement("div");
+            stage.style.cssText = "position:absolute;top:0;left:0;z-index:99999;width:900px;background:var(--color-card)";
+            document.body.append(stage);
+            return ["display:grid;grid-template-columns:auto 1fr", "width:fit-content", "display:inline-block"].map(
+                (css) => {
+                    const box = document.createElement("div");
+                    box.style.cssText = css;
+                    const copy = host.cloneNode(true) as HTMLElement;
+                    copy.querySelector(".segment-indicator")?.remove();
+                    box.append(copy, document.createElement("span"));
+                    stage.append(box);
+                    const tops = [...copy.querySelectorAll(".segment")].map((s) =>
+                        Math.round(s.getBoundingClientRect().top),
+                    );
+                    return new Set(tops).size;
+                },
+            );
+        });
+        expect(rows).toEqual([1, 1, 1]);
     });
 
     test("toolbar demo: the content-width control shares a wrapping row with its heading", async ({ page }) => {

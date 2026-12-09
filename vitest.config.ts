@@ -2,6 +2,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { svelteTesting } from '@testing-library/svelte/vite';
 import { createRequire } from 'node:module';
 import { dirname } from 'node:path';
+import { searchForWorkspaceRoot } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { brandThemes } from './vite-plugin-brand-themes.js';
 
@@ -19,7 +20,8 @@ export default defineConfig({
     plugins: [sveltekit(), svelteTesting(), brandThemes()],
     server: {
         fs: {
-            allow: [resolvedNodeModules],
+            // Setting allow drops Vite's default (the workspace root), so it is named again.
+            allow: [searchForWorkspaceRoot(process.cwd()), resolvedNodeModules],
         },
     },
     test: {
