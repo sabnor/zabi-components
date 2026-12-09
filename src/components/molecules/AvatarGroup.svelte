@@ -116,8 +116,8 @@
      * Shows as many as fit. Each time: all of `max` first, then, if they
      * reach past the row, as many circles as its width holds. Both happen
      * before the browser paints, so nothing flickers. The parent is watched
-     * as well: in a flex row the list is as wide as its circles, so only the
-     * parent says that there is room again.
+     * as well: in a flex row that lets it shrink, the list is as wide as its
+     * circles, so only the parent says that there is room again.
      */
     $effect(() => {
         const ul = list;
@@ -156,11 +156,12 @@
 </script>
 
 <!-- `role`, because a list without bullets loses its role in Safari. -->
-<!-- `min-w-0` and a max-inline-size of 100%: as an item of a flex row or a grid it can be
-narrower than its circles, so it is measured at the width it has. -->
+<!-- Never wider than its container. As an item of a flex row it keeps the
+width of its circles, as before, unless the app lets it shrink (`class="min-w-0"`);
+then it fits that width too. -->
 <ul
     bind:this={list}
-    class={cn("m-0 flex [max-inline-size:100%] min-w-0 list-none items-center p-0", className)}
+    class={cn("m-0 flex [max-inline-size:100%] list-none items-center p-0", className)}
     role="list"
     aria-label={label || undefined}
     data-avatar-group
