@@ -74,13 +74,6 @@ const KNOWN: Known[] = [
         report: "layout-audit.md#f1-multiselect-text-field-stranded-under-wrapped-chips",
     },
     {
-        fixture: "chipgroup-12",
-        widths: [280, 320],
-        kinds: ["overflow"],
-        why: "Chip: shrink-0 and no max-width, so a label longer than the row overflows instead of truncating",
-        report: "layout-audit.md#f3-a-long-chip-label-overflows-the-chipgroup",
-    },
-    {
         fixture: "avatars-12",
         widths: [280, 320, 390, 430],
         kinds: ["overflow"],
@@ -173,8 +166,7 @@ test.describe("layout under stress content", () => {
     test("the page itself never scrolls sideways at any width", async ({ page }) => {
         await open(page);
         // The fixtures with a KNOWN finding are taken out of the page for this
-        // test: their own tests name them. (The squeezed Stepper labels spill
-        // 4px at 600px, so it goes too.)
+        // test: their own tests name them.
         const overflowing = [...new Set(KNOWN.map((entry) => entry.fixture))];
         await page.evaluate((ids) => ids.forEach((id) => document.querySelector(`[data-stress="${id}"]`)?.remove()), overflowing);
         for (const width of STRESS_WIDTHS) {
@@ -183,6 +175,19 @@ test.describe("layout under stress content", () => {
             const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
             expect(sideways, `page at ${width}px`).toBeLessThanOrEqual(0);
         }
+    });
+});
+
+/** What the fixes of the audit's findings promise, beyond the probe passing. */
+test.describe("the fixes keep their promises", () => {
+    test("Chip: a cut label has its whole text as a title, and a whole one has none", async ({ page }) => {
+        await open(page);
+        const long = page.locator('[data-stress="chipgroup-12"] span.truncate', { hasText: "Arbetsmiljö" });
+        await page.setViewportSize({ width: 280, height: 900 });
+        await expect(long).toHaveAttribute("title", "Arbetsmiljöverksinspektionsrapporten från lagerlokalen");
+        await page.setViewportSize({ width: 1280, height: 900 });
+        await expect(long).not.toHaveAttribute("title");
+        await expect(page.locator('[data-stress="chipgroup-12"] [title]')).toHaveCount(0);
     });
 });
 
