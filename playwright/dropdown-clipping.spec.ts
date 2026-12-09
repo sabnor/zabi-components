@@ -64,9 +64,8 @@ test.describe("Dropdown inside a clipping ancestor", () => {
         expect(panel.bottom).toBeGreaterThan(box.bottom);
         expect(panel.left).toBeCloseTo(button.left, 0);
         expect(panel.top).toBeCloseTo(button.bottom + 8, 0);
-        expect(await popup(page, "in-scroller").evaluate((element) => getComputedStyle(element).position)).toBe(
-            "fixed",
-        );
+        // In the browser's top layer, which no box clips (util/float.ts).
+        await expect(popup(page, "in-scroller").locator("xpath=..")).toHaveAttribute("data-float-layer", "top");
         // The box did not grow a scrollbar for it.
         expect(await scrollable()).toBe(before);
     });
@@ -80,11 +79,8 @@ test.describe("Dropdown inside a clipping ancestor", () => {
         const items = host(page, "in-scroller").getByRole("menuitem");
         await expect(items).toHaveCount(4);
         await page.getByTestId("lab-scroller").evaluate((element) => element.scrollBy(0, 200));
-        await expect
-            .poll(() => popup(page, "in-scroller").evaluate((element) => getComputedStyle(element).position))
-            .toBe("absolute");
         // Cut where the box ends, like the trigger above it.
-        expect(await visibleCount(items)).toBeLessThan(4);
+        await expect.poll(() => visibleCount(items)).toBeLessThan(4);
         // Back in view, it is whole again.
         await page.getByTestId("lab-scroller").evaluate((element) => element.scrollTo(0, 0));
         await expect.poll(() => visibleCount(items)).toBe(4);
@@ -171,17 +167,22 @@ test.describe("Dropdown inside a clipping ancestor", () => {
         await expect(box.locator("[data-navigation-menu-trigger]")).toBeFocused();
     });
 
-    test("where it cannot leave the box, it opens on the side with more room", async ({ page }) => {
-        // A transformed ancestor is the containing block of a fixed element: no way out.
+    test("in a transformed box it still leaves the box, on the side asked for", async ({ page }) => {
+        // A transformed ancestor is the containing block of a fixed element, and
+        // used to keep the menu in, flipped to the roomier side. The top layer is
+        // outside it.
         await gotoLab(page);
         await trigger(page, "in-transformed").scrollIntoViewIfNeeded();
         await trigger(page, "in-transformed").click();
         const panel = popup(page, "in-transformed");
         await expect(panel).toBeVisible();
-        expect(await panel.evaluate((element) => getComputedStyle(element).position)).toBe("absolute");
-        // Below the trigger there are about 30px, above it about 80: it opens upwards.
-        await expect(panel).toHaveAttribute("data-resolved-placement", "top-start");
-        // Its size is still limited by the screen only, never by the box.
+        await expect(panel).toHaveAttribute("data-resolved-placement", "bottom-start");
+        const items = host(page, "in-transformed").getByRole("menuitem");
+        expect(await visibleCount(items)).toBe(4);
+        const menu = await rect(panel);
+        const box = await rect(page.getByTestId("lab-transformed"));
+        expect(menu.bottom).toBeGreaterThan(box.bottom);
+        // Its size is limited by the screen only, never by the box.
         expect(await panel.evaluate((element) => element.style.maxHeight)).toBe("");
     });
 
@@ -193,7 +194,8 @@ test.describe("Dropdown inside a clipping ancestor", () => {
         const panel = popup(page, "start-fits");
         await expect(panel).toHaveAttribute("data-resolved-placement", "bottom-start");
         expect(await panel.evaluate((element) => getComputedStyle(element).position)).toBe("absolute");
-        expect((await panel.getAttribute("style")) ?? "").toBe("");
+        // The only inline style is the pointer the top layer lets through to the panel (util/float.ts).
+        expect(((await panel.getAttribute("style")) ?? "").replace("pointer-events: auto;", "").trim()).toBe("");
     });
 });
 

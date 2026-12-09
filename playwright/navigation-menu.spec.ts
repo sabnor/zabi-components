@@ -134,6 +134,7 @@ test.describe("NavigationMenu on a desktop screen", () => {
         expect(box.left).toBeCloseTo(item.left, 0);
         expect(box.top).toBeCloseTo(item.bottom + 8, 0);
         // No inline position or width limit when it fits.
-        expect((await panel.getAttribute("style")) ?? "").toBe("");
+        // The only inline style is the pointer the top layer lets through to the panel (util/float.ts).
+        expect(((await panel.getAttribute("style")) ?? "").replace("pointer-events: auto;", "").trim()).toBe("");
     });
 });

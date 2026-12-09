@@ -96,7 +96,8 @@ for (const width of [375, 320]) {
             ] as const) {
                 const panel = await open(page, id);
                 await expect(panel).toHaveAttribute("data-resolved-placement", placement);
-                expect((await panel.getAttribute("style")) ?? "").toBe("");
+                // The only inline style is the pointer the top layer lets through to the panel (util/float.ts).
+                expect(((await panel.getAttribute("style")) ?? "").replace("pointer-events: auto;", "").trim()).toBe("");
                 const rect = await box(panel);
                 const button = await box(trigger(page, id));
                 expect(rect.top).toBeCloseTo(button.bottom + 8, 0);
@@ -301,7 +302,8 @@ test.describe("Dropdown on a desktop screen", () => {
         await gotoLab(page);
         const panel = await open(page, "start-fits");
         await expect(panel).toHaveAttribute("data-resolved-placement", "bottom-start");
-        expect((await panel.getAttribute("style")) ?? "").toBe("");
+        // The only inline style is the pointer the top layer lets through to the panel (util/float.ts).
+        expect(((await panel.getAttribute("style")) ?? "").replace("pointer-events: auto;", "").trim()).toBe("");
         const rect = await box(panel);
         const button = await box(trigger(page, "start-fits"));
         expect(rect.left).toBeCloseTo(button.left, 0);

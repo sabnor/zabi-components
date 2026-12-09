@@ -1,0 +1,268 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+import { gotoHydrated } from "./helpers/hydration";
+
+/**
+ * Floating panels open in the browser's top layer (src/components/util/float.ts).
+ *
+ * The page is src/routes/chaos-lab/float-layer. Each component sits in a trap:
+ * a box with a running transform animation (so a stacking context) and
+ * `overflow: hidden`, followed by a solid sibling later in the page. A panel
+ * positioned in the page's flow, as they all were, is cut off by the box and
+ * painted under the sibling. Here each panel has to be on screen, the topmost
+ * thing at points all over it (`elementFromPoint`), and placed against its
+ * trigger: below it, and above it when the trigger is near the bottom of the
+ * screen. The same again inside a Modal.
+ */
+
+test.use({ locale: "en-US", viewport: { width: 1024, height: 800 } });
+
+interface Case {
+    /** The trap's test id. */
+    id: string;
+    /** Opens the panel and returns it, with the element it hangs from. */
+    open: (trap: Locator) => Promise<{ panel: Locator; anchor: Locator }>;
+    /** Opens on either side; false for a panel that always opens below. */
+    flips: boolean;
+    /** The panel starts at the anchor's left edge (else its right edge, or only somewhere along it). */
+    align: "start" | "end" | "any";
+}
+
+const dropdown: Case["open"] = async (trap) => {
+    const anchor = trap.getByRole("button", { name: "Actions" });
+    await anchor.click();
+    return { panel: trap.locator("[data-resolved-placement]"), anchor };
+};
+
+const select: Case["open"] = async (trap) => {
+    const anchor = trap.getByRole("combobox");
+    await anchor.click();
+    return { panel: trap.locator("[data-resolved-placement]"), anchor };
+};
+
+const combobox: Case["open"] = async (trap) => {
+    const anchor = trap.getByRole("combobox");
+    await anchor.click();
+    await anchor.pressSequentially("o");
+    return { panel: trap.locator("[data-combobox-popup]"), anchor };
+};
+
+const multi: Case["open"] = async (trap) => {
+    await trap.getByRole("combobox").click();
+    return { panel: trap.locator("[data-multi-select-popup]"), anchor: trap.locator("[data-multi-select-box]") };
+};
+
+const color: Case["open"] = async (trap) => {
+    const anchor = trap.locator("[data-color-picker-open]");
+    await anchor.click();
+    return { panel: trap.getByRole("dialog"), anchor };
+};
+
+const nav: Case["open"] = async (trap) => {
+    const anchor = trap.getByRole("button", { name: "Teams" });
+    await anchor.click();
+    return { panel: trap.locator("[data-navigation-menu-content]"), anchor };
+};
+
+const tooltip: Case["open"] = async (trap) => {
+    const anchor = trap.getByRole("button", { name: "Hover me" });
+    await anchor.hover();
+    const panel = trap.getByRole("tooltip");
+    await expect(panel).toHaveAttribute("data-visible", "true");
+    // The bubble grows from 95% as it fades in: measured once that is over.
+    await panel.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)));
+    return { panel, anchor };
+};
+
+const CASES: Case[] = [
+    { id: "dropdown", open: dropdown, flips: true, align: "start" },
+    { id: "select", open: select, flips: true, align: "start" },
+    { id: "combobox", open: combobox, flips: true, align: "start" },
+    { id: "multi", open: multi, flips: true, align: "start" },
+    // 20rem wide from the right edge of a swatch 300px from the left: slid back on screen, so not lined up.
+    { id: "color", open: color, flips: false, align: "any" },
+    { id: "nav", open: nav, flips: false, align: "start" },
+    // Centred on its trigger.
+    { id: "tooltip", open: tooltip, flips: true, align: "any" },
+];
+
+const MODAL_CASES: Case[] = [
+    { id: "modal-dropdown", open: dropdown, flips: true, align: "start" },
+    { id: "modal-select", open: select, flips: true, align: "start" },
+    { id: "modal-combobox", open: combobox, flips: true, align: "start" },
+    { id: "modal-multi", open: multi, flips: true, align: "start" },
+];
+
+interface Seen {
+    panel: { left: number; right: number; top: number; bottom: number; width: number; height: number };
+    anchor: { left: number; right: number; top: number; bottom: number };
+    onScreen: boolean;
+    /** At each sample point: what is there, when it is not the panel. */
+    covered: string[];
+}
+
+/** Where the panel and its anchor are, and whether the panel is the topmost thing all over. */
+async function look(panel: Locator, anchor: Locator): Promise<Seen> {
+    const anchorHandle = await anchor.elementHandle();
+    return panel.evaluate((element, anchorElement) => {
+        const box = element.getBoundingClientRect();
+        const near = (anchorElement as Element).getBoundingClientRect();
+        const middleX = box.left + box.width / 2;
+        const middleY = box.top + box.height / 2;
+        // The middles of the four edges, just inside, and the centre: clear of rounded corners.
+        const points: [number, number][] = [
+            [middleX, box.top + 4],
+            [middleX, box.bottom - 4],
+            [box.left + 4, middleY],
+            [box.right - 4, middleY],
+            [middleX, middleY],
+        ];
+        const covered = points.flatMap(([x, y]) => {
+            const hit = document.elementFromPoint(x, y);
+            if (hit && element.contains(hit)) return [];
+            const name = hit
+                ? `${hit.tagName.toLowerCase()}${hit.getAttribute("data-testid") ? `[${hit.getAttribute("data-testid")}]` : ""}`
+                : "nothing";
+            return [`${Math.round(x)},${Math.round(y)}: ${name}`];
+        });
+        const root = document.documentElement;
+        return {
+            panel: {
+                left: box.left,
+                right: box.right,
+                top: box.top,
+                bottom: box.bottom,
+                width: box.width,
+                height: box.height,
+            },
+            anchor: { left: near.left, right: near.right, top: near.top, bottom: near.bottom },
+            onScreen:
+                box.top >= 0 && box.left >= 0 && box.bottom <= root.clientHeight && box.right <= root.clientWidth,
+            covered,
+        };
+    }, anchorHandle);
+}
+
+/** Below (or above) the anchor, a few px from it, and lined up with it. */
+function expectAgainst(seen: Seen, side: "below" | "above", align: Case["align"]) {
+    const { panel, anchor } = seen;
+    if (side === "below") {
+        const gap = panel.top - anchor.bottom;
+        expect(gap, "The panel opens just under its trigger").toBeGreaterThanOrEqual(-1);
+        expect(gap, "The panel opens just under its trigger").toBeLessThanOrEqual(16);
+    } else {
+        const gap = anchor.top - panel.bottom;
+        expect(gap, "The panel opens just above its trigger").toBeGreaterThanOrEqual(-1);
+        expect(gap, "The panel opens just above its trigger").toBeLessThanOrEqual(16);
+    }
+    if (align === "start") expect(Math.abs(panel.left - anchor.left)).toBeLessThanOrEqual(2);
+    if (align === "end") expect(Math.abs(panel.right - anchor.right)).toBeLessThanOrEqual(2);
+    // The panel is across from its trigger, not somewhere else on the screen.
+    expect(panel.right).toBeGreaterThan(anchor.left);
+    expect(panel.left).toBeLessThan(anchor.right);
+}
+
+/** Scrolls the page so the trap is near the top of the screen, under the site's sticky header: room below it. */
+async function trapNearTop(trap: Locator) {
+    await trap.evaluate((element) => {
+        element.scrollIntoView({ block: "start" });
+        window.scrollBy(0, -96);
+    });
+}
+
+/** Scrolls the page so the trigger is 24px above the bottom of the screen: no room below it. */
+async function triggerNearBottom(trap: Locator) {
+    await trap.evaluate((element) => {
+        const target =
+            element.querySelector("[data-multi-select-box]") ??
+            element.querySelector("[role=combobox]") ??
+            element.querySelector("button");
+        (target ?? element).scrollIntoView({ block: "end" });
+        window.scrollBy(0, 24);
+    });
+}
+
+async function settled(panel: Locator, anchor: Locator): Promise<Seen> {
+    await expect(panel).toBeVisible();
+    // The placement runs once more on the next frame (a resize, a scroll): wait for it to stop moving.
+    let last = await look(panel, anchor);
+    await expect
+        .poll(async () => {
+            const now = await look(panel, anchor);
+            const still = now.panel.top === last.panel.top && now.panel.left === last.panel.left;
+            last = now;
+            return still;
+        })
+        .toBe(true);
+    return last;
+}
+
+async function openPage(page: Page) {
+    await gotoHydrated(page, "/chaos-lab/float-layer");
+}
+
+test.describe("floating panels escape a transformed, clipping box", () => {
+    for (const item of CASES) {
+        test(`${item.id}: on screen, on top of the next sibling, under its trigger`, async ({ page }) => {
+            await openPage(page);
+            const trap = page.getByTestId(`trap-${item.id}`);
+            await trapNearTop(trap);
+            const { panel, anchor } = await item.open(trap);
+            const seen = await settled(panel, anchor);
+            expect(seen.onScreen, `The panel is on screen: ${JSON.stringify(seen.panel)}`).toBe(true);
+            expect(seen.covered, "Nothing covers the panel").toEqual([]);
+            // It reaches out of the 120px box, which would otherwise cut it off.
+            const trapBox = (await trap.boundingBox())!;
+            expect(seen.panel.bottom).toBeGreaterThan(trapBox.y + trapBox.height);
+            expectAgainst(seen, "below", item.align);
+        });
+
+        if (item.flips) {
+            test(`${item.id}: near the bottom of the screen, it opens above its trigger`, async ({ page }) => {
+                await openPage(page);
+                const trap = page.getByTestId(`trap-${item.id}`);
+                await triggerNearBottom(trap);
+                const { panel, anchor } = await item.open(trap);
+                const seen = await settled(panel, anchor);
+                expect(seen.onScreen, `The panel is on screen: ${JSON.stringify(seen.panel)}`).toBe(true);
+                expect(seen.covered, "Nothing covers the panel").toEqual([]);
+                expectAgainst(seen, "above", item.align);
+            });
+        }
+    }
+
+    test("the panel follows its trigger when the page scrolls", async ({ page }) => {
+        await openPage(page);
+        const trap = page.getByTestId("trap-multi");
+        await trapNearTop(trap);
+        const { panel, anchor } = await multi(trap);
+        const before = await settled(panel, anchor);
+        await page.evaluate(() => window.scrollBy(0, 40));
+        const after = await settled(panel, anchor);
+        expect(after.anchor.top).toBeCloseTo(before.anchor.top - 40, 0);
+        expectAgainst(after, "below", "start");
+        expect(after.covered).toEqual([]);
+    });
+});
+
+test.describe("floating panels in a Modal", () => {
+    for (const item of MODAL_CASES) {
+        test(`${item.id}: on top of the dialog and of the next sibling, under its trigger`, async ({ page }) => {
+            await openPage(page);
+            await page.getByTestId("open-modal").click();
+            const dialog = page.getByRole("dialog", { name: "Panels in a dialog" });
+            await expect(dialog).toBeVisible();
+            const trap = page.getByTestId(`trap-${item.id}`);
+            await trap.evaluate((element) => element.scrollIntoView({ block: "start" }));
+            const { panel, anchor } = await item.open(trap);
+            const seen = await settled(panel, anchor);
+            expect(seen.covered, "Nothing covers the panel").toEqual([]);
+            expect(seen.onScreen).toBe(true);
+            // Below, or above when the dialog put the trigger low on the screen.
+            const side = seen.panel.top >= seen.anchor.bottom - 1 ? "below" : "above";
+            expectAgainst(seen, side, item.align);
+            // Still part of the dialog: a press on an option does not close it.
+            await expect(dialog).toBeVisible();
+        });
+    }
+});

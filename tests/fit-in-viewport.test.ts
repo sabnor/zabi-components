@@ -417,7 +417,7 @@ describe("Dropdown near the edge of the screen", () => {
         expect(popup().className).toContain("end-0");
         expect(popup().className).not.toContain("start-0");
         // The prop is still what was asked for.
-        expect(popup().parentElement!.getAttribute("data-placement")).toBe("bottom-start");
+        expect(popup().closest("[data-placement]")!.getAttribute("data-placement")).toBe("bottom-start");
     });
 
     it("leaves a menu that fits where its placement puts it, with no inline style", async () => {
