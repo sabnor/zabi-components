@@ -1,0 +1,221 @@
+import { expect, test, type Page } from "@playwright/test";
+import { failures, probeFixture, STRESS_WIDTHS, type LayoutFinding } from "./helpers/layout-probe";
+
+/**
+ * Layout quality under realistic content, not only "no overflow". Every
+ * fixture of /chaos-lab/layout-stress is laid out at seven widths and run
+ * through the layout probe (playwright/helpers/layout-probe.ts): an item
+ * stranded on a line of its own when the line before had room, sideways
+ * overflow, text cut off with no way to read it, and text squeezed until
+ * its words break.
+ *
+ * Why it exists: the MultiSelect chips sat in a wrapping list inside the
+ * wrapping field box, so the text field always took a line of its own once
+ * the chips wrapped. Its test checked 4 chips at 320px for overflow only,
+ * and that one state happened to leave 3px too little room for the field,
+ * so the bug looked the same as the right layout there and passed.
+ *
+ * Findings that are not fixed yet are listed in KNOWN and run as
+ * `test.fixme`, with the entry of the layout audit report that describes
+ * them (layout-audit.md, written 2026-12-09; the anchors are its headings).
+ * Fix one, delete its KNOWN entry, and its widths join the guard;
+ * LAYOUT_STRESS_KNOWN=1 runs them all, to see which still reproduce.
+ */
+
+type Kind = LayoutFinding["kind"];
+
+interface Known {
+    fixture: string;
+    widths: number[];
+    kinds: Kind[];
+    why: string;
+    report: string;
+}
+
+const FIXTURES = [
+    "multiselect-5",
+    "multiselect-9",
+    "chipgroup-12",
+    "chipgroup-subgroups",
+    "bulkbar-4",
+    "bulkbar-rtl",
+    "unsaved-actions",
+    "pagination-50",
+    "pagination-50-siblings",
+    "breadcrumbs-7",
+    "avatars-12",
+    "tabs-8",
+    "appbar-actions",
+    "emptystate-3",
+    "sticky-4",
+    "header-variants",
+    "rating-10",
+    "codefield-8",
+    "daterange",
+    "stepper-6",
+    "linechart-8",
+    "badges-long",
+    "alert-long",
+] as const;
+
+const KNOWN: Known[] = [
+    {
+        fixture: "multiselect-5",
+        widths: [280, 320, 390, 430],
+        kinds: ["lonely-empty"],
+        why: "MultiSelect: the text field takes a line of its own after wrapped chips (fixed on the popover branch)",
+        report: "layout-audit.md#f1-multiselect-text-field-stranded-under-wrapped-chips",
+    },
+    {
+        fixture: "multiselect-9",
+        widths: [280, 430, 600, 768],
+        kinds: ["lonely-empty"],
+        why: "MultiSelect: the text field takes a line of its own after wrapped chips (fixed on the popover branch)",
+        report: "layout-audit.md#f1-multiselect-text-field-stranded-under-wrapped-chips",
+    },
+    {
+        fixture: "stepper-6",
+        widths: [600, 768],
+        kinds: ["squeezed"],
+        why: "Stepper: auto stays full at 30rem and up whatever the step count, so six labels break inside words",
+        report: "layout-audit.md#f2-stepper-labels-break-inside-words-at-600-768px",
+    },
+    {
+        fixture: "chipgroup-12",
+        widths: [280, 320],
+        kinds: ["overflow"],
+        why: "Chip: shrink-0 and no max-width, so a label longer than the row overflows instead of truncating",
+        report: "layout-audit.md#f3-a-long-chip-label-overflows-the-chipgroup",
+    },
+    {
+        fixture: "avatars-12",
+        widths: [280, 320, 390, 430],
+        kinds: ["overflow"],
+        why: "AvatarGroup: a max larger than the row has room for overflows sideways",
+        report: "layout-audit.md#f4-avatargroup-overflows-when-max-is-larger-than-the-room",
+    },
+    {
+        fixture: "tabs-8",
+        widths: [...STRESS_WIDTHS],
+        kinds: ["overflow"],
+        why: "Tabs: the focus-ring room (-4px margin) reaches 4px past the container and scrolls a flush page sideways",
+        report: "layout-audit.md#f5-tabs-reach-4px-past-their-container",
+    },
+    {
+        fixture: "rating-10",
+        widths: [280, 320, 390, 430],
+        kinds: ["stranded"],
+        why: "Rating: the value goes to a line of its own under wrapped stars (nested wrap)",
+        report: "layout-audit.md#f6-rating-value-stranded-under-wrapped-stars",
+    },
+    {
+        fixture: "appbar-actions",
+        widths: [280, 320, 390, 430],
+        kinds: ["clipped-text"],
+        why: "AppBar: a long title is cut with an ellipsis and no title attribute",
+        report: "layout-audit.md#f7-appbar-truncates-the-title-with-no-way-to-read-it",
+    },
+];
+
+/** Findings the probe makes that are what the component means to do. */
+const ALLOWED: Array<{ fixture: string; kind: Kind; path: RegExp; reason: string }> = [
+    {
+        fixture: "rating-10",
+        kind: "overflow",
+        path: /rating-stars.*> label/,
+        reason: "the 44px target of the first star is pulled 8px back so the glyph lines up with the label; Rating.svelte says why",
+    },
+];
+
+/** LAYOUT_STRESS_KNOWN=1 runs the KNOWN findings, to see which still reproduce. */
+const known_ = process.env.LAYOUT_STRESS_KNOWN === "1" ? test : test.fixme;
+
+async function settle(page: Page) {
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+}
+
+async function open(page: Page) {
+    await page.goto("/chaos-lab/layout-stress");
+    await expect(page.getByTestId("stress-hydrated")).toBeAttached({ timeout: 30_000 });
+}
+
+function report(found: LayoutFinding[]): string {
+    return found.map((finding) => `${finding.kind}: ${finding.path}\n    ${finding.detail}`).join("\n");
+}
+
+async function problemsAt(page: Page, fixture: string, width: number, skip: Known[]): Promise<LayoutFinding[]> {
+    await page.setViewportSize({ width, height: 900 });
+    await settle(page);
+    const found = failures(await probeFixture(page, fixture));
+    return found.filter(
+        (finding) =>
+            !ALLOWED.some((allow) => allow.fixture === fixture && allow.kind === finding.kind && allow.path.test(finding.path)) &&
+            !skip.some((known) => known.widths.includes(width) && known.kinds.includes(finding.kind)),
+    );
+}
+
+test.describe("layout under stress content", () => {
+    for (const fixture of FIXTURES) {
+        const known = KNOWN.filter((entry) => entry.fixture === fixture);
+
+        test(`${fixture}: nothing stranded, overflowing, cut off or squeezed`, async ({ page }) => {
+            await open(page);
+            for (const width of STRESS_WIDTHS) {
+                const found = await problemsAt(page, fixture, width, known);
+                expect(found, `${fixture} at ${width}px:\n${report(found)}`).toEqual([]);
+            }
+        });
+
+        for (const entry of known) {
+            known_(`${fixture} at ${entry.widths.join(", ")}px: ${entry.why} [${entry.report}]`, async ({ page }) => {
+                await open(page);
+                for (const width of entry.widths) {
+                    const found = (await problemsAt(page, fixture, width, [])).filter((finding) => entry.kinds.includes(finding.kind));
+                    expect(found, `${fixture} at ${width}px:\n${report(found)}`).toEqual([]);
+                }
+            });
+        }
+    }
+
+    test("the page itself never scrolls sideways at any width", async ({ page }) => {
+        await open(page);
+        // The fixtures with a KNOWN finding are taken out of the page for this
+        // test: their own tests name them. (The squeezed Stepper labels spill
+        // 4px at 600px, so it goes too.)
+        const overflowing = [...new Set(KNOWN.map((entry) => entry.fixture))];
+        await page.evaluate((ids) => ids.forEach((id) => document.querySelector(`[data-stress="${id}"]`)?.remove()), overflowing);
+        for (const width of STRESS_WIDTHS) {
+            await page.setViewportSize({ width, height: 900 });
+            await settle(page);
+            const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+            expect(sideways, `page at ${width}px`).toBeLessThanOrEqual(0);
+        }
+    });
+});
+
+test.describe("the layout probe itself", () => {
+    test("reports the nested-wrap pattern and passes its fix", async ({ page }) => {
+        await open(page);
+        await page.setViewportSize({ width: 430, height: 900 });
+        await settle(page);
+        await page.evaluate(() => {
+            const make = (contents: boolean) => {
+                const host = document.createElement("section");
+                host.setAttribute("data-stress", contents ? "probe-fixed" : "probe-nested");
+                host.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:8px;width:400px">
+                    <ul style="display:${contents ? "contents" : "flex"};flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none">
+                        ${["Umeå", "Uppsala", "Göteborg", "Västerås", "Stockholm"].map((name) => `<li style="width:90px;height:28px">${name}</li>`).join("")}
+                    </ul>
+                    <input style="flex:1 1 0%;min-width:64px">
+                </div>`;
+                document.querySelector("main")!.append(host);
+            };
+            make(false);
+            make(true);
+        });
+        const nested = failures(await probeFixture(page, "probe-nested"));
+        expect(nested.map((finding) => finding.kind)).toEqual(["lonely-empty"]);
+        const fixed = failures(await probeFixture(page, "probe-fixed"));
+        expect(fixed).toEqual([]);
+    });
+});
