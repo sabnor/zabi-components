@@ -388,7 +388,7 @@
     onfocusin={handleFocusIn}
     onfocusout={handleFocusOut}
 >
-    <p role="status" class={shown ? "min-w-0 flex-1 text-sm font-medium text-body" : "sr-only"}>
+    <p role="status" class={shown ? "min-w-0 flex-auto text-sm font-medium text-body" : "sr-only"}>
         {message}
     </p>
     {#if shown}

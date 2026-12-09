@@ -194,12 +194,12 @@
 
         <div class="flex-1 min-w-0">
             {#if title}
-                <h4 class="font-semibold text-sm mb-1 {titleClass}">
+                <h4 class="font-semibold text-sm mb-1 [overflow-wrap:anywhere] {titleClass}">
                     {title}
                 </h4>
             {/if}
             {#if message}
-                <p class="text-sm leading-relaxed {bodyClass}">
+                <p class="text-sm leading-relaxed [overflow-wrap:anywhere] {bodyClass}">
                     {message}
                 </p>
             {/if}
