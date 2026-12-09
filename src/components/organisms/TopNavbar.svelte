@@ -457,9 +457,9 @@
                     {#if brandHref}
                         <a
                             href={brandHref}
-                            class="focus-ring block min-w-0 truncate text-xl font-bold text-headline transition-colors hover:text-link active:text-link pointer-coarse:min-h-11 pointer-coarse:leading-[2.75rem]" {@attach cutTitle}
+                            class="focus-ring block min-w-0 truncate text-xl font-bold text-headline transition-colors hover:text-link active:text-link pointer-coarse:min-h-11 pointer-coarse:leading-[2.75rem]"
                         >
-                            {brand}
+                            <span class="block truncate" {@attach cutTitle}>{brand}</span>
                         </a>
                     {:else}
                         <span class="block min-w-0 truncate text-xl font-bold text-headline" {@attach cutTitle}>{brand}</span>
