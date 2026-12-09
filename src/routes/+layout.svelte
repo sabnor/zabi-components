@@ -79,8 +79,11 @@
     // arrives (src/components/util/reveal.ts). It does nothing otherwise.
     let stopReveals: (() => void) | undefined;
     afterNavigate(() => {
-        stopReveals?.();
+        // The new page's blocks first, then let go of the last call's, so a
+        // block on both is never released and hidden again.
+        const previous = stopReveals;
         stopReveals = watchReveals();
+        previous?.();
     });
     $effect(() => () => stopReveals?.());
 </script>

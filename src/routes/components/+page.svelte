@@ -99,7 +99,8 @@
     // animation, so the 124 cards are not 124 running animations.
     let filtered = $state(false);
 
-    $effect(() => {
+    // Before the DOM update, so the first results already render without a reveal.
+    $effect.pre(() => {
         if (term) filtered = true;
     });
 

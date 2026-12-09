@@ -115,11 +115,42 @@ describe("reveal fallback", () => {
         expect(node.dataset.revealState).toBe("done");
     });
 
-    it("a reveal taken off by focus (focus-within) is done too", () => {
+    it("a reveal taken off by focus (focus-within) is done too, any other cancel is not", () => {
         environment({ scrollTimelines: true });
-        const node = card();
+        const node = render(Card, { reveal: true, href: "/x", "data-testid": "card" }).getByTestId("card");
+        // Cancelled for another reason (the effect changed, the block was hidden).
+        node.dispatchEvent(animationEvent("animationcancel", "zabi-reveal-rise"));
+        expect(node.hasAttribute("data-reveal-state")).toBe(false);
+        node.focus();
         node.dispatchEvent(animationEvent("animationcancel", "zabi-reveal-rise"));
         expect(node.dataset.revealState).toBe("done");
+    });
+
+    it("an end event while the reveal is not finished (scrolled back above it) is not done", () => {
+        environment({ scrollTimelines: true });
+        const running = [{ animationName: "zabi-reveal-rise", playState: "running" }];
+        Object.defineProperty(HTMLElement.prototype, "getAnimations", { value: () => running, configurable: true });
+        try {
+            const node = card();
+            node.dispatchEvent(animationEvent("animationend", "zabi-reveal-rise"));
+            expect(node.hasAttribute("data-reveal-state")).toBe(false);
+            running[0].playState = "finished";
+            node.dispatchEvent(animationEvent("animationend", "zabi-reveal-rise"));
+            expect(node.dataset.revealState).toBe("done");
+        } finally {
+            delete (HTMLElement.prototype as { getAnimations?: unknown }).getAnimations;
+        }
+    });
+
+    it("a reveal switched on after mount is watched", async () => {
+        environment();
+        const view = render(Card, { reveal: false, "data-testid": "card" });
+        expect(observers).toHaveLength(0);
+        await view.rerender({ reveal: "fade", "data-testid": "card" });
+        const node = view.getByTestId("card");
+        expect(node.dataset.reveal).toBe("fade");
+        expect(observers).toHaveLength(1);
+        expect(observers[0].observed.has(node)).toBe(true);
     });
 
     it("a reveal already finished when the script arrives is done at once", () => {

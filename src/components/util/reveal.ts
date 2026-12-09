@@ -98,22 +98,36 @@ const isOwnReveal = (event: Event, node: HTMLElement) =>
  * focus, the block is marked `done`, which takes the animation away: the block
  * stays shown and nothing of the motion is left on it.
  */
+function ownReveals(node: HTMLElement): Animation[] {
+    if (typeof node.getAnimations !== "function") return [];
+    return node
+        .getAnimations()
+        .filter((animation) => String((animation as CSSAnimation).animationName ?? "").startsWith("zabi-reveal-"));
+}
+
 function tidy(node: HTMLElement): () => void {
-    const done = (event: Event) => {
-        if (isOwnReveal(event, node)) node.setAttribute(STATE, "done");
+    // `animationend` also comes when the reader scrolls back above the range
+    // (active to before), and `animationcancel` when the effect changes or the
+    // block is hidden. Only a reveal that has really reached its end, or one
+    // taken off because something inside has focus, makes the block `done`.
+    const ended = (event: Event) => {
+        if (!isOwnReveal(event, node)) return;
+        const left = ownReveals(node);
+        if (left.length === 0 || left.every((animation) => animation.playState === "finished")) {
+            node.setAttribute(STATE, "done");
+        }
     };
-    node.addEventListener("animationend", done);
-    node.addEventListener("animationcancel", done);
+    const cancelled = (event: Event) => {
+        if (isOwnReveal(event, node) && node.contains(document.activeElement)) node.setAttribute(STATE, "done");
+    };
+    node.addEventListener("animationend", ended);
+    node.addEventListener("animationcancel", cancelled);
     // Already past its range when the script arrives (after hydration, say):
     // its end event has gone by.
-    const own =
-        typeof node.getAnimations === "function"
-            ? node.getAnimations().filter((animation) => String((animation as CSSAnimation).animationName ?? "").startsWith("zabi-reveal-"))
-            : [];
-    if (own.some((animation) => animation.playState === "finished")) node.setAttribute(STATE, "done");
+    if (ownReveals(node).some((animation) => animation.playState === "finished")) node.setAttribute(STATE, "done");
     return () => {
-        node.removeEventListener("animationend", done);
-        node.removeEventListener("animationcancel", done);
+        node.removeEventListener("animationend", ended);
+        node.removeEventListener("animationcancel", cancelled);
     };
 }
 
@@ -237,10 +251,12 @@ export const reveal: Attachment<HTMLElement> = (node) => watch(node);
 
 /**
  * The same for every `[data-reveal]` block inside `root` (the document by
- * default), for a page that sets the attributes itself. Call it after each
- * navigation, in the browser; a block that is already watched is counted,
- * not watched twice. Returns the function that stops it, which also shows
- * every block it left waiting.
+ * default), for a page that sets the attributes itself. It looks once, when
+ * called: call it again after each navigation, in the browser, and stop the
+ * previous call after that (in that order, so a block on both pages is not let
+ * go and hidden again). A block that is already watched is counted, not
+ * watched twice. Returns the function that stops it; a block nothing else
+ * watches is then shown if it was still waiting.
  */
 export function watchReveals(root?: ParentNode): () => void {
     if (!scriptApplies()) return () => {};

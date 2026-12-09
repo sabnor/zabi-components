@@ -66,4 +66,10 @@
     </section>
 
     <div class="h-[150vh]" aria-hidden="true"></div>
+
+    <!-- Short and last: at the end of the scroll it is far less than the
+    reveal's 260px into view, and still has to be whole. -->
+    <Card reveal size="sm" data-testid="last">
+        <p>The last card of the page</p>
+    </Card>
 </main>

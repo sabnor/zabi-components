@@ -283,7 +283,8 @@ such as `Section`, `Block` or `Stat`, takes the attributes as they are.
 
 The motion is CSS, so it runs from the server's markup, before the scripts.
 `reveal` (an attachment; Card attaches it itself) or `watchReveals()` (every
-`[data-reveal]` in the page, after each navigation) adds two things: it takes
+`[data-reveal]` in the page when it is called: call it again after each
+navigation, then stop the previous call) adds two things: it takes
 a scroll reveal off its block once it has ended, so the block stays shown,
 and in a browser without scroll-driven animations it hides blocks that are
 still below the fold and shows each as it arrives.
@@ -294,11 +295,16 @@ What it promises:
 - The base style is the visible one. Without scripts, without CSS animations,
   and under `prefers-reduced-motion: reduce`, every block is simply there.
 - A block, or anything in it, that takes keyboard focus is shown whole at once.
+- An element with both attributes gets the scroll reveal.
+- The script reads `prefers-reduced-motion` when a block is attached. If the
+  setting changes during a visit, the CSS follows at once; the script follows
+  from the next navigation.
 - Once a block has arrived nothing of the motion is left on it: no animation,
   no transform, no opacity. While it is arriving it is a stacking context, as
   anything with a running transform or opacity is, so a menu opened inside a
   block that is still arriving can be drawn under the block after it. A block
-  is whole after about 260px of scroll; a scroll reveal without the script
+  is whole after `min(32vh, 260px)` of scroll (plus 24px per stagger step), or
+  as soon as it is fully in view if that comes first. A scroll reveal without the script
   (`reveal`, `watchReveals` or Card) keeps its finished animation and stays a
   stacking context. A menu drawn in the top layer is never trapped; for one
   drawn in place (`Dropdown`, `Select` and `MultiSelect` lists today), leave

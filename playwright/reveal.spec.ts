@@ -76,8 +76,8 @@ test.describe("with motion", () => {
         await gotoHydrated(page, LAB);
         const start = (id: string) =>
             page.getByTestId(id).evaluate((element) => getComputedStyle(element).animationRangeStart);
-        expect(await start("reveal-rise")).toBe("entry 0px");
-        expect(await start("reveal-scale")).toBe("entry 48px");
+        expect(await start("reveal-rise")).toMatch(/^entry (0px|min\(50%, 0px\))$/);
+        expect(await start("reveal-scale")).toContain("48px");
 
         await page.setViewportSize({ width: 390, height: 800 });
         expect(await start("reveal-scale")).toBe("entry 0px");
@@ -110,6 +110,26 @@ test.describe("with motion", () => {
         expect(await opacity(card)).toBe("0");
         await card.evaluate((element: HTMLElement) => element.focus({ preventScroll: true }));
         await expect.poll(() => opacity(card)).toBe("1");
+    });
+
+    test("a short card at the very end of the page is whole once scrolled to the end", async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await gotoHydrated(page, LAB);
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        const last = page.getByTestId("last");
+        // Far less than 260px into view at the end of the scroll.
+        expect(await last.evaluate((element) => window.innerHeight - element.getBoundingClientRect().top)).toBeLessThan(200);
+        await expectArrived(last);
+    });
+
+    test("on a page that does not scroll every revealed card is whole", async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 1000 });
+        await gotoHydrated(page, `${LAB}/short`);
+        expect(
+            await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight),
+            "the page fits the window",
+        ).toBe(true);
+        for (const index of [0, 1, 2]) await expectArrived(page.getByTestId(`short-${index}`));
     });
 
     test("a plain element with the attribute reveals too", async ({ page }) => {
@@ -189,6 +209,33 @@ test.describe("without scroll-driven animations", () => {
         await expect(card).toHaveAttribute("data-reveal-state", "done");
         await expectArrived(card);
         await expect(page.getByTestId("plain")).toHaveAttribute("data-reveal-state", "pending");
+    });
+
+    test("the arrival only ever gets more opaque: no transition of the card's own runs it", async ({ page }) => {
+        await gotoHydrated(page, LAB);
+        await withoutScrollTimelines(page);
+        // The third of the row, so the arrival waits 140ms for its turn.
+        const card = page.getByTestId("reveal-scale");
+        await expect(card).toHaveAttribute("data-reveal-state", "pending");
+        const samples = await card.evaluate(
+            (element) =>
+                new Promise<number[]>((resolve) => {
+                    const seen: number[] = [];
+                    const start = performance.now();
+                    const sample = () => {
+                        seen.push(Number(getComputedStyle(element).opacity));
+                        if (performance.now() - start < 900) requestAnimationFrame(sample);
+                        else resolve(seen);
+                    };
+                    element.scrollIntoView({ block: "center" });
+                    requestAnimationFrame(sample);
+                }),
+        );
+        expect(samples.length).toBeGreaterThan(5);
+        for (let index = 1; index < samples.length; index += 1) {
+            expect(samples[index], `frame ${index} of ${samples.join(", ")}`).toBeGreaterThanOrEqual(samples[index - 1] - 0.001);
+        }
+        expect(samples[samples.length - 1]).toBe(1);
     });
 
     test("a waiting card is shown at once when it takes focus", async ({ page }) => {
