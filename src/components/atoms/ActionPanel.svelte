@@ -3,6 +3,8 @@
     import type { ExtendedSemanticVariant } from "../types/variants.js";
 
     import { cn } from "../util/cn.js";
+
+    import { cutTitle } from "../util/cut-title.js";
     interface Props {
         title: string;
         description: string;
@@ -81,11 +83,11 @@
     <div class="flex items-start justify-between gap-4">
         <div class="min-w-0">
             <h3
-                class="truncate text-lg font-semibold text-headline transition-colors group-hover:text-headline/90"
+                class="truncate text-lg font-semibold text-headline transition-colors group-hover:text-headline/90" {@attach cutTitle}
             >
                 {title}
             </h3>
-            <p class="mt-3 line-clamp-2 text-description">{description}</p>
+            <p class="mt-3 line-clamp-2 text-description" {@attach cutTitle}>{description}</p>
         </div>
         <div class="flex shrink-0 items-center gap-3">
             {#if badgeText}
