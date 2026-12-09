@@ -12,6 +12,10 @@ Whenever token or CSS import API surface changes, include:
 
 ## [Unreleased]
 
+### Site
+
+- The marketing site has a reworked home page: a layered hero with live components and scroll parallax, a row of components that moves with scroll, working "New in 9.1" tiles, and sections that reveal as you scroll. Pages cross-fade between routes, a reading progress bar sits under the header, and the catalog sidebar marks new components. With reduced motion nothing moves, and all content shows without JavaScript. The site is not part of the npm package.
+
 ## [9.1.0-alpha.15] - 2026-12-08
 
 New in 9.1 since alpha.13: `Pagination`, `NumberField`, `DateRangeField`, table row selection, `MultiSelect` and
