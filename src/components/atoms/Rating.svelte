@@ -485,21 +485,41 @@
         line-height: 1;
     }
 
-    .rating-stars {
-        display: inline-flex;
-        flex-wrap: wrap;
+    /*
+     * The stars, the clear button and the value are items of one wrapping
+     * row. The stars used to wrap in a box of their own inside it: once they
+     * took two lines that box was as wide as the row, and the value went to
+     * a third line of its own however much room the second line had. So the
+     * stars' box is not a box (`display: contents`); it keeps its element,
+     * its radiogroup role and its name, and its stars are laid out with the
+     * rest. The markup is what it was.
+     */
+    .rating > :has(> .rating-stars) {
         /* The 44px target reaches past the first glyph; pulled back so the
            glyph lines up with the label above. Only at the start: overflow
-           there cannot make the page scroll sideways, at the end it could. */
+           there cannot make the page scroll sideways, at the end it could.
+           The whole row, so that a second line of stars lines up too. */
         --zabi-rating-inset: calc((var(--zabi-rating-target) - var(--zabi-rating-star)) / 2);
+        gap: 0;
         margin-inline-start: calc(var(--zabi-rating-inset) * -1);
-        max-width: calc(100% + var(--zabi-rating-inset));
     }
 
-    .rating[data-readonly] .rating-stars {
+    .rating-stars {
+        display: contents;
+    }
+
+    /* The row's 8px, after the stars: before the clear button and the value. */
+    .rating-stars ~ :global(*) {
+        margin-inline-start: 0.5rem;
+    }
+
+    .rating[data-readonly] > :has(> .rating-stars) {
         gap: 0.125rem;
         margin-inline-start: 0;
-        max-width: 100%;
+    }
+
+    .rating[data-readonly] .rating-stars ~ :global(*) {
+        margin-inline-start: 0.375rem;
     }
 
     .rating-star {

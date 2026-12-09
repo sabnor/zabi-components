@@ -74,13 +74,6 @@ const KNOWN: Known[] = [
         report: "layout-audit.md#f1-multiselect-text-field-stranded-under-wrapped-chips",
     },
     {
-        fixture: "rating-10",
-        widths: [280, 320, 390, 430],
-        kinds: ["stranded"],
-        why: "Rating: the value goes to a line of its own under wrapped stars (nested wrap)",
-        report: "layout-audit.md#f6-rating-value-stranded-under-wrapped-stars",
-    },
-    {
         fixture: "appbar-actions",
         widths: [280, 320, 390, 430],
         kinds: ["clipped-text"],
