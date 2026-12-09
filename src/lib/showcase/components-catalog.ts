@@ -3485,6 +3485,26 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         defaultValue: '""',
                         description: "Optional label",
                     },
+                    {
+                        name: "aria-label",
+                        type: "string",
+                        required: false,
+                        description:
+                            "Names the bar when there is no visible label. It and aria-labelledby reach the element with role=\"progressbar\"",
+                    },
+                    {
+                        name: "aria-labelledby",
+                        type: "string",
+                        required: false,
+                        description: "The id of another element that names the bar",
+                    },
+                    {
+                        name: "class",
+                        type: "string",
+                        required: false,
+                        description:
+                            "Extra classes for the wrapper. Other attributes (id, style, data-testid) land on the wrapper too, not on the bar: in a test, find the bar by its role, progressbar",
+                    },
                 ],
                 variants: ["sm", "md", "lg", "xl"],
                 examples: [

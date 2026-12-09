@@ -8,10 +8,28 @@
     } from "../util/progress.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { generateId } from "../util/ssr-safe.js";
+    import type { HTMLAttributes } from "svelte/elements";
     import { zabiStringsFor } from "../util/zabi-strings.js";
 
-    interface Props {
-        /** Extra classes for the host element. */
+    /**
+     * Other attributes (`id`, `style`, `data-*`, `data-testid`, ...) land on the
+     * wrapper `<div>`, not on the progressbar: in a test, find the bar by its
+     * role (`getByRole("progressbar")`) rather than by a test id. Only
+     * `aria-label` and `aria-labelledby` reach the progressbar itself.
+     */
+    type Props = Omit<
+        HTMLAttributes<HTMLDivElement>,
+        | "class"
+        | "children"
+        | "role"
+        | "aria-label"
+        | "aria-labelledby"
+        | "aria-valuenow"
+        | "aria-valuemin"
+        | "aria-valuemax"
+        | "aria-valuetext"
+    > & {
+        /** Extra classes for the wrapper element. */
         class?: string;
         value?: number;
         max?: number;
@@ -30,7 +48,7 @@
         "aria-label"?: string;
         /** Points the progressbar at another element's id for its name. Reaches the element with role="progressbar". */
         "aria-labelledby"?: string;
-    }
+    };
 
     let {
         class: className = "",

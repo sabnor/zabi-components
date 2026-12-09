@@ -747,8 +747,21 @@ export interface ChipGroupProps
     children?: Snippet;
 }
 
-// Progress component props
-export interface ProgressProps {
+// Progress component props. Other attributes (id, style, data-testid) land on
+// the wrapper, not on the bar: in a test, find the bar by its role, progressbar.
+export interface ProgressProps
+    extends Omit<
+        HTMLAttributes<HTMLDivElement>,
+        | 'class'
+        | 'children'
+        | 'role'
+        | 'aria-label'
+        | 'aria-labelledby'
+        | 'aria-valuenow'
+        | 'aria-valuemin'
+        | 'aria-valuemax'
+        | 'aria-valuetext'
+    > {
     value?: number;
     max?: number;
     /** Bar height: 4, 8, 12 and 16px. */

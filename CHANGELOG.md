@@ -12,6 +12,12 @@ Whenever token or CSS import API surface changes, include:
 
 ## [Unreleased]
 
+### Fixed
+
+- `Progress` accepts the attributes of a `div` (`id`, `style`, `data-testid`, `data-*`, ...) in its types. They were
+  already passed to the wrapper, but svelte-check rejected them. They land on the wrapper, not on the bar: in a test,
+  find the bar with `getByRole("progressbar")`. `aria-label` and `aria-labelledby` still go to the progressbar.
+
 ### Development
 
 - The vitest setup and the SSR tests find `@testing-library/svelte` and Svelte's server build through module resolution

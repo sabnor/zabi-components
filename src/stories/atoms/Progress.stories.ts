@@ -97,6 +97,24 @@ export const WithoutLabel: Story = {
     }
 };
 
+export const WrapperAttributes: Story = {
+    name: 'Other attributes',
+    args: {
+        label: 'Upload',
+        value: 40,
+        class: 'w-80',
+        id: 'upload-progress',
+        'data-testid': 'upload-progress'
+    },
+    parameters: {
+        docs: {
+            description: {
+                story: 'Attributes other than aria-label and aria-labelledby (id, style, data-testid) land on the wrapper, not on the bar. In a test, find the bar by its role: getByRole("progressbar", { name: "Upload" }).'
+            }
+        }
+    }
+};
+
 export const ExtraLarge: Story = {
     name: 'Extra large',
     args: {
