@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import PickerFieldHarness from "./fixtures/PickerFieldHarness.svelte";
 
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 const body = renderOnServer(PickerFieldHarness, { props: { scenario: "forms" } }).body;
 const tags = (tag: string) => body.match(new RegExp(`<${tag}\\b(?:[^>"]|"[^"]*")*>`, "g")) ?? [];

@@ -12,7 +12,7 @@ import DropdownOptionsHarness from "./fixtures/DropdownOptionsHarness.svelte";
  * render has to match it. The shared Vitest config resolves `svelte` with the
  * `browser` condition, so the server runtime is named by path.
  */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 /** Ids are generated per render: take them out before comparing. */
 const neutral = (body: string) => body.replace(/(id|for|aria-controls|aria-labelledby|aria-describedby)="[^"]*"/g, '$1=""');

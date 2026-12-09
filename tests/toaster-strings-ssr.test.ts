@@ -11,7 +11,7 @@ import Toaster from "../src/components/molecules/Toaster.svelte";
  * sends, not put there once the page runs. The shared Vitest config resolves
  * `svelte` with the `browser` condition, so the server runtime is named by path.
  */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 describe("names from the app, on the server", () => {
     it("Toaster: the region is named by strings.regionLabel, and by aria-label before that", () => {

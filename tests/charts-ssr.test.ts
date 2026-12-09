@@ -7,7 +7,7 @@ import BarChart from "../src/components/molecules/BarChart.svelte";
 import LineChart from "../src/components/molecules/LineChart.svelte";
 import PieChart from "../src/components/molecules/PieChart.svelte";
 
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 describe("charts (server render)", () => {
     it("LineChart is drawn on the server at a width that scales, with its table", () => {

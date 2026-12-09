@@ -10,7 +10,7 @@ import SegmentedControlHarness from "./fixtures/SegmentedControlHarness.svelte";
  * resolves `svelte` with the `browser` condition, so the server runtime is
  * named by path.
  */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 const radios = (body: string) => body.match(/<input[^>]*type="radio"[^>]*>/g) ?? [];
 const tabStops = (body: string) =>
@@ -25,6 +25,8 @@ describe("SegmentedControl on the server", () => {
         expect(group).toContain('aria-label="Answer"');
         expect(group).toContain('data-size="md"');
         expect(group).toContain("data-full-width");
+        // The one-row minimum width is in place before the page hydrates.
+        expect(group).toMatch(/style="[^"]*--zabi-segment-count: 3/);
 
         const inputs = radios(body);
         expect(inputs.map((input) => /value="([^"]+)"/.exec(input)?.[1])).toEqual([

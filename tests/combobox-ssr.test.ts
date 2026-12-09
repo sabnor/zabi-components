@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import Combobox from "../src/components/molecules/Combobox.svelte";
 
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 describe("Combobox on the server", () => {
     it("renders a closed combobox with its label and live region", () => {

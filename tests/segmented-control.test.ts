@@ -265,6 +265,14 @@ describe("SegmentedControl", () => {
         expect(group().getAttribute("data-size")).toBe("lg");
     });
 
+    it("gives the stylesheet the number of segments, beside a style of the caller's own", () => {
+        render(SegmentedControl, {
+            props: { label: "Period", options: four, value: "week", style: "margin-top: 4px" },
+        });
+        expect(group().style.getPropertyValue("--zabi-segment-count")).toBe("4");
+        expect(group().style.marginTop).toBe("4px");
+    });
+
     it("renders an option's icon as decoration", () => {
         render(SegmentedControlHarness, { props: { initial: "going" } });
         expect(group().querySelector("svg")).toBeNull();

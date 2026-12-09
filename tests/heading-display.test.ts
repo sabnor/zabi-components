@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import Heading from "../src/components/atoms/Heading.svelte";
 import Stat from "../src/components/atoms/Stat.svelte";
 
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 const cls = (body: string) => /class="([^"]*)"/.exec(body)![1].split(/\s+/);
 

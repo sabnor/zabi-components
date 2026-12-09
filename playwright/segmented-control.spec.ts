@@ -381,4 +381,118 @@ test.describe("SegmentedControl: touch, keyboard and small screens", () => {
             );
         expect(zoomedLines.slice(0, 3)).toEqual([1, 1, 1]);
     });
+
+    test("flex row: beside a heading the control keeps one row, and folds only when the row itself is too narrow", async ({
+        page,
+    }) => {
+        /**
+         * Puts three demos, each beside a long heading, in flex rows 340px wide:
+         * room for the heading on a few lines and the control in one row. As a
+         * flex item the control used to be shrunk along with the heading, down
+         * to one segment a row.
+         */
+        const layout = () =>
+            page.evaluate(() => {
+                const hosts = [
+                    document.querySelector<HTMLElement>('[data-testid="segmented-demo-period"]')!,
+                    document.querySelector<HTMLElement>('[data-testid="segmented-demo-answer"]')!,
+                    document.querySelector<HTMLElement>(".segmented:not([data-full-width])")!,
+                ];
+                // Four content-width segments: a copy of the period demo with fullWidth off.
+                const compactPeriod = hosts[0].cloneNode(true) as HTMLElement;
+                compactPeriod.removeAttribute("data-full-width");
+                compactPeriod.classList.remove("w-full");
+                compactPeriod.querySelector(".segment-indicator")?.remove();
+                compactPeriod.removeAttribute("data-testid");
+                compactPeriod.id = "compact-period-copy";
+                const existing = document.getElementById("compact-period-copy");
+                hosts.push(existing ?? compactPeriod);
+                let stage = document.getElementById("flex-row-stage");
+                if (!stage) {
+                    stage = document.createElement("div");
+                    stage.id = "flex-row-stage";
+                    stage.style.cssText =
+                        "position:absolute;top:0;left:0;z-index:99999;padding:8px;background:var(--color-card)";
+                    for (const host of hosts) {
+                        const row = document.createElement("div");
+                        row.className = "flex-row-frame";
+                        row.style.cssText = "display:flex;align-items:center;gap:8px;width:340px;margin-bottom:16px";
+                        const heading = document.createElement("span");
+                        heading.textContent = "Calendar settings for this week";
+                        row.append(heading, host);
+                        stage.append(row);
+                    }
+                    document.body.append(stage);
+                    window.scrollTo(0, 0);
+                }
+                return hosts.map((host) => {
+                    const segments = [...host.querySelectorAll(".segment")];
+                    const tops = new Set(segments.map((s) => Math.round(s.getBoundingClientRect().top)));
+                    const box = host.getBoundingClientRect();
+                    const row = host.parentElement!.getBoundingClientRect();
+                    return {
+                        count: segments.length,
+                        rows: tops.size,
+                        width: box.width,
+                        inside: box.left >= row.left - 0.5 && box.right <= row.right + 0.5,
+                    };
+                });
+            });
+
+        for (const host of await layout()) {
+            expect(host.rows, `${host.count} segments in one row`).toBe(1);
+            // 3.5rem a segment at the least.
+            expect(host.width).toBeGreaterThanOrEqual(host.count * 56);
+            expect(host.inside).toBe(true);
+        }
+
+        // Text at 200% with rows that wrap: the control takes a line of its own and folds within it.
+        await page.evaluate(() => {
+            for (const row of document.querySelectorAll<HTMLElement>(".flex-row-frame")) row.style.flexWrap = "wrap";
+            document.documentElement.style.fontSize = "200%";
+        });
+        const zoomed = await layout();
+        for (const host of zoomed) {
+            expect(host.inside).toBe(true);
+        }
+        // Four segments at 7rem (112px) and more do not fit 340px: they fold.
+        expect(zoomed[0].rows).toBeGreaterThan(1);
+    });
+
+    test("content width: a parent that sizes to its content gives the control one row", async ({ page }) => {
+        await page.setViewportSize({ width: 1024, height: 800 });
+        const rows = await page.evaluate(() => {
+            const host = document.querySelector<HTMLElement>('[data-testid="segmented-demo-toolbar"] .segmented')!;
+            const stage = document.createElement("div");
+            stage.style.cssText = "position:absolute;top:0;left:0;z-index:99999;width:900px;background:var(--color-card)";
+            document.body.append(stage);
+            return ["display:grid;grid-template-columns:auto 1fr", "width:fit-content", "display:inline-block"].map(
+                (css) => {
+                    const box = document.createElement("div");
+                    box.style.cssText = css;
+                    const copy = host.cloneNode(true) as HTMLElement;
+                    copy.querySelector(".segment-indicator")?.remove();
+                    box.append(copy, document.createElement("span"));
+                    stage.append(box);
+                    const tops = [...copy.querySelectorAll(".segment")].map((s) =>
+                        Math.round(s.getBoundingClientRect().top),
+                    );
+                    return new Set(tops).size;
+                },
+            );
+        });
+        expect(rows).toEqual([1, 1, 1]);
+    });
+
+    test("toolbar demo: the content-width control shares a wrapping row with its heading", async ({ page }) => {
+        const toolbar = page.getByTestId("segmented-demo-toolbar");
+        const host = toolbar.locator(".segmented");
+        await expect(host).not.toHaveAttribute("data-full-width");
+        const segments = await boxes(host.locator(".segment"));
+        expect(segments).toHaveLength(4);
+        expect(new Set(segments.map((box) => Math.round(box.y))).size).toBe(1);
+        const hostBox = (await host.boundingBox())!;
+        const toolbarBox = (await toolbar.boundingBox())!;
+        expect(hostBox.x + hostBox.width).toBeLessThanOrEqual(toolbarBox.x + toolbarBox.width + 0.5);
+    });
 });

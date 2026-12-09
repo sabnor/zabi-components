@@ -3485,6 +3485,26 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         defaultValue: '""',
                         description: "Optional label",
                     },
+                    {
+                        name: "aria-label",
+                        type: "string",
+                        required: false,
+                        description:
+                            "Names the bar when there is no visible label. It and aria-labelledby reach the element with role=\"progressbar\"",
+                    },
+                    {
+                        name: "aria-labelledby",
+                        type: "string",
+                        required: false,
+                        description: "The id of another element that names the bar",
+                    },
+                    {
+                        name: "class",
+                        type: "string",
+                        required: false,
+                        description:
+                            "Extra classes for the wrapper. Other attributes (id, style, data-testid) land on the wrapper too, not on the bar: in a test, find the bar by its role, progressbar",
+                    },
                 ],
                 variants: ["sm", "md", "lg", "xl"],
                 examples: [
@@ -6335,7 +6355,7 @@ pushToast({
                         required: false,
                         defaultValue: "true",
                         description:
-                            "Equal-width segments that fill the row. Off: each segment is as wide as its label.",
+                            "Equal-width segments that fill the container, for a form or a card. Off: each segment is as wide as its label; use it beside other items in a flex row or toolbar, where on takes the whole row. Either way the control keeps one row, 3.5rem a segment at the least, and folds into rows only in a container narrower than that, as with zoomed text.",
                     },
                     {
                         name: "name",
@@ -6453,6 +6473,15 @@ pushToast({
     bind:value={plan}
 />
 <SegmentedControl label="View" options={views} value="month" disabled />`,
+                    },
+                    {
+                        title: "In a toolbar",
+                        description:
+                            "Beside a heading in a flex row: fullWidth={false}, and a row that wraps so the control gets a line of its own where both do not fit",
+                        code: `<div class="flex flex-wrap items-center justify-between gap-3">
+    <h3>Bookings</h3>
+    <SegmentedControl label="Period" fullWidth={false} options={periods} bind:value={period} />
+</div>`,
                     },
                 ],
             },

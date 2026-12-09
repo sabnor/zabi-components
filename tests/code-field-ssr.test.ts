@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import CodeField from "../src/components/atoms/CodeField.svelte";
 
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 describe("CodeField (server render)", () => {
     it("is one named input that posts its value by name, with no boxes drawn until the page is interactive", () => {

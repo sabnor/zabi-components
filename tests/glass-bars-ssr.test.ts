@@ -7,7 +7,7 @@ import AppBar from "../src/components/molecules/AppBar.svelte";
 import StickyActionBar from "../src/components/molecules/StickyActionBar.svelte";
 import TopNavbar from "../src/components/organisms/TopNavbar.svelte";
 
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 const tag = (body: string, re: RegExp) => re.exec(body)?.[0] ?? "";
 

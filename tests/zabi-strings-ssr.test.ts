@@ -12,7 +12,7 @@ import ZabiStringsHarness from "./fixtures/ZabiStringsHarness.svelte";
  * store could not promise. The shared Vitest config resolves `svelte` with
  * the `browser` condition, so the server runtime is named by path.
  */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 const render = (props: Record<string, unknown>) =>
     renderOnServer(ZabiStringsHarness, { props: props as never }).body;

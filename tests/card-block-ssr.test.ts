@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import ToneSsrHarness from "./fixtures/ToneSsrHarness.svelte";
 
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 const body = renderOnServer(ToneSsrHarness, { props: {} }).body;
 

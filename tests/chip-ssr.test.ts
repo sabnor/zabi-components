@@ -9,7 +9,7 @@ import ChipSsrHarness from "./fixtures/ChipSsrHarness.svelte";
  * script runs. The shared Vitest config resolves `svelte` with the `browser`
  * condition, so the server runtime is named by path.
  */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 const html = (scenario: string) => renderOnServer(ChipSsrHarness, { props: { scenario } }).body;
 const tags = (body: string, tag: string) => body.match(new RegExp(`<${tag}\\b(?:[^>"]|"[^"]*")*>`, "g")) ?? [];

@@ -2,6 +2,7 @@ import postcss from 'postcss';
 import tailwindcss from '@tailwindcss/postcss';
 import autoprefixer from 'autoprefixer';
 import fs from 'fs';
+import { createRequire } from 'module';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { darkThemeCss, darkThemeCssMinified, expandDarkRule, LIGHT_SCHEME_CSS_MINIFIED } from './dark-selectors.js';
@@ -222,7 +223,8 @@ function lowerUtilitySpecificity(root) {
  * `--radius-lg`), read from the installed package.
  */
 function tailwindDefaultThemeNames() {
-  const themeCss = fs.readFileSync(path.join(__dirname, '../node_modules/tailwindcss/theme.css'), 'utf8');
+  // Resolved, not joined onto ../node_modules: a git worktree uses the parent checkout's.
+  const themeCss = fs.readFileSync(createRequire(import.meta.url).resolve('tailwindcss/theme.css'), 'utf8');
   return new Set([...themeCss.matchAll(/^\s*(--[\w-]+)\s*:/gm)].map((match) => match[1]));
 }
 

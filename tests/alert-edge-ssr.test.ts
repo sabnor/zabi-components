@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import Alert from "../src/components/molecules/Alert.svelte";
 
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 const WIDTH = "border-[length:var(--zabi-alert-border-width,1px)]";
 const html = (props: Record<string, unknown>) => renderOnServer(Alert, { props }).body;

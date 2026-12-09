@@ -10,7 +10,7 @@ import AppBarHarness from "./fixtures/AppBarHarness.svelte";
  * Vitest config resolves `svelte` with the `browser` condition, so the server
  * runtime is named by path.
  */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 describe("AppBar on the server", () => {
     it("renders the header, its heading, the back link and the actions", () => {

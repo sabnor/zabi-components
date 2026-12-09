@@ -11,7 +11,7 @@ import RatingHarness from "./fixtures/RatingHarness.svelte";
  * resolves `svelte` with the `browser` condition, so the server runtime is
  * named by path.
  */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 const radios = (body: string) => body.match(/<input[^>]*type="radio"[^>]*>/g) ?? [];
 

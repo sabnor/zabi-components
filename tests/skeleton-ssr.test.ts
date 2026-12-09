@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import SkeletonHarness from "./fixtures/SkeletonHarness.svelte";
 
 /** Compiled for the server, with no `document` (see tests/zabi-strings-ssr.test.ts for the mock). */
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 const render = (kind: string) => renderOnServer(SkeletonHarness, { props: { kind } as never }).body;
 

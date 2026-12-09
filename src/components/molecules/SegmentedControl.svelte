@@ -33,7 +33,16 @@
         "aria-labelledby"?: string;
         /** Height, on the scale Input and Button use. At least 44px on a touch screen. */
         size?: SizeVariant;
-        /** Equal-width segments that fill the row. Off: each segment is as wide as its label. */
+        /**
+         * On (the default): equal-width segments that fill the width of the
+         * container, which suits a form or a card. Off: each segment is as wide
+         * as its label and the control only as wide as they are. Turn it off
+         * beside other items in a flex row or toolbar, where on it takes the
+         * whole row. Either way the control keeps one row (3.5rem a segment at
+         * the least) and folds into rows only when its container is narrower
+         * than that, as with zoomed text; give a row that can be narrower than
+         * its items `flex-wrap: wrap`.
+         */
         fullWidth?: boolean;
         /**
          * Name the value is submitted under in a form. Without a name the
@@ -191,6 +200,7 @@ one changes nothing, and the value goes with a form. -->
     aria-labelledby={ariaLabelledby}
     aria-disabled={disabled ? "true" : undefined}
     {...restProps}
+    style:--zabi-segment-count={options.length}
 >
     {#if indicator}
         <!-- Under the segments (it comes first and they are positioned), and never in their way. -->
@@ -239,15 +249,30 @@ one changes nothing, and the value goes with a form. -->
      * Columns are as many as fit at 3.5rem each, so two to four segments share
      * one row down to a 320px screen, and fold into rows instead of squeezing
      * the labels when the text is zoomed or the container is narrower still.
+     *
+     * The control is never narrower than that one row (3.5rem a segment, set
+     * by min-width from --zabi-segment-count) unless its container is: as an
+     * item of a flex row it was shrunk with the items beside it, down to a
+     * single column, while they still had room to give.
      */
     .segmented {
         --zabi-segment-height: 2.125rem;
         /* In px: side padding that grew with zoomed text would take the room the text needs. */
         --zabi-segment-pad: 12px;
+        --zabi-segment-min: 3.5rem;
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 3.5rem), 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--zabi-segment-min)), 1fr));
         /* One value for the padding and the gap, and for the segments' corner radius below. */
         --zabi-segment-inset: 0.125rem;
+        /* The segments and the gaps between them, the padding, 2px for the border (none in the text tone),
+           and 1px so that a fractional rem rounding down cannot leave room for one column fewer. */
+        min-width: min(
+            100%,
+            calc(
+                var(--zabi-segment-count, 1) * (var(--zabi-segment-min) + var(--zabi-segment-inset)) +
+                    var(--zabi-segment-inset) + 3px
+            )
+        );
         gap: var(--zabi-segment-inset);
         padding: var(--zabi-segment-inset);
         border: 1px solid var(--color-border);
@@ -257,10 +282,26 @@ one changes nothing, and the value goes with a form. -->
         position: relative;
     }
 
+    /*
+     * Content width: each segment as wide as its label, and narrower, down to
+     * 3.5rem with the label on two lines, before the segments fold into rows.
+     * Flex items line-break at their basis, so the basis is the 3.5rem floor
+     * and they grow to the label's width; with the label's width as the basis
+     * they folded while there was still room to narrow them. A flex container
+     * still measures as the sum of its labels, so a parent that sizes to its
+     * content (a grid's auto column, w-fit, a popover) gives it one row.
+     */
     .segmented:not([data-full-width]) {
         display: inline-flex;
         flex-wrap: wrap;
         max-width: 100%;
+    }
+
+    .segmented:not([data-full-width]) .segment {
+        flex: 1 1 var(--zabi-segment-min);
+        /* min-width wins over max-width: a short label still gets a 3.5rem segment. */
+        min-width: var(--zabi-segment-min);
+        max-width: max-content;
     }
 
     .segmented[data-size="sm"] {
@@ -287,11 +328,6 @@ one changes nothing, and the value goes with a form. -->
         min-width: 0;
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
-    }
-
-    .segmented:not([data-full-width]) .segment {
-        flex: 0 1 auto;
-        min-width: 3.5rem;
     }
 
     .segment-face {

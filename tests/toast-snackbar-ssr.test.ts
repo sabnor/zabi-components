@@ -6,7 +6,7 @@ import Toaster from "../src/components/molecules/Toaster.svelte";
 import { pushToast, toastStore } from "../src/components/molecules/toast-store";
 import { easeStandard, toastStays, toastTexts } from "../src/components/util/toaster";
 
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 describe("the phone toast, without a document", () => {
     it("renders the region for every mode, clipped at its docked edge only where it can be a snackbar", () => {

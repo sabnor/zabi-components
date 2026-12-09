@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import BottomTabBar from "../src/components/molecules/BottomTabBar.svelte";
 
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 const items = [
     { href: "/", label: "Home", icon: House },

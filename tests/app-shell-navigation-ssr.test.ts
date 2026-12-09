@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import NavigationHarness from "./fixtures/AppShellNavigationHarness.svelte";
 
-vi.mock("svelte", () => import("../node_modules/svelte/src/index-server.js"));
+vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 
 const host = (body: string) => /<div[^>]*data-app-shell(?=[\s>=])[^>]*>/.exec(body)?.[0] ?? "";
 

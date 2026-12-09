@@ -747,8 +747,21 @@ export interface ChipGroupProps
     children?: Snippet;
 }
 
-// Progress component props
-export interface ProgressProps {
+// Progress component props. Other attributes (id, style, data-testid) land on
+// the wrapper, not on the bar: in a test, find the bar by its role, progressbar.
+export interface ProgressProps
+    extends Omit<
+        HTMLAttributes<HTMLDivElement>,
+        | 'class'
+        | 'children'
+        | 'role'
+        | 'aria-label'
+        | 'aria-labelledby'
+        | 'aria-valuenow'
+        | 'aria-valuemin'
+        | 'aria-valuemax'
+        | 'aria-valuetext'
+    > {
     value?: number;
     max?: number;
     /** Bar height: 4, 8, 12 and 16px. */
@@ -1177,7 +1190,12 @@ export interface SegmentedControlProps
     'aria-label'?: string;
     'aria-labelledby'?: string;
     size?: SizeVariant;
-    /** Equal-width segments that fill the row. */
+    /**
+     * Equal-width segments that fill the container (default). `false`: each
+     * segment as wide as its label, for a flex row or toolbar, where `true`
+     * takes the whole row. Either way one row, folding into rows only when
+     * the container is narrower than 3.5rem a segment.
+     */
     fullWidth?: boolean;
     name?: string;
     /** Look of the selected segment: a card-coloured thumb (`neutral`, default) or the solid primary fill. */
