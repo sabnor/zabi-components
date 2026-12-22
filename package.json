@@ -68,6 +68,7 @@
     "./theme-dark-only": "./dist/zabi-components-theme-dark-only.css",
     "./colors": "./dist/zabi-components-colors.css",
     "./css": "./dist/zabi-components.css",
+    "./catalog.json": "./dist/docs/catalog.json",
     "./package.json": "./package.json"
   },
   "bin": {
@@ -118,8 +119,9 @@
     "build": "vite build && npm run build:types",
     "build:components": "svelte-package -o dist --input src/components",
     "build:lib-files": "mkdir -p dist/types && cp src/components/types/variants.ts dist/types/ && cp src/components/types/page.types.ts dist/types/",
-    "build:lib": "npm run sync:tokens && npm run check:design && npm run build:components && npm run build:lib-files && npm run build:types && node scripts/build-css.js && node scripts/validate-theme.js && npm run build:create-theme && node scripts/verify-build.js",
+    "build:lib": "npm run sync:tokens && npm run check:design && npm run build:components && npm run build:lib-files && npm run build:types && node scripts/build-css.js && node scripts/validate-theme.js && npm run build:create-theme && npm run build:agent-docs && node scripts/verify-build.js",
     "build:create-theme": "node scripts/build-create-theme.js",
+    "build:agent-docs": "node scripts/build-agent-docs.js",
     "sync:tokens": "node scripts/sync-theme-tokens.js && node scripts/generate-ramps.js && node scripts/generate-surfaces.js",
     "build:css": "npm run sync:tokens && node scripts/build-css.js && node scripts/validate-theme.js && npm run check:design",
     "check:tokens": "node scripts/check-token-violations.js",
