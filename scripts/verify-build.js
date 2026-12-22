@@ -1,4 +1,5 @@
 import fs from 'fs';
+import os from 'os';
 import { findLucideBarrelImports } from './lucide-barrel.js';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
@@ -10,6 +11,7 @@ import {
   buildThemeData,
   renderThemeData,
 } from './build-create-theme.js';
+import { CODEMOD_FILES } from './build-codemod.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -192,6 +194,52 @@ function verifyThemeGenerator() {
   if (colour.status !== 0) fail(`create-theme/color.js did not load or disagrees with createTheme:\n${colour.stderr}`);
 
   if (ok) console.log('✓ Theme generator verified (files, bin, fresh theme data, runs from dist)');
+  return ok;
+}
+
+/**
+ * The codemods: the `zabi-codemod` bin. Like the theme generator it runs from
+ * dist/ under plain Node in an app's project, so it is run here from dist,
+ * on a file with one prop to rename.
+ */
+function verifyCodemod() {
+  const dir = path.join(distDir, 'codemod');
+  let ok = true;
+  const fail = (message) => {
+    console.error(`❌ ${message}`);
+    ok = false;
+  };
+
+  for (const file of CODEMOD_FILES) {
+    if (!fs.existsSync(path.join(dir, file))) fail(`Codemod file missing: codemod/${file}`);
+  }
+  if (!ok) return false;
+
+  const packageJson = JSON.parse(fs.readFileSync(path.join(__dirname, '../package.json'), 'utf8'));
+  const bin = packageJson.bin?.['zabi-codemod'];
+  const cli = path.join(dir, 'cli.js');
+  if (!bin || path.resolve(__dirname, '..', bin) !== cli) {
+    fail(`package.json bin "zabi-codemod" must point at ./dist/codemod/cli.js (found ${bin})`);
+  }
+  if (!fs.readFileSync(cli, 'utf8').startsWith('#!/usr/bin/env node')) fail('codemod/cli.js has no node shebang');
+  if (!packageJson.peerDependencies?.svelte || packageJson.peerDependenciesMeta?.svelte?.optional !== false) {
+    fail('svelte must be a required peer dependency: the published codemod parses with svelte/compiler');
+  }
+
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'zabi-codemod-verify-'));
+  try {
+    const file = path.join(scratch, 'Page.svelte');
+    fs.writeFileSync(file, "<script>\n  import { Modal } from 'zabi-components';\n</script>\n\n<Modal isOpen />\n");
+    const check = spawnSync(process.execPath, [cli, 'v10', scratch, '--check'], { encoding: 'utf8' });
+    if (check.status !== 1) fail(`zabi-codemod v10 --check exited ${check.status} with a rename pending (expected 1):\n${check.stderr}`);
+    const run = spawnSync(process.execPath, [cli, 'v10', scratch], { encoding: 'utf8' });
+    if (run.status !== 0) fail(`zabi-codemod v10 exited ${run.status}:\n${run.stderr}`);
+    else if (!fs.readFileSync(file, 'utf8').includes('<Modal open />')) fail('zabi-codemod v10 ran but did not rewrite isOpen to open');
+  } finally {
+    fs.rmSync(scratch, { recursive: true, force: true });
+  }
+
+  if (ok) console.log('✓ Codemod verified (files, bin, runs from dist)');
   return ok;
 }
 
@@ -494,6 +542,11 @@ async function verifyBuild() {
 
   console.log('\n🎨 Verifying theme generator...');
   if (!verifyThemeGenerator()) {
+    allValid = false;
+  }
+
+  console.log('\n🔁 Verifying codemod...');
+  if (!verifyCodemod()) {
     allValid = false;
   }
 
