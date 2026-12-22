@@ -13,8 +13,8 @@ Whenever token or CSS import API surface changes, include:
 ## [Unreleased]
 
 This becomes 10.0.0. It removes what 9.2.0 and earlier versions marked deprecated: the older name of each prop that
-had two, and the members of the exported types that were never props. No token, `exports` path, string key or CSS
-output changes. Every removal but one has a replacement that already works in 9.2.0, so an app can move to the new
+had two, the members of the exported types that were never props, and Textarea's `size`, which did nothing. No
+token, `exports` path, string key or CSS output changes. Every removal but one has a replacement that already works in 9.2.0, so an app can move to the new
 names on 9.2.0 first and upgrade afterwards; the one is Dropdown's `aria-labelledby`, which is new here.
 `svelte-check` reports each old name still passed to a component in typed code.
 
@@ -123,6 +123,18 @@ code written for a close would run on every click.
 
 Not changed: SlideUp's `onclick` is still how it reports its own close. It was not deprecated and SlideUp has no
 `onclose`.
+
+#### Textarea `size` is removed
+
+| Component | Was | Is |
+|---|---|---|
+| Textarea | `size="sm"`, `"md"`, `"lg"` | nothing: remove it |
+
+`size` was accepted and changed nothing: every value gave the same classes (`docs/GAPS.md` G12). It is out of
+Textarea's props and of `TextareaProps`, so `svelte-check` reports it. The field looks as it did. One still passed
+from untyped code becomes a `size` attribute on the `<textarea>`, which browsers ignore. It was not marked deprecated
+in 9.2.0; removing it there changes nothing either, so this too can be done before the upgrade. A `size` that works
+as on `Input` can be added in a 10.x minor without a break.
 
 #### `zabi-components/types`
 

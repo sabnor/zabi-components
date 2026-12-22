@@ -216,9 +216,13 @@ export type SizeVariant = 'sm' | 'md' | 'lg';
 - Variants: `default`, `elevated`, `outlined`, `flat`
 - Sizes: `sm`, `md`, `lg`
 
-### Input / Textarea
+### Input
 - Variants: `default`, `success`, `warning`, `error`
 - Sizes: `sm`, `md`, `lg`
+
+### Textarea
+- Variants: `default`, `success`, `warning`, `error`
+- No `size`: the height comes from `rows`
 
 ### Badge
 - Variants: `default`, `success`, `warning`, `error`, `info`, `neutral`, `energetic`, `accent`, `brand`
