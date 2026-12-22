@@ -126,15 +126,32 @@ commit does, the release is a major.
 `CHANGELOG.md` states this at its top, where consumers read it. A release has to keep it:
 
 - No breaking change to props, exports, tokens, string keys or documented data attributes in 10.x. If a change
-  needs one, it waits for 11.0, or the old form stays next to the new one as a deprecated alias.
+  needs one, it waits for 11.0, or the old form stays next to the new one as a deprecated alias. The documented
+  data attributes are the two tables under [Data attributes in THEMING.md](./THEMING.md#data-attributes), held to
+  the source by `tests/data-attributes.test.ts`; a `data-*` attribute that is not there may change.
 - No intentional change to how a component looks in 10.x.
 - A deprecated name stays for one full major. One deprecated in 10.x is not removed in 11.0; it is still there in
   every 11.x release.
+- An `onclose` reason may be added in a minor: the set of `reason` values can gain a member, and none is renamed
+  or removed. Say so in the changelog entry, since code that branches on `reason` meets a value it does not know.
+- A new callback takes one detail object, as `onclose({ reason })` does. The callbacks that take positional
+  arguments today stay as they are: do not convert one in 10.x.
+- The bins, `zabi-codemod` and `zabi-theme`: a flag or an exit code is not removed or given another meaning. The
+  text they print may change.
+- `catalog.json` (the `./catalog.json` export): its keys are only added to. Its values (type strings,
+  descriptions, examples, `related` lists) are documentation and may change in any release.
+- The docs in the package and on the site: `dist/docs/AGENTS.md` and `dist/docs/components/{Name}.md` keep their
+  paths, and `/llms.txt`, `/llms-full.txt` and `/components/{Name}.md` keep their URLs. A guide's file name may
+  change.
 
 For every major:
 
-- A codemod ships with it. A removal or rename goes into `codemod/` as a transform named after the major
-  (`v10` is the first), with its cases in `tests/codemod.test.js`, in the commit that makes the change.
+- A codemod ships for whatever can be rewritten mechanically, and it reports the rest. A removal or rename goes
+  into `codemod/` as a transform named after the major (`v10` is the first), with its cases in
+  `tests/codemod.test.js`, in the commit that makes the change. When nothing in a major can be rewritten, its
+  notes say so.
+- The warnings for removed names last one major. The dev-build warnings for the names major N removed
+  (`src/components/util/removed-props.ts` for 10.0) are deleted in N+1.0.
 
 An accessibility fix that needs a markup change may land in a minor. List it in the changelog entry of that
 release.

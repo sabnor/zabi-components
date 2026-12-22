@@ -6,14 +6,31 @@ All notable changes to this project will be documented in this file.
 
 From 10.0.0, for every 10.x release:
 
-- **No breaking change** to props, exports, tokens, string keys or documented data attributes.
+- **No breaking change** to props, exports, tokens, string keys or documented data attributes. The documented data
+  attributes are the ones listed under [Data attributes in THEMING.md](./THEMING.md#data-attributes); any other
+  `data-*` attribute in a component's markup may change.
 - **No intentional change to how a component looks.**
 - **A deprecated name stays for one full major.** A name deprecated in 10.x still works in every 11.x release.
+- **An `onclose` reason may be added in a minor.** The set of `reason` values a component passes to `onclose` can
+  gain a member; none is renamed or removed. Code that branches on `reason` needs a branch for a value it does not
+  know.
+- **A new callback takes one detail object**, as `onclose({ reason })` does. The callbacks that take positional
+  arguments today stay as they are.
+- **The bins**, `zabi-codemod` and `zabi-theme`: their flags and exit codes are covered by the first line. The text
+  they print is not.
+- **`catalog.json`** (`zabi-components/catalog.json`): its keys are only added to. Its values (type strings,
+  descriptions, examples, `related` lists) are documentation and may change in any release.
+- **The docs in the package and on the site.** The paths `dist/docs/AGENTS.md` and `dist/docs/components/{Name}.md`
+  stay, and so do the URLs `/llms.txt`, `/llms-full.txt` and `/components/{Name}.md`. The file names of the guides
+  may change.
 
 For every major:
 
-- **A codemod ships with it** that rewrites what can be rewritten and reports the rest. For 10.0 that is
-  `zabi-codemod v10`: see [docs/MIGRATING-10.md](./docs/MIGRATING-10.md).
+- **A codemod ships for whatever can be rewritten mechanically**, and it reports the rest. When nothing can be
+  rewritten, the notes of that major say so. For 10.0 it is `zabi-codemod v10`: see
+  [docs/MIGRATING-10.md](./docs/MIGRATING-10.md).
+- **The warnings for removed names last one major.** A dev build warns about each name major N removed; those
+  warnings are deleted in N+1.0. The ones for the names 10.0 removed are gone in 11.0.
 
 One exception: an accessibility fix that needs a markup change may land in a minor. Each one is listed in this
 file, in the entry of the release it lands in.

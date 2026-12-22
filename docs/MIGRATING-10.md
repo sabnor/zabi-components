@@ -317,5 +317,5 @@ npm test
 
 What a 10.x release may and may not change is written down in
 [the changelog](../CHANGELOG.md#what-a-10x-release-may-change). In short: no breaking change and no intentional
-restyle within 10.x, a deprecated name is kept for one full major, and every major comes with a codemod like this
-one.
+restyle within 10.x, a deprecated name is kept for one full major, and a major comes with a codemod like this one
+for whatever can be rewritten mechanically.
