@@ -255,6 +255,8 @@ Found by the axe scan of every component page, or reported in `docs/GAPS.md`. Ea
 - **BarChart, LineChart, PieChart**: the data table kept for screen readers (shown with `showTable`) sat in a box
   that could scroll and could not be reached, which axe reports as `scrollable-region-focusable`. While hidden it is
   clipped, not scrollable. Nothing visible changes.
+- **CodeBlock** `compact`: a line longer than the block was drawn through the copy button's icon. It is cut off
+  at the button now; scrolling the block still shows the rest.
 - **MultiSelect**: the open list could be scrolled with a mouse and not from the keyboard unless an option had
   focus; the listbox itself scrolls now, and it keeps its scroll position when the panel is placed again.
 

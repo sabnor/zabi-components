@@ -239,21 +239,28 @@
                                     <th scope="row" class="{cell} text-start font-semibold">
                                         <a href="/components/{row.name}" class={textLink}>{row.name}</a>
                                     </th>
+                                    <!-- One box in each cell: a stacked row (narrow screens) lays the
+                                    label and the cell's children out side by side, and a cell whose
+                                    text and links were children of their own got a column for each. -->
                                     <td class={cell} data-cell="axe" data-label="axe">
-                                        {axeCell(row)}
-                                        {#if row.openStates.length > 0}
-                                            <span class="block text-sm text-description">Also scanned: {row.openStates.join(", ")}</span>
-                                        {/if}
+                                        <div class="min-w-0">
+                                            {axeCell(row)}
+                                            {#if row.openStates.length > 0}
+                                                <span class="block text-sm text-description">Also scanned: {row.openStates.join(", ")}</span>
+                                            {/if}
+                                        </div>
                                     </td>
                                     <td class={cell} data-cell="keyboard" data-label="Keyboard">
-                                        {#if row.keyboard.length === 0}
-                                            No test
-                                        {:else}
-                                            Has a test:
-                                            {#each row.keyboard as file, index (file)}
-                                                <a href={fileUrl(file)} class="{textLink} break-all">{fileName(file)}</a>{index < row.keyboard.length - 1 ? ", " : ""}
-                                            {/each}
-                                        {/if}
+                                        <div class="min-w-0">
+                                            {#if row.keyboard.length === 0}
+                                                No test
+                                            {:else}
+                                                Has a test:
+                                                {#each row.keyboard as file, index (file)}
+                                                    <a href={fileUrl(file)} class="{textLink} break-all">{fileName(file)}</a>{index < row.keyboard.length - 1 ? ", " : ""}
+                                                {/each}
+                                            {/if}
+                                        </div>
                                     </td>
                                     <td class={cell} data-cell="screen-reader" data-label="Screen reader">{row.screenReader}</td>
                                     <td class={cell} data-cell="real-phone" data-label="Real phone">{row.realPhone}</td>

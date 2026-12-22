@@ -82,8 +82,12 @@
 >
     {#if compact}
         {#if showCopyButton}
-            <!-- end, not right: the corner follows the text direction. -->
-            <div class="absolute end-0.5 top-0.5">
+            <!-- end, not right: the corner follows the text direction. The
+            block's own fill, so a line longer than the block is cut off at
+            the button and is not drawn through its icon. Full height less the
+            2px of the focus ring of the scrolling block; the block has a clear
+            2px edge at the end, so no text shows in that strip either. -->
+            <div class="absolute inset-y-0.5 end-0.5 bg-surface-1">
                 {@render copyControl()}
             </div>
         {/if}
@@ -104,7 +108,7 @@
 
     <!-- A line longer than the block scrolls sideways; while one does, the
     block is a Tab stop so the arrow keys can scroll it (scrollFocus). -->
-    <pre {@attach scrollFocus} class={cn("focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring overflow-x-auto text-sm text-base-900 leading-relaxed", compact ? (showCopyButton ? "min-h-10 pointer-coarse:min-h-12 py-2 ps-3 pe-12" : "py-2 px-3") : "p-4")}><code
+    <pre {@attach scrollFocus} class={cn("focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring overflow-x-auto text-sm text-base-900 leading-relaxed", compact ? (showCopyButton ? "min-h-10 pointer-coarse:min-h-12 py-2 ps-3 pe-12 border-e-2 border-transparent" : "py-2 px-3") : "p-4")}><code
             class="language-{language}"
             >{#if trustHtml}{@html code}{:else}{code}{/if}</code
         ></pre>
