@@ -2,7 +2,6 @@
 
 /** From `app.css` `@layer components` — import the library/app stylesheet. */
 export const FOCUS_BRAND_CLASS = "focus-brand";
-export const FOCUS_NAV_CLASS = "focus-nav";
 
 /** Every dialog panel: `dialog` and `alertdialog` are both dialogs to a focus trap. */
 export const DIALOG_SELECTOR = '[role="dialog"], [role="alertdialog"]';
@@ -98,52 +97,6 @@ export function cycleTrappedFocus(container: HTMLElement, event: KeyboardEvent):
         event.preventDefault();
         next.focus();
     }
-}
-
-/** Tab wraps first↔last inside `container`. Caller should pair with `saveFocus` / `returnFocus`. */
-export function trapFocus(container: HTMLElement): () => void {
-    const focusableElements = getFocusableElements(container);
-    
-    if (focusableElements.length === 0) {
-        return () => {};
-    }
-
-    const firstElement = focusableElements[0];
-    const lastElement = focusableElements[focusableElements.length - 1];
-
-    firstElement.focus();
-
-    function handleKeydown(event: KeyboardEvent) {
-        if (event.key !== 'Tab') {
-            return;
-        }
-
-        const currentFocus = document.activeElement as HTMLElement;
-
-        if (!focusableElements.includes(currentFocus)) {
-            event.preventDefault();
-            firstElement.focus();
-            return;
-        }
-
-        if (event.shiftKey) {
-            if (currentFocus === firstElement) {
-                event.preventDefault();
-                lastElement.focus();
-            }
-        } else {
-            if (currentFocus === lastElement) {
-                event.preventDefault();
-                firstElement.focus();
-            }
-        }
-    }
-
-    container.addEventListener('keydown', handleKeydown);
-
-    return () => {
-        container.removeEventListener('keydown', handleKeydown);
-    };
 }
 
 /**
