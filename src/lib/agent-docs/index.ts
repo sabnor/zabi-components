@@ -109,15 +109,25 @@ export function agentGuides(): Guide[] {
     ];
 }
 
-function entryMarkdown(version: string): string {
+/** The file the 10.0 migration notes are copied from, relative to the package root. */
+export const MIGRATION_SOURCE = "docs/MIGRATING-10.md";
+
+/**
+ * The entry file. `migration` says where its row for the migration notes
+ * points: at the copy among the guides, or at the file itself where that ships
+ * in the package and a second copy would only be a second thing to read.
+ */
+function entryMarkdown(version: string, migration: "guide" | "file"): string {
     const hasMigration = agentGuides().some((guide) => guide.slug === MIGRATION_SLUG);
+    const what = "Moving an app from 9.x to 10.0: each removed name and its replacement";
+    const row =
+        migration === "file"
+            ? `| [../../${MIGRATION_SOURCE}](pkg:${MIGRATION_SOURCE}) | ${what} |\n`
+            : `| [guides/${MIGRATION_SLUG}.md](guide:${MIGRATION_SLUG}) | ${what} |\n`;
     return entryTemplate
         .replaceAll("{{version}}", version)
         .replaceAll("{{componentCount}}", String(agentComponents().length))
-        .replace(
-            "{{migrationRow}}",
-            hasMigration ? `| [guides/${MIGRATION_SLUG}.md](guide:${MIGRATION_SLUG}) | Moving an app from 9.x to 10.0: each removed name and its replacement |\n` : "",
-        );
+        .replace("{{migrationRow}}", hasMigration ? row : "");
 }
 
 /** The migration notes are copied from `docs/`, so their relative links are re-pointed. */
@@ -138,12 +148,17 @@ export function packageDocs({ version, packageFiles }: PackageDocsOptions): Reco
         /^(package\.json|readme(\.[^/]*)?|licen[cs]e(\.[^/]*)?)$/i.test(path) || listed.some((entry) => path === entry || path.startsWith(`${entry}/`));
 
     const components = agentComponents();
+    // The notes ship as docs/MIGRATING-10.md when `files` lists them: then the entry links there.
+    const migrationShips = shipped(MIGRATION_SOURCE);
     const files: Record<string, string> = {
-        [ENTRY_FILE]: `${resolveLinks(entryMarkdown(version), packageLinks("", shipped)).trimEnd()}\n`,
+        [ENTRY_FILE]: `${resolveLinks(entryMarkdown(version, migrationShips ? "file" : "guide"), packageLinks("", shipped)).trimEnd()}\n`,
         "index.md": renderIndex(components, version, packageLinks("", shipped)),
         "catalog.json": renderCatalogJson(components, version),
     };
-    for (const guide of agentGuides()) files[`guides/${guide.slug}.md`] = guideBody(guide, packageLinks("guides", shipped));
+    for (const guide of agentGuides()) {
+        if (guide.slug === MIGRATION_SLUG && migrationShips) continue;
+        files[`guides/${guide.slug}.md`] = guideBody(guide, packageLinks("guides", shipped));
+    }
     for (const component of components) files[`components/${component.name}.md`] = renderComponent(component, packageLinks("components", shipped));
     return files;
 }
@@ -169,7 +184,7 @@ export function llmsFullTxt(version: string, origin: string): string {
     return renderLlmsFullTxt({
         components: agentComponents(),
         guides: agentGuides().map((guide) => ({ ...guide, body: guideBody(guide, links) })),
-        entry: entryMarkdown(version),
+        entry: entryMarkdown(version, "guide"),
         version,
         origin,
         summary: SUMMARY,

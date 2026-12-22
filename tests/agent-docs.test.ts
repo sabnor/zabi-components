@@ -12,6 +12,7 @@ vi.hoisted(() => {
 import {
     ENTRY_FILE,
     MIGRATION_SLUG,
+    MIGRATION_SOURCE,
     UNCATALOGUED,
     agentComponents,
     agentGuides,
@@ -517,10 +518,31 @@ describe("the guides", () => {
 });
 
 describe("the migration notes", () => {
-    it("are a guide when docs/MIGRATING-10.md exists, and are not asked for when it does not", () => {
-        const exists = fs.existsSync(path.join(root, "docs/MIGRATING-10.md"));
-        expect(paths.includes(`guides/${MIGRATION_SLUG}.md`)).toBe(exists);
-        expect(files[ENTRY_FILE].includes(`guides/${MIGRATION_SLUG}.md`)).toBe(exists);
+    const exists = fs.existsSync(path.join(root, MIGRATION_SOURCE));
+    const ships = (manifest.files as string[]).includes(MIGRATION_SOURCE);
+
+    it("are linked from the entry file when docs/MIGRATING-10.md exists, and not asked for when it does not", () => {
+        expect(/MIGRATING-10\.md|migrating-10\.md/.test(files[ENTRY_FILE])).toBe(exists);
+        expect(agentGuides().some((guide) => guide.slug === MIGRATION_SLUG)).toBe(exists);
+    });
+
+    it("are not copied into the package's docs when the file itself ships: the entry links to it", () => {
+        // Without the file in `files`, the copy among the guides is the only one in the package.
+        expect(paths.includes(`guides/${MIGRATION_SLUG}.md`)).toBe(exists && !ships);
+        if (exists && ships) expect(files[ENTRY_FILE]).toContain(`](../../${MIGRATION_SOURCE})`);
+
+        const withoutIt = packageDocs({ version: manifest.version, packageFiles: (manifest.files as string[]).filter((file) => file !== MIGRATION_SOURCE) });
+        expect(`guides/${MIGRATION_SLUG}.md` in withoutIt).toBe(exists);
+        if (exists) {
+            expect(withoutIt[ENTRY_FILE]).toContain(`](./guides/${MIGRATION_SLUG}.md)`);
+            // A link in the copy to a file that ships is relative; one to a file that does not goes to the repository.
+            expect(withoutIt[`guides/${MIGRATION_SLUG}.md`]).not.toMatch(/\]\(\.\.\/[A-Z]/);
+        }
+    });
+
+    it("are a guide on the site", () => {
+        expect(siteGuideMarkdown(MIGRATION_SLUG, ORIGIN) !== undefined).toBe(exists);
+        expect(llmsTxt(manifest.version, ORIGIN).includes(`${ORIGIN}/docs/${MIGRATION_SLUG}.md`)).toBe(exists);
     });
 
     it("a copied document's relative links are re-pointed from where the copy is", () => {
