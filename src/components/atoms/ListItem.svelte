@@ -45,8 +45,20 @@
         descriptionLive?: boolean;
         /** The arrow at the end of a row that can be pressed. A row with nothing to do never has one. */
         showArrow?: boolean;
-        /** Shown before the chevron when `showArrow` is true. */
+        /**
+         * Shown before the chevron when `showArrow` is true. It is drawn inside
+         * the link or button of a row that can be pressed, so it is for text,
+         * a badge or an icon. A control goes in `actions`.
+         */
         trailing?: Snippet;
+        /**
+         * Controls of the row that are not the row itself: a switch, a second
+         * button, a menu. They are drawn at the end, beside the link or
+         * button and not inside it, so a row that opens and also has a switch
+         * is valid HTML and each control is a Tab stop of its own, after the
+         * row. Each control needs a name that says which row it belongs to.
+         */
+        actions?: Snippet;
         /**
          * Called when the row is pressed. A row with neither this nor
          * `item.href` has nothing to do: it is plain content, not a button.
@@ -62,6 +74,7 @@
         descriptionLive = false,
         showArrow = true,
         trailing,
+        actions,
         onclick,
         ...restProps
     }: Props = $props();
@@ -79,18 +92,24 @@
     );
     const imageFit = $derived(leadingShape === "square" ? "object-contain" : "object-cover");
 
-    const itemClasses = $derived.by(() => {
-        const baseClasses =
-            // The container radius, or the one a `.list-group` shell around the list
+    /** The shell of a row: its box, its corner and its edge. */
+    const SHELL =
+        // The container radius, or the one a `.list-group` shell around the list
         // hands down so the row is concentric with it (see app.css).
         // The 1px border is kept so the row's height and text do not move, but
         // it is transparent: rows are told apart by the divider between them
         // (app.css), and a bordered row inside a bordered shell was two
         // outlines. `--zabi-list-row-border-color` puts the 8.1 edge back.
-        "group flex w-full items-center gap-3 rounded-[var(--zabi-list-row-radius,var(--radius-container))] border px-4 py-3 pr-5 text-left transition-colors duration-(--duration-base)";
-        const edge = "border-[color:var(--zabi-list-row-border-color,transparent)]";
+        "flex w-full items-center rounded-[var(--zabi-list-row-radius,var(--radius-container))] border transition-colors duration-(--duration-base)";
+    /** What is inside the shell: the leading picture, the text, the trailing content. */
+    const CONTENT = "group flex items-center gap-3 px-4 py-3 pr-5 text-left";
+    const EDGE = "border-[color:var(--zabi-list-row-border-color,transparent)]";
+    const CHOSEN = "bg-action-primary-subtle border-action-primary";
+
+    const itemClasses = $derived.by(() => {
+        const baseClasses = `${SHELL} ${CONTENT}`;
         if (!interactive) {
-            const tone = selected ? "bg-action-primary-subtle border-action-primary" : edge;
+            const tone = selected ? CHOSEN : EDGE;
             return `${baseClasses} ${tone} ${item.disabled ? "opacity-50" : ""}`.trim();
         }
         const cursorClasses = item.disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer";
@@ -103,11 +122,33 @@
         // gated on it, so the tint does not stay on after a tap); the pressed
         // fill is for every pointer, and is what a finger sees.
         const stateClasses = selected || isPressed
-            ? "bg-action-primary-subtle border-action-primary active:bg-action-primary-subtle-active"
+            ? `${CHOSEN} active:bg-action-primary-subtle-active`
             : item.disabled
-              ? edge
-              : `${edge} hover:bg-surface-hover focus-visible:bg-surface-hover active:bg-surface-active`;
+              ? EDGE
+              : `${EDGE} hover:bg-surface-hover focus-visible:bg-surface-hover active:bg-surface-active`;
         return `focus-ring ${baseClasses} ${cursorClasses} ${stateClasses}`.trim();
+    });
+
+    /**
+     * With `actions` the shell is a box of its own that holds the link or
+     * button and, beside it, the actions. The box has the corner, the edge
+     * and the selected fill; the link or button fills the rest of it and has
+     * the hover and pressed tints, so a pointer over a switch does not light
+     * the row up as if a press there would open it.
+     */
+    const shellClasses = $derived(
+        `${SHELL} gap-2 pe-4 ${selected || isPressed ? CHOSEN : EDGE}`,
+    );
+    const pressableClasses = $derived.by(() => {
+        const base = `${CONTENT} min-w-0 flex-1 self-stretch rounded-[inherit] transition-colors duration-(--duration-base)`;
+        if (!interactive) return `${base} ${item.disabled ? "opacity-50" : ""}`.trim();
+        const cursorClasses = item.disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer";
+        const stateClasses = selected || isPressed
+            ? "active:bg-action-primary-subtle-active"
+            : item.disabled
+              ? ""
+              : "hover:bg-surface-hover focus-visible:bg-surface-hover active:bg-surface-active";
+        return `focus-ring ${base} ${cursorClasses} ${stateClasses}`.trim();
     });
 
     const ariaCurrent = $derived(item.href && selected ? "page" : undefined);
@@ -188,39 +229,56 @@
     {/if}
 {/snippet}
 
-{#if item.href}
-    <a
-        href={item.href}
-        target={item.target}
-        {rel}
-        aria-current={ariaCurrent}
-        aria-disabled={item.disabled ? "true" : undefined}
-        tabindex={item.disabled ? -1 : undefined}
-        class={itemClasses}
-        data-selected={selected ? "true" : undefined}
-        onclick={handleItemClick}
-        {...restProps}
-    >
-        {@render rowContent()}
-    </a>
-{:else if onclick}
-    <button
-        type="button"
-        class={itemClasses}
-        data-selected={selected ? "true" : undefined}
-        disabled={item.disabled}
-        aria-pressed={pressed === undefined ? undefined : pressed}
-        data-pressed={isPressed ? "true" : undefined}
-        onclick={handleItemClick}
-        {...restProps}
-    >
-        {@render rowContent()}
-    </button>
-{:else}
-    <!-- A plain row has no role, so `aria-disabled` on it would say nothing
-    to anyone: a disabled one is only drawn dimmed. There is nothing in it to
-    press, enabled or not. -->
-    <div class={itemClasses} data-selected={selected ? "true" : undefined} {...restProps}>
-        {@render rowContent()}
+{#snippet row(classes: string, mark: boolean)}
+    {#if item.href}
+        <a
+            href={item.href}
+            target={item.target}
+            {rel}
+            aria-current={ariaCurrent}
+            aria-disabled={item.disabled ? "true" : undefined}
+            tabindex={item.disabled ? -1 : undefined}
+            class={classes}
+            data-selected={mark && selected ? "true" : undefined}
+            onclick={handleItemClick}
+            {...restProps}
+        >
+            {@render rowContent()}
+        </a>
+    {:else if onclick}
+        <button
+            type="button"
+            class={classes}
+            data-selected={mark && selected ? "true" : undefined}
+            disabled={item.disabled}
+            aria-pressed={pressed === undefined ? undefined : pressed}
+            data-pressed={isPressed ? "true" : undefined}
+            onclick={handleItemClick}
+            {...restProps}
+        >
+            {@render rowContent()}
+        </button>
+    {:else}
+        <!-- A plain row has no role, so `aria-disabled` on it would say nothing
+        to anyone: a disabled one is only drawn dimmed. There is nothing in it to
+        press, enabled or not. -->
+        <div class={classes} data-selected={mark && selected ? "true" : undefined} {...restProps}>
+            {@render rowContent()}
+        </div>
+    {/if}
+{/snippet}
+
+{#if actions}
+    <!-- The actions are beside the link or button, never inside it: a button
+    in a button, or in a link, is invalid HTML, and a browser and a screen
+    reader each make something different of it. In the document the row
+    comes first and its actions after it, which is also the Tab order. -->
+    <div class={shellClasses} data-list-row data-selected={selected ? "true" : undefined}>
+        {@render row(pressableClasses, false)}
+        <span class="flex shrink-0 items-center gap-2 text-sm text-description" data-list-row-actions>
+            {@render actions()}
+        </span>
     </div>
+{:else}
+    {@render row(itemClasses, true)}
 {/if}
