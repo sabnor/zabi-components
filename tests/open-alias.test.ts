@@ -132,6 +132,25 @@ describe.each(subjects)("%s: open and isOpen are one switch", (_name, component,
     });
 });
 
+// A close that starts in the Drawer inside goes through the shell's own state. It must reach the
+// app's variable before `onclose` is called, as when `isOpen` was the prop itself.
+describe.each([
+    ["SidebarShell", SidebarShell, { mobile: "drawer", drawerTitle: "Menu", ariaLabel: "Main" }],
+    ["SidebarNavigation", SidebarNavigation, { items, mobile: "drawer" }],
+] as const)("%s: a close from the drawer inside", (_name, component, extra) => {
+    it.each(["open", "isOpen"] as const)("has reached the parent's %s when onclose runs", async (mode) => {
+        const seen: boolean[] = [];
+        render(OpenAliasHarness, {
+            props: { component, mode, extra, start: true, report: (value: boolean) => seen.push(value) },
+        });
+        await waitFor(() => expect(shown('[role="dialog"]')).toBe(true));
+        await fireEvent.keyDown(document.querySelector('[role="dialog"]') as Element, { key: "Escape" });
+        await fireEvent.keyDown(document, { key: "Escape" });
+        await waitFor(() => expect(parentValue()).toBe("false"));
+        expect(seen).toEqual([false]);
+    });
+});
+
 describe("createOpenAlias", () => {
     it("starts from open, then isOpen, then closed", () => {
         expect(createOpenAlias().start(true, false)).toBe(true);

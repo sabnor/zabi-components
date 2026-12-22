@@ -260,7 +260,7 @@
     nothing of the sidebar is in the page twice until then, and the server
     renders the rail alone. -->
     <Drawer
-        bind:open={isOpen}
+        bind:open={() => isOpen, setOpen}
         side="start"
         size="sm"
         title={drawerTitle || ariaLabel}

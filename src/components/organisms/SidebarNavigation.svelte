@@ -420,7 +420,7 @@
     class={classAttr}
     className={legacyClass}
     {mobile}
-    bind:open={isOpen}
+    bind:open={() => isOpen, setOpen}
     {trigger}
     {drawerTitle}
     {closeLabel}

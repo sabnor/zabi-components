@@ -637,7 +637,7 @@
         overlays. It is rendered in `<body>`, outside this component's root, so
         the keys are listened to here as well. -->
         <BottomSheet
-            bind:open={isOpen}
+            bind:open={() => isOpen, setOpen}
             snap={sheetSnap ?? (options.length > 6 ? 'full' : 'half')}
             fit={sheetFit}
             title={sheetTitle || ariaLabel}

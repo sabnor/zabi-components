@@ -13,14 +13,19 @@
         other?: boolean;
         start?: boolean;
         extra?: Record<string, unknown>;
+        /** Called from the component's `onclose` with what the parent's variable holds at that moment. */
+        report?: (value: boolean) => void;
     }
-    let { component: Subject, mode, other = false, start = false, extra = {} }: Props = $props();
+    let { component: Subject, mode, other = false, start = false, extra = {}, report }: Props = $props();
 
     // svelte-ignore state_referenced_locally
     let value = $state(start);
     /** Something else the parent passes, in a spread, that changes while the component is open. */
     let count = $state(0);
-    const changing = $derived({ "data-count": String(count) });
+    const changing = $derived({
+        "data-count": String(count),
+        ...(report ? { onclose: () => report(value) } : {}),
+    });
 </script>
 
 <button type="button" data-parent="open" onclick={() => (value = true)}>parent opens</button>
