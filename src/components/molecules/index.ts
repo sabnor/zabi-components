@@ -4,9 +4,11 @@ export { default as ContactForm } from './ContactForm.svelte';
 export { default as Dropdown } from './Dropdown.svelte';
 export { default as DropdownItem } from './DropdownItem.svelte';
 export type {
+    DropdownCloseReason,
     DropdownItemIcon,
     DropdownItemTone,
     DropdownOption,
+    DropdownPresentation,
 } from '../util/dropdown.js';
 export { default as Form } from './Form.svelte';
 export { default as ImageUpload } from './ImageUpload.svelte';

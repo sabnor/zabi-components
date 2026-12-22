@@ -9,8 +9,11 @@
         presentation?: "auto" | "popover" | "sheet";
         /** The handler moves focus itself, as one that opens a dialog would. */
         focusElsewhereOnChoose?: boolean;
+        onclose?: (detail: { reason: string }) => void;
+        /** `open={value}` with no binding: the close is written back in `onclose`. */
+        oneWay?: boolean;
     }
-    let { returnFocus = undefined, presentation = undefined, focusElsewhereOnChoose = false }: Props = $props();
+    let { returnFocus = undefined, presentation = undefined, focusElsewhereOnChoose = false, onclose, oneWay = false }: Props = $props();
 
     let isOpen = $state(false);
     let elsewhere = $state<HTMLButtonElement>();
@@ -26,17 +29,35 @@
     }
 </script>
 
-<Dropdown
-    bind:open={isOpen}
-    aria-label="Row actions"
-    {presentation}
-    {returnFocus}
-    {options}
-    onoptionclick={choose}
->
-    {#snippet trigger(props)}
-        <button type="button" onclick={() => (isOpen = !isOpen)} {...props}>Actions</button>
-    {/snippet}
-</Dropdown>
+{#snippet opener(props: Record<string, unknown>)}
+    <button type="button" onclick={() => (isOpen = !isOpen)} {...props}>Actions</button>
+{/snippet}
+
+{#if oneWay}
+    <Dropdown
+        open={isOpen}
+        aria-label="Row actions"
+        {presentation}
+        {options}
+        onoptionclick={choose}
+        onclose={(detail) => {
+            isOpen = false;
+            onclose?.(detail);
+        }}
+        trigger={opener}
+    />
+{:else}
+    <Dropdown
+        bind:open={isOpen}
+        aria-label="Row actions"
+        {presentation}
+        {returnFocus}
+        {options}
+        onoptionclick={choose}
+        {onclose}
+        trigger={opener}
+    />
+{/if}
+<output data-testid="state">{isOpen ? "open" : "closed"}</output>
 <button type="button" data-testid="next-row">Next row</button>
 <button type="button" bind:this={elsewhere}>Elsewhere</button>

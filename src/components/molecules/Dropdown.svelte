@@ -7,6 +7,7 @@
     import {
         DROPDOWN_CONTEXT_KEY,
         opensAsSheet,
+        type DropdownCloseReason,
         type DropdownContext,
         type DropdownOption,
         type DropdownPresentation,
@@ -104,6 +105,14 @@
          */
         options?: DropdownOption[];
         onoptionclick?: (value: string | number) => void;
+        /**
+         * Fired when the menu closes itself, with what the user did: Escape,
+         * a press outside, Tab out of the list, or one of the ways a sheet
+         * closes. Not when you set `open` yourself, which is what the handler
+         * of an item does. With a one-way `open={value}`, write the close
+         * back here.
+         */
+        onclose?: (detail: { reason: DropdownCloseReason }) => void;
         trigger: Snippet<[DropdownTriggerProps]>;
         /** Rendered in the popup above the menu/listbox, outside its role (e.g. a search field). */
         header?: Snippet;
@@ -130,6 +139,7 @@
         selectedValue = null,
         options = [],
         onoptionclick,
+        onclose,
         trigger,
         header,
         children,
@@ -203,6 +213,12 @@
         );
     }
 
+    /** The menu closing itself: the bound `open` is written, then the parent is told why. */
+    function close(reason: DropdownCloseReason) {
+        open = false;
+        onclose?.({ reason });
+    }
+
     function handleKeydown(event: KeyboardEvent) {
         if (!open) {
             if (event.key === ' ' && isTextEntryTarget(event.target)) {
@@ -229,7 +245,7 @@
         switch (event.key) {
             case 'Escape':
                 event.preventDefault();
-                open = false;
+                close('escape');
                 break;
             case 'ArrowDown':
                 event.preventDefault();
@@ -263,7 +279,7 @@
                     event.preventDefault();
                     tabStop()?.focus();
                 } else {
-                    open = false;
+                    close('tab');
                 }
                 break;
             }
@@ -504,7 +520,7 @@
             const t = e.target as Node;
             if (isInsideToastRegion(t)) return;
             if (rootEl && !rootEl.contains(t)) {
-                open = false;
+                close('outside');
             }
         }
         document.addEventListener('mousedown', onDocMouseDown);
@@ -637,6 +653,7 @@
         the keys are listened to here as well. -->
         <BottomSheet
             bind:open
+            onclose={({ reason }) => onclose?.({ reason })}
             returnFocus={returnFocusTo}
             snap={sheetSnap ?? (options.length > 6 ? 'full' : 'half')}
             fit={sheetFit}
