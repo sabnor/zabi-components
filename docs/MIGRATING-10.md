@@ -124,7 +124,9 @@ On Modal, Drawer, SlideUp, BottomSheet, Dropdown, PhotoViewer, SidebarShell and 
 ```
 
 Your own variable keeps its name. The `trigger` snippet of SidebarShell and SidebarNavigation still receives
-`{ isOpen, toggle, props }`: that `isOpen` is a value handed to the snippet, not a prop.
+`isOpen` beside `toggle` and `props`: that `isOpen` is a value handed to the snippet, not a prop, and it is not
+removed or deprecated. From 10.0 the snippet also gets the same value as `open`, which is the name to write in new
+code: `{#snippet trigger({ open, toggle, props })}`.
 
 ### Callbacks are lowercase
 

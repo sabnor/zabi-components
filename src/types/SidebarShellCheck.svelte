@@ -19,8 +19,8 @@
 </script>
 
 <SidebarShell mobile="drawer" bind:open={isOpen} drawerTitle="Menu" label="Länkar">
-    {#snippet trigger({ props, toggle, isOpen: open })}
-        <button type="button" onclick={toggle} {...props}>{open ? "Stäng" : "Meny"}</button>
+    {#snippet trigger({ props, toggle, open, isOpen: sameValue })}
+        <button type="button" onclick={toggle} {...props} data-same={open === sameValue}>{open ? "Stäng" : "Meny"}</button>
     {/snippet}
     {#snippet header({ collapsed })}
         <span>{collapsed ? "Z" : "Zabi"}</span>

@@ -64,7 +64,8 @@ callback.
 A variable of your own named `isOpen` can stay: `bind:isOpen` becomes `bind:open={isOpen}`.
 
 Not changed: the `trigger` snippet of SidebarShell and SidebarNavigation still gets `{ isOpen, toggle, props }`.
-That `isOpen` is a value handed to the snippet, not a prop, and was not deprecated.
+That `isOpen` is a value handed to the snippet, not a prop, and was not deprecated. From 10.0 the snippet gets the
+same value as `open` too (see Added).
 
 With one name there is nothing left to keep in step, so `open` is a plain bindable prop again, as `isOpen` was
 before 9.2.0. Bound, a close from inside (Escape, the backdrop, a link in the drawer) is in your variable before

@@ -16,9 +16,9 @@
 
 <div class="flex h-[480px] w-full border border-border">
     <SidebarShell {mode} {mobile} {label} bind:open={isOpen} drawerTitle="Menu" aria-label="Main menu">
-        {#snippet trigger({ props, toggle })}
+        {#snippet trigger({ open, props, toggle })}
             <div class="p-2">
-                <IconButton variant="ghost" size="lg" label="Menu" onclick={toggle} {...props}>
+                <IconButton variant="ghost" size="lg" label={open ? "Close menu" : "Menu"} onclick={toggle} {...props}>
                     <Menu size={20} />
                 </IconButton>
             </div>
