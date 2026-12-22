@@ -208,18 +208,64 @@ tagged.
 latest version and where each dist-tag points. On 2026-12-22 it showed
 `latest: 9.1.0` and `next: 9.1.0`.
 
-**Publish in order.** 9.2.0 has to be on npm before 10.0.0. The way from 9 to
-10 goes through it: every name 10.0 removes is deprecated in 9.2.0 with its
-replacement next to it, and `docs/MIGRATING-10.md` starts with
-`npm install zabi-components@9.2.0`. While npm's latest 9.x is 9.1.0, that
-command fails and an app has no version on which both names work.
+**Publish in order.** Three publishes, in this order:
+
+1. **9.2.0**, with `npm run publish:npm`. It becomes `latest`.
+2. **10.0.0-rc.0**, a release candidate, with a tag of its own:
+
+   ```sh
+   npm publish --access public --registry https://registry.npmjs.org/ --tag next
+   ```
+
+   Then try it in one real app that is on 9.2.0:
+
+   ```sh
+   npx -p zabi-components@next zabi-codemod v10 src --dry
+   npx -p zabi-components@next zabi-codemod v10 src
+   npm install zabi-components@next
+   ```
+
+   The docs give the codemod command with `@10`, which does not match a
+   prerelease; `@next` does, and only until 10.0.0 is out.
+
+3. **10.0.0**, with `npm run publish:npm`. It becomes `latest`.
+
+9.2.0 goes first because the way from 9 to 10 goes through it: every name
+10.0 removes is deprecated in 9.2.0 with its replacement next to it, and
+`docs/MIGRATING-10.md` starts with `npm install zabi-components@9.2.0`. While
+npm's latest 9.x is 9.1.0, that command fails and an app has no version on
+which both names work.
+
+The candidate comes before 10.0.0 because the promise about what a 10.x
+release may change starts at 10.0.0 and does not cover a prerelease. A fault
+found in a candidate costs another candidate (`10.0.0-rc.1`); the same fault
+found after 10.0.0 costs a deprecation that is carried through two majors.
+
+**What a candidate means for the gates.** `prepublishOnly` runs the same steps
+for a prerelease as for a release, and nothing in it looks at the tag:
+
+- The version is set with `npm version 10.0.0-rc.0 --no-git-tag-version` and
+  committed, since the publish refuses a tree with changes. `build:lib` then
+  writes that version into `dist/docs`, and `verify-build.js` checks it.
+- Publish the candidate from the release branch, not from `main`. The site
+  prints `package.json`'s version (§ 5), and `10.0.0-rc.0` next to the install
+  command would send `npm install zabi-components` readers to a version
+  `latest` does not give them.
+- `--tag next` has to be typed: `publish:npm` has none, and without a tag the
+  candidate would become `latest` (recent versions of npm refuse to publish a
+  prerelease with no tag at all).
+- The changelog keeps its `[Unreleased]` heading for a candidate. It becomes
+  `[10.0.0]` in the commit that sets the version to `10.0.0`.
+- The surface snapshot is checked as usual. Record it again from nothing
+  (§ 2) in the commit that sets `10.0.0`, not in the candidate's: a name
+  taken out between the candidate and the release is the point of having one.
 
 **An older line published after a newer one needs `--tag`.** `publish:npm` is
 `npm publish` with no `--tag`, and npm then moves `latest` to whatever was
-published last, whatever its number. Publishing 9.2.0, then 10.0.0, with
-`npm run publish:npm` is right both times. Publishing a 9.x release once 10.0.0
-is out is not: `npm install zabi-components` would give 9.x again. For that
-case name a tag of the line:
+published last, whatever its number. Publishing 9.2.0 and later 10.0.0 with
+`npm run publish:npm` is right both times. Publishing a 9.x release once
+10.0.0 is out is not: `npm install zabi-components` would give 9.x again. For
+that case name a tag of the line:
 
 ```sh
 npm publish --access public --registry https://registry.npmjs.org/ --tag v9
@@ -232,20 +278,21 @@ again:
 npm dist-tag add zabi-components@10.0.0 latest --registry https://registry.npmjs.org/
 ```
 
-**The `next` tag is out of date.** It points at 9.1.0, the same version as
-`latest`, left from the alphas of 9.1.0. `npm install zabi-components@next`
-should not give an older version than `latest` does. Remove it, or move it
-when there is a prerelease to point it at:
+**The `next` tag.** Today it points at 9.1.0, the same version as `latest`,
+left from the alphas of 9.1.0. Publishing the candidate with `--tag next`
+moves it to `10.0.0-rc.0`. Once 10.0.0 is out, `next` is behind `latest`
+again, and `npm install zabi-components@next` should not give an older
+version than `latest` does. Remove it then, and add it back with the next
+prerelease:
 
 ```sh
 npm dist-tag rm zabi-components next --registry https://registry.npmjs.org/
-npm dist-tag add zabi-components@<prerelease version> next --registry https://registry.npmjs.org/
 ```
 
 **Register the names of the two bins.** `zabi-codemod` and `zabi-theme` are
 commands inside this package, and neither name is a package on npm (both
-answered 404 on 2026-12-22). `npx zabi-codemod …` or `npx zabi-theme …` in a
-project that does not have `zabi-components` installed finds no local command
+answered 404 on 2026-12-22). `npx` followed by one of those names alone, in a
+project that does not have `zabi-components` installed, finds no local command
 and asks the registry for a package of that name. Whoever registers the name
 decides what runs on that machine. The docs give the form that names the
 package (`npx -p zabi-components@10 zabi-codemod v10 src`), and
