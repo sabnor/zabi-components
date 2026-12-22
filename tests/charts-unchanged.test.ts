@@ -1,0 +1,71 @@
+import { cleanup, render } from "@testing-library/svelte";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+
+import BarChart from "../src/components/molecules/BarChart.svelte";
+import LineChart from "../src/components/molecules/LineChart.svelte";
+import { BAR_CASES, LINE_CASES } from "./fixtures/chart-cases.js";
+
+/**
+ * 10.0 added props to LineChart and BarChart. A chart that gives none of
+ * them is drawn as it was: every element, attribute and text node of each
+ * case here is compared with what the 9.x component rendered, recorded in
+ * `fixtures/charts-before-10.json` from the commit before the first change.
+ *
+ * Two things are left out of the comparison, because neither is something a
+ * reader or a style sheet can see: the empty comments Svelte leaves where a
+ * block starts (a new `{#if}` adds one, drawn or not), and the number in the
+ * ids `$props.id()` makes, which counts the components rendered before it.
+ *
+ * The fixture is not refreshed to make this pass. `RECORD_CHARTS=1` writes
+ * it, and is for adding a case, on a checkout of the component as it was.
+ */
+
+afterEach(cleanup);
+
+const FIXTURE = resolve(__dirname, "fixtures/charts-before-10.json");
+
+const normalise = (html: string) =>
+    html
+        .replace(/<!--[\s\S]*?-->/g, "")
+        .replace(/\bc\d+-(rings|bars|veil|shine|streak|soft)\b/g, "ID-$1");
+
+const drawn = () => {
+    const out: Record<string, string> = {};
+    for (const [Chart, name, cases] of [
+        [LineChart, "LineChart", LINE_CASES],
+        [BarChart, "BarChart", BAR_CASES],
+    ] as const) {
+        for (const [title, props] of Object.entries(cases)) {
+            const { container } = render(Chart as typeof LineChart, { props: props as never });
+            out[`${name}: ${title}`] = normalise(container.innerHTML);
+            cleanup();
+        }
+    }
+    return out;
+};
+
+describe("LineChart and BarChart without the props 10.0 added", () => {
+    if (process.env.RECORD_CHARTS === "1") {
+        it("records the fixture", () => {
+            writeFileSync(FIXTURE, `${JSON.stringify(drawn(), null, 1)}\n`);
+        });
+        return;
+    }
+
+    it("has a recorded drawing for every case", () => {
+        expect(existsSync(FIXTURE)).toBe(true);
+        const recorded = JSON.parse(readFileSync(FIXTURE, "utf8")) as Record<string, string>;
+        const expected = [...Object.keys(LINE_CASES).map((title) => `LineChart: ${title}`), ...Object.keys(BAR_CASES).map((title) => `BarChart: ${title}`)];
+        expect(Object.keys(recorded).sort()).toEqual(expected.sort());
+        for (const html of Object.values(recorded)) expect(html).toContain("<figure");
+    });
+
+    const recorded = existsSync(FIXTURE) ? (JSON.parse(readFileSync(FIXTURE, "utf8")) as Record<string, string>) : {};
+    let now: Record<string, string> | undefined;
+    it.each(Object.keys(recorded))("%s is drawn as it was", (title) => {
+        now ??= drawn();
+        expect(now[title]).toBe(recorded[title]);
+    });
+});
