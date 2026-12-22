@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { topLayerOverlay } from "../util/float.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import type { Snippet } from 'svelte';
@@ -127,13 +128,10 @@
         ...restProps
     }: Props = $props();
 
-    // `onclick` reported a close until 10.0 and is not a prop now. It is kept
-    // off the panel as well: a callback written for the close would otherwise
+    // Without the names 10.0 removed. `onclick` reported a close until then;
+    // it is kept off the panel, where a callback written for the close would
     // run on every click inside the dialog.
-    const panelProps = $derived.by(() => {
-        const { onclick: _was, ...rest } = restProps as Record<string, unknown>;
-        return rest;
-    });
+    const panelProps = $derived(withoutRemovedProps("Modal", restProps));
 
     /** Words many components share: a `ZabiStringsProvider` above this one may give them; else English. */
     const common = zabiCommonStrings();

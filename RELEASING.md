@@ -12,6 +12,7 @@ Run all of these from a clean tree on the branch you intend to release.
 npm run check        # svelte-check, import/layout checks, design checks
 npm test             # unit tests (vitest)
 npm run test:themes  # theme output: determinism + frozen hashes
+npm run test:codemod # the codemod, built into dist and run from there
 npm run test:e2e     # Playwright, full suite
 npm run build:lib    # also runs prepublishOnly's work + verify-build.js
 ```
@@ -119,6 +120,21 @@ documents them as the token API. `npm run test:themes` fails when one of those
 names is missing from the built CSS, and refreshing the snapshots only ever
 adds names, so the only way to remove one is to edit that file by hand. If a
 commit does, the release is a major.
+
+### What a 10.x release may change
+
+`CHANGELOG.md` states this at its top, where consumers read it. A release has to keep it:
+
+- No breaking change to props, exports, tokens, string keys or documented data attributes in 10.x. If a change
+  needs one, it waits for 11.0, or the old form stays next to the new one as a deprecated alias.
+- No intentional restyle in 10.x.
+- A deprecated name stays for one full major. One deprecated in 10.x is not removed in 11.0; it is still there in
+  every 11.x release.
+- Every major ships a codemod. A removal or rename goes into `codemod/` as a transform named after the major
+  (`v10` is the first), with its cases in `tests/codemod.test.js`, in the commit that makes the change.
+
+An accessibility fix that needs a markup change may land in a minor. List it in the changelog entry of that
+release.
 
 Grep the docs for the old version afterwards: `README.md` and `docs/` have
 referred to versions that never reached npm.

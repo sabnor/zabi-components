@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { warnRemovedProps } from "../util/removed-props.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
     import { cn } from "../util/cn.js";
     import { cutTitle } from "../util/cut-title.js";
@@ -23,12 +24,14 @@
         logoSrc = "",
         logoAlt = "",
         strings,
-        class: classAttr = "",
+        class: className = "",
+        ...unknownProps
     }: Props = $props();
 
-    const provided = zabiStringsFor("sidebarBrandHeader");
+    // Nothing unknown is spread here; a name 10.0 removed is only reported, in a dev build.
+    warnRemovedProps("SidebarBrandHeader", () => unknownProps);
 
-    const className = $derived(classAttr.trim());
+    const provided = zabiStringsFor("sidebarBrandHeader");
 
     const trimmedName = $derived(brandName.trim());
     const monogram = $derived(

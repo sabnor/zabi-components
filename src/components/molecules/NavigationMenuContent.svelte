@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import type { Snippet } from "svelte";
     import { getContext } from "svelte";
     import { cn } from "../util/cn.js";
@@ -19,12 +20,13 @@
 
     let {
         value = "",
-        class: classAttr = "",
+        class: className = "",
         children,
         ...restProps
     }: Props = $props();
 
-    const className = $derived(cn(classAttr));
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("NavigationMenuContent", restProps));
 
     let contentElement = $state<HTMLElement | null>(null);
     /** Wraps the panel: lifted into the browser's top layer while it is open (util/float.ts). */
@@ -144,7 +146,7 @@
         style:max-width={maxWidth !== null ? `${maxWidth}px` : undefined}
         style:min-width={maxWidth !== null ? "0" : undefined}
         data-navigation-menu-content
-        {...restProps}
+        {...domProps}
     >
         {@render children?.()}
     </div>

@@ -1,0 +1,253 @@
+# Migrating from 9 to 10
+
+10.0 removes the older name of every prop that had two, the members of the exported types that were never props,
+and Textarea's `size`. Nothing else changes: no token, no `exports` path, no string key, and the CSS output is the
+same. A page that already uses the new names looks and behaves in 10.0 as it did in 9.2.0.
+
+The full list is under [Breaking in the changelog's entry for 10.0](../CHANGELOG.md#breaking). This page is the
+order to do it in.
+
+## The short version
+
+```sh
+npm install zabi-components@9.2.0                      # 1. the last 9.x: both names work
+npx -p zabi-components@10 zabi-codemod v10 src --dry   # 2. see what would change
+npx -p zabi-components@10 zabi-codemod v10 src         # 3. change it
+npm run check && npm test                              # 4. your own checks, still on 9.2.0
+npm install zabi-components@10                         # 5. upgrade
+```
+
+Then fix the lines the codemod marked with `!`, and read the ones marked with `?`.
+
+## Do it on 9.2.0 first
+
+Every new name already works in 9.2.0, next to the old one. So the renames and the upgrade can be two separate
+changes:
+
+1. On 9.2.0, move to the new names. Your tests run against the version you already trust, and a failure can only
+   come from the rename.
+2. Upgrade to 10.0. Nothing in your source changes in this step.
+
+On 9.1.0 or earlier, upgrade to 9.2.0 before you run the codemod. Some of the new names (`aria-label` as a prop of
+its own, `open` on every overlay) came in 9.2.0 and do nothing in earlier versions. Read the
+[9.2.0 upgrade notes](../CHANGELOG.md#920---2026-12-22) at that step: some English default texts were reworded.
+
+## Run the codemod
+
+`zabi-codemod` ships in the package from 10.0. Before the upgrade, run it from that version without installing it
+in your project:
+
+```sh
+npx -p zabi-components@10 zabi-codemod v10 src
+```
+
+After the upgrade it is `npx zabi-codemod v10 src`.
+
+```
+zabi-codemod <transform> <path> [<path> ...] [--dry | --check] [--from <specifier> ...]
+```
+
+| Argument | What it does |
+|---|---|
+| `v10` | The transform: 9 → 10. |
+| `<path>` | A directory or a file. It reads `.svelte`, `.ts` and `.js` files, and skips `node_modules`, `dist`, `build` and directories whose name starts with a dot. Name `tests` or `.storybook` as well if you keep stories and tests outside `src`. |
+| `--dry` | Changes nothing. Prints each line that would change, before and after. |
+| `--check` | Changes nothing. Exits 1 while a rewrite is pending or a line needs a change by hand, 0 otherwise. Put it in a pre-merge check to keep old names from coming back. |
+| `--from <specifier>` | Treats imports from this module as imports from `zabi-components`. For an app that re-exports the components from a file of its own: `--from '$lib/ui'`. |
+
+Without `--dry` or `--check` it writes the files. Commit first, so that `git diff` shows exactly what it did.
+Running it twice changes nothing more.
+
+### What it rewrites
+
+Every rename in the tables below, wherever it can follow the component to an import from `zabi-components`,
+`zabi-components/atoms`, `/molecules` or `/organisms`: imported by name, under another name
+(`import { Modal as Dialog }`), or as a namespace (`import * as Z`, `<Z.Modal>`).
+
+- On a tag: `isOpen={shown}`, `isOpen`, `{isOpen}`, `bind:isOpen` and `bind:isOpen={shown}`.
+- In a props object passed to `mount`, `hydrate` or `render` with the component as the first argument.
+- In an object typed as the component's props: `const props: ModalProps = { … }`, `{ … } satisfies ModalProps`,
+  `ComponentProps<typeof Modal>`.
+- In a Storybook file whose default export names the component: `args` and `argTypes`.
+
+It replaces the name and nothing else. Indentation, quotes, comments and line endings stay as they are.
+
+A prop with the same name on anything else is left alone: your own `<Sheet isOpen>`, a `Card` from another
+library, `<div className>`.
+
+### What it reports and leaves to you
+
+Lines marked `!`, with the file and line. `--check` exits 1 while there is one.
+
+- **Modal `onclick`.** Not a rename: see [Modal](#modal-onclick-is-now-onclose) below.
+- **Textarea `size`.** Remove it: see [Textarea](#textarea-has-no-size).
+- **Both names on one tag**, for example `className` and `class`. Put the two values in the new one.
+- **A member of an exported type that was never a prop**, in an object typed as that interface: see
+  [Types](#types).
+
+Lines marked `?` are spreads on a component that has a renamed prop: `<Modal {...props} />`. The codemod cannot see
+what the object carries. Look at where it is built. These do not affect the exit code, because a spread that is
+fine stays in your code.
+
+### What it does not see
+
+- A component it cannot follow to the import: one passed around in a variable, or re-exported from a file of your
+  own (use `--from` for that).
+- A props object built somewhere else and passed on: `rerender({ isOpen: true })`, a function that returns props.
+- Old names in text: comments, strings, Markdown.
+- Type-level references such as `ModalProps['isOpen']`.
+
+`svelte-check` reports every old name still passed to a component in typed code, and every removed type member.
+Run it after the upgrade; it is the second net.
+
+## Each change
+
+### `isOpen` is now `open`
+
+On Modal, Drawer, SlideUp, BottomSheet, Dropdown, PhotoViewer, SidebarShell and SidebarNavigation.
+
+```svelte
+<!-- 9 -->
+<Modal bind:isOpen title="Edit trip" />
+<Drawer isOpen={menuOpen} />
+
+<!-- 10 -->
+<Modal bind:open={isOpen} title="Edit trip" />
+<Drawer open={menuOpen} />
+```
+
+Your own variable keeps its name. The `trigger` snippet of SidebarShell and SidebarNavigation still receives
+`{ isOpen, toggle, props }`: that `isOpen` is a value handed to the snippet, not a prop.
+
+### Callbacks are lowercase
+
+| Component | 9 | 10 |
+|---|---|---|
+| Select | `onEmptyStateAction` | `onemptystateaction` |
+| Dropdown | `onOptionClick` | `onoptionclick` |
+| SidebarFooter | `onLogout`, `onThemeToggle`, `onProfileClick` | `onlogout`, `onthemetoggle`, `onprofileclick` |
+| SidebarAccountPanel | `onThemeToggle`, `onThemeModeChange`, `onLogout`, `onAccount`, `onClose` | `onthemetoggle`, `onthememodechange`, `onlogout`, `onaccount`, `onclose` |
+| SidebarNavigation | `onNavigate`, `onSearchClick`, `onLogout`, `onThemeToggle`, `onEmptyStateAction`, `onProfileClick` | `onnavigate`, `onsearchclick`, `onlogout`, `onthemetoggle`, `onemptystateaction`, `onprofileclick` |
+| SidebarPanel | `onSelect`, `onClose`, `onEmptyStateAction` | `onselect`, `onclose`, `onemptystateaction` |
+
+```svelte
+<!-- 9 -->
+<SidebarNavigation {items} onNavigate={go} onLogout={signOut} />
+
+<!-- 10 -->
+<SidebarNavigation {items} onnavigate={go} onlogout={signOut} />
+```
+
+The arguments are the same.
+
+### `ariaLabel` is now `aria-label`
+
+On ActionPanel, Card, List, Dropdown, NavigationMenu, SidebarNavigation, SidebarPanel, SidebarShell and TopNavbar.
+On Dropdown, `ariaLabelledby` is now `aria-labelledby`.
+
+```svelte
+<!-- 9 -->
+<List ariaLabel="Trips" />
+<Dropdown ariaLabelledby="actions-heading" />
+
+<!-- 10 -->
+<List aria-label="Trips" />
+<Dropdown aria-labelledby="actions-heading" />
+```
+
+In a props object the key needs quotes: `{ 'aria-label': 'Trips' }`.
+
+### `className` is now `class`
+
+On ActionPanel, Alert, Card, CardContent, CardFooter, CardHeader, CodeBlock, ComponentDemo, ContactForm, Form, List,
+NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList,
+NavigationMenuTrigger, OptimizedImage, Page, Section, SidebarBrandHeader, SidebarFooter, SidebarNavSection,
+SidebarNavigation, SidebarPanel, SidebarShell and TopNavbar.
+
+```svelte
+<!-- 9 -->
+<Card className="p-6" />
+
+<!-- 10 -->
+<Card class="p-6" />
+```
+
+`class` is merged as `className` was. If a tag had both, put the two strings in `class`.
+
+### Button `isFullWidth` is now `fullWidth`
+
+```svelte
+<!-- 9 -->
+<Button isFullWidth>Save</Button>
+
+<!-- 10 -->
+<Button fullWidth>Save</Button>
+```
+
+### Modal `onclick` is now `onclose`
+
+By hand. Modal called `onclick` with the event when it closed itself. `onclose` is called at the same moments,
+with the reason and no event.
+
+```svelte
+<!-- 9 -->
+<Modal bind:isOpen onclick={(event) => track('modal closed', event.type)} />
+
+<!-- 10 -->
+<Modal bind:open={isOpen} onclose={({ reason }) => track('modal closed', reason)} />
+```
+
+`reason` is `"escape"`, `"backdrop"` or `"close-button"`. A handler that took no argument needs only the new name.
+In 10.0 an `onclick` still passed to Modal is not called at all.
+
+SlideUp is not part of this: its `onclick` still reports its own close.
+
+### Textarea has no `size`
+
+By hand. `size` changed nothing: every value gave the same field. Remove it.
+
+```svelte
+<!-- 9 -->
+<Textarea label="Notes" size="lg" />
+
+<!-- 10 -->
+<Textarea label="Notes" />
+```
+
+The height comes from `rows`, or from `autogrow` with `maxRows`.
+
+### Types
+
+From `zabi-components/types`, the members that went with a removed prop are gone with it (`ModalProps.isOpen`,
+`CardProps.className` and so on). The codemod renames those in an object typed as the interface.
+
+Other members were exported but never props, and did nothing when passed. They are removed too, and the codemod
+reports them instead of renaming, because the new name would start to do something:
+
+| Interface | Removed | Use |
+|---|---|---|
+| `ButtonProps` | `className` | `class` |
+| `ButtonProps` | `iconLeft`, `iconRight` | render the icon in `children` |
+| `ButtonProps` | `ariaLabel`, `ariaDescribedBy`, `ariaExpanded`, `ariaControls`, `ariaPressed` | `aria-label`, `aria-describedby`, `aria-expanded`, `aria-controls`, `aria-pressed` |
+| `ButtonProps` | `variant` values `'success'`, `'warning'`, `'info'`, `'neutral'` | a `ButtonVariant` |
+| `HeadingProps`, `InputProps`, `CheckboxProps`, `SelectProps`, `TextareaProps`, `ModalProps`, `BadgeProps`, `ProgressProps`, `ToggleProps`, `TooltipProps` | `className` | `class` |
+| `AlertProps` | `type` | `variant` |
+| `TooltipProps` | `position` | `placement` |
+
+The codemod reports the member names. It does not look at values, so the four `variant` values are left to
+`svelte-check`.
+
+## Check the result
+
+```sh
+npx zabi-codemod v10 src --check   # exits 0 when nothing is left
+npm run check                      # svelte-check: any old name the codemod could not see
+npm test
+```
+
+## After 10.0
+
+What a 10.x release may and may not change is written down in
+[the changelog](../CHANGELOG.md#what-a-10x-release-may-change). In short: no breaking change and no intentional
+restyle within 10.x, a deprecated name is kept for one full major, and every major comes with a codemod like this
+one.

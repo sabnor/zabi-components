@@ -40,6 +40,8 @@ Import each icon from its own file, `import House from "@lucide/svelte/icons/hou
 No Tailwind? Import the compiled stylesheet instead: `@import "zabi-components/css";`. See [docs/theme-imports.md](./docs/theme-imports.md).
 
 > **On 8.0.0 or earlier?** The theme files in those versions leave components unstyled. Upgrade to the latest release, or import `zabi-components/css`.
+>
+> **Coming from 9?** 10.0 removes the prop names 9.2.0 deprecated. `npx zabi-codemod v10 src` rewrites them; [docs/MIGRATING-10.md](./docs/MIGRATING-10.md) has the steps.
 
 **3. Use a component** (`+page.svelte` or any Svelte 5 component)
 
@@ -678,6 +680,7 @@ When the data arrives `Pagination` announces "Page 3 of 10" once, so the two rea
 | Types & structure | `npm run check` | `svelte-check`, import-path and layout-width rules, plus `check:design` |
 | Design system | `npm run check:design` | Ramp lightness, WCAG AA on every rendered pair, the focus ring at 3:1, interaction fills and hover tints that read on their surface, control geometry, token violations (raw palette classes, off-scale shadows, half-step spacing), and state variants that cannot win |
 | Theme output | `npm run test:themes` | Built CSS is reproducible and matches the frozen hashes |
+| Codemod | `npm run test:codemod` | `zabi-codemod` as it ships: every rename, what it leaves alone, what it reports, exit codes |
 
 There is no CI: every gate runs locally, and releases are published by hand. See
 [RELEASING.md](https://github.com/sabnor/zabi-components/blob/main/RELEASING.md) in the repository for the order to run them in.
@@ -711,7 +714,7 @@ The docs site serves the same content for the latest release: [llms.txt](https:/
 
 ## More documentation
 
-[THEME.md](./THEME.md) · [THEMING.md](./THEMING.md) · [docs/theme-imports.md](./docs/theme-imports.md) · [docs/lucide-icons.md](./docs/lucide-icons.md) · [CHANGELOG.md](./CHANGELOG.md) · [RELEASING.md](https://github.com/sabnor/zabi-components/blob/main/RELEASING.md) (in the repository; it is not part of the package)
+[THEME.md](./THEME.md) · [THEMING.md](./THEMING.md) · [docs/theme-imports.md](./docs/theme-imports.md) · [docs/lucide-icons.md](./docs/lucide-icons.md) · [docs/MIGRATING-10.md](./docs/MIGRATING-10.md) (9 → 10) · [CHANGELOG.md](./CHANGELOG.md) (also: [what a 10.x release may change](./CHANGELOG.md#what-a-10x-release-may-change)) · [RELEASING.md](https://github.com/sabnor/zabi-components/blob/main/RELEASING.md) (in the repository; it is not part of the package)
 
 ## License
 

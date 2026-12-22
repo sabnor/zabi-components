@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { asksForReducedMotion } from "../util/motion.js";
     import { topLayerOverlay } from "../util/float.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
@@ -108,6 +109,9 @@
         footer,
         ...restProps
     }: Props = $props();
+
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("Drawer", restProps));
 
     /** Words many components share: a `ZabiStringsProvider` above this one may give them; else English. */
     const common = zabiCommonStrings();
@@ -343,7 +347,7 @@
             aria-describedby={description ? descriptionId : undefined}
             tabindex="-1"
             data-side={side}
-            {...restProps}
+            {...domProps}
             onkeydown={(event) => trapTabKey(panel, event)}
         >
             <!-- Chrome: laid out in px, with a title that stops at 1.3 times its

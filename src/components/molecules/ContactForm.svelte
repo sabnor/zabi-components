@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { warnRemovedProps } from "../util/removed-props.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
     import Form from "./Form.svelte";
@@ -32,7 +33,11 @@
         class: classAttr = "",
         strings,
         onsubmit,
+        ...unknownProps
     }: Props = $props();
+
+    // Nothing unknown is spread here; a name 10.0 removed is only reported, in a dev build.
+    warnRemovedProps("ContactForm", () => unknownProps);
 
     /** The app-wide words for this component, from a `ZabiStringsProvider` above it, if there is one. */
     const provided = zabiStringsFor("contactForm");

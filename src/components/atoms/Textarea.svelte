@@ -1,6 +1,6 @@
 <script lang="ts">
     import type { HTMLTextareaAttributes } from 'svelte/elements';
-    import type { SemanticVariant, SizeVariant } from '../types/variants.js';
+    import type { SemanticVariant } from '../types/variants.js';
     import { generateId } from "../util/ssr-safe.js";
     import { cn } from "../util/cn.js";
     import { fieldDescribedBy, fieldMessageState, type TextareaCount } from "../util/field.js";
@@ -44,7 +44,6 @@
         autogrow?: boolean;
         /** The tallest an `autogrow` field gets, in rows. Without it the field has no limit. */
         maxRows?: number;
-        size?: SizeVariant;
         variant?: SemanticVariant;
         /** Status text under the field. Shown with a `success`, `warning` or `error` variant; for neutral help, use `hint`. */
         message?: string;
@@ -82,7 +81,6 @@
         resize = 'auto',
         autogrow = false,
         maxRows,
-        size = 'md',
         variant = 'default',
         message = '',
         hint = '',

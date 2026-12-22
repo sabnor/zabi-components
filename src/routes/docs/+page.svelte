@@ -10,6 +10,7 @@
         GITHUB_URL,
         INSTALL_COMMAND,
         ISSUES_URL,
+        MIGRATING_URL,
         STORYBOOK_URL,
         componentCount,
         quickStart,
@@ -352,6 +353,23 @@ import { MapView } from "zabi-components/map";`;
                                 aria-hidden="true"
                             /><span class="sr-only">(opens in a new tab)</span></a
                         >.
+                    </p>
+                    <p class="mt-4 max-w-3xl text-base leading-7 text-description">
+                        Coming from 9? Version 10 removes the prop names that 9.2.0 deprecated.
+                        <code class={inlineCode}>npx zabi-codemod v10 src</code> rewrites them,
+                        and the
+                        <a
+                            href={MIGRATING_URL}
+                            class={textLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >migration guide on GitHub<ExternalLink
+                                size={14}
+                                class="ml-1 inline-block shrink-0 align-[-0.1em] opacity-70"
+                                aria-hidden="true"
+                            /><span class="sr-only">(opens in a new tab)</span></a
+                        >
+                        has the steps.
                     </p>
                     <p class="mt-4 max-w-3xl text-base leading-7 text-description">
                         Working with a coding agent? The package holds Markdown

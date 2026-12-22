@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import type { Snippet } from "svelte";
     import { cn } from "../util/cn.js";
 
@@ -8,17 +9,19 @@
     }
 
     let {
-        class: classAttr = "",
+        class: className = "",
         children,
         ...restProps
     }: Props = $props();
 
-    const className = $derived(cn(classAttr));
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("CardFooter", restProps));
+
 </script>
 
 <footer
     class={cn("flex items-center p-6 pt-0", className)}
-    {...restProps}
+    {...domProps}
 >
     {#if children}
         {@render children()}

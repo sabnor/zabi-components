@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { zabiCommonStrings, zabiStringsFor } from "../util/zabi-strings.js";
     import Dropdown from "../molecules/Dropdown.svelte";
@@ -159,6 +160,9 @@
         "aria-describedby": describedBy,
         ...restProps
     }: Props = $props();
+
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("Select", restProps));
 
     /** The defaults, then a provider's words, then `strings`, then the older props where they are set. */
     const provided = zabiStringsFor("select");
@@ -486,7 +490,7 @@
         aria-label={nativeShown ? restProps["aria-label"] : undefined}
         aria-labelledby={nativeShown ? restProps["aria-labelledby"] : undefined}
         {...{ [NATIVE_SELECT_ATTRIBUTE]: "" }}
-        {...isNative ? (restProps as Record<string, unknown>) : {}}
+        {...isNative ? (domProps as Record<string, unknown>) : {}}
     >
         {#if isEmpty()}
             <option value="" selected>{isLoading ? text.loading : text.placeholder}</option>
@@ -553,7 +557,7 @@
                 class={triggerClasses()}
                 {disabled}
                 onclick={handleTriggerClick}
-                {...restProps}
+                {...domProps}
                 {...aria}
                 role="combobox"
                 aria-invalid={status.variant === "error" ? "true" : undefined}

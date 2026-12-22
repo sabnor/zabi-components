@@ -526,7 +526,6 @@ export interface TextareaProps
     maxRows?: number;
     disabled?: boolean;
     loading?: boolean;
-    size?: SizeVariant;
     variant?: SemanticVariant;
     /** Status text under the field. Shown with a `success`, `warning` or `error` variant; for neutral help, use `hint`. */
     message?: string;

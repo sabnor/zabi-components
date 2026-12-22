@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import type { Snippet } from "svelte";
     import { getContext } from "svelte";
     import { cn } from "../util/cn.js";
@@ -15,12 +16,13 @@
 
     let {
         value = "",
-        class: classAttr = "",
+        class: className = "",
         children,
         ...restProps
     }: Props = $props();
 
-    const className = $derived(cn(classAttr));
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("NavigationMenuItem", restProps));
 
     const context = getContext<NavigationMenuContextValue>(
         NAVIGATION_MENU_CONTEXT_KEY,
@@ -33,7 +35,7 @@
     class={cn("relative", className)}
     data-navigation-menu-item
     data-active={isActive}
-    {...restProps}
+    {...domProps}
 >
     {@render children?.()}
 </li>

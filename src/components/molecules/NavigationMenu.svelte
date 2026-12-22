@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import type { Snippet } from "svelte";
     import { setContext } from "svelte";
     import { onMount } from "svelte";
@@ -47,7 +48,7 @@
 
     let {
         viewport = true,
-        class: classAttr = "",
+        class: className = "",
         items = [],
         children,
         listClassName = "",
@@ -56,10 +57,11 @@
         ...restProps
     }: Props = $props();
 
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("NavigationMenu", restProps));
+
     // An empty name is no name: it falls back to the default.
     const ariaLabel = $derived(ariaLabelAttr || "Main navigation");
-
-    const className = $derived(cn(classAttr));
 
     let activeItem = $state<string | null>(null);
     let isMobile = $state(false);
@@ -116,7 +118,7 @@
     bind:this={containerElement}
     class={cn("relative", className)}
     aria-label={ariaLabel}
-    {...restProps}
+    {...domProps}
 >
     {#if items.length > 0}
         <NavigationMenuList class={listClassName}>

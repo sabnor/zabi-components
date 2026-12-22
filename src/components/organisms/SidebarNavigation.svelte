@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { cutTitle } from "../util/cut-title.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { zabiStringsFor, zabiCommonStrings } from "../util/zabi-strings.js";
@@ -151,6 +152,9 @@
         label,
         ...restProps
     }: Props = $props();
+
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("SidebarNavigation", restProps));
 
     // An empty name is no name: it falls back to the default.
     const ariaLabel = $derived(ariaLabelAttr || "Sidebar navigation");
@@ -378,7 +382,7 @@
     {closeLabel}
     {onclose}
     {label}
-    {...restProps}
+    {...domProps}
 >
     {#snippet header()}
             {#if showBrandRow}

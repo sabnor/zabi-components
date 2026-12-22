@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { tick, untrack, type Snippet } from "svelte";
     import type { HTMLAnchorAttributes, HTMLButtonAttributes } from "svelte/elements";
     import type { ButtonSize, ButtonVariant } from "../types/variants.js";
@@ -97,6 +98,9 @@
         gradient = true,
         ...restProps
     }: Props = $props();
+
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("Button", restProps));
 
     const isDisabled = $derived(!!disabled || loading);
     /**
@@ -366,7 +370,7 @@
         disabled={!!disabled}
         aria-disabled={isBusy ? "true" : undefined}
         aria-busy={loading ? "true" : undefined}
-        {...restProps}
+        {...domProps}
         onclick={handleButtonClick}
     >
         {@render content()}

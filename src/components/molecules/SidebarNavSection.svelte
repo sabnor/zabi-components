@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { warnRemovedProps } from "../util/removed-props.js";
     import type { Snippet } from "svelte";
     import { cn } from "../util/cn.js";
 
@@ -18,11 +19,13 @@
         sectionKey = "",
         listAriaLabel,
         collapsed = false,
-        class: classAttr = "",
+        class: className = "",
         children,
+        ...unknownProps
     }: Props = $props();
 
-    const className = $derived(cn(classAttr));
+    // Nothing unknown is spread here; a name 10.0 removed is only reported, in a dev build.
+    warnRemovedProps("SidebarNavSection", () => unknownProps);
 
     const trimmedTitle = $derived(title.trim());
     const headingId = $derived(
@@ -33,7 +36,7 @@
     const showHeading = $derived(Boolean(trimmedTitle) && !collapsed);
 </script>
 
-<div class={cn(`flex w-full flex-col gap-2 ${className}`)}>
+<div class={cn(`flex w-full flex-col gap-2`, className)}>
     {#if showHeading && headingId}
         <h2
             class="px-0 text-xs font-medium text-description"

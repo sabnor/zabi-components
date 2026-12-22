@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import type { Snippet } from "svelte";
     import { cn } from "../util/cn.js";
 
@@ -17,10 +18,13 @@
         ...restProps
     }: Props = $props();
 
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("CardContent", restProps));
+
     const className = $derived(cn(classAttr));
 </script>
 
-<div class={className} {...restProps}>
+<div class={className} {...domProps}>
     {#if image}
         <img
             src={image}

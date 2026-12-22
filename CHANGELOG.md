@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## What a 10.x release may change
+
+From 10.0.0, for every 10.x release:
+
+- **No breaking change** to props, exports, tokens, string keys or documented data attributes.
+- **No intentional restyle.**
+- **A deprecated name stays for one full major.** A name deprecated in 10.x still works in every 11.x release.
+- **Every major ships a codemod** that rewrites what can be rewritten and reports the rest. For 10.0 that is
+  `zabi-codemod v10`: see [docs/MIGRATING-10.md](./docs/MIGRATING-10.md).
+
+One exception: an accessibility fix that needs a markup change may land in a minor. Each one is listed in this
+file, in the entry of the release it lands in.
+
 ## Changelog policy (theme/token surface)
 
 Whenever token or CSS import API surface changes, include:
@@ -13,10 +26,18 @@ Whenever token or CSS import API surface changes, include:
 ## [Unreleased]
 
 This becomes 10.0.0. It removes what 9.2.0 and earlier versions marked deprecated: the older name of each prop that
-had two, and the members of the exported types that were never props. No token, `exports` path, string key or CSS
-output changes. Every removal but one has a replacement that already works in 9.2.0, so an app can move to the new
-names on 9.2.0 first and upgrade afterwards; the one is Dropdown's `aria-labelledby`, which is new here.
-`svelte-check` reports each old name still passed to a component in typed code.
+had two, the members of the exported types that were never props, and Textarea's `size`, which did nothing. No
+token, `exports` path, string key or CSS output changes. Every renamed prop has a replacement that already works in
+9.2.0, so an app can move to the new names on 9.2.0 first and upgrade afterwards.
+`svelte-check` reports each old name still passed to a component in typed code. From untyped code, a dev build
+warns once for each component and name, with the name to use:
+`[zabi-components] <Modal>: "isOpen" was removed in 10.0. Use "open".` It covers every row of the tables under
+Breaking, in the browser and on the server. A production build says nothing. In both, the old name is kept off the
+DOM: no `isopen`, `classname` or `arialabel` attribute, and no listener for an event named after a camelCase
+callback.
+
+[docs/MIGRATING-10.md](./docs/MIGRATING-10.md) has the steps, with before and after for each change.
+`npx zabi-codemod v10 src` makes the renames (see Added).
 
 ### Breaking
 
@@ -44,8 +65,9 @@ With one name there is nothing left to keep in step, so `open` is a plain bindab
 before 9.2.0. Bound, a close from inside (Escape, the backdrop, a link in the drawer) is in your variable before
 `onclose` runs, also through SidebarNavigation → SidebarShell → Drawer and Dropdown → BottomSheet. Passed one-way
 (`open={value}`), the component follows your value; if it closes itself, write that back in `onclose` (SlideUp:
-`onclick`), or your value still says open and the component shows that again when your component next updates.
-This is how 9.2.0 behaved too.
+`onclick`) or use `bind:open`. Otherwise your value still says open while the component is closed: setting it to
+`true` again does nothing until it has been `false`, and the component reopens only when `open` sits beside a
+spread (`<Modal {...rest} open={value}>`) whose contents change. This is how 9.2.0 behaved too.
 
 #### camelCase callbacks are removed: use the lowercase names
 
@@ -92,9 +114,9 @@ The arguments are the same.
 element. An empty `aria-label` is no name on List, Dropdown, NavigationMenu, SidebarNavigation, SidebarPanel and
 SidebarShell, which fall back to the default in the last column, as in 9.2.0.
 
-Dropdown's `ariaLabelledby` was not marked deprecated in 9.2.0. It goes in the same release so that Dropdown has no
-camelCase ARIA prop left. `aria-labelledby` now names the pop-over list in place of `aria-label`, as `ariaLabelledby`
-did; until now the attribute landed on the wrapper `<div>`, where it named nothing.
+Dropdown's `ariaLabelledby` was deprecated in 9.2.0, which added `aria-labelledby` beside it. `aria-labelledby`
+names the pop-over list in place of `aria-label`, as `ariaLabelledby` did; before 9.2.0 the attribute landed on the
+wrapper `<div>`, where it named nothing.
 
 #### `className` is removed: use `class`
 
@@ -124,6 +146,19 @@ code written for a close would run on every click.
 Not changed: SlideUp's `onclick` is still how it reports its own close. It was not deprecated and SlideUp has no
 `onclose`.
 
+#### Textarea `size` is removed
+
+| Component | Was | Is |
+|---|---|---|
+| Textarea | `size="sm"`, `"md"`, `"lg"` | nothing: remove it |
+
+`size` was accepted and changed nothing: every value gave the same classes (`docs/GAPS.md` G12). It is out of
+Textarea's props and of `TextareaProps`, so `svelte-check` reports it. The field looks as it did. One still passed
+from untyped code becomes a `size` attribute on the `<textarea>`, which browsers ignore. It was not marked deprecated
+in 9.2.0; removing it there changes nothing either, so this too can be done before the upgrade. `zabi-codemod v10`
+reports each one and leaves the line to you. A `size` that works as on `Input` can be added in a 10.x minor without
+a break.
+
 #### `zabi-components/types`
 
 Every `*Props` member marked `@deprecated` is removed. Those in the tables above go with their prop:
@@ -149,6 +184,16 @@ removed with the rest, and `ButtonProps.variant` is `ButtonVariant`, as on the c
 
 ### Added
 
+- **`zabi-codemod`**, a second bin next to `zabi-theme`. `npx zabi-codemod v10 src` rewrites every rename in the
+  tables above in the `.svelte`, `.ts` and `.js` files under `src`: on a tag (`isOpen={…}`, `{isOpen}`,
+  `bind:isOpen`), and in a props object passed to `mount`, `hydrate` or `render`, typed as the component's props, or
+  given as `args` in a Storybook file. It touches a component only when it can follow the name to an import from
+  `zabi-components` (also aliased, as a namespace, or from `/atoms`, `/molecules`, `/organisms`), so a same-named
+  prop on another component or on an element stays. It reports and does not rewrite: Modal's `onclick`, Textarea's
+  `size`, the members of `zabi-components/types` that were never props, a tag with both the old and the new name,
+  and every spread on a component with a renamed prop. `--dry` prints the lines before and after; `--check` changes
+  nothing and exits 1 while a rewrite or a change by hand is pending. It parses with `svelte/compiler`, which the app
+  has, and adds no dependency.
 - **Documentation for coding agents, inside the package.** `dist/docs/` holds Markdown for the version that is
   installed, so an agent working in an app reads it from `node_modules/zabi-components/dist/docs/`:
   `AGENTS.md` (where things are, and the library's rules: `class`, `open`, lowercase callbacks, role tokens, texts
@@ -183,6 +228,14 @@ removed with the rest, and `ButtonProps.variant` is `ButtonVariant`, as on the c
   and a close that starts in the overlay inside reaching the app's variable before `onclose`.
 - `tests/aria-label.test.ts` (was `aria-label-alias.test.ts`) and `tests/sidebar-panel-callbacks.test.ts` (was
   `callback-aliases.test.ts`) keep the cases that are about the remaining prop.
+- `util/removed-props.ts` holds the removed names by component. `tests/removed-props.test.ts` holds it against the
+  tables above, renders every row, and fails when the catalogue, the README or `docs/` shows a removed name as a
+  prop.
+- `tests/callback-props.test.ts`: the lowercase callbacks of SidebarNavigation, SidebarFooter, SidebarAccountPanel,
+  Select and Dropdown, each from the control that calls it.
+- `npm run test:codemod` (`tests/codemod.test.js`) builds the codemod into `dist/codemod/` and tests it from there.
+  It also holds the list of renames to the components: each old name must be gone from the component's `$props()`
+  and each new one present. `scripts/verify-build.js` runs the bin from `dist`.
 - `tests/exported-types.test.ts` fails on any `@deprecated` member in `zabi-components/types`, and on any member
   that is not a prop of its component.
 - `scripts/build-agent-docs.js` (`npm run build:agent-docs`, part of `build:lib`) writes `dist/docs`. It loads
@@ -297,6 +350,8 @@ Each keeps working until the next major.
 
 - `isOpen` on the eight components above: use `open`.
 - `ariaLabel` on the nine components above: use `aria-label`.
+- `ariaLabelledby` on Dropdown: use `aria-labelledby`, which now names the pop-over list where it used to land on
+  the wrapper `<div>`.
 - The camelCase callbacks listed above (`onLogout`, `onSelect`, `onClose`, `onOptionClick` and the rest): use the
   lowercase names.
 

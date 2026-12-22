@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { warnRemovedProps } from "../util/removed-props.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
     import type { Snippet } from "svelte";
@@ -49,12 +50,16 @@
         isLightMode = $bindable<Exclude<Props["isLightMode"], undefined>>(),
         onlogout,
         onthemetoggle,
-        class: classAttr = "",
+        class: className = "",
         profilePanelOpen = false,
         profilePanelControlsId = "",
         onprofileclick,
         profilePanel,
+        ...unknownProps
     }: Props = $props();
+
+    // Nothing unknown is spread here; a name 10.0 removed is only reported, in a dev build.
+    warnRemovedProps("SidebarFooter", () => unknownProps);
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws
@@ -66,8 +71,6 @@
     };
     applyDefaults();
     $effect.pre(applyDefaults);
-
-    const className = $derived(cn(classAttr));
 
     /** The app-wide words for this component, from a `ZabiStringsProvider` above it, if there is one. */
     const provided = zabiStringsFor("sidebarFooter");
@@ -113,7 +116,7 @@
 {#if showFooter}
     <div class="w-full shrink-0" data-sidebar-flyout-root>
         <footer
-            class={cn(`flex w-full shrink-0 flex-col gap-3 border-t border-border-weak pt-3 pb-1 ${className}`)}
+            class={cn(`flex w-full shrink-0 flex-col gap-3 border-t border-border-weak pt-3 pb-1`, className)}
             aria-label={text.accountAndSettings}
         >
             {#if showPanelLauncher}

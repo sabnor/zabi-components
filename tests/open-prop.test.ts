@@ -24,8 +24,11 @@ import OpenHarness from "./fixtures/OpenHarness.svelte";
  * starts innermost has reached the app's variable when `onclose` runs.
  *
  * Not held here, because Svelte decides it: a parent that passes `open`
- * one-way and does not write a close back still says "open", and the
- * component shows that again when the parent next updates.
+ * one-way and does not write a close back still says "open" while the
+ * component is closed. Setting it to `true` again then does nothing until it
+ * has been `false`, and the component reopens only when `open` sits beside
+ * a spread whose contents change. `bind:open`, or writing the close back in
+ * `onclose`, avoids both.
  */
 
 afterEach(cleanup);

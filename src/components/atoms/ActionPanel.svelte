@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import Badge from "./Badge.svelte";
     import type { ExtendedSemanticVariant } from "../types/variants.js";
 
@@ -31,13 +32,14 @@
         badgeText,
         badgeVariant = "neutral",
         "aria-label": ariaLabel,
-        class: classAttr = "",
+        class: className = "",
         target,
         rel,
         ...restProps
     }: Props = $props();
 
-    const className = $derived(classAttr.trim());
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("ActionPanel", restProps));
 
     const isDisabled = $derived(disabled || loading);
 
@@ -108,7 +110,7 @@
         tabindex={isDisabled ? -1 : undefined}
         target={target}
         rel={rel}
-        {...restProps}
+        {...domProps}
     >
         {@render body()}
     </a>
@@ -121,7 +123,7 @@
         disabled={isDisabled}
         onclick={onclick}
         onkeydown={handleKeydown}
-        {...restProps}
+        {...domProps}
     >
         {@render body()}
     </button>

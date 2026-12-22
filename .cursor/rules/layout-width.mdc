@@ -27,7 +27,7 @@ Do not add raw `max-w-*` until you know the column is not a standard screen toke
 | System | Where | Mechanism |
 |--------|--------|-----------|
 | **Tokens** | Reusable layout, marketing bands | `Container` / `Section` → `max-w-screen-*` / `full` |
-| **Fixed scale** | Routes, demos, stories, showcase | Approved `max-w-*` from policy, or `Page className` |
+| **Fixed scale** | Routes, demos, stories, showcase | Approved `max-w-*` from policy, or `Page class` |
 
 ---
 
