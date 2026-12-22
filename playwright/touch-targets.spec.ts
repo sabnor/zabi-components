@@ -314,7 +314,7 @@ test.describe("touch targets on a coarse pointer", () => {
         }
     });
 
-    for (const name of ["Checkbox", "Radio", "RadioGroup"]) {
+    for (const name of ["Checkbox", "Radio", "RadioGroup", "CheckboxGroup"]) {
         test(`${name}: a disabled row shows no pressed fill, and an enabled one does`, async ({ page }) => {
             // The row is a label: `:active` matches it around a disabled input,
             // and without hover the rule that undid the hover fill never applied.
