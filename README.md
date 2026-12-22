@@ -699,7 +699,7 @@ The package carries its own documentation as Markdown, generated at build time f
 | `dist/docs/guides/*.md` | Getting started, theming, texts and other languages, overlays, forms |
 | `dist/docs/catalog.json` | The same component data as JSON, also importable as `zabi-components/catalog.json` |
 
-To have an agent use them, add a line to the project's own instructions file (`AGENTS.md`, `CLAUDE.md` or the like):
+To have an agent use them, add a line to the project's own instructions file (`AGENTS.md` or the like):
 
 ```md
 Before using a zabi-components component, read node_modules/zabi-components/dist/docs/AGENTS.md
