@@ -12,7 +12,8 @@
     import { onMount, tick } from "svelte";
     import type { SizeVariant } from "../types/variants.js";
     import { cn } from "../util/cn.js";
-    import { clampDate, formatDate, formatTime, isIsoDate, monthOf, todayIso } from "../util/date.js";
+    import { clampDate, formatDate, formatMonth, formatTime, isIsoDate, isIsoMonth, monthOf, parseIsoMonth, todayIso } from "../util/date.js";
+    import { MONTH_FIELD_STRINGS, clampMonth, thisMonthIso, type MonthFieldStrings } from "../util/month-field.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { generateId } from "../util/ssr-safe.js";
     import {
@@ -34,12 +35,13 @@
     import Calendar from "../molecules/Calendar.svelte";
     import Button from "./Button.svelte";
     import Input from "./Input.svelte";
+    import MonthGrid from "./MonthGrid.svelte";
     import PickerField from "./PickerField.svelte";
     import TimeColumn from "./TimeColumn.svelte";
 
     /**
-     * What DateField and TimeField share. Internal: it is not exported from
-     * the package, and its props are those of the two fields.
+     * What DateField, TimeField and MonthField share. Internal: it is not
+     * exported from the package, and its props are those of the three fields.
      *
      * Without `locale` it is an `Input` with a native `type`, so the box, the
      * sizes, the label, the hint and the error message are Input's own and
@@ -69,9 +71,18 @@
      * or the platform's, and not for a change typed into a native input
      * (where a date passes through years such as 0002 on its way to 2026). It
      * runs just before `onchange` listeners, for the same event.
+     *
+     * `kind="month"` is the one kind that does not wait for a `locale`: a
+     * native month input has no picker in Firefox or in Safari on a desktop,
+     * where it is a text field, so the button and the library's picker (a
+     * grid of months in the sheet) take its place as soon as the page has
+     * run, in every browser. Without a `locale` the names are in the page's
+     * language, then the browser's. On the server and without scripts it is
+     * the native input, with a `pattern` for the browsers that show it as
+     * text. It has no `picker="native"`.
      */
     interface Props {
-        kind: "date" | "time";
+        kind: "date" | "time" | "month";
         id?: string;
         value?: string;
         name?: string;
@@ -91,7 +102,7 @@
         format?: Intl.DateTimeFormatOptions;
         placeholder?: string;
         picker?: "library" | "native";
-        strings?: Partial<DateFieldStrings> | Partial<TimeFieldStrings>;
+        strings?: Partial<DateFieldStrings> | Partial<TimeFieldStrings> | Partial<MonthFieldStrings>;
         openAt?: string;
         onpick?: (value: string) => void;
         "aria-describedby"?: string | null;
@@ -139,14 +150,20 @@
     /** The words of a provider above, then this field's own. */
     const dateProvided = zabiStringsFor("dateField");
     const timeProvided = zabiStringsFor("timeField");
+    const monthProvided = zabiStringsFor("monthField");
     const common = zabiCommonStrings();
     const dateText = $derived(mergeStrings(DATE_FIELD_STRINGS, dateProvided(), strings as Partial<DateFieldStrings>));
     const timeText = $derived(mergeStrings(TIME_FIELD_STRINGS, timeProvided(), strings as Partial<TimeFieldStrings>));
+    const monthText = $derived(mergeStrings(MONTH_FIELD_STRINGS, monthProvided(), strings as Partial<MonthFieldStrings>));
+
+    /** A month field has the library's picker with or without a `locale`; the other two only with one. */
+    // svelte-ignore state_referenced_locally
+    const isMonth = kind === "month";
 
     // The id of the field. Only a field with a locale needs to know it: the
     // native input and the button must not share one once the button is in.
     // svelte-ignore state_referenced_locally
-    const ownId = hasLocale(locale) ? generateId("input") : undefined;
+    const ownId = isMonth || hasLocale(locale) ? generateId("input") : undefined;
     const baseId = $derived(idProp ?? ownId);
 
     let root: HTMLDivElement | undefined = $state();
@@ -159,8 +176,11 @@
     /** This field's native input was put back in sight: the platform's picker would not open. */
     let unhidden = $state(false);
     let isOpen = $state(false);
+    /** The page's or the browser's language, known once mounted: what a month field without a `locale` is written in. */
+    let detectedLocale = $state<string | undefined>(undefined);
 
     onMount(() => {
+        if (isMonth) detectedLocale = document.documentElement.lang || navigator.language || undefined;
         supportsNativePicker = typeof HTMLInputElement !== "undefined" && typeof HTMLInputElement.prototype.showPicker === "function";
         sessionBroken = nativePickerFailed;
         mounted = true;
@@ -168,24 +188,29 @@
 
     /** `library`, unless the app asked for the platform's, or the library's picker cannot serve this `step`. */
     const effectivePicker = $derived(
-        picker === "native" || (kind === "time" && !stepFitsLibraryPicker(step)) ? "native" : "library",
+        !isMonth && (picker === "native" || (kind === "time" && !stepFitsLibraryPicker(step))) ? "native" : "library",
     );
     const enhanced = $derived(
         mounted &&
-            hasLocale(locale) &&
+            (isMonth || hasLocale(locale)) &&
             !unhidden &&
             (effectivePicker === "library" || (supportsNativePicker && !sessionBroken)),
     );
+
+    /** The language a month field is written in: its `locale`, else the page's. */
+    const monthLocale = $derived(hasLocale(locale) ? locale : detectedLocale);
 
     const display = $derived(
         !value
             ? ""
             : kind === "date"
               ? formatDate(value, locale, format)
-              : formatTime(value, locale, format),
+              : kind === "month"
+                ? formatMonth(value, monthLocale, format)
+                : formatTime(value, locale, format),
     );
 
-    const text = $derived(kind === "date" ? dateText : timeText);
+    const text = $derived(kind === "date" ? dateText : kind === "month" ? monthText : timeText);
 
     /**
      * What the button is named by when the label is not on the page: the label, the word for
@@ -226,6 +251,7 @@
     // ---- the sheet -------------------------------------------------------
 
     let calendarMonth = $state<string | undefined>();
+    let gridYear = $state<number | undefined>();
     let sheetSnap = $state<"half" | "full">("half");
     let draftHour = $state("");
     let draftMinute = $state("");
@@ -244,6 +270,11 @@
             const anchor = isIsoDate(value) ? value : clampDate(isIsoDate(openAt) ? openAt : todayIso(), min, max);
             calendarMonth = monthOf(anchor) ?? undefined;
             sheetSnap = typeof window !== "undefined" && window.innerHeight >= 900 ? "half" : "full";
+        } else if (kind === "month") {
+            // The value's year; with none, `openAt`'s month (kept within min and max), else this month's.
+            const anchor = isIsoMonth(value) ? value : clampMonth(isIsoMonth(openAt) ? openAt : thisMonthIso(), min, max);
+            gridYear = parseIsoMonth(anchor)?.year;
+            sheetSnap = typeof window !== "undefined" && window.innerHeight >= 700 ? "half" : "full";
         } else {
             const now = parseHourMinute(value);
             draftHour = now ? String(now[0]).padStart(2, "0") : "";
@@ -275,10 +306,18 @@
     }
 
     const canClear = $derived(!required && value !== "");
-    const sheetTitle = $derived(label || (kind === "date" ? dateText.chooseDate : timeText.chooseTime));
+    const sheetTitle = $derived(
+        label || (kind === "date" ? dateText.chooseDate : kind === "month" ? monthText.chooseMonth : timeText.chooseTime),
+    );
 
     function chooseDay(date: string) {
         setValue(date);
+        void closeAndFocus();
+    }
+
+    /** A press on the month that is chosen already closes the sheet too: it is the answer. */
+    function chooseMonth(month: string) {
+        setValue(month);
         void closeAndFocus();
     }
 
@@ -349,8 +388,11 @@
         step,
         readonly: readonly || undefined,
         "data-empty": value ? undefined : "",
+        // Where a month input is a text field (Firefox, Safari on a desktop), what may be typed into it
+        // without scripts; a real month input does not read it.
+        ...(isMonth ? { pattern: "[0-9]{4}-(0[1-9]|1[0-2])" } : {}),
         ...restProps,
-        ...(hasLocale(locale) ? { oninvalid: handleInvalid } : {}),
+        ...(isMonth || hasLocale(locale) ? { oninvalid: handleInvalid } : {}),
         ...(onpick ? { onchange: handleChange } : {}),
         ...(enhanced
             ? {
@@ -397,10 +439,10 @@
             onclick={openPicker}
         >
             {#snippet trailing()}
-                {#if kind === "date"}
-                    <CalendarIcon size={20} aria-hidden="true" />
-                {:else}
+                {#if kind === "time"}
                     <Clock size={20} aria-hidden="true" />
+                {:else}
+                    <CalendarIcon size={20} aria-hidden="true" />
                 {/if}
             {/snippet}
         </PickerField>
@@ -457,6 +499,25 @@
                 {min}
                 {max}
                 onselect={chooseDay}
+            />
+        </BottomSheet>
+    {:else if kind === "month"}
+        <BottomSheet
+            bind:open={isOpen}
+            title={sheetTitle}
+            snap={sheetSnap}
+            initialFocus="[data-month][tabindex='0']"
+            data-temporal-sheet="month"
+            {...canClear ? { footer: clearAction } : {}}
+        >
+            <MonthGrid
+                bind:year={gridYear}
+                selected={isIsoMonth(value) ? value : null}
+                locale={monthLocale}
+                {min}
+                {max}
+                strings={monthText}
+                onselect={chooseMonth}
             />
         </BottomSheet>
     {:else}

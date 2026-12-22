@@ -62,6 +62,7 @@ import type {
     StepperOrientation,
     StepperStrings,
 } from '../components/util/stepper.js';
+import type { MonthFieldStrings } from '../components/util/month-field.js';
 import type { PaginationStrings } from '../components/util/pagination.js';
 import type { BreadcrumbItem, BreadcrumbsStrings } from '../components/util/breadcrumbs.js';
 import type { SegmentedControlOption } from '../components/util/segmented-control.js';
@@ -1467,6 +1468,51 @@ export interface TimeFieldProps
     onpick?: (value: string) => void;
 }
 
+// MonthField component props
+export interface MonthFieldProps
+    extends Omit<
+        HTMLInputAttributes,
+        'class' | 'type' | 'value' | 'size' | 'min' | 'max' | 'step' | 'required' | 'disabled' | 'readonly' | 'id' | 'name'
+    > {
+    /** Omit to auto-generate; pair with FormField's `id` when used inside FormField. */
+    id?: string;
+    /** The month as `YYYY-MM`, or `""` while empty. Supports `bind:value`. */
+    value?: string;
+    /** Name the value is submitted under in a form. */
+    name?: string;
+    label?: string;
+    /** True when FormField supplies the visible `<label>`. */
+    hideLabel?: boolean;
+    /** Help text under the field, read out with it. */
+    hint?: string;
+    /** An error under the field. It marks the field invalid and is announced. */
+    error?: string;
+    /** Earliest month that can be picked, as `YYYY-MM`. */
+    min?: string;
+    /** Latest month that can be picked, as `YYYY-MM`. */
+    max?: string;
+    required?: boolean;
+    disabled?: boolean;
+    /** Shows the value without letting it be changed; it is still submitted. */
+    readonly?: boolean;
+    /** Height, on the scale Input and Button use. At least 44px on a touch screen. */
+    size?: SizeVariant;
+    /** Extra classes for the `<input>`. */
+    class?: string;
+    /** Language of the month names, as a BCP 47 tag or a list of them. Left out: the language of the page, then of the browser. */
+    locale?: string | string[];
+    /** How the value is shown, as options of `Intl.DateTimeFormat`. Default: the long month and the year. */
+    format?: Intl.DateTimeFormatOptions;
+    /** Shown in the placeholder colour while the field is empty. */
+    placeholder?: string;
+    /** The words the field says; replace any of them to translate. */
+    strings?: Partial<MonthFieldStrings>;
+    /** While the field is empty: the month whose year the grid opens in, as `YYYY-MM`. Not chosen; `value` stays empty. Left out: this year. */
+    openAt?: string;
+    /** Runs with the value a person chose in the sheet, just before `onchange`; `""` when Clear was pressed (nothing chosen). */
+    onpick?: (value: string) => void;
+}
+
 // Calendar component props
 export interface CalendarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'onselect'> {
     /** The month shown, as `YYYY-MM`. Supports `bind:month`. */
@@ -1808,6 +1854,7 @@ export type DateField = ZabiComponent<DateFieldProps>;
 export type DateRangeField = ZabiComponent<DateRangeFieldProps>;
 export type MultiSelect = ZabiComponent<MultiSelectProps>;
 export type TimeField = ZabiComponent<TimeFieldProps>;
+export type MonthField = ZabiComponent<MonthFieldProps>;
 export type Calendar = ZabiComponent<CalendarProps>;
 export type PhotoGrid = ZabiComponent<PhotoGridProps>;
 export type PhotoViewer = ZabiComponent<PhotoViewerProps>;
