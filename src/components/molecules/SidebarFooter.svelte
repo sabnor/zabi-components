@@ -17,6 +17,10 @@
         profileName?: string;
         /** A second line under the name, usually the email. Empty by default. */
         profileEmail?: string;
+        /**
+         * What the avatar shows. When empty it is the first letter or digit of
+         * the first two words of `profileName`, and a person icon with no name.
+         */
         profileInitials?: string;
         showLogout?: boolean;
         logoutLabel?: string;
@@ -83,21 +87,24 @@
     const avatarClasses =
         "size-10 rounded-[calc(var(--radius-container)-0.5rem)] bg-action-primary text-action-primary flex items-center justify-center text-sm font-semibold shrink-0 ring-1 ring-border";
 
-    const name = $derived(profileName.trim());
-    const email = $derived(profileEmail.trim());
+    // `?? ""`: a prop default only applies to `undefined`, and a profile read
+    // from an auth session is often `null` until it loads.
+    const name = $derived((profileName ?? "").trim());
+    const email = $derived((profileEmail ?? "").trim());
     /**
-     * `profileInitials` if the app gave them, else the first letters of the
-     * first two words of the name. With neither, the avatar draws a person
-     * icon: the library has no identity of its own to show.
+     * `profileInitials` if the app gave them, else the first letter or digit
+     * of the first two words of the name. With neither, the avatar draws a
+     * person icon: the library has no identity of its own to show.
      */
     const initials = $derived(
-        profileInitials.trim() ||
+        (profileInitials ?? "").trim() ||
             name
                 .split(/\s+/)
+                .map((word) => word.match(/[\p{L}\p{N}]/u)?.[0] ?? "")
                 .filter(Boolean)
                 .slice(0, 2)
-                .map((word) => Array.from(word)[0]?.toUpperCase() ?? "")
-                .join(""),
+                .join("")
+                .toLocaleUpperCase(),
     );
 
     function getTextToneClass(isMuted = false): string {
@@ -125,9 +132,9 @@
                     aria-controls={profilePanelControlsId.trim()
                         ? profilePanelControlsId.trim()
                         : undefined}
-                    aria-label={collapsed || !name
+                    aria-label={collapsed || !(name || email)
                         ? text.openAccountPanel
-                        : text.openAccountPanelFor(name)}
+                        : text.openAccountPanelFor(name || email)}
                     onclick={handleProfileClick}
                 >
                     <span class="flex w-full items-center gap-3 text-left">
@@ -143,7 +150,6 @@
                                 {#if name}
                                     <span
                                         class="block truncate text-sm font-semibold {getTextToneClass()}"
-                                        data-sidebar-profile-line
                                         {@attach cutTitle}
                                     >
                                         {name}
@@ -152,7 +158,6 @@
                                 {#if email}
                                     <span
                                         class="block truncate text-xs {getTextToneClass(true)}"
-                                        data-sidebar-profile-line
                                         {@attach cutTitle}
                                     >
                                         {email}

@@ -91,6 +91,7 @@ const COMPONENT_PROPERTIES: Record<string, string> = {
     "--zabi-skeleton-fill": "src/app.css",
     "--color-toggle-thumb": "src/app.css",
     "--color-toggle-thumb-checked": "src/app.css",
+    "--color-toggle-spinner": "src/components/atoms/Toggle.svelte",
     "--zabi-chart-1": "src/components/util/chart.ts",
     "--zabi-chart-2": "src/components/util/chart.ts",
     "--zabi-chart-3": "src/components/util/chart.ts",

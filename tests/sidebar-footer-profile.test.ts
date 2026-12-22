@@ -26,7 +26,7 @@ describe("SidebarFooter profile without an identity", () => {
         const button = screen.getByRole("button", { name: "Open account panel" });
         expect(button.getAttribute("aria-haspopup")).toBe("dialog");
         expect(button.querySelector("svg")).not.toBeNull();
-        expect(container.querySelectorAll("[data-sidebar-profile-line]")).toHaveLength(0);
+        expect(container.querySelectorAll("button .truncate")).toHaveLength(0);
     });
 
     it("names the button after the profile and takes initials from the name", () => {
@@ -42,7 +42,23 @@ describe("SidebarFooter profile without an identity", () => {
         const { container } = render(SidebarFooter, { props: { profileName: "Anna Lind", profileInitials: "AN" } });
         expect(container.textContent).toContain("AN");
         expect(container.textContent).not.toContain("AL");
-        expect(container.querySelectorAll("[data-sidebar-profile-line]")).toHaveLength(1);
+        expect(container.querySelectorAll("button .truncate")).toHaveLength(1);
+    });
+
+    it("takes a null name, email and initials as none", () => {
+        const nothing = null as unknown as string;
+        render(SidebarFooter, { props: { profileName: nothing, profileEmail: nothing, profileInitials: nothing } });
+        expect(screen.getByRole("button", { name: "Open account panel" })).toBeTruthy();
+    });
+
+    it("names the button after the email when that is all it shows", () => {
+        render(SidebarFooter, { props: { profileEmail: "anna@example.com" } });
+        expect(screen.getByRole("button", { name: "Open account panel for anna@example.com" })).toBeTruthy();
+    });
+
+    it("skips punctuation when it takes initials from the name", () => {
+        const { container } = render(SidebarFooter, { props: { profileName: "(anna) o'neil – lind" } });
+        expect(container.querySelector("button [aria-hidden='true']")?.textContent?.trim()).toBe("AO");
     });
 });
 

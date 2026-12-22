@@ -22,17 +22,24 @@ Fixes found by a review of 9.1.0. No `exports` path, prop, variant, string key o
 
 ### Fixed
 
-- **Reduced motion.** 34 transitions in components had a literal duration (`duration-150`, `duration-200`) and so
-  kept running under `prefers-reduced-motion`, which works by setting the duration tokens to zero. They use
-  `--duration-base` and `--duration-moderate` now (the same 150ms and 200ms). Among them: the press dip of
-  Checkbox and Radio, the chevron of a toast, RadioGroup, NavigationMenu, PhotoGrid, Collapsible and Alert. The
-  toast's countdown bar and Select's loading bars turn their motion off themselves.
+- **Reduced motion.** 33 transitions in components had a literal duration (`duration-150`, `duration-200`). 12 of
+  them had no reduced-motion class either and kept running under `prefers-reduced-motion`, which works by setting
+  the duration tokens to zero: the press dip of Checkbox and Radio, the chevron of a toast, RadioGroup's tiles,
+  NavigationMenu's trigger, link and panel, Textarea, CodeField, ActionPanel, FeatureCard, ThemeToggle and
+  ComponentDemo. All 33 use `--duration-base` and `--duration-moderate` now: 150ms and 200ms as before, unless
+  your theme sets those two tokens, in which case these transitions follow them like the others. The toast's
+  countdown bar and Select's loading bars turn their motion off themselves.
 - **Toggle.** The loading ring was one fixed brand step, 1.47:1 on the off knob in light and 2.22:1 in dark. It
-  takes the track colour on the off knob (3.81:1, 7.07:1) and the on fill on the on knob (4.86:1).
+  takes the track colour on the off knob (3.81:1, 7.07:1) and the on fill on the on knob (4.86:1). These are the
+  token pairs; a loading switch is also drawn at half opacity, as before, which lowers what is on screen. An app
+  that sets its own knob with `--color-toggle-thumb` sets the new `--color-toggle-spinner` to a ring colour that
+  reads on it (declared nowhere, like the thumb tokens; it applies in both states).
 - **Select.** The loading bars had the dark menu's own colour; they use the Skeleton's fill (`--color-neutral-subtle`).
 - **SidebarFooter.** With no `profileName`, the profile button is named "Open account panel" instead of
-  "Open account panel for " and a name. Initials are taken from the name when `profileInitials` is not given.
-  An empty name or email no longer leaves an empty line.
+  "Open account panel for " and a name, or after the email if that is what it shows. When `profileInitials` is
+  empty the avatar takes them from the name (the first letter or digit of its first two words); an app that passed
+  an empty `profileInitials` with a name to get a blank avatar now gets those. An empty name or email no longer
+  leaves an empty line, and a `null` one is taken as empty.
 
 ### Docs
 
@@ -45,9 +52,11 @@ Fixes found by a review of 9.1.0. No `exports` path, prop, variant, string key o
 ### Development
 
 - `npm run check` runs `svelte-kit sync` first, so it passes on a fresh checkout.
-- `check:tokens` fails on a literal `duration-<n>` in a component unless the line has a `motion-reduce:` class.
+- `check:tokens` fails on a literal `duration-<n>` or `duration-[…]` class in a component unless the line stops the
+  transition itself (`motion-reduce:transition-none` or `motion-reduce:duration-0`). It reads utility classes only.
 - `.cursor/rules/zabi-components-rules.mdc` described Svelte 4 (`export let`, `$:`, `on:click`, stores). It now
-  describes what the components do: runes, callback props, snippets, role tokens, strings through the provider.
+  states the rules for new code: runes, callback props, snippets, role tokens, strings through the provider. It
+  names the older exceptions that stay until a major.
 - Security fixes for the dev and docs toolchain within the current ranges (`npm audit fix`: vite, storybook, ws,
   undici, parse5, source-map-js). `npm audit --omit=dev` was and is clean. Left: the vitest and tinypool
   advisories need vitest 5, and the `@sveltejs/kit` ones a release outside the current range.

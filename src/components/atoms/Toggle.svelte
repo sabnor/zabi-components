@@ -157,11 +157,13 @@
             {#if loading}
                 <!-- The ring is drawn on the knob, so its colour is chosen against the
                      knob: the track colour on the grey off knob, the primary fill on
-                     the white on knob. One fixed brand step was 1.5:1 on the off knob. -->
+                     the white on knob. One fixed brand step was 1.5:1 on the off knob.
+                     An app that sets its own knob (`--color-toggle-thumb`) sets
+                     `--color-toggle-spinner` to a colour that reads on it. -->
                 <span
                     class="inline-block size-3 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-pulse {checked
-                        ? 'text-(color:--color-toggle-track-checked,var(--color-action-primary))'
-                        : 'text-(color:--color-toggle-track)'}"
+                        ? 'text-[color:var(--color-toggle-spinner,var(--color-toggle-track-checked,var(--color-action-primary)))]'
+                        : 'text-[color:var(--color-toggle-spinner,var(--color-toggle-track))]'}"
                     aria-hidden="true"
                 ></span>
             {/if}

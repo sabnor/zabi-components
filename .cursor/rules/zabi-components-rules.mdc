@@ -8,9 +8,15 @@ alwaysApply: true
 The library is Svelte 5 with runes. There is no Svelte 4 syntax in `src/`, and none is added:
 no `export let`, `$:`, `on:event`, `<slot>`, `createEventDispatcher` or `$$props`.
 
+These are the rules for new and changed code. Some older public API does not follow them
+and stays as it is until a major release, because renaming it breaks apps: the `className`
+alias on 27 components, `ariaLabel` on 9, camelCase callbacks and English label defaults
+in the Sidebar family, `isOpen` on the overlays. Do not "fix" those in passing; a rename
+is added beside the old name, which is marked `@deprecated`.
+
 1. **TypeScript**
    - `<script lang="ts">`, strict. No `any`, no `@ts-ignore`; a snippet prop is typed `Snippet`.
-   - One `type Props` per component, with a JSDoc comment on every prop. Size and variant
+   - One `Props` type or interface per component, with a JSDoc comment on every prop. Size and variant
      unions come from `../types/variants.ts`; do not restate them.
 
 2. **Props and state**
