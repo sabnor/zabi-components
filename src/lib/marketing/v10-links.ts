@@ -11,18 +11,18 @@ import { GITHUB_URL } from "./content";
 const blob = (file: string) => `${GITHUB_URL}/blob/main/${file}`;
 
 /** The command that rewrites removed prop names in an app's source. */
-export const CODEMOD_COMMAND = "npx zabi-codemod src";
+export const CODEMOD_COMMAND = "npx zabi-codemod v10 src";
 
 /** The step-by-step guide from 9 to 10, as a file in the repository. */
 export const MIGRATING_FILE = "docs/MIGRATING-10.md";
 export const MIGRATING_URL = blob(MIGRATING_FILE);
 
 /** The written policy on what a release may change. */
-export const VERSIONING_POLICY_FILE = "docs/VERSIONING.md";
-export const VERSIONING_POLICY_URL = blob(VERSIONING_POLICY_FILE);
+export const VERSIONING_POLICY_FILE = "CHANGELOG.md";
+export const VERSIONING_POLICY_URL = `${blob(VERSIONING_POLICY_FILE)}#what-a-10x-release-may-change`;
 
 /** Where the docs for coding agents are after `npm install`. */
-export const AGENT_DOCS_PATH = "node_modules/zabi-components/docs/agents";
+export const AGENT_DOCS_PATH = "node_modules/zabi-components/dist/docs";
 export const AGENT_DOCS_COMMAND = `ls ${AGENT_DOCS_PATH}`;
 
 /** The site's own index for agents. */
@@ -36,7 +36,7 @@ export const A11Y_RESULTS_PATH = "/accessibility";
  * lets a link to one of these through while it is missing, and fails once it
  * exists and is still listed, so the list empties itself.
  */
-export const V10_PENDING_PATHS: string[] = [LLMS_TXT_PATH, A11Y_RESULTS_PATH];
+export const V10_PENDING_PATHS: string[] = [A11Y_RESULTS_PATH];
 
 /** The same for repository files linked on GitHub. */
-export const V10_PENDING_FILES: string[] = [MIGRATING_FILE, VERSIONING_POLICY_FILE];
+export const V10_PENDING_FILES: string[] = [];
