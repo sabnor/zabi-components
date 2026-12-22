@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import ListItemRow, { type ListItemData } from "./ListItem.svelte";
     import { cn } from "../util/cn.js";
 
@@ -37,6 +38,9 @@
         ...restProps
     }: Props = $props();
 
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("List", restProps));
+
     // An empty name is no name: it falls back to the default.
     const ariaLabel = $derived(ariaLabelAttr || "List items");
 
@@ -49,7 +53,7 @@
     );
 </script>
 
-<ul class={listClasses} role="list" aria-label={ariaLabel} {...restProps}>
+<ul class={listClasses} role="list" aria-label={ariaLabel} {...domProps}>
     {#each items as item (item.id)}
         <li>
             <ListItemRow

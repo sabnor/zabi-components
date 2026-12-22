@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { cn } from "../util/cn.js";
 
     interface Props {
@@ -19,6 +20,9 @@
         ...restProps
     } = $props<Props & { children?: any }>();
 
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("OptimizedImage", restProps));
+
 </script>
 
 <img
@@ -31,5 +35,5 @@
         ? height + 'px'
         : height};"
     loading="lazy"
-    {...restProps}
+    {...domProps}
 />

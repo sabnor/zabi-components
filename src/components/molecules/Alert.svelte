@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { DEFAULT_ALERT_TEXTS, zabiStringsFor } from "../util/zabi-strings.js";
     import Check from "@lucide/svelte/icons/check";
     import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
@@ -67,6 +68,9 @@
         children,
         ...restProps
     }: Props & { children?: any } = $props();
+
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("Alert", restProps));
 
     /** Each text: the prop, else the app-wide word from a `ZabiStringsProvider` above this one, else English. */
     const provided = zabiStringsFor("alert");
@@ -166,7 +170,7 @@
     )}
     role={live ? alertRole : undefined}
     aria-atomic={live ? "true" : undefined}
-    {...restProps}
+    {...domProps}
 >
     {#if closable}
         <!-- At the end edge (`end-2`), so it is on the left in a right-to-left

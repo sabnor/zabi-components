@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
     import ThemeToggle from "../atoms/ThemeToggle.svelte";
@@ -110,6 +111,9 @@
         actions,
         ...restProps
     }: Props & { nav?: Snippet; actions?: Snippet } = $props();
+
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("TopNavbar", restProps));
 
     const className = $derived(cn(classAttr));
 
@@ -428,7 +432,7 @@
 />
 
 {#if embedded}
-    <nav class={className} aria-label={ariaLabel} {...restProps}>
+    <nav class={className} aria-label={ariaLabel} {...domProps}>
         {#if nav}
             {@render nav()}
         {:else}
@@ -441,7 +445,7 @@
         data-scrolled-under={String(scrolledUnder)}
         class={cn("material-bar sticky top-0 z-sticky", className)}
         aria-label={ariaLabel}
-        {...restProps}
+        {...domProps}
     >
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">

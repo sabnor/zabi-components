@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { topLayerOverlay } from "../util/float.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
@@ -155,6 +156,9 @@
         class: className = "",
         ...restProps
     }: Props = $props();
+
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("PhotoViewer", restProps));
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws
@@ -969,7 +973,7 @@
                 .join(" ")}
             tabindex="-1"
             data-zoomed={zoomed ? "true" : undefined}
-            {...restProps}
+            {...domProps}
             onkeydown={handleKeydown}
         >
             <!-- The stage takes every touch on the photo and the black around

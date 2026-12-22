@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import type { Snippet } from "svelte";
     import type { HTMLAnchorAttributes, HTMLAttributes } from "svelte/elements";
     import type { CardVariant, SizeVariant, SurfaceTone } from "../types/variants.js";
@@ -123,6 +124,9 @@
         children,
         ...restProps
     }: Props = $props();
+
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("Card", restProps));
 
     /** Size changes the padding. It does NOT change the corner — see
      * `--radius-container`. A large card is a bigger box, not a rounder one. */
@@ -259,7 +263,7 @@
         aria-label={ariaLabel}
         {...revealAttributes}
         {@attach revealAttachment}
-        {...restProps as HTMLAnchorAttributes}
+        {...domProps as HTMLAnchorAttributes}
     >
         {@render children?.()}
     </a>
@@ -277,7 +281,7 @@
         aria-disabled={isBusy ? "true" : undefined}
         {...revealAttributes}
         {@attach revealAttachment}
-        {...restProps as HTMLAttributes<HTMLButtonElement>}
+        {...domProps as HTMLAttributes<HTMLButtonElement>}
         onclick={handleButtonClick}
     >
         {@render children?.()}
@@ -293,7 +297,7 @@
         onkeydown={onclick ? handleKeydown : undefined}
         {...revealAttributes}
         {@attach revealAttachment}
-        {...restProps}
+        {...domProps}
     >
         {@render children?.()}
     </div>

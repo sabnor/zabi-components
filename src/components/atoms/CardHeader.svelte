@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import type { Snippet } from "svelte";
     import { cn } from "../util/cn.js";
 
@@ -27,12 +28,15 @@
         ...restProps
     }: Props = $props();
 
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("CardHeader", restProps));
+
     const headingClasses = $derived(() => {
         return "text-2xl font-semibold leading-none tracking-tight text-headline";
     });
 </script>
 
-<header class={cn(`flex flex-col space-y-2 pb-4`, className)} {...restProps}>
+<header class={cn(`flex flex-col space-y-2 pb-4`, className)} {...domProps}>
     {#if title}
         <!-- One branch per level, not a dynamic element: hydration takes a dynamic
         element out and puts it back, which blurs a control inside it that the user

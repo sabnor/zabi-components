@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import Input from "../atoms/Input.svelte";
     import Badge from "../atoms/Badge.svelte";
@@ -61,6 +62,9 @@
         onemptystateaction,
         ...restProps
     }: Props = $props();
+
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("SidebarPanel", restProps));
 
     // An empty name is no name: it falls back to the default.
     const ariaLabel = $derived(ariaLabelAttr || "Picker panel");
@@ -128,7 +132,7 @@
     }
 </script>
 
-<aside class={containerClasses} aria-label={ariaLabel} {...restProps}>
+<aside class={containerClasses} aria-label={ariaLabel} {...domProps}>
     <div class="mb-5 flex items-start justify-between gap-3">
         <div class="min-w-0 pr-1">
             <h3 class="truncate text-base font-semibold tracking-tight text-headline" {@attach cutTitle}>

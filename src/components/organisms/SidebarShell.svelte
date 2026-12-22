@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import type { Snippet } from "svelte";
     import type { HTMLAttributes } from "svelte/elements";
@@ -123,6 +124,9 @@
         ...restProps
     }: Props = $props();
 
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("SidebarShell", restProps));
+
     // An empty name is no name: it falls back to the default.
     const ariaLabel = $derived(ariaLabelAttr || "Sidebar navigation");
 
@@ -225,7 +229,7 @@
     {/if}
 {/snippet}
 
-<nav class={containerClasses} aria-label={ariaLabel} {...restProps}>
+<nav class={containerClasses} aria-label={ariaLabel} {...domProps}>
     {@render regions(region, false)}
 </nav>
 

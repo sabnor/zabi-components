@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import type { Snippet } from "svelte";
     import type { SizeVariant } from "../types/variants.js";
     import Heading from "../atoms/Heading.svelte";
@@ -36,6 +37,9 @@
         children,
         ...restProps
     }: Props = $props();
+
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("Section", restProps));
 
     const className = $derived(cn(classAttr));
 
@@ -119,7 +123,7 @@
 
 <section
     class="section {backgroundClasses} {paddingClasses} {className}"
-    {...restProps}
+    {...domProps}
 >
     <div class={containerClasses}>
         <div class={contentClasses}>

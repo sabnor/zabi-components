@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
     import CodeBlock from "../atoms/CodeBlock.svelte";
@@ -32,6 +33,9 @@
         ...restProps
     } = $props<Props & { children?: any }>();
 
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("ComponentDemo", restProps));
+
     const className = $derived(cn(classAttr));
 
     let showCode = $state(false);
@@ -45,7 +49,7 @@
         size="lg"
         fullWidth={true}
         class="overflow-visible {className}"
-        {...restProps}
+        {...domProps}
     >
         <CardHeader {title} {description} />
         <CardContent>

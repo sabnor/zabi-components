@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { DEFAULT_CODE_BLOCK_TEXTS, zabiStringsFor } from "../util/zabi-strings.js";
     import Check from "@lucide/svelte/icons/check";
     import Copy from "@lucide/svelte/icons/copy";
@@ -32,6 +33,9 @@
         compact = false,
         ...restProps
     }: Props & Record<string, unknown> = $props();
+
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("CodeBlock", restProps));
 
     /** Each text: the prop, else the app-wide word from a `ZabiStringsProvider` above this one, else English. */
     const provided = zabiStringsFor("codeBlock");
@@ -73,7 +77,7 @@
 
 <div
     class={cn("code-block relative bg-surface-1 border border-border rounded-control overflow-hidden", className)}
-    {...restProps}
+    {...domProps}
 >
     {#if compact}
         {#if showCopyButton}

@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { zabiCommonStrings, zabiStringsFor } from "../util/zabi-strings.js";
     import SidebarPanel, {
@@ -82,6 +83,9 @@
         variant = "plain",
         ...restProps
     }: Props = $props();
+
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("SidebarAccountPanel", restProps));
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws
@@ -197,7 +201,7 @@
     role="dialog"
     aria-modal="false"
     aria-label={text.panelLabel}
-    {...restProps}
+    {...domProps}
 >
     <SidebarPanel
         title={text.title}

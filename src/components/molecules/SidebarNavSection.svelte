@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { warnRemovedProps } from "../util/removed-props.js";
     import type { Snippet } from "svelte";
     import { cn } from "../util/cn.js";
 
@@ -20,7 +21,11 @@
         collapsed = false,
         class: className = "",
         children,
+        ...unknownProps
     }: Props = $props();
+
+    // Nothing unknown is spread here; a name 10.0 removed is only reported, in a dev build.
+    warnRemovedProps("SidebarNavSection", () => unknownProps);
 
     const trimmedTitle = $derived(title.trim());
     const headingId = $derived(

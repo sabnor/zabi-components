@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import type { Snippet } from "svelte";
     import type { HTMLFormAttributes } from "svelte/elements";
     import { cn } from "../util/cn.js";
@@ -27,6 +28,9 @@
         ...restProps
     }: Props = $props();
 
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("Form", restProps));
+
 </script>
 
 <form
@@ -35,7 +39,7 @@
     novalidate={novalidate || undefined}
     class={cn("space-y-4", className)}
     onsubmit={(event) => onsubmit?.(event)}
-    {...restProps}
+    {...domProps}
 >
     {@render children?.()}
 </form>

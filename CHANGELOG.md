@@ -16,7 +16,12 @@ This becomes 10.0.0. It removes what 9.2.0 and earlier versions marked deprecate
 had two, and the members of the exported types that were never props. No token, `exports` path, string key or CSS
 output changes. Every removal has a replacement that already works in 9.2.0, so an app can move to the new names
 on 9.2.0 first and upgrade afterwards.
-`svelte-check` reports each old name still passed to a component in typed code.
+`svelte-check` reports each old name still passed to a component in typed code. From untyped code, a dev build
+warns once for each component and name, with the name to use:
+`[zabi-components] <Modal>: "isOpen" was removed in 10.0. Use "open".` It covers every row of the tables under
+Breaking, in the browser and on the server. A production build says nothing. In both, the old name is kept off the
+DOM: no `isopen`, `classname` or `arialabel` attribute, and no listener for an event named after a camelCase
+callback.
 
 ### Breaking
 
@@ -158,6 +163,11 @@ removed with the rest, and `ButtonProps.variant` is `ButtonVariant`, as on the c
   and a close that starts in the overlay inside reaching the app's variable before `onclose`.
 - `tests/aria-label.test.ts` (was `aria-label-alias.test.ts`) and `tests/sidebar-panel-callbacks.test.ts` (was
   `callback-aliases.test.ts`) keep the cases that are about the remaining prop.
+- `util/removed-props.ts` holds the removed names by component. `tests/removed-props.test.ts` holds it against the
+  tables above, renders every row, and fails when the catalogue, the README or `docs/` shows a removed name as a
+  prop.
+- `tests/callback-props.test.ts`: the lowercase callbacks of SidebarNavigation, SidebarFooter, SidebarAccountPanel,
+  Select and Dropdown, each from the control that calls it.
 - `tests/exported-types.test.ts` fails on any `@deprecated` member in `zabi-components/types`, and on any member
   that is not a prop of its component.
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import type { Snippet } from "svelte";
     import { cn } from "../util/cn.js";
 
@@ -12,6 +13,9 @@
         children,
         ...restProps
     }: Props = $props();
+
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("NavigationMenuList", restProps));
 
 </script>
 
@@ -27,7 +31,7 @@ to run out of its container (310px of items in a 215px box at 375px). -->
     class={cn("flex flex-row flex-wrap items-center gap-1 list-none m-0 p-0", className)}
     role="list"
     data-navigation-menu-list
-    {...restProps}
+    {...domProps}
 >
     {@render children?.()}
 </ul>

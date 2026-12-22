@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { warnRemovedProps } from "../util/removed-props.js";
     import type { Snippet } from "svelte";
     import { isInsideAppShell } from "../util/app-shell.js";
     import { cn } from "../util/cn.js";
@@ -23,7 +24,11 @@
         children,
         safeArea = true,
         class: className = "",
+        ...unknownProps
     }: Props = $props();
+
+    // Nothing unknown is spread here; a name 10.0 removed is only reported, in a dev build.
+    warnRemovedProps("Page", () => unknownProps);
 
     const inShell = isInsideAppShell();
 

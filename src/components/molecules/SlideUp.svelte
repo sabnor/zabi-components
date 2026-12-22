@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { topLayerOverlay } from "../util/float.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import type { Snippet } from 'svelte';
@@ -79,6 +80,9 @@
         footer,
         ...restProps
     }: Props = $props();
+
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("SlideUp", restProps));
 
     /** Words many components share: a `ZabiStringsProvider` above this one may give them; else English. */
     const common = zabiCommonStrings();
@@ -262,7 +266,7 @@
             aria-labelledby={title ? slideTitleId : undefined}
             tabindex="-1"
             onkeydown={(event) => trapTabKey(slideUpContainer, event)}
-            {...restProps}
+            {...domProps}
         >
             {#if swipeToClose}
                 <!-- Decorative: it adds a gesture, and the close button is the

@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { topLayerOverlay } from "../util/float.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import type { Snippet } from "svelte";
@@ -193,6 +194,9 @@
         footer,
         ...restProps
     }: Props = $props();
+
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("BottomSheet", restProps));
 
     /** Words many components share: a `ZabiStringsProvider` above this one may give them; else English. */
     const common = zabiCommonStrings();
@@ -576,7 +580,7 @@ a background is dropped there, and the grip would be gone. -->
             tabindex="-1"
             data-snap={currentSnap}
             data-dragging={dragging ? "true" : undefined}
-            {...restProps}
+            {...domProps}
             onkeydown={(event) => trapTabKey(panel, event)}
         >
             <!-- The whole header drags the sheet, in both directions.

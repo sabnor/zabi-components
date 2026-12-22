@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import { generateId } from "../util/ssr-safe.js";
     import { onMount, setContext, type Snippet } from 'svelte';
@@ -119,6 +120,9 @@
         children,
         ...restProps
     }: Props = $props();
+
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("Dropdown", restProps));
 
     // An empty name is no name: it falls back to the default.
     const ariaLabel = $derived(ariaLabelAttr || 'Menu');
@@ -603,7 +607,7 @@
     class={cn("relative", fullWidth ? "block w-full min-w-0" : "inline-block", className)}
     data-placement={placement}
     onkeydown={handleKeydown}
-    {...restProps}
+    {...domProps}
 >
     {@render trigger(triggerAria)}
 
