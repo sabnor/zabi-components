@@ -6226,11 +6226,160 @@ pushToast({
                 examples: [
                     {
                         title: "Radio group",
-                        description: "Choose one option",
+                        description: "Choose one option; for several, use CheckboxGroup",
                         code: `<RadioGroup
   legend="Plan"
   options={[{ value: 'a', label: 'Basic' }, { value: 'b', label: 'Pro' }]}
   bind:value
+/>`,
+                    },
+                ],
+            },
+            {
+                name: "CheckboxGroup",
+                category: "molecules",
+                description:
+                    "Fieldset of checkboxes with a legend, a hint and an error; the value is an array of the ticked options.",
+                props: [
+                    {
+                        name: "options",
+                        type: "CheckboxGroupOption[]",
+                        required: true,
+                        defaultValue: "[]",
+                        description:
+                            "value, label, optional description/descriptionSpoken/disabled. A description is tied to the box with aria-describedby and is not part of its name.",
+                    },
+                    {
+                        name: "value",
+                        type: "string[] | undefined",
+                        required: false,
+                        defaultValue: "[]",
+                        description:
+                            "The values of the ticked options, in the order they were ticked (bind:value). undefined may be bound and becomes an empty array.",
+                    },
+                    {
+                        name: "defaultValue",
+                        type: "string[] | undefined",
+                        required: false,
+                        description: "What is ticked while value is undefined, on the server too.",
+                    },
+                    {
+                        name: "name",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Name every box is submitted under in a form: one field per ticked option, as native checkboxes that share a name. Without it the group submits nothing.",
+                    },
+                    {
+                        name: "legend",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description: "The group name, shown as the legend. label is the same prop under the name the fields use; legend wins.",
+                    },
+                    {
+                        name: "label",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description: "The same as legend.",
+                    },
+                    {
+                        name: "aria-label",
+                        type: "string",
+                        required: false,
+                        description: "The group name when no legend is shown. aria-labelledby works too.",
+                    },
+                    {
+                        name: "disabled",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description: "Disables every box in the group.",
+                    },
+                    {
+                        name: "hint",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description: "Help text under the options, read out with the group (aria-describedby).",
+                    },
+                    {
+                        name: "error",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            'An error under the options, announced as an alert and tied to the group with aria-describedby. Every box has aria-invalid and the fieldset data-invalid="true".',
+                    },
+                    {
+                        name: "required",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "At least one option has to be ticked; the same as min 1. A group of boxes cannot say required, so while none is ticked each box that can be ticked does: required with a name (the form does not submit), aria-required without.",
+                    },
+                    {
+                        name: "min",
+                        type: "number",
+                        required: false,
+                        description:
+                            "The least number of options that have to be ticked, said and held as required is. The words that explain it are yours, in error or hint.",
+                    },
+                    {
+                        name: "max",
+                        type: "number",
+                        required: false,
+                        description: "The most options that can be ticked. At that number the boxes that are not ticked are disabled until one is unticked.",
+                    },
+                    {
+                        name: "onchange",
+                        type: "(detail: { value: string[] }) => void",
+                        required: false,
+                        description: "Called with the new value when a person changes it. Not called when the parent sets the value or a form is reset.",
+                    },
+                ],
+                variants: [],
+                examples: [
+                    {
+                        title: "Checkbox group",
+                        description: "Choose any number. Each box is its own Tab stop and Space ticks it; for one choice only use RadioGroup, and for a row of compact choices use ChipGroup",
+                        code: `<CheckboxGroup
+  legend="Days"
+  name="days"
+  options={[
+    { value: 'mon', label: 'Monday' },
+    { value: 'tue', label: 'Tuesday' },
+    { value: 'wed', label: 'Wednesday', description: 'Half day' },
+    { value: 'thu', label: 'Thursday', disabled: true },
+  ]}
+  bind:value
+/>`,
+                    },
+                    {
+                        title: "Required, with a hint and an error",
+                        description: "At least one has to be ticked. The error is yours to set, here after a first try to save",
+                        code: `<CheckboxGroup
+  legend="Reach me by"
+  name="channels"
+  options={channels}
+  bind:value
+  required
+  hint="You can change this later."
+  error={tried && value.length === 0 ? "Choose at least one way to reach you." : ""}
+/>`,
+                    },
+                    {
+                        title: "At most two",
+                        description: "At the limit the other boxes are disabled until one is unticked",
+                        code: `<CheckboxGroup
+  legend="Toppings"
+  options={toppings}
+  bind:value
+  max={2}
+  hint="Up to two."
 />`,
                     },
                 ],
@@ -6347,7 +6496,7 @@ pushToast({
                 examples: [
                     {
                         title: "Radio group",
-                        description: "Choose one",
+                        description: "Choose one; with type checkbox, several. For a list of rows with a legend and an error use CheckboxGroup",
                         code: `<ChipGroup label="Plan" type="radio" name="plan" bind:value>
   <Chip value="basic">Basic</Chip>
   <Chip value="pro">Pro</Chip>

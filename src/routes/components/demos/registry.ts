@@ -5,6 +5,7 @@ import CodeFieldDemo from "./CodeFieldDemo.svelte";
 import NumberFieldDemo from "./NumberFieldDemo.svelte";
 import ModalDemo from "./ModalDemo.svelte";
 import RadioDemo from "./RadioDemo.svelte";
+import CheckboxGroupDemo from "./CheckboxGroupDemo.svelte";
 import SliderDemo from "./SliderDemo.svelte";
 import RatingDemo from "./RatingDemo.svelte";
 import SegmentedControlDemo from "./SegmentedControlDemo.svelte";
@@ -58,6 +59,7 @@ const registry: Record<string, Component<DemoRendererProps>> = {
     CodeField: CodeFieldDemo,
     NumberField: NumberFieldDemo,
     Radio: RadioDemo,
+    CheckboxGroup: CheckboxGroupDemo,
     Slider: SliderDemo,
     Rating: RatingDemo,
     SegmentedControl: SegmentedControlDemo,
