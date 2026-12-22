@@ -168,6 +168,7 @@
         speechBubble = {},
         chip = {},
         chipGroup = {},
+        checkboxGroup = { options: [] },
         button = {},
         card = {},
         checkbox = {},
@@ -220,7 +221,7 @@
 <SpeechBubble {...speechBubble} />
 <Chip {...chip} />
 <ChipGroup {...chipGroup} />
-{#if checkboxGroup}<CheckboxGroup {...checkboxGroup} />{/if}
+<CheckboxGroup {...checkboxGroup} />
 <Button {...button} />
 <Card {...card} />
 <Checkbox {...checkbox} />
