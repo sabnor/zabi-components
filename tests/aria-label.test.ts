@@ -98,7 +98,11 @@ describe("beyond the root element", () => {
 
     it("ActionPanel: its own name unless one is given", () => {
         const plain = render(ActionPanel, { props: { title: "Billing", description: "Invoices", href: "/billing" } });
-        expect(names("a")).toEqual(["Open Billing"]);
+        // No aria-label of its own making: the name is what the panel shows,
+        // so the visible text is in it (WCAG 2.5.3). It used to be "Open Billing",
+        // which left the description out of the name.
+        expect(names("a")).toEqual([null]);
+        expect(document.querySelector("a")?.textContent?.replace(/\s+/g, " ").trim()).toBe("Billing Invoices");
         plain.unmount();
         render(ActionPanel, { props: { title: "Billing", description: "Invoices", href: "/billing", "aria-label": "Go to billing" } });
         expect(names("a")).toEqual(["Go to billing"]);

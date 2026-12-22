@@ -14,7 +14,11 @@
         loading?: boolean;
         badgeText?: string;
         badgeVariant?: ExtendedSemanticVariant;
-        /** Overrides the default accessible name for the clickable region. */
+        /**
+         * Names the panel in place of its content. Without it the name is what
+         * the panel shows: the title, the description and the badge. A name
+         * given here should start with the title (WCAG 2.5.3).
+         */
         "aria-label"?: string;
         class?: string;
         target?: HTMLAnchorElement["target"];
@@ -41,9 +45,6 @@
 
     const isDisabled = $derived(disabled || loading);
 
-    const computedAriaLabel = $derived(
-        ariaLabel ?? (href ? `Open ${title}` : title),
-    );
 
     const baseClasses =
         "group focus-ring focus-ring--muted block rounded-container border border-border bg-card p-6 text-left transition-colors duration-(--duration-base)";
@@ -102,7 +103,7 @@
     <a
         class={panelClasses}
         href={isDisabled ? undefined : href}
-        aria-label={computedAriaLabel}
+        aria-label={ariaLabel}
         aria-disabled={isDisabled ? "true" : undefined}
         aria-busy={loading ? "true" : undefined}
         tabindex={isDisabled ? -1 : undefined}
@@ -116,7 +117,7 @@
     <button
         type="button"
         class={panelClasses}
-        aria-label={computedAriaLabel}
+        aria-label={ariaLabel}
         aria-busy={loading ? "true" : undefined}
         disabled={isDisabled}
         onclick={onclick}
