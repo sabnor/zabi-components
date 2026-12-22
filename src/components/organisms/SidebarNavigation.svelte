@@ -74,8 +74,6 @@
         emptyStateActionLabel?: string;
         onnavigate?: (item: SidebarNavigationItem, event: MouseEvent) => void;
         onsearchclick?: () => void;
-        onlogout?: () => void;
-        onthemetoggle?: (nextIsLightMode: boolean) => void;
         onemptystateaction?: () => void;
         onprofileclick?: (event?: MouseEvent) => void;
         profilePanelOpen?: boolean;
@@ -136,8 +134,6 @@
         emptyStateActionLabel = "Add navigation item",
         onnavigate,
         onsearchclick,
-        onlogout,
-        onthemetoggle,
         onemptystateaction,
         onprofileclick,
         profilePanelOpen = false,
@@ -625,8 +621,6 @@
         {showThemeToggle}
         {lightModeLabel}
         bind:isLightMode
-        onlogout={onlogout}
-        onthemetoggle={onthemetoggle}
         onprofileclick={onprofileclick}
         {profilePanelOpen}
         {profilePanelControlsId}

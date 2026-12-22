@@ -1,7 +1,8 @@
 # Migrating from 9 to 10
 
 10.0 removes the older name of every prop that had two, the members of the exported types that were never props,
-and Textarea's `size`. Nothing else changes: no token, no `exports` path, no string key, and the CSS output is the
+Textarea's `size`, and two callbacks of SidebarFooter and SidebarNavigation that nothing ever called. Nothing else
+changes: no token, no `exports` path, no string key, and the CSS output is the
 same. A page that already uses the new names looks and behaves in 10.0 as it did in 9.2.0.
 
 The full list is under [Breaking in the changelog's entry for 10.0](../CHANGELOG.md#breaking). This page is the
@@ -81,6 +82,9 @@ Lines marked `!`, with the file and line. `--check` exits 1 while there is one.
 
 - **Modal `onclick`.** Not a rename: see [Modal](#modal-onclick-is-now-onclose) below.
 - **Textarea `size`.** Remove it: see [Textarea](#textarea-has-no-size).
+- **`onlogout` and `onthemetoggle` on SidebarFooter and SidebarNavigation**, also written `onLogout` and
+  `onThemeToggle`. Not a rename: see
+  [SidebarFooter and SidebarNavigation](#sidebarfooter-and-sidebarnavigation-have-no-onlogout-or-onthemetoggle).
 - **Both names on one tag**, for example `className` and `class`. Put the two values in the new one.
 - **A member of an exported type that was never a prop**, in an object typed as that interface: see
   [Types](#types).
@@ -125,20 +129,45 @@ Your own variable keeps its name. The `trigger` snippet of SidebarShell and Side
 |---|---|---|
 | Select | `onEmptyStateAction` | `onemptystateaction` |
 | Dropdown | `onOptionClick` | `onoptionclick` |
-| SidebarFooter | `onLogout`, `onThemeToggle`, `onProfileClick` | `onlogout`, `onthemetoggle`, `onprofileclick` |
+| SidebarFooter | `onProfileClick` | `onprofileclick` |
 | SidebarAccountPanel | `onThemeToggle`, `onThemeModeChange`, `onLogout`, `onAccount`, `onClose` | `onthemetoggle`, `onthememodechange`, `onlogout`, `onaccount`, `onclose` |
-| SidebarNavigation | `onNavigate`, `onSearchClick`, `onLogout`, `onThemeToggle`, `onEmptyStateAction`, `onProfileClick` | `onnavigate`, `onsearchclick`, `onlogout`, `onthemetoggle`, `onemptystateaction`, `onprofileclick` |
+| SidebarNavigation | `onNavigate`, `onSearchClick`, `onEmptyStateAction`, `onProfileClick` | `onnavigate`, `onsearchclick`, `onemptystateaction`, `onprofileclick` |
 | SidebarPanel | `onSelect`, `onClose`, `onEmptyStateAction` | `onselect`, `onclose`, `onemptystateaction` |
 
 ```svelte
 <!-- 9 -->
-<SidebarNavigation {items} onNavigate={go} onLogout={signOut} />
+<SidebarNavigation {items} onNavigate={go} onSearchClick={openSearch} />
 
 <!-- 10 -->
-<SidebarNavigation {items} onnavigate={go} onlogout={signOut} />
+<SidebarNavigation {items} onnavigate={go} onsearchclick={openSearch} />
 ```
 
 The arguments are the same.
+
+### SidebarFooter and SidebarNavigation have no `onlogout` or `onthemetoggle`
+
+Both are removed from these two components, as `onLogout` and `onThemeToggle` and under the lowercase names. Nothing
+ever called them: SidebarFooter draws the profile button alone, and SidebarNavigation only handed the two to its
+footer. A handler passed there never ran, in any 9.x release.
+
+The sign-out row and the theme row are in SidebarAccountPanel, the panel you render in the `profilePanel` snippet.
+Its `onlogout`, `onthemetoggle` and `onthememodechange` are called, and are not changed. Pass the handlers there.
+
+```svelte
+<!-- 9: accepted, never called -->
+<SidebarNavigation {items} onLogout={signOut} onThemeToggle={setLight} {profilePanel} />
+
+<!-- 10 -->
+{#snippet profilePanel()}
+    <SidebarAccountPanel onlogout={signOut} onthemetoggle={setLight} onclose={closePanel} />
+{/snippet}
+
+<SidebarNavigation {items} {profilePanel} />
+```
+
+An app whose panel already has the two only deletes them from the sidebar tag. The codemod marks each line with
+`!` and does not rewrite it. In a dev build, one still passed from untyped code is kept off the DOM and reported
+once: `"onlogout" was removed in 10.0. It was never called; use SidebarAccountPanel's "onlogout".`
 
 ### `ariaLabel` is now `aria-label`
 

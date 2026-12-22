@@ -1,16 +1,18 @@
 import { isDevBuild } from "./app-shell.js";
 
 /**
- * The prop names that 10.0 removed, by component, each with the name that
- * replaces it. One row per row of the tables in CHANGELOG.md § 10.0.0
- * "Breaking"; `tests/removed-props.test.ts` reads those tables and fails when
- * the two differ.
+ * The prop names that 10.0 removed, by component. Most have a name that
+ * replaces them, a string here. A prop that went with no replacement on the
+ * same component carries `{ instead }`: the sentence that says what to do.
+ * One row per row of the tables in CHANGELOG.md § 10.0.0 "Breaking";
+ * `tests/removed-props.test.ts` reads those tables and fails when the two
+ * differ.
  *
  * TypeScript reports a removed name in typed code. From untyped code it
  * arrives as an unknown prop and would fail without a word: `isOpen` leaves
  * an overlay closed, `className` becomes a `classname` attribute, a camelCase
  * callback is never called. `withoutRemovedProps` keeps such a name off the
- * DOM, and a dev build says which name to use.
+ * DOM, and a dev build says which name to use, or what to do instead.
  *
  * Not here: Textarea `size`, and the members of `zabi-components/types` that
  * were never props of their component.
@@ -20,7 +22,25 @@ const OPEN = { isOpen: "open" } as const;
 const CLASS = { className: "class" } as const;
 const LABEL = { ariaLabel: "aria-label" } as const;
 
-export const REMOVED_PROPS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+/** The name that replaces a removed one, or what to do when nothing on the component does. */
+export type RemovedProp = string | { readonly instead: string };
+
+/**
+ * SidebarFooter draws the profile button alone, so nothing ever called these
+ * two, in either spelling; SidebarNavigation only handed them to its footer.
+ * The sign-out row and the theme row are in SidebarAccountPanel.
+ */
+const neverCalled = (name: string): RemovedProp => ({
+    instead: `It was never called; use SidebarAccountPanel's "${name}".`,
+});
+const NEVER_CALLED = {
+    onLogout: neverCalled("onlogout"),
+    onlogout: neverCalled("onlogout"),
+    onThemeToggle: neverCalled("onthemetoggle"),
+    onthemetoggle: neverCalled("onthemetoggle"),
+} as const;
+
+export const REMOVED_PROPS: Readonly<Record<string, Readonly<Record<string, RemovedProp>>>> = {
     ActionPanel: { ...LABEL, ...CLASS },
     Alert: CLASS,
     BottomSheet: OPEN,
@@ -64,8 +84,7 @@ export const REMOVED_PROPS: Readonly<Record<string, Readonly<Record<string, stri
     // No rest props: only reported.
     SidebarFooter: {
         ...CLASS,
-        onLogout: "onlogout",
-        onThemeToggle: "onthemetoggle",
+        ...NEVER_CALLED,
         onProfileClick: "onprofileclick",
     },
     // No rest props: only reported.
@@ -76,8 +95,7 @@ export const REMOVED_PROPS: Readonly<Record<string, Readonly<Record<string, stri
         ...CLASS,
         onNavigate: "onnavigate",
         onSearchClick: "onsearchclick",
-        onLogout: "onlogout",
-        onThemeToggle: "onthemetoggle",
+        ...NEVER_CALLED,
         onEmptyStateAction: "onemptystateaction",
         onProfileClick: "onprofileclick",
     },
@@ -93,7 +111,11 @@ export const REMOVED_PROPS: Readonly<Record<string, Readonly<Record<string, stri
     TopNavbar: { ...LABEL, ...CLASS },
 };
 
-/** Every removed name, once: what docs and samples must not show as a prop. */
+/**
+ * Every removed name, once: what docs and samples must not show as a prop.
+ * `onlogout` and `onthemetoggle` are among them and are still props of
+ * SidebarAccountPanel, as `onclick` is still an attribute everywhere but Modal.
+ */
 export const REMOVED_PROP_NAMES: readonly string[] = [
     ...new Set(Object.values(REMOVED_PROPS).flatMap((names) => Object.keys(names))),
 ];
@@ -101,11 +123,12 @@ export const REMOVED_PROP_NAMES: readonly string[] = [
 /** `Component name`, so each is reported once per page load (once per process on the server). */
 const reported = new Set<string>();
 
-function report(component: string, name: string, replacement: string): void {
+function report(component: string, name: string, removed: RemovedProp): void {
     const key = `${component} ${name}`;
     if (reported.has(key)) return;
     reported.add(key);
-    console.warn(`[zabi-components] <${component}>: "${name}" was removed in 10.0. Use "${replacement}".`);
+    const what = typeof removed === "string" ? `Use "${removed}".` : removed.instead;
+    console.warn(`[zabi-components] <${component}>: "${name}" was removed in 10.0. ${what}`);
 }
 
 /**
