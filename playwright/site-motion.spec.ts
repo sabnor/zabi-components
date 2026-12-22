@@ -95,11 +95,16 @@ test.describe("reduced motion", () => {
     test("every section of the home page is visible without scrolling to it", async ({ page }) => {
         await gotoHydrated(page, "/");
         for (const name of [
-            /^Accessible Svelte/,
-            /^New in/,
-            "Small parts that add up to whole screens.",
-            "Change a few tokens. Every component follows.",
+            /^Svelte components built for phone screens/,
+            "The phone details are handled inside the components.",
+            "A brand color that fails contrast stops the build.",
+            "Replace the built-in words from one place.",
+            "Update one package, not copied files.",
             "The details you would otherwise write yourself.",
+            "Docs for coding agents ship in the package.",
+            "Small parts that add up to whole screens.",
+            /^Added in/,
+            "What it does not do.",
             "Running in three steps.",
             "Start with one component.",
         ]) {
@@ -149,9 +154,12 @@ test("nothing is hidden while the scripts are still loading", async ({ page }) =
     // The entrance is CSS and has run by now; reveals further down are
     // scroll-driven, so each block is checked where a reader would see it.
     for (const name of [
-        /^New in/,
-        "Small parts that add up to whole screens.",
+        "The phone details are handled inside the components.",
+        "Replace the built-in words from one place.",
         "The details you would otherwise write yourself.",
+        "Small parts that add up to whole screens.",
+        /^Added in/,
+        "What it does not do.",
         "Start with one component.",
     ]) {
         const heading = page.getByRole("heading", { name });
