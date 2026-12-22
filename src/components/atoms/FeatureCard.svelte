@@ -20,7 +20,7 @@
 </script>
 
 <article
-    class={cn("flex flex-col gap-3 p-6 rounded-container bg-surface-1 border border-border transition-colors duration-200 hover:border-border-medium", className)}
+    class={cn("flex flex-col gap-3 p-6 rounded-container bg-surface-1 border border-border transition-colors duration-(--duration-moderate) hover:border-border-medium", className)}
 >
     {#if Icon}
         <span

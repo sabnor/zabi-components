@@ -283,7 +283,7 @@
             text-label
             cursor-pointer
             transition-colors
-            duration-200
+            duration-(--duration-moderate)
             active:scale-[0.96]
             disabled:opacity-50
             disabled:cursor-not-allowed

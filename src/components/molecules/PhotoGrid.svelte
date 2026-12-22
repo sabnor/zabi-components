@@ -310,7 +310,7 @@
      * from the corner they are rounded for.
      */
     const tileButton =
-        "focus-ring relative block size-full cursor-pointer overflow-hidden rounded-container bg-(--color-surface-2) transition-[outline-color,scale] duration-150 motion-reduce:transition-none";
+        "focus-ring relative block size-full cursor-pointer overflow-hidden rounded-container bg-(--color-surface-2) transition-[outline-color,scale] duration-(--duration-base) motion-reduce:transition-none";
 </script>
 
 <div
@@ -353,7 +353,7 @@
                 on a phone it has not (Z-136). -->
                 <button
                     type="button"
-                    class="focus-ring flex size-full cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-container border border-dashed border-control-border bg-transparent p-1 text-center text-xs font-medium text-body transition-colors duration-150 hover:bg-surface-hover active:bg-surface-active motion-reduce:transition-none"
+                    class="focus-ring flex size-full cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-container border border-dashed border-control-border bg-transparent p-1 text-center text-xs font-medium text-body transition-colors duration-(--duration-base) hover:bg-surface-hover active:bg-surface-active motion-reduce:transition-none"
                     aria-label={text.addPhoto}
                     aria-describedby={describedKey === ADD_KEY ? hintId : undefined}
                     tabindex={tabbableKey === ADD_KEY ? 0 : -1}
@@ -420,7 +420,7 @@
                             decoding="async"
                             draggable="false"
                             class={cn(
-                                "relative size-full object-cover transition-opacity duration-200 motion-reduce:transition-none",
+                                "relative size-full object-cover transition-opacity duration-(--duration-moderate) motion-reduce:transition-none",
                                 loaded.includes(source) ? "opacity-100" : "opacity-0",
                             )}
                             onload={() => markLoaded(source)}
@@ -503,7 +503,7 @@
                         class={cn(
                             cornerMark,
                             TOUCH_HIT_AREA,
-                            "focus-ring bottom-[4px] start-[4px] size-7 cursor-pointer border border-control-border bg-surface-overlay text-body transition-colors duration-150 hover:text-headline motion-reduce:transition-none",
+                            "focus-ring bottom-[4px] start-[4px] size-7 cursor-pointer border border-control-border bg-surface-overlay text-body transition-colors duration-(--duration-base) hover:text-headline motion-reduce:transition-none",
                         )}
                         aria-label={text.retryUpload(name)}
                         {tabindex}
@@ -522,7 +522,7 @@
                         class={cn(
                             cornerMark,
                             TOUCH_HIT_AREA,
-                            "focus-ring bottom-[4px] end-[4px] size-7 cursor-pointer border border-control-border bg-surface-overlay text-body transition-colors duration-150 hover:text-headline motion-reduce:transition-none",
+                            "focus-ring bottom-[4px] end-[4px] size-7 cursor-pointer border border-control-border bg-surface-overlay text-body transition-colors duration-(--duration-base) hover:text-headline motion-reduce:transition-none",
                         )}
                         aria-label={text.openPhoto(name)}
                         {tabindex}

@@ -262,7 +262,7 @@
         size={16}
         aria-hidden="true"
         class={cn(
-            "shrink-0 text-description transition-transform duration-150 motion-reduce:transition-none",
+            "shrink-0 text-description transition-transform duration-(--duration-base) motion-reduce:transition-none",
             isOpen && "rotate-180",
         )}
     />
@@ -313,7 +313,7 @@
                 data-collapsible-trigger=""
                 onclick={handleSummaryClick}
                 class={cn(
-                    "focus-ring block w-full cursor-pointer list-none rounded-control text-start text-sm font-medium text-headline transition-colors duration-150 hover:bg-surface-hover active:bg-surface-active motion-reduce:transition-none [&::-webkit-details-marker]:hidden",
+                    "focus-ring block w-full cursor-pointer list-none rounded-control text-start text-sm font-medium text-headline transition-colors duration-(--duration-base) hover:bg-surface-hover active:bg-surface-active motion-reduce:transition-none [&::-webkit-details-marker]:hidden",
                     disabled &&
                         "pointer-events-none cursor-not-allowed opacity-50 hover:bg-transparent active:bg-transparent",
                     triggerClass,

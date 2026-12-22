@@ -88,6 +88,16 @@ const rawBackdropRegex =
 const halfStepSpacingRegex =
     /(?<![\w-])(?:[a-z-]+:)*(?:gap|gap-x|gap-y|space-x|space-y|p|px|py|pt|pb|pl|pr|ps|pe)-\d*\.\d+(?![\w-])/g;
 
+/**
+ * Reduced motion works by setting the duration tokens to zero (app.css,
+ * `prefers-reduced-motion`). A literal `duration-200` is not a token, so the
+ * transition keeps running for someone who asked for none. Use
+ * `duration-(--duration-base | --duration-moderate | --duration-slow)`.
+ * A literal is allowed on a line that turns the motion off itself with a
+ * `motion-reduce:` class (the toast countdown bar, whose length is the time).
+ */
+const rawDurationRegex = /(?<![\w-])(?:[a-z-]+:)*duration-\d+(?![\w-])/g;
+
 /** Raw Tailwind default-palette utilities (e.g. `bg-red-500`) bypass semantic tokens. */
 const paletteClassRegex =
     /(?<![\w-])(?:[a-z]+:)*(?:bg|text|border(?:-[trblxy])?|ring|ring-offset|outline|fill|stroke|from|via|to|divide|shadow|accent|caret|decoration|placeholder)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-\d{2,3}\b/g;
@@ -176,6 +186,18 @@ function scanForViolations() {
                 value: match[0],
                 line: line.trim(),
                 hint: "elevation is two steps: shadow-sm (raised) or shadow-lg (floating); shadow-none for none",
+            });
+        }
+        while ((match = rawDurationRegex.exec(content)) !== null) {
+            const lineNumber = getLineNumber(content, match.index);
+            const line = content.split("\n")[lineNumber - 1] || "";
+            if (isCommentLine(line) || line.includes("motion-reduce:")) continue;
+            violations.push({
+                file,
+                lineNumber,
+                value: match[0],
+                line: line.trim(),
+                hint: "use a duration token, e.g. duration-(--duration-base): reduced motion zeroes the tokens, not literals",
             });
         }
         while ((match = rawBackdropRegex.exec(content)) !== null) {

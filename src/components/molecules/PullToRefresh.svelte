@@ -238,7 +238,7 @@
     <div
         class={cn(
             "flex items-end justify-center overflow-hidden text-sm text-description",
-            pulled === null && "transition-[height] duration-200 ease-out motion-reduce:transition-none",
+            pulled === null && "transition-[height] duration-(--duration-moderate) ease-out motion-reduce:transition-none",
         )}
         style:height="{indicatorHeight}px"
         aria-hidden="true"
@@ -252,7 +252,7 @@
             {:else}
                 <ArrowDown
                     size={16}
-                    class={cn("transition-transform duration-150 motion-reduce:transition-none", armed && "rotate-180")}
+                    class={cn("transition-transform duration-(--duration-base) motion-reduce:transition-none", armed && "rotate-180")}
                 />
                 <span>{armed ? text.release : text.pull}</span>
             {/if}

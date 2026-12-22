@@ -296,7 +296,7 @@
         style:max-inline-size="{sizing.maxRem}rem"
         style:min-inline-size="{sizing.minEm}em"
         class={cn(
-            "flex flex-1 items-center justify-center rounded-control border bg-input font-medium text-body tabular-nums transition-colors duration-150",
+            "flex flex-1 items-center justify-center rounded-control border bg-input font-medium text-body tabular-nums transition-colors duration-(--duration-base)",
             sizing.box,
             sizing.text,
             variantClass,

@@ -390,7 +390,7 @@
                     <button
                         type="button"
                         class={cn(
-                            "focus-ring relative block size-full cursor-pointer overflow-hidden rounded-container border bg-surface-2 transition-colors duration-150 motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50",
+                            "focus-ring relative block size-full cursor-pointer overflow-hidden rounded-container border bg-surface-2 transition-colors duration-(--duration-base) motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50",
                             on
                                 ? "border-2 border-action-primary"
                                 : "border-border enabled:hover:border-border-medium enabled:active:scale-[0.98]",
@@ -472,7 +472,7 @@
                         miss no longer toggles the selection. -->
                         <button
                             type="button"
-                            class="media-grid-delete focus-ring focus-ring--danger absolute end-1 top-1 flex size-7 cursor-pointer before:absolute before:hidden before:-inset-[9px] before:content-[''] pointer-coarse:before:block items-center justify-center rounded-control border border-border-overlay bg-surface-overlay text-body transition-colors duration-150 enabled:hover:text-error-text motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50"
+                            class="media-grid-delete focus-ring focus-ring--danger absolute end-1 top-1 flex size-7 cursor-pointer before:absolute before:hidden before:-inset-[9px] before:content-[''] pointer-coarse:before:block items-center justify-center rounded-control border border-border-overlay bg-surface-overlay text-body transition-colors duration-(--duration-base) enabled:hover:text-error-text motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50"
                             aria-label={text.deleteLabel(label)}
                             {tabindex}
                             {disabled}

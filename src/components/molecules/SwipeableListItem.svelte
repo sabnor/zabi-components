@@ -281,7 +281,7 @@
         class={cn(
             // Towards the inline start: to the left, or to the right in a right-to-left page.
             "flex touch-pan-y items-stretch [--swipeable-direction:-1] rtl:[--swipeable-direction:1]",
-            dragged === null && "transition-transform duration-200 ease-out motion-reduce:transition-none",
+            dragged === null && "transition-transform duration-(--duration-moderate) ease-out motion-reduce:transition-none",
         )}
         style:transform="translateX(calc({shift} * var(--swipeable-direction, -1)))"
         onpointerdown={handlePointerDown}
