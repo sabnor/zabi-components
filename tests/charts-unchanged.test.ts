@@ -1,7 +1,7 @@
 import { cleanup, render } from "@testing-library/svelte";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import BarChart from "../src/components/molecules/BarChart.svelte";
 import LineChart from "../src/components/molecules/LineChart.svelte";
@@ -63,9 +63,13 @@ describe("LineChart and BarChart without the props 10.0 added", () => {
     });
 
     const recorded = existsSync(FIXTURE) ? (JSON.parse(readFileSync(FIXTURE, "utf8")) as Record<string, string>) : {};
-    let now: Record<string, string> | undefined;
+    /* All the cases are rendered once, before the comparisons, with time of their own: twenty-four charts
+       take a while on a machine that is running other suites, and that is not what any one comparison measures. */
+    let now: Record<string, string> = {};
+    beforeAll(() => {
+        now = drawn();
+    }, 120_000);
     it.each(Object.keys(recorded))("%s is drawn as it was", (title) => {
-        now ??= drawn();
         expect(now[title]).toBe(recorded[title]);
     });
 });

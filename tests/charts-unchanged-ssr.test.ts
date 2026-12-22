@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { render as renderOnServer } from "svelte/server";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import BarChart from "../src/components/molecules/BarChart.svelte";
 import LineChart from "../src/components/molecules/LineChart.svelte";
@@ -51,9 +51,13 @@ describe("LineChart and BarChart without the props 10.0 added (server render)", 
         for (const html of Object.values(recorded)) expect(html).toContain("<figure");
     });
 
-    let now: Record<string, string> | undefined;
+    /* All the cases are rendered once, before the comparisons, with time of their own: twenty-four charts
+       take a while on a machine that is running other suites, and that is not what any one comparison measures. */
+    let now: Record<string, string> = {};
+    beforeAll(() => {
+        now = sent();
+    }, 120_000);
     it.each(Object.keys(recorded))("%s is sent as it was", (title) => {
-        now ??= sent();
         expect(now[title]).toBe(recorded[title]);
     });
 });
