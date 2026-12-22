@@ -4,7 +4,7 @@
     import Badge from "../../components/atoms/Badge.svelte";
     import Heading from "../../components/atoms/Heading.svelte";
     import Text from "../../components/atoms/Text.svelte";
-    import { CHANGELOG_URL, GITHUB_URL, NPM_URL, STORYBOOK_URL, SITE_NAME, VERSION } from "./content";
+    import { CHANGELOG_URL, GITHUB_URL, NPM_URL, STORYBOOK_URL, SITE_NAME, TAGLINE, VERSION } from "./content";
 
     interface FooterLink {
         label: string;
@@ -53,7 +53,7 @@
                     <Badge size="sm">v{VERSION}</Badge>
                 </div>
                 <Text size="sm" tone="description" class="mt-3"
-                    >Accessible Svelte 5 components, themed by tokens.</Text
+                    >{TAGLINE}</Text
                 >
             </div>
 

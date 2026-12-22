@@ -30,6 +30,7 @@
         NPM_URL,
         SITE_NAME,
         SITE_URL,
+        TAGLINE,
         VERSION,
     } from "./content";
 
@@ -57,8 +58,7 @@
         `${SITE_URL}${$page.url.pathname === "/" ? "/" : $page.url.pathname.replace(/\/$/, "")}`,
     );
     const image = `${SITE_URL}/og.png`;
-    const imageAlt =
-        "Zabi Components: accessible Svelte 5 components, themed by tokens.";
+    const imageAlt = `${SITE_NAME}: ${TAGLINE}`;
 
     /**
      * SoftwareSourceCode rather than SoftwareApplication: the latter only earns

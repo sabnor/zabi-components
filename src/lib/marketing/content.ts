@@ -20,6 +20,17 @@ export const MIGRATING_URL = `${GITHUB_URL}/blob/main/docs/MIGRATING-10.md`;
  */
 export const STORYBOOK_URL = "/storybook/index.html";
 
+/** The site's one line about the library: the home page headline, the footer and the sharing image. */
+export const TAGLINE = "Svelte components built for phone screens, with checks you can run.";
+/**
+ * How many components there are, as the site says it. The export list and
+ * the catalog count different things, so the figure is rounded on purpose.
+ */
+export const ABOUT_COUNT = "about 95";
+
+/** A file in the repository, as a link to GitHub. */
+export const repoFile = (file: string) => `${GITHUB_URL}/blob/main/${file}`;
+
 export interface Layer {
     id: ComponentMetadata["category"];
     title: string;
@@ -171,6 +182,54 @@ export interface Guarantee {
     body: string;
 }
 
+/** What the phone section says the components do, each naming where it happens. */
+export const phoneBehaviours: Guarantee[] = [
+    {
+        title: "Safe areas",
+        body: "AppShell, AppBar, BottomTabBar, BottomSheet and StickyActionBar keep clear of the notch and the home indicator.",
+    },
+    {
+        title: "Touch targets",
+        body: "On a touch screen a control takes a press across 44 by 44px. Nothing changes for a mouse.",
+    },
+    {
+        title: "A control for every gesture",
+        body: "A sheet can be dragged, and everything a drag does also has a button or a key.",
+    },
+    {
+        title: "Lists open as sheets",
+        body: "Select opens its list in a sheet on a touch screen narrower than 640px, and under the field everywhere else.",
+    },
+    {
+        title: "Above the keyboard",
+        body: "A sheet, drawer or dialog stays above the on-screen keyboard while you type in it.",
+    },
+    {
+        title: "Reduced motion",
+        body: "Sheets, toasts and reveals stop moving when the system asks for reduced motion.",
+    },
+];
+
+/** What the library does not do, said where a visitor would otherwise assume it. */
+export const limits: Guarantee[] = [
+    {
+        title: "No data grid",
+        body: "Table is a styled table with sortable headers and row selection. It has no column definitions, filtering, column resizing or virtualisation.",
+    },
+    {
+        title: "No translations",
+        body: "The built-in words are English. You supply them for any other language.",
+    },
+    {
+        title: "No review from outside",
+        body: "The checks are automated. No person has gone through the components with a screen reader or on a physical phone.",
+    },
+    {
+        title: "Right-to-left is not checked",
+        body: "The styles use logical properties, but no component has been checked in a right-to-left layout.",
+    },
+];
+
 export const guarantees: Guarantee[] = [
     {
         title: "Labels and messages",
@@ -223,3 +282,34 @@ export const quickStart = [
 <Button onclick={() => console.log(name)}>Save</Button>`,
     },
 ];
+
+/** The strings provider as an app would write it, shown beside the demo on the home page. */
+export const stringsSnippet = `<script lang="ts">
+  import { ZabiStringsProvider, type ZabiStrings } from "zabi-components";
+
+  let { children } = $props();
+
+  const sv: ZabiStrings = {
+    common: { close: "Stäng" },
+    pagination: {
+      previous: "Föregående",
+      next: "Nästa",
+      status: (page, total) => \`Sida \${page} av \${total}\`,
+    },
+    fileUpload: { prompt: "Välj en fil eller släpp den här" },
+    select: { placeholder: "Välj ett alternativ" },
+  };
+</script>
+
+<ZabiStringsProvider strings={sv}>
+  {@render children()}
+</ZabiStringsProvider>`;
+
+/** The theme generator with its contrast gate on, as THEMING.md gives it. */
+export const THEME_COMMAND =
+    'npx zabi-theme --brand "#C17B00" --neutral "#78716c" --strict --out src/lib/brand.generated.css';
+/** What the generator prints for a role pair below AA (THEMING.md, "Warnings"). */
+export const THEME_WARNING =
+    "zabi-theme: warning: light · on-brand label on primary: #2f1b00 on #9b6200 is 3.24:1, needs 4.5:1 (--color-on-brand on --color-action-primary)";
+/** Lists the package's runtime dependencies from the registry. */
+export const DEPENDENCIES_COMMAND = "npm view zabi-components dependencies";
