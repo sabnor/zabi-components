@@ -127,10 +127,13 @@ commit does, the release is a major.
 
 - No breaking change to props, exports, tokens, string keys or documented data attributes in 10.x. If a change
   needs one, it waits for 11.0, or the old form stays next to the new one as a deprecated alias.
-- No intentional restyle in 10.x.
+- No intentional change to how a component looks in 10.x.
 - A deprecated name stays for one full major. One deprecated in 10.x is not removed in 11.0; it is still there in
   every 11.x release.
-- Every major ships a codemod. A removal or rename goes into `codemod/` as a transform named after the major
+
+For every major:
+
+- A codemod ships with it. A removal or rename goes into `codemod/` as a transform named after the major
   (`v10` is the first), with its cases in `tests/codemod.test.js`, in the commit that makes the change.
 
 An accessibility fix that needs a markup change may land in a minor. List it in the changelog entry of that

@@ -7,9 +7,12 @@ All notable changes to this project will be documented in this file.
 From 10.0.0, for every 10.x release:
 
 - **No breaking change** to props, exports, tokens, string keys or documented data attributes.
-- **No intentional restyle.**
+- **No intentional change to how a component looks.**
 - **A deprecated name stays for one full major.** A name deprecated in 10.x still works in every 11.x release.
-- **Every major ships a codemod** that rewrites what can be rewritten and reports the rest. For 10.0 that is
+
+For every major:
+
+- **A codemod ships with it** that rewrites what can be rewritten and reports the rest. For 10.0 that is
   `zabi-codemod v10`: see [docs/MIGRATING-10.md](./docs/MIGRATING-10.md).
 
 One exception: an accessibility fix that needs a markup change may land in a minor. Each one is listed in this
@@ -204,7 +207,7 @@ removed with the rest, and `ButtonProps.variant` is `ButtonVariant`, as on the c
 ### Added
 
 - **`zabi-codemod`**, a second bin next to `zabi-theme`. `npx zabi-codemod v10 src` rewrites every rename in the
-  tables above in the `.svelte`, `.ts` and `.js` files under `src`: on a tag (`isOpen={…}`, `{isOpen}`,
+  tables above in the `.svelte`, `.ts`, `.js`, `.mts` and `.mjs` files under `src`: on a tag (`isOpen={…}`, `{isOpen}`,
   `bind:isOpen`), and in a props object passed to `mount`, `hydrate` or `render`, typed as the component's props, or
   given as `args` in a Storybook file. It touches a component only when it can follow the name to an import from
   `zabi-components` (also aliased, as a namespace, or from `/atoms`, `/molecules`, `/organisms`), so a same-named

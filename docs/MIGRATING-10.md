@@ -14,11 +14,10 @@ order to do it in.
 npm install zabi-components@9.2.0                      # 1. the last 9.x: both names work
 npx -p zabi-components@10 zabi-codemod v10 src --dry   # 2. see what would change
 npx -p zabi-components@10 zabi-codemod v10 src         # 3. change it
-npm run check && npm test                              # 4. your own checks, still on 9.2.0
-npm install zabi-components@10                         # 5. upgrade
+# 4. fix the lines it marked `!`, and read the ones it marked `?`
+npm run check && npm test                              # 5. your own checks, still on 9.2.0
+npm install zabi-components@10                         # 6. upgrade
 ```
-
-Then fix the lines the codemod marked with `!`, and read the ones marked with `?`.
 
 ## Do it on 9.2.0 first
 
@@ -51,7 +50,7 @@ zabi-codemod <transform> <path> [<path> ...] [--dry | --check] [--from <specifie
 | Argument | What it does |
 |---|---|
 | `v10` | The transform: 9 → 10. |
-| `<path>` | A directory or a file. It reads `.svelte`, `.ts` and `.js` files, and skips `node_modules`, `dist`, `build` and directories whose name starts with a dot. Name `tests` or `.storybook` as well if you keep stories and tests outside `src`. |
+| `<path>` | A directory or a file. It reads `.svelte`, `.ts`, `.js`, `.mts` and `.mjs` files, and skips `node_modules`, `dist`, `build`, `coverage`, `storybook-static` and directories whose name starts with a dot. Name `tests` or `.storybook` as well if you keep stories and tests outside `src`. |
 | `--dry` | Changes nothing. Prints each line that would change, before and after. |
 | `--check` | Changes nothing. Exits 1 while a rewrite is pending or a line needs a change by hand, 0 otherwise. Put it in a pre-merge check to keep old names from coming back. |
 | `--from <specifier>` | Treats imports from this module as imports from `zabi-components`. For an app that re-exports the components from a file of its own: `--from '$lib/ui'`. |
@@ -102,7 +101,7 @@ fine stays in your code.
 - Type-level references such as `ModalProps['isOpen']`.
 
 `svelte-check` reports every old name still passed to a component in typed code, and every removed type member.
-Run it after the upgrade; it is the second net.
+Run it after the upgrade. It catches what the codemod could not see.
 
 ## Each change
 
