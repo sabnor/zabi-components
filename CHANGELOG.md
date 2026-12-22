@@ -27,8 +27,8 @@ renamed. Some props gain a new name and keep the old one as a deprecated alias; 
 
   | Where | Was | Is |
   |---|---|---|
-  | `logoutLabel` on SidebarNavigation, SidebarAccountPanel | "Logout", "Log out" | "Sign out" |
-  | Toaster `strings.dismiss`, Toast `closeLabel` | "Dismiss notification" | "Close notification" |
+  | SidebarAccountPanel `logoutLabel` | "Log out" | "Sign out" |
+  | Toaster `strings.dismiss` | "Dismiss notification" | "Close notification" |
   | Alert `closeLabel` | "Dismiss alert" | "Close alert" |
   | Select `strings.noResults` | "No results found" | "No matches" |
   | SidebarNavigation `strings.noMatchesDescription` | "No results found for …" | "No matches for …" |
@@ -41,6 +41,10 @@ renamed. Some props gain a new name and keep the old one as a deprecated alias; 
   | ContactForm `nameRequired`, `emailRequired`, `emailInvalid`, `messageRequired` | "Please enter …" | "Enter …" |
   | ContactForm `errorRecovery` | "Recovery action: review your inputs and resubmit." | "Check the marked fields and send again." |
 
+- **`ZabiCommonStrings` has five more keys** (see Added). `ZabiStringsProvider` takes any part of it, so nothing
+  changes there; an object typed as the whole `ZabiCommonStrings` needs the new keys.
+- **SidebarPanel and SidebarAccountPanel** take `onselect` and `onclose` as their own callbacks now (see Added).
+  They were never declared; passed anyway, they landed on the root element as DOM handlers.
 - **Toast** used by itself is `role="status"` for `success` and `info` (it was `role="alert"` for every type), as
   Alert and the Toaster's toasts already are. A test that finds a success toast with `getByRole("alert")` needs
   `"status"`.

@@ -71,8 +71,8 @@
 
     let {
         class: className = "",
-        isOpen = $bindable<Exclude<Props["isOpen"], undefined>>(),
-        open = $bindable<Exclude<Props["open"], undefined>>(),
+        isOpen: isOpenProp = $bindable<Exclude<Props["isOpen"], undefined>>(),
+        open: openProp = $bindable<Exclude<Props["open"], undefined>>(),
         title = '',
         closeLabel: closeLabelGiven,
         initialFocus,
@@ -93,12 +93,23 @@
     // while it hydrates never becomes interactive. The default is applied
     // here instead: at once, for the server and the first render, and again
     // whenever a parent hands back `undefined`.
+    // `open` and `isOpen` are one switch, and the state is kept here: see util/open-alias.ts.
     const openAlias = createOpenAlias();
-    const applyDefaults = () => {
-        // `open` and `isOpen` are one switch: see util/open-alias.ts.
-        const value = openAlias(open, isOpen);
+    // svelte-ignore state_referenced_locally
+    let isOpen = $state(openAlias.start(openProp, isOpenProp));
+    const syncOpen = () => {
+        const value = openAlias.next(openProp, isOpenProp, isOpen);
         if (isOpen !== value) isOpen = value;
-        if (open !== value) open = value;
+        if (isOpenProp !== value) isOpenProp = value;
+        if (openProp !== value) openProp = value;
+    };
+    /** A change the component makes itself reaches a parent's bound variable at once. */
+    const setOpen = (value: boolean) => {
+        isOpen = value;
+        syncOpen();
+    };
+    const applyDefaults = () => {
+        syncOpen();
     };
     applyDefaults();
     $effect.pre(applyDefaults);
@@ -128,7 +139,7 @@
     let depth = $state(0);
 
     function closeSlideUp(event?: Event) {
-        isOpen = open = false;
+        setOpen(false);
         if (focusActive) {
             focusActive = false;
             returnFocus();

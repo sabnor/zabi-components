@@ -102,8 +102,8 @@
 
     let {
         class: className = "",
-        isOpen = $bindable<Exclude<Props["isOpen"], undefined>>(),
-        open = $bindable<Exclude<Props["open"], undefined>>(),
+        isOpen: isOpenProp = $bindable<Exclude<Props["isOpen"], undefined>>(),
+        open: openProp = $bindable<Exclude<Props["open"], undefined>>(),
         placement = 'bottom-start',
         presentation = 'popover',
         fullWidth = false,
@@ -135,12 +135,23 @@
     // while it hydrates never becomes interactive. The default is applied
     // here instead: at once, for the server and the first render, and again
     // whenever a parent hands back `undefined`.
+    // `open` and `isOpen` are one switch, and the state is kept here: see util/open-alias.ts.
     const openAlias = createOpenAlias();
-    const applyDefaults = () => {
-        // `open` and `isOpen` are one switch: see util/open-alias.ts.
-        const value = openAlias(open, isOpen);
+    // svelte-ignore state_referenced_locally
+    let isOpen = $state(openAlias.start(openProp, isOpenProp));
+    const syncOpen = () => {
+        const value = openAlias.next(openProp, isOpenProp, isOpen);
         if (isOpen !== value) isOpen = value;
-        if (open !== value) open = value;
+        if (isOpenProp !== value) isOpenProp = value;
+        if (openProp !== value) openProp = value;
+    };
+    /** A change the component makes itself reaches a parent's bound variable at once. */
+    const setOpen = (value: boolean) => {
+        isOpen = value;
+        syncOpen();
+    };
+    const applyDefaults = () => {
+        syncOpen();
     };
     applyDefaults();
     $effect.pre(applyDefaults);
@@ -207,7 +218,7 @@
             ) {
                 event.preventDefault();
                 openedViaKeyboard = true;
-                isOpen = open = true;
+                setOpen(true);
             }
             return;
         }
@@ -221,7 +232,7 @@
         switch (event.key) {
             case 'Escape':
                 event.preventDefault();
-                isOpen = open = false;
+                setOpen(false);
                 break;
             case 'ArrowDown':
                 event.preventDefault();
@@ -255,7 +266,7 @@
                     event.preventDefault();
                     tabStop()?.focus();
                 } else {
-                    isOpen = open = false;
+                    setOpen(false);
                 }
                 break;
             }
@@ -494,7 +505,7 @@
             const t = e.target as Node;
             if (isInsideToastRegion(t)) return;
             if (rootEl && !rootEl.contains(t)) {
-                isOpen = open = false;
+                setOpen(false);
             }
         }
         document.addEventListener('mousedown', onDocMouseDown);

@@ -18,10 +18,14 @@
 
     // svelte-ignore state_referenced_locally
     let value = $state(start);
+    /** Something else the parent passes, in a spread, that changes while the component is open. */
+    let count = $state(0);
+    const changing = $derived({ "data-count": String(count) });
 </script>
 
 <button type="button" data-parent="open" onclick={() => (value = true)}>parent opens</button>
 <button type="button" data-parent="close" onclick={() => (value = false)}>parent closes</button>
+<button type="button" data-parent="other" onclick={() => (count += 1)}>parent changes something else</button>
 <output data-parent-value>{String(value)}</output>
 
 {#snippet body()}
@@ -32,9 +36,9 @@
 {/snippet}
 
 {#if mode === "open"}
-    <Subject bind:open={value} children={body} {trigger} {...extra} />
+    <Subject bind:open={value} children={body} {trigger} {...extra} {...changing} />
 {:else if mode === "isOpen"}
-    <Subject bind:isOpen={value} children={body} {trigger} {...extra} />
+    <Subject bind:isOpen={value} children={body} {trigger} {...extra} {...changing} />
 {:else}
-    <Subject bind:open={value} isOpen={other} children={body} {trigger} {...extra} />
+    <Subject bind:open={value} isOpen={other} children={body} {trigger} {...extra} {...changing} />
 {/if}

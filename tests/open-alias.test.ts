@@ -39,7 +39,7 @@ const subjects: Array<[string, Component<any>, Record<string, unknown>, string]>
 ];
 
 const parentValue = () => document.querySelector("[data-parent-value]")?.textContent;
-const press = (which: "open" | "close") =>
+const press = (which: "open" | "close" | "other") =>
     fireEvent.click(document.querySelector(`[data-parent="${which}"]`) as HTMLElement);
 const shown = (selector: string) => document.querySelector(selector) !== null;
 
@@ -73,6 +73,37 @@ describe.each(subjects)("%s: open and isOpen are one switch", (_name, component,
         await waitFor(() => expect(shown(selector)).toBe(false));
     });
 
+    // The component writes to the name the parent did not use, so the two agree. Svelte drops
+    // that write when another prop of the parent changes; that must not read as the parent closing it.
+    it.each(["open", "isOpen"] as const)(
+        "bound through %s alone: closed from inside and reopened, another prop changing leaves it open",
+        async (mode) => {
+            render(OpenAliasHarness, { props: { component, mode, extra } });
+            await press("open");
+            await waitFor(() => expect(shown(selector)).toBe(true));
+            await fireEvent.keyDown(document.querySelector(selector) as Element, { key: "Escape" });
+            await fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+            await fireEvent.keyDown(document, { key: "Escape" });
+            await fireEvent.keyDown(window, { key: "Escape" });
+            await waitFor(() => expect(shown(selector)).toBe(false));
+            expect(parentValue()).toBe("false");
+
+            await press("open");
+            await waitFor(() => expect(shown(selector)).toBe(true));
+            await press("other");
+            await new Promise((resolve) => setTimeout(resolve, 30));
+            expect(shown(selector)).toBe(true);
+            expect(parentValue()).toBe("true");
+
+            await press("close");
+            await waitFor(() => expect(shown(selector)).toBe(false));
+            await press("other");
+            await new Promise((resolve) => setTimeout(resolve, 30));
+            expect(shown(selector)).toBe(false);
+            expect(parentValue()).toBe("false");
+        },
+    );
+
     it.each(["open", "isOpen"] as const)("passed one-way as %s: the parent's changes are followed", async (name) => {
         const view = render(component, {
             props: { trigger: snippet("<span>trigger</span>"), children: snippet("<p>inside</p>"), ...extra, [name]: false },
@@ -103,36 +134,45 @@ describe.each(subjects)("%s: open and isOpen are one switch", (_name, component,
 
 describe("createOpenAlias", () => {
     it("starts from open, then isOpen, then closed", () => {
-        expect(createOpenAlias()(true, false)).toBe(true);
-        expect(createOpenAlias()(undefined, true)).toBe(true);
-        expect(createOpenAlias()(undefined, undefined)).toBe(false);
+        expect(createOpenAlias().start(true, false)).toBe(true);
+        expect(createOpenAlias().start(undefined, true)).toBe(true);
+        expect(createOpenAlias().start(undefined, undefined)).toBe(false);
     });
 
-    it("afterwards follows whichever changed, and open when both did", () => {
+    it("follows a prop the parent changed, and open when both were", () => {
         const alias = createOpenAlias();
-        expect(alias(false, false)).toBe(false);
-        expect(alias(false, true)).toBe(true);
-        expect(alias(true, false)).toBe(false);
-        expect(alias(true, false)).toBe(true);
-        expect(alias(false, true)).toBe(false);
+        alias.start(false, false);
+        alias.next(false, false, alias.start(false, false));
+        expect(alias.next(false, true, false)).toBe(true);
+        expect(alias.next(true, false, true)).toBe(false);
+        expect(alias.next(true, true, false)).toBe(true);
+    });
+
+    it("keeps a change the component made when no prop says otherwise", () => {
+        const alias = createOpenAlias();
+        alias.start(undefined, false);
+        alias.next(undefined, false, alias.start(undefined, false));
+        expect(alias.next(false, true, false)).toBe(true);
+        expect(alias.next(true, true, false)).toBe(false);
+        expect(alias.next(false, false, true)).toBe(true);
     });
 
     it("a name the parent used and hands back undefined means closed", () => {
         const alias = createOpenAlias();
-        expect(alias(undefined, true)).toBe(true);
-        expect(alias(true, undefined)).toBe(false);
+        alias.start(undefined, true);
+        alias.next(undefined, true, alias.start(undefined, true));
+        expect(alias.next(true, undefined, true)).toBe(false);
     });
 
     it("a name the parent never used says nothing when the component's write to it is dropped", () => {
-        const viaIsOpen = createOpenAlias();
-        expect(viaIsOpen(undefined, false)).toBe(false);
-        // The component wrote open=false; the parent then sets isOpen and Svelte drops that write.
-        expect(viaIsOpen(undefined, true)).toBe(true);
-        expect(viaIsOpen(undefined, true)).toBe(true);
-
-        const viaOpen = createOpenAlias();
-        expect(viaOpen(true, undefined)).toBe(true);
-        expect(viaOpen(true, undefined)).toBe(true);
-        expect(viaOpen(false, undefined)).toBe(false);
+        const alias = createOpenAlias();
+        alias.start(undefined, false);
+        alias.next(undefined, false, alias.start(undefined, false));
+        // Opened by the parent through isOpen, closed from inside, opened again: open was only ever written here.
+        expect(alias.next(false, true, false)).toBe(true);
+        expect(alias.next(true, true, false)).toBe(false);
+        expect(alias.next(false, true, false)).toBe(true);
+        // Svelte drops the write to open.
+        expect(alias.next(undefined, true, true)).toBe(true);
     });
 });
