@@ -15,6 +15,7 @@
         setThemeMode,
         THEME_MODES,
         type ThemeMode,
+        watchThemeMode,
     } from "../util/theme-mode.js";
     import LogOut from "@lucide/svelte/icons/log-out";
     import Monitor from "@lucide/svelte/icons/monitor";
@@ -108,12 +109,9 @@
     $effect(() => {
         if (themeModes !== "three") return;
         themeMode = getThemeMode();
-        if (typeof MutationObserver === "undefined") return;
-        const observer = new MutationObserver(() => {
+        return watchThemeMode(() => {
             themeMode = getThemeMode();
         });
-        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] });
-        return () => observer.disconnect();
     });
 
     const items = $derived.by((): SidebarPanelItem[] => {

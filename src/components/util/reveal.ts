@@ -37,6 +37,7 @@
  */
 
 import type { Attachment } from "svelte/attachments";
+import { asksForReducedMotion } from "./motion.js";
 
 /** How a block arrives: moving up into place, fading in, or growing from 94%. */
 export type RevealEffect = "rise" | "fade" | "scale";
@@ -61,12 +62,8 @@ export function revealIndexStyle(index: number | undefined): string | undefined 
     return `--zabi-reveal-index: ${index}`;
 }
 
-const REDUCED = "(prefers-reduced-motion: reduce)";
 const STATE = "data-zabi-reveal-state";
 
-function prefersReducedMotion(): boolean {
-    return typeof matchMedia === "function" && matchMedia(REDUCED).matches;
-}
 
 function supportsScrollTimelines(): boolean {
     return typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("animation-timeline: view()");
@@ -78,7 +75,7 @@ function supportsScrollTimelines(): boolean {
  * is then.
  */
 function scriptApplies(): boolean {
-    return typeof window !== "undefined" && typeof document !== "undefined" && !prefersReducedMotion();
+    return typeof window !== "undefined" && typeof document !== "undefined" && !asksForReducedMotion();
 }
 
 /** Blocks being watched, with how many callers watch each and how to stop. */

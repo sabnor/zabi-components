@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { asksForReducedMotion } from "../util/motion.js";
     import { topLayerOverlay } from "../util/float.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import type { Snippet } from "svelte";
@@ -192,12 +193,7 @@
     /** Slides the panel in from its edge. Skipped where motion is unwanted or unsupported. */
     function slideIn(container: HTMLElement) {
         if (typeof container.animate !== "function") return;
-        if (
-            typeof window.matchMedia === "function" &&
-            window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ) {
-            return;
-        }
+        if (asksForReducedMotion()) return;
         const rtl = getComputedStyle(container).direction === "rtl";
         const from = resolveDrawerEdge(side, rtl) === "left" ? "-100%" : "100%";
         // Read from the element so a theme that overrides the tokens is followed.

@@ -15,6 +15,7 @@
         type ChartColor,
         type ChartDatum,
         type ChartFormat,
+        isValue,
     } from "../util/chart.js";
 
     /**
@@ -98,7 +99,6 @@
     const top = $derived(showValues ? Math.round(24 * rem) : 8);
     const bottom = $derived(Math.round(28 * rem));
     const format = $derived(chartFormatter(yFormat, locale));
-    const isValue = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
     const scale = $derived(chartScale(data.map((datum) => datum.value), { max: yMax, zero: true }));
     const tickLabels = $derived(scale.ticks.map((tick) => format(tick)));
     /** The value axis takes the width of its widest label as drawn; until that is known, an estimate. */

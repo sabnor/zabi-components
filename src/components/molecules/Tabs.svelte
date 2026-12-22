@@ -1,5 +1,6 @@
 <script lang="ts">
     import { untrack, type Snippet } from "svelte";
+    import { asksForReducedMotion } from "../util/motion.js";
     import { generateId } from "../util/ssr-safe.js";
     import { cn } from "../util/cn.js";
     import {
@@ -127,10 +128,7 @@
             delta = item.right - box.right + REVEAL_MARGIN;
         }
         if (delta === 0) return;
-        const still =
-            !animate ||
-            (typeof window.matchMedia === "function" &&
-                window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        const still = !animate || asksForReducedMotion();
         // `scrollBy` with a behaviour is missing from older engines and from jsdom.
         if (typeof list.scrollBy === "function") {
             list.scrollBy({ left: delta, behavior: still ? "instant" : "smooth" });

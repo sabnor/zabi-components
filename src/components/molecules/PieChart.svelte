@@ -12,6 +12,7 @@
         slicePath,
         type ChartDatum,
         type ChartFormat,
+        isValue,
     } from "../util/chart.js";
 
     /**
@@ -94,7 +95,6 @@
     const inner = $derived(donut ? 33 : 0);
     const write = $derived(chartFormatter(format, locale));
     const share = $derived(shareFormatter(locale));
-    const isValue = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 
     const colors = $derived(chartColors(data.map((datum) => datum.color)));
     const slices = $derived(

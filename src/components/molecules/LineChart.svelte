@@ -18,6 +18,7 @@
         markerPath,
         type ChartFormat,
         type ChartSeries,
+        isValue,
     } from "../util/chart.js";
 
     /**
@@ -138,7 +139,6 @@
 
     const x = (index: number) => (count <= 1 ? left + innerWidth / 2 : left + INSET + (index * span) / (count - 1));
     const y = (value: number) => TOP + innerHeight - ((value - scale.min) / (scale.max - scale.min)) * innerHeight;
-    const isValue = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 
     const colors = $derived(chartColors(drawnSeries.map((line) => line.color)));
     const lines = $derived(
