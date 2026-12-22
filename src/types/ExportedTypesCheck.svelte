@@ -10,6 +10,7 @@
     import SpeechBubble from "../components/atoms/SpeechBubble.svelte";
     import Chip from "../components/atoms/Chip.svelte";
     import ChipGroup from "../components/molecules/ChipGroup.svelte";
+    import CheckboxGroup from "../components/molecules/CheckboxGroup.svelte";
     import Button from "../components/atoms/Button.svelte";
     import Card from "../components/atoms/Card.svelte";
     import Checkbox from "../components/atoms/Checkbox.svelte";
@@ -61,6 +62,7 @@
         SpeechBubbleProps,
         ChipProps,
         ChipGroupProps,
+        CheckboxGroupProps,
         ButtonProps,
         CardProps,
         CheckboxProps,
@@ -113,6 +115,7 @@
         speechBubble?: SpeechBubbleProps;
         chip?: ChipProps;
         chipGroup?: ChipGroupProps;
+        checkboxGroup?: CheckboxGroupProps;
         button?: ButtonProps;
         card?: CardProps;
         checkbox?: CheckboxProps;
@@ -217,6 +220,7 @@
 <SpeechBubble {...speechBubble} />
 <Chip {...chip} />
 <ChipGroup {...chipGroup} />
+{#if checkboxGroup}<CheckboxGroup {...checkboxGroup} />{/if}
 <Button {...button} />
 <Card {...card} />
 <Checkbox {...checkbox} />

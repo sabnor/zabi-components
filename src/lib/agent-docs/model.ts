@@ -88,6 +88,7 @@ const FORM_CONTROLS = new Set([
     "Checkbox",
     "Radio",
     "RadioGroup",
+    "CheckboxGroup",
     "Toggle",
     "Slider",
     "Rating",

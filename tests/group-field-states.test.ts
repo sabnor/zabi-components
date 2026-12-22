@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import Rating from "../src/components/atoms/Rating.svelte";
 import Toggle from "../src/components/atoms/Toggle.svelte";
+import CheckboxGroup from "../src/components/molecules/CheckboxGroup.svelte";
 import RadioGroup from "../src/components/molecules/RadioGroup.svelte";
 import SegmentedControl from "../src/components/molecules/SegmentedControl.svelte";
 import ChipGroupFieldHarness from "./fixtures/ChipGroupFieldHarness.svelte";
@@ -11,7 +12,7 @@ import ChipGroupFieldHarness from "./fixtures/ChipGroupFieldHarness.svelte";
 /**
  * `hint`, `error` and `required` on the five group and selection controls
  * that had no field state: RadioGroup, SegmentedControl, Rating, Toggle and
- * ChipGroup. The text is FieldMessages', as under Input and Checkbox, and the
+ * ChipGroup, and on CheckboxGroup, which came with them. The text is FieldMessages', as under Input and Checkbox, and the
  * element that has the role is the one described by it.
  */
 
@@ -123,6 +124,84 @@ describe("RadioGroup field states", () => {
         await rerender({ error: "" });
         expectNoFieldState(container);
         expect(fieldset(container).hasAttribute("role")).toBe(false);
+    });
+});
+
+describe("CheckboxGroup field states", () => {
+    const fieldset = (container: HTMLElement) => container.querySelector("fieldset")!;
+    const boxes = (container: HTMLElement) => [...container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+
+    it("adds nothing without the props, and stays a plain fieldset", () => {
+        const { container } = render(CheckboxGroup, { props: { options, legend: "Days", name: "days" } });
+        expectNoFieldState(container);
+        expect(fieldset(container).hasAttribute("role")).toBe(false);
+        expect(container.querySelector("[data-invalid]")).toBeNull();
+    });
+
+    it("shows the error, ties it to the group and marks every box invalid", () => {
+        const { container } = render(CheckboxGroup, { props: { options, legend: "Days", error: ERROR } });
+        const group = fieldset(container);
+        // A fieldset is a `group`, which takes no `aria-invalid`, and there is no role for it to
+        // become as RadioGroup does: the boxes, whose role takes it, say it.
+        expect(group.hasAttribute("role")).toBe(false);
+        expect(group.hasAttribute("aria-invalid")).toBe(false);
+        expect(group.getAttribute("data-invalid")).toBe("true");
+        expect(boxes(container).map((box) => box.getAttribute("aria-invalid"))).toEqual(["true", "true"]);
+        const alert = expectError(container, group);
+        expect(group.contains(alert)).toBe(true);
+    });
+
+    it("shows the hint and merges it after the caller's own description", () => {
+        const { container } = render(CheckboxGroup, {
+            props: { options, legend: "Days", hint: HINT, error: ERROR, "aria-describedby": "outside" },
+        });
+        const group = fieldset(container);
+        const hint = expectHint(container, group);
+        const alert = expectError(container, group);
+        expect(describedBy(group)).toEqual(["outside", hint.id, alert.id]);
+    });
+
+    it("keeps an option's own description on its box", () => {
+        const { container } = render(CheckboxGroup, {
+            props: { options: [{ value: "a", label: "Alpha", description: "First" }], error: ERROR },
+        });
+        const box = boxes(container)[0];
+        expect(describedBy(box)).toHaveLength(1);
+        expect(describedBy(box)[0]).toMatch(/-description$/);
+    });
+
+    it("says required on the boxes while none is ticked: natively in a form, by ARIA outside one", async () => {
+        const named = render(CheckboxGroup, { props: { options, legend: "Days", name: "days", required: true } });
+        const group = fieldset(named.container);
+        // `aria-required` is not an attribute of the `group` role.
+        expect(group.hasAttribute("aria-required")).toBe(false);
+        expect(group.hasAttribute("role")).toBe(false);
+        expect(named.container.querySelector("[aria-invalid]")).toBeNull();
+        expect(boxes(named.container).map((box) => box.required)).toEqual([true, true]);
+        expect(named.container.querySelector("input[aria-required]")).toBeNull();
+        boxes(named.container)[1].click();
+        await tick();
+        expect(boxes(named.container).map((box) => box.required)).toEqual([false, false]);
+        cleanup();
+
+        const unnamed = render(CheckboxGroup, { props: { options, legend: "Days", required: true } });
+        expect(fieldset(unnamed.container).hasAttribute("aria-required")).toBe(false);
+        expect(unnamed.container.querySelector("input[required]")).toBeNull();
+        expect(boxes(unnamed.container).map((box) => box.getAttribute("aria-required"))).toEqual(["true", "true"]);
+        boxes(unnamed.container)[0].click();
+        await tick();
+        expect(unnamed.container.querySelector("input[aria-required]")).toBeNull();
+    });
+
+    it("keeps the boxes when an error comes and goes", async () => {
+        const { container, rerender } = render(CheckboxGroup, { props: { options, legend: "Days" } });
+        const before = container.querySelector("input")!;
+        await rerender({ error: ERROR });
+        expect(container.querySelector('[role="alert"]')).not.toBeNull();
+        expect(container.querySelector("input")).toBe(before);
+        await rerender({ error: "" });
+        expectNoFieldState(container);
+        expect(container.querySelector("[data-invalid]")).toBeNull();
     });
 });
 

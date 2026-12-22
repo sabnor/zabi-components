@@ -23,6 +23,7 @@ import Alert from "../src/components/molecules/Alert.svelte";
 import BottomSheet from "../src/components/molecules/BottomSheet.svelte";
 import Calendar from "../src/components/molecules/Calendar.svelte";
 import DateRangeField from "../src/components/molecules/DateRangeField.svelte";
+import CheckboxGroup from "../src/components/molecules/CheckboxGroup.svelte";
 import ChipGroup from "../src/components/molecules/ChipGroup.svelte";
 import Collapsible from "../src/components/molecules/Collapsible.svelte";
 import ConfirmDialog from "../src/components/molecules/ConfirmDialog.svelte";
@@ -113,6 +114,8 @@ const cases: Case[] = [
     { name: "SegmentedControl", component: SegmentedControl, prop: "value", becomes: undefined, props: { label: "Size", options } },
     { name: "RadioGroup", component: RadioGroup, prop: "value", becomes: undefined, props: { legend: "Answer", options } },
     { name: "RadioGroup with defaultValue", component: RadioGroup, prop: "value", becomes: "b", props: { legend: "Answer", options, defaultValue: "b" } },
+    { name: "CheckboxGroup", component: CheckboxGroup, prop: "value", becomes: [], props: { legend: "Days", options } },
+    { name: "CheckboxGroup with defaultValue", component: CheckboxGroup, prop: "value", becomes: ["b"], props: { legend: "Days", options, defaultValue: ["b"] } },
     {
         name: "AppNavigation",
         component: AppNavigation,
