@@ -340,9 +340,11 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                 </ul>
                 <Text tone="description" class="mt-8 max-w-lg" data-zabi-reveal="rise">
                     {#if A11Y_RESULTS_LIVE}
-                        Each component has automated and keyboard results, with the known failures listed.
-                        Nobody has yet gone through the components with a screen reader or on a physical
-                        phone, and the results say so.
+                        The automated and keyboard results are one page with a row for each component:
+                        what axe found on its examples in light and dark, and whether a test presses keys
+                        on it. A rule that fails or is left out is listed, and a component with no keyboard
+                        test says "No test". Nobody has yet gone through the components with a screen reader
+                        or on a physical phone, and every row says so.
                     {:else}
                         The checks behind these are automated. Nobody has yet gone through the components
                         with a screen reader or on a physical phone.

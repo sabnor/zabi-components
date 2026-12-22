@@ -372,6 +372,11 @@ import { MapView } from "zabi-components/map";`;
                         has the steps.
                     </p>
                     <p class="mt-4 max-w-3xl text-base leading-7 text-description">
+                        What has been tested for accessibility, and what has not, is on the
+                        <a href="/accessibility" class={textLink}>accessibility test results</a>
+                        page: what axe found on each component and which ones have a keyboard test.
+                    </p>
+                    <p class="mt-4 max-w-3xl text-base leading-7 text-description">
                         Working with a coding agent? The package holds Markdown
                         documentation for the version that is installed: one file per
                         component with its props, a list of them all, and short guides.

@@ -28,7 +28,9 @@ Whenever token or CSS import API surface changes, include:
 
 ## [Unreleased]
 
-This becomes 10.0.0. It removes what 9.2.0 and earlier versions marked deprecated: the older name of each prop that
+## [10.0.0] - 2026-12-22
+
+10.0.0 removes what 9.2.0 and earlier versions marked deprecated: the older name of each prop that
 had two, the members of the exported types that were never props, and Textarea's `size`, which did nothing. It also
 removes seven props from SidebarFooter and SidebarNavigation that belonged to a sign-out row and a theme row the
 footer does not draw. And it changes the markup of a few components where an automated accessibility scan (axe-core,

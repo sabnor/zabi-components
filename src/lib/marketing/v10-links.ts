@@ -35,11 +35,11 @@ export const LLMS_TXT_PATH = "/llms.txt";
 /** The page of automated and keyboard results per component. */
 export const A11Y_RESULTS_PATH = "/accessibility";
 /**
- * Whether the home page describes that page and links to it. Off until the
+ * Whether the home page describes that page and links to it. On while the
  * route is in the site; tests/home-page.test.ts fails while the route exists
- * and this is still off, and while it is on and the route does not.
+ * and this is off, and while it is on and the route does not.
  */
-export const A11Y_RESULTS_LIVE = false;
+export const A11Y_RESULTS_LIVE = true;
 
 /**
  * Site paths above that this checkout may not have yet. tests/home-page.test.ts

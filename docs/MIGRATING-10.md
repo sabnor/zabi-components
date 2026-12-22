@@ -2,10 +2,13 @@
 
 10.0 removes the older name of every prop that had two, the members of the exported types that were never props,
 Textarea's `size`, and seven props of SidebarFooter and SidebarNavigation that belonged to rows the footer does not
-draw. Nothing else changes: no token, no `exports` path, no string key, and the CSS output is the same. A page that
-already uses the new names looks and behaves in 10.0 as it did in 9.2.0, with one exception: a sidebar with
-`showProfile={false}` no longer draws an empty footer (see
+draw. It also changes the markup of a few components where an accessibility scan showed it was wrong. No token, no
+`exports` path and no string key changes. A page that already uses the new names looks in 10.0 as it did in 9.2.0,
+with one exception: a sidebar with `showProfile={false}` no longer draws an empty footer (see
 [SidebarFooter and SidebarNavigation](#sidebarfooter-and-sidebarnavigation-have-no-sign-out-or-theme-props)).
+What can break without a prop being renamed is a test or a stylesheet of your own that finds a component by its
+role or its accessible name: see [Markup and accessible names](#markup-and-accessible-names). The codemod cannot
+see those, and they cannot be done on 9.2.0 first.
 
 The full list is under [Breaking in the changelog's entry for 10.0](../CHANGELOG.md#breaking). This page is the
 order to do it in.
@@ -21,6 +24,9 @@ npm run check && npm test                              # 5. your own checks, sti
 npm install zabi-components@10                         # 6. upgrade
 ```
 
+Then, on 10.0 and by hand: run your browser tests and fix the ones that looked for a role or a name that changed
+([Markup and accessible names](#markup-and-accessible-names)).
+
 ## Do it on 9.2.0 first
 
 Every new name already works in 9.2.0, next to the old one. So the renames and the upgrade can be two separate
@@ -28,7 +34,9 @@ changes:
 
 1. On 9.2.0, move to the new names. Your tests run against the version you already trust, and a failure can only
    come from the rename.
-2. Upgrade to 10.0. Nothing in your source changes in this step.
+2. Upgrade to 10.0. Nothing in your app's source changes in this step. A test that finds a date control, a tab
+   list or an ActionPanel by its role or name may need a change: see
+   [Markup and accessible names](#markup-and-accessible-names).
 
 On 9.1.0 or earlier, upgrade to 9.2.0 before you run the codemod. Some of the new names (`aria-label` as a prop of
 its own, `open` on every overlay) came in 9.2.0 and do nothing in earlier versions. Read the
@@ -100,6 +108,9 @@ fine stays in your code.
 - A component it cannot follow to the import: one passed around in a variable, or re-exported from a file of your
   own (use `--from` for that).
 - A props object built somewhere else and passed on: `rerender({ isOpen: true })`, a function that returns props.
+- Tests and CSS of your own that find a component by a role or an accessible name 10.0 changed:
+  `getByRole("button", { name: /Date/ })`, `[role="tablist"]`, the name "Open Billing". These are not props, and
+  they are by hand: see [Markup and accessible names](#markup-and-accessible-names).
 - Old names in text: comments, strings, Markdown.
 - Type-level references such as `ModalProps['isOpen']`.
 
@@ -304,6 +315,68 @@ reports them instead of renaming, because the new name would start to do somethi
 
 The codemod reports the member names. It does not look at values, so the four `variant` values are left to
 `svelte-check`.
+
+### Markup and accessible names
+
+By hand, and on 10.0: none of these is a prop, so the codemod does not report them and `svelte-check` does not
+either. They matter to a test or a stylesheet that finds the component by its role or its name. The app's own
+markup does not change. The full table is under
+[Markup and accessible names in the changelog](../CHANGELOG.md#markup-and-accessible-names).
+
+**Date and time controls are comboboxes, not buttons.** DateField, TimeField, and DateRangeField with `locale` or
+`picker="library"`, and a PickerField that has a name, have `role="combobox"` on the same `<button>` element. The
+name is the label alone: the value and the word "(required)" are no longer part of it.
+
+```ts
+// 9
+page.getByRole("button", { name: /Date/ });
+
+// 10
+page.getByRole("combobox", { name: "Date" });
+```
+
+CSS that selects `button[aria-haspopup="dialog"]` still matches. If you use PickerField yourself with `expanded`,
+also pass `controls` (the id of what it opened) while it is open.
+
+**Tabs: `role="tablist"` is on the inner box.** It moved from the outer row to the box that scrolls
+(`.tabs-list`). The outer row is `<div data-tabs-row>`.
+
+```css
+/* 9 */
+[role="tablist"] { border-color: transparent; }
+
+/* 10: the row that keeps the line under the tabs */
+[data-tabs-row] { border-color: transparent; }
+```
+
+`getByRole("tablist")` still finds one element, the inner one, whose size is the tabs' own. The tabs, the keys and
+focus are unchanged.
+
+**ActionPanel has no default `aria-label`.** It was "Open " and the title with `href`, and the title without. The
+link or button is now named by what it shows: title, description and badge.
+
+```ts
+// 9
+page.getByRole("link", { name: "Open Billing" });
+
+// 10: the visible text, here the title and the description
+page.getByRole("link", { name: /^Billing/ });
+```
+
+An `aria-label` you pass is still the name.
+
+**The sidebar's account button names the address too.** "Open account panel for Anna Lind" is now "Open account
+panel for Anna Lind, anna@example.com" when the footer shows an e-mail address. Match the start of the name or
+include the address.
+
+**Card and Modal headers and footers are not landmarks.** `CardHeader` and `CardFooter` have `role="none"`, so
+`getByRole("banner")` and `getByRole("contentinfo")` no longer match the header and footer of a card or a dialog.
+
+**Two more Tab stops.** A Table that is wider than its room and holds no link or button, and a CodeBlock with a
+line longer than the block, take focus so they can be scrolled with the arrow keys. A test that counts Tab presses
+across one of them needs one more.
+
+MultiSelect's open list scrolls on the `<ul role="listbox">` itself, not on a `<div>` around it.
 
 ## Check the result
 

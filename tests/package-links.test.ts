@@ -55,6 +55,7 @@ describe("the link check itself", () => {
             // The migration guide ships too and links to the changelog, so without it these are dead as well.
             'docs/MIGRATING-10.md: ../CHANGELOG.md#breaking (CHANGELOG.md is not in "files" of package.json)',
             'docs/MIGRATING-10.md: ../CHANGELOG.md#920---2026-12-22 (CHANGELOG.md is not in "files" of package.json)',
+            'docs/MIGRATING-10.md: ../CHANGELOG.md#markup-and-accessible-names (CHANGELOG.md is not in "files" of package.json)',
             'docs/MIGRATING-10.md: ../CHANGELOG.md#what-a-10x-release-may-change (CHANGELOG.md is not in "files" of package.json)',
         ]);
     });
