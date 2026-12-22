@@ -52,7 +52,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
     args: {
-        isOpen: true,
+        open: true,
         title: 'Modal Title'
     },
     render: (args) => ({
@@ -64,7 +64,7 @@ export const Default: Story = {
 
 export const WithContentAndButtons: Story = {
     args: {
-        isOpen: true,
+        open: true,
         title: 'Dialog title',
         size: 'md'
     },
@@ -76,7 +76,7 @@ export const WithContentAndButtons: Story = {
 
 export const WithoutTitle: Story = {
     args: {
-        isOpen: true,
+        open: true,
         title: ''
     },
     render: (args) => ({
@@ -88,7 +88,7 @@ export const WithoutTitle: Story = {
 
 export const Closed: Story = {
     args: {
-        isOpen: false,
+        open: false,
         title: 'Closed Modal'
     },
     render: (args) => ({
@@ -100,7 +100,7 @@ export const Closed: Story = {
 
 export const Small: Story = {
     args: {
-        isOpen: true,
+        open: true,
         title: 'Small Modal',
         size: 'sm'
     },
@@ -113,7 +113,7 @@ export const Small: Story = {
 
 export const Medium: Story = {
     args: {
-        isOpen: true,
+        open: true,
         title: 'Medium Modal',
         size: 'md'
     },
@@ -126,7 +126,7 @@ export const Medium: Story = {
 
 export const Large: Story = {
     args: {
-        isOpen: true,
+        open: true,
         title: 'Large Modal',
         size: 'lg'
     },
@@ -140,7 +140,7 @@ export const Large: Story = {
 /** Rendered in `document.body`, out of reach of a transformed or clipped ancestor. */
 export const Portalled: Story = {
     args: {
-        isOpen: true,
+        open: true,
         title: 'Portalled modal',
         portal: true
     },
@@ -153,7 +153,7 @@ export const Portalled: Story = {
 /** Escape, the backdrop and the close button do nothing; the footer actions close it. */
 export const NotDismissible: Story = {
     args: {
-        isOpen: true,
+        open: true,
         title: 'Saving changes',
         dismissible: false
     },
@@ -169,7 +169,7 @@ export const NotDismissible: Story = {
  */
 export const FullScreen: Story = {
     args: {
-        isOpen: true,
+        open: true,
         title: 'Full-screen modal',
         fullScreen: true
     },
@@ -182,7 +182,7 @@ export const FullScreen: Story = {
 /** Full screen below 768px; the usual dialog from there up. Narrow the window to see it change. */
 export const FullScreenOnMobile: Story = {
     args: {
-        isOpen: true,
+        open: true,
         title: 'Full screen on a phone',
         fullScreen: 'mobile'
     },

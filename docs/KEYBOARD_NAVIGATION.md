@@ -268,7 +268,7 @@ by itself. A card without `onclick` is a plain container and takes no focus.
 ```
 
 **Best Practices:**
-- Give an interactive card a name with `ariaLabel` when its content does not say what it does
+- Give an interactive card a name with `aria-label` when its content does not say what it does
 - Do not put a button or a link inside an interactive card: a control inside a `role="button"` cannot be reached reliably. Make the card a plain container and put the action on a control in it
 
 ---
@@ -552,7 +552,7 @@ scrolls the focused item is brought into view.
 
 **Best Practices:**
 - Spread the props the `trigger` snippet receives on a real `<button>`
-- Name the menu with `ariaLabel`
+- Name the menu with `aria-label`
 - Give radio-like items `role="menuitemradio"` and `aria-checked`
 
 ---
@@ -1293,7 +1293,7 @@ See [NAVIGATION_MENU.md](./NAVIGATION_MENU.md).
 ```
 
 **Best Practices:**
-- Give each `<nav>` on a page its own `ariaLabel`
+- Give each `<nav>` on a page its own `aria-label`
 - Pass `currentPath` so the current page is marked
 - Set `collapseAt` to the first width at which every link fits in the row
 - Keep the links of the phone menu few enough to read in half a screen; a longer list scrolls inside the sheet. `menu="inline"` keeps the panel under the bar

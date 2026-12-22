@@ -949,7 +949,7 @@
                                             <li>
                                                 <NavigationMenuLink
                                                     href="#"
-                                                    className="flex flex-row items-center gap-2"
+                                                    class="flex flex-row items-center gap-2"
                                                 >
                                                     <CircleQuestionMark
                                                         class="h-4 w-4"
@@ -958,14 +958,14 @@
                                                 </NavigationMenuLink>
                                                 <NavigationMenuLink
                                                     href="#"
-                                                    className="flex flex-row items-center gap-2"
+                                                    class="flex flex-row items-center gap-2"
                                                 >
                                                     <Circle class="h-4 w-4" />
                                                     To Do
                                                 </NavigationMenuLink>
                                                 <NavigationMenuLink
                                                     href="#"
-                                                    className="flex flex-row items-center gap-2"
+                                                    class="flex flex-row items-center gap-2"
                                                 >
                                                     <CircleCheck
                                                         class="h-4 w-4"
@@ -1156,7 +1156,7 @@
                             {/snippet}
                             <SidebarNavigation
                                 layout="card"
-                                className="min-h-[min(480px,60vh)] shrink-0 md:min-h-0 md:max-w-[280px]"
+                                class="min-h-[min(480px,60vh)] shrink-0 md:min-h-0 md:max-w-[280px]"
                                 brandName="Northwind"
                                 logoSrc="/favicon.png"
                                 logoAlt="Northwind"
@@ -1872,10 +1872,10 @@
                     />
                 </div>
             {:else if component.name === "Page"}
-                <Page className="max-w-lg">
+                <Page class="max-w-lg">
                     <p class="text-sm text-description">
                         Wrap <code class="font-mono text-xs">Page</code> or pass
-                        <code class="font-mono text-xs">className</code> so the route
+                        <code class="font-mono text-xs">class</code> so the route
                         sets reading width (<code class="font-mono text-xs"
                             >max-w-4xl</code
                         >

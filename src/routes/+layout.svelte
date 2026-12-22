@@ -122,7 +122,7 @@
         brand="Zabi Components"
         brandHref="/"
         aria-label="Main navigation"
-        className="pt-[env(safe-area-inset-top,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
+        class="pt-[env(safe-area-inset-top,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
         items={navItems}
         navVariant="header"
         collapseAt="lg"

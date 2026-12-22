@@ -120,7 +120,7 @@
         {currentPath}
         {mode}
         {layout}
-        {className}
+        class={className}
         {brandName}
         {logoSrc}
         {logoAlt}

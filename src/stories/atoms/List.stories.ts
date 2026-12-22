@@ -88,7 +88,7 @@ type Story = StoryObj<typeof meta>;
 export const ListExample: Story = {
     args: {
         items: baseItems,
-        ariaLabel: 'Account navigation'
+        'aria-label': 'Account navigation'
     }
 };
 
@@ -96,7 +96,7 @@ export const ListExampleWithSelectedItem: Story = {
     args: {
         items: baseItems,
         selectedId: 'billing',
-        ariaLabel: 'Account navigation'
+        'aria-label': 'Account navigation'
     }
 };
 
@@ -104,7 +104,7 @@ export const ListExampleWithoutArrows: Story = {
     args: {
         items: baseItems,
         showArrow: false,
-        ariaLabel: 'Account navigation'
+        'aria-label': 'Account navigation'
     }
 };
 
@@ -112,13 +112,13 @@ export const WithIconsPerItem: Story = {
     args: {
         items: itemsWithLeadingVisuals,
         selectedId: 'billing',
-        ariaLabel: 'Account navigation with icons'
+        'aria-label': 'Account navigation with icons'
     }
 };
 
 export const WithAvatars: Story = {
     args: {
         items: avatarItems,
-        ariaLabel: 'People directory'
+        'aria-label': 'People directory'
     }
 };

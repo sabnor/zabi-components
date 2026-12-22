@@ -5,7 +5,7 @@
     import Checkbox from '../../components/atoms/Checkbox.svelte';
 
     interface Props {
-        isOpen?: boolean;
+        open?: boolean;
         title?: string;
         size?: 'sm' | 'md' | 'lg';
         portal?: boolean;
@@ -14,7 +14,7 @@
     }
 
     let {
-        isOpen: initialOpen = true,
+        open: initialOpen = true,
         title = 'Dialog title',
         size = 'md',
         portal = false,

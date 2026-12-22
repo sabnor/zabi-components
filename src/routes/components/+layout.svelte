@@ -134,7 +134,7 @@
         by the button above the page content. -->
         <div class="flex h-full min-h-0 shrink-0 flex-col">
             <SidebarNavigation
-                className="min-h-0 flex-1"
+                class="min-h-0 flex-1"
                 mode="expanded"
                 aria-label="Component catalog"
                 items={docsSidebarItems}
