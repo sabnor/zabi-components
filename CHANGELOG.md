@@ -12,6 +12,8 @@ Whenever token or CSS import API surface changes, include:
 
 ## [Unreleased]
 
+## [9.2.0] - 2026-12-22
+
 Fixes and additions from a review of 9.1.0. No `exports` path, prop, variant, string key or token is removed or
 renamed. Some props gain a new name and keep the old one as a deprecated alias; some English defaults are reworded.
 
