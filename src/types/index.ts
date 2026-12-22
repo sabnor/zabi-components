@@ -49,7 +49,7 @@ import type {
     SizeVariant,
 } from './variants.js';
 import type { AvatarGroupStrings, AvatarPerson, AvatarSize } from '../components/util/avatar.js';
-import type { ChartColor, ChartDatum, ChartFormat, ChartSeries } from '../components/util/chart.js';
+import type { ChartAnnotation, ChartColor, ChartDatum, ChartFormat, ChartReference, ChartSeries } from '../components/util/chart.js';
 import type { ProgressStrings } from '../components/util/progress.js';
 import type { SkeletonStrings } from '../components/util/skeleton.js';
 import type { CodeFieldMode, CodeFieldStrings } from '../components/util/code-field.js';
@@ -1662,8 +1662,14 @@ export interface AvatarGroupProps extends Omit<HTMLAttributes<HTMLUListElement>,
 
 // LineChart component props
 export interface LineChartProps extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
-    /** The lines: a `name` and one value per x label (`null` leaves a gap). */
+    /** The lines: a `name` and one value per x label (`null` leaves a gap). `dashed` draws a line dashed. */
     series: ChartSeries[];
+    /** Level lines across the plot, each a `value` and a `label`. Each is a sentence next to the table. */
+    references?: ChartReference[];
+    /** Texts on single points: an `index`, a `label`, and the `series` by name. Each is in the table too. */
+    annotations?: ChartAnnotation[];
+    /** The heading of the table column that holds the texts of `annotations`. */
+    noteTitle?: string;
     /** The labels along the x axis, one per point. */
     xLabels?: string[];
     /** The bottom of the y axis. Without it, the lowest value rounded down to a tick. */
@@ -1697,7 +1703,7 @@ export interface LineChartProps extends Omit<HTMLAttributes<HTMLElement>, 'class
 
 // BarChart component props
 export interface BarChartProps extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
-    /** The bars, in order. */
+    /** The bars, in order. A `compare` on one is a second value, drawn as a mark across the bar. */
     data: ChartDatum[];
     /** The colour of the bars. Without it, the first series colour. */
     color?: ChartColor;
