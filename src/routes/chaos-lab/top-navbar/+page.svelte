@@ -80,13 +80,13 @@
         <Button size="sm" variant="outline" data-testid="lab-action">Sign in</Button>
         {#if extra}
             <Dropdown
-                bind:isOpen={accountOpen}
+                bind:open={accountOpen}
                 ariaLabel="Account"
                 options={[
                     { value: "profile", label: "Profile" },
                     { value: "sign-out", label: "Sign out" },
                 ]}
-                onOptionClick={() => (accountOpen = false)}
+                onoptionclick={() => (accountOpen = false)}
             >
                 {#snippet trigger(aria)}
                     <Button

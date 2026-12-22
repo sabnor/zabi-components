@@ -45,8 +45,8 @@
       "import": "./dist/util/ssr-safe.js"
     },
     "./lib/variant-utils": {
-      "types": "./dist/routes/lib/variant-utils.d.ts",
-      "import": "./dist/routes/lib/variant-utils.js"
+      "types": "./dist/util/variant-utils.d.ts",
+      "import": "./dist/util/variant-utils.js"
     },
     "./create-theme": {
       "types": "./dist/create-theme/index.d.ts",
@@ -117,9 +117,8 @@
     "dev": "vite dev",
     "build": "vite build && npm run build:types",
     "build:components": "svelte-package -o dist --input src/components",
-    "build:lib-files": "mkdir -p dist/routes/lib dist/types && cp src/components/types/variants.ts dist/types/ && cp src/components/types/page.types.ts dist/types/ && tsc src/routes/lib/variant-utils.ts --declaration --module esnext --target es2020 --moduleResolution bundler --skipLibCheck --rootDir src --outDir .lib-tmp && cp .lib-tmp/routes/lib/variant-utils.js .lib-tmp/routes/lib/variant-utils.d.ts dist/routes/lib/ && rm -rf .lib-tmp",
-    "build:fix-imports": "node scripts/fix-package-imports.js",
-    "build:lib": "npm run build:css && npm run build:components && npm run build:lib-files && npm run build:fix-imports && npm run build:types && npm run build:css && npm run build:create-theme && node scripts/verify-build.js",
+    "build:lib-files": "mkdir -p dist/types && cp src/components/types/variants.ts dist/types/ && cp src/components/types/page.types.ts dist/types/",
+    "build:lib": "npm run sync:tokens && npm run check:design && npm run build:components && npm run build:lib-files && npm run build:types && node scripts/build-css.js && node scripts/validate-theme.js && npm run build:create-theme && node scripts/verify-build.js",
     "build:create-theme": "node scripts/build-create-theme.js",
     "sync:tokens": "node scripts/sync-theme-tokens.js && node scripts/generate-ramps.js && node scripts/generate-surfaces.js",
     "build:css": "npm run sync:tokens && node scripts/build-css.js && node scripts/validate-theme.js && npm run check:design",

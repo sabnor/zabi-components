@@ -15,7 +15,7 @@ export const doc: ComponentDoc = makeDoc({
         demoId: demoId("Modal", "default"),
         code: `<Button onclick={() => (open = true)}>Open modal</Button>
 
-<Modal title="Confirm changes" bind:isOpen={open}>
+<Modal title="Confirm changes" bind:open={open}>
   <p class="text-description">This change affects all team members.</p>
   <div class="mt-4 flex justify-end gap-2">
     <Button variant="secondary" onclick={() => (open = false)}>Cancel</Button>
@@ -31,7 +31,7 @@ export const doc: ComponentDoc = makeDoc({
             demoId: demoId("Modal", "onclose"),
             code: `<Modal
   title="Confirm changes"
-  bind:isOpen={open}
+  bind:open={open}
   onclose={({ reason }) => (lastClose = reason)}
 >
   <p class="text-description">Close me with Escape, the backdrop or the close button.</p>
@@ -45,7 +45,7 @@ export const doc: ComponentDoc = makeDoc({
             code: `<Modal
   portal
   title="Delete project"
-  bind:isOpen={open}
+  bind:open={open}
   dismissible={!saving}
 >
   <p class="text-description">This cannot be undone.</p>
@@ -60,7 +60,7 @@ export const doc: ComponentDoc = makeDoc({
             description:
                 "With fullScreen=\"mobile\" the modal fills the screen below 768px and is the usual dialog from there up; fullScreen fills it at every width. The title and the close button stay at the top, the footer at the bottom, and the form scrolls between them.",
             demoId: demoId("Modal", "full-screen"),
-            code: `<Modal fullScreen="mobile" title="New quiz round" bind:isOpen={open}>
+            code: `<Modal fullScreen="mobile" title="New quiz round" bind:open={open}>
   <div class="space-y-4">
     <Input label="Round name" />
     <Input label="Question 1" />

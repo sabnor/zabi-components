@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { zabiCommonStrings } from "../util/zabi-strings.js";
     import type { Snippet } from "svelte";
     import type { HTMLAttributes } from "svelte/elements";
     import Table from "../atoms/Table.svelte";
@@ -12,6 +13,7 @@
         slicePath,
         type ChartDatum,
         type ChartFormat,
+        isValue,
     } from "../util/chart.js";
 
     /**
@@ -70,14 +72,19 @@
         labelHidden = false,
         legend = true,
         showTable = false,
-        categoryTitle = "Category",
-        valueTitle = "Value",
-        shareTitle = "Share",
+        categoryTitle: categoryTitleGiven,
+        valueTitle: valueTitleGiven,
+        shareTitle: shareTitleGiven,
         locale,
         glass = false,
         class: className = "",
         ...restProps
     }: Props = $props();
+
+    const common = zabiCommonStrings();
+    const categoryTitle = $derived(categoryTitleGiven ?? common().chartCategory);
+    const valueTitle = $derived(valueTitleGiven ?? common().chartValue);
+    const shareTitle = $derived(shareTitleGiven ?? common().chartShare);
 
     const uid = $props.id();
     const maskId = `${uid}-gaps`;
@@ -94,7 +101,6 @@
     const inner = $derived(donut ? 33 : 0);
     const write = $derived(chartFormatter(format, locale));
     const share = $derived(shareFormatter(locale));
-    const isValue = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 
     const colors = $derived(chartColors(data.map((datum) => datum.color)));
     const slices = $derived(

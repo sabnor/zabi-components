@@ -54,12 +54,12 @@
 
 <div class="space-y-2">
     <Dropdown
-        bind:isOpen
+        bind:open={isOpen}
         {placement}
         {presentation}
         ariaLabel="Project actions"
         options={custom ? [] : options}
-        onOptionClick={choose}
+        onoptionclick={choose}
     >
         {#snippet trigger(aria)}
             <Button

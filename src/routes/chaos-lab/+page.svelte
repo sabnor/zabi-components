@@ -105,7 +105,7 @@
             </button>
         </div>
         <Modal
-            bind:isOpen={modalOpen}
+            bind:open={modalOpen}
             title="Chaos modal"
             data-testid="chaos-modal-root"
         >
@@ -133,7 +133,7 @@
             </button>
         </div>
         <Modal
-            bind:isOpen={outerOpen}
+            bind:open={outerOpen}
             title="Chaos outer"
             data-testid="chaos-modal-outer"
         >
@@ -145,7 +145,7 @@
                 Open inner
             </button>
             <Modal
-                bind:isOpen={innerOpen}
+                bind:open={innerOpen}
                 title="Chaos inner"
                 data-testid="chaos-modal-inner"
             >
@@ -278,7 +278,7 @@
                 </button>
             </div>
             <Modal
-                bind:isOpen={portalOpen}
+                bind:open={portalOpen}
                 portal
                 title="Chaos portalled"
                 data-testid="chaos-modal-portal"
@@ -305,7 +305,7 @@
                 </button>
             </Modal>
             <Modal
-                bind:isOpen={trappedOpen}
+                bind:open={trappedOpen}
                 title="Chaos trapped"
                 data-testid="chaos-modal-trapped"
             >
@@ -319,7 +319,7 @@
         <!-- Declared in the page and rendered in place, so it sits before the
         portalled modal in the document and is opened after it. -->
         <Modal
-            bind:isOpen={pageModalOpen}
+            bind:open={pageModalOpen}
             title="Chaos page modal"
             data-testid="chaos-modal-page"
         >
@@ -333,7 +333,7 @@
             Open text-only modal
         </button>
         <Modal
-            bind:isOpen={textOnlyOpen}
+            bind:open={textOnlyOpen}
             showClose={false}
             data-testid="chaos-modal-text-only"
             aria-label="Chaos text only"
@@ -343,7 +343,7 @@
         <!-- Rendered in place: earlier in the document than the portalled
         modal it is opened from. -->
         <Drawer
-            bind:isOpen={pageDrawerOpen}
+            bind:open={pageDrawerOpen}
             portal={false}
             title="Chaos page drawer"
             data-testid="chaos-drawer-page"
@@ -357,7 +357,7 @@
         >
             Open portalled drawer
         </button>
-        <Drawer bind:isOpen={drawerOpen} title="Chaos drawer" data-testid="chaos-drawer">
+        <Drawer bind:open={drawerOpen} title="Chaos drawer" data-testid="chaos-drawer">
             <button
                 type="button"
                 data-testid="chaos-drawer-open-page-modal"

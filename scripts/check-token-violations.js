@@ -29,7 +29,7 @@ const appPaths = ["src/lib/marketing", "src/routes", "src/app.css"].map((p) =>
 const knownAppViolations = new Set([].map((p) => path.resolve(p)));
 const allowedHexPatterns = [
     // Documentation examples or user-input placeholders are allowed.
-    /Please enter a valid hex color/i,
+    /enter a valid hex color/i,
     /placeholder\s*=\s*["']#[0-9a-fA-F]{3,8}["']/i,
     // Comment lines (JSDoc / `//`) may cite example values.
     /^\s*(?:\/\/|\/\*|\*)/,

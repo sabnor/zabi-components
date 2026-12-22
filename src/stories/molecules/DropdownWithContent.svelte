@@ -21,7 +21,7 @@
     });
 </script>
 
-<Dropdown bind:isOpen {placement}>
+<Dropdown bind:open={isOpen} {placement}>
     {#snippet trigger(aria)}
         <Button text="Select an option" variant="secondary" {...aria} />
     {/snippet}

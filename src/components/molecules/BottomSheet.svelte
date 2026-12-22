@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { createOpenAlias } from "../util/open-alias.js";
     import { topLayerOverlay } from "../util/float.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import type { Snippet } from "svelte";
@@ -48,7 +49,7 @@
      * return focus to what opened it.
      *
      * ```svelte
-     * <BottomSheet bind:isOpen title="Filters" bind:snap>
+     * <BottomSheet bind:open={isOpen} title="Filters" bind:snap>
      *     …
      *     {#snippet footer()}
      *         <Button onclick={apply}>Show results</Button>
@@ -75,6 +76,9 @@
         // `onclose` is also a DOM event handler; ours carries a reason instead.
         "class" | "title" | "onclose" | "onkeydown"
     > & {
+        /** Whether it is open. Bindable. The name going forward; wins if `isOpen` is given too. */
+        open?: boolean;
+        /** @deprecated Use `open`. Still bindable, and removed in the next major. */
         isOpen?: boolean;
         /** Heading of the sheet, and its accessible name. */
         title: string;
@@ -168,7 +172,8 @@
     };
 
     let {
-        isOpen = $bindable<Exclude<Props["isOpen"], undefined>>(),
+        isOpen: isOpenProp = $bindable<Exclude<Props["isOpen"], undefined>>(),
+        open: openProp = $bindable<Exclude<Props["open"], undefined>>(),
         title,
         titlePicture,
         titleClass = "",
@@ -204,8 +209,23 @@
     // while it hydrates never becomes interactive. The default is applied
     // here instead: at once, for the server and the first render, and again
     // whenever a parent hands back `undefined`.
+    // `open` and `isOpen` are one switch, and the state is kept here: see util/open-alias.ts.
+    const openAlias = createOpenAlias();
+    // svelte-ignore state_referenced_locally
+    let isOpen = $state(openAlias.start(openProp, isOpenProp));
+    const syncOpen = () => {
+        const value = openAlias.next(openProp, isOpenProp, isOpen);
+        if (isOpen !== value) isOpen = value;
+        if (isOpenProp !== value) isOpenProp = value;
+        if (openProp !== value) openProp = value;
+    };
+    /** A change the component makes itself reaches a bound variable of the parent at once. */
+    const setOpen = (value: boolean) => {
+        isOpen = value;
+        syncOpen();
+    };
     const applyDefaults = () => {
-        if (isOpen === undefined) isOpen = false;
+        syncOpen();
     };
     applyDefaults();
     $effect.pre(applyDefaults);
@@ -272,7 +292,7 @@
 
     function close(reason: BottomSheetCloseReason) {
         if (!dismissible) return;
-        isOpen = false;
+        setOpen(false);
         if (focusActive) {
             focusActive = false;
             returnFocus();

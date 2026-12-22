@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { createOpenAlias } from "../util/open-alias.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import { generateId } from "../util/ssr-safe.js";
     import { onMount, setContext, type Snippet } from 'svelte';
@@ -32,6 +33,9 @@
     interface Props {
         /** Extra classes for the host element. */
         class?: string;
+        /** Whether it is open. Bindable. The name going forward; wins if `isOpen` is given too. */
+        open?: boolean;
+        /** @deprecated Use `open`. Still bindable, and removed in the next major. */
         isOpen?: boolean;
         /**
          * The side the menu opens on. It is where the menu goes whenever it
@@ -87,6 +91,8 @@
          * focusable so its description can be read.
          */
         options?: DropdownOption[];
+        onoptionclick?: (value: string | number) => void;
+        /** @deprecated Use `onoptionclick`. Removed in the next major. */
         onOptionClick?: (value: string | number) => void;
         trigger: Snippet<[DropdownTriggerProps]>;
         /** Rendered in the popup above the menu/listbox, outside its role (e.g. a search field). */
@@ -96,7 +102,8 @@
 
     let {
         class: className = "",
-        isOpen = $bindable<Exclude<Props["isOpen"], undefined>>(),
+        isOpen: isOpenProp = $bindable<Exclude<Props["isOpen"], undefined>>(),
+        open: openProp = $bindable<Exclude<Props["open"], undefined>>(),
         placement = 'bottom-start',
         presentation = 'popover',
         fullWidth = false,
@@ -112,20 +119,39 @@
         menuRole = 'menu',
         selectedValue = null,
         options = [],
-        onOptionClick,
+        onOptionClick: onOptionClickDeprecated,
+        onoptionclick,
         trigger,
         header,
         children,
         ...restProps
     }: Props = $props();
 
+    // The lowercase names are the props going forward; the code below reads the older ones.
+    const onOptionClick = $derived(onoptionclick ?? onOptionClickDeprecated);
+
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws
     // while it hydrates never becomes interactive. The default is applied
     // here instead: at once, for the server and the first render, and again
     // whenever a parent hands back `undefined`.
+    // `open` and `isOpen` are one switch, and the state is kept here: see util/open-alias.ts.
+    const openAlias = createOpenAlias();
+    // svelte-ignore state_referenced_locally
+    let isOpen = $state(openAlias.start(openProp, isOpenProp));
+    const syncOpen = () => {
+        const value = openAlias.next(openProp, isOpenProp, isOpen);
+        if (isOpen !== value) isOpen = value;
+        if (isOpenProp !== value) isOpenProp = value;
+        if (openProp !== value) openProp = value;
+    };
+    /** A change the component makes itself reaches a bound variable of the parent at once. */
+    const setOpen = (value: boolean) => {
+        isOpen = value;
+        syncOpen();
+    };
     const applyDefaults = () => {
-        if (isOpen === undefined) isOpen = false;
+        syncOpen();
     };
     applyDefaults();
     $effect.pre(applyDefaults);
@@ -192,7 +218,7 @@
             ) {
                 event.preventDefault();
                 openedViaKeyboard = true;
-                isOpen = true;
+                setOpen(true);
             }
             return;
         }
@@ -206,7 +232,7 @@
         switch (event.key) {
             case 'Escape':
                 event.preventDefault();
-                isOpen = false;
+                setOpen(false);
                 break;
             case 'ArrowDown':
                 event.preventDefault();
@@ -240,7 +266,7 @@
                     event.preventDefault();
                     tabStop()?.focus();
                 } else {
-                    isOpen = false;
+                    setOpen(false);
                 }
                 break;
             }
@@ -479,7 +505,7 @@
             const t = e.target as Node;
             if (isInsideToastRegion(t)) return;
             if (rootEl && !rootEl.contains(t)) {
-                isOpen = false;
+                setOpen(false);
             }
         }
         document.addEventListener('mousedown', onDocMouseDown);
@@ -611,7 +637,7 @@
         overlays. It is rendered in `<body>`, outside this component's root, so
         the keys are listened to here as well. -->
         <BottomSheet
-            bind:isOpen
+            bind:open={() => isOpen, setOpen}
             snap={sheetSnap ?? (options.length > 6 ? 'full' : 'half')}
             fit={sheetFit}
             title={sheetTitle || ariaLabel}

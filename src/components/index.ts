@@ -34,6 +34,7 @@ export {
     THEME_MODES,
     getStoredThemeMode,
     getThemeMode,
+    watchThemeMode,
     isThemeDark,
     isThemeMode,
     setThemeMode,

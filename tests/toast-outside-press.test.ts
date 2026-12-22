@@ -81,7 +81,7 @@ describe("a press on a toast is not a press outside", () => {
 
         // Its buttons too: the press moves focus into the toast, which is not leaving the bar.
         const { card } = await toastOnScreen();
-        await user.click(within(card).getAllByRole("button", { name: "Dismiss notification" })[0]);
+        await user.click(within(card).getAllByRole("button", { name: "Close notification" })[0]);
         expect(menuButton().getAttribute("aria-expanded"), "A press on a toast's button").toBe("true");
 
         await user.click(screen.getByTestId("elsewhere"));

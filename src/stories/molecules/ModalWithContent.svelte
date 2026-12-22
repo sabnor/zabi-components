@@ -51,7 +51,7 @@
 {/if}
 
 <Modal
-    bind:isOpen
+    bind:open={isOpen}
     {title}
     {size}
     {portal}

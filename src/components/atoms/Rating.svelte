@@ -6,6 +6,8 @@
     import type { HTMLAttributes } from "svelte/elements";
     import { isDevBuild } from "../util/app-shell.js";
     import { cn } from "../util/cn.js";
+    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import FieldMessages from "./FieldMessages.svelte";
     import { resetValueOf, groupBinding } from "../util/hydration.js";
     import { isRtl, radioKeyIndex } from "../util/radio-keys.js";
     import {
@@ -91,6 +93,24 @@
         formatValue?: (value: number) => string;
         /** Overrides for the built-in strings. */
         strings?: Partial<RatingStrings>;
+        /**
+         * Help text under the stars, read out with the group
+         * (`aria-describedby`). Not shown when `readonly` or `compact`: a
+         * score is not a field.
+         */
+        hint?: string;
+        /**
+         * An error under the stars, announced as an alert. It marks the group
+         * invalid and is tied to it with `aria-describedby`. Not shown when
+         * `readonly` or `compact`.
+         */
+        error?: string;
+        /**
+         * A rating has to be given. Said by the group (`aria-required`); with
+         * a `name`, the radios are `required` too, so the form around them
+         * does not submit without one. Ignored when `readonly` or `compact`.
+         */
+        required?: boolean;
         /** Called when the user changes the rating; `null` when it was cleared. */
         onchange?: (value: number | null) => void;
     };
@@ -114,6 +134,9 @@
         showValue,
         formatValue,
         strings,
+        hint = "",
+        error = "",
+        required = false,
         onchange,
         ...restProps
     }: Props = $props();
@@ -149,6 +172,18 @@
      * that the caller did not name, as before.
      */
     const groupName = $derived(name || `${baseId}-group`);
+
+    const status = $derived(fieldMessageState({ hint, error }));
+    const hasFieldText = $derived(status.showMessage || status.showHint);
+    /**
+     * The hint and the error describe the radiogroup, which has the role.
+     * Other attributes, an `aria-describedby` of the caller's among them,
+     * land on the host element as before, so there is nothing to merge here.
+     */
+    const describedBy = $derived(fieldDescribedBy(baseId, status));
+    const invalid = $derived(status.variant === "error");
+    // Without a name the radios belong to no form, and there is nothing to hold back.
+    const nativeRequired = $derived(required && !!name ? true : undefined);
 
     /** The app-wide words for this component, from a `ZabiStringsProvider` above it, if there is one. */
     const provided = zabiStringsFor("rating");
@@ -249,6 +284,14 @@
     </span>
 {/snippet}
 
+{#snippet fieldText()}
+    <!-- A full line of the wrapping row. The row's 8px gap is the distance from
+         the stars: the margin takes back the 4px the first line of text adds. -->
+    <div class="-mt-1 basis-full">
+        <FieldMessages fieldId={baseId} {status} {hint} gap="mt-1" />
+    </div>
+{/snippet}
+
 {#if compact}
     <!-- A score: one star and the number, one image with one name as `readonly`. -->
     <div
@@ -336,6 +379,9 @@
                 aria-labelledby={labelVisible ? labelId : label ? undefined : ariaLabelledby}
                 aria-label={labelVisible ? undefined : label || ariaLabel}
                 aria-disabled={disabled ? "true" : undefined}
+                aria-required={required ? "true" : undefined}
+                aria-describedby={describedBy}
+                aria-invalid={invalid ? "true" : undefined}
             >
                 {#each stars as star, index (star)}
                     <label class="rating-star" data-on={shown !== null && star <= shown ? "" : undefined}>
@@ -348,6 +394,7 @@
                             value={star}
                             bind:group={chosen.value}
                             {disabled}
+                            required={nativeRequired}
                             tabindex={star === tabStop ? 0 : -1}
                             aria-label={text.starLabel(format(star), count)}
                             onkeydown={(event) => handleKeydown(event, index)}
@@ -377,9 +424,18 @@
                     <X class="size-4" aria-hidden="true" />
                 </button>
             {/if}
-            <!-- With a clear button the value stays after it, outside the group. -->
+            <!-- With a clear button the value stays after it, outside the group.
+            The hint and the error are the last item of this row, on a line of
+            their own. They hang off this block, as a branch of it and inside
+            it, and not off one of their own: a rating with neither then renders
+            what it always did, to the byte (tests/fixtures/rating-baseline.json). -->
             {#if valueShown && clearable}
                 {@render valueOutput()}
+                {#if hasFieldText}
+                    {@render fieldText()}
+                {/if}
+            {:else if hasFieldText}
+                {@render fieldText()}
             {/if}
         </div>
     </div>

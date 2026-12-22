@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { zabiCommonStrings } from "../util/zabi-strings.js";
     import type { HTMLAttributes } from "svelte/elements";
     import Table from "../atoms/Table.svelte";
     import { cn } from "../util/cn.js";
@@ -15,6 +16,7 @@
         type ChartColor,
         type ChartDatum,
         type ChartFormat,
+        isValue,
     } from "../util/chart.js";
 
     /**
@@ -68,13 +70,17 @@
         labelHidden = false,
         showValues = true,
         showTable = false,
-        categoryTitle = "Category",
-        valueTitle = "Value",
+        categoryTitle: categoryTitleGiven,
+        valueTitle: valueTitleGiven,
         locale,
         glass = false,
         class: className = "",
         ...restProps
     }: Props = $props();
+
+    const common = zabiCommonStrings();
+    const categoryTitle = $derived(categoryTitleGiven ?? common().chartCategory);
+    const valueTitle = $derived(valueTitleGiven ?? common().chartValue);
 
     /** Before it is measured (on the server) the drawing is laid out this wide and scaled to fit. */
     const FALLBACK_WIDTH = 600;
@@ -98,7 +104,6 @@
     const top = $derived(showValues ? Math.round(24 * rem) : 8);
     const bottom = $derived(Math.round(28 * rem));
     const format = $derived(chartFormatter(yFormat, locale));
-    const isValue = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
     const scale = $derived(chartScale(data.map((datum) => datum.value), { max: yMax, zero: true }));
     const tickLabels = $derived(scale.ticks.map((tick) => format(tick)));
     /** The value axis takes the width of its widest label as drawn; until that is known, an estimate. */

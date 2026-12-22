@@ -83,13 +83,13 @@ describe("ColorPicker: what it says about a value that is not a colour", () => {
         const user = userEvent.setup();
         const first = render(ColorPicker, { props: { value: "" } });
         await user.type(screen.getByRole("textbox"), "zzz");
-        expect(document.body.textContent).toContain("Please enter a valid hex color (e.g., #ff0000 or #f00)");
+        expect(document.body.textContent).toContain("Enter a valid hex color, for example #ff0000 or #f00.");
         first.unmount();
 
         render(ColorPicker, { props: { value: "", strings: { invalidHex: "Skriv en hexfärg, till exempel #ff0000" } } });
         await user.type(screen.getByRole("textbox"), "zzz");
         expect(document.body.textContent).toContain("Skriv en hexfärg, till exempel #ff0000");
-        expect(document.body.textContent).not.toContain("Please enter");
+        expect(document.body.textContent).not.toContain("Enter a valid hex");
     });
 });
 

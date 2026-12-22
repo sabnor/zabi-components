@@ -147,9 +147,9 @@
                 showLogout={false}
                 emptyStateTitle="Nothing matches"
                 emptyStateDescription="Try another term to find categories or components."
-                onNavigate={handleDocsSidebarNavigate}
+                onnavigate={handleDocsSidebarNavigate}
                 mobile="drawer"
-                bind:isOpen={sidebarOpen}
+                bind:open={sidebarOpen}
                 drawerTitle="Components"
             />
         </div>

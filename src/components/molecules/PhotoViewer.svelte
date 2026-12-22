@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { createOpenAlias } from "../util/open-alias.js";
     import { topLayerOverlay } from "../util/float.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
@@ -72,7 +73,7 @@
      *
      * ```svelte
      * <PhotoGrid {photos} onopen={(at) => { index = at; open = true; }} />
-     * <PhotoViewer {photos} bind:index bind:isOpen={open} actions={[share, remove]} />
+     * <PhotoViewer {photos} bind:index bind:open={open} actions={[share, remove]} />
      * ```
      *
      * It is a modal dialog, on the same footing as Modal, Drawer and
@@ -104,6 +105,9 @@
         photos: Photo[];
         /** Place in `photos` of the photo that is showing. Supports `bind:index`. */
         index?: number;
+        /** Whether it is open. Bindable. The name going forward; wins if `isOpen` is given too. */
+        open?: boolean;
+        /** @deprecated Use `open`. Still bindable, and removed in the next major. */
         isOpen?: boolean;
         /**
          * Things to do with the photo that is showing. Up to three are
@@ -143,7 +147,8 @@
     let {
         photos,
         index = $bindable<Exclude<Props["index"], undefined>>(),
-        isOpen = $bindable<Exclude<Props["isOpen"], undefined>>(),
+        isOpen: isOpenProp = $bindable<Exclude<Props["isOpen"], undefined>>(),
+        open: openProp = $bindable<Exclude<Props["open"], undefined>>(),
         actions = [],
         portal = true,
         onclose,
@@ -160,9 +165,24 @@
     // while it hydrates never becomes interactive. The default is applied
     // here instead: at once, for the server and the first render, and again
     // whenever a parent hands back `undefined`.
+    // `open` and `isOpen` are one switch, and the state is kept here: see util/open-alias.ts.
+    const openAlias = createOpenAlias();
+    // svelte-ignore state_referenced_locally
+    let isOpen = $state(openAlias.start(openProp, isOpenProp));
+    const syncOpen = () => {
+        const value = openAlias.next(openProp, isOpenProp, isOpen);
+        if (isOpen !== value) isOpen = value;
+        if (isOpenProp !== value) isOpenProp = value;
+        if (openProp !== value) openProp = value;
+    };
+    /** A change the component makes itself reaches a bound variable of the parent at once. */
+    const setOpen = (value: boolean) => {
+        isOpen = value;
+        syncOpen();
+    };
     const applyDefaults = () => {
         if (index === undefined) index = 0;
-        if (isOpen === undefined) isOpen = false;
+        syncOpen();
     };
     applyDefaults();
     $effect.pre(applyDefaults);
@@ -621,7 +641,7 @@
     });
 
     function close(reason: PhotoViewerCloseReason) {
-        isOpen = false;
+        setOpen(false);
         giveFocusBack();
         onclose?.({ reason });
     }
@@ -673,7 +693,7 @@
         untrack(() => {
             if (!isOpen) return;
             if (total === 0) {
-                isOpen = false;
+                setOpen(false);
                 return;
             }
             if (index !== clampIndex(index, total)) index = clampIndex(index, total);
@@ -1152,7 +1172,7 @@
                             {/each}
                             {#if split.menu.length > 0}
                                 <Dropdown
-                                    bind:isOpen={menuOpen}
+                                    bind:open={menuOpen}
                                     placement="top-end"
                                     ariaLabel={text.moreActions}
                                     options={split.menu.map((action) => ({
@@ -1162,7 +1182,7 @@
                                         tone: action.tone,
                                         disabled: action.disabled,
                                     }))}
-                                    onOptionClick={(value) => {
+                                    onoptionclick={(value) => {
                                         const action = split.menu.find((candidate) => candidate.id === value);
                                         if (!action || action.disabled) return;
                                         menuOpen = false;

@@ -503,7 +503,7 @@ describe("Toaster and Toast at the edges of a phone", () => {
 
     it("the Toast atom keeps below the status bar and an AppShell's top bar", () => {
         const { container } = render(Toast, { message: "Round starts", closable: true });
-        const alert = screen.getByRole("alert");
+        const alert = screen.getByRole("status");
         const wrapper = alert.parentElement!.getAttribute("class")!;
         expect(wrapper).toContain("max(var(--app-shell-top-inset,0px),env(safe-area-inset-top,0px))_+_1rem");
         expect(wrapper).toContain("env(safe-area-inset-right,0px)_+_1rem");

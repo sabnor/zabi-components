@@ -72,7 +72,7 @@ describe("what a toast shows", () => {
         expect(card.getAttribute("aria-label")).toBe("Utkastet är sparat.");
         expect(within(card).queryByRole("button", { name: "Expand details" })).toBeNull();
         expect(within(card).getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual([
-            "Dismiss notification",
+            "Close notification",
         ]);
         // It is what is announced.
         expect(within(card).getByRole("status").textContent?.trim()).toBe("Utkastet är sparat.");
@@ -221,7 +221,7 @@ describe("a button that goes away when it is pressed", () => {
         stop.focus();
         await fireEvent.click(stop);
         await waitFor(() => expect(card.querySelector("[data-toast-countdown]")).toBeNull());
-        expect(document.activeElement).toBe(within(card).getByRole("button", { name: "Dismiss notification" }));
+        expect(document.activeElement).toBe(within(card).getByRole("button", { name: "Close notification" }));
         expect(card.getAttribute("data-paused"), "Focus is still inside").toBe("true");
     });
 
@@ -253,7 +253,7 @@ describe("the pause state", () => {
         await waitFor(() => expect(card.getAttribute("data-paused")).toBe("false"));
         expect(onpausechange).toHaveBeenLastCalledWith({ id, paused: false });
 
-        within(card).getByRole("button", { name: "Dismiss notification" }).focus();
+        within(card).getByRole("button", { name: "Close notification" }).focus();
         await waitFor(() => expect(onpausechange).toHaveBeenLastCalledWith({ id, paused: true }));
         expect(onpausechange).toHaveBeenCalledTimes(3);
     });
@@ -282,7 +282,7 @@ const ENGLISH = [
         typeof value === "function" ? (value as (input: never) => string)("¤" as never).replace("¤", "").trim() : value,
     ),
     "Close notification",
-    "Dismiss alert",
+    "Close alert",
     "seconds",
     "available",
     "Paused",
@@ -305,7 +305,7 @@ describe("no English an app cannot replace", () => {
         const card = await shown();
         await waitFor(() => expect(card.querySelector("[data-toast-countdown]")).not.toBeNull());
         const said = everythingSaid(document.body);
-        for (const word of ["Notifications", "Changes saved", "Dismiss notification", "Expand details", "Click to stop", "available"]) {
+        for (const word of ["Notifications", "Changes saved", "Close notification", "Expand details", "Click to stop", "available"]) {
             expect(said, word).toContain(word);
         }
     });
@@ -364,6 +364,6 @@ describe("no English an app cannot replace", () => {
         for (const word of ENGLISH) expect(everythingSaid(document.body), word).not.toContain(word);
         unmount();
         render(Alert, { title: "Obs", message: "Rundan är slut.", closable: true });
-        expect(screen.getByRole("button", { name: "Dismiss alert" }), "The default is kept").toBeTruthy();
+        expect(screen.getByRole("button", { name: "Close alert" }), "The default is kept").toBeTruthy();
     });
 });

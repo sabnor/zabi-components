@@ -1,4 +1,5 @@
 <script lang="ts" generics="T">
+    import { asksForReducedMotion } from "../util/motion.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
     import { tick, untrack, type Snippet } from "svelte";
@@ -153,12 +154,6 @@
         announcement = message === announcement ? message + NBSP : message;
     }
 
-    function prefersReducedMotion(): boolean {
-        return (
-            typeof window.matchMedia === "function" &&
-            window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        );
-    }
 
     function rowTops(): Map<HTMLElement, number> {
         return new Map(
@@ -168,7 +163,7 @@
 
     /** Slides each row from where it was painted to where the new order puts it. */
     function settle(before: Map<HTMLElement, number>) {
-        if (prefersReducedMotion()) return;
+        if (asksForReducedMotion()) return;
         for (const [row, top] of before) {
             if (!row.isConnected || typeof row.animate !== "function") continue;
             const delta = top - row.getBoundingClientRect().top;

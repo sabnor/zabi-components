@@ -46,7 +46,7 @@ test.describe("Alert: the close button mirrors in a right-to-left layout", () =>
 
     test("it is at the end edge, and the text keeps clear of it on that side", async ({ page }) => {
         await openPage(page, "Alert");
-        const close = page.locator(PREVIEWS).getByRole("button", { name: "Dismiss alert" }).first();
+        const close = page.locator(PREVIEWS).getByRole("button", { name: "Close alert" }).first();
         const alert = close.locator("xpath=..");
         const text = alert.locator("> div").first();
 

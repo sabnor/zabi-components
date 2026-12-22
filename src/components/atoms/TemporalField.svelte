@@ -443,7 +443,7 @@
 {#if enhanced && effectivePicker === "library"}
     {#if kind === "date"}
         <BottomSheet
-            bind:isOpen
+            bind:open={isOpen}
             title={sheetTitle}
             snap={sheetSnap}
             initialFocus="[data-date][tabindex='0']"
@@ -461,7 +461,7 @@
         </BottomSheet>
     {:else}
         <BottomSheet
-            bind:isOpen
+            bind:open={isOpen}
             title={sheetTitle}
             snap={sheetSnap}
             initialFocus="[role='option'][tabindex='0']"

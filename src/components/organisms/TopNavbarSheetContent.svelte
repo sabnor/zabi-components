@@ -15,6 +15,7 @@
         storeThemeMode,
         type ThemeMode,
         type ThemeToggleLabels,
+        watchThemeMode,
     } from "../util/theme-mode.js";
 
     /**
@@ -85,15 +86,7 @@
 
     onMount(() => {
         read();
-        const root = document.documentElement;
-        const observer = new MutationObserver(read);
-        observer.observe(root, { attributes: true, attributeFilter: ["class", "data-theme"] });
-        const media = window.matchMedia?.("(prefers-color-scheme: dark)");
-        media?.addEventListener("change", read);
-        return () => {
-            observer.disconnect();
-            media?.removeEventListener("change", read);
-        };
+        return watchThemeMode(read);
     });
 
     /**

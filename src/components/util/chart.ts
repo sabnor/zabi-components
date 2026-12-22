@@ -74,6 +74,11 @@ export const CHART_SERIES_COLORS: readonly string[] = [
 
 const slot = (index: number) => ((index % 6) + 6) % 6;
 
+/** A number a chart can draw: finite, so not `null`, `undefined`, `NaN` or an infinity. */
+export function isValue(value: unknown): value is number {
+    return typeof value === "number" && Number.isFinite(value);
+}
+
 /** The CSS colour of a series: its own if it names one, else the one of its place (they repeat after six). */
 export function chartColor(color: ChartColor | undefined, index: number): string {
     if (!color) return CHART_SERIES_COLORS[slot(index)];

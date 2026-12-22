@@ -339,11 +339,4 @@ export function attachSheetDrag(
 /** A flick: faster than this, in px per ms, and the direction decides, not the distance. */
 export const FLICK_VELOCITY = 0.5;
 
-/** True where the user has asked for less motion, or where that cannot be asked. */
-export function prefersReducedMotion(): boolean {
-    return (
-        typeof window === "undefined" ||
-        typeof window.matchMedia !== "function" ||
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    );
-}
+export { prefersReducedMotion } from "./motion.js";

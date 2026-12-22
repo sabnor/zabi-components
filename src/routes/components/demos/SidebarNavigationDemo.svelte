@@ -39,16 +39,16 @@
         profileName="Zabi"
         profileEmail="hello@zabi.dev"
         bind:isLightMode={demoLightMode}
-        onThemeToggle={(next) => {
+        onthemetoggle={(next) => {
             demoLightMode = next;
         }}
-        onLogout={() => {
+        onlogout={() => {
             demoAccountPanelOpen = false;
         }}
-        onAccount={() => {
+        onaccount={() => {
             demoAccountPanelOpen = false;
         }}
-        onClose={() => {
+        onclose={() => {
             demoAccountPanelOpen = false;
         }}
         variant="plain"
@@ -66,8 +66,8 @@
             currentPath={sidebarPath}
             bind:searchValue={sidebarSearchValue}
             bind:isLightMode={demoLightMode}
-            onNavigate={handleNavigate}
-            onProfileClick={toggleDemoAccountPanel}
+            onnavigate={handleNavigate}
+            onprofileclick={toggleDemoAccountPanel}
             profilePanelOpen={demoAccountPanelOpen}
             profilePanelControlsId={demoAccountPanelId}
             profilePanel={demoProfilePanel}
@@ -92,11 +92,11 @@
                   )?.label || "Search projects"
                 : "Search projects"}
             bind:isLightMode={demoLightMode}
-            onNavigate={handleNavigate}
-            onSearchClick={() => {
+            onnavigate={handleNavigate}
+            onsearchclick={() => {
                 sidebarSearchPanelOpen = !sidebarSearchPanelOpen;
             }}
-            onProfileClick={toggleDemoAccountPanel}
+            onprofileclick={toggleDemoAccountPanel}
             profilePanelOpen={demoAccountPanelOpen}
             profilePanelControlsId={demoAccountPanelId}
             profilePanel={demoProfilePanel}
@@ -121,7 +121,7 @@
                     items={sidebarProjectItems}
                     bind:searchValue={sidebarProjectSearch}
                     bind:selectedItemId={selectedProjectId}
-                    onClose={() => {
+                    onclose={() => {
                         sidebarSearchPanelOpen = false;
                     }}
                 />
@@ -138,8 +138,8 @@
             items={sidebarNavItems}
             currentPath={sidebarPath}
             bind:isLightMode={demoLightMode}
-            onNavigate={handleNavigate}
-            onProfileClick={toggleDemoAccountPanel}
+            onnavigate={handleNavigate}
+            onprofileclick={toggleDemoAccountPanel}
             profilePanelOpen={demoAccountPanelOpen}
             profilePanelControlsId={demoAccountPanelId}
             profilePanel={demoProfilePanel}
@@ -155,8 +155,8 @@
             items={sidebarNavItems}
             currentPath={sidebarPath}
             bind:isLightMode={demoLightMode}
-            onNavigate={handleNavigate}
-            onProfileClick={toggleDemoAccountPanel}
+            onnavigate={handleNavigate}
+            onprofileclick={toggleDemoAccountPanel}
             profilePanelOpen={demoAccountPanelOpen}
             profilePanelControlsId={demoAccountPanelId}
             profilePanel={demoProfilePanel}

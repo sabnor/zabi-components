@@ -23,7 +23,7 @@
     </div>
 {/if}
 
-<SlideUp bind:isOpen {title} {swipeToClose}>
+<SlideUp bind:open={isOpen} {title} {swipeToClose}>
     <div class="space-y-4">
         {#each lines as line (line)}
             <Input label={`Line ${line}`} />

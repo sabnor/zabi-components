@@ -83,10 +83,10 @@
 
 {#snippet menu(id: string)}
     <Dropdown
-        bind:isOpen={() => open[id] ?? false, (value) => (open[id] = value)}
+        bind:open={() => open[id] ?? false, (value) => (open[id] = value)}
         ariaLabel="Actions"
         options={actions}
-        onOptionClick={() => (open[id] = false)}
+        onoptionclick={() => (open[id] = false)}
     >
         {#snippet trigger(aria)}
             <Button size="sm" variant="outline" onclick={() => (open[id] = !open[id])} {...aria}>Actions</Button>
@@ -160,7 +160,7 @@
             Open the dialog
         </Button>
     </div>
-    <Modal bind:isOpen={modalOpen} title="Panels in a dialog">
+    <Modal bind:open={modalOpen} title="Panels in a dialog">
         <div data-testid="modal-body">
             {@render trap("modal-dropdown", modalDropdown)}
             {@render trap("modal-select", selectBody)}
@@ -183,13 +183,13 @@
         <button type="button" data-testid="open-menu-sheet" onclick={() => (menuSheet = true)}>Sheet with a menu</button>
         <span data-testid="undone">{undone}</span>
     </div>
-    <Modal bind:isOpen={stackModal} title="Over the menu"><p data-testid="stack-modal-body">Above the menu.</p></Modal>
-    <Drawer bind:isOpen={stackDrawer} title="Over the menu"><p data-testid="stack-drawer-body">Above the menu.</p></Drawer>
-    <BottomSheet bind:isOpen={stackSheet} title="Over the menu"><p data-testid="stack-sheet-body">Above the menu.</p></BottomSheet>
-    <Drawer bind:isOpen={menuDrawer} title="A menu in a drawer">
+    <Modal bind:open={stackModal} title="Over the menu"><p data-testid="stack-modal-body">Above the menu.</p></Modal>
+    <Drawer bind:open={stackDrawer} title="Over the menu"><p data-testid="stack-drawer-body">Above the menu.</p></Drawer>
+    <BottomSheet bind:open={stackSheet} title="Over the menu"><p data-testid="stack-sheet-body">Above the menu.</p></BottomSheet>
+    <Drawer bind:open={menuDrawer} title="A menu in a drawer">
         <div data-testid="drawer-menu">{@render menu("drawer")}</div>
     </Drawer>
-    <BottomSheet bind:isOpen={menuSheet} title="A menu in a sheet">
+    <BottomSheet bind:open={menuSheet} title="A menu in a sheet">
         <div data-testid="sheet-menu">{@render menu("sheet")}</div>
     </BottomSheet>
     <Toaster />

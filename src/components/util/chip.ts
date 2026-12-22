@@ -25,6 +25,8 @@ export interface ChipGroupContext {
      * taken in by a binding on hydration, which is reported once afterwards.
      */
     change(value: string, checked: boolean, report: boolean): void;
+    /** A radio group that is in a form has to have a choice: its radios are `required`. */
+    readonly required: boolean;
     /** The value a radio group holds, for `bind:group`. */
     readonly radioValue: string | undefined;
     /** A form reset emptied a radio group. */

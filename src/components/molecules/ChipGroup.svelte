@@ -3,6 +3,8 @@
     import type { HTMLAttributes } from "svelte/elements";
     import { cn } from "../util/cn.js";
     import { generateId } from "../util/ssr-safe.js";
+    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import FieldMessages from "../atoms/FieldMessages.svelte";
     import {
         CHIP_GAP,
         CHIP_GROUP_CONTEXT_KEY,
@@ -56,6 +58,26 @@
         edge?: "fade" | "none";
         /** With `layout="row"`: bring the chosen chip into view when the row appears. */
         scrollSelectedIntoView?: boolean;
+        /**
+         * Help text under the chips, read out with the group
+         * (`aria-describedby`). With a shown label it is in the same column;
+         * without one it is the element after the group, so give the group a
+         * block or column parent, not a row. Not for a group inside a group.
+         */
+        hint?: string;
+        /**
+         * An error under the chips, announced as an alert and tied to the
+         * group with `aria-describedby`. A `radio` group is also marked
+         * invalid. Placed as `hint` is; not for a group inside a group.
+         */
+        error?: string;
+        /**
+         * For `type="radio"`: one chip has to be chosen. Said by the group
+         * (`aria-required`); with a `name`, the radios are `required` too, so
+         * the form around them does not submit without a choice. A
+         * `checkbox` group has no way to say "at least one" and ignores it.
+         */
+        required?: boolean;
         /** Called with the new `value` when a person changes it. */
         onchange?: (value: string | string[] | undefined) => void;
         children?: Snippet;
@@ -73,6 +95,9 @@
         disabled = false,
         edge = "fade",
         scrollSelectedIntoView = true,
+        hint = "",
+        error = "",
+        required = false,
         onchange,
         children,
         ...restProps
@@ -110,6 +135,9 @@
         get disabled() {
             return disabled;
         },
+        get required() {
+            return type === "radio" && required && !!name;
+        },
         get radioValue() {
             return type === "radio" && typeof value === "string" ? value : undefined;
         },
@@ -133,6 +161,21 @@
 
     const labelId = generateId("chip-group-label");
     const role = $derived(type === "radio" ? "radiogroup" : "group");
+
+    // The label's id is the one made for this group; the text's ids are built on it.
+    const fieldId = labelId;
+    // A group inside a group shows no text of its own: it is an item of the row around it.
+    const status = $derived(fieldMessageState(nested ? {} : { hint, error }));
+    const hasFieldText = $derived(status.showMessage || status.showHint);
+    // The caller's ids, then the hint and the error.
+    const describedBy = $derived(fieldDescribedBy(fieldId, status, restProps["aria-describedby"]));
+    /**
+     * `radiogroup` takes `aria-invalid` and `aria-required`; `group`, the role
+     * of a checkbox group and of one that only lays out, takes neither. There
+     * the error is said by the description alone, as a radio's is.
+     */
+    const invalid = $derived(role === "radiogroup" && status.variant === "error");
+    const groupRequired = $derived(role === "radiogroup" && required);
     const isRow = $derived(effectiveLayout === "row");
     /** Only the outermost row scrolls; a sub-group is just inline. */
     const scrolls = $derived(isRow && !nested);
@@ -277,7 +320,10 @@
         onkeydown={handleGridKeydown}
         data-overflow-start={scrolls && edge === "fade" && overflowStart ? "" : undefined}
         data-overflow-end={scrolls && edge === "fade" && overflowEnd ? "" : undefined}
+        aria-required={groupRequired ? "true" : undefined}
         {...restProps}
+        aria-describedby={describedBy}
+        aria-invalid={invalid ? "true" : restProps["aria-invalid"]}
     >
         {#if nested && showLabel && label}
             <span id={labelId} class="shrink-0 text-sm font-medium whitespace-nowrap text-label">{label}</span>
@@ -290,11 +336,24 @@
     <div class="flex flex-col gap-2">
         <span id={labelId} class="text-sm font-medium text-label">{label}</span>
         {@render group(labelId)}
+        {#if hasFieldText}
+            <!-- The column's 8px gap is the distance from the chips: the margin takes back the 4px the text adds. -->
+            <div class="-mt-1">
+                <FieldMessages {fieldId} {status} {hint} gap="mt-1" />
+            </div>
+        {/if}
     </div>
 {:else if nested && showLabel && label}
     {@render group(labelId)}
 {:else}
-    {@render group(undefined)}
+    {@render group(undefined)}{#if hasFieldText}
+        <!-- After the group, not around it: a wrapper that came and went with
+             the text would make the group and every chip in it again, and
+             lose the row's scroll position and a chip's own state. -->
+        <div>
+            <FieldMessages {fieldId} {status} {hint} />
+        </div>
+    {/if}
 {/if}
 
 <style>

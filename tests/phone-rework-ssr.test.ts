@@ -125,6 +125,6 @@ describe("Toaster and Toast on the server", () => {
     it("renders a top Toast below the safe area", () => {
         const { body } = renderOnServer(Toast, { props: { message: "Round starts" } });
         expect(body).toContain("safe-area-inset-top");
-        expect(body).toContain('role="alert"');
+        expect(body).toContain('role="status"');
     });
 });

@@ -542,7 +542,7 @@
                 </div>
             {:else if component.name === "Dropdown"}
                 <div class="w-full space-y-4">
-                    <Dropdown bind:isOpen={dropdownDemoAOpen}>
+                    <Dropdown bind:open={dropdownDemoAOpen}>
                         {#snippet trigger(aria)}
                             <Button
                                 text="Select an option"
@@ -573,7 +573,7 @@
                             </div>
                         {/snippet}
                     </Dropdown>
-                    <Dropdown bind:isOpen={dropdownDemoBOpen}>
+                    <Dropdown bind:open={dropdownDemoBOpen}>
                         {#snippet trigger(aria)}
                             <Button
                                 text="Choose a color"
@@ -605,10 +605,10 @@
                         {/snippet}
                     </Dropdown>
                     <Dropdown
-                        bind:isOpen={dropdownDemoCOpen}
+                        bind:open={dropdownDemoCOpen}
                         ariaLabel="Project actions"
                         options={dropdownDemoOptions}
-                        onOptionClick={() => (dropdownDemoCOpen = false)}
+                        onoptionclick={() => (dropdownDemoCOpen = false)}
                     >
                         {#snippet trigger(aria)}
                             <Button
@@ -653,7 +653,7 @@
                         onclick={() => (modalOpen = true)}
                         text="Open Modal"
                     />
-                    <Modal bind:isOpen={modalOpen} title="Example Modal">
+                    <Modal bind:open={modalOpen} title="Example Modal">
                         <p class="text-description mb-4">
                             This is a modal dialog with some content.
                         </p>
@@ -676,7 +676,7 @@
                         onclick={() => (slideUpOpen = true)}
                         text="Open Slide Up"
                     />
-                    <SlideUp bind:isOpen={slideUpOpen} title="Slide Up Panel">
+                    <SlideUp bind:open={slideUpOpen} title="Slide Up Panel">
                         <div class="p-6">
                             <h3
                                 class="text-lg font-semibold text-headline mb-4"
@@ -1143,13 +1143,13 @@
                                     profileName="Alex Rivera"
                                     profileEmail="alex@northwind.app"
                                     bind:isLightMode={appShellAccountLightMode}
-                                    onThemeToggle={(next) =>
+                                    onthemetoggle={(next) =>
                                         (appShellAccountLightMode = next)}
-                                    onLogout={() =>
+                                    onlogout={() =>
                                         (appShellAccountPanelOpen = false)}
-                                    onAccount={() =>
+                                    onaccount={() =>
                                         (appShellAccountPanelOpen = false)}
-                                    onClose={() =>
+                                    onclose={() =>
                                         (appShellAccountPanelOpen = false)}
                                     variant="elevated"
                                 />
@@ -1169,11 +1169,11 @@
                                 profileEmail="alex@northwind.app"
                                 profileInitials="AR"
                                 bind:isLightMode={appShellLightMode}
-                                onProfileClick={toggleAppShellAccountPanel}
+                                onprofileclick={toggleAppShellAccountPanel}
                                 profilePanelOpen={appShellAccountPanelOpen}
                                 profilePanelControlsId={appShellAccountPanelId}
                                 profilePanel={appShellProfilePanel}
-                                onNavigate={(item, event) => {
+                                onnavigate={(item, event) => {
                                     event.preventDefault();
                                     appShellPath = item.href;
                                 }}
@@ -1248,7 +1248,7 @@
                                 items={sidebarNavItems}
                                 currentPath={sidebarPath}
                                 bind:searchValue={sidebarSearchValue}
-                                onNavigate={(item, event) => {
+                                onnavigate={(item, event) => {
                                     event.preventDefault();
                                     sidebarPath = item.href;
                                 }}
@@ -1269,13 +1269,13 @@
                                     profileName="Jane Doe"
                                     profileEmail="jane@example.com"
                                     bind:isLightMode={sidebarAccountLightMode}
-                                    onThemeToggle={(next) =>
+                                    onthemetoggle={(next) =>
                                         (sidebarAccountLightMode = next)}
-                                    onLogout={() =>
+                                    onlogout={() =>
                                         (sidebarAccountPanelOpen = false)}
-                                    onAccount={() =>
+                                    onaccount={() =>
                                         (sidebarAccountPanelOpen = false)}
-                                    onClose={() =>
+                                    onclose={() =>
                                         (sidebarAccountPanelOpen = false)}
                                     variant="plain"
                                 />
@@ -1294,15 +1294,15 @@
                                               item.id === selectedProjectId,
                                       )?.label || "Search projects"
                                     : "Search projects"}
-                                onSearchClick={() => {
+                                onsearchclick={() => {
                                     sidebarSearchPanelOpen =
                                         !sidebarSearchPanelOpen;
                                 }}
-                                onNavigate={(item, event) => {
+                                onnavigate={(item, event) => {
                                     event.preventDefault();
                                     sidebarPath = item.href;
                                 }}
-                                onProfileClick={toggleSidebarAccountPanel}
+                                onprofileclick={toggleSidebarAccountPanel}
                                 profilePanelOpen={sidebarAccountPanelOpen}
                                 profilePanelControlsId={sidebarAccountPanelId}
                                 profilePanel={sidebarProfilePanel}
@@ -1327,7 +1327,7 @@
                                         items={sidebarProjectItems}
                                         bind:searchValue={sidebarProjectSearch}
                                         bind:selectedItemId={selectedProjectId}
-                                        onClose={() => {
+                                        onclose={() => {
                                             sidebarSearchPanelOpen = false;
                                         }}
                                     />
@@ -1350,7 +1350,7 @@
                     <SidebarPanel
                         title="Empty list"
                         subtitle="First-time setup state"
-                        searchPlaceholder="Search..."
+                        searchPlaceholder="Search…"
                         ariaLabel="Empty panel example"
                         items={[]}
                         emptyStateTitle="No items yet"

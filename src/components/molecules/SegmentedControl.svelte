@@ -1,8 +1,10 @@
 <script lang="ts">
-    import { untrack } from "svelte";
+    import { tick, untrack } from "svelte";
     import type { HTMLAttributes } from "svelte/elements";
     import type { SizeVariant } from "../types/variants.js";
     import { cn } from "../util/cn.js";
+    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import FieldMessages from "../atoms/FieldMessages.svelte";
     import { resetValueOf, groupBinding } from "../util/hydration.js";
     import { isRtl, radioKeyIndex } from "../util/radio-keys.js";
     import type { SegmentedControlOption } from "../util/segmented-control.js";
@@ -59,6 +61,24 @@
          */
         tone?: "neutral" | "primary" | "text";
         disabled?: boolean;
+        /**
+         * Help text under the control, read out with the group
+         * (`aria-describedby`). With a `hint` or an `error` the control and
+         * the text share a wrapper; `class` and other attributes stay on the
+         * control.
+         */
+        hint?: string;
+        /**
+         * An error under the control, announced as an alert. It marks the
+         * group invalid and is tied to it with `aria-describedby`.
+         */
+        error?: string;
+        /**
+         * One of the segments has to be chosen. Said by the group
+         * (`aria-required`); with a `name`, the radios are `required` too, so
+         * the form around them does not submit without a choice.
+         */
+        required?: boolean;
         /** Called with the new value when the user picks another segment. */
         onchange?: (value: string) => void;
     };
@@ -75,6 +95,9 @@
         name = "",
         tone = "neutral",
         disabled = false,
+        hint = "",
+        error = "",
+        required = false,
         onchange,
         ...restProps
     }: Props = $props();
@@ -98,6 +121,14 @@
      */
     const fallbackName = generateId("segmented");
     const groupName = $derived(name || fallbackName);
+
+    const status = $derived(fieldMessageState({ hint, error }));
+    const hasFieldText = $derived(status.showMessage || status.showHint);
+    // The caller's ids, then the hint and the error.
+    const describedBy = $derived(fieldDescribedBy(fallbackName, status, restProps["aria-describedby"]));
+    const invalid = $derived(status.variant === "error");
+    // Without a name the radios belong to no form, and there is nothing to hold back.
+    const nativeRequired = $derived(required && !!name ? true : undefined);
 
     const enabled = $derived(
         options.filter((option) => !disabled && !option.disabled),
@@ -147,6 +178,21 @@
 
     const inputs: Record<string, HTMLInputElement | undefined> = $state({});
 
+    /**
+     * The control moves into the wrapper it shares with its text, and out of
+     * it, as the first hint or error comes and the last one goes, and its
+     * radios are made again with it. An error often goes at the very press
+     * that fixed it, so the segment that had focus is given it back.
+     */
+    $effect.pre(() => {
+        void hasFieldText;
+        const focused = untrack(() =>
+            Object.keys(inputs).find((key) => inputs[key] !== undefined && inputs[key] === document.activeElement),
+        );
+        if (focused === undefined) return;
+        void tick().then(() => inputs[focused]?.focus());
+    });
+
     /** A press on the selected segment is not a change: a single selection never clears. */
     function select(next: string) {
         if (disabled || next === value) return;
@@ -185,6 +231,7 @@
     }
 </script>
 
+{#snippet control()}
 <!-- Native radio inputs: one Tab stop, Space selects, a press on the selected
 one changes nothing, and the value goes with a form. -->
 <div
@@ -199,7 +246,10 @@ one changes nothing, and the value goes with a form. -->
     aria-label={ariaLabelledby ? undefined : label || ariaLabel}
     aria-labelledby={ariaLabelledby}
     aria-disabled={disabled ? "true" : undefined}
+    aria-required={required ? "true" : undefined}
     {...restProps}
+    aria-describedby={describedBy}
+    aria-invalid={invalid ? "true" : restProps["aria-invalid"]}
     style:--zabi-segment-count={options.length}
 >
     {#if indicator}
@@ -227,6 +277,7 @@ one changes nothing, and the value goes with a form. -->
                 value={option.value}
                 bind:group={chosen.value}
                 disabled={optionDisabled}
+                required={nativeRequired ?? option.attrs?.required}
                 tabindex={option.value === tabStop ? 0 : -1}
                 onkeydown={(event) => handleKeydown(event, option.value)}
             />
@@ -239,6 +290,18 @@ one changes nothing, and the value goes with a form. -->
         </label>
     {/each}
 </div>
+{/snippet}
+
+{#if hasFieldText}
+    <!-- The text cannot go inside the control, which is the track. The wrapper
+         takes the control's place in the layout: the full width, or its content's. -->
+    <div class={fullWidth ? "w-full" : "inline-flex flex-col items-start"}>
+        {@render control()}
+        <FieldMessages fieldId={fallbackName} {status} {hint} />
+    </div>
+{:else}
+    {@render control()}
+{/if}
 
 <style>
     /*

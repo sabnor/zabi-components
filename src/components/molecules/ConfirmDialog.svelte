@@ -85,7 +85,7 @@
         cancelLabel: cancelLabelGiven,
         cancelVariant = "outline",
         loading = false,
-        loadingLabel = "Working…",
+        loadingLabel: loadingLabelGiven,
         onconfirm,
         oncancel,
         onerror,
@@ -110,6 +110,7 @@
     const common = zabiCommonStrings();
     const confirmLabel = $derived(confirmLabelGiven ?? common().confirm);
     const cancelLabel = $derived(cancelLabelGiven ?? common().cancel);
+    const loadingLabel = $derived(loadingLabelGiven ?? common().working);
 
     const messageId = generateId("confirm-dialog-message");
 
@@ -211,7 +212,7 @@
   confirm button carries `aria-busy` itself.
 -->
 <Modal
-    bind:isOpen={open}
+    bind:open={open}
     {title}
     {titleContent}
     role="alertdialog"

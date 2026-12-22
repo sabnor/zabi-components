@@ -93,10 +93,10 @@
     <div class="mt-6 flex flex-wrap gap-4">
         <div data-testid="lab-menu-popover">
             <Dropdown
-                bind:isOpen={popoverOpen}
+                bind:open={popoverOpen}
                 ariaLabel="Besök"
                 options={actions}
-                onOptionClick={(value) => {
+                onoptionclick={(value) => {
                     lastAction = String(value);
                     popoverOpen = false;
                 }}
@@ -108,12 +108,12 @@
         </div>
         <div data-testid="lab-menu-sheet">
             <Dropdown
-                bind:isOpen={sheetOpen}
+                bind:open={sheetOpen}
                 presentation="sheet"
                 ariaLabel="Besök"
                 sheetTitle="Besöket på Kvarnen"
                 options={actions}
-                onOptionClick={(value) => {
+                onoptionclick={(value) => {
                     if (value === "copy") return;
                     lastAction = String(value);
                     sheetOpen = false;
@@ -126,11 +126,11 @@
         </div>
         <div data-testid="lab-menu-auto">
             <Dropdown
-                bind:isOpen={autoOpen}
+                bind:open={autoOpen}
                 presentation="auto"
                 ariaLabel="Mer"
                 options={actions}
-                onOptionClick={(value) => {
+                onoptionclick={(value) => {
                     lastAction = String(value);
                     autoOpen = false;
                 }}
@@ -150,13 +150,13 @@
     </div>
     <p class="mt-2 text-sm text-description" data-testid="lab-nested-values">{inModal ?? ""}|{inDrawer ?? ""}|{inSheet ?? ""}</p>
 
-    <Modal bind:isOpen={modalOpen} title="Nytt besök">
+    <Modal bind:open={modalOpen} title="Nytt besök">
         <Select label="Pub i dialogen" options={pubs} bind:value={inModal} />
     </Modal>
-    <Drawer bind:isOpen={drawerOpen} title="Filter">
+    <Drawer bind:open={drawerOpen} title="Filter">
         <Select label="Pub i lådan" options={pubs} bind:value={inDrawer} />
     </Drawer>
-    <BottomSheet bind:isOpen={outerSheetOpen} title="Logga besök">
+    <BottomSheet bind:open={outerSheetOpen} title="Logga besök">
         <Select label="Pub i arket" options={pubs} bind:value={inSheet} />
     </BottomSheet>
 

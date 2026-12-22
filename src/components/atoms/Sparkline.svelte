@@ -1,7 +1,7 @@
 <script lang="ts">
     import type { SVGAttributes } from "svelte/elements";
     import { cn } from "../util/cn.js";
-    import { chartColor, linePath, type ChartColor } from "../util/chart.js";
+    import { chartColor, isValue, linePath, type ChartColor } from "../util/chart.js";
 
     /**
      * A small line with no axes, for a trend beside a figure or in a table
@@ -28,7 +28,6 @@
 
     let { points, label, color, min, max, class: className = "", ...restProps }: Props = $props();
 
-    const isValue = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 
     const placed = $derived.by(() => {
         const values = points.filter(isValue);

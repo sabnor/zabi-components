@@ -2,7 +2,7 @@
  * Variant class helpers — semantic design tokens only (see src/app.css).
  */
 
-import type { SemanticVariant } from '../../types/variants.js';
+import type { SemanticVariant } from '../types/variants.js';
 
 export type Variant = SemanticVariant;
 

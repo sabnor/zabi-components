@@ -198,7 +198,7 @@ describe.each(["modal", "sheet", "drawer", "slide"] as const)(
                 type: "success",
                 duration: 0,
             });
-            await waitFor(() => expect(toastButton("Dismiss notification")).toBeTruthy());
+            await waitFor(() => expect(toastButton("Close notification")).toBeTruthy());
             await waitFor(() => expect(dialog().contains(active())).toBe(true));
             return user;
         }
@@ -211,13 +211,13 @@ describe.each(["modal", "sheet", "drawer", "slide"] as const)(
                 toastButton("Expand details"),
             );
             await user.keyboard("{Tab}");
-            expect(active()).toBe(toastButton("Dismiss notification"));
+            expect(active()).toBe(toastButton("Close notification"));
             await user.keyboard("{Tab}");
             expect(dialog().contains(active()), "Round to the overlay's first control").toBe(true);
 
             await user.keyboard("{Shift>}{Tab}{/Shift}");
             expect(active(), "Backwards from the first: the last toast control").toBe(
-                toastButton("Dismiss notification"),
+                toastButton("Close notification"),
             );
             await user.keyboard("{Shift>}{Tab}{/Shift}");
             await user.keyboard("{Shift>}{Tab}{/Shift}");
@@ -231,10 +231,10 @@ describe.each(["modal", "sheet", "drawer", "slide"] as const)(
             expect(focusToasts()).toBe(true);
             expect(active()?.closest("[data-zabi-toaster]")).not.toBeNull();
             (active() as HTMLElement).closest("[data-toast-id]")!
-                .querySelector<HTMLElement>('[aria-label="Dismiss notification"]')!
+                .querySelector<HTMLElement>('[aria-label="Close notification"]')!
                 .focus();
             await user.keyboard("{Enter}");
-            await waitFor(() => expect(screen.queryByRole("button", { name: "Dismiss notification" })).toBeNull());
+            await waitFor(() => expect(screen.queryByRole("button", { name: "Close notification" })).toBeNull());
             await waitFor(() => expect(active()).toBe(screen.getByTestId("field")));
             expect(screen.getByRole("dialog")).toBeTruthy();
         });
@@ -246,7 +246,7 @@ describe.each(["modal", "sheet", "drawer", "slide"] as const)(
             await user.keyboard("{Escape}");
             expect(active()).toBe(screen.getByTestId("field"));
             expect(screen.getByRole("dialog")).toBeTruthy();
-            expect(toastButton("Dismiss notification")).toBeTruthy();
+            expect(toastButton("Close notification")).toBeTruthy();
             // In the overlay again, Escape is the overlay's.
             await user.keyboard("{Escape}");
             await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -257,7 +257,7 @@ describe.each(["modal", "sheet", "drawer", "slide"] as const)(
             const user = userEvent.setup();
             render(OverlayToastHarness, { kind, initialOpen: false });
             pushToast({ message: "Saved", title: "Saved", type: "success", duration: 0 });
-            await waitFor(() => expect(toastButton("Dismiss notification")).toBeTruthy());
+            await waitFor(() => expect(toastButton("Close notification")).toBeTruthy());
             screen.getByTestId("between").focus();
             focusToasts();
             screen.getByTestId("opener").focus();
@@ -502,7 +502,7 @@ describe("ToasterToast and Toast at 320px", () => {
             expect.arrayContaining(["flex", "flex-wrap", "gap-x-[12px]", "gap-y-[4px]"]),
         );
         expect(classesOf(status)).toContain("flex-[1_1_8rem]");
-        const buttons = screen.getByRole("button", { name: "Dismiss notification" }).parentElement!;
+        const buttons = screen.getByRole("button", { name: "Close notification" }).parentElement!;
         expect(classesOf(buttons)).toEqual(expect.arrayContaining(["ms-auto", "shrink-0"]));
         expect(classesOf(toast.querySelector("[data-toast-message]"))).toContain("[overflow-wrap:anywhere]");
     });
@@ -558,5 +558,18 @@ describe("FloatingActionButton and keyboard focus under it", () => {
         expect(document.documentElement.style.scrollPaddingBottom).toBe("0px");
         unmount();
         expect(document.documentElement.style.scrollPaddingBottom).toBe("");
+    });
+});
+
+describe("Toast: how urgently it is announced", () => {
+    it.each([
+        ["error", "alert"],
+        ["warning", "alert"],
+        ["success", "status"],
+        ["info", "status"],
+    ] as const)("a %s toast is role=%s", (type, role) => {
+        const { container } = render(Toast, { props: { type, message: "Saved" } });
+        expect(container.ownerDocument.querySelector(`[role="${role}"]`)?.textContent).toContain("Saved");
+        cleanup();
     });
 });

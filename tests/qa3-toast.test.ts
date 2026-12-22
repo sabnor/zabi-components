@@ -76,7 +76,7 @@ describe("Toaster action (QA-3)", () => {
         pushToast({ message: "File deleted", duration: 3000, action: undo() });
 
         const toast = await screen.findByRole("group", { name: "File deleted" });
-        const dismiss = screen.getByRole("button", { name: "Dismiss notification" });
+        const dismiss = screen.getByRole("button", { name: "Close notification" });
         const action = screen.getByRole("button", { name: "Undo" });
         dismiss.focus();
         // What a Tab from Dismiss to the action does: focus leaves one and enters the other.
@@ -122,9 +122,9 @@ describe("Toaster action (QA-3)", () => {
             .getAllByRole("button")
             .map((button) => button.getAttribute("aria-label") ?? button.textContent?.trim());
         expect(names).toEqual([
-            "Dismiss notification",
+            "Close notification",
             "Undo first",
-            "Dismiss notification",
+            "Close notification",
             "Undo second",
         ]);
     });
@@ -154,7 +154,7 @@ describe("Toaster action (QA-3)", () => {
         pushToast({ title: "First", message: "1", duration: 0 });
         pushToast({ title: "Second", message: "2", duration: 0 });
         pushToast({ title: "Third", message: "3", duration: 0 });
-        const dismiss = (await screen.findAllByRole("button", { name: "Dismiss notification" }))[1];
+        const dismiss = (await screen.findAllByRole("button", { name: "Close notification" }))[1];
 
         dismiss.focus();
         await user.keyboard("{Enter}");
@@ -167,7 +167,7 @@ describe("Toaster action (QA-3)", () => {
         render(Toaster);
         pushToast({ title: "First", message: "1", duration: 0 });
         pushToast({ title: "Second", message: "2", duration: 0 });
-        const dismiss = (await screen.findAllByRole("button", { name: "Dismiss notification" }))[1];
+        const dismiss = (await screen.findAllByRole("button", { name: "Close notification" }))[1];
 
         dismiss.focus();
         await user.keyboard("{Enter}");
@@ -197,7 +197,7 @@ describe("Toaster action (QA-3)", () => {
         render(Toaster);
         const first = pushToast({ title: "First", message: "1", duration: 0 });
         pushToast({ title: "Second", message: "2", duration: 0 });
-        const dismiss = (await screen.findAllByRole("button", { name: "Dismiss notification" }))[1];
+        const dismiss = (await screen.findAllByRole("button", { name: "Close notification" }))[1];
 
         dismiss.focus();
         toastStore.dismiss(first);

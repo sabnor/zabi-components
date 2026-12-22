@@ -76,7 +76,7 @@ when it appears.
 **Best Practices:**
 - The role follows the variant: `status` for `success` and `info`, `alert` for the others. Both are live regions, so the text is announced when the alert appears
 - Use `bind:open` to know when the user has closed it
-- Name the close button in the app's language with `closeLabel` (default "Dismiss alert")
+- Name the close button in the app's language with `closeLabel` (default "Close alert")
 
 ---
 
@@ -157,7 +157,7 @@ busy page is still a flick.
 
 **Usage:**
 ```svelte
-<BottomSheet bind:isOpen={open} bind:snap title="Filters">
+<BottomSheet bind:open={open} bind:snap title="Filters">
     …
     {#snippet footer()}
         <Button size="lg" onclick={apply}>Show results</Button>
@@ -492,7 +492,7 @@ hit area is 44px around the same 32px button.
 **Usage:**
 ```svelte
 <Drawer
-    bind:isOpen={open}
+    bind:open={open}
     title="Choose a project"
     side="right"
     initialFocus="#project-search"
@@ -692,7 +692,7 @@ A click on the backdrop closes it too. `onclose` reports what the user did:
 
 With `dismissible={false}`, Escape, the backdrop and the close button do
 nothing. The close button stays in the Tab order, marked `aria-disabled`, so
-focus is not dropped; focus stays trapped, and setting `isOpen` yourself still
+focus is not dropped; focus stays trapped, and setting `open` yourself still
 closes the modal.
 
 It is `role="dialog"` with `aria-modal`, named by `title` and described by
@@ -790,7 +790,7 @@ focused field is scrolled into view.
 **Usage:**
 ```svelte
 <Modal
-    bind:isOpen={open}
+    bind:open={open}
     title="Rename project"
     initialFocus="#project-name"
     onclose={({ reason }) => console.log(reason)}
@@ -879,7 +879,7 @@ closes the menu, not the viewer.
 
 **Usage:**
 ```svelte
-<PhotoViewer {photos} bind:index bind:isOpen={open} actions={[share, remove]} />
+<PhotoViewer {photos} bind:index bind:open={open} actions={[share, remove]} />
 ```
 
 **Best Practices:**

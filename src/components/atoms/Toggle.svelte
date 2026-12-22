@@ -4,6 +4,8 @@
     import { generateId } from "../util/ssr-safe.js";
     import { cn } from "../util/cn.js";
     import { TOUCH_HIT_AREA } from "../util/touch-target.js";
+    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import FieldMessages from "./FieldMessages.svelte";
 
     /** Other attributes (`data-*`, `aria-*`, ...) land on the switch, which is a `<button>`. */
     type Props = Omit<
@@ -48,6 +50,17 @@
         "aria-label"?: string;
         /** The id of an element of the page that names the switch. */
         "aria-labelledby"?: string;
+        /**
+         * Help text under the switch, read out with it (`aria-describedby`).
+         * With a `hint` or an `error` the row and the text share a wrapper,
+         * which takes `class`.
+         */
+        hint?: string;
+        /**
+         * An error under the switch, announced as an alert. It marks the
+         * switch invalid and is tied to it with `aria-describedby`.
+         */
+        error?: string;
         onclick?: (event: MouseEvent) => void;
         onchange?: (event: { checked: boolean }) => void;
     };
@@ -67,6 +80,8 @@
         "aria-describedby": describedBy,
         "aria-label": ariaLabel,
         "aria-labelledby": ariaLabelledby,
+        hint = "",
+        error = "",
         onclick,
         onchange,
         ...restProps
@@ -88,6 +103,19 @@
     const isDisabled = $derived(disabled || loading);
     const showDescription = $derived(!!description && !!label);
     const descriptionId = $derived(`${toggleId}-description`);
+
+    const status = $derived(fieldMessageState({ hint, error }));
+    const hasFieldText = $derived(status.showMessage || status.showHint);
+    // The caller's ids, then the description, the hint and the error.
+    const describedByIds = $derived(
+        fieldDescribedBy(
+            toggleId,
+            status,
+            [describedBy, showDescription ? descriptionId : ""].filter(Boolean).join(" "),
+        ),
+    );
+    // `switch` takes `aria-invalid`, as the checkbox role it comes from does.
+    const invalid = $derived(status.variant === "error");
 
     function handleClick(event: MouseEvent) {
         if (isDisabled) return;
@@ -133,7 +161,12 @@
      over the visible edge of the one above it and took its taps. -->
 <div
     class={cn(
-        "flex gap-3 pointer-coarse:min-h-11",
+        // With a hint or an error the same host is a grid: the switch and the
+        // label on the first row, the text under the label. The host and what
+        // is in it stay the same elements, so the switch keeps focus when an
+        // error comes or goes.
+        hasFieldText ? "grid grid-cols-[auto_minmax(0,1fr)] gap-x-3" : "flex gap-3",
+        "pointer-coarse:min-h-11",
         // With a description the row is two lines: the switch sits at the top.
         showDescription ? "items-start pointer-coarse:py-3" : "items-center",
         className,
@@ -146,12 +179,13 @@
         aria-checked={checked}
         aria-label={ariaLabel ?? (label || ariaLabelledby ? undefined : "Toggle")}
         aria-labelledby={ariaLabelledby}
-        aria-describedby={[describedBy, showDescription ? descriptionId : ""].filter(Boolean).join(" ") || undefined}
+        aria-describedby={describedByIds}
         aria-busy={loading ? "true" : undefined}
         disabled={isDisabled}
         onclick={handleClick}
         class={toggleButtonClasses()}
         {...restProps}
+        aria-invalid={invalid ? "true" : restProps["aria-invalid"]}
     >
         <span class={toggleThumbClasses()}>
             {#if loading}
@@ -204,5 +238,12 @@
                 {label}
             {/if}
         </label>
+    {/if}
+
+    {#if hasFieldText}
+        <!-- Under the label text; without a label, under the switch and as wide as the host. -->
+        <div class={label || leading ? "col-start-2" : "col-span-2"}>
+            <FieldMessages fieldId={toggleId} {status} {hint} gap="mt-1" />
+        </div>
     {/if}
 </div>

@@ -97,7 +97,7 @@ export const DEFAULT_SIDEBAR_NAVIGATION_STRINGS: SidebarNavigationStrings = {
     secondaryNavigation: "Secondary navigation",
     sectionNavigation: (section) => `${section} navigation`,
     noMatchesTitle: "No matching navigation items",
-    noMatchesDescription: (term) => `No results found for "${term}". Try another keyword.`,
+    noMatchesDescription: (term) => `No matches for "${term}". Try another keyword.`,
 };
 
 /** One row of SidebarNavigation. */

@@ -359,7 +359,7 @@ test.describe("A toast and an open overlay, on a phone", () => {
 
         // Backwards from the first control: the last one of the trap, which is the toast's.
         await page.keyboard.press("Shift+Tab");
-        const dismiss = toasts(page).first().getByRole("button", { name: "Dismiss notification" });
+        const dismiss = toasts(page).first().getByRole("button", { name: "Close notification" });
         await expect(dismiss).toBeFocused();
         // Forwards from there: round to the modal. Never onto the page behind.
         await page.keyboard.press("Tab");
@@ -530,7 +530,7 @@ test.describe("Toasts at 320px with the text at 200%", () => {
         await expect(first).toHaveCSS("opacity", "1");
 
         const title = await box(first.locator("h4"));
-        const dismiss = await box(first.getByRole("button", { name: "Dismiss notification" }));
+        const dismiss = await box(first.getByRole("button", { name: "Close notification" }));
         expect(title.width, "The title has a line's worth of width").toBeGreaterThanOrEqual(150);
         expect(dismiss.y, "The buttons are on a line of their own, under it").toBeGreaterThanOrEqual(
             title.y + title.height - 1,
@@ -559,8 +559,8 @@ test.describe("Toasts at 320px with the text at 200%", () => {
         const last = await box(toasts(page).last());
         expect(last.y + last.height).toBeLessThanOrEqual(NARROW.height);
         expect(last.y).toBeGreaterThanOrEqual(0);
-        await toasts(page).first().getByRole("button", { name: "Dismiss notification" }).focus();
-        const oldest = await box(toasts(page).first().getByRole("button", { name: "Dismiss notification" }));
+        await toasts(page).first().getByRole("button", { name: "Close notification" }).focus();
+        const oldest = await box(toasts(page).first().getByRole("button", { name: "Close notification" }));
         expect(oldest.y, "Focus brought the oldest toast into view").toBeGreaterThanOrEqual(0);
         expect(oldest.y + oldest.height).toBeLessThanOrEqual(NARROW.height);
 
@@ -607,7 +607,7 @@ test.describe("Toasts at 320px with the text at 200%", () => {
         await expect.poll(scrollTop).toBe(0);
         const oldest = await box(toasts(page).first());
         expect(oldest.y, "The oldest toast is on screen from its top edge").toBeGreaterThanOrEqual(0);
-        expect(await hitAtCentre(toasts(page).first().getByRole("button", { name: "Dismiss notification" }))).toBe(
+        expect(await hitAtCentre(toasts(page).first().getByRole("button", { name: "Close notification" }))).toBe(
             true,
         );
         await context.close();
@@ -621,7 +621,7 @@ test.describe("Toasts at 320px with the text at 200%", () => {
         const first = toasts(page).first();
         await expect(first).toHaveCSS("opacity", "1");
         const title = await box(first.locator("h4"));
-        const dismiss = await box(first.getByRole("button", { name: "Dismiss notification" }));
+        const dismiss = await box(first.getByRole("button", { name: "Close notification" }));
         expect(dismiss.y, "On the title's line").toBeLessThan(title.y + title.height);
         expect(dismiss.x).toBeGreaterThanOrEqual(title.x + title.width);
         await context.close();

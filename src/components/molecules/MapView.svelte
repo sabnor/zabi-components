@@ -33,7 +33,7 @@
     } from "../util/map-view.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
-    import { isThemeDark } from "../util/theme-mode.js";
+    import { isThemeDark, watchThemeMode } from "../util/theme-mode.js";
 
     /** MapLibre's own map type; a type only, so nothing of the library is imported here. */
     type MapLibreMap = import("maplibre-gl").Map;
@@ -764,21 +764,13 @@
     onMount(() => {
         gone = false;
         dark = isThemeDark();
-        const readTheme = () => (dark = isThemeDark());
-        const themeObserver = new MutationObserver(readTheme);
-        themeObserver.observe(document.documentElement, {
-            attributes: true,
-            attributeFilter: ["data-theme", "class"],
-        });
-        const system = window.matchMedia?.("(prefers-color-scheme: dark)");
-        system?.addEventListener?.("change", readTheme);
+        const stopWatchingTheme = watchThemeMode(() => (dark = isThemeDark()));
 
         void start();
 
         return () => {
             gone = true;
-            themeObserver.disconnect();
-            system?.removeEventListener?.("change", readTheme);
+            stopWatchingTheme();
             instance?.remove();
             instance = undefined;
         };

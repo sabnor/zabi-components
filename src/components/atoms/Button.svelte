@@ -73,7 +73,9 @@
         /**
          * The soft gradient and top highlight on a solid fill (primary,
          * accent, danger). `false` draws the flat fill. For a whole app, set
-         * `--gradient-control: none` and `--shadow-control-highlight: none`.
+         * `--gradient-control: none` and `--shadow-control-highlight: 0 0 #0000`
+         * (not `none`: it is one item in a list of shadows that also holds
+         * the focus ring, and `none` there voids the list).
          */
         gradient?: boolean;
     };

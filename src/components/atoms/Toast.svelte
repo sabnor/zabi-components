@@ -33,6 +33,12 @@
 
     let isVisible = $state(true);
 
+    /**
+     * An error or a warning interrupts what is being read; a success or a note
+     * waits its turn. The same split as Alert and the Toaster's toasts.
+     */
+    const liveRole = $derived(type === "error" || type === "warning" ? "alert" : "status");
+
     const typeClasses: Record<NonNullable<Props['type']>, string> = {
         success: 'border-success text-success-text',
         error: 'border-error text-error-text',
@@ -82,7 +88,7 @@
         >
             <div
                 class={cn("pointer-events-auto", cardClasses, typeClasses[type], className)}
-                role="alert"
+                role={liveRole}
                 {...restProps}
             >
                 {@render toastBody()}
@@ -91,7 +97,7 @@
     {:else}
         <div
             class={cn("relative z-toast mx-auto", cardClasses, typeClasses[type], className)}
-            role="alert"
+            role={liveRole}
             {...restProps}
         >
             {@render toastBody()}

@@ -551,7 +551,7 @@
     it is open, so `nav` and `actions` are not drawn a second time. -->
     {#if sheet}
         <BottomSheet
-            bind:isOpen={isMenuOpen}
+            bind:open={isMenuOpen}
             fit
             fitMax="full"
             title={text.menuTitle}

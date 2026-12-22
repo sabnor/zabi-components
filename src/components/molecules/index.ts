@@ -97,6 +97,8 @@ export type {
     CalendarStrings,
     CalendarTone,
 } from '../util/calendar.js';
+export { default as Combobox } from './Combobox.svelte';
+export type { ComboboxItem, ComboboxStrings } from '../util/combobox.js';
 export { default as MultiSelect } from './MultiSelect.svelte';
 export type { MultiSelectOption, MultiSelectStrings } from '../util/multi-select.js';
 export { default as DateRangeField } from './DateRangeField.svelte';

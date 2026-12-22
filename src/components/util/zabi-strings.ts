@@ -86,6 +86,16 @@ export interface ZabiCommonStrings {
     confirm: string;
     /** ConfirmDialog's other button (`cancelLabel`). */
     cancel: string;
+    /** Read out while ConfirmDialog waits for its action (`loadingLabel`). */
+    working: string;
+    /** The sign-out row of a sidebar's footer and account panel (`logoutLabel`). */
+    signOut: string;
+    /** A chart's data table: the heading over the names (`categoryTitle`). */
+    chartCategory: string;
+    /** The heading over the numbers (`valueTitle`). */
+    chartValue: string;
+    /** PieChart's heading over each slice's share of the whole (`shareTitle`). */
+    chartShare: string;
 }
 
 export const DEFAULT_ZABI_COMMON_STRINGS: ZabiCommonStrings = {
@@ -95,9 +105,14 @@ export const DEFAULT_ZABI_COMMON_STRINGS: ZabiCommonStrings = {
     collapse: "Collapse",
     required: "(required)",
     showPassword: "Show password",
-    search: "Search...",
+    search: "Search…",
     confirm: "Confirm",
     cancel: "Cancel",
+    working: "Working…",
+    signOut: "Sign out",
+    chartCategory: "Category",
+    chartValue: "Value",
+    chartShare: "Share",
 };
 
 /*
@@ -115,7 +130,7 @@ export const DEFAULT_TOAST_TEXTS: ToastTexts = { closeLabel: "Close notification
 export interface AlertTexts {
     closeLabel: string;
 }
-export const DEFAULT_ALERT_TEXTS: AlertTexts = { closeLabel: "Dismiss alert" };
+export const DEFAULT_ALERT_TEXTS: AlertTexts = { closeLabel: "Close alert" };
 
 /** CodeBlock's own texts: the copy button's name, and what is announced once copied. */
 export interface CodeBlockTexts {
@@ -140,13 +155,13 @@ export interface ImageUploadTexts {
 }
 export const DEFAULT_IMAGE_UPLOAD_TEXTS: ImageUploadTexts = {
     placeholder: "No image selected",
-    browseText: "Click to choose a file",
+    browseText: "Choose a file",
     changeText: "Change",
     removeText: "Remove",
     selectedText: "Image selected",
     removedText: "Image removed",
     errorTitle: "Image upload failed",
-    errorRecovery: "Recovery action: try another file or retry upload.",
+    errorRecovery: "Choose another file or try again.",
 };
 
 /** UnsavedChangesBar's own texts, by the name of the prop each one is. */

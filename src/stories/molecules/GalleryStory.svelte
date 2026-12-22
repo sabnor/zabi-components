@@ -97,4 +97,4 @@ preview. View the story at a phone width to see the viewer as on a phone. -->
     </p>
 </div>
 
-<PhotoViewer {photos} bind:index bind:isOpen={open} {actions} />
+<PhotoViewer {photos} bind:index bind:open={open} {actions} />

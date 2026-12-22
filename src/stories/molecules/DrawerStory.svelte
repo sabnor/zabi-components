@@ -39,7 +39,7 @@
     <Button onclick={() => (isOpen = true)}>Open drawer</Button>
     <p class="text-sm text-description">Last close: {lastClose}</p>
     <Drawer
-        bind:isOpen
+        bind:open={isOpen}
         onclose={({ reason }) => (lastClose = reason)}
         {title}
         {description}

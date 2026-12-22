@@ -72,6 +72,25 @@ export function getThemeMode(): ThemeMode {
     return html.classList.contains("dark") ? "dark" : "light";
 }
 
+/**
+ * Calls `changed` whenever the page's theme may have changed: `class` or
+ * `data-theme` on `<html>` was written, or the system switched between light
+ * and dark (which is what `data-theme="auto"` follows). Read the theme again
+ * in the callback with `getThemeMode()` or `isThemeDark()`. Returns the
+ * function that stops watching. Does nothing on the server.
+ */
+export function watchThemeMode(changed: () => void): () => void {
+    if (typeof document === "undefined") return () => {};
+    const observer = typeof MutationObserver === "undefined" ? undefined : new MutationObserver(changed);
+    observer?.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] });
+    const system = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-color-scheme: dark)") : undefined;
+    system?.addEventListener?.("change", changed);
+    return () => {
+        observer?.disconnect();
+        system?.removeEventListener?.("change", changed);
+    };
+}
+
 /** Whether the page is dark right now: by the class, by `data-theme="dark"`, or by `auto` on a dark system. */
 export function isThemeDark(): boolean {
     const html = root();

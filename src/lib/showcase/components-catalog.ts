@@ -2464,6 +2464,30 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Id of the element that names the rating, when there is no label.",
                     },
                     {
+                        name: "hint",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Help text under the stars, read out with the group (aria-describedby). Not shown when readonly or compact.",
+                    },
+                    {
+                        name: "error",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "An error under the stars, announced as an alert. It marks the group aria-invalid and is tied to it with aria-describedby. Not shown when readonly or compact.",
+                    },
+                    {
+                        name: "required",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "A rating has to be given. The group says so (aria-required); with a name the radios are required too, so the form does not submit without one. Ignored when readonly or compact.",
+                    },
+                    {
                         name: "onchange",
                         type: "(value: number | null) => void",
                         required: false,
@@ -3368,6 +3392,22 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         description:
                             "What a screen reader says for the description when the drawn line is in short forms. It takes the drawn line's place in aria-describedby and is not drawn.",
+                    },
+                    {
+                        name: "hint",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Help text under the switch, read out with it (aria-describedby, after the description).",
+                    },
+                    {
+                        name: "error",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "An error under the switch, announced as an alert. It marks the switch aria-invalid and is tied to it with aria-describedby.",
                     },
                 ],
                 variants: [],
@@ -4728,7 +4768,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         name: "closeLabel",
                         type: "string",
                         required: false,
-                        defaultValue: "Dismiss alert",
+                        defaultValue: "Close alert",
                         description: "Accessible name of the close button a closable alert has, for translation.",
                     },
                     {
@@ -4821,12 +4861,20 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Menu items, when not supplying children. icon is a component such as a lucide icon, tone is default or danger, and description is a second line under the label. A disabled item stays focusable (aria-disabled) so its description can be read, but cannot be chosen.",
                     },
                     {
-                        name: "isOpen",
+                        name: "open",
                         type: "boolean",
                         required: false,
                         defaultValue: "false",
                         description:
                             "Open state. Bindable.",
+                    },
+                    {
+                        name: "isOpen",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
                     },
                     {
                         name: "menuRole",
@@ -4901,11 +4949,18 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "The host fills its container instead of being as wide as its trigger, and the menu is at least as wide as the host. For a trigger that is a field, as in Select.",
                     },
                     {
-                        name: "onOptionClick",
+                        name: "onoptionclick",
                         type: "(value: string | number) => void",
                         required: false,
                         description:
                             "Runs when an option is chosen.",
+                    },
+                    {
+                        name: "onOptionClick",
+                        type: "(value: string | number) => void",
+                        required: false,
+                        description:
+                            "Deprecated: use `onoptionclick`. Removed in the next major.",
                     },
                     {
                         name: "topLayer",
@@ -5172,7 +5227,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         name: "browseText",
                         type: "string",
                         required: false,
-                        defaultValue: "Click to choose a file",
+                        defaultValue: "Choose a file",
                         description:
                             "Second line of the dropzone.",
                     },
@@ -5278,7 +5333,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         name: "errorRecovery",
                         type: "string | false",
                         required: false,
-                        defaultValue: "Recovery action: try another file or retry upload.",
+                        defaultValue: "Choose another file or try again.",
                         description:
                             "Closing line of the error block. Pass false to leave it out.",
                     },
@@ -5607,12 +5662,20 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     "Dialog that keeps focus inside while open and returns it to the trigger, in three widths.",
                 props: [
                     {
-                        name: "isOpen",
+                        name: "open",
                         type: "boolean",
                         required: false,
                         defaultValue: "false",
                         description:
                             "Open state. Bindable.",
+                    },
+                    {
+                        name: "isOpen",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
                     },
                     {
                         name: "title",
@@ -5738,12 +5801,20 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     "Panel that slides up from the bottom edge, with a title and close control.",
                 props: [
                     {
-                        name: "isOpen",
+                        name: "open",
                         type: "boolean",
                         required: false,
                         defaultValue: "false",
                         description:
                             "Open state. Bindable.",
+                    },
+                    {
+                        name: "isOpen",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
                     },
                     {
                         name: "title",
@@ -6158,6 +6229,30 @@ pushToast({
                             "Tiles only. column: the picture above the label. row: the picture beside the text, start-aligned.",
                     },
                     {
+                        name: "hint",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Help text under the options, read out with the group (aria-describedby).",
+                    },
+                    {
+                        name: "error",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "An error under the options, announced as an alert and tied to the group with aria-describedby. The fieldset is a radiogroup while it has an error or is required, so it can carry aria-invalid.",
+                    },
+                    {
+                        name: "required",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "One of the options has to be chosen. The group says so (aria-required); with a name the radios are required too, so the form does not submit without a choice.",
+                    },
+                    {
                         name: "optionVisual",
                         type: "Snippet<[RadioGroupOption, { checked: boolean; disabled: boolean }]>",
                         required: false,
@@ -6254,6 +6349,30 @@ pushToast({
                         required: false,
                         defaultValue: "true",
                         description: "With layout row: bring the chosen chip into view when the row appears. Only the row scrolls.",
+                    },
+                    {
+                        name: "hint",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Help text under the chips, read out with the group (aria-describedby). With a shown label it is in the label's column; without one it is the element after the group, so give the group a block or column parent. Not for a group inside a group.",
+                    },
+                    {
+                        name: "error",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "An error under the chips, announced as an alert and tied to the group with aria-describedby. A radio group is also marked aria-invalid; a checkbox group's role does not take it. Placed as hint is; not for a group inside a group.",
+                    },
+                    {
+                        name: "required",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "For type radio: one chip has to be chosen. The group says so (aria-required); with a name the radios are required too. A checkbox group cannot say at least one and ignores it.",
                     },
                     {
                         name: "onchange",
@@ -6449,6 +6568,30 @@ pushToast({
                         defaultValue: "false",
                         description:
                             "Disables every segment.",
+                    },
+                    {
+                        name: "hint",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Help text under the control, read out with the group (aria-describedby). With a hint or an error the control and the text share a wrapper; class and other attributes stay on the control.",
+                    },
+                    {
+                        name: "error",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "An error under the control, announced as an alert. It marks the group aria-invalid and is tied to it with aria-describedby.",
+                    },
+                    {
+                        name: "required",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "One of the segments has to be chosen. The group says so (aria-required); with a name the radios are required too, so the form does not submit without a choice.",
                     },
                     {
                         name: "onchange",
@@ -8048,11 +8191,18 @@ pushToast({
                     "A modal panel that slides in from the left or right edge, with a focus trap and the scroll lock shared with Modal and SlideUp.",
                 props: [
                     {
-                        name: "isOpen",
+                        name: "open",
                         type: "boolean",
                         required: false,
                         defaultValue: "false",
                         description: "Whether the drawer is shown. Bindable.",
+                    },
+                    {
+                        name: "isOpen",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description: "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
                     },
                     {
                         name: "title",
@@ -8682,11 +8832,18 @@ pushToast({
                     "Modal panel that slides up from the bottom for pickers, filters and short forms, and rests at half or full height.",
                 props: [
                     {
-                        name: "isOpen",
+                        name: "open",
                         type: "boolean",
                         required: false,
                         defaultValue: "false",
                         description: "Open state. Bindable.",
+                    },
+                    {
+                        name: "isOpen",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description: "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
                     },
                     {
                         name: "title",
@@ -9584,11 +9741,18 @@ pushToast({
                             "Place in photos of the photo that is showing. Bindable. If photos gets shorter while the viewer is open, it stays on a photo that exists, and the viewer closes when none is left.",
                     },
                     {
-                        name: "isOpen",
+                        name: "open",
                         type: "boolean",
                         required: false,
                         defaultValue: "false",
                         description: "Open state. Bindable.",
+                    },
+                    {
+                        name: "isOpen",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description: "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
                     },
                     {
                         name: "actions",
@@ -10822,12 +10986,20 @@ pushToast({
                             "What the sidebar is below the lg breakpoint (1024px). drawer: the rail is hidden there and the sidebar opens in a Drawer from the start edge, closing when a link in it is followed. This and the next six are passed to SidebarShell.",
                     },
                     {
-                        name: "isOpen",
+                        name: "open",
                         type: "boolean",
                         required: false,
                         defaultValue: "false",
                         description:
                             "Whether the drawer is open. Bindable.",
+                    },
+                    {
+                        name: "isOpen",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
                     },
                     {
                         name: "trigger",
@@ -10957,7 +11129,7 @@ pushToast({
                         name: "searchPlaceholder",
                         type: "string",
                         required: false,
-                        defaultValue: "Search...",
+                        defaultValue: "Search…",
                         description: "Placeholder, and the button label in trigger mode",
                     },
                     {
@@ -10999,7 +11171,7 @@ pushToast({
                         name: "logoutLabel",
                         type: "string",
                         required: false,
-                        defaultValue: "Logout",
+                        defaultValue: "Sign out",
                         description: "Logout row label",
                     },
                     {
@@ -11045,46 +11217,88 @@ pushToast({
                         description: "Call to action when there are no items",
                     },
                     {
-                        name: "onNavigate",
+                        name: "onnavigate",
                         type: "(item, event) => void",
                         required: false,
                         defaultValue: "\u2014",
                         description: "Fires on item click; call preventDefault for client routing",
                     },
                     {
-                        name: "onSearchClick",
+                        name: "onNavigate",
+                        type: "(item, event) => void",
+                        required: false,
+                        defaultValue: "\u2014",
+                        description: "Deprecated: use `onnavigate`. Removed in the next major.",
+                    },
+                    {
+                        name: "onsearchclick",
                         type: "() => void",
                         required: false,
                         defaultValue: "\u2014",
                         description: "Fires when the search trigger is pressed (button mode)",
                     },
                     {
-                        name: "onLogout",
+                        name: "onSearchClick",
+                        type: "() => void",
+                        required: false,
+                        defaultValue: "\u2014",
+                        description: "Deprecated: use `onsearchclick`. Removed in the next major.",
+                    },
+                    {
+                        name: "onlogout",
                         type: "() => void",
                         required: false,
                         defaultValue: "\u2014",
                         description: "Fires when logout is pressed",
                     },
                     {
-                        name: "onThemeToggle",
+                        name: "onLogout",
+                        type: "() => void",
+                        required: false,
+                        defaultValue: "\u2014",
+                        description: "Deprecated: use `onlogout`. Removed in the next major.",
+                    },
+                    {
+                        name: "onthemetoggle",
                         type: "(next: boolean) => void",
                         required: false,
                         defaultValue: "\u2014",
                         description: "Fires with the next light-mode value",
                     },
                     {
-                        name: "onEmptyStateAction",
+                        name: "onThemeToggle",
+                        type: "(next: boolean) => void",
+                        required: false,
+                        defaultValue: "\u2014",
+                        description: "Deprecated: use `onthemetoggle`. Removed in the next major.",
+                    },
+                    {
+                        name: "onemptystateaction",
                         type: "() => void",
                         required: false,
                         defaultValue: "\u2014",
                         description: "Fires when the empty-state action is pressed",
                     },
                     {
-                        name: "onProfileClick",
+                        name: "onEmptyStateAction",
+                        type: "() => void",
+                        required: false,
+                        defaultValue: "\u2014",
+                        description: "Deprecated: use `onemptystateaction`. Removed in the next major.",
+                    },
+                    {
+                        name: "onprofileclick",
                         type: "(event?) => void",
                         required: false,
                         defaultValue: "\u2014",
                         description: "Fires when the account row is pressed",
+                    },
+                    {
+                        name: "onProfileClick",
+                        type: "(event?) => void",
+                        required: false,
+                        defaultValue: "\u2014",
+                        description: "Deprecated: use `onprofileclick`. Removed in the next major.",
                     },
                     {
                         name: "profilePanelOpen",
@@ -11168,12 +11382,20 @@ pushToast({
                             "What the sidebar is below the lg breakpoint (1024px). none: the rail, as everywhere. drawer: the rail is hidden there and the same regions open in a Drawer from the start edge, always expanded, with the Drawer's focus trap, Escape and backdrop. It closes when a link in it is followed and when the screen reaches lg. From lg up nothing changes.",
                     },
                     {
-                        name: "isOpen",
+                        name: "open",
                         type: "boolean",
                         required: false,
                         defaultValue: "false",
                         description:
                             "Whether the drawer is open. Bindable. Only used with mobile drawer.",
+                    },
+                    {
+                        name: "isOpen",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
                     },
                     {
                         name: "trigger",
@@ -11328,11 +11550,18 @@ pushToast({
                             "two: the theme row flips isLightMode and calls onThemeToggle, and the app switches the page. three: the row steps through system, light and dark, switches the page itself (data-theme on html, as ThemeToggle does) and calls onThemeModeChange.",
                     },
                     {
-                        name: "onThemeModeChange",
+                        name: "onthememodechange",
                         type: "(mode: ThemeMode) => void",
                         required: false,
                         description:
                             "With themeModes three: called with the mode the row has switched to.",
+                    },
+                    {
+                        name: "onThemeModeChange",
+                        type: "(mode: ThemeMode) => void",
+                        required: false,
+                        description:
+                            "Deprecated: use `onthememodechange`. Removed in the next major.",
                     },
                     {
                         name: "themeStorageKey",

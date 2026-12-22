@@ -244,7 +244,7 @@
     landmark and costs nothing when the items fit. It is a dialog: the page behind
     is inert, Escape and the backdrop close it, and focus returns to the "More" tab. -->
     {#if overflows}
-        <BottomSheet bind:isOpen={moreOpen} fit fitMax="full" title={text.more} data-an-more="">
+        <BottomSheet bind:open={moreOpen} fit fitMax="full" title={text.more} data-an-more="">
             <ul class="m-0 flex list-none flex-col gap-1 p-0">
                 {#each moreItems as item (item.href)}
                     {@const isActive = item.href === activeHref}
