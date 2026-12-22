@@ -938,7 +938,8 @@ test('the contrast check uses each mode\'s own value of a token', () => {
 });
 
 test('per-mode overrides take part in the "on" colours and leave pin and the ink roles alone', () => {
-  // The app sets the primary fill in light only: pin does not write it, in either mode.
+  // The app sets the primary fill in light only: pin does not write it in light. Dark, where this
+  // colour fails as a fill, keeps the value it has without pin (a colour that passes is pinned: G9).
   const pinned = createTheme({ brand: '#0026EA', pin: true, overrides: { light: { '--color-action-primary': '#123456' } } });
   assert.equal(pinned.tokens['--color-action-primary'], '#123456');
   assert.equal(pinned.darkTokens['--color-action-primary'], defaults.darkOnly['--color-action-primary'] ?? defaults.light['--color-action-primary']);
@@ -2128,4 +2129,100 @@ test('pin with brandRamp: a dark fill under 3:1 on a card is reported, not pinne
 test('pin.dark force still pins that fill', () => {
   const { dark } = createTheme({ brand: '#7c3aed', pin: { brand: true, dark: 'force' }, brandRamp: FAILING_STORED_RAMP }).pinned.brand;
   assert.equal(dark.pinned, true);
+});
+
+/* ---------- G9 (#9): a role set for one mode keeps the pin in the other ---------- */
+
+test('pin: a role set for dark only keeps the pinned colour in light (G9)', () => {
+  const plain = createTheme({ brand: '#0026EA', pin: true });
+  assert.equal(plain.tokens['--color-action-primary'], '#0026ea', 'the control needs a brand that light pins');
+  for (const role of ['--color-action-primary', '--color-action-primary-hover', '--color-primary', '--color-focus', '--color-link']) {
+    const mine = '#88a0ff';
+    const set = createTheme({ brand: '#0026EA', pin: true, overrides: { dark: { [role]: mine } } });
+    // Light is what it is without the override: the pinned colour, not the ramp step.
+    assert.equal(set.tokens[role], plain.tokens[role], `${role} in light`);
+    assert.equal(resolveTokenColor(themed(set.tokens).light, role), resolveTokenColor(themed(plain.tokens).light, role));
+    // Dark is the app's value.
+    assert.equal(set.darkTokens[role], mine, `${role} in dark`);
+    assert.ok(set.css.includes(`${role}: ${plain.tokens[role]};`), `${role} is written on :root`);
+  }
+});
+
+test('pin: a role set for dark only leaves every other light token as it was (G9)', () => {
+  const plain = createTheme({ brand: '#128978', pin: true });
+  const set = createTheme({ brand: '#128978', pin: true, overrides: { dark: { '--color-action-primary': '#5fd3c0' } } });
+  // `--zabi-on-brand-dark` is the dark label's knob: it is chosen for the dark fill, which is the app's here.
+  const light = ({ '--zabi-on-brand-dark': darkLabel, ...rest }) => rest;
+  assert.deepEqual(light(set.tokens), light(plain.tokens));
+  assert.deepEqual(set.pinned.brand.light, plain.pinned.brand.light);
+});
+
+test('pin: a role set for light only keeps the pinned colour in dark, where dark takes the pin (G9)', () => {
+  // #2563eb is pinned in dark as well as light.
+  const plain = createTheme({ brand: '#2563eb', pin: true });
+  assert.equal(plain.pinned.brand.dark.pinned, true, 'the control needs a brand that dark pins');
+  assert.equal(plain.darkTokens['--color-action-primary'], '#2563eb');
+  for (const role of ['--color-action-primary', '--color-action-primary-hover', '--color-primary']) {
+    const set = createTheme({ brand: '#2563eb', pin: true, overrides: { light: { [role]: '#1d4ed8' } } });
+    assert.equal(set.tokens[role], '#1d4ed8', `${role} in light`);
+    assert.equal(set.darkTokens[role], plain.darkTokens[role], `${role} in dark`);
+    assert.equal(set.pinned.brand.dark.pinned, true);
+  }
+  // The same under pin.dark: 'fill', which copies light's fill into dark.
+  const fill = createTheme({ brand: '#2563eb', pin: { brand: true, dark: 'fill' } });
+  assert.equal(fill.pinned.brand.dark.pinned, true);
+  const fillSet = createTheme({ brand: '#2563eb', pin: { brand: true, dark: 'fill' }, overrides: { light: { '--color-action-primary': '#1d4ed8' } } });
+  assert.equal(fillSet.darkTokens['--color-action-primary'], fill.darkTokens['--color-action-primary']);
+  assert.equal(fillSet.darkTokens['--color-action-primary'], '#2563eb');
+});
+
+test('pin: dark is judged with the pinned fill, not with half of it, when a role is set for light only (G9)', () => {
+  // #0026EA fails as a dark fill, so dark keeps the ramp. Setting the fill for light must not
+  // make dark count as pinned: that put the pinned hover and pressed states beside a ramp fill.
+  const plain = createTheme({ brand: '#0026EA', pin: true });
+  assert.equal(plain.pinned.brand.dark.pinned, false);
+  const set = createTheme({ brand: '#0026EA', pin: true, overrides: { light: { '--color-action-primary': '#0033aa' } } });
+  assert.equal(set.pinned.brand.dark.pinned, false);
+  assert.deepEqual(set.pinned.brand.dark, plain.pinned.brand.dark);
+  assert.deepEqual(set.darkTokens, plain.darkTokens);
+});
+
+test('the bin says which mode is not pinned when a role is set for the other one (G9)', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zabi-theme-g9-'));
+  try {
+    const out = path.join(dir, 'brand.css');
+    const light = run('--brand', '#0026EA', '--pin', '--strict', '--set-dark', '--color-action-primary=#4263eb', '--out', out);
+    assert.equal(light.status, 0, light.stderr);
+    const css = fs.readFileSync(out, 'utf8');
+    const root = css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {')));
+    assert.match(root, /--color-action-primary: #0026ea;/);
+    assert.match(light.stderr, /brand #0026ea is pinned in light/);
+    // Light only, and dark cannot take the colour: the line names the mode that is generated.
+    const dark = run('--brand', '#0026EA', '--pin', '--set-light', '--color-action-primary=#0033aa');
+    assert.match(dark.stderr, /dark keeps the ramp, because the colour fails there/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+const G9_UNCHANGED = [
+  [{"brand":"#0026EA","pin":true}, '43a4dc0f5042a397'],
+  [{"brand":"#2563eb","pin":true}, '01ed9de8efbdee78'],
+  [{"brand":"#0026EA","pin":true,"overrides":{"--color-link":"var(--color-brand-800)"}}, 'fc04150cdbeb2fa6'],
+  [{"brand":"#0026EA","pin":true,"overrides":{"--color-action-primary":"#0033aa"}}, '892044c4d73071ac'],
+  [{"brand":"#2563eb","pin":true,"overrides":{"both":{"--color-action-primary-hover":"#1d4ed8"}}}, '91ea8ce8d371f964'],
+  [{"brand":"#2563eb","pin":true,"overrides":{"light":{"--color-action-primary":"#1d4ed8"},"dark":{"--color-action-primary":"#3b82f6"}}}, 'fc9132b9195d160b'],
+  [{"brand":"#2563eb","pin":true,"overrides":{"light":{"--color-surface-raised":"#f8faff"}}}, 'f035e6682073be8a'],
+  [{"brand":"#0026EA","pin":true,"overrides":{"dark":{"--color-surface-raised":"#101826"}}}, '8ec0920a5c784722'],
+  [{"brand":"#0026EA","overrides":{"dark":{"--color-action-primary":"#4f6dff"}}}, '3e15fd96bd5909eb'],
+  [{"brand":"#0026EA","overrides":{"light":{"--color-action-primary":"#0033aa"}}}, '3e9ff8555164bd5f'],
+  [{"brand":"#C17B00","accent":"#0a8f6a","pin":{"brand":true,"accent":true,"dark":"force"},"overrides":{"--color-accent":"#0a7a5b"}}, 'beec9f0287c5a6ea'],
+  [{"brand":"#2563eb","pin":{"brand":true,"dark":"fill"},"overrides":{"dark":{"--color-surface-raised":"#101826"},"both":{"--color-focus":"#1d4ed8"}}}, '6216f0d4b510e53c'],
+  [{"brand":"#0026EA","darkPrimary":"mirror","pin":{"brand":true,"dark":"ramp"},"neutral":"#607296","neutralChroma":0.05,"overrides":{"dark":{"--color-surface-hover":"rgba(255, 255, 255, 0.2)"}}}, '0234bece2275d168'],
+];
+
+test('a role set for both modes, or not at all, gives the bytes it gave before G9', () => {
+  // Hashes of JSON.stringify(createTheme(options)) taken on 9.2.0, before the fix.
+  const sha = (value) => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
+  for (const [options, expected] of G9_UNCHANGED) assert.equal(sha(createTheme(options)), expected, JSON.stringify(options));
 });

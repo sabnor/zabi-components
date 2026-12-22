@@ -256,6 +256,17 @@ removed with the rest, and `ButtonProps.variant` is `ButtonVariant`, as on the c
   `/components/{Name}.md` (the guides are at `/docs/{guide}.md`). They are the package's files with links as full
   addresses, prerendered with the site, and each component page names its twin in a `<link rel="alternate">`.
 
+### Fixed
+
+- **`zabi-theme --pin`: a role set for one mode keeps the pin in the other** (G9). With `--pin`, a role given to
+  `--set-dark` only (`overrides.dark` in `createTheme()`) was left out of the light rule as well, so light fell back
+  to the ramp step with no message; `--set-light` only did the same to a dark that takes the pin, and left a dark
+  that cannot take it half pinned (the pinned hover and pressed states beside a ramp fill). Each mode now skips
+  only the roles set for that mode or for both. A dark that cannot take the colour keeps the ramp as before, and
+  stderr and the file header say so. The file changes only for `--pin` (or `--pin-accent`, `--pin-nearest-aa`)
+  together with a pinned role (`--color-action-primary*`, `--color-primary*`, `--color-focus*`, `--color-link*`,
+  `--color-accent*`) set for one mode only; every other input gives the same bytes. No token is added or renamed.
+
 ### Docs
 
 - Seven examples on the component pages used props that do not exist: `onSubmit` on ContactForm and Form, `fields` and

@@ -991,9 +991,13 @@ alone would be one value in both modes. To force a dark value the generator
 declined, write the role in your own dark rule after the file (see
 [One role in dark only](#one-role-in-dark-only)).
 
-A role you pass with `--set` (or `--set-light`, `--set-dark`) is left to you:
-`--pin` does not write it in either mode. With `--set` it is your value in both
-modes; with `--set-light` or `--set-dark`, only in that mode.
+A role you pass with `--set` is left to you: `--pin` does not write it in either
+mode, and it is your value in both. A role you pass with `--set-light` or
+`--set-dark` is yours in that mode only. The other mode is still pinned: with
+`--pin --set-dark "--color-action-primary=#4263eb"` the light fill is the pinned
+colour, not the ramp step. Dark takes a pinned colour only where it passes, as
+above: when it does not, the line `dark keeps the ramp, because the colour fails
+there` on stderr and the file header say so.
 
 ### What it does
 
