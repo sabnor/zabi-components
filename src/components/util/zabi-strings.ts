@@ -86,6 +86,16 @@ export interface ZabiCommonStrings {
     confirm: string;
     /** ConfirmDialog's other button (`cancelLabel`). */
     cancel: string;
+    /** Read out while ConfirmDialog waits for its action (`loadingLabel`). */
+    working: string;
+    /** The sign-out row of a sidebar's footer and account panel (`logoutLabel`). */
+    signOut: string;
+    /** A chart's data table: the heading over the names (`categoryTitle`). */
+    chartCategory: string;
+    /** The heading over the numbers (`valueTitle`). */
+    chartValue: string;
+    /** PieChart's heading over each slice's share of the whole (`shareTitle`). */
+    chartShare: string;
 }
 
 export const DEFAULT_ZABI_COMMON_STRINGS: ZabiCommonStrings = {
@@ -98,6 +108,11 @@ export const DEFAULT_ZABI_COMMON_STRINGS: ZabiCommonStrings = {
     search: "Search…",
     confirm: "Confirm",
     cancel: "Cancel",
+    working: "Working…",
+    signOut: "Sign out",
+    chartCategory: "Category",
+    chartValue: "Value",
+    chartShare: "Share",
 };
 
 /*

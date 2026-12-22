@@ -129,7 +129,7 @@
         searchTriggerVariant = "outline",
         searchTriggerSize = "sm",
         showLogout = true,
-        logoutLabel = "Sign out",
+        logoutLabel,
         showThemeToggle = true,
         lightModeLabel = "Light mode",
         isLightMode = $bindable<Exclude<Props["isLightMode"], undefined>>(),

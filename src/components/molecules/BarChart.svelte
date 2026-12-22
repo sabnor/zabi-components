@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { zabiCommonStrings } from "../util/zabi-strings.js";
     import type { HTMLAttributes } from "svelte/elements";
     import Table from "../atoms/Table.svelte";
     import { cn } from "../util/cn.js";
@@ -69,13 +70,17 @@
         labelHidden = false,
         showValues = true,
         showTable = false,
-        categoryTitle = "Category",
-        valueTitle = "Value",
+        categoryTitle: categoryTitleGiven,
+        valueTitle: valueTitleGiven,
         locale,
         glass = false,
         class: className = "",
         ...restProps
     }: Props = $props();
+
+    const common = zabiCommonStrings();
+    const categoryTitle = $derived(categoryTitleGiven ?? common().chartCategory);
+    const valueTitle = $derived(valueTitleGiven ?? common().chartValue);
 
     /** Before it is measured (on the server) the drawing is laid out this wide and scaled to fit. */
     const FALLBACK_WIDTH = 600;

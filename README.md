@@ -419,6 +419,11 @@ inside says those instead of English, without a prop on any of them:
             search: "Sök…",
             confirm: "Bekräfta",
             cancel: "Avbryt",
+            working: "Arbetar…",
+            signOut: "Logga ut",
+            chartCategory: "Kategori",
+            chartValue: "Värde",
+            chartShare: "Andel",
         },
         // One entry per component that has a `strings` object: the same keys.
         select: {

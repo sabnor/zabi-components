@@ -1,6 +1,6 @@
 <script lang="ts">
     import { mergeStrings } from "../util/ready-made-strings.js";
-    import { zabiStringsFor } from "../util/zabi-strings.js";
+    import { zabiCommonStrings, zabiStringsFor } from "../util/zabi-strings.js";
     import SidebarPanel, {
         type SidebarPanelItem,
     } from "./SidebarPanel.svelte";
@@ -66,7 +66,7 @@
         style = "",
         profileName = "Account",
         profileEmail = "",
-        logoutLabel = "Sign out",
+        logoutLabel: logoutLabelGiven,
         showThemeToggle = true,
         showLogout = true,
         isLightMode = $bindable<Exclude<Props["isLightMode"], undefined>>(),
@@ -97,6 +97,8 @@
     let selectedItemId = $state("");
 
     /** The app-wide words for this component, from a `ZabiStringsProvider` above it, if there is one. */
+    const common = zabiCommonStrings();
+    const logoutLabel = $derived(logoutLabelGiven ?? common().signOut);
     const provided = zabiStringsFor("sidebarAccountPanel");
     const text = $derived(mergeStrings(DEFAULT_SIDEBAR_ACCOUNT_PANEL_STRINGS, provided(), strings));
 

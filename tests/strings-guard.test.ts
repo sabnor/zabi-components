@@ -752,6 +752,11 @@ describe("ZabiStringsProvider", () => {
             search: "Search…",
             confirm: "Confirm",
             cancel: "Cancel",
+            working: "Working…",
+            signOut: "Sign out",
+            chartCategory: "Category",
+            chartValue: "Value",
+            chartShare: "Share",
         });
     });
 
