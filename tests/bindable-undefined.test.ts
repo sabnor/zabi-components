@@ -37,7 +37,6 @@ import PhotoViewer from "../src/components/molecules/PhotoViewer.svelte";
 import PullToRefresh from "../src/components/molecules/PullToRefresh.svelte";
 import RadioGroup from "../src/components/molecules/RadioGroup.svelte";
 import SegmentedControl from "../src/components/molecules/SegmentedControl.svelte";
-import SidebarFooter from "../src/components/molecules/SidebarFooter.svelte";
 import SlideUp from "../src/components/molecules/SlideUp.svelte";
 import Pagination from "../src/components/molecules/Pagination.svelte";
 import Stepper from "../src/components/molecules/Stepper.svelte";
@@ -141,10 +140,8 @@ const cases: Case[] = [
     { name: "PhotoGrid selectedKeys", component: PhotoGrid, prop: "selectedKeys", becomes: [], props: { photos, selectable: "multiple" } },
     { name: "PhotoViewer index", component: PhotoViewer, prop: "index", becomes: 0, props: { photos } },
     { name: "PhotoViewer", component: PhotoViewer, prop: "open", becomes: false, props: { photos } },
-    { name: "SidebarFooter", component: SidebarFooter, prop: "isLightMode", becomes: false },
     { name: "SidebarAccountPanel", component: SidebarAccountPanel, prop: "isLightMode", becomes: false },
     { name: "SidebarNavigation searchValue", component: SidebarNavigation, prop: "searchValue", becomes: "", props: { items: [] } },
-    { name: "SidebarNavigation isLightMode", component: SidebarNavigation, prop: "isLightMode", becomes: false, props: { items: [] } },
     { name: "SidebarNavigation", component: SidebarNavigation, prop: "open", becomes: false, props: { items: [] } },
     { name: "PullToRefresh", component: PullToRefresh, prop: "refreshing", becomes: false, props: {} },
     { name: "SwipeableListItem", component: SwipeableListItem, prop: "open", becomes: false, props: { actions: [{ id: "a", label: "Archive", onselect: () => {} }] } },

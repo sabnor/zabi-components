@@ -105,21 +105,35 @@ export const MANUAL = {
 };
 
 /**
- * Removed with no replacement on the same component, in the 9.x camelCase
- * spelling and in the lowercase one. Nothing ever called them: SidebarFooter
- * draws the profile button alone, and SidebarNavigation only handed them to
- * its footer. The handler belongs on SidebarAccountPanel, which is another
- * tag, so the line is reported and left.
+ * Removed with no replacement on the same component: the props of a sign-out
+ * row and a theme row that SidebarFooter does not draw. It draws the profile
+ * button alone, and SidebarNavigation only handed these to its footer. The
+ * two callbacks, in the 9.x camelCase spelling and in the lowercase one, were
+ * never called; the rest drew nothing. What they were meant for belongs on
+ * SidebarAccountPanel, which is another tag, so the line is reported and left.
  */
+const PANEL = 'the panel in the `profilePanel` snippet';
 const neverCalled = (component, prop) =>
     `${component} has no \`${prop}\` in 10.0. It was never called. Remove it here and pass the handler to ` +
-    `SidebarAccountPanel's \`${prop}\`, the panel in the \`profilePanel\` snippet: its sign-out row and theme row call it.`;
+    `SidebarAccountPanel's \`${prop}\`, ${PANEL}: its sign-out row and theme row call it.`;
+const drewNothing = (component, prop) =>
+    `${component} has no \`${prop}\` in 10.0. It drew nothing. Remove it here; ` +
+    `if the value is meant for the sign-out row or the theme row, pass it to SidebarAccountPanel's \`${prop}\`, ${PANEL}.`;
+const hidRow = (component, prop) =>
+    `${drewNothing(component, prop)} With \`showProfile={false}\` the footer is not drawn in 10.0, whatever this was.`;
 for (const component of ['SidebarFooter', 'SidebarNavigation']) {
     MANUAL[component] = {
         onLogout: neverCalled(component, 'onlogout'),
         onlogout: neverCalled(component, 'onlogout'),
         onThemeToggle: neverCalled(component, 'onthemetoggle'),
         onthemetoggle: neverCalled(component, 'onthemetoggle'),
+        showLogout: hidRow(component, 'showLogout'),
+        showThemeToggle: hidRow(component, 'showThemeToggle'),
+        logoutLabel: drewNothing(component, 'logoutLabel'),
+        isLightMode: drewNothing(component, 'isLightMode'),
+        lightModeLabel:
+            `${component} has no \`lightModeLabel\` in 10.0. It drew nothing. Remove it; ` +
+            `the words of the theme row are in the \`strings\` of SidebarAccountPanel, ${PANEL}.`,
     };
 }
 

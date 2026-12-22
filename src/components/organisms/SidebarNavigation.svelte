@@ -64,11 +64,6 @@
         searchTriggerIcon?: Component<{ size?: number; class?: string }>;
         searchTriggerVariant?: ButtonVariant;
         searchTriggerSize?: SizeVariant;
-        showLogout?: boolean;
-        logoutLabel?: string;
-        showThemeToggle?: boolean;
-        lightModeLabel?: string;
-        isLightMode?: boolean;
         emptyStateTitle?: string;
         emptyStateDescription?: string;
         emptyStateActionLabel?: string;
@@ -124,11 +119,6 @@
         searchTriggerIcon = Command,
         searchTriggerVariant = "outline",
         searchTriggerSize = "sm",
-        showLogout = true,
-        logoutLabel,
-        showThemeToggle = true,
-        lightModeLabel = "Light mode",
-        isLightMode = $bindable<Exclude<Props["isLightMode"], undefined>>(),
         emptyStateTitle = "Create your first navigation item",
         emptyStateDescription = "Add your first sidebar item so users can start navigating your product.",
         emptyStateActionLabel = "Add navigation item",
@@ -162,7 +152,6 @@
     // whenever a parent hands back `undefined`.
     const applyDefaults = () => {
         if (searchValue === undefined) searchValue = "";
-        if (isLightMode === undefined) isLightMode = false;
         if (open === undefined) open = false;
     };
     applyDefaults();
@@ -616,11 +605,6 @@
         {profileName}
         {profileEmail}
         {profileInitials}
-        {showLogout}
-        {logoutLabel}
-        {showThemeToggle}
-        {lightModeLabel}
-        bind:isLightMode
         onprofileclick={onprofileclick}
         {profilePanelOpen}
         {profilePanelControlsId}

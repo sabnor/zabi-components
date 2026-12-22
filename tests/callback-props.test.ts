@@ -15,7 +15,8 @@ import SidebarNavigation from "../src/components/organisms/SidebarNavigation.sve
  * `strings-guard.test.ts`.
  *
  * SidebarFooter and SidebarNavigation have no `onlogout` or `onthemetoggle`:
- * no control ever called them, and 10.0 removed them. The footer draws the
+ * no control ever called them, and 10.0 removed them with the other props of
+ * the two rows the footer does not draw. The footer draws the
  * profile button alone; signing out and the theme row are in
  * SidebarAccountPanel, whose own two are tested here and in
  * `strings-guard.test.ts`. That the removed names are reported and kept off

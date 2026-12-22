@@ -85,7 +85,7 @@ afterEach(() => {
 });
 
 describe("the map and CHANGELOG.md", () => {
-    const NO_REPLACEMENT = "#### `onlogout` and `onthemetoggle` are removed from SidebarFooter and SidebarNavigation";
+    const NO_REPLACEMENT = "#### SidebarFooter and SidebarNavigation lose the props of the sign-out row and the theme row";
 
     /**
      * `Component Was` → what the dev build says after "was removed in 10.0.",
@@ -112,7 +112,7 @@ describe("the map and CHANGELOG.md", () => {
         for (const line of whole.slice(cut, cutEnd).split("\n")) {
             const cells = line.split("|").map((cell) => cell.trim());
             if (!isRow(cells) || cells[1] === "Component") continue;
-            const names = [...cells[2].matchAll(/`([^`]+)`/g)].map((match) => match[1]);
+            const names = [...cells[2].matchAll(/`(?:bind:)?([^`]+)`/g)].map((match) => match[1]);
             expect(names.length, line).toBeGreaterThan(0);
             expect(cells[3], line).toMatch(/\.$/);
             for (const was of names) found.set(`${cells[1]} ${was}`, cells[3].replaceAll("`", '"'));
@@ -152,24 +152,41 @@ describe("the map and CHANGELOG.md", () => {
         );
     });
 
-    it("the props removed with no replacement are the four that nothing called, in both spellings", () => {
+    it("the props removed with no replacement are the footer's sign-out and theme props, on both components", () => {
         const outright = rows
             .filter(([component, , is]) => typeof is !== "string" && component !== "Modal")
             .map(([component, was, is]) => [component, was, advice(is)]);
-        const logout = `It was never called; use SidebarAccountPanel's "onlogout".`;
-        const theme = `It was never called; use SidebarAccountPanel's "onthemetoggle".`;
+        const called = (name: string) => `It was never called; use SidebarAccountPanel's "${name}".`;
+        const drew = (name: string) => `It drew nothing; use SidebarAccountPanel's "${name}".`;
         expect(outright).toEqual(
             ["SidebarFooter", "SidebarNavigation"].flatMap((component) => [
-                [component, "onLogout", logout],
-                [component, "onlogout", logout],
-                [component, "onThemeToggle", theme],
-                [component, "onthemetoggle", theme],
+                [component, "onLogout", called("onlogout")],
+                [component, "onlogout", called("onlogout")],
+                [component, "onThemeToggle", called("onthemetoggle")],
+                [component, "onthemetoggle", called("onthemetoggle")],
+                [component, "showLogout", drew("showLogout")],
+                [component, "logoutLabel", drew("logoutLabel")],
+                [component, "showThemeToggle", drew("showThemeToggle")],
+                [component, "isLightMode", drew("isLightMode")],
+                [component, "lightModeLabel", `It drew nothing; the theme row is SidebarAccountPanel's, and its words are in "strings".`],
             ]),
         );
-        // What the advice points at is a prop that is left, and is no removed name on that component.
-        for (const name of ["onlogout", "onthemetoggle"]) {
-            expect(replacements("SidebarAccountPanel")).toContain(name);
+        // Every prop a sentence points at is one SidebarAccountPanel declares, and no removed name there.
+        const panel = read("src/components/organisms/SidebarAccountPanel.svelte");
+        const pointedAt = new Set(outright.map(([, , text]) => /SidebarAccountPanel's "(\w+)"/.exec(text)?.[1]).filter(Boolean));
+        expect([...pointedAt].sort()).toEqual(["isLightMode", "logoutLabel", "onlogout", "onthemetoggle", "showLogout", "showThemeToggle"]);
+        for (const name of [...pointedAt, "strings"]) {
+            expect(panel, name).toMatch(new RegExp(`^\\s+${name}\\?: `, "m"));
             expect(Object.keys(REMOVED_PROPS.SidebarAccountPanel)).not.toContain(name);
+        }
+    });
+
+    it("neither component declares or reads one of them any more", () => {
+        // Modal's `onclick` has a sentence too, and is a different removal: it is not one of these.
+        const names = [...new Set(rows.filter(([component, , is]) => typeof is !== "string" && component !== "Modal").map(([, was]) => was))];
+        for (const file of ["molecules/SidebarFooter.svelte", "organisms/SidebarNavigation.svelte"]) {
+            const source = read(`src/components/${file}`);
+            for (const name of names) expect(source, `${file} ${name}`).not.toMatch(new RegExp(`\\b${name}\\b`));
         }
     });
 
@@ -276,10 +293,14 @@ describe("examples and docs", () => {
     ];
 
     // Removed from some components and still a prop of others: `onclick` (gone from Modal alone), and
-    // `onlogout` and `onthemetoggle`, which SidebarAccountPanel keeps. The last two are searched for
-    // on the two components that lost them, below.
-    const stillProps = ["onclick", "onlogout", "onthemetoggle"];
-    const onTheTwo = /(?:<|&lt;)(SidebarFooter|SidebarNavigation)\b(?:(?!<|&lt;)[\s\S])*?\s\{?(onlogout|onthemetoggle)\b/;
+    // the six that SidebarAccountPanel keeps. Those six, and the rest of what SidebarFooter and
+    // SidebarNavigation lost, are searched for on those two components, below.
+    const stillOnThePanel = ["onlogout", "onthemetoggle", "showLogout", "logoutLabel", "showThemeToggle", "isLightMode"];
+    const stillProps = ["onclick", ...stillOnThePanel];
+    const lostByTheTwo = Object.keys(REMOVED_PROPS.SidebarFooter).filter((name) => typeof REMOVED_PROPS.SidebarFooter[name] !== "string");
+    const onTheTwo = new RegExp(
+        `(?:<|&lt;)(SidebarFooter|SidebarNavigation)\\b(?:(?!<|&lt;)[\\s\\S])*?(?:\\s\\{?|bind:)(${lostByTheTwo.join("|")})\\b`,
+    );
     // As an attribute: ` isOpen={`, ` className="`, `bind:isOpen`.
     const attributeNames = REMOVED_PROP_NAMES.filter((name) => !stillProps.includes(name));
     const asAttribute = new RegExp(`(?:\\s|bind:)(${attributeNames.join("|")})=[{"'&]|bind:(${attributeNames.join("|")})\\b`);
@@ -308,14 +329,23 @@ describe("examples and docs", () => {
         expect(onTheTwo.test("<SidebarNavigation {items}\n    onnavigate={(item) => go(item)}\n    onlogout={signOut} />")).toBe(true);
         expect(onTheTwo.test("&lt;SidebarFooter {onthemetoggle} /&gt;")).toBe(true);
         expect(onTheTwo.test("<SidebarNavigation {items} {profilePanel} />\n<SidebarAccountPanel onlogout={signOut} />")).toBe(false);
+        expect(onTheTwo.test("<SidebarNavigation {items} bind:isLightMode />")).toBe(true);
+        expect(onTheTwo.test('<SidebarNavigation {items} showLogout={false} />')).toBe(true);
+        expect(onTheTwo.test('<SidebarFooter lightModeLabel="Ljust" />')).toBe(true);
+        expect(onTheTwo.test('<SidebarNavigation {items} showProfile={false} />\n<SidebarAccountPanel showLogout={false} bind:isLightMode />')).toBe(false);
     });
 
-    it("the names that are still props elsewhere are every removed name that is also a replacement, and Modal's", () => {
-        const kept = new Set(Object.keys(REMOVED_PROPS).flatMap(replacements));
-        expect(REMOVED_PROP_NAMES.filter((name) => kept.has(name) || name === "onclick").sort()).toEqual([...stillProps].sort());
+    it("the names left out of the search are the ones SidebarAccountPanel still declares, and Modal's onclick", () => {
+        expect(lostByTheTwo.length).toBe(9);
+        const panel = read("src/components/organisms/SidebarAccountPanel.svelte");
+        const declared = lostByTheTwo.filter((name) => new RegExp(`^\\s+${name}\\?: `, "m").test(panel));
+        expect(declared.sort()).toEqual([...stillOnThePanel].sort());
+        // Nothing else is left out: a removed name with no such excuse is searched for everywhere.
+        expect(REMOVED_PROP_NAMES.filter((name) => stillProps.includes(name)).sort()).toEqual([...stillProps].sort());
+        expect(wordNames).toEqual(expect.arrayContaining(["onLogout", "onThemeToggle", "lightModeLabel"]));
     });
 
-    it.each(files)("%s passes no onlogout or onthemetoggle to SidebarFooter or SidebarNavigation", (file) => {
+    it.each(files)("%s passes none of what they lost to SidebarFooter or SidebarNavigation", (file) => {
         expect(onTheTwo.exec(read(file))?.[0]).toBeUndefined();
     });
 

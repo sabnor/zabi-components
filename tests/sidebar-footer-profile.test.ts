@@ -62,6 +62,44 @@ describe("SidebarFooter profile without an identity", () => {
     });
 });
 
+/**
+ * The profile button is all the footer draws. Until 10.0 two props of rows it
+ * does not have (`showLogout`, `showThemeToggle`, both on by default) kept an
+ * empty footer, a line with nothing under it, when the button was turned off.
+ */
+describe("the footer is there when the profile button is", () => {
+    it("SidebarFooter: drawn by default, and nothing at all with showProfile={false}", () => {
+        const shown = render(SidebarFooter, { props: {} });
+        expect(shown.container.querySelector("footer")).not.toBeNull();
+        expect(shown.container.querySelectorAll("footer button")).toHaveLength(1);
+        cleanup();
+
+        const hidden = render(SidebarFooter, { props: { showProfile: false } });
+        expect(hidden.container.querySelector("footer")).toBeNull();
+        expect(hidden.container.querySelector("[data-sidebar-flyout-root]")).toBeNull();
+        expect(hidden.container.textContent?.trim()).toBe("");
+    });
+
+    it("SidebarNavigation: the same, and the links stay", () => {
+        const items = [{ id: "home", label: "Home", href: "#home" }];
+        const shown = render(SidebarNavigation, { props: { items, showSearch: false } });
+        expect(shown.container.querySelector("footer")).not.toBeNull();
+        cleanup();
+
+        const hidden = render(SidebarNavigation, { props: { items, showSearch: false, showProfile: false } });
+        expect(hidden.container.querySelector("footer")).toBeNull();
+        expect(screen.queryByRole("button", { name: "Open account panel" })).toBeNull();
+        expect(screen.getByRole("link", { name: "Home" })).toBeTruthy();
+    });
+
+    it("a removed showLogout or showThemeToggle from untyped code brings no empty footer back", () => {
+        const { container } = render(SidebarFooter, {
+            props: { showProfile: false, showLogout: true, showThemeToggle: true } as Record<string, unknown>,
+        });
+        expect(container.querySelector("footer")).toBeNull();
+    });
+});
+
 describe("SidebarNavigation profile without an identity", () => {
     it("passes no demo identity down", () => {
         const { container } = render(SidebarNavigation, { props: { items: [], showSearch: false } });

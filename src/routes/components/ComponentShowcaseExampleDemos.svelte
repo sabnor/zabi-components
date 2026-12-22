@@ -110,7 +110,6 @@
 
     /** Local state for the SidebarNavigation “app shell” demo only. */
     let appShellPath = $state("/workspace/overview");
-    let appShellLightMode = $state(false);
     let appShellSearchValue = $state("");
 
     /** SidebarNavigation profile-panel demo (matches project picker behavior). */
@@ -1168,7 +1167,6 @@
                                 profileName="Alex Rivera"
                                 profileEmail="alex@northwind.app"
                                 profileInitials="AR"
-                                bind:isLightMode={appShellLightMode}
                                 onprofileclick={toggleAppShellAccountPanel}
                                 profilePanelOpen={appShellAccountPanelOpen}
                                 profilePanelControlsId={appShellAccountPanelId}

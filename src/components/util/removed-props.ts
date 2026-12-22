@@ -27,17 +27,27 @@ export type RemovedProp = string | { readonly instead: string };
 
 /**
  * SidebarFooter draws the profile button alone, so nothing ever called these
- * two, in either spelling; SidebarNavigation only handed them to its footer.
- * The sign-out row and the theme row are in SidebarAccountPanel.
+ * two callbacks, in either spelling, and the five props of the sign-out row
+ * and the theme row had no row to act on; SidebarNavigation only handed them
+ * all to its footer. Both rows are in SidebarAccountPanel.
  */
 const neverCalled = (name: string): RemovedProp => ({
     instead: `It was never called; use SidebarAccountPanel's "${name}".`,
 });
-const NEVER_CALLED = {
+const drewNothing = (name: string): RemovedProp => ({
+    instead: `It drew nothing; use SidebarAccountPanel's "${name}".`,
+});
+const NO_FOOTER_ROWS = {
     onLogout: neverCalled("onlogout"),
     onlogout: neverCalled("onlogout"),
     onThemeToggle: neverCalled("onthemetoggle"),
     onthemetoggle: neverCalled("onthemetoggle"),
+    showLogout: drewNothing("showLogout"),
+    logoutLabel: drewNothing("logoutLabel"),
+    showThemeToggle: drewNothing("showThemeToggle"),
+    isLightMode: drewNothing("isLightMode"),
+    // The panel has no prop of this name: the words of its theme row are in `strings`.
+    lightModeLabel: { instead: `It drew nothing; the theme row is SidebarAccountPanel's, and its words are in "strings".` },
 } as const;
 
 export const REMOVED_PROPS: Readonly<Record<string, Readonly<Record<string, RemovedProp>>>> = {
@@ -84,7 +94,7 @@ export const REMOVED_PROPS: Readonly<Record<string, Readonly<Record<string, Remo
     // No rest props: only reported.
     SidebarFooter: {
         ...CLASS,
-        ...NEVER_CALLED,
+        ...NO_FOOTER_ROWS,
         onProfileClick: "onprofileclick",
     },
     // No rest props: only reported.
@@ -95,7 +105,7 @@ export const REMOVED_PROPS: Readonly<Record<string, Readonly<Record<string, Remo
         ...CLASS,
         onNavigate: "onnavigate",
         onSearchClick: "onsearchclick",
-        ...NEVER_CALLED,
+        ...NO_FOOTER_ROWS,
         onEmptyStateAction: "onemptystateaction",
         onProfileClick: "onprofileclick",
     },
@@ -113,8 +123,9 @@ export const REMOVED_PROPS: Readonly<Record<string, Readonly<Record<string, Remo
 
 /**
  * Every removed name, once: what docs and samples must not show as a prop.
- * `onlogout` and `onthemetoggle` are among them and are still props of
- * SidebarAccountPanel, as `onclick` is still an attribute everywhere but Modal.
+ * Some are still props elsewhere: `onlogout`, `onthemetoggle`, `showLogout`,
+ * `logoutLabel`, `showThemeToggle` and `isLightMode` of SidebarAccountPanel,
+ * as `onclick` is still an attribute everywhere but Modal.
  */
 export const REMOVED_PROP_NAMES: readonly string[] = [
     ...new Set(Object.values(REMOVED_PROPS).flatMap((names) => Object.keys(names))),

@@ -144,7 +144,7 @@ export const Swedish: Story = {
         docs: {
             description: {
                 story:
-                    'The sidebar and its account panel in Swedish: `strings` on `SidebarNavigation` (the names of its lists, the footer, the brand header) and `strings` on `SidebarAccountPanel` (its heading, rows and the three theme modes), with `logoutLabel` on both.'
+                    'The sidebar and its account panel in Swedish: `strings` on `SidebarNavigation` (the names of its lists, the footer, the brand header) and `strings` on `SidebarAccountPanel` (its heading, rows and the three theme modes), with `logoutLabel` on the panel.'
             }
         }
     }

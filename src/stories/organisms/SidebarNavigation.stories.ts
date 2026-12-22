@@ -73,8 +73,6 @@ const meta = {
         currentPath: '/revenue',
         showProfile: true,
         showSearch: true,
-        showThemeToggle: true,
-        showLogout: true,
         layout: 'rail',
         mode: 'expanded',
         searchMode: 'input',
@@ -187,8 +185,7 @@ export const Collapsed: Story = {
     args: {
         mode: 'collapsed',
         searchMode: 'button',
-        searchTriggerVariant: 'outline',
-        showThemeToggle: false
+        searchTriggerVariant: 'outline'
     }
 };
 
@@ -224,7 +221,7 @@ export const Swedish: Story = {
         docs: {
             description: {
                 story:
-                    'The sidebar in Swedish. `strings` holds what it says by itself: the names of its lists, the two lines shown when a search finds nothing (shown here: the search is for "xyz"), and the words of the footer and the brand header. The labels of the links, `aria-label`, `searchPlaceholder`, `logoutLabel` and `lightModeLabel` are props of their own.'
+                    'The sidebar in Swedish. `strings` holds what it says by itself: the names of its lists, the two lines shown when a search finds nothing (shown here: the search is for "xyz"), and the words of the footer and the brand header. The labels of the links, `aria-label` and `searchPlaceholder` are props of their own.'
             }
         }
     },
@@ -248,8 +245,6 @@ export const Swedish: Story = {
         searchMode: 'input',
         searchPlaceholder: 'Sök i menyn…',
         searchValue: 'xyz',
-        logoutLabel: 'Logga ut',
-        lightModeLabel: 'Ljust läge',
         strings: {
             primaryNavigation: 'Huvudmeny',
             secondaryNavigation: 'Övrigt',

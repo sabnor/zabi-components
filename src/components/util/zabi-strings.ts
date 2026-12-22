@@ -88,7 +88,7 @@ export interface ZabiCommonStrings {
     cancel: string;
     /** Read out while ConfirmDialog waits for its action (`loadingLabel`). */
     working: string;
-    /** The sign-out row of a sidebar's footer and account panel (`logoutLabel`). */
+    /** The sign-out row of SidebarAccountPanel (`logoutLabel`). */
     signOut: string;
     /** A chart's data table: the heading over the names (`categoryTitle`). */
     chartCategory: string;
