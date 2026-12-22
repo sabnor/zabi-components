@@ -6,7 +6,7 @@ This repository is public: name the component and the need, not the app, its cus
 
 ## To do
 
-Reported 2026-12-22 by an app on 9.1.0, checked against `main` at `292ed8b6`.
+Reported 2026-12-22 by an app on 9.1.0, checked against `main` at `087af75a`.
 
 ### First
 
@@ -25,6 +25,7 @@ Reported 2026-12-22 by an app on 9.1.0, checked against `main` at `292ed8b6`.
 - [ ] **G12 Textarea:** make `size` work as on `Input`, or deprecate it. It is accepted and does nothing
 - [ ] **G13 DateField:** add a way to pick a month and a year, without a day
 - [ ] **G15 Stepper:** add a vertical layout with the description under each step, and steps that are links
+- [ ] **G16 Checkbox:** add a group with a legend, `hint` and `error`, as `RadioGroup` has. A list of checkboxes needs a `<fieldset>` of the app's own
 
 ## Done
 
