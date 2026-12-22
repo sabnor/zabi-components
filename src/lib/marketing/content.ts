@@ -12,6 +12,7 @@ export const GITHUB_URL = "https://github.com/sabnor/zabi-components";
 export const NPM_URL = "https://www.npmjs.com/package/zabi-components";
 export const ISSUES_URL = `${GITHUB_URL}/issues`;
 export const CHANGELOG_URL = `${GITHUB_URL}/blob/main/CHANGELOG.md`;
+export const MIGRATING_URL = `${GITHUB_URL}/blob/main/docs/MIGRATING-10.md`;
 /**
  * Storybook is built into static/storybook by `npm run build:site`, so it is a
  * file on this origin rather than a route. The explicit index.html makes the
