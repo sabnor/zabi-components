@@ -150,7 +150,7 @@ describe("Toast", () => {
         ["info", "border-transparent", "text-body"],
     ] as const)("%s sits on the thick material, with its status in the border and text", (type, border, color) => {
         render(Toast, { props: { type, message: "Saved", layout: "inline" } });
-        const classes = classesOf(screen.getByRole("alert"));
+        const classes = classesOf(screen.getByRole(type === "error" || type === "warning" ? "alert" : "status"));
         expect(classes).toContain("material-thick");
         expect(classes).not.toContain("shadow-lg");
         expect(classes).not.toContain("bg-surface-overlay");

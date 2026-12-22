@@ -560,3 +560,16 @@ describe("FloatingActionButton and keyboard focus under it", () => {
         expect(document.documentElement.style.scrollPaddingBottom).toBe("");
     });
 });
+
+describe("Toast: how urgently it is announced", () => {
+    it.each([
+        ["error", "alert"],
+        ["warning", "alert"],
+        ["success", "status"],
+        ["info", "status"],
+    ] as const)("a %s toast is role=%s", (type, role) => {
+        const { container } = render(Toast, { props: { type, message: "Saved" } });
+        expect(container.ownerDocument.querySelector(`[role="${role}"]`)?.textContent).toContain("Saved");
+        cleanup();
+    });
+});

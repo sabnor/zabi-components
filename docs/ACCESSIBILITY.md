@@ -429,6 +429,7 @@ Most components have basic ARIA support, but improvements are needed.
 
 ### Issues
 - ✅ Toasts are announced: each toast is `role="status"`, or `role="alert"` for an error
+- ✅ A Toast used by itself follows the same split as Alert: `role="alert"` for `error` and `warning`, `role="status"` for `success` and `info`
 - ⚠️ Not re-checked: live regions for other dynamic content, and ARIA completeness outside the components corrected above
 
 ### Recommendations
