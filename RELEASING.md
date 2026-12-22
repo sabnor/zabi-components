@@ -14,7 +14,7 @@ npm test             # unit tests (vitest)
 npm run test:themes  # theme output: determinism + frozen hashes
 npm run test:codemod # the codemod, built into dist and run from there
 npm run test:e2e     # Playwright, full suite
-npm run build:lib    # also runs prepublishOnly's work + verify-build.js
+npm run build:lib    # builds dist and runs verify-build.js on it
 ```
 
 `npm pack --dry-run` is a useful last look at what will actually ship.
@@ -29,7 +29,8 @@ typings in `node_modules`, and npm named it in an `install-scripts` notice for
 anyone installing a tarball; it is now `npm run fix:lucide-types`, which nobody
 has to run for the gates (see docs/lucide-icons.md). One consequence: `npm pack`
 now runs no script at all, so it packs whatever `dist/` holds; run
-`npm run build:lib` first. `npm publish` still builds through `prepublishOnly`.
+`npm run build:lib` first. `npm publish` still builds through `prepublishOnly`,
+which also runs the gates above that need no browser (§ 3).
 
 ### If a theme test fails on the frozen hashes
 
@@ -196,12 +197,91 @@ site's `/llms.txt` states the version too, from the same field.
 
 ## 3. Publish
 
+### Before publishing
+
+**Commit the release.** `prepublishOnly` refuses to publish from a working
+tree with a modified, staged or untracked file, so the version bump and the
+changelog have to be in a commit first. What is published is then what gets
+tagged.
+
+**Check what npm has.** `npm view zabi-components version dist-tags` shows the
+latest version and where each dist-tag points. On 2026-12-22 it showed
+`latest: 9.1.0` and `next: 9.1.0`.
+
+**Publish in order.** 9.2.0 has to be on npm before 10.0.0. The way from 9 to
+10 goes through it: every name 10.0 removes is deprecated in 9.2.0 with its
+replacement next to it, and `docs/MIGRATING-10.md` starts with
+`npm install zabi-components@9.2.0`. While npm's latest 9.x is 9.1.0, that
+command fails and an app has no version on which both names work.
+
+**An older line published after a newer one needs `--tag`.** `publish:npm` is
+`npm publish` with no `--tag`, and npm then moves `latest` to whatever was
+published last, whatever its number. Publishing 9.2.0, then 10.0.0, with
+`npm run publish:npm` is right both times. Publishing a 9.x release once 10.0.0
+is out is not: `npm install zabi-components` would give 9.x again. For that
+case name a tag of the line:
+
+```sh
+npm publish --access public --registry https://registry.npmjs.org/ --tag v9
+```
+
+If `latest` has been moved back by mistake, point it at the newest version
+again:
+
+```sh
+npm dist-tag add zabi-components@10.0.0 latest --registry https://registry.npmjs.org/
+```
+
+**The `next` tag is out of date.** It points at 9.1.0, the same version as
+`latest`, left from the alphas of 9.1.0. `npm install zabi-components@next`
+should not give an older version than `latest` does. Remove it, or move it
+when there is a prerelease to point it at:
+
+```sh
+npm dist-tag rm zabi-components next --registry https://registry.npmjs.org/
+npm dist-tag add zabi-components@<prerelease version> next --registry https://registry.npmjs.org/
+```
+
+**Register the names of the two bins.** `zabi-codemod` and `zabi-theme` are
+commands inside this package, and neither name is a package on npm (both
+answered 404 on 2026-12-22). `npx zabi-codemod …` or `npx zabi-theme …` in a
+project that does not have `zabi-components` installed finds no local command
+and asks the registry for a package of that name. Whoever registers the name
+decides what runs on that machine. The docs give the form that names the
+package (`npx -p zabi-components@10 zabi-codemod v10 src`), and
+`tests/codemod-command.test.ts` keeps the bare codemod command out of them,
+but a reader can still type the short form. Publishing a placeholder package
+under each name from the account that owns `zabi-components` closes that: a
+`package.json` with the name, a version and a README that points at
+`zabi-components`, and no `bin`.
+
+### Publishing
+
 ```sh
 npm login --registry https://registry.npmjs.org/
 npm run publish:npm
 ```
 
-`prepublishOnly` runs `build:lib`, so the tarball is always rebuilt from source.
+`prepublishOnly` runs before the tarball is made, in this order:
+
+1. `check:clean-tree`: stops if `git status` shows any change that is not in
+   a commit.
+2. `check`
+3. `build:lib`, so the tarball is always rebuilt from source
+4. `test`
+5. `test:themes`
+6. `test:codemod`
+7. `check:clean-tree` again: a build or a test that rewrote a tracked file
+   stops the publish here.
+
+The tests come after the build because some of them read `dist`. It takes
+several minutes; a failure in any step stops the publish and nothing is sent.
+Playwright is not part of it: run `npm run test:e2e` by hand (§ 1).
+`npm run build:lib` alone still only builds.
+
+`npm publish --dry-run` runs all of the above and then lists the tarball
+without sending it.
+
 A local publish omits `--provenance`, which needs CI's OIDC — harmless, it only
 means no verified-build badge on npm.
 
