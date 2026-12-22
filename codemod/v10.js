@@ -99,6 +99,11 @@ export const MANUAL = {
             'Modal does not call `onclick` in 10.0. Use `onclose`: it is called at the same moments with `{ reason }` ' +
             '("escape", "backdrop" or "close-button") and no event. A handler that reads the event needs rewriting.',
     },
+    SlideUp: {
+        onclick:
+            'SlideUp does not call `onclick` in 10.0. Use `onclose`: it is called at the same moments with `{ reason }` ' +
+            '("escape", "backdrop", "close-button" or "swipe") and no event. A handler that reads the event needs rewriting.',
+    },
     Textarea: {
         size: 'Textarea has no `size` prop in 10.0. It never changed the field. Remove it.',
     },

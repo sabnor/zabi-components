@@ -45,7 +45,6 @@
         textIsEnlarged,
     } from "../util/overlay-chrome.js";
     type Size = 'sm' | 'md' | 'lg';
-    type CloseReason = ModalCloseReason;
 
     /**
      * Anything else is an attribute of the dialog panel (`aria-describedby`,
@@ -128,8 +127,12 @@
          */
         presentation?: ModalPresentation;
         /** Fired when the modal closes itself, with what the user did. */
-        onclose?: (detail: { reason: CloseReason }) => void;
-        onkeydown?: (event: Event) => void;
+        onclose?: (detail: { reason: ModalCloseReason }) => void;
+        /**
+         * Hears every keydown in the modal, after the modal has handled
+         * Escape. The Tab cycle is kept either way.
+         */
+        onkeydown?: (event: KeyboardEvent) => void;
         /** On the `role="dialog"` panel (testing, analytics). */
         "data-testid"?: string;
         /** Extra classes for the dialog panel. */
@@ -334,7 +337,7 @@
         return watchScrollerNeedsFocus(box, (needsFocus) => (scrollerNeedsFocus = needsFocus));
     });
 
-    function closeModal(reason: CloseReason) {
+    function closeModal(reason: ModalCloseReason) {
         if (!dismissible) return;
         open = false;
         // With `returnFocus`, focus moves as the panel leaves (the effect
@@ -407,15 +410,14 @@
         }
     }
 
-    function handleKeydown(event: Event) {
-        const keyboardEvent = event as KeyboardEvent;
+    function handleKeydown(keyboardEvent: KeyboardEvent) {
         // `defaultPrevented` means a nested dialog already handled the key:
         // it closed itself, or it is not dismissible and must keep its parent open.
         if (keyboardEvent.key === 'Escape' && !keyboardEvent.defaultPrevented) {
             keyboardEvent.preventDefault();
             closeModal('escape');
         }
-        onkeydown?.(event);
+        onkeydown?.(keyboardEvent);
     }
 </script>
 

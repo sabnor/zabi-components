@@ -82,6 +82,7 @@ library, `<div className>`.
 Lines marked `!`, with the file and line. `--check` exits 1 while there is one.
 
 - **Modal `onclick`.** Not a rename: see [Modal](#modal-onclick-is-now-onclose) below.
+- **SlideUp `onclick`.** Not a rename either: see [SlideUp](#slideup-onclick-is-now-onclose).
 - **Textarea `size`.** Remove it: see [Textarea](#textarea-has-no-size).
 - **The sign-out and theme props of SidebarFooter and SidebarNavigation**: `onlogout` and `onthemetoggle` (also
   written `onLogout` and `onThemeToggle`), `showLogout`, `logoutLabel`, `showThemeToggle`, `lightModeLabel` and
@@ -268,7 +269,24 @@ with the reason and no event.
 `reason` is `"escape"`, `"backdrop"` or `"close-button"`. A handler that took no argument needs only the new name.
 In 10.0 an `onclick` still passed to Modal is not called at all.
 
-SlideUp is not part of this: its `onclick` still reports its own close.
+### SlideUp `onclick` is now `onclose`
+
+By hand. SlideUp called `onclick` with the event when it closed itself: the click on the close button or the
+backdrop, the Escape keydown, or the end of a swipe. `onclose` is called at the same moments, with the reason and
+no event.
+
+```svelte
+<!-- 9 -->
+<SlideUp bind:isOpen title="Filters" onclick={(event) => track('filters closed', event.type)} />
+
+<!-- 10 -->
+<SlideUp bind:open={isOpen} title="Filters" onclose={({ reason }) => track('filters closed', reason)} />
+```
+
+`reason` is `"escape"`, `"backdrop"`, `"close-button"` or, with `swipeToClose`, `"swipe"`. A handler that took
+no argument needs only the new name. In 10.0 an `onclick` still passed to SlideUp is not called at all, and it is
+not put on the sheet as a click handler. `onclick` on SlideUp was not deprecated in 9.x, so this is the first you
+hear of it: `svelte-check`, a dev build and the codemod all report it.
 
 ### Textarea has no `size`
 

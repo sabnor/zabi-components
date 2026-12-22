@@ -23,6 +23,7 @@
         title?: string;
         initialOpen?: boolean;
         onclick?: (event: Event) => void;
+        onclose?: (detail: { reason: string }) => void;
         onsave?: () => void;
     }
 
@@ -38,6 +39,7 @@
         title = "Release notes",
         initialOpen = false,
         onclick,
+        onclose,
         onsave,
     }: Props = $props();
 
@@ -71,7 +73,7 @@
 {:else}
     <button type="button" data-testid="opener" onclick={() => (open = true)}>Open notes</button>
     <output data-testid="state">{open ? "open" : "closed"}</output>
-    <SlideUp bind:open={open} {title} {swipeToClose} {onclick}>
+    <SlideUp bind:open={open} {title} {swipeToClose} {onclose}>
         <p>Fixes and small improvements.</p>
         <button type="button">Read more</button>
     </SlideUp>

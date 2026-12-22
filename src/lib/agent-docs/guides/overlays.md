@@ -38,9 +38,19 @@ Modal, Drawer, BottomSheet and PhotoViewer call `onclose` when the user closes t
 </Modal>
 ```
 
-`reason` is `"escape"`, `"backdrop"` or `"close-button"`. `onclose` is not called when the app sets `open` to `false` itself. The component's file gives the exact type.
+`reason` is `"escape"`, `"backdrop"` or `"close-button"`, and `"swipe"` where a drag down can close it: BottomSheet, SlideUp with `swipeToClose`, and a Modal shown as a sheet. `onclose` is not called when the app sets `open` to `false` itself. The type of each is exported:
 
-Two differ: SlideUp reports its own close through `onclick`, and ConfirmDialog has `onconfirm` and `oncancel` in place of `onclose`.
+```ts
+import type {
+    BottomSheetCloseReason,
+    DrawerCloseReason,
+    ModalCloseReason,
+    PhotoViewerCloseReason,
+    SlideUpCloseReason,
+} from "zabi-components";
+```
+
+One differs: ConfirmDialog has `onconfirm` and `oncancel` in place of `onclose`. No overlay reports a close through `onclick`.
 
 ## Keeping it open
 

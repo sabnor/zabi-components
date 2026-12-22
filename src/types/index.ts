@@ -582,7 +582,8 @@ export interface ModalProps
     presentation?: ModalPresentation;
     /** Fired when the modal closes itself, with what the user did; `swipe` only from the sheet presentation. */
     onclose?: (detail: { reason: ModalCloseReason }) => void;
-    onkeydown?: (event: Event) => void;
+    /** Hears every keydown in the modal, after the modal has handled Escape. */
+    onkeydown?: (event: KeyboardEvent) => void;
     'data-testid'?: string;
     class?: string;
     children?: Snippet;

@@ -117,7 +117,8 @@ export const REMOVED_PROPS: Readonly<Record<string, Readonly<Record<string, Remo
         onEmptyStateAction: "onemptystateaction",
     },
     SidebarShell: { ...OPEN, ...LABEL, ...CLASS },
-    SlideUp: OPEN,
+    // As Modal's: `onclick` reported a close, and is not put on the panel.
+    SlideUp: { ...OPEN, onclick: { instead: 'It is not called; use "onclose", which gets { reason } and no event.' } },
     TopNavbar: { ...LABEL, ...CLASS },
 };
 
@@ -125,7 +126,7 @@ export const REMOVED_PROPS: Readonly<Record<string, Readonly<Record<string, Remo
  * Every removed name, once: what docs and samples must not show as a prop.
  * Some are still props elsewhere: `onlogout`, `onthemetoggle`, `showLogout`,
  * `logoutLabel`, `showThemeToggle` and `isLightMode` of SidebarAccountPanel,
- * as `onclick` is still an attribute everywhere but Modal.
+ * as `onclick` is still an attribute everywhere but Modal and SlideUp.
  */
 export const REMOVED_PROP_NAMES: readonly string[] = [
     ...new Set(Object.values(REMOVED_PROPS).flatMap((names) => Object.keys(names))),

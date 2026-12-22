@@ -131,10 +131,9 @@ describe.each(subjects)("%s: open", (_name, component, extra, selector) => {
 
 });
 
-// Dropdown reports no close of its own; SlideUp reports it through `onclick`.
+// Dropdown reports no close of its own.
 describe.each([
-    ...subjects.filter(([name]) => name !== "Dropdown" && name !== "SlideUp").map((subject) => [...subject, "onclose"] as const),
-    [...subjects[1], "onclick"] as const,
+    ...subjects.filter(([name]) => name !== "Dropdown").map((subject) => [...subject, "onclose"] as const),
 ])("%s: open, one-way", (_name, component, extra, selector, closeProp) => {
     it(`with the close written back by the parent: closed from inside, the parent opens it again`, async () => {
         render(OpenHarness, { props: { component, mode: "one-way", closeProp, extra } });

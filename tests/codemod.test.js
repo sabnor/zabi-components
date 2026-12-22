@@ -94,7 +94,7 @@ test('every rename leads from a name the component no longer has to one it has',
 });
 
 test('every prop reported for a change by hand is one the component no longer has', () => {
-  assert.deepEqual(Object.keys(MANUAL).sort(), ['Modal', 'SidebarFooter', 'SidebarNavigation', 'Textarea']);
+  assert.deepEqual(Object.keys(MANUAL).sort(), ['Modal', 'SidebarFooter', 'SidebarNavigation', 'SlideUp', 'Textarea']);
   for (const [name, entries] of Object.entries(MANUAL)) {
     const props = propsOf(name);
     for (const prop of Object.keys(entries)) assert.ok(!props.includes(prop), `${name} still has the prop ${prop}`);
@@ -292,7 +292,7 @@ test('keeps the rest of the file byte for byte: comments, spacing, CRLF', () => 
 /* Reported, not rewritten                                              */
 /* ------------------------------------------------------------------ */
 
-test('Modal onclick is reported with its line and not rewritten', () => {
+test('Modal and SlideUp onclick are reported with their lines and not rewritten', () => {
   const source = component(
     `import { Modal, SlideUp, Button } from 'zabi-components';`,
     '<Modal open onclick={(event) => log(event)} />\n<Modal open {onclick} onclose={done} />\n<SlideUp open onclick={close} />\n<Button onclick={save} />',
@@ -300,10 +300,14 @@ test('Modal onclick is reported with its line and not rewritten', () => {
   const result = svelte(source);
   assert.equal(result.code, source);
   assert.deepEqual(result.rewrites, []);
-  assert.deepEqual(result.manual.map((m) => [m.line, m.component]), [[5, 'Modal'], [6, 'Modal']]);
-  assert.match(result.manual[0].message, /`onclose`/);
-  assert.match(result.manual[0].message, /\{ reason \}/);
-  assert.match(result.manual[0].message, /no event/);
+  assert.deepEqual(result.manual.map((m) => [m.line, m.component]), [[5, 'Modal'], [6, 'Modal'], [7, 'SlideUp']]);
+  for (const reported of result.manual) {
+    assert.match(reported.message, /`onclose`/);
+    assert.match(reported.message, /\{ reason \}/);
+    assert.match(reported.message, /no event/);
+  }
+  assert.match(result.manual[2].message, /^SlideUp /);
+  assert.match(result.manual[2].message, /"swipe"/);
 });
 
 test('onlogout and onthemetoggle on SidebarFooter and SidebarNavigation are reported in both spellings, never renamed', () => {

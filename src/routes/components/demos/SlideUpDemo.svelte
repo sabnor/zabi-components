@@ -61,7 +61,7 @@
             bind:open={open}
             title="Release notes"
             swipeToClose
-            onclick={() => (closes += 1)}
+            onclose={() => (closes += 1)}
         >
             <ul class="m-0 list-none space-y-3 p-0">
                 {#each notes as note (note)}

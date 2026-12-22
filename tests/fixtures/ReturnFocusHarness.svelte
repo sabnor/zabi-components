@@ -94,7 +94,7 @@
 {:else if kind === "drawer"}
     <Drawer bind:open={isOpen} title="Overlay" {returnFocus} onclose={closed}>{@render content()}</Drawer>
 {:else if kind === "slide-up"}
-    <SlideUp bind:open={isOpen} title="Overlay" {returnFocus} onclick={closed}>{@render content()}</SlideUp>
+    <SlideUp bind:open={isOpen} title="Overlay" {returnFocus} onclose={closed}>{@render content()}</SlideUp>
 {:else if kind === "bottom-sheet"}
     <BottomSheet bind:open={isOpen} title="Overlay" {returnFocus} onclose={closed}>{@render content()}</BottomSheet>
 {:else if kind === "photo-viewer"}

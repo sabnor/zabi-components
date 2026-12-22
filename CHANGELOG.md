@@ -174,12 +174,13 @@ SidebarNavigation, SidebarPanel, SidebarShell and TopNavbar.
 
 `class` is merged as before. An app that passed both puts the two strings in `class`.
 
-#### Button, Modal
+#### Button, Modal, SlideUp
 
 | Component | Was | Is |
 |---|---|---|
 | Button | `isFullWidth` | `fullWidth` |
 | Modal | `onclick` | It is not called; use `onclose`, which gets { reason } and no event. |
+| SlideUp | `onclick` | It is not called; use `onclose`, which gets { reason } and no event. |
 
 Modal's `onclick` was called with the event when the modal closed itself. `onclose` is called at the same moments
 with `{ reason }`, which is `"escape"`, `"backdrop"` or `"close-button"`; it has no event. This is not a rename: a
@@ -188,8 +189,13 @@ use. `onclick` is not in Modal's props, so `svelte-check` reports it.
 One still passed from untyped code is not called at all: it is not put on the dialog panel as a click handler, where
 code written for a close would run on every click.
 
-Not changed: SlideUp's `onclick` is still how it reports its own close. It was not deprecated and SlideUp has no
-`onclose`.
+SlideUp's `onclick` is removed in the same way. It was how SlideUp reported its own close, with the event that
+closed it: the click, the Escape keydown, or the end of a swipe. SlideUp now has `onclose`, called at the same
+moments with `{ reason }`, which is `"escape"`, `"backdrop"`, `"close-button"` or `"swipe"` (the type is
+`SlideUpCloseReason`). `onclick` was not deprecated in 9.x: this is a removal with no release of warning, made in
+10.0 so that every overlay reports a close the same way for the whole major. `svelte-check` reports it, a dev
+build reports it with the sentence above, and `zabi-codemod v10` reports the line. One still passed from untyped
+code is not called and is not put on the panel as a click handler.
 
 #### Textarea `size` is removed
 

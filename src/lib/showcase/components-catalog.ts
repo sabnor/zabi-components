@@ -5809,11 +5809,18 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Adds a grip at the top and lets a swipe down close the sheet. A swipe on the content closes only when the content is at its top. Never from a box inside it that scrolls by itself, or from something marked data-sheet-no-drag. The close button, the backdrop and Escape stay.",
                     },
                     {
-                        name: "onclick",
-                        type: "(event: Event) => void",
+                        name: "onclose",
+                        type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' | 'swipe' }) => void",
                         required: false,
                         description:
-                            "Runs when the sheet closes itself, with the event that closed it: the click on the close button or the backdrop, the Escape keydown, or the end of a swipe.",
+                            "Called when the sheet closes itself, with what the user did. swipe needs swipeToClose. The type of reason is SlideUpCloseReason.",
+                    },
+                    {
+                        name: "onkeydown",
+                        type: "(event: KeyboardEvent) => void",
+                        required: false,
+                        description:
+                            "Hears every keydown in the sheet, after the sheet has handled Escape. The Tab cycle is kept either way.",
                     },
                     {
                         name: "footer",
@@ -5855,6 +5862,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
         <Button variant="secondary" onclick={() => (isOpen = false)}>Cancel</Button>
         <Button onclick={save}>Save note</Button>
     {/snippet}
+</SlideUp>`,
+                    },
+                    {
+                        title: "Knowing how it was closed",
+                        description:
+                            "onclose is called when the sheet closes itself, with the reason and no event",
+                        code: `<SlideUp bind:open={isOpen} title="Filters" swipeToClose onclose={({ reason }) => track("filters closed", reason)}>
+    …
 </SlideUp>`,
                     },
                 ],
