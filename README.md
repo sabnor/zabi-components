@@ -41,7 +41,7 @@ No Tailwind? Import the compiled stylesheet instead: `@import "zabi-components/c
 
 > **On 8.0.0 or earlier?** The theme files in those versions leave components unstyled. Upgrade to the latest release, or import `zabi-components/css`.
 >
-> **Coming from 9?** 10.0 removes the prop names 9.2.0 deprecated. `npx zabi-codemod v10 src` rewrites them; [docs/MIGRATING-10.md](./docs/MIGRATING-10.md) has the steps.
+> **Coming from 9?** 10.0 removes the prop names 9.2.0 deprecated. `npx -p zabi-components@10 zabi-codemod v10 src` rewrites them; [docs/MIGRATING-10.md](./docs/MIGRATING-10.md) has the steps.
 
 **3. Use a component** (`+page.svelte` or any Svelte 5 component)
 
@@ -68,7 +68,7 @@ Without the theme CSS, components render unstyled — always import it.
 - **Made for phones too.** `AppShell`, `AppBar` and `BottomTabBar` lay out an app screen; `BottomSheet`, `StickyActionBar` and `FloatingActionButton` put actions within reach of a thumb; `SegmentedControl`, `Rating`, `DateField`, `TimeField` and `Calendar` are sized for touch. On a touch screen controls grow to 44px targets, and the phone components keep clear of the notch and the home indicator. Each one has a page with a live example and its props at [zabi-components.vercel.app/components](https://zabi-components.vercel.app/components).
 - **Svelte 5 only.** Runes, snippets and DOM-style event props. There is no Svelte 4 or React build.
 - **TypeScript.** Props are typed, and the shared unions are exported from `zabi-components/types`.
-- **Theming by tokens.** Colours, surfaces, radius and shadows are Tailwind CSS v4 design tokens, so a rebrand is one generated file of token overrides rather than a change to each component: `npx zabi-theme --brand "#C17B00" --out src/lib/brand.generated.css`. The [theming guide](./THEMING.md) lists the tokens an app may set; the same guide is on the docs site at [/theming](https://zabi-components.vercel.app/theming), with a brand switcher.
+- **Theming by tokens.** Colours, surfaces, radius and shadows are Tailwind CSS v4 design tokens, so a rebrand is one generated file of token overrides rather than a change to each component: `npx -p zabi-components zabi-theme --brand "#C17B00" --out src/lib/brand.generated.css` (with the package installed, `npx zabi-theme` is enough). The [theming guide](./THEMING.md) lists the tokens an app may set; the same guide is on the docs site at [/theming](https://zabi-components.vercel.app/theming), with a brand switcher.
 - **Light and dark themes.** Every colour token has a dark value; put `data-theme="dark"` or the `dark` class on the `html` element to switch, or `data-theme="auto"` to follow the system.
 - **Server-side rendering.** Components render on the server in SvelteKit, and browser-only APIs are guarded.
 - **Accessibility work already done.** Labels, hints and errors are connected to their control. RadioGroup and Dropdown handle the arrow keys. Modal, Drawer and SlideUp keep focus inside while open and return it to the trigger. Focus rings are visible by default, in forced-colours mode too.

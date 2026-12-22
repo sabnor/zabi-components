@@ -42,7 +42,7 @@ DOM: no `isopen`, `classname` or `arialabel` attribute, and no listener for an e
 callback.
 
 [docs/MIGRATING-10.md](./docs/MIGRATING-10.md) has the steps, with before and after for each change.
-`npx zabi-codemod v10 src` makes the renames (see Added).
+`npx -p zabi-components@10 zabi-codemod v10 src` makes the renames (see Added).
 
 ### Breaking
 
@@ -229,7 +229,7 @@ removed with the rest, and `ButtonProps.variant` is `ButtonVariant`, as on the c
 
 ### Added
 
-- **`zabi-codemod`**, a second bin next to `zabi-theme`. `npx zabi-codemod v10 src` rewrites every rename in the
+- **`zabi-codemod`**, a second bin next to `zabi-theme`. `npx -p zabi-components@10 zabi-codemod v10 src` rewrites every rename in the
   tables above in the `.svelte`, `.ts`, `.js`, `.mts` and `.mjs` files under `src`: on a tag (`isOpen={…}`, `{isOpen}`,
   `bind:isOpen`), and in a props object passed to `mount`, `hydrate` or `render`, typed as the component's props, or
   given as `args` in a Storybook file. It touches a component only when it can follow the name to an import from

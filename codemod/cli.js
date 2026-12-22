@@ -2,7 +2,11 @@
 /**
  * zabi-codemod — rewrites an app's source for a new major of zabi-components.
  *
- *   npx zabi-codemod v10 src
+ *   npx -p zabi-components@10 zabi-codemod v10 src
+ *
+ * The package is named because the bin is not a package of its own: in an app
+ * that does not have 10.x installed, a bare `npx zabi-codemod` asks the registry
+ * for a package called zabi-codemod.
  *
  * Exit codes: 0 done · 1 --check and something is still to do · 2 bad usage.
  */
@@ -15,6 +19,9 @@ const HELP = `zabi-codemod: move an app to a new major version of zabi-component
 
 Usage
   zabi-codemod <transform> <path> [<path> ...] [--dry | --check] [--from <specifier> ...]
+
+Run it with the package named, so that npx does not look for a package called zabi-codemod:
+  npx -p zabi-components@10 zabi-codemod v10 src
 
 Transforms
 ${Object.values(transforms)
@@ -68,7 +75,7 @@ for (let i = 0; i < args.length; i += 1) {
 
 const [name, ...targets] = positional;
 if (!transforms[name]) fail(`unknown transform "${name}". Known: ${Object.keys(transforms).join(', ')}`);
-if (targets.length === 0) fail('name the directory or files to read, for example: zabi-codemod v10 src');
+if (targets.length === 0) fail('name the directory or files to read, for example: npx -p zabi-components@10 zabi-codemod v10 src');
 for (const target of targets) if (!fs.existsSync(target)) fail(`no such file or directory: ${target}`);
 
 const write = !flags.dry && !flags.check;

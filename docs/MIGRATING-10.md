@@ -308,7 +308,7 @@ The codemod reports the member names. It does not look at values, so the four `v
 ## Check the result
 
 ```sh
-npx zabi-codemod v10 src --check   # exits 0 when nothing is left
+npx -p zabi-components@10 zabi-codemod v10 src --check   # exits 0 when nothing is left
 npm run check                      # svelte-check: any old name the codemod could not see
 npm test
 ```

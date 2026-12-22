@@ -15,6 +15,7 @@
         componentCount,
         quickStart,
     } from "$lib/marketing/content";
+    import { CODEMOD_COMMAND } from "$lib/marketing/v10-links";
 
     const [, themeStep, usageStep] = quickStart;
 
@@ -356,7 +357,7 @@ import { MapView } from "zabi-components/map";`;
                     </p>
                     <p class="mt-4 max-w-3xl text-base leading-7 text-description">
                         Coming from 9? Version 10 removes the prop names that 9.2.0 deprecated.
-                        <code class={inlineCode}>npx zabi-codemod v10 src</code> rewrites them,
+                        <code class={inlineCode}>{CODEMOD_COMMAND}</code> rewrites them,
                         and the
                         <a
                             href={MIGRATING_URL}
