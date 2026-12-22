@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## What a 10.x release may change
+
+From 10.0.0, for every 10.x release:
+
+- **No breaking change** to props, exports, tokens, string keys or documented data attributes.
+- **No intentional restyle.**
+- **A deprecated name stays for one full major.** A name deprecated in 10.x still works in every 11.x release.
+- **Every major ships a codemod** that rewrites what can be rewritten and reports the rest. For 10.0 that is
+  `zabi-codemod v10`: see [docs/MIGRATING-10.md](./docs/MIGRATING-10.md).
+
+One exception: an accessibility fix that needs a markup change may land in a minor. Each one is listed in this
+file, in the entry of the release it lands in.
+
 ## Changelog policy (theme/token surface)
 
 Whenever token or CSS import API surface changes, include:
@@ -13,15 +26,18 @@ Whenever token or CSS import API surface changes, include:
 ## [Unreleased]
 
 This becomes 10.0.0. It removes what 9.2.0 and earlier versions marked deprecated: the older name of each prop that
-had two, and the members of the exported types that were never props. No token, `exports` path, string key or CSS
-output changes. Every removal has a replacement that already works in 9.2.0, so an app can move to the new names
-on 9.2.0 first and upgrade afterwards.
+had two, the members of the exported types that were never props, and Textarea's `size`, which did nothing. No
+token, `exports` path, string key or CSS output changes. Every renamed prop has a replacement that already works in
+9.2.0, so an app can move to the new names on 9.2.0 first and upgrade afterwards.
 `svelte-check` reports each old name still passed to a component in typed code. From untyped code, a dev build
 warns once for each component and name, with the name to use:
 `[zabi-components] <Modal>: "isOpen" was removed in 10.0. Use "open".` It covers every row of the tables under
 Breaking, in the browser and on the server. A production build says nothing. In both, the old name is kept off the
 DOM: no `isopen`, `classname` or `arialabel` attribute, and no listener for an event named after a camelCase
 callback.
+
+[docs/MIGRATING-10.md](./docs/MIGRATING-10.md) has the steps, with before and after for each change.
+`npx zabi-codemod v10 src` makes the renames (see Added).
 
 ### Breaking
 
@@ -130,6 +146,19 @@ code written for a close would run on every click.
 Not changed: SlideUp's `onclick` is still how it reports its own close. It was not deprecated and SlideUp has no
 `onclose`.
 
+#### Textarea `size` is removed
+
+| Component | Was | Is |
+|---|---|---|
+| Textarea | `size="sm"`, `"md"`, `"lg"` | nothing: remove it |
+
+`size` was accepted and changed nothing: every value gave the same classes (`docs/GAPS.md` G12). It is out of
+Textarea's props and of `TextareaProps`, so `svelte-check` reports it. The field looks as it did. One still passed
+from untyped code becomes a `size` attribute on the `<textarea>`, which browsers ignore. It was not marked deprecated
+in 9.2.0; removing it there changes nothing either, so this too can be done before the upgrade. `zabi-codemod v10`
+reports each one and leaves the line to you. A `size` that works as on `Input` can be added in a 10.x minor without
+a break.
+
 #### `zabi-components/types`
 
 Every `*Props` member marked `@deprecated` is removed. Those in the tables above go with their prop:
@@ -153,6 +182,19 @@ that sets one on an object typed as the interface no longer compiles:
 The four `variant` values were described as deprecated in a comment on `ButtonProps` and not tagged; they are
 removed with the rest, and `ButtonProps.variant` is `ButtonVariant`, as on the component.
 
+### Added
+
+- **`zabi-codemod`**, a second bin next to `zabi-theme`. `npx zabi-codemod v10 src` rewrites every rename in the
+  tables above in the `.svelte`, `.ts` and `.js` files under `src`: on a tag (`isOpen={…}`, `{isOpen}`,
+  `bind:isOpen`), and in a props object passed to `mount`, `hydrate` or `render`, typed as the component's props, or
+  given as `args` in a Storybook file. It touches a component only when it can follow the name to an import from
+  `zabi-components` (also aliased, as a namespace, or from `/atoms`, `/molecules`, `/organisms`), so a same-named
+  prop on another component or on an element stays. It reports and does not rewrite: Modal's `onclick`, Textarea's
+  `size`, the members of `zabi-components/types` that were never props, a tag with both the old and the new name,
+  and every spread on a component with a renamed prop. `--dry` prints the lines before and after; `--check` changes
+  nothing and exits 1 while a rewrite or a change by hand is pending. It parses with `svelte/compiler`, which the app
+  has, and adds no dependency.
+
 ### Removed (never reachable from the package)
 
 - `util/open-alias.ts` (`createOpenAlias`), which kept `open` and `isOpen` in step. No `exports` path led to it.
@@ -168,6 +210,9 @@ removed with the rest, and `ButtonProps.variant` is `ButtonVariant`, as on the c
   prop.
 - `tests/callback-props.test.ts`: the lowercase callbacks of SidebarNavigation, SidebarFooter, SidebarAccountPanel,
   Select and Dropdown, each from the control that calls it.
+- `npm run test:codemod` (`tests/codemod.test.js`) builds the codemod into `dist/codemod/` and tests it from there.
+  It also holds the list of renames to the components: each old name must be gone from the component's `$props()`
+  and each new one present. `scripts/verify-build.js` runs the bin from `dist`.
 - `tests/exported-types.test.ts` fails on any `@deprecated` member in `zabi-components/types`, and on any member
   that is not a prop of its component.
 
