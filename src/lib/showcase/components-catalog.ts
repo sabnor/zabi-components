@@ -5668,7 +5668,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 name: "Modal",
                 category: "molecules",
                 description:
-                    "Dialog that keeps focus inside while open and returns it to the trigger, in three widths.",
+                    "Dialog that keeps focus inside while open and returns it to the trigger, in three widths; a sheet on a phone with presentation.",
                 props: [
                     {
                         name: "open",
@@ -5749,9 +5749,9 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         name: "portal",
                         type: "boolean",
                         required: false,
-                        defaultValue: "false",
+                        defaultValue: "true",
                         description:
-                            "Render the overlay in document.body, so an ancestor with a transform, filter or clipped overflow cannot trap it. The theme class belongs on html or body; set lower, it does not reach a portalled modal.",
+                            "Render the overlay in document.body, so an ancestor with a transform, filter or clipped overflow cannot trap it; false renders it in place. On by default from 10.0, as on Drawer, BottomSheet and PhotoViewer. The theme class belongs on html or body; set lower, it does not reach a portalled modal. The sheet presentation uses the same prop and the same default.",
                     },
                     {
                         name: "dismissible",

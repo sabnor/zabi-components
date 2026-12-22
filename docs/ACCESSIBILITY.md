@@ -143,6 +143,8 @@ Content must be robust enough that it can be interpreted by a wide variety of us
 - ✅ Backdrop click to close
 - ✅ Tab is kept inside the panel
 - ✅ Focus moves into the panel on open (to the control `initialFocus` selects, else the first one) and returns to the opener on close, also when modals are nested
+- ✅ `returnFocus` (Modal, Drawer, SlideUp, BottomSheet, PhotoViewer, ConfirmDialog, Dropdown) names where focus goes on close when the opener is gone or something was added: an element, a selector, a function called as the overlay closes, or `false`. A target that is missing, detached, disabled, hidden or inert falls back to the opener, then to the element with its id, then to its nearest ancestor that can hold focus, then to the overlay still open on top; focus is never left on a removed node, and with a dialog open underneath it never lands behind that dialog (`restoreFocus` in `src/components/util/focus-utils.ts`; the chain is in docs/KEYBOARD_NAVIGATION.md § Where focus goes on close)
+- ✅ `presentation="auto"` shows a Modal as a BottomSheet on a touch screen narrower than 640px, with the same role, name, focus handling and `dismissible`; the swipe that closes it is never the only way
 - ✅ Content that takes focus itself as the overlay opens (a search field that focuses on mount) keeps it: Modal, Drawer, SlideUp and BottomSheet move focus only when it is not already on something inside the panel. `initialFocus` still decides when it matches a control
 - ✅ With `dismissible={false}` Escape, the backdrop and the close button do nothing; the close button is `aria-disabled` and keeps focus, so the trap holds
 

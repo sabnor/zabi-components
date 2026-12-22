@@ -30,7 +30,7 @@
 
 ## `onclose`
 
-Modal, Drawer, BottomSheet and PhotoViewer call `onclose` when the user closes them, with what the user did. On Modal and Drawer:
+Modal, Drawer, BottomSheet, SlideUp, Dropdown and PhotoViewer call `onclose` when the user closes them, with what the user did. On Modal and Drawer:
 
 ```svelte
 <Modal bind:open title="Confirm changes" onclose={({ reason }) => (lastClose = reason)}>
@@ -49,6 +49,8 @@ import type {
     SlideUpCloseReason,
 } from "zabi-components";
 ```
+
+Dropdown has reasons of its own: `"escape"`, `"outside"` (a press outside the menu) and `"tab"` (Tab left the list), and in a sheet the three a sheet has. Choosing an item is not one of them, because the menu does not close itself then: the handler of the item sets `open`.
 
 One differs: ConfirmDialog has `onconfirm` and `oncancel` in place of `onclose`. No overlay reports a close through `onclick`.
 
@@ -83,15 +85,53 @@ Use ConfirmDialog, not a hand-built Modal. `onconfirm` may return a promise: the
 
 ## What the library already does
 
-- Focus moves into the overlay when it opens, stays inside while it is open and returns to the control that opened it. `initialFocus` takes a CSS selector for the control that should take focus first.
+- Focus moves into the overlay when it opens, stays inside while it is open and returns to the control that opened it. `initialFocus` takes a CSS selector for the control that should take focus first, and `returnFocus` says where focus goes on close when the opener is the wrong place (see below).
 - The page behind does not scroll. With one overlay open over another, Escape closes only the top one.
 - Each has an accessible name from `title`. Name the close button in another language with `closeLabel`, or once for the app through the [strings provider](guide:strings).
+
+## Where focus goes on close
+
+By default, back to what opened the overlay. That is wrong when the overlay removed the row it was opened from, or added one that should have focus next. Do not work around it with a timeout and `focus()`: pass `returnFocus`, which every one of these overlays has.
+
+```svelte
+<Modal bind:open title="New trip" returnFocus={() => document.querySelector("[data-trip]:last-child a")}>
+    …
+</Modal>
+
+<ConfirmDialog bind:open title="Delete this trip?" onconfirm={removeTrip} returnFocus="#trips-heading" />
+```
+
+- It takes an element, a CSS selector, a function that returns either, or `false`.
+- The selector is looked up, and the function called, as the overlay closes and after the page has been updated: a row added by the same handler that closed the overlay is found. A row that arrives later (after an `await`) is not: close the overlay once it is in the page.
+- `false` leaves focus alone, for code that places it itself.
+- When the target is missing, detached, disabled, hidden or inert, focus goes to the opener; then to the element that now has the opener's `id`; then to the nearest ancestor of the opener that can hold focus (give the list a heading or a wrapper with `tabindex="-1"`); then to the overlay that is still open underneath. It is never left on a removed element.
+- With one overlay open over another, closing the top one always puts focus inside the one underneath, whatever the target.
+- Dropdown uses it when the menu closes with focus in it and the item's handler has not moved focus itself.
+
+## A sheet on a phone, a dialog on a desktop
+
+Do not render a Modal and a BottomSheet from one snippet and choose with `innerWidth`. Modal has `presentation`:
+
+```svelte
+<Modal bind:open title="Rename trip" presentation="auto">
+    <Input label="Name" bind:value={name} />
+    {#snippet footer()}
+        <Button variant="secondary" onclick={() => (open = false)}>Cancel</Button>
+        <Button onclick={save}>Save</Button>
+    {/snippet}
+</Modal>
+```
+
+- `"dialog"` is the default. `"sheet"` is always a BottomSheet. `"auto"` is a sheet on a touch screen narrower than 640px and the dialog everywhere else, the same rule Select and Dropdown use.
+- The sheet is as tall as its content and has BottomSheet's grip, swipe down to close, safe areas and keyboard handling. Everything else is the Modal's: `title`, `description`, `footer`, `dismissible`, `initialFocus`, `returnFocus`, `portal`, `onclose`. `onclose` can report `"swipe"`. `size` does nothing in a sheet; `fullScreen` makes the sheet full height.
+- It is decided each time the modal opens and kept while it is open: a resize or a turn of the phone does not swap it.
+- On the server `"auto"` is the dialog, because the server cannot know the screen. A modal that is open in the server's markup stays that dialog after hydration and is a sheet the next time it opens.
 
 ## Which one
 
 | Need | Use |
 |---|---|
-| A short task or form in the middle of the screen | Modal. `fullScreen="mobile"` fills the screen on a phone. |
+| A short task or form in the middle of the screen | Modal. `presentation="auto"` makes it a sheet on a phone; `fullScreen="mobile"` fills the screen there. |
 | A yes or no before an action | ConfirmDialog |
 | A side panel: filters, details, a picker | Drawer |
 | A panel from the bottom of a phone screen, with snap points | BottomSheet |
@@ -114,4 +154,4 @@ Dropdown renders your own trigger. Spread the ARIA props it hands the snippet on
 
 ## Portals and themes
 
-Drawer and ConfirmDialog render in `document.body` by default; Modal does with `portal`. Put the theme class or `data-theme` on `<html>`, so it reaches an overlay drawn there.
+Modal, ConfirmDialog, Drawer, BottomSheet and PhotoViewer render in `document.body` by default (`portal`), so an ancestor with a transform, a filter or clipped overflow cannot trap them. Put the theme class or `data-theme` on `<html>`, so it reaches an overlay drawn there. `portal={false}` renders one where it is written, for an overlay that has to stay inside a themed subtree (`zabi-theme-scope`). A Modal shown as a sheet uses the same `portal` prop and the same default. In a test, find the dialog from the document (`screen.getByRole("dialog")`), not inside the render container.
