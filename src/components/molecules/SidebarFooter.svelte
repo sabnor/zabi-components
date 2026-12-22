@@ -23,11 +23,6 @@
          * the first two words of `profileName`, and a person icon with no name.
          */
         profileInitials?: string;
-        showLogout?: boolean;
-        logoutLabel?: string;
-        showThemeToggle?: boolean;
-        lightModeLabel?: string;
-        isLightMode?: boolean;
         class?: string;
         profilePanelOpen?: boolean;
         profilePanelControlsId?: string;
@@ -42,10 +37,6 @@
         profileName = "",
         profileEmail = "",
         profileInitials = "",
-        showLogout = true,
-        showThemeToggle = true,
-        lightModeLabel = "Light mode",
-        isLightMode = $bindable<Exclude<Props["isLightMode"], undefined>>(),
         class: className = "",
         profilePanelOpen = false,
         profilePanelControlsId = "",
@@ -57,22 +48,12 @@
     // Nothing unknown is spread here; a name 10.0 removed is only reported, in a dev build.
     warnRemovedProps("SidebarFooter", () => unknownProps);
 
-    // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
-    // one that has a fallback (`props_invalid_value`), and a page that throws
-    // while it hydrates never becomes interactive. The default is applied
-    // here instead: at once, for the server and the first render, and again
-    // whenever a parent hands back `undefined`.
-    const applyDefaults = () => {
-        if (isLightMode === undefined) isLightMode = false;
-    };
-    applyDefaults();
-    $effect.pre(applyDefaults);
-
     /** The app-wide words for this component, from a `ZabiStringsProvider` above it, if there is one. */
     const provided = zabiStringsFor("sidebarFooter");
     const text = $derived(mergeStrings(DEFAULT_SIDEBAR_FOOTER_STRINGS, provided(), strings));
 
-    const showFooter = $derived(showProfile || showLogout || showThemeToggle);
+    // The profile button is all the footer draws, so without it there is no footer.
+    const showFooter = $derived(showProfile);
     const showPanelLauncher = $derived(showProfile);
 
     // Nested corners: the avatar sits 0.5rem (`px-2 py-2`) inside the profile

@@ -308,7 +308,9 @@ test('Modal onclick is reported with its line and not rewritten', () => {
 
 test('onlogout and onthemetoggle on SidebarFooter and SidebarNavigation are reported in both spellings, never renamed', () => {
   for (const name of ['SidebarFooter', 'SidebarNavigation']) {
-    assert.deepEqual(Object.keys(MANUAL[name]).sort(), ['onLogout', 'onThemeToggle', 'onlogout', 'onthemetoggle']);
+    assert.deepEqual(Object.keys(MANUAL[name]).sort(), [
+      'isLightMode', 'lightModeLabel', 'logoutLabel', 'onLogout', 'onThemeToggle', 'onlogout', 'onthemetoggle', 'showLogout', 'showThemeToggle',
+    ]);
     for (const from of ['onLogout', 'onThemeToggle', 'onlogout', 'onthemetoggle']) {
       assert.ok(!Object.hasOwn(RENAMES[name], from), `${name} ${from} is still a rename`);
     }
@@ -344,6 +346,46 @@ test('onlogout and onthemetoggle on SidebarFooter and SidebarNavigation are repo
     assert.match(report.message, /^Sidebar(Footer|Navigation) has no `on(logout|themetoggle)` in 10\.0\. It was never called\./);
     assert.match(report.message, /Remove it here/);
   }
+});
+
+test('the props of the rows the footer does not draw are reported on both components, bound or not, and left on the panel', () => {
+  const source = component(
+    `import { SidebarFooter, SidebarNavigation, SidebarAccountPanel, TopNavbar } from 'zabi-components';\nlet isLightMode = $state(false);`,
+    [
+      '<SidebarNavigation {items} showProfile={false} showLogout={false} showThemeToggle={false} />',
+      '<SidebarNavigation {items} logoutLabel="Logga ut" lightModeLabel="Ljust" bind:isLightMode />',
+      '<SidebarFooter showLogout logoutLabel={label} showThemeToggle={theme} lightModeLabel={light} bind:isLightMode={light} />',
+      '<SidebarFooter isLightMode={light} />',
+      '<SidebarAccountPanel showLogout={false} showThemeToggle logoutLabel="Logga ut" bind:isLightMode />',
+      '<TopNavbar brand="Zabi" showThemeToggle={false} />',
+    ].join('\n'),
+  );
+  const result = svelte(source);
+  assert.equal(result.code, source);
+  assert.deepEqual(result.rewrites, []);
+  assert.deepEqual(result.notes, []);
+  assert.deepEqual(
+    result.manual.map((m) => [m.line, m.component, m.message.match(/has no `(\w+)` in 10\.0\. It drew nothing\./)?.[1]]),
+    [
+      [6, 'SidebarNavigation', 'showLogout'],
+      [6, 'SidebarNavigation', 'showThemeToggle'],
+      [7, 'SidebarNavigation', 'logoutLabel'],
+      [7, 'SidebarNavigation', 'lightModeLabel'],
+      [7, 'SidebarNavigation', 'isLightMode'],
+      [8, 'SidebarFooter', 'showLogout'],
+      [8, 'SidebarFooter', 'logoutLabel'],
+      [8, 'SidebarFooter', 'showThemeToggle'],
+      [8, 'SidebarFooter', 'lightModeLabel'],
+      [8, 'SidebarFooter', 'isLightMode'],
+      [9, 'SidebarFooter', 'isLightMode'],
+    ],
+  );
+  // The two that decided whether an empty footer was drawn say what decides it now.
+  assert.match(result.manual[0].message, /`showProfile=\{false\}` the footer is not drawn/);
+  assert.match(result.manual[1].message, /`showProfile=\{false\}` the footer is not drawn/);
+  assert.match(result.manual[2].message, /SidebarAccountPanel's `logoutLabel`/);
+  assert.match(result.manual[3].message, /the `strings` of SidebarAccountPanel/);
+  assert.doesNotMatch(result.manual[3].message, /SidebarAccountPanel's `lightModeLabel`/);
 });
 
 test('the same two are reported in a props object, beside the renames that are still made', () => {

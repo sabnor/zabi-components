@@ -143,8 +143,6 @@
                 bind:searchValue={componentsNavSearch}
                 searchMode="input"
                 showProfile={false}
-                showThemeToggle={false}
-                showLogout={false}
                 emptyStateTitle="Nothing matches"
                 emptyStateDescription="Try another term to find categories or components."
                 onnavigate={handleDocsSidebarNavigate}

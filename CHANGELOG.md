@@ -27,7 +27,8 @@ Whenever token or CSS import API surface changes, include:
 
 This becomes 10.0.0. It removes what 9.2.0 and earlier versions marked deprecated: the older name of each prop that
 had two, the members of the exported types that were never props, and Textarea's `size`, which did nothing. It also
-removes `onlogout` and `onthemetoggle` from SidebarFooter and SidebarNavigation, where nothing ever called them. No
+removes seven props from SidebarFooter and SidebarNavigation that belonged to a sign-out row and a theme row the
+footer does not draw. No
 token, `exports` path, string key or CSS output changes. Every renamed prop has a replacement that already works in
 9.2.0, so an app can move to the new names on 9.2.0 first and upgrade afterwards.
 `svelte-check` reports each old name still passed to a component in typed code. From untyped code, a dev build
@@ -92,25 +93,47 @@ spread (`<Modal {...rest} open={value}>`) whose contents change. This is how 9.2
 
 The arguments are the same.
 
-#### `onlogout` and `onthemetoggle` are removed from SidebarFooter and SidebarNavigation
+#### SidebarFooter and SidebarNavigation lose the props of the sign-out row and the theme row
 
-Nothing ever called them. SidebarFooter draws the profile button alone, and SidebarNavigation only handed the two
-to its footer, so a handler passed there never ran, under the lowercase name or the camelCase one. Both spellings
-are removed, with no replacement on these two components.
+SidebarFooter draws the profile button alone. It has no sign-out row and no theme row, and SidebarNavigation only
+handed these props to its footer. So `onlogout` and `onthemetoggle` were never called, under the lowercase name or
+the camelCase one, `showLogout` and `showThemeToggle` had no row to show or hide, and `logoutLabel`,
+`lightModeLabel` and `isLightMode` were never shown or read. All seven are removed from both components, with no replacement there.
 
-The sign-out row and the theme row are in SidebarAccountPanel, the panel an app renders in the `profilePanel`
-snippet. Its `onlogout`, `onthemetoggle` and `onthememodechange` are called and are not changed.
+The two rows are in SidebarAccountPanel, the panel an app renders in the `profilePanel` snippet. Its `onlogout`,
+`onthemetoggle`, `onthememodechange`, `showLogout`, `showThemeToggle`, `logoutLabel` and bindable `isLightMode`
+work as before and are not changed. The words of its theme row are in its `strings`.
 
 | Component | Removed | Instead |
 |---|---|---|
 | SidebarFooter | `onlogout`, `onLogout` | It was never called; use SidebarAccountPanel's `onlogout`. |
 | SidebarFooter | `onthemetoggle`, `onThemeToggle` | It was never called; use SidebarAccountPanel's `onthemetoggle`. |
+| SidebarFooter | `showLogout` | It drew nothing; use SidebarAccountPanel's `showLogout`. |
+| SidebarFooter | `logoutLabel` | It drew nothing; use SidebarAccountPanel's `logoutLabel`. |
+| SidebarFooter | `showThemeToggle` | It drew nothing; use SidebarAccountPanel's `showThemeToggle`. |
+| SidebarFooter | `isLightMode`, `bind:isLightMode` | It drew nothing; use SidebarAccountPanel's `isLightMode`. |
+| SidebarFooter | `lightModeLabel` | It drew nothing; the theme row is SidebarAccountPanel's, and its words are in `strings`. |
 | SidebarNavigation | `onlogout`, `onLogout` | It was never called; use SidebarAccountPanel's `onlogout`. |
 | SidebarNavigation | `onthemetoggle`, `onThemeToggle` | It was never called; use SidebarAccountPanel's `onthemetoggle`. |
+| SidebarNavigation | `showLogout` | It drew nothing; use SidebarAccountPanel's `showLogout`. |
+| SidebarNavigation | `logoutLabel` | It drew nothing; use SidebarAccountPanel's `logoutLabel`. |
+| SidebarNavigation | `showThemeToggle` | It drew nothing; use SidebarAccountPanel's `showThemeToggle`. |
+| SidebarNavigation | `isLightMode`, `bind:isLightMode` | It drew nothing; use SidebarAccountPanel's `isLightMode`. |
+| SidebarNavigation | `lightModeLabel` | It drew nothing; the theme row is SidebarAccountPanel's, and its words are in `strings`. |
 
 A dev build reports each with that sentence in place of a name to use:
 `[zabi-components] <SidebarNavigation>: "onlogout" was removed in 10.0. It was never called; use SidebarAccountPanel's "onlogout".`
-The codemod does not rewrite these: it lists each line for you to move by hand.
+The codemod does not rewrite these: it lists each line for you to change by hand.
+
+**One thing looks different: `showProfile={false}` now means no footer.** `showLogout` and `showThemeToggle` drew
+no row, but they did decide whether the footer was there at all. With `showProfile={false}` and either of the two
+left on, which is their default, 9.x drew an empty footer: a line across the foot of the sidebar with nothing
+under it. In 10.0 the footer is drawn when `showProfile` is on and not otherwise, so that line is gone. An app that
+passed all three as `false` to get rid of it keeps `showProfile={false}` and deletes the other two. A sidebar that
+shows the profile button looks the same as in 9.2.0, whatever it passed for the other two.
+
+`bind:isLightMode` on either component wrote `false` back to a variable that started as `undefined`, and did
+nothing else. Bind the variable to SidebarAccountPanel, which reads it and does the same.
 
 #### `ariaLabel` is removed: use `aria-label`
 
@@ -207,7 +230,7 @@ removed with the rest, and `ButtonProps.variant` is `ButtonVariant`, as on the c
   given as `args` in a Storybook file. It touches a component only when it can follow the name to an import from
   `zabi-components` (also aliased, as a namespace, or from `/atoms`, `/molecules`, `/organisms`), so a same-named
   prop on another component or on an element stays. It reports and does not rewrite: Modal's `onclick`, Textarea's
-  `size`, `onlogout` and `onthemetoggle` on SidebarFooter and SidebarNavigation in either spelling, the members of `zabi-components/types` that were never props, a tag with both the old and the new name,
+  `size`, the seven sign-out and theme props of SidebarFooter and SidebarNavigation, the members of `zabi-components/types` that were never props, a tag with both the old and the new name,
   and every spread on a component with a renamed prop. `--dry` prints the lines before and after; `--check` changes
   nothing and exits 1 while a rewrite or a change by hand is pending. It parses with `svelte/compiler`, which the app
   has, and adds no dependency.

@@ -1,9 +1,11 @@
 # Migrating from 9 to 10
 
 10.0 removes the older name of every prop that had two, the members of the exported types that were never props,
-Textarea's `size`, and two callbacks of SidebarFooter and SidebarNavigation that nothing ever called. Nothing else
-changes: no token, no `exports` path, no string key, and the CSS output is the
-same. A page that already uses the new names looks and behaves in 10.0 as it did in 9.2.0.
+Textarea's `size`, and seven props of SidebarFooter and SidebarNavigation that belonged to rows the footer does not
+draw. Nothing else changes: no token, no `exports` path, no string key, and the CSS output is the same. A page that
+already uses the new names looks and behaves in 10.0 as it did in 9.2.0, with one exception: a sidebar with
+`showProfile={false}` no longer draws an empty footer (see
+[SidebarFooter and SidebarNavigation](#sidebarfooter-and-sidebarnavigation-have-no-sign-out-or-theme-props)).
 
 The full list is under [Breaking in the changelog's entry for 10.0](../CHANGELOG.md#breaking). This page is the
 order to do it in.
@@ -82,9 +84,10 @@ Lines marked `!`, with the file and line. `--check` exits 1 while there is one.
 
 - **Modal `onclick`.** Not a rename: see [Modal](#modal-onclick-is-now-onclose) below.
 - **Textarea `size`.** Remove it: see [Textarea](#textarea-has-no-size).
-- **`onlogout` and `onthemetoggle` on SidebarFooter and SidebarNavigation**, also written `onLogout` and
-  `onThemeToggle`. Not a rename: see
-  [SidebarFooter and SidebarNavigation](#sidebarfooter-and-sidebarnavigation-have-no-onlogout-or-onthemetoggle).
+- **The sign-out and theme props of SidebarFooter and SidebarNavigation**: `onlogout` and `onthemetoggle` (also
+  written `onLogout` and `onThemeToggle`), `showLogout`, `logoutLabel`, `showThemeToggle`, `lightModeLabel` and
+  `isLightMode`, bound or not. Not renames: see
+  [SidebarFooter and SidebarNavigation](#sidebarfooter-and-sidebarnavigation-have-no-sign-out-or-theme-props).
 - **Both names on one tag**, for example `className` and `class`. Put the two values in the new one.
 - **A member of an exported type that was never a prop**, in an object typed as that interface: see
   [Types](#types).
@@ -144,30 +147,67 @@ Your own variable keeps its name. The `trigger` snippet of SidebarShell and Side
 
 The arguments are the same.
 
-### SidebarFooter and SidebarNavigation have no `onlogout` or `onthemetoggle`
+### SidebarFooter and SidebarNavigation have no sign-out or theme props
 
-Both are removed from these two components, as `onLogout` and `onThemeToggle` and under the lowercase names. Nothing
-ever called them: SidebarFooter draws the profile button alone, and SidebarNavigation only handed the two to its
-footer. A handler passed there never ran, in any 9.x release.
+Seven props are removed from these two components:
 
-The sign-out row and the theme row are in SidebarAccountPanel, the panel you render in the `profilePanel` snippet.
-Its `onlogout`, `onthemetoggle` and `onthememodechange` are called, and are not changed. Pass the handlers there.
+| Removed | What it did in 9 |
+|---|---|
+| `onlogout`, `onthemetoggle` (and `onLogout`, `onThemeToggle`) | Never called. |
+| `logoutLabel`, `lightModeLabel` | Never shown. |
+| `isLightMode`, `bind:isLightMode` | Never read. Bound to a variable that was `undefined`, it wrote `false` back. |
+| `showLogout`, `showThemeToggle` | Showed and hid no row. With `showProfile={false}`, either one left on drew an empty footer. |
+
+SidebarFooter draws the profile button alone, and SidebarNavigation only handed these to its footer. The sign-out
+row and the theme row are in SidebarAccountPanel, the panel you render in the `profilePanel` snippet. Its
+`onlogout`, `onthemetoggle`, `onthememodechange`, `showLogout`, `showThemeToggle`, `logoutLabel` and bindable
+`isLightMode` work, and are not changed. The words of its theme row are in its `strings`. Pass them there.
 
 ```svelte
-<!-- 9: accepted, never called -->
-<SidebarNavigation {items} onLogout={signOut} onThemeToggle={setLight} {profilePanel} />
+<!-- 9: accepted, and none of it reached a control -->
+<SidebarNavigation
+    {items}
+    onLogout={signOut}
+    onThemeToggle={setLight}
+    bind:isLightMode={light}
+    logoutLabel="Logga ut"
+    showThemeToggle={false}
+    {profilePanel}
+/>
 
 <!-- 10 -->
 {#snippet profilePanel()}
-    <SidebarAccountPanel onlogout={signOut} onthemetoggle={setLight} onclose={closePanel} />
+    <SidebarAccountPanel
+        onlogout={signOut}
+        onthemetoggle={setLight}
+        bind:isLightMode={light}
+        logoutLabel="Logga ut"
+        showThemeToggle={false}
+        onclose={closePanel}
+    />
 {/snippet}
 
 <SidebarNavigation {items} {profilePanel} />
 ```
 
-An app whose panel already has the two only deletes them from the sidebar tag. The codemod marks each line with
-`!` and does not rewrite it. In a dev build, one still passed from untyped code is kept off the DOM and reported
-once: `"onlogout" was removed in 10.0. It was never called; use SidebarAccountPanel's "onlogout".`
+An app whose panel already has them only deletes them from the sidebar tag. The codemod marks each line with `!`
+and does not rewrite it. In a dev build, one still passed from untyped code is kept off the DOM and reported once:
+`"onlogout" was removed in 10.0. It was never called; use SidebarAccountPanel's "onlogout".`
+
+**The one visible change.** The footer is now drawn when `showProfile` is on, and not otherwise.
+
+```svelte
+<!-- 9: no profile button, but a line across the foot of the sidebar with nothing under it -->
+<SidebarNavigation {items} showProfile={false} />
+
+<!-- 9: what it took to get rid of that line -->
+<SidebarNavigation {items} showProfile={false} showLogout={false} showThemeToggle={false} />
+
+<!-- 10: no footer -->
+<SidebarNavigation {items} showProfile={false} />
+```
+
+A sidebar that shows the profile button looks as it did in 9.2.0, whatever it passed for the other two.
 
 ### `ariaLabel` is now `aria-label`
 

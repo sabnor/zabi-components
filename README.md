@@ -573,7 +573,7 @@ A `strings` key and an older prop for the same text: the prop wins.
 | SidebarAccountPanel | `strings`, `logoutLabel` |
 | SidebarBrandHeader | `logoAlt`, `strings` |
 | SidebarFooter | `strings` |
-| SidebarNavigation | `strings` (its own, the footer's and the brand header's), `aria-label`, `searchPlaceholder`, `logoutLabel`, `emptyStateTitle`, `emptyStateDescription`, `emptyStateActionLabel` |
+| SidebarNavigation | `strings` (its own, the footer's and the brand header's), `aria-label`, `searchPlaceholder`, `emptyStateTitle`, `emptyStateDescription`, `emptyStateActionLabel` |
 | SidebarPanel | `aria-label`, `title`, `subtitle`, `searchPlaceholder`, `emptyStateTitle`, `emptyStateDescription`, `selectLabel`, `closeLabel` |
 | SidebarShell | `aria-label` |
 | Skeleton | `aria-label` |

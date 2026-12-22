@@ -65,7 +65,6 @@
             items={sidebarNavItems}
             currentPath={sidebarPath}
             bind:searchValue={sidebarSearchValue}
-            bind:isLightMode={demoLightMode}
             onnavigate={handleNavigate}
             onprofileclick={toggleDemoAccountPanel}
             profilePanelOpen={demoAccountPanelOpen}
@@ -91,7 +90,6 @@
                       (item) => item.id === selectedProjectId,
                   )?.label || "Search projects"
                 : "Search projects"}
-            bind:isLightMode={demoLightMode}
             onnavigate={handleNavigate}
             onsearchclick={() => {
                 sidebarSearchPanelOpen = !sidebarSearchPanelOpen;
@@ -137,7 +135,6 @@
             mode="collapsed"
             items={sidebarNavItems}
             currentPath={sidebarPath}
-            bind:isLightMode={demoLightMode}
             onnavigate={handleNavigate}
             onprofileclick={toggleDemoAccountPanel}
             profilePanelOpen={demoAccountPanelOpen}
@@ -154,7 +151,6 @@
             mode="expanded"
             items={sidebarNavItems}
             currentPath={sidebarPath}
-            bind:isLightMode={demoLightMode}
             onnavigate={handleNavigate}
             onprofileclick={toggleDemoAccountPanel}
             profilePanelOpen={demoAccountPanelOpen}

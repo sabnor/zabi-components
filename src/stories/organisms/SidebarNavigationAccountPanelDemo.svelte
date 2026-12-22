@@ -17,7 +17,9 @@
         profileEmail?: string;
         showProfile?: boolean;
         showSearch?: boolean;
+        /** The theme row of the account panel. */
         showThemeToggle?: boolean;
+        /** The sign-out row of the account panel. */
         showLogout?: boolean;
         searchMode?: "input" | "button";
         searchPlaceholder?: string;
@@ -106,6 +108,8 @@
         onlogout={() => closeAccountPanel()}
         onaccount={() => closeAccountPanel()}
         onclose={closeAccountPanel}
+        {showThemeToggle}
+        {showLogout}
         {themeModes}
         themeStorageKey={themeModes === "three" ? null : undefined}
         strings={swedish ? swedishPanel : undefined}
@@ -128,8 +132,6 @@
         {profileEmail}
         {showProfile}
         {showSearch}
-        {showThemeToggle}
-        {showLogout}
         {searchMode}
         {searchPlaceholder}
         {searchValue}
@@ -138,8 +140,6 @@
         {emptyStateActionLabel}
         strings={swedish ? swedishSidebar : undefined}
         aria-label={swedish ? "Sidomeny" : undefined}
-        logoutLabel={swedish ? "Logga ut" : undefined}
-        lightModeLabel={swedish ? "Ljust läge" : undefined}
         onprofileclick={toggleAccountPanel}
         profilePanelOpen={isAccountPanelOpen}
         profilePanelControlsId={accountPanelId}
