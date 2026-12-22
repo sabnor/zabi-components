@@ -81,7 +81,7 @@
                     New project
                 </Button>
             </div>
-            <Modal bind:open={newProjectOpen} title="New project" portal>
+            <Modal bind:open={newProjectOpen} title="New project">
                 <Input label="Project name" placeholder="Name" />
                 {#snippet footer()}
                     <Button onclick={() => (newProjectOpen = false)}>Create</Button>
@@ -116,6 +116,23 @@
             {/snippet}
         </Drawer>
     </div>
+{:else if exampleIndex === 4}
+    <div class="w-full space-y-3">
+        <Button variant="outline" onclick={() => (open = true)}>Filters</Button>
+        <h3 id="drawer-demo-results" tabindex="-1" class="focus-ring rounded-control text-sm font-medium text-headline">
+            12 results
+        </h3>
+        <p class="text-sm text-description">Close the drawer: focus goes to the heading of the results.</p>
+        <Drawer bind:open={open} title="Filters" size="sm" returnFocus="#drawer-demo-results">
+            <div class="space-y-3">
+                <Checkbox label="Published" checked />
+                <Checkbox label="Drafts" />
+            </div>
+            {#snippet footer()}
+                <Button onclick={() => (open = false)}>Show results</Button>
+            {/snippet}
+        </Drawer>
+    </div>
 {:else if exampleIndex === 3}
     <div class="w-full">
         <Button variant="outline" onclick={() => (open = true)}>Release notes</Button>
@@ -129,7 +146,7 @@
 {:else}
     <div class="w-full">
         <Button variant="outline" onclick={() => (editOpen = true)}>Edit page</Button>
-        <Modal bind:open={editOpen} title="Edit page" portal>
+        <Modal bind:open={editOpen} title="Edit page">
             <p class="text-description">Project: {selected}</p>
             <div class="mt-4">
                 <Button onclick={() => (open = true)}>Move to project</Button>

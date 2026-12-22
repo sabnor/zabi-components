@@ -8,6 +8,7 @@
 
     let open = $state(false);
     let closes = $state(0);
+    let lastReason = $state("");
 
     /** Long enough to scroll inside the sheet. */
     const notes = Array.from({ length: 24 }, (_, index) => `Release note ${index + 1}`);
@@ -31,6 +32,21 @@
             initialFocus="#slide-up-demo-search"
         >
             <Input id="slide-up-demo-search" label="Search" />
+        </SlideUp>
+    </div>
+{:else if exampleIndex === 4}
+    <div class="space-y-4">
+        <Button onclick={() => (open = true)} text="Open filters" />
+        <p class="text-sm text-description" aria-live="polite">
+            Last close: {lastReason || "none yet"}
+        </p>
+        <SlideUp
+            bind:open={open}
+            title="Filters"
+            swipeToClose
+            onclose={({ reason }) => (lastReason = reason)}
+        >
+            <Input label="Search" />
         </SlideUp>
     </div>
 {:else if exampleIndex === 3}
