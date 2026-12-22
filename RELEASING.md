@@ -292,24 +292,49 @@ git tag -a v<version> -m "Release <version>"
 git push origin main --tags
 ```
 
-Nothing is triggered by the tag; it is for the record.
+Nothing is triggered by the tag; it is for the record. A push to `main` does
+deploy the site (§ 5).
 
 ## 5. Deploy the site
 
-```sh
-vercel deploy --prod
-```
+The Vercel project is connected to the GitHub repository. Every merge to
+`main` makes a production deployment, and every pull request gets a preview
+deployment. Nothing has to be run by hand, and nothing can be held back by not
+running it.
+
+The consequence is for the order of a release. The landing page prints
+`package.json`'s version next to the install command, and `/llms.txt` states it
+too. As soon as a version bump is on `main`, the site shows that version,
+whether or not npm has it. So `main` must not carry a version that is not on
+npm for longer than the publish takes:
+
+1. Keep the version bump in the release pull request.
+2. Merge it only when you are ready to publish.
+3. Publish at once (§ 3), from the merge commit.
+
+Two ways to take that timing out of it, neither of which needs CI. Neither is
+set up; they are for the owner to choose between:
+
+- **A production branch other than `main`.** In the Vercel project's settings
+  (Git, Production Branch), name a branch such as `production`. A merge to
+  `main` then makes a preview only, and the site changes when that branch is
+  moved to the published commit: `git push origin "v<version>^{}:refs/heads/production"`.
+- **An `ignoreCommand` that waits for npm.** A `vercel.json` with an
+  `ignoreCommand` lets a build be skipped: Vercel runs the command, skips the
+  build when it exits 0 and builds when it exits 1. One that exits 0 while
+  `npm view zabi-components version` differs from `package.json`'s `version`
+  holds the site at the last published version. The production deployment for
+  the release then has to be started again after the publish (Redeploy in the
+  dashboard, or `vercel deploy --prod`), because nothing is pushed at that
+  moment. It also holds back every docs-only merge made between the bump and
+  the publish, and it has to let preview deployments through
+  (`VERCEL_ENV` is `preview` for those).
 
 The site build is `npm run build:site` (wired to Vercel through the
 `vercel-build` script). It builds Storybook first and copies it into
 `static/storybook`, which is what the Storybook links in the top bar, the footer
 and the docs open. If the project's Build Command is overridden in the Vercel
 dashboard, set it to `npm run build:site`, or those links will 404.
-
-The Vercel project is linked by id in `.vercel/`, with no git integration, so
-deploys are CLI-only and a push does not trigger one. Publish to npm **before**
-deploying: the landing page prints `package.json`'s version next to the install
-command, so deploying first advertises a version nobody can install.
 
 ## Registry note
 
