@@ -59,7 +59,7 @@ export const REMOVED_PROPS: Readonly<Record<string, Readonly<Record<string, Remo
     List: { ...LABEL, ...CLASS },
     // `onclick` reported a close. It is not put on the dialog panel either: a
     // callback written for the close would run on every click inside it.
-    Modal: { ...OPEN, onclick: "onclose" },
+    Modal: { ...OPEN, onclick: { instead: 'It is not called; use "onclose", which gets { reason } and no event.' } },
     NavigationMenu: { ...LABEL, ...CLASS },
     NavigationMenuContent: CLASS,
     NavigationMenuItem: CLASS,

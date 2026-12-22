@@ -33,7 +33,7 @@ token, `exports` path, string key or CSS output changes. Every renamed prop has 
 `svelte-check` reports each old name still passed to a component in typed code. From untyped code, a dev build
 warns once for each component and name, with the name to use:
 `[zabi-components] <Modal>: "isOpen" was removed in 10.0. Use "open".` It covers every row of the tables under
-Breaking, in the browser and on the server. A production build says nothing. In both, the old name is kept off the
+Breaking except Textarea's `size`, in the browser and on the server. A production build says nothing. In both, the old name is kept off the
 DOM: no `isopen`, `classname` or `arialabel` attribute, and no listener for an event named after a camelCase
 callback.
 
@@ -153,10 +153,12 @@ SidebarNavigation, SidebarPanel, SidebarShell and TopNavbar.
 | Component | Was | Is |
 |---|---|---|
 | Button | `isFullWidth` | `fullWidth` |
-| Modal | `onclick` as the report of a close | `onclose`, called with `{ reason }`: `"escape"`, `"backdrop"` or `"close-button"` |
+| Modal | `onclick` | It is not called; use `onclose`, which gets { reason } and no event. |
 
 Modal's `onclick` was called with the event when the modal closed itself. `onclose` is called at the same moments
-and says which of the three it was; it has no event. `onclick` is not in Modal's props, so `svelte-check` reports it.
+with `{ reason }`, which is `"escape"`, `"backdrop"` or `"close-button"`; it has no event. This is not a rename: a
+handler that read the event has to be rewritten, so a dev build reports it with that sentence in place of a name to
+use. `onclick` is not in Modal's props, so `svelte-check` reports it.
 One still passed from untyped code is not called at all: it is not put on the dialog panel as a click handler, where
 code written for a close would run on every click.
 

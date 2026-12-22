@@ -124,7 +124,9 @@ describe("the map and CHANGELOG.md", () => {
             const cells = line.split("|").map((cell) => cell.trim());
             if (!isRow(cells)) continue;
             const [was, is] = [first(cells[2]), first(cells[3])];
-            if (was && is) found.set(`${cells[1]} ${was}`, advice(is));
+            // A cell that is a sentence is the advice word for word, as in the table above: not a rename.
+            if (was && cells[3].endsWith(".")) found.set(`${cells[1]} ${was}`, cells[3].replaceAll("`", '"'));
+            else if (was && is) found.set(`${cells[1]} ${was}`, advice(is));
         }
 
         // `className`: the components are a sentence, the names a table of one row.
@@ -144,8 +146,16 @@ describe("the map and CHANGELOG.md", () => {
         expect(fromMap).toEqual(fromChangelog);
     });
 
+    it("Modal's onclick is reported with what to write instead, since onclose is not the same callback", () => {
+        expect(advice(REMOVED_PROPS.Modal.onclick)).toBe(
+            'It is not called; use "onclose", which gets { reason } and no event.',
+        );
+    });
+
     it("the props removed with no replacement are the four that nothing called, in both spellings", () => {
-        const outright = rows.filter(([, , is]) => typeof is !== "string").map(([component, was, is]) => [component, was, advice(is)]);
+        const outright = rows
+            .filter(([component, , is]) => typeof is !== "string" && component !== "Modal")
+            .map(([component, was, is]) => [component, was, advice(is)]);
         const logout = `It was never called; use SidebarAccountPanel's "onlogout".`;
         const theme = `It was never called; use SidebarAccountPanel's "onthemetoggle".`;
         expect(outright).toEqual(
