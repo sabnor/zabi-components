@@ -233,7 +233,10 @@
     {portal}
     {returnFocus}
     dismissible={!busy}
-    onclose={({ reason }) => oncancel?.({ reason })}
+    onclose={({ reason }) => {
+        // `swipe` is the sheet presentation of Modal, which this dialog never uses.
+        if (reason !== "swipe") oncancel?.({ reason });
+    }}
     data-testid={dataTestId}
     class={cn("outline-none", className)}
     aria-describedby={messageId}

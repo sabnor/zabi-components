@@ -34,6 +34,7 @@ import type {
     PhotoViewerStrings,
 } from '../components/util/photo.js';
 import type { ReturnFocusTarget } from '../components/util/focus-utils.js';
+import type { ModalCloseReason, ModalPresentation } from '../components/util/modal.js';
 import type {
     BottomSheetCloseReason,
     BottomSheetSnap,
@@ -577,7 +578,10 @@ export interface ModalProps
     dismissible?: boolean;
     /** Fills the screen: `true` at every width, `'mobile'` below 768px only. */
     fullScreen?: boolean | 'mobile';
-    onclose?: (detail: { reason: 'escape' | 'backdrop' | 'close-button' }) => void;
+    /** `dialog` (default), `sheet` (in a BottomSheet), or `auto`: a sheet on a phone, the dialog elsewhere. */
+    presentation?: ModalPresentation;
+    /** Fired when the modal closes itself, with what the user did; `swipe` only from the sheet presentation. */
+    onclose?: (detail: { reason: ModalCloseReason }) => void;
     onkeydown?: (event: Event) => void;
     'data-testid'?: string;
     class?: string;
@@ -1220,6 +1224,8 @@ export interface BottomSheetProps
     open?: boolean;
     /** Heading of the sheet, and its accessible name. */
     title: string;
+    /** Drawn in place of the title text; still the name of the sheet. */
+    titleContent?: Snippet;
     /** A picture before the title, up to 40 × 40px, centred on its first line; `aria-hidden`. */
     titlePicture?: Snippet;
     /** Extra classes on the title heading (e.g. a mono face); merged after the defaults. */
@@ -1243,6 +1249,8 @@ export interface BottomSheetProps
     onclose?: (detail: { reason: BottomSheetCloseReason }) => void;
     /** Hears every keydown in the sheet, after the sheet has handled Escape. */
     onkeydown?: (event: KeyboardEvent) => void;
+    /** `false` leaves the close button out. */
+    showClose?: boolean;
     /** Accessible name of the close button. */
     closeLabel?: string;
     /** Accessible name of the grip while its button takes the sheet up a step. */

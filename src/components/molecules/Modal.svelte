@@ -2,9 +2,10 @@
     import { withoutRemovedProps } from "../util/removed-props.js";
     import { topLayerOverlay } from "../util/float.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
-    import type { Snippet } from 'svelte';
+    import { onMount, untrack, type Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
     import {
+        DIALOG_SELECTOR,
         saveFocus,
         restoreFocus,
         type ReturnFocusTarget,
@@ -23,6 +24,12 @@
     import { TOUCH_HIT_AREA } from '../util/touch-target.js';
     import { generateId } from "../util/ssr-safe.js";
     import { portal as portalTo } from "../util/portal.js";
+    import {
+        modalOpensAsSheet,
+        type ModalCloseReason,
+        type ModalPresentation,
+    } from "../util/modal.js";
+    import BottomSheet from './BottomSheet.svelte';
     import Card from '../atoms/Card.svelte';
     import CardHeader from '../atoms/CardHeader.svelte';
     import CardContent from '../atoms/CardContent.svelte';
@@ -38,7 +45,7 @@
         textIsEnlarged,
     } from "../util/overlay-chrome.js";
     type Size = 'sm' | 'md' | 'lg';
-    type CloseReason = 'escape' | 'backdrop' | 'close-button';
+    type CloseReason = ModalCloseReason;
 
     /**
      * Anything else is an attribute of the dialog panel (`aria-describedby`,
@@ -105,6 +112,21 @@
          * dialog: focus, Escape, `dismissible`, `portal`.
          */
         fullScreen?: boolean | 'mobile';
+        /**
+         * How it is shown. `dialog` (the default): the dialog. `sheet`: in a
+         * BottomSheet, as tall as its content, with the grip, the swipe down
+         * to close (when `dismissible`), the safe areas and the keyboard
+         * handling of one. `auto`: a sheet on a phone (a touch screen narrower
+         * than 640px), the dialog everywhere else; the rule Select uses.
+         * Decided each time it opens and kept while it is open, so turning
+         * the phone or resizing the window does not swap one for the other.
+         * On the server `auto` is the dialog, and a modal that was open in
+         * the markup of the server stays one until it is closed. In a sheet,
+         * `size` does nothing, `fullScreen` makes the sheet full height, and
+         * `onclose` may report `swipe`. `portal` is as given (default
+         * `false`), not the default of BottomSheet.
+         */
+        presentation?: ModalPresentation;
         /** Fired when the modal closes itself, with what the user did. */
         onclose?: (detail: { reason: CloseReason }) => void;
         onkeydown?: (event: Event) => void;
@@ -130,6 +152,7 @@
         portal = false,
         dismissible = true,
         fullScreen = false,
+        presentation = 'dialog',
         class: className = "",
         onclose,
         onkeydown,
@@ -158,6 +181,55 @@
     };
     applyDefaults();
     $effect.pre(applyDefaults);
+
+    /**
+     * Whether this opening is in a sheet. Decided as `open` turns true and
+     * kept until it closes: a resize across the breakpoint changes nothing
+     * under the hands of the user, and focus stays where it is.
+     *
+     * The first render is the exception. The server cannot know the screen,
+     * and the browser has to render what the server sent, so `auto` is the
+     * dialog there and only `sheet` is a sheet.
+     */
+    let asSheet = $state(false);
+    let presentationChosen = false;
+    /**
+     * The dialogs in the document before this component rendered, when it
+     * starts open as `auto`: a panel found among them came from the server.
+     */
+    let renderedBefore: Set<Element> | null = null;
+    function choosePresentation(firstRender: boolean) {
+        if (!open) {
+            presentationChosen = false;
+            return;
+        }
+        if (presentationChosen) return;
+        presentationChosen = true;
+        if (!firstRender) {
+            asSheet = modalOpensAsSheet(presentation);
+            return;
+        }
+        asSheet = presentation === 'sheet';
+        if (presentation === 'auto' && typeof document !== 'undefined') {
+            renderedBefore = new Set(document.querySelectorAll(DIALOG_SELECTOR));
+        }
+    }
+    choosePresentation(true);
+    $effect.pre(() => {
+        void open;
+        untrack(() => choosePresentation(false));
+    });
+    // Mounted open in the browser (inside an `{#if}`, say) there is no server
+    // markup to match: `auto` is looked up now, before anything is painted.
+    // Hydrated, the panel is the one the server sent, and it stays a dialog:
+    // swapping it would be a flash for the visitor who is reading it.
+    onMount(() => {
+        const before = renderedBefore;
+        renderedBefore = null;
+        if (!before || !open || asSheet) return;
+        if (modalContainer && before.has(modalContainer)) return;
+        if (modalOpensAsSheet(presentation)) asSheet = true;
+    });
 
     const modalTitleId = generateId('modal-title');
     const hasTitle = $derived(!!title || !!titleContent);
@@ -277,7 +349,8 @@
 
     $effect(() => {
         const container = modalContainer;
-        if (open && container) {
+        // In a sheet, the BottomSheet does all of this.
+        if (open && container && !asSheet) {
             saveFocus();
             focusActive = true;
             const unlockScroll = lockBodyScroll();
@@ -346,7 +419,40 @@
     }
 </script>
 
-{#if open}
+{#if asSheet}
+    <!-- The same modal in a BottomSheet: its title, description, content and
+    footer, the dialog role and name, `dismissible`, `initialFocus`,
+    `returnFocus` and `onclose`. The sheet brings the grip, the swipe, the
+    safe areas, the keyboard handling and the reduced motion. It is as tall
+    as its content, up to the status bar; `fullScreen` makes it that tall
+    whatever it holds. -->
+    <BottomSheet
+        bind:open
+        {title}
+        {titleContent}
+        {description}
+        {showClose}
+        closeLabel={closeLabelGiven}
+        {initialFocus}
+        returnFocus={returnFocusTo}
+        {portal}
+        {dismissible}
+        fit={!fullScreen}
+        fitMax="full"
+        snapPoints={["full"]}
+        snap="full"
+        {role}
+        class={className}
+        data-testid={dataTestId}
+        data-modal-presentation="sheet"
+        onclose={({ reason }) => onclose?.({ reason })}
+        onkeydown={(event) => onkeydown?.(event)}
+        {footer}
+        {...panelProps}
+    >
+        {@render children?.()}
+    </BottomSheet>
+{:else if open}
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <div
         class={cn(

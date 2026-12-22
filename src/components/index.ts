@@ -111,6 +111,7 @@ export type {
     MediaGridStrings,
 } from './util/media-grid.js';
 export { default as Modal } from './molecules/Modal.svelte';
+export type { ModalCloseReason, ModalPresentation } from './util/modal.js';
 export type { ReturnFocusTarget } from './util/focus-utils.js';
 export { default as SlideUp } from './molecules/SlideUp.svelte';
 export { default as Tabs } from './molecules/Tabs.svelte';

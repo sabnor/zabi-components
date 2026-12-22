@@ -21,6 +21,7 @@ export type {
     MediaGridStrings,
 } from '../util/media-grid.js';
 export { default as Modal } from './Modal.svelte';
+export type { ModalCloseReason, ModalPresentation } from '../util/modal.js';
 export type { ReturnFocusTarget } from '../util/focus-utils.js';
 export { default as NavigationMenu } from './NavigationMenu.svelte';
 export { default as NavigationMenuList } from './NavigationMenuList.svelte';
