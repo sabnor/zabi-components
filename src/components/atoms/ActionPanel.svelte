@@ -15,6 +15,8 @@
         badgeText?: string;
         badgeVariant?: ExtendedSemanticVariant;
         /** Overrides the default accessible name for the clickable region. */
+        "aria-label"?: string;
+        /** @deprecated Use `aria-label`. Removed in the next major. */
         ariaLabel?: string;
         class?: string;
         /** @deprecated use `class`. */
@@ -32,13 +34,17 @@
         loading = false,
         badgeText,
         badgeVariant = "neutral",
-        ariaLabel,
+        ariaLabel: ariaLabelGiven,
+        "aria-label": ariaLabelAttr,
         class: classAttr = "",
         className: legacyClass = "",
         target,
         rel,
         ...restProps
     }: Props = $props();
+
+    // `aria-label` is the name going forward; `ariaLabel` is the older prop the code below reads.
+    const ariaLabel = $derived(ariaLabelAttr ?? ariaLabelGiven);
 
     /** `class` is the public prop; `className` is a deprecated alias.
      * Both are merged here so existing call sites keep working. */

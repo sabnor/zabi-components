@@ -224,7 +224,7 @@
     <SidebarPanel
         title={text.title}
         subtitle={profileEmail}
-        ariaLabel={text.panelLabel}
+        aria-label={text.panelLabel}
         closeLabel={text.closeLabel}
         selectLabel={text.listLabel}
         {widthClass}

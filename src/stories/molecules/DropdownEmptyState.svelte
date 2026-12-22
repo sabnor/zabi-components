@@ -21,7 +21,7 @@
     });
 </script>
 
-<Dropdown bind:open={isOpen} {placement} ariaLabel="Empty dropdown">
+<Dropdown bind:open={isOpen} {placement} aria-label="Empty dropdown">
     {#snippet trigger(aria)}
         <Button text="Open menu" variant="secondary" {...aria} />
     {/snippet}

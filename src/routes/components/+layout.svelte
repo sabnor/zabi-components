@@ -136,7 +136,7 @@
             <SidebarNavigation
                 className="min-h-0 flex-1"
                 mode="expanded"
-                ariaLabel="Component catalog"
+                aria-label="Component catalog"
                 items={docsSidebarItems}
                 currentPath={docsSidebarCurrentPath}
                 activePrimaryHref={categoryHref(selectedCategory)}

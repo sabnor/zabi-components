@@ -95,6 +95,8 @@
          */
         revealIndex?: number;
         /** Names the card when it is interactive and its content does not (the content names a link well enough in most cases). */
+        "aria-label"?: string | null;
+        /** @deprecated Use `aria-label`. Removed in the next major. */
         ariaLabel?: string;
         children?: Snippet;
     };
@@ -118,7 +120,8 @@
         fullWidth = true,
         class: classProp = "",
         className = "",
-        ariaLabel,
+        ariaLabel: ariaLabelGiven,
+        "aria-label": ariaLabelAttr,
         reveal = false,
         revealOn = "scroll",
         revealIndex,
@@ -126,6 +129,9 @@
         children,
         ...restProps
     }: Props = $props();
+
+    // `aria-label` is the name going forward; `ariaLabel` is the older prop the code below reads.
+    const ariaLabel = $derived(ariaLabelAttr ?? ariaLabelGiven);
 
     /** Size changes the padding. It does NOT change the corner — see
      * `--radius-container`. A large card is a bigger box, not a rounder one. */

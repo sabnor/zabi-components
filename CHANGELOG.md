@@ -88,6 +88,12 @@ renamed. Some props gain a new name and keep the old one as a deprecated alias; 
   `onaccount`, `onclose`), SidebarNavigation (`onnavigate`, `onsearchclick`, `onlogout`, `onthemetoggle`,
   `onemptystateaction`, `onprofileclick`) and SidebarFooter (`onlogout`, `onthemetoggle`, `onprofileclick`).
   Given both spellings, the lowercase one is called.
+- **`aria-label`** on ActionPanel, Card, List, Dropdown, NavigationMenu, SidebarNavigation, SidebarPanel,
+  SidebarShell and TopNavbar, in place of their `ariaLabel` prop. It is used everywhere the prop was (a drawer's
+  title, a sheet's heading), not only on the root element, and wins when both are given. On Dropdown, `aria-label`
+  used to land on the wrapper `<div>`, which names nothing; it now names the menu. An empty or `undefined`
+  `aria-label` is no name: the component falls back to `ariaLabel`, then to its default, where it used to leave
+  the root element unnamed.
 - **`hint` and `error`** on RadioGroup, SegmentedControl, Rating, Toggle and ChipGroup, drawn and announced as
   under Input and Checkbox, and **`required`** on all but Toggle. With none of them given the markup is as before.
   RadioGroup's fieldset is `role="radiogroup"` while it has an error or is required, since `group` takes neither
@@ -106,6 +112,7 @@ renamed. Some props gain a new name and keep the old one as a deprecated alias; 
 Each keeps working until the next major.
 
 - `isOpen` on the eight components above: use `open`.
+- `ariaLabel` on the nine components above: use `aria-label`.
 - The camelCase callbacks listed above (`onLogout`, `onSelect`, `onClose`, `onOptionClick` and the rest): use the
   lowercase names.
 

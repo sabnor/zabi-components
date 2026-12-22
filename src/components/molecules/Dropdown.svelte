@@ -79,6 +79,8 @@
         sheetExpandLabel?: string;
         /** The same, while it takes the sheet down a step. */
         sheetCollapseLabel?: string;
+        "aria-label"?: string;
+        /** @deprecated Use `aria-label`. Removed in the next major. */
         ariaLabel?: string;
         /** Id of an element that names the list; wins over `ariaLabel` for the pop-over list. */
         ariaLabelledby?: string;
@@ -114,7 +116,8 @@
         sheetCloseLabel: sheetCloseLabelGiven,
         sheetExpandLabel: sheetExpandLabelGiven,
         sheetCollapseLabel: sheetCollapseLabelGiven,
-        ariaLabel = 'Menu',
+        ariaLabel: ariaLabelGiven,
+        "aria-label": ariaLabelAttr,
         ariaLabelledby = undefined,
         menuRole = 'menu',
         selectedValue = null,
@@ -126,6 +129,10 @@
         children,
         ...restProps
     }: Props = $props();
+
+    // `aria-label` is the name going forward; `ariaLabel` is the older prop the code below reads.
+    // An empty name is no name: it falls through to the next, and last to the default.
+    const ariaLabel = $derived(ariaLabelAttr || ariaLabelGiven || 'Menu');
 
     // The lowercase names are the props going forward; the code below reads the older ones.
     const onOptionClick = $derived(onoptionclick ?? onOptionClickDeprecated);

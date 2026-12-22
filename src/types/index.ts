@@ -234,7 +234,9 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'class'>
     /** @deprecated use `class`. */
     className?: string;
     onclick?: (event: MouseEvent) => void | Promise<void>;
-    /** Required when card is interactive (has onclick) for accessibility */
+    /** Names the card when it is interactive and its content does not. */
+    "aria-label"?: string | null;
+    /** @deprecated Use `aria-label`. Removed in the next major. */
     ariaLabel?: string;
     /** The card arrives with motion: `true` or `"rise"`, `"fade"`, `"scale"`. Off by default; nothing is left on the card once it has arrived. */
     reveal?: boolean | RevealEffect;

@@ -94,7 +94,7 @@
         <div data-testid="lab-menu-popover">
             <Dropdown
                 bind:open={popoverOpen}
-                ariaLabel="Besök"
+                aria-label="Besök"
                 options={actions}
                 onoptionclick={(value) => {
                     lastAction = String(value);
@@ -110,7 +110,7 @@
             <Dropdown
                 bind:open={sheetOpen}
                 presentation="sheet"
-                ariaLabel="Besök"
+                aria-label="Besök"
                 sheetTitle="Besöket på Kvarnen"
                 options={actions}
                 onoptionclick={(value) => {
@@ -128,7 +128,7 @@
             <Dropdown
                 bind:open={autoOpen}
                 presentation="auto"
-                ariaLabel="Mer"
+                aria-label="Mer"
                 options={actions}
                 onoptionclick={(value) => {
                     lastAction = String(value);

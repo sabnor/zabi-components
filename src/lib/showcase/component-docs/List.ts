@@ -23,7 +23,7 @@ export const doc: ComponentDoc = makeDoc({
 </script>
 
 <div class="list-group">
-  <List items={items} ariaLabel="Quick settings" onclick={(item) => open(item.id)} />
+  <List items={items} aria-label="Quick settings" onclick={(item) => open(item.id)} />
 </div>`,
     },
     examples: [
@@ -50,7 +50,7 @@ export const doc: ComponentDoc = makeDoc({
 </script>
 
 <div class="list-group">
-  <List items={items} ariaLabel="Account settings" />
+  <List items={items} aria-label="Account settings" />
 </div>`,
         },
         {
@@ -82,7 +82,7 @@ export const doc: ComponentDoc = makeDoc({
 </script>
 
 <div class="list-group">
-  <List items={items} ariaLabel="Security and notifications" />
+  <List items={items} aria-label="Security and notifications" />
 </div>`,
         },
         {
@@ -114,7 +114,7 @@ export const doc: ComponentDoc = makeDoc({
 </script>
 
 <div class="list-group">
-  <List items={items} ariaLabel="People" />
+  <List items={items} aria-label="People" />
 </div>`,
         },
         {
@@ -146,7 +146,7 @@ export const doc: ComponentDoc = makeDoc({
   <List
     items={items}
     selectedId="security"
-    ariaLabel="Settings sections"
+    aria-label="Settings sections"
   />
 </div>`,
         },

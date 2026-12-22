@@ -23,6 +23,8 @@
         widthClass?: string;
         /** Both values draw the same flat card now (D127); the prop stays so existing usage compiles. */
         variant?: "plain" | "elevated";
+        "aria-label"?: string;
+        /** @deprecated Use `aria-label`. Removed in the next major. */
         ariaLabel?: string;
         title?: string;
         subtitle?: string;
@@ -52,7 +54,8 @@
         className: legacyClass = "",
         widthClass = "w-80",
         variant = "elevated",
-        ariaLabel = "Picker panel",
+        ariaLabel: ariaLabelGiven,
+        "aria-label": ariaLabelAttr,
         title = "Items",
         subtitle = "Choose an item to continue",
         showSearch = true,
@@ -73,6 +76,10 @@
         onemptystateaction,
         ...restProps
     }: Props = $props();
+
+    // `aria-label` is the name going forward; `ariaLabel` is the older prop the code below reads.
+    // An empty name is no name: it falls through to the next, and last to the default.
+    const ariaLabel = $derived(ariaLabelAttr || ariaLabelGiven || "Picker panel");
 
     // The lowercase names are the props going forward; the code below reads the older ones.
     const onSelect = $derived(onselect ?? onSelectDeprecated);

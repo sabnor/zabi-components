@@ -329,7 +329,7 @@
             title="Projektväljare för arbetsmiljöinspektioner"
             subtitle="Sök och byt mellan projekt"
             searchPlaceholder="Sök projekt"
-            ariaLabel="Projektväljare"
+            aria-label="Projektväljare"
             widthClass="w-full min-w-0 max-w-xs"
             items={[
                 { id: "a", label: "Arbetsmiljöverksinspektionsrapporten", description: "Lagerlokalen i Västerås, andra våningen, norra flygeln" },

@@ -108,7 +108,7 @@
         <div class="list-group">
             <List
                 items={basicItems}
-                ariaLabel="Quick settings"
+                aria-label="Quick settings"
                 onclick={(item) => (opened = item.label)}
             />
         </div>
@@ -119,19 +119,19 @@
 {:else if exampleIndex === 1}
     <div class="w-full">
         <div class="list-group">
-            <List items={iconMixItems} ariaLabel="Security and notifications" />
+            <List items={iconMixItems} aria-label="Security and notifications" />
         </div>
     </div>
 {:else if exampleIndex === 2}
     <div class="w-full">
         <div class="list-group">
-            <List items={avatarItems} ariaLabel="People" />
+            <List items={avatarItems} aria-label="People" />
         </div>
     </div>
 {:else if exampleIndex === 3}
     <div class="w-full">
         <div class="list-group">
-            <List items={accountItems} ariaLabel="Account settings" />
+            <List items={accountItems} aria-label="Account settings" />
         </div>
     </div>
 {:else if exampleIndex === 4}
@@ -162,7 +162,7 @@
             <List
                 items={selectedChromeItems}
                 selectedId="security"
-                ariaLabel="Settings sections"
+                aria-label="Settings sections"
             />
         </div>
     </div>
@@ -171,7 +171,7 @@
         <div class="list-group">
             <List
                 items={basicItems}
-                ariaLabel="Quick settings"
+                aria-label="Quick settings"
                 onclick={(item) => (opened = item.label)}
             />
         </div>

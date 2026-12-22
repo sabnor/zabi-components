@@ -1174,7 +1174,7 @@
                                 <Dropdown
                                     bind:open={menuOpen}
                                     placement="top-end"
-                                    ariaLabel={text.moreActions}
+                                    aria-label={text.moreActions}
                                     options={split.menu.map((action) => ({
                                         value: action.id,
                                         label: action.label,

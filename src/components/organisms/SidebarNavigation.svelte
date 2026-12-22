@@ -41,6 +41,8 @@
         layout?: "rail" | "card";
         items?: SidebarNavigationItem[];
         currentPath?: string;
+        "aria-label"?: string;
+        /** @deprecated Use `aria-label`. Removed in the next major. */
         ariaLabel?: string;
         /**
          * The words the sidebar says by itself, for another language: the
@@ -125,7 +127,8 @@
         items = [],
         currentPath = "",
         activePrimaryHref = "",
-        ariaLabel = "Sidebar navigation",
+        ariaLabel: ariaLabelGiven,
+        "aria-label": ariaLabelAttr,
         strings,
         class: classAttr = "",
         className: legacyClass = "",
@@ -176,6 +179,10 @@
         label,
         ...restProps
     }: Props = $props();
+
+    // `aria-label` is the name going forward; `ariaLabel` is the older prop the code below reads.
+    // An empty name is no name: it falls through to the next, and last to the default.
+    const ariaLabel = $derived(ariaLabelAttr || ariaLabelGiven || "Sidebar navigation");
 
     // The lowercase names are the props going forward; the code below reads the older ones.
     const onNavigate = $derived(onnavigate ?? onNavigateDeprecated);
@@ -416,7 +423,7 @@
 <SidebarShell
     {mode}
     {layout}
-    {ariaLabel}
+    aria-label={ariaLabel}
     class={classAttr}
     className={legacyClass}
     {mobile}
