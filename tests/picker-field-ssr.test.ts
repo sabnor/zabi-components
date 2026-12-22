@@ -10,11 +10,13 @@ const body = renderOnServer(PickerFieldHarness, { props: { scenario: "forms" } }
 const tags = (tag: string) => body.match(new RegExp(`<${tag}\\b(?:[^>"]|"[^"]*")*>`, "g")) ?? [];
 
 describe("PickerField on the server", () => {
-    it("is a named button with a hidden input for the form", () => {
+    it("is a combobox named by its label, with a hidden input for the form", () => {
         expect(typeof document).toBe("undefined");
         const button = tags("button")[0];
+        expect(button).toContain('role="combobox"');
         expect(button).toContain('aria-haspopup="dialog"');
-        expect(button).toMatch(/aria-labelledby="[^"]+-label [^"]+-value"/);
+        expect(button).toContain('aria-expanded="false"');
+        expect(button).toMatch(/aria-labelledby="[^" ]+-label"/);
         expect(button).toMatch(/aria-describedby="[^"]+-hint"/);
         expect(body).toContain("The Bishops Arms");
         const hidden = tags("input")[0];
