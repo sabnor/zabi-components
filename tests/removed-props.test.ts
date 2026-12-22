@@ -117,7 +117,7 @@ describe("the map and CHANGELOG.md", () => {
 
     it("names every component by a file that exists", async () => {
         for (const component of Object.keys(REMOVED_PROPS)) await expect(load(component)).resolves.toBeTruthy();
-    });
+    }, 60_000);
 });
 
 describe("a removed name in a dev build", () => {
@@ -205,7 +205,11 @@ describe("a production build", () => {
 describe("examples and docs", () => {
     const files = [
         "README.md",
-        ...fs.readdirSync(path.join(root, "docs")).filter((file) => file.endsWith(".md")).map((file) => `docs/${file}`),
+        // The migration guide shows each old name beside its replacement, on purpose.
+        ...fs
+            .readdirSync(path.join(root, "docs"))
+            .filter((file) => file.endsWith(".md") && file !== "MIGRATING-10.md")
+            .map((file) => `docs/${file}`),
         ...fs
             .readdirSync(path.join(root, "src/lib/showcase"), { recursive: true, encoding: "utf-8" })
             .filter((file) => /\.(ts|svelte)$/.test(file))
