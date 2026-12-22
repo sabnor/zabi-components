@@ -2626,9 +2626,9 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         code: '&lt;CodeBlock code="console.log(\'Hello World\');" language="javascript" /&gt;',
                     },
                     {
-                        title: "With Line Numbers",
-                        description: "Code block with line numbers",
-                        code: '&lt;CodeBlock code="function example() {\n  return \'Hello\';\n}" language="javascript" showLineNumbers={true} /&gt;',
+                        title: "Without the copy button",
+                        description: "A sample that is only shown",
+                        code: '&lt;CodeBlock code="function example() {\n  return \'Hello\';\n}" language="javascript" showCopyButton={false} /&gt;',
                     },
                     {
                         title: "Compact",
@@ -4835,7 +4835,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "With Custom Handler",
                         description:
                             "Contact form with custom submission handler",
-                        code: "&lt;ContactForm onSubmit={handleSubmit} /&gt;",
+                        code: "&lt;ContactForm onsubmit={handleSubmit} /&gt;",
                     },
                 ],
             },
@@ -5088,13 +5088,13 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 examples: [
                     {
                         title: "Basic Form",
-                        description: "Simple form with fields",
-                        code: "&lt;Form fields={formFields} onSubmit={handleSubmit} /&gt;",
+                        description: "The fields are its children; onsubmit gets the submit event",
+                        code: '&lt;Form onsubmit={handleSubmit}&gt;\n  &lt;Input label="Name" name="name" /&gt;\n  &lt;Button type="submit"&gt;Save&lt;/Button&gt;\n&lt;/Form&gt;',
                     },
                     {
-                        title: "With Validation",
-                        description: "Form with validation rules",
-                        code: "&lt;Form fields={fields} validation={rules} /&gt;",
+                        title: "Your own validation",
+                        description: "novalidate turns the browser's messages off; show yours through each field's error",
+                        code: '&lt;Form novalidate onsubmit={validate}&gt;\n  &lt;Input label="Email" name="email" type="email" error={emailError} /&gt;\n  &lt;Button type="submit"&gt;Send&lt;/Button&gt;\n&lt;/Form&gt;',
                     },
                 ],
             },
@@ -5912,12 +5912,12 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     {
                         title: "Basic Tabs",
                         description: "Simple tabbed interface",
-                        code: '&lt;Tabs tabs={[{id: "tab1", label: "Tab 1", content: "Content 1"}]} /&gt;',
+                        code: '&lt;Tabs tabs={[{ id: "overview", label: "Overview" }, { id: "activity", label: "Activity" }]}&gt;\n  {#snippet children({ activeTab })}\n    {#if activeTab === "overview"}&lt;p&gt;The overview panel&lt;/p&gt;{:else}&lt;p&gt;The activity panel&lt;/p&gt;{/if}\n  {/snippet}\n&lt;/Tabs&gt;',
                     },
                     {
-                        title: "With Handler",
-                        description: "Tabs with change handler",
-                        code: "&lt;Tabs tabs={tabs} onTabChange={handleTabChange} /&gt;",
+                        title: "Bound",
+                        description: "bind:activeTab holds the id of the open tab",
+                        code: "&lt;Tabs tabs={tabs} bind:activeTab={active} /&gt;",
                     },
                 ],
             },

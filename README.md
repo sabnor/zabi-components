@@ -687,6 +687,31 @@ There is no CI: every gate runs locally, and releases are published by hand. See
 
 ---
 
+## For coding agents
+
+The package carries its own documentation as Markdown, generated at build time from the docs catalogue and the component source, so it describes the version that is installed:
+
+| Path in `node_modules/zabi-components/` | What it holds |
+|---|---|
+| `dist/docs/AGENTS.md` | Where things are, and the library's rules: `class`, `open`, lowercase callbacks, role tokens, texts through the provider. Start here. |
+| `dist/docs/index.md` | Every component with a one-line description and the path of its file |
+| `dist/docs/components/{Name}.md` | One component: import line, every prop with type, default and whether it is bindable, snippets, callbacks, examples, keyboard notes |
+| `dist/docs/guides/*.md` | Getting started, theming, texts and other languages, overlays, forms |
+| `dist/docs/catalog.json` | The same component data as JSON, also importable as `zabi-components/catalog.json` |
+
+To have an agent use them, add a line to the project's own instructions file (`AGENTS.md` or the like):
+
+```md
+Before using a zabi-components component, read node_modules/zabi-components/dist/docs/AGENTS.md
+and the file of that component in node_modules/zabi-components/dist/docs/components/.
+```
+
+These are files to read. App code still imports only from the package's `exports`.
+
+The docs site serves the same content for the latest release: [llms.txt](https://zabi-components.vercel.app/llms.txt) is the index in the [llmstxt.org](https://llmstxt.org) format, [llms-full.txt](https://zabi-components.vercel.app/llms-full.txt) is everything in one file, and each component page has a Markdown twin, for example [/components/Button.md](https://zabi-components.vercel.app/components/Button.md).
+
+---
+
 ## More documentation
 
 [THEME.md](./THEME.md) · [THEMING.md](./THEMING.md) · [docs/theme-imports.md](./docs/theme-imports.md) · [docs/lucide-icons.md](./docs/lucide-icons.md) · [docs/MIGRATING-10.md](./docs/MIGRATING-10.md) (9 → 10) · [CHANGELOG.md](./CHANGELOG.md) (also: [what a 10.x release may change](./CHANGELOG.md#what-a-10x-release-may-change)) · [RELEASING.md](https://github.com/sabnor/zabi-components/blob/main/RELEASING.md) (in the repository; it is not part of the package)

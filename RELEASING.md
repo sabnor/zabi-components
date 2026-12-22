@@ -19,6 +19,11 @@ npm run build:lib    # also runs prepublishOnly's work + verify-build.js
 
 `npm pack --dry-run` is a useful last look at what will actually ship.
 
+`build:lib` also writes the documentation for coding agents to `dist/docs`
+(`scripts/build-agent-docs.js`): one Markdown file per component, `AGENTS.md`,
+`index.md`, the guides and `catalog.json`. In the `npm pack --dry-run` list,
+look for `dist/docs/AGENTS.md` and about 120 files under `dist/docs/`.
+
 The package lists no install scripts. `prepare` used to patch `@lucide/svelte`'s
 typings in `node_modules`, and npm named it in an `install-scripts` notice for
 anyone installing a tarball; it is now `npm run fix:lucide-types`, which nobody
@@ -133,6 +138,12 @@ release.
 
 Grep the docs for the old version afterwards: `README.md` and `docs/` have
 referred to versions that never reached npm.
+
+`dist/docs/AGENTS.md`, `dist/docs/index.md` and `dist/docs/catalog.json` state
+the version, read from `package.json` when they are generated. Build after the
+bump, not before: `verify-build.js` fails when `catalog.json` is for another
+version, and `npm publish` rebuilds through `prepublishOnly` in any case. The
+site's `/llms.txt` states the version too, from the same field.
 
 ## 3. Publish
 

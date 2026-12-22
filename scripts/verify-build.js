@@ -12,6 +12,7 @@ import {
   renderThemeData,
 } from './build-create-theme.js';
 import { CODEMOD_FILES } from './build-codemod.js';
+import { AGENT_DOCS_DIR, AGENT_DOCS_ENTRY, generateAgentDocs, listFiles } from './build-agent-docs.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -240,6 +241,60 @@ function verifyCodemod() {
   }
 
   if (ok) console.log('✓ Codemod verified (files, bin, runs from dist)');
+  return ok;
+}
+
+/**
+ * The documentation for coding agents: dist/docs.
+ *
+ * It is generated, and it states a version, so what is in dist has to be what
+ * the generator writes from this checkout: the same files with the same bytes.
+ * A file left from an earlier build (a component since removed) fails too,
+ * since an agent would read it as part of this version.
+ */
+async function verifyAgentDocs() {
+  const dir = path.join(__dirname, '..', AGENT_DOCS_DIR);
+  let ok = true;
+  const fail = (message) => {
+    console.error(`❌ ${message}`);
+    ok = false;
+  };
+
+  const expected = await generateAgentDocs();
+  const expectedNames = Object.keys(expected).sort();
+  const found = listFiles(dir).sort();
+  if (found.length === 0) {
+    fail(`${AGENT_DOCS_DIR} is missing. Run node scripts/build-agent-docs.js.`);
+    return false;
+  }
+
+  const missing = expectedNames.filter((name) => !found.includes(name));
+  const extra = found.filter((name) => !expectedNames.includes(name));
+  const stale = expectedNames.filter(
+    (name) => found.includes(name) && fs.readFileSync(path.join(dir, name), 'utf8') !== expected[name],
+  );
+  if (missing.length > 0) fail(`${AGENT_DOCS_DIR} lacks ${missing.length} file(s): ${missing.slice(0, 5).join(', ')}`);
+  if (extra.length > 0) fail(`${AGENT_DOCS_DIR} has ${extra.length} file(s) the generator does not write: ${extra.slice(0, 5).join(', ')}`);
+  if (stale.length > 0) fail(`${AGENT_DOCS_DIR} is stale in ${stale.length} file(s): ${stale.slice(0, 5).join(', ')}. Run node scripts/build-agent-docs.js.`);
+
+  const packageJson = JSON.parse(fs.readFileSync(path.join(__dirname, '../package.json'), 'utf8'));
+  if (!expectedNames.includes(AGENT_DOCS_ENTRY)) fail(`The generator writes no ${AGENT_DOCS_ENTRY}`);
+  if (packageJson.exports?.['./catalog.json'] !== `./${AGENT_DOCS_DIR}/catalog.json`) {
+    fail(`package.json export "./catalog.json" must point at ./${AGENT_DOCS_DIR}/catalog.json`);
+  }
+  if (ok) {
+    const catalog = JSON.parse(fs.readFileSync(path.join(dir, 'catalog.json'), 'utf8'));
+    if (catalog.version !== packageJson.version) {
+      fail(`catalog.json is for ${catalog.version}, package.json is ${packageJson.version}`);
+    }
+    const componentFiles = expectedNames.filter((name) => name.startsWith('components/'));
+    if (catalog.components.length !== componentFiles.length) {
+      fail(`catalog.json has ${catalog.components.length} components, ${AGENT_DOCS_DIR}/components has ${componentFiles.length} files`);
+    }
+    if (ok) {
+      console.log(`✓ ${AGENT_DOCS_DIR} matches the generator (${expectedNames.length} files, ${componentFiles.length} components, version ${catalog.version})`);
+    }
+  }
   return ok;
 }
 
@@ -588,6 +643,11 @@ async function verifyBuild() {
     allValid = false;
   } else {
     console.log(`✓ Relative links in ${documents.join(', ')} all lead to packaged files`);
+  }
+
+  console.log('\n📦 Verifying the documentation for coding agents...');
+  if (!(await verifyAgentDocs())) {
+    allValid = false;
   }
 
   console.log('\n📦 Verifying dist/components/types runtime modules...');
