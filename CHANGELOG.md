@@ -115,6 +115,8 @@ Each keeps working until the next major.
 
 - `isOpen` on the eight components above: use `open`.
 - `ariaLabel` on the nine components above: use `aria-label`.
+- `ariaLabelledby` on Dropdown: use `aria-labelledby`, which now names the pop-over list where it used to land on
+  the wrapper `<div>`.
 - The camelCase callbacks listed above (`onLogout`, `onSelect`, `onClose`, `onOptionClick` and the rest): use the
   lowercase names.
 

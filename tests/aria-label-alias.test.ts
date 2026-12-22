@@ -110,3 +110,19 @@ describe("beyond the root element", () => {
         expect(names("nav")[0]).toBe("Site");
     });
 });
+
+describe("Dropdown: aria-labelledby", () => {
+    const list = () => document.querySelector('[role="menu"]');
+
+    it.each(["aria-labelledby", "ariaLabelledby"] as const)("%s names the menu in place of its label", (prop) => {
+        const { container } = render(Dropdown, { props: { trigger, open: true, [prop]: "heading-id" } });
+        expect(list()?.getAttribute("aria-labelledby")).toBe("heading-id");
+        expect(list()?.hasAttribute("aria-label")).toBe(false);
+        expect(container.firstElementChild?.hasAttribute("aria-labelledby")).toBe(false);
+    });
+
+    it("given both, aria-labelledby wins", () => {
+        render(Dropdown, { props: { trigger, open: true, "aria-labelledby": "new-id", ariaLabelledby: "old-id" } });
+        expect(list()?.getAttribute("aria-labelledby")).toBe("new-id");
+    });
+});
