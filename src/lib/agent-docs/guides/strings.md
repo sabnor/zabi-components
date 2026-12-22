@@ -40,7 +40,7 @@ Wrap the app in a [ZabiStringsProvider](component:ZabiStringsProvider). Every co
 </ZabiStringsProvider>
 ```
 
-- `common` holds the words many components share: `close`, `back`, `expand`, `collapse`, `required`, `showPassword`, `search`, `confirm`, `cancel`, `working`, `signOut`, `chartCategory`, `chartValue`, `chartShare`. The type is `ZabiCommonStrings`.
+- `common` holds the words many components share: `close`, `back`, `expand`, `collapse`, `required`, `showPassword`, `search`, `confirm`, `cancel`, `working`, `signOut`, `chartCategory`, `chartValue`, `chartShare`, `chartNote`, `chartCompare`. The type is `ZabiCommonStrings`.
 - Each other entry is named after a component in camelCase (`select`, `stepper`, `multiSelect`, `numberField`, `toaster`, …) and takes the keys of that component's `strings` prop. The component's file lists them. The type of the whole object is `ZabiStrings`.
 - Leave out what the app does not use. What is left out stays English.
 - Mount [Toaster](component:Toaster) inside the provider, or it says its own words in English.

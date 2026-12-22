@@ -29,6 +29,25 @@ export interface ChartDatum {
     value: number;
     /** Without it, the series colour of its place in the list. */
     color?: ChartColor;
+    /** `BarChart` only: a second value for the same bar (a target, a budget, last period), drawn as a mark across it. */
+    compare?: number;
+}
+
+/** A value with a name: a reference line of a `LineChart`, or the `baseline` the bars of a `BarChart` start at. */
+export interface ChartReference {
+    value: number;
+    /** What the value is ("Floor"). The chart writes the value after it. */
+    label: string;
+}
+
+/** A text on one point of a `LineChart`. */
+export interface ChartAnnotation {
+    /** The `name` of the series the point is on. Without it, the first series. */
+    series?: string;
+    /** Which point, counted from 0 along the x labels. */
+    index: number;
+    /** What is written at the point ("Lowest: 14 200"). */
+    label: string;
 }
 
 /** One line of a `LineChart`. */
@@ -38,6 +57,8 @@ export interface ChartSeries {
     points: Array<number | null>;
     /** Without it, the series colour of its place in the list. */
     color?: ChartColor;
+    /** Draws the line dashed, so a second scenario is told from the first without colour. */
+    dashed?: boolean;
 }
 
 const NAMED: Record<ChartColorName, string> = {
@@ -258,6 +279,28 @@ export function barPath(x: number, width: number, from: number, to: number, radi
     return `M${left} ${base}v${up * side}a${r} ${r} 0 0 ${up < 0 ? 1 : 0} ${r} ${up * r}h${round(w - 2 * r)}a${r} ${r} 0 0 ${up < 0 ? 1 : 0} ${r} ${-up * r}v${-up * side}Z`;
 }
 
+/** A lying bar from `from` to `to` (x), rounded at the `to` end and square where it starts, whichever way it goes. */
+export function barPathAcross(y: number, thickness: number, from: number, to: number, radius: number): string {
+    const length = Math.abs(to - from);
+    if (!(length > 0)) return "";
+    const r = round(Math.max(0, Math.min(radius, thickness / 2, length)));
+    const [top, base, t] = [round(y), round(from), round(thickness)];
+    const along = to < from ? -1 : 1;
+    const side = round(length - r);
+    return `M${base} ${top}h${along * side}a${r} ${r} 0 0 ${along < 0 ? 0 : 1} ${along * r} ${r}v${round(t - 2 * r)}a${r} ${r} 0 0 ${along < 0 ? 0 : 1} ${-along * r} ${r}h${-along * side}Z`;
+}
+
+/**
+ * Where a text of `textWidth` goes so that it stays between `from` and `to`:
+ * centred on `at` while it fits, moved inwards when it would cross an edge,
+ * and in the middle when it is wider than the room.
+ */
+export function keepInside(at: number, textWidth: number, from: number, to: number): number {
+    const half = textWidth / 2;
+    if (to - from <= textWidth) return (from + to) / 2;
+    return Math.min(Math.max(at, from + half), to - half);
+}
+
 export const CHART_MARKERS = ["circle", "square", "diamond", "triangle"] as const;
 export type ChartMarker = (typeof CHART_MARKERS)[number];
 
@@ -374,6 +417,31 @@ export function measureWidth(node: HTMLElement, onwidth: (width: number) => void
     const observer = new ResizeObserver(() => onwidth(node.clientWidth));
     observer.observe(node);
     return { destroy: () => observer.disconnect() };
+}
+
+/**
+ * Reports whether the element reads right to left, now and whenever that may
+ * have changed: a `dir` on it or on something around it, or the `direction`
+ * a style sheet gives it. A drawing is laid out in pixels, so a chart whose
+ * bars lie along the reading direction has to be told.
+ */
+export function readDirection(node: HTMLElement, onrtl: (rtl: boolean) => void) {
+    const read = () => {
+        const given = node.closest("[dir]")?.getAttribute("dir")?.toLowerCase();
+        if (given === "rtl" || given === "ltr") return onrtl(given === "rtl");
+        onrtl(typeof getComputedStyle === "function" && getComputedStyle(node).direction === "rtl");
+    };
+    read();
+    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(read);
+    resize?.observe(node);
+    const attribute = typeof MutationObserver === "undefined" ? null : new MutationObserver(read);
+    attribute?.observe(node.ownerDocument.documentElement, { attributes: true, attributeFilter: ["dir"], subtree: true });
+    return {
+        destroy() {
+            resize?.disconnect();
+            attribute?.disconnect();
+        },
+    };
 }
 
 /** Reports the element's height (its border box) now and whenever it changes, as `measureWidth` does the width. */

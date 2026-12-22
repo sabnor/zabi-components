@@ -757,6 +757,8 @@ describe("ZabiStringsProvider", () => {
             chartCategory: "Category",
             chartValue: "Value",
             chartShare: "Share",
+            chartNote: "Note",
+            chartCompare: "Comparison",
         });
     });
 
