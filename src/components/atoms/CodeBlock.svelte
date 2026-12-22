@@ -4,6 +4,7 @@
     import Copy from "@lucide/svelte/icons/copy";
     import IconButton from "./IconButton.svelte";
     import { cn } from "../util/cn.js";
+    import { scrollFocus } from "../util/scroll-focus.js";
 
     interface Props {
         /** Raw source; escaped unless `trustHtml` (e.g. highlighter HTML). */
@@ -99,7 +100,9 @@
         </div>
     {/if}
 
-    <pre class={cn("overflow-x-auto text-sm text-base-900 leading-relaxed", compact ? (showCopyButton ? "min-h-10 pointer-coarse:min-h-12 py-2 ps-3 pe-12" : "py-2 px-3") : "p-4")}><code
+    <!-- A line longer than the block scrolls sideways; while one does, the
+    block is a Tab stop so the arrow keys can scroll it (scrollFocus). -->
+    <pre {@attach scrollFocus} class={cn("focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring overflow-x-auto text-sm text-base-900 leading-relaxed", compact ? (showCopyButton ? "min-h-10 pointer-coarse:min-h-12 py-2 ps-3 pe-12" : "py-2 px-3") : "p-4")}><code
             class="language-{language}"
             >{#if trustHtml}{@html code}{:else}{code}{/if}</code
         ></pre>
