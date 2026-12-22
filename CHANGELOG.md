@@ -133,7 +133,8 @@ Not changed: SlideUp's `onclick` is still how it reports its own close. It was n
 `size` was accepted and changed nothing: every value gave the same classes (`docs/GAPS.md` G12). It is out of
 Textarea's props and of `TextareaProps`, so `svelte-check` reports it. The field looks as it did. One still passed
 from untyped code becomes a `size` attribute on the `<textarea>`, which browsers ignore. It was not marked deprecated
-in 9.2.0; removing it there changes nothing either, so this too can be done before the upgrade. A `size` that works
+in 9.2.0; removing it there changes nothing either, so this too can be done before the upgrade. `zabi-codemod v10`
+reports each one and leaves the line to you. A `size` that works
 as on `Input` can be added in a 10.x minor without a break.
 
 #### `zabi-components/types`
@@ -159,6 +160,19 @@ that sets one on an object typed as the interface no longer compiles:
 The four `variant` values were described as deprecated in a comment on `ButtonProps` and not tagged; they are
 removed with the rest, and `ButtonProps.variant` is `ButtonVariant`, as on the component.
 
+### Added
+
+- **`zabi-codemod`**, a second bin next to `zabi-theme`. `npx zabi-codemod v10 src` rewrites every rename in the
+  tables above in the `.svelte`, `.ts` and `.js` files under `src`: on a tag (`isOpen={…}`, `{isOpen}`,
+  `bind:isOpen`), and in a props object passed to `mount`, `hydrate` or `render`, typed as the component's props, or
+  given as `args` in a Storybook file. It touches a component only when it can follow the name to an import from
+  `zabi-components` (also aliased, as a namespace, or from `/atoms`, `/molecules`, `/organisms`), so a same-named
+  prop on another component or on an element stays. It reports and does not rewrite: Modal's `onclick`, Textarea's
+  `size`, the members of `zabi-components/types` that were never props, a tag with both the old and the new name,
+  and every spread on a component with a renamed prop. `--dry` prints the lines before and after; `--check` changes
+  nothing and exits 1 while a rewrite or a change by hand is pending. It parses with `svelte/compiler`, which the app
+  has, and adds no dependency.
+
 ### Removed (never reachable from the package)
 
 - `util/open-alias.ts` (`createOpenAlias`), which kept `open` and `isOpen` in step. No `exports` path led to it.
@@ -169,6 +183,9 @@ removed with the rest, and `ButtonProps.variant` is `ButtonVariant`, as on the c
   and a close that starts in the overlay inside reaching the app's variable before `onclose`.
 - `tests/aria-label.test.ts` (was `aria-label-alias.test.ts`) and `tests/sidebar-panel-callbacks.test.ts` (was
   `callback-aliases.test.ts`) keep the cases that are about the remaining prop.
+- `npm run test:codemod` (`tests/codemod.test.js`) builds the codemod into `dist/codemod/` and tests it from there.
+  It also holds the list of renames to the components: each old name must be gone from the component's `$props()`
+  and each new one present. `scripts/verify-build.js` runs the bin from `dist`.
 - `tests/exported-types.test.ts` fails on any `@deprecated` member in `zabi-components/types`, and on any member
   that is not a prop of its component.
 

@@ -678,6 +678,7 @@ When the data arrives `Pagination` announces "Page 3 of 10" once, so the two rea
 | Types & structure | `npm run check` | `svelte-check`, import-path and layout-width rules, plus `check:design` |
 | Design system | `npm run check:design` | Ramp lightness, WCAG AA on every rendered pair, the focus ring at 3:1, interaction fills and hover tints that read on their surface, control geometry, token violations (raw palette classes, off-scale shadows, half-step spacing), and state variants that cannot win |
 | Theme output | `npm run test:themes` | Built CSS is reproducible and matches the frozen hashes |
+| Codemod | `npm run test:codemod` | `zabi-codemod` as it ships: every rename, what it leaves alone, what it reports, exit codes |
 
 There is no CI: every gate runs locally, and releases are published by hand. See
 [RELEASING.md](https://github.com/sabnor/zabi-components/blob/main/RELEASING.md) in the repository for the order to run them in.

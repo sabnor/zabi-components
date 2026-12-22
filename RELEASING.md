@@ -12,6 +12,7 @@ Run all of these from a clean tree on the branch you intend to release.
 npm run check        # svelte-check, import/layout checks, design checks
 npm test             # unit tests (vitest)
 npm run test:themes  # theme output: determinism + frozen hashes
+npm run test:codemod # the codemod, built into dist and run from there
 npm run test:e2e     # Playwright, full suite
 npm run build:lib    # also runs prepublishOnly's work + verify-build.js
 ```
