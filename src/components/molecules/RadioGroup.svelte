@@ -12,6 +12,8 @@
     import { SvelteMap } from "svelte/reactivity";
     import { cn } from "../util/cn.js";
     import { resetValueOf, groupBinding } from "../util/hydration.js";
+    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import FieldMessages from "../atoms/FieldMessages.svelte";
 
     export type RadioGroupOption = {
         value: string;
@@ -80,6 +82,19 @@
          * start, for a wide tile with a picture and a description.
          */
         tileLayout?: "column" | "row";
+        /** Help text under the options, read out with the group (`aria-describedby`). */
+        hint?: string;
+        /**
+         * An error under the options, announced as an alert. It marks the
+         * group invalid and is tied to it with `aria-describedby`.
+         */
+        error?: string;
+        /**
+         * One of the options has to be chosen. Said by the group
+         * (`aria-required`); with a `name`, the radios are `required` too, so
+         * the form around them does not submit without a choice.
+         */
+        required?: boolean;
     };
 
     let {
@@ -97,6 +112,9 @@
         columns,
         tileMinWidth,
         tileLayout = "column",
+        hint = "",
+        error = "",
+        required = false,
         ...restProps
     }: Props = $props();
 
@@ -118,6 +136,21 @@
     const fallbackName = generateId("radiogroup");
     const groupName = $derived(nameProp || fallbackName);
     const legendText = $derived(legend || label);
+
+    const status = $derived(fieldMessageState({ hint, error }));
+    const hasFieldText = $derived(status.showMessage || status.showHint);
+    // The caller's ids, then the hint and the error.
+    const describedBy = $derived(fieldDescribedBy(fallbackName, status, restProps["aria-describedby"]));
+    /**
+     * A `<fieldset>` is a `group`, and that role takes neither `aria-invalid`
+     * nor `aria-required`. `radiogroup` takes both and is a role a fieldset
+     * may have, so the fieldset is one while it has an error or is required,
+     * and only then: without them it is the plain fieldset it always was.
+     */
+    const invalid = $derived(status.variant === "error");
+    const groupRole = $derived(invalid || required ? "radiogroup" : undefined);
+    // Without a name the radios belong to no form (see `fallbackName`), and there is nothing to hold back.
+    const nativeRequired = $derived(required && !!nameProp ? true : undefined);
 
     const enabledOptions = $derived.by(() =>
         options.filter((o: RadioGroupOption) => !disabled && !o.disabled),
@@ -259,8 +292,12 @@
 <fieldset
     class={cn("space-y-3", className)}
     aria-disabled={disabled ? "true" : undefined}
+    role={groupRole}
+    aria-required={required ? "true" : undefined}
     onkeydown={handleKeydown}
     {...restProps}
+    aria-describedby={describedBy}
+    aria-invalid={invalid ? "true" : restProps["aria-invalid"]}
 >
     {#if legendText}
         <legend class="text-sm font-medium text-label mb-1">
@@ -293,6 +330,7 @@
                         disabled={optionDisabled}
                         tabindex={tabIndexFor(option)}
                         aria-describedby={descriptionId}
+                        required={nativeRequired}
                         class="sr-only"
                         {@attach registerRadio(option.value)}
                     />
@@ -316,6 +354,7 @@
                             disabled={optionDisabled}
                             tabindex={tabIndexFor(option)}
                             aria-describedby={descriptionId}
+                            required={nativeRequired}
                             class={SELECTION_CONTROL_INPUT}
                             {@attach registerRadio(option.value)}
                         />
@@ -350,6 +389,12 @@
             </label>
         {/each}
     </div>
+    {#if hasFieldText}
+        <!-- One child of the fieldset, so its `space-y-3` is the distance from the options. -->
+        <div>
+            <FieldMessages fieldId={fallbackName} {status} {hint} gap="mt-1" />
+        </div>
+    {/if}
 </fieldset>
 
 <style>

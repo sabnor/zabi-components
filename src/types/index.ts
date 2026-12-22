@@ -452,6 +452,12 @@ export interface RadioGroupProps extends Omit<HTMLFieldsetAttributes, 'class' | 
     tileMinWidth?: string;
     /** Tiles: `"column"` (default) picture above the label; `"row"` picture beside the text. */
     tileLayout?: 'column' | 'row';
+    /** Help text under the options, read out with the group (`aria-describedby`). */
+    hint?: string;
+    /** An error under the options: an alert, tied to the group with `aria-describedby`; the fieldset is a `radiogroup` with `aria-invalid` while it has one. */
+    error?: string;
+    /** One of the options has to be chosen: `aria-required` on the group, and `required` radios when there is a `name`. */
+    required?: boolean;
 }
 
 // PickerField component props
@@ -754,6 +760,12 @@ export interface ChipGroupProps
     edge?: 'fade' | 'none';
     /** With `layout="row"`: bring the chosen chip into view on load. Default `true`. */
     scrollSelectedIntoView?: boolean;
+    /** Help text under the chips, read out with the group. Not for a group inside a group. */
+    hint?: string;
+    /** An error under the chips: an alert, tied to the group with `aria-describedby`; a `radio` group is also `aria-invalid`. */
+    error?: string;
+    /** For `type="radio"`: one chip has to be chosen. A `checkbox` group ignores it. */
+    required?: boolean;
     onchange?: (value: string | string[] | undefined) => void;
     children?: Snippet;
 }
@@ -847,6 +859,10 @@ export interface ToggleProps
     'aria-label'?: string;
     /** The id of an element of the page that names the switch. */
     'aria-labelledby'?: string;
+    /** Help text under the switch, read out with it (`aria-describedby`). */
+    hint?: string;
+    /** An error under the switch: an alert, `aria-invalid` on the switch, and tied to it with `aria-describedby`. */
+    error?: string;
     onclick?: (event: MouseEvent) => void;
     onchange?: (event: { checked: boolean }) => void;
     class?: string;
@@ -1184,6 +1200,12 @@ export interface RatingProps
     showValue?: boolean;
     formatValue?: (value: number) => string;
     strings?: Partial<RatingStrings>;
+    /** Help text under the stars, read out with the group. Not shown when `readonly` or `compact`. */
+    hint?: string;
+    /** An error under the stars: an alert, `aria-invalid` on the group, and tied to it with `aria-describedby`. Not shown when `readonly` or `compact`. */
+    error?: string;
+    /** A rating has to be given: `aria-required` on the group, and `required` radios when there is a `name`. */
+    required?: boolean;
     onchange?: (value: number | null) => void;
 }
 
@@ -1214,6 +1236,12 @@ export interface SegmentedControlProps
     /** Look of the selected segment: a card-coloured thumb (`neutral`, default) or the solid primary fill. */
     tone?: 'neutral' | 'primary' | 'text';
     disabled?: boolean;
+    /** Help text under the control, read out with the group (`aria-describedby`). */
+    hint?: string;
+    /** An error under the control: an alert, `aria-invalid` on the group, and tied to it with `aria-describedby`. */
+    error?: string;
+    /** One of the segments has to be chosen: `aria-required` on the group, and `required` radios when there is a `name`. */
+    required?: boolean;
     onchange?: (value: string) => void;
 }
 

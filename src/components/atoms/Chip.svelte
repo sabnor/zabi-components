@@ -306,7 +306,7 @@
                 type="radio"
                 {name}
                 {value}
-                {required}
+                required={required ?? (group?.required || undefined)}
                 {form}
                 bind:group={groupedBinding.value}
                 disabled={isDisabled}
