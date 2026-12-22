@@ -12,6 +12,154 @@ Whenever token or CSS import API surface changes, include:
 
 ## [Unreleased]
 
+This becomes 10.0.0. It removes what 9.2.0 and earlier versions marked deprecated: the older name of each prop that
+had two, and the members of the exported types that were never props. No token, `exports` path, string key or CSS
+output changes. Every removal but one has a replacement that already works in 9.2.0, so an app can move to the new
+names on 9.2.0 first and upgrade afterwards; the one is Dropdown's `aria-labelledby`, which is new here.
+`svelte-check` reports each old name still passed to a component in typed code.
+
+### Breaking
+
+#### `isOpen` is removed: use `open`
+
+`open` is the same switch and is bindable. It still takes `bind:open={undefined}` and writes `false` back.
+
+| Component | Was | Is |
+|---|---|---|
+| Modal | `isOpen`, `bind:isOpen` | `open`, `bind:open` |
+| Drawer | `isOpen`, `bind:isOpen` | `open`, `bind:open` |
+| SlideUp | `isOpen`, `bind:isOpen` | `open`, `bind:open` |
+| BottomSheet | `isOpen`, `bind:isOpen` | `open`, `bind:open` |
+| Dropdown | `isOpen`, `bind:isOpen` | `open`, `bind:open` |
+| PhotoViewer | `isOpen`, `bind:isOpen` | `open`, `bind:open` |
+| SidebarShell | `isOpen`, `bind:isOpen` | `open`, `bind:open` |
+| SidebarNavigation | `isOpen`, `bind:isOpen` | `open`, `bind:open` |
+
+A variable of your own named `isOpen` can stay: `bind:isOpen` becomes `bind:open={isOpen}`.
+
+Not changed: the `trigger` snippet of SidebarShell and SidebarNavigation still gets `{ isOpen, toggle, props }`.
+That `isOpen` is a value handed to the snippet, not a prop, and was not deprecated.
+
+With one name there is nothing left to keep in step, so `open` is a plain bindable prop again, as `isOpen` was
+before 9.2.0. Bound, a close from inside (Escape, the backdrop, a link in the drawer) is in your variable before
+`onclose` runs, also through SidebarNavigation → SidebarShell → Drawer and Dropdown → BottomSheet. Passed one-way
+(`open={value}`), the component follows your value; if it closes itself, write that back in `onclose` (SlideUp:
+`onclick`), or your value still says open and the component shows that again when your component next updates.
+This is how 9.2.0 behaved too.
+
+#### camelCase callbacks are removed: use the lowercase names
+
+| Component | Was | Is |
+|---|---|---|
+| Select | `onEmptyStateAction` | `onemptystateaction` |
+| Dropdown | `onOptionClick` | `onoptionclick` |
+| SidebarFooter | `onLogout` | `onlogout` |
+| SidebarFooter | `onThemeToggle` | `onthemetoggle` |
+| SidebarFooter | `onProfileClick` | `onprofileclick` |
+| SidebarAccountPanel | `onThemeToggle` | `onthemetoggle` |
+| SidebarAccountPanel | `onThemeModeChange` | `onthememodechange` |
+| SidebarAccountPanel | `onLogout` | `onlogout` |
+| SidebarAccountPanel | `onAccount` | `onaccount` |
+| SidebarAccountPanel | `onClose` | `onclose` |
+| SidebarNavigation | `onNavigate` | `onnavigate` |
+| SidebarNavigation | `onSearchClick` | `onsearchclick` |
+| SidebarNavigation | `onLogout` | `onlogout` |
+| SidebarNavigation | `onThemeToggle` | `onthemetoggle` |
+| SidebarNavigation | `onEmptyStateAction` | `onemptystateaction` |
+| SidebarNavigation | `onProfileClick` | `onprofileclick` |
+| SidebarPanel | `onSelect` | `onselect` |
+| SidebarPanel | `onClose` | `onclose` |
+| SidebarPanel | `onEmptyStateAction` | `onemptystateaction` |
+
+The arguments are the same.
+
+#### `ariaLabel` is removed: use `aria-label`
+
+| Component | Was | Is | Without it |
+|---|---|---|---|
+| ActionPanel | `ariaLabel` | `aria-label` | "Open " and the title with `href`, else the title |
+| Card | `ariaLabel` | `aria-label` | no name |
+| List | `ariaLabel` | `aria-label` | "List items" |
+| Dropdown | `ariaLabel` | `aria-label` | "Menu" |
+| Dropdown | `ariaLabelledby` | `aria-labelledby` | `aria-label` names the list |
+| NavigationMenu | `ariaLabel` | `aria-label` | "Main navigation" |
+| SidebarNavigation | `ariaLabel` | `aria-label` | "Sidebar navigation" |
+| SidebarPanel | `ariaLabel` | `aria-label` | "Picker panel" |
+| SidebarShell | `ariaLabel` | `aria-label` | "Sidebar navigation" |
+| TopNavbar | `ariaLabel` | `aria-label` | no name on the bar; the sheet's nav takes `strings.menuTitle` |
+
+`aria-label` is read everywhere `ariaLabel` was: a drawer's heading and a sheet's title as well as the root
+element. An empty `aria-label` is no name on List, Dropdown, NavigationMenu, SidebarNavigation, SidebarPanel and
+SidebarShell, which fall back to the default in the last column, as in 9.2.0.
+
+Dropdown's `ariaLabelledby` was not marked deprecated in 9.2.0. It goes in the same release so that Dropdown has no
+camelCase ARIA prop left. `aria-labelledby` now names the pop-over list in place of `aria-label`, as `ariaLabelledby`
+did; until now the attribute landed on the wrapper `<div>`, where it named nothing.
+
+#### `className` is removed: use `class`
+
+On ActionPanel, Alert, Card, CardContent, CardFooter, CardHeader, CodeBlock, ComponentDemo, ContactForm, Form, List,
+NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList,
+NavigationMenuTrigger, OptimizedImage, Page, Section, SidebarBrandHeader, SidebarFooter, SidebarNavSection,
+SidebarNavigation, SidebarPanel, SidebarShell and TopNavbar.
+
+| Was | Is |
+|---|---|
+| `className="…"` | `class="…"` |
+
+`class` is merged as before. An app that passed both puts the two strings in `class`.
+
+#### Button, Modal
+
+| Component | Was | Is |
+|---|---|---|
+| Button | `isFullWidth` | `fullWidth` |
+| Modal | `onclick` as the report of a close | `onclose`, called with `{ reason }`: `"escape"`, `"backdrop"` or `"close-button"` |
+
+Modal's `onclick` was called with the event when the modal closed itself. `onclose` is called at the same moments
+and says which of the three it was; it has no event. `onclick` is not in Modal's props, so `svelte-check` reports it.
+One still passed from untyped code is not called at all: it is not put on the dialog panel as a click handler, where
+code written for a close would run on every click.
+
+Not changed: SlideUp's `onclick` is still how it reports its own close. It was not deprecated and SlideUp has no
+`onclose`.
+
+#### `zabi-components/types`
+
+Every `*Props` member marked `@deprecated` is removed. Those in the tables above go with their prop:
+`ButtonProps.isFullWidth`, `CardProps.className`, `CardProps.ariaLabel`, `SelectProps.onEmptyStateAction`,
+`ModalProps.isOpen`, `ModalProps.onclick`, `AlertProps.className`, `CodeBlockProps.className`,
+`BottomSheetProps.isOpen` and `PhotoViewerProps.isOpen`.
+
+The rest were exported by earlier versions but were never props of the component, and did nothing when passed. Code
+that sets one on an object typed as the interface no longer compiles:
+
+| Interface | Removed | Use |
+|---|---|---|
+| `ButtonProps` | `className` | `class` |
+| `ButtonProps` | `iconLeft`, `iconRight` | render the icon in `children` |
+| `ButtonProps` | `ariaLabel`, `ariaDescribedBy`, `ariaExpanded`, `ariaControls`, `ariaPressed` | `aria-label`, `aria-describedby`, `aria-expanded`, `aria-controls`, `aria-pressed` |
+| `ButtonProps` | `variant` values `'success'`, `'warning'`, `'info'`, `'neutral'` | a `ButtonVariant`; Button drew these four as `primary` |
+| `HeadingProps`, `InputProps`, `CheckboxProps`, `SelectProps`, `TextareaProps`, `ModalProps`, `BadgeProps`, `ProgressProps`, `ToggleProps`, `TooltipProps` | `className` | `class` |
+| `AlertProps` | `type` | `variant` |
+| `TooltipProps` | `position` | `placement` |
+
+The four `variant` values were described as deprecated in a comment on `ButtonProps` and not tagged; they are
+removed with the rest, and `ButtonProps.variant` is `ButtonVariant`, as on the component.
+
+### Removed (never reachable from the package)
+
+- `util/open-alias.ts` (`createOpenAlias`), which kept `open` and `isOpen` in step. No `exports` path led to it.
+
+### Development
+
+- `tests/open-prop.test.ts` replaces `tests/open-alias.test.ts`: `open` bound and one-way on the eight components,
+  and a close that starts in the overlay inside reaching the app's variable before `onclose`.
+- `tests/aria-label.test.ts` (was `aria-label-alias.test.ts`) and `tests/sidebar-panel-callbacks.test.ts` (was
+  `callback-aliases.test.ts`) keep the cases that are about the remaining prop.
+- `tests/exported-types.test.ts` fails on any `@deprecated` member in `zabi-components/types`, and on any member
+  that is not a prop of its component.
+
 ## [9.2.0] - 2026-12-22
 
 Fixes and additions from a review of 9.1.0. No `exports` path, prop, variant, string key or token is removed or
