@@ -448,7 +448,7 @@ describe("the other pointers", () => {
 
     it("keyboard focus holds it as before, and a finger lifted meanwhile does not let it go", async () => {
         const { card, said } = await timed();
-        within(card).getByRole("button", { name: "Dismiss notification" }).focus();
+        within(card).getByRole("button", { name: "Close notification" }).focus();
         await waitFor(() => expect(card.getAttribute("data-paused")).toBe("true"));
         await tap(card);
         await pass(2);

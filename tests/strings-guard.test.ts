@@ -251,13 +251,13 @@ describe("the defaults are today's English", () => {
             area: "Saturation and lightness",
             saturation: "Saturation",
             lightness: "Lightness",
-            invalidHex: "Please enter a valid hex color (e.g., #ff0000 or #f00)",
+            invalidHex: "Enter a valid hex color, for example #ff0000 or #f00.",
         });
         expect(DEFAULT_SELECT_STRINGS).toEqual({
             placeholder: "Select an option",
             searchPlaceholder: "Search options",
-            noResults: "No results found",
-            loading: "Loading options...",
+            noResults: "No matches",
+            loading: "Loading options…",
             emptyTitle: "No options available",
             emptyDescription: "Add an option to start making selections.",
             listLabel: "Select options",
@@ -289,10 +289,10 @@ describe("the defaults are today's English", () => {
         expect(DEFAULT_SIDEBAR_NAVIGATION_STRINGS.sectionNavigation("Spel")).toBe("Spel navigation");
         expect(DEFAULT_SIDEBAR_NAVIGATION_STRINGS.noMatchesTitle).toBe("No matching navigation items");
         expect(DEFAULT_SIDEBAR_NAVIGATION_STRINGS.noMatchesDescription("zzz")).toBe(
-            'No results found for "zzz". Try another keyword.',
+            'No matches for "zzz". Try another keyword.',
         );
-        expect(DEFAULT_CONTACT_FORM_STRINGS.heading).toBe("Get in Touch");
-        expect(DEFAULT_CONTACT_FORM_STRINGS.submit).toBe("Send Message");
+        expect(DEFAULT_CONTACT_FORM_STRINGS.heading).toBe("Get in touch");
+        expect(DEFAULT_CONTACT_FORM_STRINGS.submit).toBe("Send message");
         expect(DEFAULT_PROPS_TABLE_STRINGS.empty).toBe("No documented props.");
         expect(DEFAULT_COMPONENT_DEMO_STRINGS.showCode).toBe("Show code");
     });
@@ -749,7 +749,7 @@ describe("ZabiStringsProvider", () => {
             collapse: "Collapse",
             required: "(required)",
             showPassword: "Show password",
-            search: "Search...",
+            search: "Search…",
             confirm: "Confirm",
             cancel: "Cancel",
         });
@@ -832,7 +832,7 @@ describe("ZabiStringsProvider", () => {
         await waitFor(() => expect(document.querySelector("[data-toast-id]")).not.toBeNull());
         expect(document.querySelector("[data-zabi-toaster]")!.getAttribute("aria-label")).toBe("Aviseringar");
         expect(screen.getAllByRole("button", { name: "Stäng aviseringen" }).length).toBeGreaterThan(0);
-        expect(screen.queryByRole("button", { name: "Dismiss notification" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Close notification" })).toBeNull();
     });
 
     it("app code outside any provider reads nothing", () => {

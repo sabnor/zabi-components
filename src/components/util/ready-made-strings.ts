@@ -32,7 +32,7 @@ export const DEFAULT_COLOR_PICKER_STRINGS: ColorPickerStrings = {
     area: "Saturation and lightness",
     saturation: "Saturation",
     lightness: "Lightness",
-    invalidHex: "Please enter a valid hex color (e.g., #ff0000 or #f00)",
+    invalidHex: "Enter a valid hex color, for example #ff0000 or #f00.",
 };
 
 /** `ContactForm`: every label, placeholder and message of the form. */
@@ -58,7 +58,7 @@ export interface ContactFormStrings {
 }
 
 export const DEFAULT_CONTACT_FORM_STRINGS: ContactFormStrings = {
-    heading: "Get in Touch",
+    heading: "Get in touch",
     nameLabel: "Name",
     namePlaceholder: "Enter your name",
     emailLabel: "Email",
@@ -66,14 +66,14 @@ export const DEFAULT_CONTACT_FORM_STRINGS: ContactFormStrings = {
     messageLabel: "Message",
     messagePlaceholder: "Enter your message",
     subscribeLabel: "Subscribe to updates",
-    submit: "Send Message",
-    nameRequired: "Please enter your name.",
-    emailRequired: "Please enter your email address.",
-    emailInvalid: "Please enter a valid email address.",
-    messageRequired: "Please enter a message.",
+    submit: "Send message",
+    nameRequired: "Enter your name.",
+    emailRequired: "Enter your email address.",
+    emailInvalid: "Enter a valid email address.",
+    messageRequired: "Enter a message.",
     errorTitle: "Something went wrong",
     errorMessage: "We could not submit your request. Fix the highlighted fields and try again.",
-    errorRecovery: "Recovery action: review your inputs and resubmit.",
+    errorRecovery: "Check the marked fields and send again.",
 };
 
 /** `PropsTable`. The caption is the `caption` prop. */

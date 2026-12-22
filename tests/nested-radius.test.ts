@@ -25,7 +25,7 @@ const classes = (element: Element) => element.className.split(/\s+/);
 describe("nested corner radii", () => {
     it("Alert: the close button's radius is the alert's less its 0.5rem inset and its border width", () => {
         render(Alert, { props: { title: "Saved", closable: true } });
-        const close = screen.getByRole("button", { name: "Dismiss alert" });
+        const close = screen.getByRole("button", { name: "Close alert" });
         expect(classes(close)).toContain("rounded-[calc(var(--radius-container)-0.5rem-var(--zabi-alert-border-width,1px))]");
         expect(classes(close)).not.toContain("rounded-control");
         // The inset the radius is computed from.

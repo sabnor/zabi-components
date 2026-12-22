@@ -37,7 +37,7 @@ describe('ImageUpload variant="button"', () => {
 
     it("takes buttonVariant and falls back to browseText for a name", () => {
         render(ImageUpload, { props: { variant: "button", buttonVariant: "tonal" } });
-        const button = screen.getByRole("button", { name: "Click to choose a file" });
+        const button = screen.getByRole("button", { name: "Choose a file" });
         expect(button.className).toContain("bg-action-tonal");
     });
 

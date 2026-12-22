@@ -76,7 +76,7 @@ when it appears.
 **Best Practices:**
 - The role follows the variant: `status` for `success` and `info`, `alert` for the others. Both are live regions, so the text is announced when the alert appears
 - Use `bind:open` to know when the user has closed it
-- Name the close button in the app's language with `closeLabel` (default "Dismiss alert")
+- Name the close button in the app's language with `closeLabel` (default "Close alert")
 
 ---
 

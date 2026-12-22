@@ -41,9 +41,9 @@ describe("names from the app, on the server", () => {
             props: { message: "Rundan är slut.", closable: true, closeLabel: "Stäng" },
         });
         expect(body).toContain('aria-label="Stäng"');
-        expect(body).not.toContain("Dismiss alert");
+        expect(body).not.toContain("Close alert");
         expect(renderOnServer(Alert, { props: { message: "x", closable: true } }).body).toContain(
-            'aria-label="Dismiss alert"',
+            'aria-label="Close alert"',
         );
     });
 });

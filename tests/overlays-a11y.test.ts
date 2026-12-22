@@ -664,7 +664,7 @@ describe("Toaster live regions", () => {
         });
         expect(countdown.closest(LIVE_REGION)).toBeNull();
         expect(
-            screen.getByRole("button", { name: "Dismiss notification" }).closest(LIVE_REGION),
+            screen.getByRole("button", { name: "Close notification" }).closest(LIVE_REGION),
         ).toBeNull();
 
         const region = screen.getByRole("region", { name: "Notifications" });
@@ -706,7 +706,7 @@ describe("Toaster action", () => {
         });
 
         const action = await screen.findByRole("button", { name: "Undo" });
-        const dismiss = screen.getByRole("button", { name: "Dismiss notification" });
+        const dismiss = screen.getByRole("button", { name: "Close notification" });
         expect(action).not.toBe(dismiss);
         expect(action.tagName).toBe("BUTTON");
         expect(action.className).toContain("focus-ring");
@@ -831,7 +831,7 @@ describe("Alert", () => {
         const alert = screen.getByRole("alert");
         expect(alert.hasAttribute("aria-live")).toBe(false);
 
-        await user.click(screen.getByRole("button", { name: "Dismiss alert" }));
+        await user.click(screen.getByRole("button", { name: "Close alert" }));
         expect(onclick).toHaveBeenCalledTimes(1);
         await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
     });

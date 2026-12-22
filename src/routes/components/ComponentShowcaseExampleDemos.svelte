@@ -1350,7 +1350,7 @@
                     <SidebarPanel
                         title="Empty list"
                         subtitle="First-time setup state"
-                        searchPlaceholder="Search..."
+                        searchPlaceholder="Search…"
                         ariaLabel="Empty panel example"
                         items={[]}
                         emptyStateTitle="No items yet"

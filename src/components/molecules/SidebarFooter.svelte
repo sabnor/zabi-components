@@ -46,7 +46,7 @@
         profileEmail = "",
         profileInitials = "",
         showLogout = true,
-        logoutLabel = "Logout",
+        logoutLabel = "Sign out",
         showThemeToggle = true,
         lightModeLabel = "Light mode",
         isLightMode = $bindable<Exclude<Props["isLightMode"], undefined>>(),

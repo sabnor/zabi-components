@@ -149,7 +149,7 @@ export const LoadingState: Story = {
         label: 'Loading Select',
         placeholder: 'Choose an option',
         isLoading: true,
-        loadingText: 'Loading options...',
+        loadingText: 'Loading options…',
         options: []
     }
 };

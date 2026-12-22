@@ -95,7 +95,7 @@ export const DEFAULT_ZABI_COMMON_STRINGS: ZabiCommonStrings = {
     collapse: "Collapse",
     required: "(required)",
     showPassword: "Show password",
-    search: "Search...",
+    search: "Search…",
     confirm: "Confirm",
     cancel: "Cancel",
 };
@@ -115,7 +115,7 @@ export const DEFAULT_TOAST_TEXTS: ToastTexts = { closeLabel: "Close notification
 export interface AlertTexts {
     closeLabel: string;
 }
-export const DEFAULT_ALERT_TEXTS: AlertTexts = { closeLabel: "Dismiss alert" };
+export const DEFAULT_ALERT_TEXTS: AlertTexts = { closeLabel: "Close alert" };
 
 /** CodeBlock's own texts: the copy button's name, and what is announced once copied. */
 export interface CodeBlockTexts {
@@ -140,13 +140,13 @@ export interface ImageUploadTexts {
 }
 export const DEFAULT_IMAGE_UPLOAD_TEXTS: ImageUploadTexts = {
     placeholder: "No image selected",
-    browseText: "Click to choose a file",
+    browseText: "Choose a file",
     changeText: "Change",
     removeText: "Remove",
     selectedText: "Image selected",
     removedText: "Image removed",
     errorTitle: "Image upload failed",
-    errorRecovery: "Recovery action: try another file or retry upload.",
+    errorRecovery: "Choose another file or try again.",
 };
 
 /** UnsavedChangesBar's own texts, by the name of the prop each one is. */

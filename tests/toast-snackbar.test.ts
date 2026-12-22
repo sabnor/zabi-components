@@ -104,7 +104,7 @@ describe("swiping a toast away (Z-099)", () => {
         render(Toaster);
         pushToast({ message: "Saved", duration: 0 });
         const el = await shown();
-        expect(screen.getByRole("button", { name: "Dismiss notification" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Close notification" })).toBeTruthy();
         await swipe(el, { x: -200, y: 0 });
         await waitFor(() => expect(cards()).toHaveLength(0), { timeout: 1500 });
     });
@@ -152,7 +152,7 @@ describe("swiping a toast away (Z-099)", () => {
         pointer(next, "pointerdown", "mouse", { x: 0 });
         pointer(next, "pointermove", "mouse", { x: -200, move: 5 });
         pointer(next, "pointerup", "mouse", { x: -200 });
-        await swipe(screen.getByRole("button", { name: "Dismiss notification" }), { x: -200, y: 0 });
+        await swipe(screen.getByRole("button", { name: "Close notification" }), { x: -200, y: 0 });
         await new Promise((r) => setTimeout(r, 300));
         expect(cards()).toHaveLength(1);
     });
@@ -226,14 +226,14 @@ describe("a toast without a close button (Z-101)", () => {
         render(Toaster);
         pushToast({ message: "Saved", closable: false, ...extra });
         await shown();
-        expect(screen.getByRole("button", { name: "Dismiss notification" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Close notification" })).toBeTruthy();
     });
 
     it("is ignored under showCountdown, which has a button of its own", async () => {
         render(Toaster, { showCountdown: true });
         pushToast({ message: "Saved", duration: "short", closable: false });
         await shown();
-        expect(screen.getByRole("button", { name: "Dismiss notification" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Close notification" })).toBeTruthy();
     });
 
     it("the snackbar is one row with its action beside the text, and a toast with a close button keeps it", async () => {
@@ -243,7 +243,7 @@ describe("a toast without a close button (Z-101)", () => {
         expect(el.className).toContain("rounded-container");
         const action = el.querySelector("[data-toast-action]")!;
         expect(action.closest(".mt-3")).toBeNull();
-        expect(screen.getByRole("button", { name: "Dismiss notification" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Close notification" })).toBeTruthy();
     });
 });
 

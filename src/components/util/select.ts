@@ -31,8 +31,8 @@ export interface SelectStrings {
 export const DEFAULT_SELECT_STRINGS: SelectStrings = {
     placeholder: "Select an option",
     searchPlaceholder: "Search options",
-    noResults: "No results found",
-    loading: "Loading options...",
+    noResults: "No matches",
+    loading: "Loading options…",
     emptyTitle: "No options available",
     emptyDescription: "Add an option to start making selections.",
     listLabel: "Select options",

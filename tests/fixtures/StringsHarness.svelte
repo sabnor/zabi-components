@@ -70,7 +70,7 @@
     <SidebarAccountPanel
         profileName="Anna"
         profileEmail="anna@example.se"
-        logoutLabel={own ?? "Log out"}
+        logoutLabel={own ?? "Sign out"}
         strings={words}
         {themeModes}
         {onThemeModeChange}

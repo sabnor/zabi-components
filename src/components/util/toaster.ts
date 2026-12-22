@@ -46,7 +46,7 @@ export const DEFAULT_TOASTER_STRINGS: ToasterStrings = {
     okay: "Okay",
     expand: "Expand details",
     collapse: "Collapse details",
-    dismiss: "Dismiss notification",
+    dismiss: "Close notification",
     actionAvailable: (label) => `${label} available.`,
 };
 

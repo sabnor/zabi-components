@@ -32,7 +32,7 @@ const option = (page: Page, label: string) => page.locator('button[role="option"
 const ENGLISH = [
     "Select an option",
     "Search options",
-    "No results found",
+    "No matches",
     "Loading options",
     "No options available",
     "Add an option",

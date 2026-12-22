@@ -99,7 +99,7 @@ describe("touch targets", () => {
         cleanup();
 
         render(Alert, { props: { title: "Saved", closable: true } });
-        const close = screen.getByRole("button", { name: "Dismiss alert" });
+        const close = screen.getByRole("button", { name: "Close alert" });
         expect(classes(close)).toEqual(expect.arrayContaining(TOUCH_HIT_AREA.split(" ")));
         expect(classes(close)).toEqual(expect.arrayContaining(["absolute", "size-6"]));
     });
@@ -131,7 +131,7 @@ describe("touch targets", () => {
 describe("pressed states", () => {
     it("a closable Alert's close button has one that does not depend on hover", () => {
         render(Alert, { props: { title: "Saved", closable: true } });
-        expect(classes(screen.getByRole("button", { name: "Dismiss alert" }))).toContain(
+        expect(classes(screen.getByRole("button", { name: "Close alert" }))).toContain(
             "active:bg-surface-active",
         );
     });

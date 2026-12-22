@@ -4728,7 +4728,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         name: "closeLabel",
                         type: "string",
                         required: false,
-                        defaultValue: "Dismiss alert",
+                        defaultValue: "Close alert",
                         description: "Accessible name of the close button a closable alert has, for translation.",
                     },
                     {
@@ -5172,7 +5172,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         name: "browseText",
                         type: "string",
                         required: false,
-                        defaultValue: "Click to choose a file",
+                        defaultValue: "Choose a file",
                         description:
                             "Second line of the dropzone.",
                     },
@@ -5278,7 +5278,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         name: "errorRecovery",
                         type: "string | false",
                         required: false,
-                        defaultValue: "Recovery action: try another file or retry upload.",
+                        defaultValue: "Choose another file or try again.",
                         description:
                             "Closing line of the error block. Pass false to leave it out.",
                     },
@@ -10957,7 +10957,7 @@ pushToast({
                         name: "searchPlaceholder",
                         type: "string",
                         required: false,
-                        defaultValue: "Search...",
+                        defaultValue: "Search…",
                         description: "Placeholder, and the button label in trigger mode",
                     },
                     {
@@ -10999,7 +10999,7 @@ pushToast({
                         name: "logoutLabel",
                         type: "string",
                         required: false,
-                        defaultValue: "Logout",
+                        defaultValue: "Sign out",
                         description: "Logout row label",
                     },
                     {

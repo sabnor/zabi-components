@@ -19,7 +19,7 @@ describe("the app's words, on the server", () => {
         ["FormField", { requiredLabel: "(obligatoriskt)" }, "(obligatoriskt)", "(required)"],
         ["CodeBlock", { copyLabel: "Kopiera koden" }, "Kopiera koden", "Copy code to clipboard"],
         ["ColorPicker", { hexInput: "Hexvärde", open: "Öppna färgväljaren" }, "Öppna färgväljaren", "Open color picker"],
-        ["ContactForm", { heading: "Hör av dig", submit: "Skicka" }, "Hör av dig", "Get in Touch"],
+        ["ContactForm", { heading: "Hör av dig", submit: "Skicka" }, "Hör av dig", "Get in touch"],
         ["PropsTable", { name: "Namn", empty: "Inga egenskaper." }, "Inga egenskaper.", "No documented props."],
         ["ComponentDemo", { code: "Kod", showCode: "Visa kod" }, "Visa kod", "Show code"],
         ["SidebarBrandHeader", { brandAlt: "Logotyp" }, 'alt="Logotyp"', 'alt="Brand"'],

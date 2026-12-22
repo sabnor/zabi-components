@@ -27,12 +27,12 @@ describe("ContactForm", () => {
 
         try {
             render(ContactForm, { props: { onsubmit } });
-            await user.click(screen.getByRole("button", { name: "Send Message" }));
+            await user.click(screen.getByRole("button", { name: "Send message" }));
 
             expect(defaultPrevented).toBe(true);
             expect(onsubmit).not.toHaveBeenCalled();
-            expect(screen.getByText("Please enter your name.")).toBeTruthy();
-            expect(screen.getByText("Please enter your email address.")).toBeTruthy();
+            expect(screen.getByText("Enter your name.")).toBeTruthy();
+            expect(screen.getByText("Enter your email address.")).toBeTruthy();
         } finally {
             document.removeEventListener("submit", listener);
         }
@@ -46,7 +46,7 @@ describe("ContactForm", () => {
         await user.type(screen.getByLabelText("Name"), "Ada");
         await user.type(screen.getByLabelText("Email"), "ada@example.com");
         await user.type(screen.getByLabelText("Message"), "Hello");
-        await user.click(screen.getByRole("button", { name: "Send Message" }));
+        await user.click(screen.getByRole("button", { name: "Send message" }));
 
         expect(onsubmit).toHaveBeenCalledOnce();
     });
@@ -416,7 +416,7 @@ describe("ImageUpload", () => {
         const alert = screen.getByRole("alert");
         expect(alert.textContent).toContain("Image upload failed");
         expect(alert.textContent).toContain(
-            "Recovery action: try another file or retry upload.",
+            "Choose another file or try again.",
         );
 
         await rerender({
@@ -426,7 +426,7 @@ describe("ImageUpload", () => {
         });
         expect(alert.textContent).toContain("Uppladdningen misslyckades");
         expect(alert.textContent).not.toContain("Image upload failed");
-        expect(alert.textContent).not.toContain("Recovery action");
+        expect(alert.textContent).not.toContain("Choose another file");
         expect(alert.querySelectorAll("p").length).toBe(2);
     });
 
@@ -435,7 +435,7 @@ describe("ImageUpload", () => {
             props: { browseText: "Klicka för att välja en fil" },
         });
         expect(screen.getByText("Klicka för att välja en fil")).toBeTruthy();
-        expect(screen.queryByText("Click to choose a file")).toBeNull();
+        expect(screen.queryByText("Choose a file")).toBeNull();
 
         await rerender({
             value: "https://cdn.example.com/logo.png",
