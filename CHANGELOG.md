@@ -44,8 +44,9 @@ With one name there is nothing left to keep in step, so `open` is a plain bindab
 before 9.2.0. Bound, a close from inside (Escape, the backdrop, a link in the drawer) is in your variable before
 `onclose` runs, also through SidebarNavigation → SidebarShell → Drawer and Dropdown → BottomSheet. Passed one-way
 (`open={value}`), the component follows your value; if it closes itself, write that back in `onclose` (SlideUp:
-`onclick`), or your value still says open and the component shows that again when your component next updates.
-This is how 9.2.0 behaved too.
+`onclick`) or use `bind:open`. Otherwise your value still says open while the component is closed: setting it to
+`true` again does nothing until it has been `false`, and the component reopens only when `open` sits beside a
+spread (`<Modal {...rest} open={value}>`) whose contents change. This is how 9.2.0 behaved too.
 
 #### camelCase callbacks are removed: use the lowercase names
 

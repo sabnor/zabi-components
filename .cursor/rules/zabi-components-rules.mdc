@@ -8,11 +8,13 @@ alwaysApply: true
 The library is Svelte 5 with runes. There is no Svelte 4 syntax in `src/`, and none is added:
 no `export let`, `$:`, `on:event`, `<slot>`, `createEventDispatcher` or `$$props`.
 
-These are the rules for new and changed code. Some older public API does not follow them
-and stays as it is until a major release, because renaming it breaks apps: the `className`
-alias on 27 components, `ariaLabel` on 9, camelCase callbacks and English label defaults
-in the Sidebar family, `isOpen` on the overlays. Do not "fix" those in passing; a rename
-is added beside the old name, which is marked `@deprecated`.
+These are the rules for new and changed code. 10.0 removed the older names that did not
+follow them: the `className` alias (use `class`), `ariaLabel` (use `aria-label`), the
+camelCase callbacks (use `onlogout`, `onselect`, `onclose` and the rest in lowercase) and
+`isOpen` on the overlays (use `open`). Do not bring one back. A removed name is listed in
+`src/components/util/removed-props.ts`, which warns in a dev build when an app still passes
+it. From here a public rename again waits for a major release: the new name is added beside
+the old one, which is marked `@deprecated`.
 
 1. **TypeScript**
    - `<script lang="ts">`, strict. No `any`, no `@ts-ignore`; a snippet prop is typed `Snippet`.

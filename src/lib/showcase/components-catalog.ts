@@ -11218,7 +11218,7 @@ pushToast({
                         title: "Trigger Button Mode",
                         description:
                             "Use a search trigger button to open an adjacent picker panel.",
-                        code: "&lt;SidebarNavigation mode=&quot;expanded&quot; searchMode=&quot;button&quot; onSearchClick={() =&gt; (panelOpen = true)} /&gt;",
+                        code: "&lt;SidebarNavigation mode=&quot;expanded&quot; searchMode=&quot;button&quot; onsearchclick={() =&gt; (panelOpen = true)} /&gt;",
                     },
                 ],
             },
@@ -11423,7 +11423,7 @@ pushToast({
                         required: false,
                         defaultValue: "two",
                         description:
-                            "two: the theme row flips isLightMode and calls onThemeToggle, and the app switches the page. three: the row steps through system, light and dark, switches the page itself (data-theme on html, as ThemeToggle does) and calls onThemeModeChange.",
+                            "two: the theme row flips isLightMode and calls onthemetoggle, and the app switches the page. three: the row steps through system, light and dark, switches the page itself (data-theme on html, as ThemeToggle does) and calls onthememodechange.",
                     },
                     {
                         name: "onthememodechange",
