@@ -32,7 +32,8 @@ This becomes 10.0.0. It removes what 9.2.0 and earlier versions marked deprecate
 had two, the members of the exported types that were never props, and Textarea's `size`, which did nothing. It also
 removes seven props from SidebarFooter and SidebarNavigation that belonged to a sign-out row and a theme row the
 footer does not draw. No
-token, `exports` path, string key or CSS output changes. Every renamed prop has a replacement that already works in
+token, string key or existing `exports` path changes, and the CSS files of the existing entries are the same bytes;
+four `exports` paths are added (see Added, G8). Every renamed prop has a replacement that already works in
 9.2.0, so an app can move to the new names on 9.2.0 first and upgrade afterwards.
 `svelte-check` reports each old name still passed to a component in typed code. From untyped code, a dev build
 warns once for each component and name, with the name to use:
@@ -255,6 +256,36 @@ removed with the rest, and `ButtonProps.variant` is `ButtonVariant`, as on the c
   `/llms-full.txt` is all of it in one file, and each component page has a Markdown twin at
   `/components/{Name}.md` (the guides are at `/docs/{guide}.md`). They are the package's files with links as full
   addresses, prerendered with the site, and each component page names its twin in a `<link rel="alternate">`.
+- **An app can leave out the classes of the components it does not use** (G8). `theme-only` makes Tailwind scan
+  the whole package, so a page with Heading and Text shipped the classes of all 124 components: 293.7 kB of CSS,
+  34.9 kB gzipped. New `exports` paths, all additions:
+  - `zabi-components/theme-core` (`dist/zabi-components-theme-core.css`): `theme-only` without the `@source` line
+    and without the `.zabi-theme-scope` rules.
+  - `zabi-components/theme-dark-core` (`dist/zabi-components-theme-dark-core.css`): `theme-dark-only` without the
+    `.zabi-theme-scope` rules.
+  - `zabi-components/theme-scope` (`dist/zabi-components-theme-scope.css`): those rules, light and dark, for an
+    app that has a themed subtree.
+  - `zabi-components/source/*` (`dist/source/*.css`): one file for each component (`source/Button`), each layer
+    (`source/atoms`, `source/molecules`, `source/organisms`) and `source/variant-utils`. A file holds `@source`
+    lines for the component's file and every file it imports, and no CSS rule.
+
+  ```css
+  @import "tailwindcss";
+  @import "zabi-components/theme-core";
+  @import "zabi-components/theme-dark-core";
+  @import "zabi-components/source/Heading";
+  @import "zabi-components/source/Text";
+  ```
+
+  That page is 100.8 kB, 14.0 kB gzipped; with 10 components 149.0 kB, 21.4 kB gzipped. An app without Tailwind
+  builds the same file once with Tailwind's command line and loads it in place of `zabi-components/css`
+  (378.1 kB, 42.7 kB gzipped). The app lists every component it imports: one with no source line is drawn without
+  its classes. Tailwind declares a token on `:root` only when something uses it, so with these imports more
+  tokens are left out than with `theme-only`; `@import "zabi-components/theme-core" theme(static);` declares them
+  all. Not split: the hand-written class rules (about 46 kB, 6 kB gzipped) are in `theme-core` whole. No token is
+  added, renamed or removed, no mapping changes, and `theme`, `theme-only`, `theme-dark`, `theme-dark-only`,
+  `colors` and `css` are byte for byte what they were: nothing to migrate.
+  See [docs/theme-imports.md](./docs/theme-imports.md#only-the-components-you-use).
 
 ### Fixed
 
