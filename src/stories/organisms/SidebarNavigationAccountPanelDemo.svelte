@@ -137,7 +137,7 @@
         {emptyStateDescription}
         {emptyStateActionLabel}
         strings={swedish ? swedishSidebar : undefined}
-        ariaLabel={swedish ? "Sidomeny" : undefined}
+        aria-label={swedish ? "Sidomeny" : undefined}
         logoutLabel={swedish ? "Logga ut" : undefined}
         lightModeLabel={swedish ? "Ljust läge" : undefined}
         onprofileclick={toggleAccountPanel}

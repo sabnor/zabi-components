@@ -7,6 +7,8 @@
     interface Props {
         items: ListItemData[];
         /** `aria-label` on the list region. */
+        "aria-label"?: string;
+        /** @deprecated Use `aria-label`. Removed in the next major. */
         ariaLabel?: string;
         selectedId?: string;
         showArrow?: boolean;
@@ -28,7 +30,8 @@
 
     let {
         items,
-        ariaLabel = "List items",
+        ariaLabel: ariaLabelGiven = "List items",
+        "aria-label": ariaLabelAttr,
         selectedId = "",
         showArrow = true,
         leadingShape,
@@ -39,6 +42,9 @@
         onclick,
         ...restProps
     }: Props = $props();
+
+    // `aria-label` is the name going forward; `ariaLabel` is the older prop the code below reads.
+    const ariaLabel = $derived(ariaLabelAttr ?? ariaLabelGiven);
 
     /** `class` is the public prop; `className` is a deprecated alias.
      * Both are merged here so existing call sites keep working. */

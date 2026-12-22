@@ -102,7 +102,7 @@ Stick to **documented package subpaths** from `package.json` `exports`. Do not r
     let choice = $state<string | undefined>();
 </script>
 
-<List items={[{ id: "a", label: "Alpha" }]} ariaLabel="Example" />
+<List items={[{ id: "a", label: "Alpha" }]} aria-label="Example" />
 <RadioGroup legend="Pick one" options={[{ value: "x", label: "X" }]} bind:value={choice} />
 ```
 
@@ -175,7 +175,7 @@ Components use **DOM-style props** (`onclick`, `oninput`), not legacy `on:click`
     ];
 </script>
 
-<List items={items} selectedId="1" ariaLabel="Navigation" />
+<List items={items} selectedId="1" aria-label="Navigation" />
 ```
 
 **Modal** — `bind:open`, body in the default slot, optional `{#snippet footer()}`:

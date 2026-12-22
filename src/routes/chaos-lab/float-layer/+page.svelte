@@ -84,7 +84,7 @@
 {#snippet menu(id: string)}
     <Dropdown
         bind:open={() => open[id] ?? false, (value) => (open[id] = value)}
-        ariaLabel="Actions"
+        aria-label="Actions"
         options={actions}
         onoptionclick={() => (open[id] = false)}
     >
@@ -116,7 +116,7 @@
 {#snippet navBody()}
     <NavigationMenu
         menuId="float-nav"
-        ariaLabel="Lab menu"
+        aria-label="Lab menu"
         items={[
             {
                 value: "teams",

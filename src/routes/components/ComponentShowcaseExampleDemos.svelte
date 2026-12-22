@@ -473,7 +473,7 @@
                             </p>
                         </CardContent>
                     </Card>
-                    <Card href="#card-link" ariaLabel="Link card">
+                    <Card href="#card-link" aria-label="Link card">
                         <CardHeader title="Link" />
                         <CardContent>
                             <p class="text-description">
@@ -606,7 +606,7 @@
                     </Dropdown>
                     <Dropdown
                         bind:open={dropdownDemoCOpen}
-                        ariaLabel="Project actions"
+                        aria-label="Project actions"
                         options={dropdownDemoOptions}
                         onoptionclick={() => (dropdownDemoCOpen = false)}
                     >
@@ -1017,7 +1017,7 @@
                         >
                             <TopNavbar
                                 embedded
-                                ariaLabel="Demo navigation"
+                                aria-label="Demo navigation"
                                 navVariant="header"
                                 items={[
                                     {
@@ -1322,7 +1322,7 @@
                                         title="Project picker"
                                         subtitle="Search and switch projects"
                                         searchPlaceholder="Search projects..."
-                                        ariaLabel="Project picker panel"
+                                        aria-label="Project picker panel"
                                         widthClass="w-full min-w-0 max-w-xs md:w-80"
                                         items={sidebarProjectItems}
                                         bind:searchValue={sidebarProjectSearch}
@@ -1342,7 +1342,7 @@
                         title="Project picker"
                         subtitle="Search and switch projects"
                         searchPlaceholder="Search projects..."
-                        ariaLabel="Project picker panel"
+                        aria-label="Project picker panel"
                         items={sidebarProjectItems}
                         bind:searchValue={sidebarProjectSearch}
                         bind:selectedItemId={selectedProjectId}
@@ -1351,7 +1351,7 @@
                         title="Empty list"
                         subtitle="First-time setup state"
                         searchPlaceholder="Search…"
-                        ariaLabel="Empty panel example"
+                        aria-label="Empty panel example"
                         items={[]}
                         emptyStateTitle="No items yet"
                         emptyStateDescription="Create your first item to get started."

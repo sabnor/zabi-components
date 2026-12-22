@@ -127,7 +127,7 @@
             <section class={brandBar ? 'pt-6' : ''}>
                 <h3 class="m-0 px-4 pb-2 text-sm font-medium text-description">Rounds</h3>
                 <div class="overflow-hidden rounded-container bg-card">
-                    <List items={rounds} ariaLabel="Rounds" />
+                    <List items={rounds} aria-label="Rounds" />
                 </div>
             </section>
         </div>

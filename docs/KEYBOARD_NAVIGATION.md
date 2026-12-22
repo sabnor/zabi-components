@@ -262,7 +262,7 @@ by itself. A card without `onclick` is a plain container and takes no focus.
 
 **Usage:**
 ```svelte
-<Card onclick={openProject} ariaLabel="Open Northwind">
+<Card onclick={openProject} aria-label="Open Northwind">
     …
 </Card>
 ```
@@ -1282,7 +1282,7 @@ See [NAVIGATION_MENU.md](./NAVIGATION_MENU.md).
 <TopNavbar
     brand="Acme"
     brandHref="/"
-    ariaLabel="Main navigation"
+    aria-label="Main navigation"
     items={[
         { label: "Home", href: "/" },
         { label: "About", href: "/about" },

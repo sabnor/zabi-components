@@ -40,6 +40,8 @@
         brand?: string;
         brandHref?: string;
         /** `aria-label` on `<nav>` when multiple nav landmarks exist. */
+        "aria-label"?: string;
+        /** @deprecated Use `aria-label`. Removed in the next major. */
         ariaLabel?: string;
         showThemeToggle?: boolean;
         /**
@@ -92,7 +94,8 @@
     let {
         brand = "",
         brandHref,
-        ariaLabel,
+        ariaLabel: ariaLabelGiven,
+        "aria-label": ariaLabelAttr,
         showThemeToggle = true,
         themeModes = "two",
         themeStorageKey,
@@ -113,6 +116,9 @@
         actions,
         ...restProps
     }: Props & { nav?: Snippet; actions?: Snippet } = $props();
+
+    // `aria-label` is the name going forward; `ariaLabel` is the older prop the code below reads.
+    const ariaLabel = $derived(ariaLabelAttr ?? ariaLabelGiven);
 
     /** `class` is the public prop; `className` is a deprecated alias.
      * Both are merged here so existing call sites keep working. */

@@ -55,7 +55,7 @@
         <Dropdown
             bind:open={() => openById[id] ?? false, (value) => (openById[id] = value)}
             {placement}
-            ariaLabel={label}
+            aria-label={label}
             options={list}
             onoptionclick={() => (openById[id] = false)}
         >
@@ -141,7 +141,7 @@
     <div class="mt-4 w-72 overflow-x-auto border border-border p-2" data-testid="lab-nav-scroller">
         <NavigationMenu
             menuId="lab-nav"
-            ariaLabel="Lab menu"
+            aria-label="Lab menu"
             items={[
                 {
                     value: "teams",

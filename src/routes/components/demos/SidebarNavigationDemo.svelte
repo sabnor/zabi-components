@@ -116,7 +116,7 @@
                     title="Project picker"
                     subtitle="Search and switch projects"
                     searchPlaceholder="Search projects..."
-                    ariaLabel="Project picker panel"
+                    aria-label="Project picker panel"
                     widthClass="w-full min-w-0 md:w-80"
                     items={sidebarProjectItems}
                     bind:searchValue={sidebarProjectSearch}

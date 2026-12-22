@@ -76,6 +76,7 @@
         mode?: "expanded" | "collapsed";
         /** `rail` attaches to the viewport edge; `card` is a floating panel. */
         layout?: "rail" | "card";
+        /** @deprecated Use `aria-label`. Removed in the next major. */
         ariaLabel?: string;
         /** Accessible name of the scrolling region between header and footer. */
         label?: string;
@@ -114,7 +115,8 @@
     let {
         mode = "expanded",
         layout = "rail",
-        ariaLabel = "Sidebar navigation",
+        ariaLabel: ariaLabelGiven = "Sidebar navigation",
+        "aria-label": ariaLabelAttr,
         label = "Navigation links",
         mobile = "none",
         isOpen: isOpenProp = $bindable<Exclude<Props["isOpen"], undefined>>(),
@@ -130,6 +132,9 @@
         footer,
         ...restProps
     }: Props = $props();
+
+    // `aria-label` is the name going forward; `ariaLabel` is the older prop the code below reads.
+    const ariaLabel = $derived(ariaLabelAttr ?? ariaLabelGiven);
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws

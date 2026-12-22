@@ -915,11 +915,18 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Makes the card clickable. Pair it with ariaLabel.",
                     },
                     {
-                        name: "ariaLabel",
+                        name: "aria-label",
                         type: "string",
                         required: false,
                         description:
                             "Accessible name. Required when onclick is set.",
+                    },
+                    {
+                        name: "ariaLabel",
+                        type: "string",
+                        required: false,
+                        description:
+                            "Deprecated: use `aria-label`. Removed in the next major.",
                     },
                     {
                         name: "reveal",
@@ -1085,11 +1092,18 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Array of ListItemData: id, label, optional description, href, icon, avatar, avatarAlt, avatarPicture (a snippet: an inline drawing in the round, wins over avatar), disabled, link target / rel",
                     },
                     {
-                        name: "ariaLabel",
+                        name: "aria-label",
                         type: "string",
                         required: false,
                         defaultValue: "List items",
                         description: "Accessible label for the list container",
+                    },
+                    {
+                        name: "ariaLabel",
+                        type: "string",
+                        required: false,
+                        defaultValue: "List items",
+                        description: "Deprecated: use `aria-label`. Removed in the next major.",
                     },
                     {
                         name: "selectedId",
@@ -11042,11 +11056,18 @@ pushToast({
                             "Accessible name of the scrolling region between header and footer.",
                     },
                     {
-                        name: "ariaLabel",
+                        name: "aria-label",
                         type: "string",
                         required: false,
                         defaultValue: "Sidebar navigation",
                         description: "Accessible name for the nav landmark",
+                    },
+                    {
+                        name: "ariaLabel",
+                        type: "string",
+                        required: false,
+                        defaultValue: "Sidebar navigation",
+                        description: "Deprecated: use `aria-label`. Removed in the next major.",
                     },
                     {
                         name: "class",
@@ -11359,11 +11380,18 @@ pushToast({
                         description: "Rail attaches to the viewport edge; card is a rounded floating panel",
                     },
                     {
-                        name: "ariaLabel",
+                        name: "aria-label",
                         type: "string",
                         required: false,
                         defaultValue: "Sidebar navigation",
                         description: "Accessible name for the nav landmark",
+                    },
+                    {
+                        name: "ariaLabel",
+                        type: "string",
+                        required: false,
+                        defaultValue: "Sidebar navigation",
+                        description: "Deprecated: use `aria-label`. Removed in the next major.",
                     },
                     {
                         name: "label",

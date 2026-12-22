@@ -57,7 +57,7 @@
         bind:open={isOpen}
         {placement}
         {presentation}
-        ariaLabel="Project actions"
+        aria-label="Project actions"
         options={custom ? [] : options}
         onoptionclick={choose}
     >

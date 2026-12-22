@@ -16,7 +16,7 @@
     let { title, description, image, onclick, size, fullWidth, variant }: Props = $props();
 </script>
 
-<Card {onclick} {size} {fullWidth} {variant} ariaLabel={onclick && title ? title : undefined}>
+<Card {onclick} {size} {fullWidth} {variant} aria-label={onclick && title ? title : undefined}>
     {#if title || description}
         <CardHeader {title} {description} />
     {/if}

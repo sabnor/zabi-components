@@ -70,7 +70,7 @@
 <TopNavbar
     {brand}
     brandHref="#overview"
-    ariaLabel="Lab navigation"
+    aria-label="Lab navigation"
     {items}
     {currentPath}
     collapseAt={collapse}
@@ -81,7 +81,7 @@
         {#if extra}
             <Dropdown
                 bind:open={accountOpen}
-                ariaLabel="Account"
+                aria-label="Account"
                 options={[
                     { value: "profile", label: "Profile" },
                     { value: "sign-out", label: "Sign out" },

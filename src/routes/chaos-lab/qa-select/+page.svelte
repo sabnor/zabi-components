@@ -111,7 +111,7 @@
 
     <h2 class="mt-8">Dropdown</h2>
     <div class="w-[328px]" data-testid="dd-full">
-        <Dropdown fullWidth bind:open={ddOpen} ariaLabel="Actions">
+        <Dropdown fullWidth bind:open={ddOpen} aria-label="Actions">
             {#snippet trigger(aria)}
                 <button type="button" class="w-full border min-h-11" onclick={() => (ddOpen = !ddOpen)} {...aria}>Full width menu</button>
             {/snippet}
