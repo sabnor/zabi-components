@@ -205,7 +205,11 @@ describe("a production build", () => {
 describe("examples and docs", () => {
     const files = [
         "README.md",
-        ...fs.readdirSync(path.join(root, "docs")).filter((file) => file.endsWith(".md")).map((file) => `docs/${file}`),
+        // Not the migration guide: naming each removed prop beside its replacement is what it is for.
+        ...fs
+            .readdirSync(path.join(root, "docs"))
+            .filter((file) => file.endsWith(".md") && file !== "MIGRATING-10.md")
+            .map((file) => `docs/${file}`),
         ...fs
             .readdirSync(path.join(root, "src/lib/showcase"), { recursive: true, encoding: "utf-8" })
             .filter((file) => /\.(ts|svelte)$/.test(file))
