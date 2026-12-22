@@ -51,6 +51,8 @@ Do not import `zabi-components/css` in an app that also runs Tailwind: use the t
 | `zabi-components/css` | The app has no Tailwind. One finished stylesheet, light and dark. |
 | `zabi-components/colors` | Only the colour variables are wanted, as plain CSS, light and dark. |
 | `zabi-components/theme`, `zabi-components/theme-dark` | As the `-only` files, with `@import "tailwindcss"` included. |
+| `zabi-components/theme-core`, `zabi-components/theme-dark-core` | The app has Tailwind v4 and uses a few components. As the `-only` files, but Tailwind scans nothing: follow them with one `zabi-components/source/*` import for each component the app imports (`source/Button`). A component with no such line renders without its classes. |
+| `zabi-components/theme-scope` | With the two `-core` files, when the app has a `.zabi-theme-scope` subtree. |
 
 The full account is in [docs/theme-imports.md](pkg:docs/theme-imports.md).
 
