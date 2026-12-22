@@ -10,6 +10,8 @@ export default defineConfig({
     testDir: "playwright",
     // Opens every route once before the first test; PLAYWRIGHT_WARMUP=0 skips it (see RELEASING.md).
     globalSetup: "./playwright/global-setup.ts",
+    // Writes the axe results file after a recording run (AXE_RECORD=1); does nothing otherwise.
+    globalTeardown: "./playwright/axe-teardown.ts",
     timeout: 60_000,
     expect: { timeout: 15_000 },
     fullyParallel: true,
