@@ -373,7 +373,7 @@ test.describe("Toaster and Toast at the other edges", () => {
 
         // The toast shows its message now and lies over this button at this size: pressed from the page's side.
         await page.getByTestId("top-toast-toggle").evaluate((el) => (el as HTMLElement).click());
-        const top = await box(page.getByRole("alert").filter({ hasText: "The round starts" }));
+        const top = await box(page.getByRole("status").filter({ hasText: "The round starts" }));
         expect(top.x).toBeGreaterThanOrEqual(0);
         expect(top.x + top.width).toBeLessThanOrEqual(NARROW.width);
         await context.close();
@@ -391,7 +391,7 @@ test.describe("Toaster and Toast at the other edges", () => {
         expect(Math.round(LANDSCAPE.height - (region.y + region.height))).toBe(21 + 16);
 
         await page.getByTestId("top-toast-toggle").click();
-        const top = await box(page.getByRole("alert").filter({ hasText: "The round starts" }));
+        const top = await box(page.getByRole("status").filter({ hasText: "The round starts" }));
         expect(Math.round(LANDSCAPE.width - (top.x + top.width))).toBe(47 + 16);
         await context.close();
     });
@@ -402,7 +402,7 @@ test.describe("Toaster and Toast at the other edges", () => {
         await gotoLab(page);
         await setSafeArea(page, { top: 47 });
         await page.getByTestId("top-toast-toggle").click();
-        const top = await box(page.getByRole("alert").filter({ hasText: "The round starts" }));
+        const top = await box(page.getByRole("status").filter({ hasText: "The round starts" }));
         expect(Math.round(top.y)).toBe(47 + 16);
         expect(Math.round(top.x)).toBe(16);
         await context.close();
@@ -836,7 +836,7 @@ test.describe("Toaster on a desktop", () => {
     test("a top Toast is 16px from the top and the right", async ({ page }) => {
         await gotoLab(page);
         await page.getByTestId("top-toast-toggle").click();
-        const top = await box(page.getByRole("alert").filter({ hasText: "The round starts" }));
+        const top = await box(page.getByRole("status").filter({ hasText: "The round starts" }));
         expect(top.y).toBe(16);
         expect(Math.round(DESKTOP.width - (top.x + top.width))).toBe(16);
     });
