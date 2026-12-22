@@ -261,6 +261,12 @@
      * title is hyphenated before it is cut (util/overlay-chrome.ts).
      */
     let enlargedText = $state(false);
+    const titleClasses = $derived(
+        cn(
+            `min-w-0 flex-1 ${OVERLAY_TITLE_XL} font-semibold text-headline ${OVERLAY_TITLE_WRAP} ${enlargedText ? OVERLAY_TITLE_HYPHENS : ""}`,
+            titleClass,
+        ),
+    );
     $effect(() => {
         if (open) enlargedText = textIsEnlarged();
     });
@@ -652,19 +658,15 @@ a background is dropped there, and the grip would be gone. -->
                                 </div>
                             </div>
                         {/if}
-                        {#if hasTitle}
-                            <h2
-                                id={titleId}
-                                class={cn(
-                                    `min-w-0 flex-1 ${OVERLAY_TITLE_XL} font-semibold text-headline ${OVERLAY_TITLE_WRAP} ${enlargedText ? OVERLAY_TITLE_HYPHENS : ""}`,
-                                    titleClass,
-                                )}
-                            >
-                                {#if titleContent}
-                                    {@render titleContent()}
-                                {:else}
-                                    {title}
-                                {/if}
+                        <!-- Two headings, not one with a branch inside: the
+                        title text stays the first thing in its heading. -->
+                        {#if titleContent}
+                            <h2 id={titleId} class={titleClasses}>
+                                {@render titleContent()}
+                            </h2>
+                        {:else if title}
+                            <h2 id={titleId} class={titleClasses}>
+                                {title}
                             </h2>
                         {/if}
                     </div>
