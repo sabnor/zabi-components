@@ -11157,20 +11157,6 @@ pushToast({
                         description: "Fires when the search trigger is pressed (button mode)",
                     },
                     {
-                        name: "onlogout",
-                        type: "() => void",
-                        required: false,
-                        defaultValue: "\u2014",
-                        description: "Fires when logout is pressed",
-                    },
-                    {
-                        name: "onthemetoggle",
-                        type: "(next: boolean) => void",
-                        required: false,
-                        defaultValue: "\u2014",
-                        description: "Fires with the next light-mode value",
-                    },
-                    {
                         name: "onemptystateaction",
                         type: "() => void",
                         required: false,

@@ -14,10 +14,12 @@ import SidebarNavigation from "../src/components/organisms/SidebarNavigation.sve
  * `sidebar-panel-callbacks.test.ts`, SidebarAccountPanel's theme callbacks in
  * `strings-guard.test.ts`.
  *
- * Not here, because no control calls them: `onlogout` and `onthemetoggle` of
- * SidebarFooter, and the same two of SidebarNavigation, which only hands them
- * to its footer. The footer draws the profile button alone; signing out and
- * the theme row are in SidebarAccountPanel, which has its own two.
+ * SidebarFooter and SidebarNavigation have no `onlogout` or `onthemetoggle`:
+ * no control ever called them, and 10.0 removed them. The footer draws the
+ * profile button alone; signing out and the theme row are in
+ * SidebarAccountPanel, whose own two are tested here and in
+ * `strings-guard.test.ts`. That the removed names are reported and kept off
+ * the DOM is in `removed-props.test.ts`.
  */
 
 afterEach(cleanup);

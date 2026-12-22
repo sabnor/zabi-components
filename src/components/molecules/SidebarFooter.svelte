@@ -28,8 +28,6 @@
         showThemeToggle?: boolean;
         lightModeLabel?: string;
         isLightMode?: boolean;
-        onlogout?: () => void;
-        onthemetoggle?: (nextIsLightMode: boolean) => void;
         class?: string;
         profilePanelOpen?: boolean;
         profilePanelControlsId?: string;
@@ -48,8 +46,6 @@
         showThemeToggle = true,
         lightModeLabel = "Light mode",
         isLightMode = $bindable<Exclude<Props["isLightMode"], undefined>>(),
-        onlogout,
-        onthemetoggle,
         class: className = "",
         profilePanelOpen = false,
         profilePanelControlsId = "",

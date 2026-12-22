@@ -94,7 +94,7 @@ test('every rename leads from a name the component no longer has to one it has',
 });
 
 test('every prop reported for a change by hand is one the component no longer has', () => {
-  assert.deepEqual(Object.keys(MANUAL).sort(), ['Modal', 'Textarea']);
+  assert.deepEqual(Object.keys(MANUAL).sort(), ['Modal', 'SidebarFooter', 'SidebarNavigation', 'Textarea']);
   for (const [name, entries] of Object.entries(MANUAL)) {
     const props = propsOf(name);
     for (const prop of Object.keys(entries)) assert.ok(!props.includes(prop), `${name} still has the prop ${prop}`);
@@ -186,9 +186,9 @@ test('callbacks, aria-label, class and fullWidth on one page', () => {
     [
       '<Select onEmptyStateAction={add} />',
       '<Dropdown onOptionClick={(option) => pick(option)} ariaLabel="Actions" ariaLabelledby="actions-heading" />',
-      '<SidebarFooter onLogout={signOut} onThemeToggle={toggle} onProfileClick={profile} className="mt-2" />',
+      '<SidebarFooter onProfileClick={profile} className="mt-2" />',
       '<SidebarAccountPanel {onThemeToggle} onThemeModeChange={mode} onLogout={signOut} onAccount={account} onClose={close} />',
-      '<SidebarNavigation onNavigate={go} onSearchClick={search} onLogout={signOut} onThemeToggle={toggle} onEmptyStateAction={add} onProfileClick={profile} ariaLabel="Main" className="w-64" />',
+      '<SidebarNavigation onNavigate={go} onSearchClick={search} onEmptyStateAction={add} onProfileClick={profile} ariaLabel="Main" className="w-64" />',
       '<SidebarPanel onSelect={pick} onClose={close} onEmptyStateAction={add} ariaLabel={label} />',
       '<Card className="p-4" ariaLabel={`Trip ${name}`}><CardHeader className={headerClass} /></Card>',
       '<TopNavbar {ariaLabel} {className} />',
@@ -201,9 +201,9 @@ test('callbacks, aria-label, class and fullWidth on one page', () => {
     [
       '<Select onemptystateaction={add} />',
       '<Dropdown onoptionclick={(option) => pick(option)} aria-label="Actions" aria-labelledby="actions-heading" />',
-      '<SidebarFooter onlogout={signOut} onthemetoggle={toggle} onprofileclick={profile} class="mt-2" />',
+      '<SidebarFooter onprofileclick={profile} class="mt-2" />',
       '<SidebarAccountPanel onthemetoggle={onThemeToggle} onthememodechange={mode} onlogout={signOut} onaccount={account} onclose={close} />',
-      '<SidebarNavigation onnavigate={go} onsearchclick={search} onlogout={signOut} onthemetoggle={toggle} onemptystateaction={add} onprofileclick={profile} aria-label="Main" class="w-64" />',
+      '<SidebarNavigation onnavigate={go} onsearchclick={search} onemptystateaction={add} onprofileclick={profile} aria-label="Main" class="w-64" />',
       '<SidebarPanel onselect={pick} onclose={close} onemptystateaction={add} aria-label={label} />',
       '<Card class="p-4" aria-label={`Trip ${name}`}><CardHeader class={headerClass} /></Card>',
       '<TopNavbar aria-label={ariaLabel} class={className} />',
@@ -304,6 +304,63 @@ test('Modal onclick is reported with its line and not rewritten', () => {
   assert.match(result.manual[0].message, /`onclose`/);
   assert.match(result.manual[0].message, /\{ reason \}/);
   assert.match(result.manual[0].message, /no event/);
+});
+
+test('onlogout and onthemetoggle on SidebarFooter and SidebarNavigation are reported in both spellings, never renamed', () => {
+  for (const name of ['SidebarFooter', 'SidebarNavigation']) {
+    assert.deepEqual(Object.keys(MANUAL[name]).sort(), ['onLogout', 'onThemeToggle', 'onlogout', 'onthemetoggle']);
+    for (const from of ['onLogout', 'onThemeToggle', 'onlogout', 'onthemetoggle']) {
+      assert.ok(!Object.hasOwn(RENAMES[name], from), `${name} ${from} is still a rename`);
+    }
+  }
+  const source = component(
+    `import { SidebarFooter, SidebarNavigation, SidebarAccountPanel } from 'zabi-components';\nlet onThemeToggle = $state();`,
+    [
+      '<SidebarNavigation {items} onLogout={signOut} {onThemeToggle} />',
+      '<SidebarNavigation {items} onlogout={signOut} onthemetoggle={toggle} />',
+      '<SidebarFooter onLogout={signOut} onThemeToggle={toggle} />',
+      '<SidebarFooter onlogout={signOut} onthemetoggle={toggle} />',
+      '<SidebarAccountPanel onlogout={signOut} onthemetoggle={toggle} onthememodechange={mode} />',
+    ].join('\n'),
+  );
+  const result = svelte(source);
+  assert.equal(result.code, source);
+  assert.deepEqual(result.rewrites, []);
+  assert.deepEqual(result.notes, []);
+  assert.deepEqual(
+    result.manual.map((m) => [m.line, m.component, m.message.match(/SidebarAccountPanel's `(\w+)`/)?.[1]]),
+    [
+      [6, 'SidebarNavigation', 'onlogout'],
+      [6, 'SidebarNavigation', 'onthemetoggle'],
+      [7, 'SidebarNavigation', 'onlogout'],
+      [7, 'SidebarNavigation', 'onthemetoggle'],
+      [8, 'SidebarFooter', 'onlogout'],
+      [8, 'SidebarFooter', 'onthemetoggle'],
+      [9, 'SidebarFooter', 'onlogout'],
+      [9, 'SidebarFooter', 'onthemetoggle'],
+    ],
+  );
+  for (const report of result.manual) {
+    assert.match(report.message, /^Sidebar(Footer|Navigation) has no `on(logout|themetoggle)` in 10\.0\. It was never called\./);
+    assert.match(report.message, /Remove it here/);
+  }
+});
+
+test('the same two are reported in a props object, beside the renames that are still made', () => {
+  const source = [
+    `import { mount } from 'svelte';`,
+    `import { SidebarNavigation, SidebarAccountPanel } from 'zabi-components';`,
+    `mount(SidebarNavigation, { target, props: { items, onNavigate: go, onLogout: signOut, onthemetoggle: toggle } });`,
+    `mount(SidebarAccountPanel, { target, props: { onLogout: signOut } });`,
+    '',
+  ].join('\n');
+  const result = transform(source, 'main.ts');
+  assert.equal(
+    result.code,
+    source.replace('onNavigate: go', 'onnavigate: go').replace('props: { onLogout: signOut } }', 'props: { onlogout: signOut } }'),
+  );
+  assert.deepEqual(result.rewrites.map((r) => [r.line, r.component, r.from]), [[3, 'SidebarNavigation', 'onNavigate'], [4, 'SidebarAccountPanel', 'onLogout']]);
+  assert.deepEqual(result.manual.map((m) => [m.line, m.component]), [[3, 'SidebarNavigation'], [3, 'SidebarNavigation']]);
 });
 
 test('Textarea size is reported and not removed', () => {

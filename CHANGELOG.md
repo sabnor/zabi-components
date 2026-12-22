@@ -26,7 +26,8 @@ Whenever token or CSS import API surface changes, include:
 ## [Unreleased]
 
 This becomes 10.0.0. It removes what 9.2.0 and earlier versions marked deprecated: the older name of each prop that
-had two, the members of the exported types that were never props, and Textarea's `size`, which did nothing. No
+had two, the members of the exported types that were never props, and Textarea's `size`, which did nothing. It also
+removes `onlogout` and `onthemetoggle` from SidebarFooter and SidebarNavigation, where nothing ever called them. No
 token, `exports` path, string key or CSS output changes. Every renamed prop has a replacement that already works in
 9.2.0, so an app can move to the new names on 9.2.0 first and upgrade afterwards.
 `svelte-check` reports each old name still passed to a component in typed code. From untyped code, a dev build
@@ -75,8 +76,6 @@ spread (`<Modal {...rest} open={value}>`) whose contents change. This is how 9.2
 |---|---|---|
 | Select | `onEmptyStateAction` | `onemptystateaction` |
 | Dropdown | `onOptionClick` | `onoptionclick` |
-| SidebarFooter | `onLogout` | `onlogout` |
-| SidebarFooter | `onThemeToggle` | `onthemetoggle` |
 | SidebarFooter | `onProfileClick` | `onprofileclick` |
 | SidebarAccountPanel | `onThemeToggle` | `onthemetoggle` |
 | SidebarAccountPanel | `onThemeModeChange` | `onthememodechange` |
@@ -85,8 +84,6 @@ spread (`<Modal {...rest} open={value}>`) whose contents change. This is how 9.2
 | SidebarAccountPanel | `onClose` | `onclose` |
 | SidebarNavigation | `onNavigate` | `onnavigate` |
 | SidebarNavigation | `onSearchClick` | `onsearchclick` |
-| SidebarNavigation | `onLogout` | `onlogout` |
-| SidebarNavigation | `onThemeToggle` | `onthemetoggle` |
 | SidebarNavigation | `onEmptyStateAction` | `onemptystateaction` |
 | SidebarNavigation | `onProfileClick` | `onprofileclick` |
 | SidebarPanel | `onSelect` | `onselect` |
@@ -94,6 +91,26 @@ spread (`<Modal {...rest} open={value}>`) whose contents change. This is how 9.2
 | SidebarPanel | `onEmptyStateAction` | `onemptystateaction` |
 
 The arguments are the same.
+
+#### `onlogout` and `onthemetoggle` are removed from SidebarFooter and SidebarNavigation
+
+Nothing ever called them. SidebarFooter draws the profile button alone, and SidebarNavigation only handed the two
+to its footer, so a handler passed there never ran, under the lowercase name or the camelCase one. Both spellings
+are removed, with no replacement on these two components.
+
+The sign-out row and the theme row are in SidebarAccountPanel, the panel an app renders in the `profilePanel`
+snippet. Its `onlogout`, `onthemetoggle` and `onthememodechange` are called and are not changed.
+
+| Component | Removed | Instead |
+|---|---|---|
+| SidebarFooter | `onlogout`, `onLogout` | It was never called; use SidebarAccountPanel's `onlogout`. |
+| SidebarFooter | `onthemetoggle`, `onThemeToggle` | It was never called; use SidebarAccountPanel's `onthemetoggle`. |
+| SidebarNavigation | `onlogout`, `onLogout` | It was never called; use SidebarAccountPanel's `onlogout`. |
+| SidebarNavigation | `onthemetoggle`, `onThemeToggle` | It was never called; use SidebarAccountPanel's `onthemetoggle`. |
+
+A dev build reports each with that sentence in place of a name to use:
+`[zabi-components] <SidebarNavigation>: "onlogout" was removed in 10.0. It was never called; use SidebarAccountPanel's "onlogout".`
+The codemod does not rewrite these: it lists each line for you to move by hand.
 
 #### `ariaLabel` is removed: use `aria-label`
 
@@ -190,7 +207,7 @@ removed with the rest, and `ButtonProps.variant` is `ButtonVariant`, as on the c
   given as `args` in a Storybook file. It touches a component only when it can follow the name to an import from
   `zabi-components` (also aliased, as a namespace, or from `/atoms`, `/molecules`, `/organisms`), so a same-named
   prop on another component or on an element stays. It reports and does not rewrite: Modal's `onclick`, Textarea's
-  `size`, the members of `zabi-components/types` that were never props, a tag with both the old and the new name,
+  `size`, `onlogout` and `onthemetoggle` on SidebarFooter and SidebarNavigation in either spelling, the members of `zabi-components/types` that were never props, a tag with both the old and the new name,
   and every spread on a component with a renamed prop. `--dry` prints the lines before and after; `--check` changes
   nothing and exits 1 while a rewrite or a change by hand is pending. It parses with `svelte/compiler`, which the app
   has, and adds no dependency.

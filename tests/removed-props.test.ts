@@ -6,11 +6,12 @@ import { createRawSnippet, type Component } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { NAVIGATION_MENU_CONTEXT_KEY } from "../src/components/molecules/navigation-menu-context";
-import { REMOVED_PROP_NAMES, REMOVED_PROPS } from "../src/components/util/removed-props";
+import { REMOVED_PROP_NAMES, REMOVED_PROPS, type RemovedProp } from "../src/components/util/removed-props";
 
 /**
  * A prop name that 10.0 removed, still passed from untyped code, is reported
- * in a dev build with the name to use, and never reaches the DOM.
+ * in a dev build with the name to use, and never reaches the DOM. A prop that
+ * went with no replacement is reported with what to do instead.
  *
  * The names are in one map, `REMOVED_PROPS`. It is held against the tables of
  * CHANGELOG.md here, so neither can gain or lose a row alone, and every row
@@ -60,8 +61,13 @@ const draw = (Subject: AnyComponent, component: string, props: Record<string, un
 const rows = Object.entries(REMOVED_PROPS).flatMap(([component, names]) =>
     Object.entries(names).map(([was, is]) => [component, was, is] as const),
 );
-const message = (component: string, was: string, is: string) =>
-    `[zabi-components] <${component}>: "${was}" was removed in 10.0. Use "${is}".`;
+/** What follows "was removed in 10.0." for a row: the name to use, or the sentence the row carries. */
+const advice = (is: RemovedProp) => (typeof is === "string" ? `Use "${is}".` : is.instead);
+const message = (component: string, was: string, is: RemovedProp) =>
+    `[zabi-components] <${component}>: "${was}" was removed in 10.0. ${advice(is)}`;
+/** The names that replace a component's removed ones. A prop removed outright has none. */
+const replacements = (component: string) =>
+    Object.values(REMOVED_PROPS[component]).filter((is): is is string => typeof is === "string");
 const valueFor = (name: string): unknown =>
     /^on/.test(name) ? vi.fn() : name === "isOpen" || name === "open" || /fullwidth/i.test(name) ? true : "given";
 
@@ -79,23 +85,46 @@ afterEach(() => {
 });
 
 describe("the map and CHANGELOG.md", () => {
-    /** `Component Was` → `Is`, from the tables between the first removal heading and the types section. */
+    const NO_REPLACEMENT = "#### `onlogout` and `onthemetoggle` are removed from SidebarFooter and SidebarNavigation";
+
+    /**
+     * `Component Was` → what the dev build says after "was removed in 10.0.",
+     * from the tables between the first removal heading and the types section.
+     */
     function changelogRows(): Map<string, string> {
         const text = read("CHANGELOG.md");
         const start = text.indexOf("#### `isOpen` is removed: use `open`");
         const end = text.indexOf("#### `zabi-components/types`", start);
         expect(start).toBeGreaterThan(-1);
         expect(end).toBeGreaterThan(start);
-        const section = text.slice(start, end);
+        const whole = text.slice(start, end);
         const first = (cell: string) => /`(?:bind:)?([^`]+)`/.exec(cell)?.[1];
         const found = new Map<string, string>();
+        const isRow = (cells: string[]) => cells.length >= 5 && /^[A-Z][A-Za-z]+$/.test(cells[1]);
+
+        // Props removed with no replacement have a table of their own: every
+        // name in the Removed cell, and the Instead cell is the advice word
+        // for word, with the quotes a console line uses in place of backticks.
+        const cut = whole.indexOf(NO_REPLACEMENT);
+        expect(cut).toBeGreaterThan(-1);
+        const cutEnd = whole.indexOf("\n#### ", cut + 1);
+        expect(cutEnd).toBeGreaterThan(cut);
+        for (const line of whole.slice(cut, cutEnd).split("\n")) {
+            const cells = line.split("|").map((cell) => cell.trim());
+            if (!isRow(cells) || cells[1] === "Component") continue;
+            const names = [...cells[2].matchAll(/`([^`]+)`/g)].map((match) => match[1]);
+            expect(names.length, line).toBeGreaterThan(0);
+            expect(cells[3], line).toMatch(/\.$/);
+            for (const was of names) found.set(`${cells[1]} ${was}`, cells[3].replaceAll("`", '"'));
+        }
+        const section = whole.slice(0, cut) + whole.slice(cutEnd);
 
         // Tables with a Component column: one row per component and name.
         for (const line of section.split("\n")) {
             const cells = line.split("|").map((cell) => cell.trim());
-            if (cells.length < 5 || !/^[A-Z][A-Za-z]+$/.test(cells[1])) continue;
+            if (!isRow(cells)) continue;
             const [was, is] = [first(cells[2]), first(cells[3])];
-            if (was && is) found.set(`${cells[1]} ${was}`, is);
+            if (was && is) found.set(`${cells[1]} ${was}`, advice(is));
         }
 
         // `className`: the components are a sentence, the names a table of one row.
@@ -103,16 +132,35 @@ describe("the map and CHANGELOG.md", () => {
         const sentence = /\nOn ([^.]+)\./.exec(classSection)?.[1] ?? "";
         const components = sentence.split(/,|\band\b/).map((name) => name.trim()).filter(Boolean);
         expect(components.length).toBeGreaterThan(20);
-        for (const component of components) found.set(`${component} className`, "class");
+        for (const component of components) found.set(`${component} className`, advice("class"));
 
         return found;
     }
 
     it("hold the same rows", () => {
         const fromChangelog = [...changelogRows()].map(([key, is]) => `${key} → ${is}`).sort();
-        const fromMap = rows.map(([component, was, is]) => `${component} ${was} → ${is}`).sort();
+        const fromMap = rows.map(([component, was, is]) => `${component} ${was} → ${advice(is)}`).sort();
         expect(fromChangelog.length).toBeGreaterThan(60);
         expect(fromMap).toEqual(fromChangelog);
+    });
+
+    it("the props removed with no replacement are the four that nothing called, in both spellings", () => {
+        const outright = rows.filter(([, , is]) => typeof is !== "string").map(([component, was, is]) => [component, was, advice(is)]);
+        const logout = `It was never called; use SidebarAccountPanel's "onlogout".`;
+        const theme = `It was never called; use SidebarAccountPanel's "onthemetoggle".`;
+        expect(outright).toEqual(
+            ["SidebarFooter", "SidebarNavigation"].flatMap((component) => [
+                [component, "onLogout", logout],
+                [component, "onlogout", logout],
+                [component, "onThemeToggle", theme],
+                [component, "onthemetoggle", theme],
+            ]),
+        );
+        // What the advice points at is a prop that is left, and is no removed name on that component.
+        for (const name of ["onlogout", "onthemetoggle"]) {
+            expect(replacements("SidebarAccountPanel")).toContain(name);
+            expect(Object.keys(REMOVED_PROPS.SidebarAccountPanel)).not.toContain(name);
+        }
     });
 
     it("names every component by a file that exists", async () => {
@@ -121,7 +169,9 @@ describe("the map and CHANGELOG.md", () => {
 });
 
 describe("a removed name in a dev build", () => {
-    it.each(rows)("<%s %s>: reported once, with %s, and kept off the DOM", async (component, was, is) => {
+    it.each(rows.map(([component, was, is]) => [component, was, advice(is), is] as const))(
+        "<%s %s>: reported once, with %s, and kept off the DOM",
+        async (component, was, _advice, is) => {
         const Subject = await load(component);
         const listen = vi.spyOn(EventTarget.prototype, "addEventListener");
         const given = valueFor(was);
@@ -139,7 +189,8 @@ describe("a removed name in a dev build", () => {
             for (const element of document.body.querySelectorAll("*")) await fireEvent.click(element);
             expect(given).not.toHaveBeenCalled();
         }
-    });
+        },
+    );
 
     it("the probe sees an unknown callback that is not a removed name", async () => {
         const listen = vi.spyOn(EventTarget.prototype, "addEventListener");
@@ -158,10 +209,8 @@ describe("a removed name in a dev build", () => {
 
 describe("the current names", () => {
     it.each(Object.keys(REMOVED_PROPS))("<%s> with every replacement reports nothing", async (component) => {
-        const replacements = Object.fromEntries(
-            Object.values(REMOVED_PROPS[component]).map((is) => [is, valueFor(is)]),
-        );
-        draw(await load(component), component, replacements);
+        const current = Object.fromEntries(replacements(component).map((is) => [is, valueFor(is)]));
+        draw(await load(component), component, current);
         expect(removalWarnings()).toEqual([]);
     });
 });
@@ -216,8 +265,13 @@ describe("examples and docs", () => {
             .map((file) => `src/lib/showcase/${file}`),
     ];
 
-    // As an attribute: ` isOpen={`, ` className="`, `bind:isOpen`. `onclick` was removed from Modal alone.
-    const attributeNames = REMOVED_PROP_NAMES.filter((name) => name !== "onclick");
+    // Removed from some components and still a prop of others: `onclick` (gone from Modal alone), and
+    // `onlogout` and `onthemetoggle`, which SidebarAccountPanel keeps. The last two are searched for
+    // on the two components that lost them, below.
+    const stillProps = ["onclick", "onlogout", "onthemetoggle"];
+    const onTheTwo = /(?:<|&lt;)(SidebarFooter|SidebarNavigation)\b(?:(?!<|&lt;)[\s\S])*?\s\{?(onlogout|onthemetoggle)\b/;
+    // As an attribute: ` isOpen={`, ` className="`, `bind:isOpen`.
+    const attributeNames = REMOVED_PROP_NAMES.filter((name) => !stillProps.includes(name));
     const asAttribute = new RegExp(`(?:\\s|bind:)(${attributeNames.join("|")})=[{"'&]|bind:(${attributeNames.join("|")})\\b`);
     // In a sentence. `isOpen` stays a word: the sidebar `trigger` snippet gets one, and samples name a variable so.
     const wordNames = attributeNames.filter((name) => name !== "isOpen");
@@ -241,6 +295,18 @@ describe("examples and docs", () => {
         expect(asAttribute.test("onclick={() => (isOpen = false)}")).toBe(false);
         expect(asWord.test("the theme row flips isLightMode and calls onThemeToggle")).toBe(true);
         expect(asWord.test("calls onthemetoggle")).toBe(false);
+        expect(onTheTwo.test("<SidebarNavigation {items}\n    onnavigate={(item) => go(item)}\n    onlogout={signOut} />")).toBe(true);
+        expect(onTheTwo.test("&lt;SidebarFooter {onthemetoggle} /&gt;")).toBe(true);
+        expect(onTheTwo.test("<SidebarNavigation {items} {profilePanel} />\n<SidebarAccountPanel onlogout={signOut} />")).toBe(false);
+    });
+
+    it("the names that are still props elsewhere are every removed name that is also a replacement, and Modal's", () => {
+        const kept = new Set(Object.keys(REMOVED_PROPS).flatMap(replacements));
+        expect(REMOVED_PROP_NAMES.filter((name) => kept.has(name) || name === "onclick").sort()).toEqual([...stillProps].sort());
+    });
+
+    it.each(files)("%s passes no onlogout or onthemetoggle to SidebarFooter or SidebarNavigation", (file) => {
+        expect(onTheTwo.exec(read(file))?.[0]).toBeUndefined();
     });
 
     it.each(files)("%s shows no removed name as a prop", (file) => {

@@ -4,7 +4,8 @@
  * 10.0 removes the older name of every prop that had two. This file holds the
  * list (the tables under "Breaking" in CHANGELOG.md) and rewrites an app's
  * source to the names that are left. Every new name already works in 9.2.0,
- * so the result runs on 9.2.0 and on 10.
+ * so the result runs on 9.2.0 and on 10. What 10.0 removed with nothing to
+ * rename it to is reported with its line and left as it is.
  *
  * It only touches a component it can trace to an import from zabi-components.
  * A prop called `isOpen` on an app's own component, or `className` on a
@@ -18,9 +19,9 @@ const OPEN = ['Modal', 'Drawer', 'SlideUp', 'BottomSheet', 'Dropdown', 'PhotoVie
 const CALLBACKS = {
     Select: ['onEmptyStateAction'],
     Dropdown: ['onOptionClick'],
-    SidebarFooter: ['onLogout', 'onThemeToggle', 'onProfileClick'],
+    SidebarFooter: ['onProfileClick'],
     SidebarAccountPanel: ['onThemeToggle', 'onThemeModeChange', 'onLogout', 'onAccount', 'onClose'],
-    SidebarNavigation: ['onNavigate', 'onSearchClick', 'onLogout', 'onThemeToggle', 'onEmptyStateAction', 'onProfileClick'],
+    SidebarNavigation: ['onNavigate', 'onSearchClick', 'onEmptyStateAction', 'onProfileClick'],
     SidebarPanel: ['onSelect', 'onClose', 'onEmptyStateAction'],
 };
 
@@ -102,6 +103,25 @@ export const MANUAL = {
         size: 'Textarea has no `size` prop in 10.0. It never changed the field. Remove it.',
     },
 };
+
+/**
+ * Removed with no replacement on the same component, in the 9.x camelCase
+ * spelling and in the lowercase one. Nothing ever called them: SidebarFooter
+ * draws the profile button alone, and SidebarNavigation only handed them to
+ * its footer. The handler belongs on SidebarAccountPanel, which is another
+ * tag, so the line is reported and left.
+ */
+const neverCalled = (component, prop) =>
+    `${component} has no \`${prop}\` in 10.0. It was never called. Remove it here and pass the handler to ` +
+    `SidebarAccountPanel's \`${prop}\`, the panel in the \`profilePanel\` snippet: its sign-out row and theme row call it.`;
+for (const component of ['SidebarFooter', 'SidebarNavigation']) {
+    MANUAL[component] = {
+        onLogout: neverCalled(component, 'onlogout'),
+        onlogout: neverCalled(component, 'onlogout'),
+        onThemeToggle: neverCalled(component, 'onthemetoggle'),
+        onthemetoggle: neverCalled(component, 'onthemetoggle'),
+    };
+}
 
 /**
  * Members of the exported `*Props` types that were never props of the
