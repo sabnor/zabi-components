@@ -96,6 +96,12 @@ Lines marked `?` are spreads on a component that has a renamed prop: `<Modal {..
 what the object carries. Look at where it is built. These do not affect the exit code, because a spread that is
 fine stays in your code.
 
+### What it cannot detect
+
+- **Modal is rendered in `document.body` by default.** Nothing in the source says whether a modal depends on its
+  place in the document, so the codemod neither changes nor reports it: see
+  [Modal is rendered in document.body](#modal-is-rendered-in-documentbody).
+
 ### What it does not see
 
 - A component it cannot follow to the import: one passed around in a variable, or re-exported from a file of your
@@ -289,6 +295,31 @@ no event.
 no argument needs only the new name. In 10.0 an `onclick` still passed to SlideUp is not called at all, and it is
 not put on the sheet as a click handler. `onclick` on SlideUp was not deprecated in 9.x, so this is the first you
 hear of it: `svelte-check`, a dev build and the codemod all report it.
+
+### Modal is rendered in `document.body`
+
+By hand, and only if it applies to you. The codemod cannot detect it. Modal's `portal` is `true` by default in
+10.0, as it already was on Drawer, BottomSheet, PhotoViewer and ConfirmDialog; in 9 it was `false` and the dialog
+was rendered where it was written.
+
+Nothing to do when the theme class or `data-theme` is on `<html>` or `<body>` and nothing reaches the dialog
+through its parent. Check these three:
+
+- **A theme set below `<html>`.** A `.dark` class, `data-theme` or `zabi-theme-scope` on a wrapper does not reach
+  a dialog in `<body>`. Move it to `<html>`, or keep the dialog inside the wrapper:
+
+  ```svelte
+  <!-- 10: rendered where it is written, as in 9 -->
+  <Modal bind:open={isOpen} title="Edit trip" portal={false}>…</Modal>
+  ```
+
+- **CSS that finds the dialog through an ancestor**, such as `.settings [role="dialog"]`. Pass `class` to the
+  Modal (it lands on the panel), or use `portal={false}`.
+- **Tests that look inside the render container**: `container.querySelector('[role="dialog"]')`,
+  `within(container).getByRole("dialog")`. The dialog is in `document.body` now: use `screen.getByRole("dialog")`.
+
+The server renders an open modal in place and the browser moves it on mount, so server rendering needs nothing.
+`portal={false}` is not deprecated.
 
 ### Textarea has no `size`
 

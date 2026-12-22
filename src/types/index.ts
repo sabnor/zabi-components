@@ -572,7 +572,7 @@ export interface ModalProps
     initialFocus?: string;
     /** Where focus goes on close: an element, a selector, a function returning either, or `false` to leave it alone. */
     returnFocus?: ReturnFocusTarget;
-    /** Render the overlay in `document.body`. */
+    /** Render the overlay in `document.body` (default `true`); `false` renders in place. */
     portal?: boolean;
     /** When false, Escape, a backdrop click and the close button do not close the modal. */
     dismissible?: boolean;

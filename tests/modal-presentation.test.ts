@@ -206,20 +206,20 @@ describe("Modal presentation", () => {
         expect(panel()!.style.height).toContain("100%");
     });
 
-    it("in a sheet: onkeydown hears the keys, and portal is as given (in place by default)", async () => {
+    it("in a sheet: onkeydown hears the keys, and portal is the modal's: in document.body by default, in place with false", async () => {
         device(true);
         const onkeydown = vi.fn();
         const { container } = render(ModalPresentationHarness, { presentation: "auto", onkeydown });
         await open();
         await fireEvent.keyDown(screen.getByTestId("name"), { key: "a" });
         expect(onkeydown).toHaveBeenCalledTimes(1);
-        expect(container.contains(panel())).toBe(true);
+        expect(container.contains(panel())).toBe(false);
+        expect(panel()!.parentElement!.parentElement).toBe(document.body);
         cleanup();
 
-        const second = render(ModalPresentationHarness, { presentation: "auto", portal: true });
+        const second = render(ModalPresentationHarness, { presentation: "auto", portal: false });
         await open();
-        expect(second.container.contains(panel())).toBe(false);
-        expect(document.body.contains(panel())).toBe(true);
+        expect(second.container.contains(panel())).toBe(true);
     });
 
     it("the built-in word of the sheet comes from the provider", async () => {

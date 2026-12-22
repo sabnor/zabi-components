@@ -90,10 +90,11 @@
          */
         returnFocus?: ReturnFocusTarget;
         /**
-         * Render the overlay in `document.body` instead of in place, so an
-         * ancestor with a transform, filter or clipped overflow cannot trap it.
-         * The theme class belongs on `<html>` or `<body>`; set lower, it does
-         * not reach a portalled modal.
+         * Render the overlay in `document.body`, so an ancestor with a
+         * transform, filter or clipped overflow cannot trap it; pass `false`
+         * to render in place. On by default from 10.0, as on Drawer,
+         * BottomSheet and PhotoViewer. The theme class belongs on `<html>` or
+         * `<body>`; set lower, it does not reach a portalled modal.
          */
         portal?: boolean;
         /**
@@ -122,8 +123,8 @@
          * On the server `auto` is the dialog, and a modal that was open in
          * the markup of the server stays one until it is closed. In a sheet,
          * `size` does nothing, `fullScreen` makes the sheet full height, and
-         * `onclose` may report `swipe`. `portal` is as given (default
-         * `false`), not the default of BottomSheet.
+         * `onclose` may report `swipe`. `portal` is the same prop, with
+         * the same default, in both.
          */
         presentation?: ModalPresentation;
         /** Fired when the modal closes itself, with what the user did. */
@@ -152,7 +153,7 @@
         closeLabel: closeLabelGiven,
         initialFocus,
         returnFocus: returnFocusTo,
-        portal = false,
+        portal = true,
         dismissible = true,
         fullScreen = false,
         presentation = 'dialog',

@@ -62,6 +62,18 @@ describe("Modal presentation on the server", () => {
         expect(sheet).toContain("extra-class");
     });
 
+    it("portal is on by default, and the server renders the same markup for it as for portal={false}: in place", () => {
+        const withPortal = (portal: boolean | undefined, presentation: "dialog" | "sheet") =>
+            neutral(renderOnServer(ModalPresentationHarness, { props: { portal, presentation, initialOpen: true } }).body);
+        for (const presentation of ["dialog", "sheet"] as const) {
+            const byDefault = withPortal(undefined, presentation);
+            // In place in the markup, after the opener; the browser moves it to body on mount.
+            expect(byDefault.indexOf('role="dialog"')).toBeGreaterThan(byDefault.indexOf('data-testid="opener"'));
+            expect(byDefault).toBe(withPortal(true, presentation));
+            expect(byDefault).toBe(withPortal(false, presentation));
+        }
+    });
+
     it("the markup the hydration test starts from is what the server renders", () => {
         const now = render("auto", true);
         if (process.env.UPDATE_SSR_FIXTURE) fs.writeFileSync(FIXTURE, now);

@@ -34,6 +34,9 @@ removes seven props from SidebarFooter and SidebarNavigation that belonged to a 
 footer does not draw. No
 token, `exports` path, string key or CSS output changes. Every renamed prop has a replacement that already works in
 9.2.0, so an app can move to the new names on 9.2.0 first and upgrade afterwards.
+Two changes have no 9.2.0 step and were not deprecated first: SlideUp reports its own close through `onclose` in
+place of `onclick`, and Modal is rendered in `document.body` by default. Both are under Breaking, and both are
+made now so that every overlay has one contract for the whole of 10.x.
 `svelte-check` reports each old name still passed to a component in typed code. From untyped code, a dev build
 warns once for each component and name, with the name to use:
 `[zabi-components] <Modal>: "isOpen" was removed in 10.0. Use "open".` It covers every row of the tables under
@@ -211,6 +214,28 @@ in 9.2.0; removing it there changes nothing either, so this too can be done befo
 reports each one and leaves the line to you. A `size` that works as on `Input` can be added in a 10.x minor without
 a break.
 
+#### Modal renders in `document.body` by default
+
+Modal's `portal` is `true` by default, as it is on Drawer, BottomSheet, PhotoViewer and ConfirmDialog. It was
+`false`: the dialog was rendered where it was written, and an ancestor with a `transform`, a `filter` or clipped
+overflow could trap or cut it. An app that passed `portal` or `portal={true}` sees no change.
+
+- **An app whose theme class sits below `<html>` moves it to `<html>`, or passes `portal={false}`.** A `.dark`
+  class, a `data-theme` or a `zabi-theme-scope` on a wrapper does not reach a dialog drawn in `<body>`: the dialog
+  comes out in the page's mode and brand. THEMING.md § A themed subtree has the details.
+- **A selector that reaches the dialog through its parent no longer matches.** `.my-page [role="dialog"]` in a
+  stylesheet, `container.querySelector('[role="dialog"]')` or `within(container)` in a test: look it up from the
+  document (`screen.getByRole("dialog")`), or style it through `class`, which is on the panel.
+- **A context-free ancestor is no longer an ancestor.** An event that bubbled from the dialog to a listener on a
+  wrapper (a click-outside handler, a keydown shortcut on the page) does not reach it any more, which is usually
+  what was wanted. Svelte context, snippets and bindings are not affected: they follow the component tree.
+- The server still renders an open modal in place, and the browser moves it to `<body>` when it mounts, as it does
+  a Drawer. There is no hydration mismatch.
+
+`portal={false}` is the 9.x behaviour, and is not deprecated. `zabi-codemod v10` cannot tell which modals depend
+on their place in the document, so it changes and reports nothing for this: see
+[docs/MIGRATING-10.md](./docs/MIGRATING-10.md#modal-is-rendered-in-documentbody).
+
 #### `zabi-components/types`
 
 Every `*Props` member marked `@deprecated` is removed. Those in the tables above go with their prop:
@@ -236,12 +261,48 @@ removed with the rest, and `ButtonProps.variant` is `ButtonVariant`, as on the c
 
 ### Added
 
+- **`returnFocus` on every overlay that gives focus back (`docs/GAPS.md` G6).** Modal, Drawer, SlideUp, BottomSheet,
+  PhotoViewer, ConfirmDialog and Dropdown returned focus to what opened them, which is wrong when the dialog
+  removed that row or added one that should have focus next; apps worked around it with a timeout and `focus()`.
+  `returnFocus` takes an element, a CSS selector, a function returning either (called as the overlay closes, once
+  the page has been updated, so a row that was just added is found), or `false` to leave focus alone. A target
+  that is missing, detached, disabled, hidden or inert falls back to the opener, then to the element that now has
+  the opener's id, then to the nearest ancestor of the opener that can hold focus, then to the modal overlay still
+  open on top; with every step gone focus is on `<body>`, never on a removed node. Closing a dialog opened from a
+  dialog always lands inside the outer one, whatever the target. Without the prop nothing changes. The type is
+  `ReturnFocusTarget`; the chain is in docs/KEYBOARD_NAVIGATION.md § Where focus goes on close.
+- **Modal `presentation="auto" | "dialog" | "sheet"` (`docs/GAPS.md` G11).** A short form that is a sheet on a
+  phone and a dialog on a desktop needed both components and a width check in script. `auto` shows the Modal in a
+  BottomSheet on a touch screen narrower than 640px, the rule Select and Dropdown use, and as the dialog everywhere
+  else; `dialog` is the default and changes nothing. The sheet is as tall as its content (`fullScreen` makes it
+  full height) and brings BottomSheet's grip, swipe down to close when `dismissible`, safe areas, keyboard
+  handling and reduced motion. The title, `titleContent`, description, footer, role, name, `initialFocus`,
+  `returnFocus`, `portal`, `open` and `onclose` are the Modal's own; `onclose` may now report `swipe`, and `size`
+  does nothing in a sheet. It is decided each time the modal opens and kept while it is open, so a resize across the
+  breakpoint neither swaps it, closes it nor moves focus. On the server `auto` is the dialog; a modal that is open
+  in the server's markup hydrates as that dialog, with no mismatch and no swap, and is a sheet the next time it
+  opens. One mounted open in the browser is looked up at once. `ModalPresentation` and `ModalCloseReason` are
+  exported.
+- **BottomSheet `titleContent` and `showClose`**, which the sheet presentation of Modal needs: markup of your own in
+  place of the title text, and a sheet without the close button. With an empty `title` and no `titleContent` the
+  sheet has no heading and no `aria-labelledby`; name it with `aria-label`.
+- **Dropdown `onclose({ reason })`.** Dropdown closed itself on Escape, on a press outside and when Tab left the
+  list, and had no way to say so: with a one-way `open={value}` the parent never learnt it. `reason` is `"escape"`,
+  `"outside"`, `"tab"`, or in a sheet `"backdrop"`, `"close-button"` or `"swipe"` (`DropdownCloseReason`). It is not
+  called when the app sets `open` itself, which is what the handler of an item does: the menu does not close itself
+  when an item is chosen. `DropdownPresentation` is exported too.
+- **SlideUp `onclose({ reason })`** (`SlideUpCloseReason`), in place of the removed `onclick`: see Breaking.
+- **`open` in the `trigger` snippet of SidebarShell and SidebarNavigation.** The snippet gets
+  `{ open, isOpen, toggle, props }`: `open` is the name the prop has and the one the docs now show; `isOpen` is the
+  same value, stays, and is not deprecated.
+- **`onkeydown` on Modal and SlideUp takes a `KeyboardEvent`**, as on Drawer and BottomSheet. A handler typed for
+  an `Event` still fits.
 - **`zabi-codemod`**, a second bin next to `zabi-theme`. `npx zabi-codemod v10 src` rewrites every rename in the
   tables above in the `.svelte`, `.ts`, `.js`, `.mts` and `.mjs` files under `src`: on a tag (`isOpen={…}`, `{isOpen}`,
   `bind:isOpen`), and in a props object passed to `mount`, `hydrate` or `render`, typed as the component's props, or
   given as `args` in a Storybook file. It touches a component only when it can follow the name to an import from
   `zabi-components` (also aliased, as a namespace, or from `/atoms`, `/molecules`, `/organisms`), so a same-named
-  prop on another component or on an element stays. It reports and does not rewrite: Modal's `onclick`, Textarea's
+  prop on another component or on an element stays. It reports and does not rewrite: the `onclick` of Modal and SlideUp, Textarea's
   `size`, the seven sign-out and theme props of SidebarFooter and SidebarNavigation, the members of `zabi-components/types` that were never props, a tag with both the old and the new name,
   and every spread on a component with a renamed prop. `--dry` prints the lines before and after; `--check` changes
   nothing and exits 1 while a rewrite or a change by hand is pending. It parses with `svelte/compiler`, which the app
