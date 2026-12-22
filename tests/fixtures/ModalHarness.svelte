@@ -13,6 +13,6 @@
 </button>
 <button type="button" data-testid="outside-before">Before dialog</button>
 
-<Modal bind:isOpen title="Test dialog">
+<Modal bind:open={isOpen} title="Test dialog">
     <button type="button" data-testid="modal-action">Modal action</button>
 </Modal>

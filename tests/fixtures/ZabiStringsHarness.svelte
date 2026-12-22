@@ -107,7 +107,7 @@
     {:else if kind === "PasswordField"}
         <Input label="Lösenord" type="password" revealable />
     {:else if kind === "SidebarPanel"}
-        <SidebarPanel items={[{ id: "a", label: "Alfa" }]} title="Projekt" subtitle="Välj" ariaLabel="Projekt" closeLabel="Stäng panelen" selectLabel="Välj" />
+        <SidebarPanel items={[{ id: "a", label: "Alfa" }]} title="Projekt" subtitle="Välj" aria-label="Projekt" closeLabel="Stäng panelen" selectLabel="Välj" />
     {:else if kind === "ConfirmDialog"}
         <ConfirmDialogHarness initialOpen />
     {:else if kind === "DropdownSheet"}
@@ -117,13 +117,13 @@
     {:else if kind === "SelectSheet"}
         <Select label="Ark" options={[{ value: "a", label: "Alfa" }]} presentation="sheet" />
     {:else if kind === "Modal"}
-        <Modal isOpen title="Dialog" portal>Innehåll</Modal>
+        <Modal open title="Dialog" portal>Innehåll</Modal>
     {:else if kind === "Drawer"}
-        <Drawer isOpen title="Låda">Innehåll</Drawer>
+        <Drawer open title="Låda">Innehåll</Drawer>
     {:else if kind === "SlideUp"}
-        <SlideUp isOpen title="Panel">Innehåll</SlideUp>
+        <SlideUp open title="Panel">Innehåll</SlideUp>
     {:else if kind === "BottomSheet"}
-        <BottomSheet isOpen title="Ark">Innehåll</BottomSheet>
+        <BottomSheet open title="Ark">Innehåll</BottomSheet>
     {:else if kind === "Toaster"}
         <!-- Mounted under the provider, as an app mounts it once at its root. -->
         <Toaster />
@@ -170,13 +170,13 @@
         <DateHarness piece="time" locale="sv" initialValue="18:30" label="" />
     {:else if kind === "Portals"}
         <!-- App code inside overlays that are rendered in <body>: each still reads the provider it was written under. -->
-        <Modal isOpen title="Dialog" portal>
+        <Modal open title="Dialog" portal>
             <ZabiStringsProbe id="in-modal" />
         </Modal>
-        <Drawer isOpen title="Låda">
+        <Drawer open title="Låda">
             <ZabiStringsProbe id="in-drawer" />
         </Drawer>
-        <BottomSheet isOpen title="Ark">
+        <BottomSheet open title="Ark">
             <ZabiStringsProbe id="in-sheet" />
         </BottomSheet>
         <ZabiStringsProbe id="in-page" />

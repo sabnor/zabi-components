@@ -22,7 +22,7 @@
     let isOpen = $state(initialOpen);
 </script>
 
-<SidebarShell {mobile} bind:isOpen {label} {drawerTitle} {onclose} ariaLabel="Main menu" data-testid="rail">
+<SidebarShell {mobile} bind:open={isOpen} {label} {drawerTitle} {onclose} aria-label="Main menu" data-testid="rail">
     {#snippet trigger({ props, toggle })}
         {#if withTrigger}
             <button type="button" onclick={toggle} {...props}>Menu</button>

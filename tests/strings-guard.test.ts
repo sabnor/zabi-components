@@ -361,7 +361,7 @@ describe("an existing prop wins over a strings key for the same text", () => {
 describe("SidebarAccountPanel theme row", () => {
     const row = () => screen.getByRole("option", { name: /Theme/ });
 
-    it("two modes, as before: it flips isLightMode, calls onThemeToggle and leaves the page alone", async () => {
+    it("two modes, as before: it flips isLightMode, calls onthemetoggle and leaves the page alone", async () => {
         const onThemeToggle = vi.fn();
         const onThemeModeChange = vi.fn();
         render(StringsHarness, { kind: "SidebarAccountPanel", onThemeToggle, onThemeModeChange });
@@ -562,7 +562,7 @@ const PROVIDED: {
     { kind: "SidebarBrandHeader", entries: ["sidebarBrandHeader"] },
     { kind: "SidebarFooter", entries: ["sidebarFooter"] },
     { kind: "SidebarAccountPanel", entries: ["sidebarAccountPanel"] },
-    // `ariaLabel` defaults to "Sidebar navigation"; `sectionNavigation` ends in the same word.
+    // `aria-label` defaults to "Sidebar navigation"; `sectionNavigation` ends in the same word.
     { kind: "SidebarNavigation", entries: ["sidebarNavigation"], common: ["search"], stillEnglish: ["navigation"] },
     { kind: "TopNavbar", entries: ["topNavbar", "themeToggle"] },
     { kind: "Select", entries: ["select"] },

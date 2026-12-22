@@ -73,12 +73,12 @@
         logoutLabel={own ?? "Sign out"}
         strings={words}
         {themeModes}
-        {onThemeModeChange}
-        {onThemeToggle}
+        onthememodechange={onThemeModeChange}
+        onthemetoggle={onThemeToggle}
     />
 {:else if kind === "SidebarNavigation"}
     <SidebarNavigation
-        ariaLabel={own}
+        aria-label={own}
         strings={words}
         logoSrc="/logo.png"
         profileName="Anna"
@@ -93,7 +93,7 @@
         ]}
     />
     <SidebarNavigation
-        ariaLabel={own}
+        aria-label={own}
         strings={words}
         mode={collapsed ? "collapsed" : "expanded"}
         logoSrc="/logo.png"
@@ -110,7 +110,7 @@
 {:else if kind === "TopNavbar"}
     <TopNavbar
         brand="Quizrundan"
-        ariaLabel={own}
+        aria-label={own}
         strings={words}
         {themeModes}
         themeLabels={words?.themeLabels}

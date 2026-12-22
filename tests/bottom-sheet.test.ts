@@ -947,7 +947,7 @@ describe("BottomSheet: a picture before the title (Z-142)", () => {
     }));
 
     it("draws titlePicture before the title, aria-hidden, and the title alone names the sheet", async () => {
-        render(BottomSheet, { props: { isOpen: true, title: "Kvarnen", titlePicture: picture } });
+        render(BottomSheet, { props: { open: true, title: "Kvarnen", titlePicture: picture } });
         const dialog = await screen.findByRole("dialog", { name: "Kvarnen" });
         const box = dialog.querySelector<HTMLElement>("[data-sheet-title-picture]")!;
         expect(box).not.toBeNull();
@@ -961,7 +961,7 @@ describe("BottomSheet: a picture before the title (Z-142)", () => {
     });
 
     it("draws no picture box without it", async () => {
-        render(BottomSheet, { props: { isOpen: true, title: "Kvarnen" } });
+        render(BottomSheet, { props: { open: true, title: "Kvarnen" } });
         const dialog = await screen.findByRole("dialog", { name: "Kvarnen" });
         expect(dialog.querySelector("[data-sheet-title-picture]")).toBeNull();
     });
@@ -969,7 +969,7 @@ describe("BottomSheet: a picture before the title (Z-142)", () => {
 
 describe("BottomSheet: titleClass", () => {
     it("styles the title and keeps the aria-labelledby link", async () => {
-        render(BottomSheet, { props: { isOpen: true, title: "Spela", titleClass: "font-mono" } });
+        render(BottomSheet, { props: { open: true, title: "Spela", titleClass: "font-mono" } });
         const dialog = await screen.findByRole("dialog", { name: "Spela" });
         const heading = within(dialog).getByRole("heading", { name: "Spela" });
         expect(heading.className).toContain("font-mono");

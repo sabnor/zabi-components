@@ -53,14 +53,14 @@
 </script>
 
 <Dropdown
-    bind:isOpen
-    ariaLabel="Project actions"
+    bind:open={isOpen}
+    aria-label="Project actions"
     {menuRole}
     {presentation}
     {sheetTitle}
     selectedValue="rename"
     options={custom ? [] : options}
-    onOptionClick={choose}
+    onoptionclick={choose}
 >
     {#snippet trigger(props)}
         <button type="button" onclick={() => (isOpen = !isOpen)} {...props}>

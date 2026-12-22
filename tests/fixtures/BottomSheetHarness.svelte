@@ -51,7 +51,7 @@
     <button type="button" data-testid="opener" onclick={() => (open = true)}>Open filters</button>
     <output data-testid="state">{open ? "open" : "closed"}:{snap ?? "unset"}</output>
     <BottomSheet
-        bind:isOpen={open}
+        bind:open={open}
         bind:snap
         title="Filters"
         {description}

@@ -71,7 +71,7 @@
 {:else}
     <button type="button" data-testid="opener" onclick={() => (open = true)}>Open notes</button>
     <output data-testid="state">{open ? "open" : "closed"}</output>
-    <SlideUp bind:isOpen={open} {title} {swipeToClose} {onclick}>
+    <SlideUp bind:open={open} {title} {swipeToClose} {onclick}>
         <p>Fixes and small improvements.</p>
         <button type="button">Read more</button>
     </SlideUp>

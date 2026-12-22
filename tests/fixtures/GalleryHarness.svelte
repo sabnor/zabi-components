@@ -139,7 +139,7 @@
         <PhotoViewer
             {photos}
             bind:index
-            bind:isOpen={open}
+            bind:open={open}
             {actions}
             {portal}
             {label}

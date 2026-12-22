@@ -33,7 +33,7 @@
         <Text>Öppet till 23</Text>
     </Card>
 {:else if scenario === "link-label"}
-    <Card href="/pubs/1" ariaLabel="Öppna puben" target="_blank" rel="noopener" data-testid="card">Ikon</Card>
+    <Card href="/pubs/1" aria-label="Öppna puben" target="_blank" rel="noopener" data-testid="card">Ikon</Card>
 {:else if scenario === "tone"}
     <Card {tone} {fill} {onFill} {onclick} data-testid="card">{@render inside()}</Card>
 {:else if scenario === "nested"}

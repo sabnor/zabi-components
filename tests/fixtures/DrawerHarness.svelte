@@ -49,7 +49,7 @@
 
 {#snippet drawer()}
     <Drawer
-        bind:isOpen
+        bind:open={isOpen}
         title="Choose a project"
         data-testid="drawer"
         {side}
@@ -77,7 +77,7 @@
         {/if}
         {#if nesting === "modal-in-drawer"}
             <button type="button" onclick={() => (modalOpen = true)}>New project</button>
-            <Modal bind:isOpen={modalOpen} title="New project" portal>
+            <Modal bind:open={modalOpen} title="New project" portal>
                 <button type="button">Create</button>
             </Modal>
         {/if}
@@ -93,7 +93,7 @@
 <div data-testid="host">
     {#if nesting === "drawer-in-modal"}
         <button type="button" onclick={() => (modalOpen = true)}>Edit page</button>
-        <Modal bind:isOpen={modalOpen} title="Edit page">
+        <Modal bind:open={modalOpen} title="Edit page">
             <button type="button" onclick={() => (isOpen = true)}>Open projects</button>
             {@render drawer()}
         </Modal>

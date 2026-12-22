@@ -78,7 +78,7 @@ describe("Card tone", () => {
     });
 
     it("an interactive tinted card hovers with a veil of its own text colour, not a fill", () => {
-        render(Card, { tone: "accent", onclick: () => {}, ariaLabel: "x" });
+        render(Card, { tone: "accent", onclick: () => {}, "aria-label": "x" });
         const classes = classesOf(screen.getByRole("button"));
         expect(classes).toEqual(expect.arrayContaining(["relative", "after:bg-current", "after:rounded-[inherit]", "motion-reduce:after:transition-none"]));
         expect(classes).not.toContain("hover:bg-card-hover");

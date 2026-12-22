@@ -92,7 +92,7 @@ describe("SidebarShell", () => {
         expect(isOpen()).toBe("true");
     });
 
-    it("drawer: without drawerTitle the dialog is named by ariaLabel; a button of the app's own opens it too", async () => {
+    it("drawer: without drawerTitle the dialog is named by aria-label; a button of the app's own opens it too", async () => {
         screenWidth(false);
         const user = userEvent.setup();
         render(SidebarShellHarness, { mobile: "drawer", withTrigger: false });

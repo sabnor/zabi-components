@@ -481,9 +481,9 @@ describe("Drawer stacking with Modal", () => {
         0;
 
     it("lifts an in-place modal opened while a portalled drawer is open", async () => {
-        const modal = render(Modal, { props: { isOpen: false, title: "Confirm" } });
-        render(Drawer, { props: { isOpen: true, title: "Projects" } });
-        await modal.rerender({ isOpen: true });
+        const modal = render(Modal, { props: { open: false, title: "Confirm" } });
+        render(Drawer, { props: { open: true, title: "Projects" } });
+        await modal.rerender({ open: true });
 
         // The modal is earlier in the document, so only its z-index puts it on top.
         expect(precedes("Confirm", "Projects")).toBe(true);
@@ -495,10 +495,10 @@ describe("Drawer stacking with Modal", () => {
 
     it("lifts an in-place drawer opened while a portalled modal is open", async () => {
         const later = render(Drawer, {
-            props: { isOpen: false, title: "Projects", portal: false },
+            props: { open: false, title: "Projects", portal: false },
         });
-        render(Modal, { props: { isOpen: true, title: "Editor", portal: true } });
-        await later.rerender({ isOpen: true });
+        render(Modal, { props: { open: true, title: "Editor", portal: true } });
+        await later.rerender({ open: true });
 
         expect(precedes("Projects", "Editor")).toBe(true);
         expect(depth("Editor")).toBe(0);
@@ -507,11 +507,11 @@ describe("Drawer stacking with Modal", () => {
     });
 
     it("releases its place in the stack when it closes", async () => {
-        const first = render(Drawer, { props: { isOpen: true, title: "Projects" } });
+        const first = render(Drawer, { props: { open: true, title: "Projects" } });
         expect(depth("Projects")).toBe(0);
         first.unmount();
 
-        render(Modal, { props: { isOpen: true, title: "Alone" } });
+        render(Modal, { props: { open: true, title: "Alone" } });
         expect(depth("Alone")).toBe(0);
         expect(overlayOf("Alone").style.zIndex).toBe("");
     });

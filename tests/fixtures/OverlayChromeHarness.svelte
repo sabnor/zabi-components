@@ -23,18 +23,18 @@
 {/snippet}
 
 {#if kind === "sheet"}
-    <BottomSheet bind:isOpen={open} {title} lang="sv" footer={withFooter ? done : undefined}>
+    <BottomSheet bind:open={open} {title} lang="sv" footer={withFooter ? done : undefined}>
         {@render text()}
     </BottomSheet>
 {:else if kind === "drawer"}
-    <Drawer bind:isOpen={open} {title} lang="sv" footer={withFooter ? done : undefined}>
+    <Drawer bind:open={open} {title} lang="sv" footer={withFooter ? done : undefined}>
         {@render text()}
     </Drawer>
 {:else if kind === "slide" || kind === "slide-swipe"}
     <!-- Rendered in place, and takes no `lang` of its own. -->
     <div lang="sv">
         <SlideUp
-            bind:isOpen={open}
+            bind:open={open}
             {title}
             swipeToClose={kind === "slide-swipe"}
             footer={withFooter ? done : undefined}
@@ -44,7 +44,7 @@
     </div>
 {:else}
     <Modal
-        bind:isOpen={open}
+        bind:open={open}
         {title}
         lang="sv"
         fullScreen={kind === "modal-full" ? true : kind === "modal-mobile" ? "mobile" : false}
