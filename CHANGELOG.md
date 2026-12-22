@@ -14,8 +14,8 @@ Whenever token or CSS import API surface changes, include:
 
 This becomes 10.0.0. It removes what 9.2.0 and earlier versions marked deprecated: the older name of each prop that
 had two, and the members of the exported types that were never props. No token, `exports` path, string key or CSS
-output changes. Every removal but one has a replacement that already works in 9.2.0, so an app can move to the new
-names on 9.2.0 first and upgrade afterwards; the one is Dropdown's `aria-labelledby`, which is new here.
+output changes. Every removal has a replacement that already works in 9.2.0, so an app can move to the new names
+on 9.2.0 first and upgrade afterwards.
 `svelte-check` reports each old name still passed to a component in typed code.
 
 ### Breaking
@@ -92,9 +92,9 @@ The arguments are the same.
 element. An empty `aria-label` is no name on List, Dropdown, NavigationMenu, SidebarNavigation, SidebarPanel and
 SidebarShell, which fall back to the default in the last column, as in 9.2.0.
 
-Dropdown's `ariaLabelledby` was not marked deprecated in 9.2.0. It goes in the same release so that Dropdown has no
-camelCase ARIA prop left. `aria-labelledby` now names the pop-over list in place of `aria-label`, as `ariaLabelledby`
-did; until now the attribute landed on the wrapper `<div>`, where it named nothing.
+Dropdown's `ariaLabelledby` was deprecated in 9.2.0, which added `aria-labelledby` beside it. `aria-labelledby`
+names the pop-over list in place of `aria-label`, as `ariaLabelledby` did; before 9.2.0 the attribute landed on the
+wrapper `<div>`, where it named nothing.
 
 #### `className` is removed: use `class`
 
@@ -263,6 +263,8 @@ Each keeps working until the next major.
 
 - `isOpen` on the eight components above: use `open`.
 - `ariaLabel` on the nine components above: use `aria-label`.
+- `ariaLabelledby` on Dropdown: use `aria-labelledby`, which now names the pop-over list where it used to land on
+  the wrapper `<div>`.
 - The camelCase callbacks listed above (`onLogout`, `onSelect`, `onClose`, `onOptionClick` and the rest): use the
   lowercase names.
 
