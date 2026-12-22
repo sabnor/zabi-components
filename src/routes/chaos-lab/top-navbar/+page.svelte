@@ -86,7 +86,7 @@
                     { value: "profile", label: "Profile" },
                     { value: "sign-out", label: "Sign out" },
                 ]}
-                onOptionClick={() => (accountOpen = false)}
+                onoptionclick={() => (accountOpen = false)}
             >
                 {#snippet trigger(aria)}
                     <Button

@@ -36,8 +36,14 @@
         emptyStateActionLabel?: string;
         selectLabel?: string;
         closeLabel?: string;
+        onselect?: (item: SidebarPanelItem) => void;
+        /** @deprecated Use `onselect`. Removed in the next major. */
         onSelect?: (item: SidebarPanelItem) => void;
+        onclose?: () => void;
+        /** @deprecated Use `onclose`. Removed in the next major. */
         onClose?: () => void;
+        onemptystateaction?: () => void;
+        /** @deprecated Use `onemptystateaction`. Removed in the next major. */
         onEmptyStateAction?: () => void;
     }
 
@@ -59,11 +65,19 @@
         emptyStateActionLabel = "",
         selectLabel = "Select item",
         closeLabel = "Close panel",
-        onSelect,
-        onClose,
-        onEmptyStateAction,
+        onSelect: onSelectDeprecated,
+        onselect,
+        onClose: onCloseDeprecated,
+        onclose,
+        onEmptyStateAction: onEmptyStateActionDeprecated,
+        onemptystateaction,
         ...restProps
     }: Props = $props();
+
+    // The lowercase names are the props going forward; the code below reads the older ones.
+    const onSelect = $derived(onselect ?? onSelectDeprecated);
+    const onClose = $derived(onclose ?? onCloseDeprecated);
+    const onEmptyStateAction = $derived(onemptystateaction ?? onEmptyStateActionDeprecated);
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws

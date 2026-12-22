@@ -390,6 +390,8 @@ export interface SelectProps
     emptyStateTitle?: string;
     emptyStateDescription?: string;
     emptyStateActionLabel?: string;
+    onemptystateaction?: () => void;
+    /** @deprecated Use `onemptystateaction`. Removed in the next major. */
     onEmptyStateAction?: () => void;
     placeholder?: string;
     label?: string;
@@ -617,8 +619,6 @@ export interface ModalProps
     class?: string;
     children?: Snippet;
     footer?: Snippet;
-    /** @deprecated never accepted by the component; use `isOpen`. */
-    open?: boolean;
     /** @deprecated never accepted by the component; use `class`. */
     className?: string;
 }

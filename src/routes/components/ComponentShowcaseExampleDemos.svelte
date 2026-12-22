@@ -608,7 +608,7 @@
                         bind:open={dropdownDemoCOpen}
                         ariaLabel="Project actions"
                         options={dropdownDemoOptions}
-                        onOptionClick={() => (dropdownDemoCOpen = false)}
+                        onoptionclick={() => (dropdownDemoCOpen = false)}
                     >
                         {#snippet trigger(aria)}
                             <Button
@@ -1143,13 +1143,13 @@
                                     profileName="Alex Rivera"
                                     profileEmail="alex@northwind.app"
                                     bind:isLightMode={appShellAccountLightMode}
-                                    onThemeToggle={(next) =>
+                                    onthemetoggle={(next) =>
                                         (appShellAccountLightMode = next)}
-                                    onLogout={() =>
+                                    onlogout={() =>
                                         (appShellAccountPanelOpen = false)}
-                                    onAccount={() =>
+                                    onaccount={() =>
                                         (appShellAccountPanelOpen = false)}
-                                    onClose={() =>
+                                    onclose={() =>
                                         (appShellAccountPanelOpen = false)}
                                     variant="elevated"
                                 />
@@ -1169,11 +1169,11 @@
                                 profileEmail="alex@northwind.app"
                                 profileInitials="AR"
                                 bind:isLightMode={appShellLightMode}
-                                onProfileClick={toggleAppShellAccountPanel}
+                                onprofileclick={toggleAppShellAccountPanel}
                                 profilePanelOpen={appShellAccountPanelOpen}
                                 profilePanelControlsId={appShellAccountPanelId}
                                 profilePanel={appShellProfilePanel}
-                                onNavigate={(item, event) => {
+                                onnavigate={(item, event) => {
                                     event.preventDefault();
                                     appShellPath = item.href;
                                 }}
@@ -1248,7 +1248,7 @@
                                 items={sidebarNavItems}
                                 currentPath={sidebarPath}
                                 bind:searchValue={sidebarSearchValue}
-                                onNavigate={(item, event) => {
+                                onnavigate={(item, event) => {
                                     event.preventDefault();
                                     sidebarPath = item.href;
                                 }}
@@ -1269,13 +1269,13 @@
                                     profileName="Jane Doe"
                                     profileEmail="jane@example.com"
                                     bind:isLightMode={sidebarAccountLightMode}
-                                    onThemeToggle={(next) =>
+                                    onthemetoggle={(next) =>
                                         (sidebarAccountLightMode = next)}
-                                    onLogout={() =>
+                                    onlogout={() =>
                                         (sidebarAccountPanelOpen = false)}
-                                    onAccount={() =>
+                                    onaccount={() =>
                                         (sidebarAccountPanelOpen = false)}
-                                    onClose={() =>
+                                    onclose={() =>
                                         (sidebarAccountPanelOpen = false)}
                                     variant="plain"
                                 />
@@ -1294,15 +1294,15 @@
                                               item.id === selectedProjectId,
                                       )?.label || "Search projects"
                                     : "Search projects"}
-                                onSearchClick={() => {
+                                onsearchclick={() => {
                                     sidebarSearchPanelOpen =
                                         !sidebarSearchPanelOpen;
                                 }}
-                                onNavigate={(item, event) => {
+                                onnavigate={(item, event) => {
                                     event.preventDefault();
                                     sidebarPath = item.href;
                                 }}
-                                onProfileClick={toggleSidebarAccountPanel}
+                                onprofileclick={toggleSidebarAccountPanel}
                                 profilePanelOpen={sidebarAccountPanelOpen}
                                 profilePanelControlsId={sidebarAccountPanelId}
                                 profilePanel={sidebarProfilePanel}
@@ -1327,7 +1327,7 @@
                                         items={sidebarProjectItems}
                                         bind:searchValue={sidebarProjectSearch}
                                         bind:selectedItemId={selectedProjectId}
-                                        onClose={() => {
+                                        onclose={() => {
                                             sidebarSearchPanelOpen = false;
                                         }}
                                     />

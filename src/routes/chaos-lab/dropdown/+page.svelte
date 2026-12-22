@@ -57,7 +57,7 @@
             {placement}
             ariaLabel={label}
             options={list}
-            onOptionClick={() => (openById[id] = false)}
+            onoptionclick={() => (openById[id] = false)}
         >
             {#snippet trigger(aria)}
                 <Button size="sm" variant="outline" onclick={() => (openById[id] = !openById[id])} {...aria}>

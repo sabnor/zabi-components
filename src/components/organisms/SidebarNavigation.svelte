@@ -74,11 +74,23 @@
         emptyStateTitle?: string;
         emptyStateDescription?: string;
         emptyStateActionLabel?: string;
+        onnavigate?: (item: SidebarNavigationItem, event: MouseEvent) => void;
+        /** @deprecated Use `onnavigate`. Removed in the next major. */
         onNavigate?: (item: SidebarNavigationItem, event: MouseEvent) => void;
+        onsearchclick?: () => void;
+        /** @deprecated Use `onsearchclick`. Removed in the next major. */
         onSearchClick?: () => void;
+        onlogout?: () => void;
+        /** @deprecated Use `onlogout`. Removed in the next major. */
         onLogout?: () => void;
+        onthemetoggle?: (nextIsLightMode: boolean) => void;
+        /** @deprecated Use `onthemetoggle`. Removed in the next major. */
         onThemeToggle?: (nextIsLightMode: boolean) => void;
+        onemptystateaction?: () => void;
+        /** @deprecated Use `onemptystateaction`. Removed in the next major. */
         onEmptyStateAction?: () => void;
+        onprofileclick?: (event?: MouseEvent) => void;
+        /** @deprecated Use `onprofileclick`. Removed in the next major. */
         onProfileClick?: (event?: MouseEvent) => void;
         profilePanelOpen?: boolean;
         profilePanelControlsId?: string;
@@ -139,12 +151,18 @@
         emptyStateTitle = "Create your first navigation item",
         emptyStateDescription = "Add your first sidebar item so users can start navigating your product.",
         emptyStateActionLabel = "Add navigation item",
-        onNavigate,
-        onSearchClick,
-        onLogout,
-        onThemeToggle,
-        onEmptyStateAction,
-        onProfileClick,
+        onNavigate: onNavigateDeprecated,
+        onnavigate,
+        onSearchClick: onSearchClickDeprecated,
+        onsearchclick,
+        onLogout: onLogoutDeprecated,
+        onlogout,
+        onThemeToggle: onThemeToggleDeprecated,
+        onthemetoggle,
+        onEmptyStateAction: onEmptyStateActionDeprecated,
+        onemptystateaction,
+        onProfileClick: onProfileClickDeprecated,
+        onprofileclick,
         profilePanelOpen = false,
         profilePanelControlsId = "",
         profilePanel,
@@ -158,6 +176,14 @@
         label,
         ...restProps
     }: Props = $props();
+
+    // The lowercase names are the props going forward; the code below reads the older ones.
+    const onNavigate = $derived(onnavigate ?? onNavigateDeprecated);
+    const onSearchClick = $derived(onsearchclick ?? onSearchClickDeprecated);
+    const onLogout = $derived(onlogout ?? onLogoutDeprecated);
+    const onThemeToggle = $derived(onthemetoggle ?? onThemeToggleDeprecated);
+    const onEmptyStateAction = $derived(onemptystateaction ?? onEmptyStateActionDeprecated);
+    const onProfileClick = $derived(onprofileclick ?? onProfileClickDeprecated);
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws
@@ -632,9 +658,9 @@
         {showThemeToggle}
         {lightModeLabel}
         bind:isLightMode
-        {onLogout}
-        {onThemeToggle}
-        {onProfileClick}
+        onlogout={onLogout}
+        onthemetoggle={onThemeToggle}
+        onprofileclick={onProfileClick}
         {profilePanelOpen}
         {profilePanelControlsId}
         {profilePanel}

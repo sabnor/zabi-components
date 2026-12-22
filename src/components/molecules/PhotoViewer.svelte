@@ -1171,7 +1171,7 @@
                                         tone: action.tone,
                                         disabled: action.disabled,
                                     }))}
-                                    onOptionClick={(value) => {
+                                    onoptionclick={(value) => {
                                         const action = split.menu.find((candidate) => candidate.id === value);
                                         if (!action || action.disabled) return;
                                         menuOpen = false;

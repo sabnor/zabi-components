@@ -201,7 +201,7 @@ describe("zabi-components/types", () => {
                 .get(name)!
                 .members.filter((member) => member.deprecated)
                 .map((member) => member.name);
-        expect(deprecated("Modal")).toEqual(expect.arrayContaining(["open", "className"]));
+        expect(deprecated("Modal")).toEqual(expect.arrayContaining(["isOpen", "className"]));
         expect(deprecated("Tooltip")).toEqual(
             expect.arrayContaining(["position", "className"]),
         );

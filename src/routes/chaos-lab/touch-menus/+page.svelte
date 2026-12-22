@@ -96,7 +96,7 @@
                 bind:open={popoverOpen}
                 ariaLabel="Besök"
                 options={actions}
-                onOptionClick={(value) => {
+                onoptionclick={(value) => {
                     lastAction = String(value);
                     popoverOpen = false;
                 }}
@@ -113,7 +113,7 @@
                 ariaLabel="Besök"
                 sheetTitle="Besöket på Kvarnen"
                 options={actions}
-                onOptionClick={(value) => {
+                onoptionclick={(value) => {
                     if (value === "copy") return;
                     lastAction = String(value);
                     sheetOpen = false;
@@ -130,7 +130,7 @@
                 presentation="auto"
                 ariaLabel="Mer"
                 options={actions}
-                onOptionClick={(value) => {
+                onoptionclick={(value) => {
                     lastAction = String(value);
                     autoOpen = false;
                 }}

@@ -86,7 +86,7 @@
         bind:open={() => open[id] ?? false, (value) => (open[id] = value)}
         ariaLabel="Actions"
         options={actions}
-        onOptionClick={() => (open[id] = false)}
+        onoptionclick={() => (open[id] = false)}
     >
         {#snippet trigger(aria)}
             <Button size="sm" variant="outline" onclick={() => (open[id] = !open[id])} {...aria}>Actions</Button>

@@ -91,6 +91,8 @@
          * focusable so its description can be read.
          */
         options?: DropdownOption[];
+        onoptionclick?: (value: string | number) => void;
+        /** @deprecated Use `onoptionclick`. Removed in the next major. */
         onOptionClick?: (value: string | number) => void;
         trigger: Snippet<[DropdownTriggerProps]>;
         /** Rendered in the popup above the menu/listbox, outside its role (e.g. a search field). */
@@ -117,12 +119,16 @@
         menuRole = 'menu',
         selectedValue = null,
         options = [],
-        onOptionClick,
+        onOptionClick: onOptionClickDeprecated,
+        onoptionclick,
         trigger,
         header,
         children,
         ...restProps
     }: Props = $props();
+
+    // The lowercase names are the props going forward; the code below reads the older ones.
+    const onOptionClick = $derived(onoptionclick ?? onOptionClickDeprecated);
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws

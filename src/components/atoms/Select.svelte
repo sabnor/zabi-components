@@ -120,6 +120,8 @@
         /** An error under the field. It marks the field invalid and is announced; it wins over `variant` and `message`. */
         error?: string;
         onchange?: (event: Event) => void;
+        onemptystateaction?: () => void;
+        /** @deprecated Use `onemptystateaction`. Removed in the next major. */
         onEmptyStateAction?: () => void;
         /** Ids of other elements that describe the field. The hint and the message are added after them. */
         "aria-describedby"?: string | null;
@@ -155,10 +157,14 @@
         hint = "",
         error = "",
         onchange,
-        onEmptyStateAction,
+        onEmptyStateAction: onEmptyStateActionDeprecated,
+        onemptystateaction,
         "aria-describedby": describedBy,
         ...restProps
     }: Props = $props();
+
+    // The lowercase names are the props going forward; the code below reads the older ones.
+    const onEmptyStateAction = $derived(onemptystateaction ?? onEmptyStateActionDeprecated);
 
     /** The defaults, then a provider's words, then `strings`, then the older props where they are set. */
     const provided = zabiStringsFor("select");
@@ -526,7 +532,7 @@
         bind:open={isOpen}
         placement="bottom-start"
         selectedValue={value}
-        onOptionClick={handleOptionClick}
+        onoptionclick={handleOptionClick}
         ariaLabel={strings?.listLabel || label || (restProps["aria-label"] as string | undefined) || text.listLabel}
         ariaLabelledby={strings?.listLabel || label ? undefined : (restProps["aria-labelledby"] as string | undefined)}
         menuRole="listbox"

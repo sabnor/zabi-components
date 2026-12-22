@@ -35,6 +35,8 @@
         showThemeToggle?: boolean;
         showLogout?: boolean;
         isLightMode?: boolean;
+        onthemetoggle?: (nextIsLightMode: boolean) => void;
+        /** @deprecated Use `onthemetoggle`. Removed in the next major. */
         onThemeToggle?: (nextIsLightMode: boolean) => void;
         /**
          * `"two"` (the default): the theme row flips `isLightMode` and calls
@@ -45,6 +47,8 @@
          */
         themeModes?: "two" | "three";
         /** With `themeModes="three"`: called with the mode the row has switched to. */
+        onthememodechange?: (mode: ThemeMode) => void;
+        /** @deprecated Use `onthememodechange`. Removed in the next major. */
         onThemeModeChange?: (mode: ThemeMode) => void;
         /**
          * With `themeModes="three"`: the `localStorage` key the choice is kept
@@ -53,8 +57,14 @@
         themeStorageKey?: string | null;
         /** Every word the panel says by itself, for another language. `logoutLabel` is its own prop. */
         strings?: Partial<SidebarAccountPanelStrings>;
+        onlogout?: () => void;
+        /** @deprecated Use `onlogout`. Removed in the next major. */
         onLogout?: () => void;
+        onaccount?: () => void;
+        /** @deprecated Use `onaccount`. Removed in the next major. */
         onAccount?: () => void;
+        onclose?: () => void;
+        /** @deprecated Use `onclose`. Removed in the next major. */
         onClose?: () => void;
         widthClass?: string;
         variant?: "plain" | "elevated";
@@ -70,18 +80,30 @@
         showThemeToggle = true,
         showLogout = true,
         isLightMode = $bindable<Exclude<Props["isLightMode"], undefined>>(),
-        onThemeToggle,
+        onThemeToggle: onThemeToggleDeprecated,
+        onthemetoggle,
         themeModes = "two",
-        onThemeModeChange,
+        onThemeModeChange: onThemeModeChangeDeprecated,
+        onthememodechange,
         themeStorageKey,
         strings,
-        onLogout,
-        onAccount,
-        onClose,
+        onLogout: onLogoutDeprecated,
+        onlogout,
+        onAccount: onAccountDeprecated,
+        onaccount,
+        onClose: onCloseDeprecated,
+        onclose,
         widthClass = "w-[320px]",
         variant = "plain",
         ...restProps
     }: Props = $props();
+
+    // The lowercase names are the props going forward; the code below reads the older ones.
+    const onThemeToggle = $derived(onthemetoggle ?? onThemeToggleDeprecated);
+    const onThemeModeChange = $derived(onthememodechange ?? onThemeModeChangeDeprecated);
+    const onLogout = $derived(onlogout ?? onLogoutDeprecated);
+    const onAccount = $derived(onaccount ?? onAccountDeprecated);
+    const onClose = $derived(onclose ?? onCloseDeprecated);
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws
@@ -210,8 +232,8 @@
         showSearch={false}
         items={items}
         bind:selectedItemId={selectedItemId}
-        onSelect={handleSelect}
-        onClose={onClose}
+        onselect={handleSelect}
+        onclose={onClose}
     />
 </div>
 

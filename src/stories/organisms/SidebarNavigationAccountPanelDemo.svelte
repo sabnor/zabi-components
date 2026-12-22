@@ -102,10 +102,10 @@
         profileName={profileName}
         profileEmail={profileEmail}
         bind:isLightMode={isLightMode}
-        onThemeToggle={(nextIsLightMode) => (isLightMode = nextIsLightMode)}
-        onLogout={() => closeAccountPanel()}
-        onAccount={() => closeAccountPanel()}
-        onClose={closeAccountPanel}
+        onthemetoggle={(nextIsLightMode) => (isLightMode = nextIsLightMode)}
+        onlogout={() => closeAccountPanel()}
+        onaccount={() => closeAccountPanel()}
+        onclose={closeAccountPanel}
         {themeModes}
         themeStorageKey={themeModes === "three" ? null : undefined}
         strings={swedish ? swedishPanel : undefined}
@@ -140,7 +140,7 @@
         ariaLabel={swedish ? "Sidomeny" : undefined}
         logoutLabel={swedish ? "Logga ut" : undefined}
         lightModeLabel={swedish ? "Ljust läge" : undefined}
-        onProfileClick={toggleAccountPanel}
+        onprofileclick={toggleAccountPanel}
         profilePanelOpen={isAccountPanelOpen}
         profilePanelControlsId={accountPanelId}
         profilePanel={accountPanel}

@@ -59,7 +59,7 @@
         {presentation}
         ariaLabel="Project actions"
         options={custom ? [] : options}
-        onOptionClick={choose}
+        onoptionclick={choose}
     >
         {#snippet trigger(aria)}
             <Button
