@@ -126,8 +126,10 @@ describe("the home page on the server", () => {
         const lastH2 = main.lastIndexOf("<h2");
         expect(filled[0].index).toBeLessThan(firstH2);
         expect(filled[1].index).toBeGreaterThan(lastH2);
-        // "Get started" is the header's and the quick start's, not a second button here.
-        expect(main.match(/>\s*Get started\s*</g)).toHaveLength(1);
+        // The quick start's link says where it goes; it is not a second "Get started" action.
+        expect(main).not.toMatch(/>\s*Get started\s*</);
+        const guide = [...main.matchAll(/<a\s[^>]*href="\/docs"[^>]*>([\s\S]*?)<\/a>/g)].map((match) => readable_(match[1]).trim());
+        expect(guide).toEqual(["Read the setup guide"]);
     });
 
     it("gives the install command as the quieter second action, in the opening and the closing", () => {
@@ -155,7 +157,7 @@ describe("the home page on the server", () => {
         for (const claim of [
             "About 95 components in one npm package",
             "Three runtime dependencies",
-            "Declares SvelteKit 2 and 3 as peers",
+            "declares SvelteKit 2 and 3 as peers",
             "--strict",
             "the built-in words",
             "44 by 44px",
@@ -240,6 +242,25 @@ describe("links on the home page", () => {
         const stale = links.V10_PENDING_FILES.filter((file) => exists(file));
         expect(missing, "files that are not in the repository").toEqual([]);
         expect(stale, "these exist now: take them out of V10_PENDING_FILES").toEqual([]);
+    });
+
+    it("every link to a folder in the repository names a folder that is there", () => {
+        const prefix = `${content.GITHUB_URL}/tree/main/`;
+        const folders = hrefs().filter((href) => href.startsWith(prefix)).map((href) => href.slice(prefix.length));
+        expect(folders).toContain("playwright");
+        expect(folders.filter((folder) => !exists(folder))).toEqual([]);
+    });
+
+    it("the results page is described and linked exactly when the route is in the site", () => {
+        const built = exists(`src/routes${links.A11Y_RESULTS_PATH}/+page.svelte`);
+        expect(links.A11Y_RESULTS_LIVE, "the route exists: set A11Y_RESULTS_LIVE in v10-links.ts, and check the paragraph against the page").toBe(built);
+        const linked = hrefs().includes(links.A11Y_RESULTS_PATH);
+        expect(linked).toBe(links.A11Y_RESULTS_LIVE);
+        const text = readable_(body);
+        if (links.A11Y_RESULTS_LIVE) expect(text).toContain("automated and keyboard results");
+        else expect(text).not.toContain("results");
+        // Said either way: no person has done the manual part.
+        expect(text).toContain("with a screen reader or on a physical phone");
     });
 
     it("every link that leaves the site says it opens a new tab, and is safe to", () => {

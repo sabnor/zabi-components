@@ -30,10 +30,14 @@ export const ABOUT_COUNT = "about 95";
 
 /** A file in the repository, as a link to GitHub. */
 export const repoFile = (file: string) => `${GITHUB_URL}/blob/main/${file}`;
+/** A folder in the repository, as a link to GitHub. */
+export const repoFolder = (folder: string) => `${GITHUB_URL}/tree/main/${folder}`;
 
 export interface Layer {
     id: ComponentMetadata["category"];
     title: string;
+    /** The link to the whole layer in the catalog. */
+    allLabel: string;
     summary: string;
     names: string[];
     /** The names the home page shows for the layer; the catalog index lists them all. */
@@ -59,6 +63,7 @@ export const layers: Layer[] = [
     {
         id: "atoms",
         title: "Atoms",
+        allLabel: "All atoms",
         summary:
             "Single controls and text: buttons, inputs, number fields, checkboxes, badges, tables and tooltips.",
         names: namesFor("atoms"),
@@ -84,6 +89,7 @@ export const layers: Layer[] = [
     {
         id: "molecules",
         title: "Molecules",
+        allLabel: "All molecules",
         summary:
             "Atoms combined into patterns: form fields, date ranges, file upload, pagination, modals, charts and toasts.",
         names: namesFor("molecules"),
@@ -109,6 +115,7 @@ export const layers: Layer[] = [
     {
         id: "organisms",
         title: "Organisms",
+        allLabel: "All organisms",
         summary:
             "Whole regions of an app: a top navigation bar, a sidebar with search and an account panel, and an app shell for phone layouts.",
         names: namesFor("organisms"),
@@ -190,7 +197,7 @@ export const phoneBehaviours: Guarantee[] = [
     },
     {
         title: "Touch targets",
-        body: "On a touch screen a control takes a press across 44 by 44px. Nothing changes for a mouse.",
+        body: "On a touch screen a control can be pressed anywhere in an area of at least 44 by 44px, even when it looks smaller. With a mouse nothing changes.",
     },
     {
         title: "A control for every gesture",
@@ -214,19 +221,19 @@ export const phoneBehaviours: Guarantee[] = [
 export const limits: Guarantee[] = [
     {
         title: "No data grid",
-        body: "Table is a styled table with sortable headers and row selection. It has no column definitions, filtering, column resizing or virtualisation.",
+        body: "Table is a styled table with sortable headers and row selection. It has no column definitions, filtering, column resizing or virtualization.",
     },
     {
         title: "No translations",
         body: "The built-in words are English. You supply them for any other language.",
     },
     {
-        title: "No review from outside",
-        body: "The checks are automated. No person has gone through the components with a screen reader or on a physical phone.",
+        title: "Not tested by hand",
+        body: "The checks are automated. Nobody has gone through the components with a screen reader or on a physical phone, and nobody outside the project has reviewed them.",
     },
     {
         title: "Right-to-left is not checked",
-        body: "The styles use logical properties, but no component has been checked in a right-to-left layout.",
+        body: "Some styles use logical properties and others still use left and right. No component has been checked in a right-to-left layout.",
     },
 ];
 
@@ -237,7 +244,7 @@ export const guarantees: Guarantee[] = [
     },
     {
         title: "Keyboard",
-        body: "RadioGroup moves with the arrow keys, and Dropdown handles arrows, Home, End and Escape, so the keyboard work that is easy to skip is already done.",
+        body: "RadioGroup moves with the arrow keys, and Dropdown handles arrows, Home, End and Escape.",
     },
     {
         title: "Focus",
@@ -245,7 +252,7 @@ export const guarantees: Guarantee[] = [
     },
     {
         title: "Server rendering",
-        body: "Components render in SvelteKit on the server. Browser-only APIs are guarded so pages hydrate cleanly.",
+        body: "Components render in SvelteKit on the server. Browser-only APIs are guarded so nothing reads window or document on the server.",
     },
     {
         title: "Types",
@@ -253,7 +260,7 @@ export const guarantees: Guarantee[] = [
     },
     {
         title: "Dark mode",
-        body: "Every color token has a dark value. Add the dark class to the html element and the whole interface follows.",
+        body: "Every semantic color token has a dark value. Add the dark class to the html element and the whole interface follows.",
     },
 ];
 
@@ -261,11 +268,13 @@ export const quickStart = [
     {
         title: "Install the package",
         language: "bash",
+        copyLabel: "Copy install command",
         code: INSTALL_COMMAND,
     },
     {
         title: "Import the theme in your global CSS",
         language: "css",
+        copyLabel: "Copy CSS imports",
         code: `@import "tailwindcss";
 @import "zabi-components/theme-only";
 @import "zabi-components/theme-dark-only";`,
@@ -273,6 +282,7 @@ export const quickStart = [
     {
         title: "Use a component",
         language: "svelte",
+        copyLabel: "Copy component example",
         code: `<script lang="ts">
   import { Button, Input } from "zabi-components";
   let name = $state("");

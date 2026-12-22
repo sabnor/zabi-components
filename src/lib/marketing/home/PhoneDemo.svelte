@@ -48,7 +48,7 @@
             <div class="space-y-4 p-4">
                 <Select label="Where" options={tables} bind:value={table} />
                 <Text size="sm" tone="description" aria-live="polite">
-                    {time ? `Booked for ${time}.` : "No time chosen yet."}
+                    {time ? `Time chosen: ${time}.` : "No time chosen yet."}
                 </Text>
             </div>
             <StickyActionBar label="Booking" class="mt-auto">

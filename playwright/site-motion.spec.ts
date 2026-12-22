@@ -96,8 +96,8 @@ test.describe("reduced motion", () => {
         await gotoHydrated(page, "/");
         for (const name of [
             /^Svelte components built for phone screens/,
-            "The phone details are handled inside the components.",
-            "A brand color that fails contrast stops the build.",
+            "Phone details are handled in the components.",
+            "A brand color that fails contrast can stop the build.",
             "Replace the built-in words from one place.",
             "Update one package, not copied files.",
             "The details you would otherwise write yourself.",
@@ -140,7 +140,7 @@ test.describe("reduced motion", () => {
                 return start(update);
             }) as typeof document.startViewTransition;
         });
-        await page.getByRole("link", { name: "Get started" }).click();
+        await page.getByRole("link", { name: "Read the setup guide" }).click();
         await expect(page.getByRole("heading", { level: 1, name: "Get started" })).toBeVisible();
         expect(await page.evaluate(() => (window as unknown as { transitions: number }).transitions)).toBe(0);
     });
@@ -154,7 +154,7 @@ test("nothing is hidden while the scripts are still loading", async ({ page }) =
     // The entrance is CSS and has run by now; reveals further down are
     // scroll-driven, so each block is checked where a reader would see it.
     for (const name of [
-        "The phone details are handled inside the components.",
+        "Phone details are handled in the components.",
         "Replace the built-in words from one place.",
         "The details you would otherwise write yourself.",
         "Small parts that add up to whole screens.",
@@ -314,7 +314,7 @@ test.describe("with motion", () => {
                 return start(update);
             }) as typeof document.startViewTransition;
         });
-        await page.getByRole("link", { name: "Get started" }).click();
+        await page.getByRole("link", { name: "Read the setup guide" }).click();
         await expect(page).toHaveURL(/\/docs$/);
         await expect(page.getByRole("heading", { level: 1, name: "Get started" })).toBeVisible();
         expect(await page.evaluate(() => (window as unknown as { transitions: number }).transitions)).toBe(1);

@@ -37,10 +37,12 @@
         phoneBehaviours,
         quickStart,
         repoFile,
+        repoFolder,
         stringsSnippet,
     } from "$lib/marketing/content";
     import { pointerDepth } from "$lib/marketing/motion";
     import {
+        A11Y_RESULTS_LIVE,
         A11Y_RESULTS_PATH,
         AGENT_DOCS_COMMAND,
         CODEMOD_COMMAND,
@@ -60,7 +62,7 @@
 <Seo
     library
     title="Zabi Components: Svelte components built for phone screens"
-    description={`${aboutCount} Svelte components in one npm package, for SvelteKit apps used on phones. Touch-sized controls, replaceable built-in words and a theme generator that checks contrast.`}
+    description={`${aboutCount} Svelte components for SvelteKit apps used on phones: 44px touch targets, replaceable built-in words and a theme generator that checks contrast.`}
 />
 
 <svelte:head>
@@ -135,9 +137,10 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                         data-zabi-entrance="rise"
                         style="--zabi-reveal-index: 1"
                     >
-                        {aboutCount} components in one npm package. Controls are 44px or more on touch
-                        screens, the built-in words can be replaced from one place, and the theme
-                        generator can fail your build when a color pair falls below WCAG AA.
+                        {aboutCount} components in one npm package. Touch targets are at least 44px on
+                        touch screens, with the few exceptions listed in a test, the built-in words can
+                        be replaced from one place, and the theme generator can fail your build when a
+                        text and background pair is below WCAG AA.
                     </Text>
 
                     <div
@@ -157,9 +160,10 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                     >
                         <li><Badge variant="neutral">v{VERSION}</Badge></li>
                         <li><Badge variant="neutral">MIT license</Badge></li>
-                        <li><Badge variant="neutral">Three runtime dependencies</Badge></li>
+                        <li><Badge variant="neutral">3 runtime dependencies</Badge></li>
                         <li><Badge variant="neutral">Svelte 5.43.8 or newer</Badge></li>
-                        <li><Badge variant="neutral">Declares SvelteKit 2 and 3 as peers</Badge></li>
+                        <li><Badge variant="neutral">SvelteKit 2 and 3</Badge></li>
+                        <li><Badge variant="neutral">Tailwind CSS 4 or the built CSS file</Badge></li>
                     </ul>
                 </div>
 
@@ -194,8 +198,8 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
             <Container class="{band} {gutter}">
                 {@render intro(
                     "phone-title",
-                    "The phone details are handled inside the components.",
-                    "Each of these is measured in automated browser tests. Try the screen: the button opens a sheet, and on a phone the list does too.",
+                    "Phone details are handled in the components.",
+                    "Each behavior listed below is measured by a browser test in the repository's playwright folder. Try the demo: the button opens a sheet, and on a phone the list does too.",
                 )}
                 <div class="mt-10 grid items-start gap-10 lg:mt-14 lg:grid-cols-12">
                     <div class="lg:col-span-5" data-zabi-reveal="scale">
@@ -211,11 +215,13 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                         </ul>
                         <Text tone="description" class="mt-6 max-w-lg">
                             Safe areas apply once your page asks for them with
-                            <code>viewport-fit=cover</code>. The few controls that stay under 44px are
-                            listed in the test, each with its reason:
+                            <code>viewport-fit=cover</code>. The few controls whose touch target stays
+                            under 44px are listed in the test, each with its reason:
                             {@render outInline(repoFile("playwright/touch-targets.spec.ts"), "the touch target test")}.
+                            The other tests are in
+                            {@render outInline(repoFolder("playwright"), "the playwright folder")}.
                         </Text>
-                        <ul class="m-0 mt-2 flex list-none flex-wrap gap-x-6 p-0" aria-label="The components in the frame">
+                        <ul class="m-0 mt-2 flex list-none flex-wrap gap-x-6 p-0" aria-label="Components in the demo">
                             <li>{@render go("/components/AppShell", "AppShell")}</li>
                             <li>{@render go("/components/BottomSheet", "BottomSheet")}</li>
                             <li>{@render go("/components/Select", "Select")}</li>
@@ -231,12 +237,12 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                 <div class="lg:col-span-6">
                     {@render intro(
                         "theming-title",
-                        "A brand color that fails contrast stops the build.",
-                        "The theme generator makes a light and a dark theme from your brand color and checks every guarded color pair against WCAG AA in both. With --strict it exits with an error when a pair misses.",
+                        "A brand color that fails contrast can stop the build.",
+                        "The theme generator makes a light and a dark theme from your brand color and checks each text and background pair the components use against WCAG AA in both. With --strict it exits with an error when a pair is below AA.",
                     )}
                     <div class="mt-8 space-y-4" data-zabi-reveal="rise">
                         <CodeBlock compact language="bash" code={THEME_COMMAND} copyLabel="Copy theme command" />
-                        <Text size="sm" tone="description">What it prints for a pair that misses:</Text>
+                        <Text size="sm" tone="description">What it prints for a pair below AA:</Text>
                         <CodeBlock compact language="text" code={THEME_WARNING} showCopyButton={false} />
                         <Text tone="description">
                             The library's own colors go through the same check every time it is built.
@@ -256,7 +262,7 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                 {@render intro(
                     "strings-title",
                     "Replace the built-in words from one place.",
-                    "The words a component says by itself, shown or only read out, come from one typed provider around your app. It is rendered on the server, so the first response is already in your language.",
+                    "Nearly all the words a component says by itself, shown or only read out, come from one typed provider around your app. The names of regions, such as a sidebar's, are set on the component. The provider is rendered on the server, so the first response is already in your language.",
                 )}
                 <div class="mt-10 grid items-start gap-8 lg:mt-14 lg:grid-cols-2">
                     <div data-zabi-reveal="scale">
@@ -266,8 +272,8 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                         <CodeBlock language="svelte" code={stringsSnippet} copyLabel="Copy provider code" />
                         <Text tone="description">
                             The defaults are English and no translations ship with the library. The Swedish
-                            here was written for this demo. A test renders the components with every
-                            word replaced and fails if an English default is still said:
+                            here was written for this demo. A test renders each component that reads the
+                            provider with every word replaced, and fails if an English default is still said:
                             {@render outInline(repoFile("tests/strings-guard.test.ts"), "the strings test")}.
                         </Text>
                     </div>
@@ -287,8 +293,8 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                     <Card size="lg" reveal="rise" revealIndex={0} class="min-w-0 space-y-4">
                         <Heading level={3} size={4}>Version 10 has a codemod</Heading>
                         <Text tone="description">
-                            It rewrites the prop names that version 10 removes, so you do not rename them
-                            by hand.
+                            It renames the removed props wherever it can follow a component to its import,
+                            and lists the lines it leaves to you, such as Modal's onclick.
                         </Text>
                         <CodeBlock compact language="bash" code={CODEMOD_COMMAND} copyLabel="Copy codemod command" />
                         {@render out(MIGRATING_URL, "Migration guide for version 10")}
@@ -304,7 +310,7 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                         </Text>
                     </Card>
                     <Card size="lg" reveal="rise" revealIndex={2} class="min-w-0 space-y-4">
-                        <Heading level={3} size={4}>What a release may change is written down</Heading>
+                        <Heading level={3} size={4}>Release rules are written down</Heading>
                         <Text tone="description">
                             Published token names are only added: a test keeps the list and fails when one
                             goes missing.
@@ -333,13 +339,20 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                     {/each}
                 </ul>
                 <Text tone="description" class="mt-8 max-w-lg" data-zabi-reveal="rise">
-                    Each component has automated and keyboard results, with the known failures listed.
-                    The screen reader and real phone columns say “Not tested”, because nobody has
-                    done that yet.
+                    {#if A11Y_RESULTS_LIVE}
+                        Each component has automated and keyboard results, with the known failures listed.
+                        Nobody has yet gone through the components with a screen reader or on a physical
+                        phone, and the results say so.
+                    {:else}
+                        The checks behind these are automated. Nobody has yet gone through the components
+                        with a screen reader or on a physical phone.
+                    {/if}
                 </Text>
-                <div class="mt-2" data-zabi-reveal="rise">
-                    {@render go(A11Y_RESULTS_PATH, "Results for each component")}
-                </div>
+                {#if A11Y_RESULTS_LIVE}
+                    <div class="mt-2" data-zabi-reveal="rise">
+                        {@render go(A11Y_RESULTS_PATH, "Results for each component")}
+                    </div>
+                {/if}
             </Container>
         </section>
 
@@ -374,7 +387,7 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                             "Three layers, so you can start as small as you like. Take a single button, or drop in a complete sidebar already built from those same buttons.",
                         )}
                         <div class="mt-4">
-                            {@render go("/components", "See every component with props and examples")}
+                            {@render go("/components", "Browse components")}
                         </div>
                     </div>
                 </div>
@@ -396,7 +409,7 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                                 {#if layer.featured.length < layer.names.length}
                                     <div class="more mt-4">
                                         <Button href={`/components#group-${layer.id}`} variant="text" class="-mx-2">
-                                            All {layer.title.toLowerCase()}
+                                            {layer.allLabel}
                                             <ArrowRight size={14} class="arrow shrink-0" aria-hidden="true" />
                                         </Button>
                                     </div>
@@ -445,7 +458,7 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                     {/each}
                 </ul>
                 <div class="mt-6" data-zabi-reveal="rise">
-                    {@render out(repoFile("docs/GAPS.md"), "Gaps reported by apps, and their status")}
+                    {@render out(repoFile("docs/GAPS.md"), "Gaps that apps have reported")}
                 </div>
             </Container>
         </section>
@@ -460,7 +473,7 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                         "Import the theme CSS once in your global stylesheet. That is what gives the token classes their values. The setup guide goes on to theming and dark mode.",
                     )}
                     <div class="mt-4">
-                        {@render go("/docs", "Get started")}
+                        {@render go("/docs", "Read the setup guide")}
                     </div>
                 </div>
                 <div class="relative lg:col-span-8">
@@ -480,7 +493,7 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                                         compact={!step.code.includes("\n")}
                                         language={step.language}
                                         code={step.code}
-                                        copyLabel={`Copy ${step.language} code`}
+                                        copyLabel={step.copyLabel}
                                     />
                                 </div>
                             </li>
@@ -500,7 +513,7 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                             <Heading level={2} variant="display" fluid id="cta-title">Start with one component.</Heading>
                             <Text size="lg" class="mt-5 max-w-lg">
                                 Every component page lists its props and variants, with examples you can
-                                copy into your app. MIT licensed and free.
+                                copy into your app. MIT licensed.
                             </Text>
                         </div>
                         <div class="flex flex-col items-start gap-4 lg:col-span-5 lg:items-end">
