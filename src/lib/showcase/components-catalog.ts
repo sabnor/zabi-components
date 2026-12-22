@@ -4948,6 +4948,20 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Runs when an option is chosen.",
                     },
                     {
+                        name: "onclose",
+                        type: "(detail: { reason: 'escape' | 'outside' | 'tab' | 'backdrop' | 'close-button' | 'swipe' }) => void",
+                        required: false,
+                        description:
+                            "Called when the menu closes itself, with what the user did: Escape, a press outside, Tab out of the list, or in a sheet the backdrop, the close button or a swipe. Not called when you set open yourself, which is what the handler of an item does. With a one-way open={value}, write the close back here. The type of reason is DropdownCloseReason.",
+                    },
+                    {
+                        name: "returnFocus",
+                        type: "HTMLElement | string | (() => HTMLElement | string | false | null | undefined) | false | null",
+                        required: false,
+                        description:
+                            "Where focus goes when the menu closes with focus in it, instead of back to the trigger: an element, a CSS selector, or a function returning either, called once the menu has closed and the page has been updated. false leaves focus alone. A target that cannot take focus falls back to the trigger. Focus the handler of an item has already moved is left where it is.",
+                    },
+                    {
                         name: "topLayer",
                         type: "boolean",
                         required: false,
@@ -4968,6 +4982,16 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         description:
                             "Options with an icon, a danger tone, and a description that explains a disabled item",
                         code: 'const options = [\n  { value: "edit", label: "Edit", icon: Pencil },\n  { value: "archive", label: "Archive", icon: Archive, disabled: true, description: "Only an owner can archive a project." },\n  { value: "delete", label: "Delete", icon: Trash2, tone: "danger" },\n];\n\n&lt;Dropdown bind:open={isOpen} {options} onoptionclick={choose}&gt;\n  {#snippet trigger(aria)}\n    &lt;Button text="Project actions" onclick={() => (isOpen = !isOpen)} {...aria} /&gt;\n  {/snippet}\n&lt;/Dropdown&gt;',
+                    },
+                    {
+                        title: "Knowing that it closed",
+                        description:
+                            "onclose is called when the menu closes itself; with a one-way open it is where the close is written back",
+                        code: `<Dropdown open={isOpen} aria-label="Row actions" {options} onoptionclick={run} onclose={() => (isOpen = false)}>
+    {#snippet trigger(aria)}
+        <Button onclick={() => (isOpen = !isOpen)} {...aria}>Actions</Button>
+    {/snippet}
+</Dropdown>`,
                     },
                 ],
             },
@@ -5707,6 +5731,13 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "CSS selector, looked up inside the panel, of the control that takes focus on open. Without it, or with no match, the first control does. A control inside that has already taken focus when the overlay opens (a search field that focuses itself) keeps it.",
                     },
                     {
+                        name: "returnFocus",
+                        type: "HTMLElement | string | (() => HTMLElement | string | false | null | undefined) | false | null",
+                        required: false,
+                        description:
+                            "Where focus goes when the modal closes, instead of back to what opened it: an element, a CSS selector, or a function returning either, called as it closes, once the page has been updated, so a row that was just added can be found. false leaves focus alone, for you to place. A target that is missing, hidden, disabled or inert falls back to the opener, then to the element with the opener's id, then to the nearest ancestor of the opener that can hold focus (a region with tabindex=-1); while another modal overlay is open, focus stays inside it. The type is ReturnFocusTarget.",
+                    },
+                    {
                         name: "role",
                         type: "'dialog' | 'alertdialog'",
                         required: false,
@@ -5739,11 +5770,26 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Fills the screen (100dvh, no rounding) for a long form on a phone: true at every width, 'mobile' below 768px with the usual dialog from there up. The title and close button stay at the top and the footer at the bottom, inside the safe areas, and the content scrolls between them.",
                     },
                     {
+                        name: "presentation",
+                        type: "'auto' | 'dialog' | 'sheet'",
+                        required: false,
+                        defaultValue: "dialog",
+                        description:
+                            "How it is shown. dialog: the dialog. sheet: in a BottomSheet as tall as its content, with its grip, swipe down to close (when dismissible), safe areas, keyboard handling and reduced motion. auto: a sheet on a phone (a touch screen narrower than 640px), the dialog everywhere else, the rule Select uses. Decided each time it opens and kept while it is open, so a resize does not swap one for the other. On the server auto is the dialog, and a modal that was open in the server's markup stays a dialog until it is closed. In a sheet size does nothing, fullScreen makes the sheet full height, and onclose may report swipe. The type is ModalPresentation.",
+                    },
+                    {
                         name: "onclose",
-                        type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' }) => void",
+                        type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' | 'swipe' }) => void",
                         required: false,
                         description:
-                            "Called when the modal closes itself, with what the user did.",
+                            "Called when the modal closes itself, with what the user did. swipe comes only from the sheet presentation. The type of reason is ModalCloseReason.",
+                    },
+                    {
+                        name: "onkeydown",
+                        type: "(event: KeyboardEvent) => void",
+                        required: false,
+                        description:
+                            "Hears every keydown in the modal, after the modal has handled Escape. The Tab cycle is kept either way.",
                     },
                 ],
                 variants: [
@@ -5761,6 +5807,29 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "With Title",
                         description: "Modal with title and close button",
                         code: '&lt;Modal bind:open={isOpen} title="Confirm Action" onclose={({ reason }) => handleClose(reason)}&gt;\n  &lt;p&gt;Are you sure?&lt;/p&gt;\n&lt;/Modal&gt;',
+                    },
+                    {
+                        title: "Focus on the row that was added",
+                        description:
+                            "returnFocus is called as the modal closes, once the page has been updated: the new row is there to take focus. If it is not, focus goes back to the opener",
+                        code: `<Modal bind:open={isOpen} title="New trip" returnFocus={() => document.querySelector("[data-trip]:last-child a")}>
+    <Input label="Name" bind:value={name} />
+    {#snippet footer()}
+        <Button onclick={addTripAndClose}>Add trip</Button>
+    {/snippet}
+</Modal>`,
+                    },
+                    {
+                        title: "A sheet on a phone, a dialog on a desktop",
+                        description:
+                            "One short form for both. On a touch screen narrower than 640px it is a BottomSheet as tall as its content; everywhere else it is the dialog",
+                        code: `<Modal bind:open={isOpen} title="Rename trip" presentation="auto" onclose={({ reason }) => track("rename closed", reason)}>
+    <Input label="Name" bind:value={name} />
+    {#snippet footer()}
+        <Button variant="secondary" onclick={() => (isOpen = false)}>Cancel</Button>
+        <Button onclick={save}>Save</Button>
+    {/snippet}
+</Modal>`,
                     },
                 ],
             },
@@ -5799,6 +5868,13 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         description:
                             "CSS selector, looked up inside the sheet, of the control that takes focus on open. Without it, or with no match, the first control does. A control inside that has already taken focus when the overlay opens (a search field that focuses itself) keeps it.",
+                    },
+                    {
+                        name: "returnFocus",
+                        type: "HTMLElement | string | (() => HTMLElement | string | false | null | undefined) | false | null",
+                        required: false,
+                        description:
+                            "Where focus goes when the sheet closes, instead of back to what opened it: an element, a CSS selector, or a function returning either, called as it closes, once the page has been updated, so a row that was just added can be found. false leaves focus alone, for you to place. A target that is missing, hidden, disabled or inert falls back to the opener, then to the element with the opener's id, then to the nearest ancestor of the opener that can hold focus (a region with tabindex=-1); while another modal overlay is open, focus stays inside it. The type is ReturnFocusTarget.",
                     },
                     {
                         name: "swipeToClose",
@@ -8101,6 +8177,13 @@ pushToast({
                         description:
                             "Renders in document.body so a transformed or clipped ancestor cannot trap the dialog. Pass false to render in place. The theme class belongs on html or body; set lower, it does not reach a portalled dialog.",
                     },
+                    {
+                        name: "returnFocus",
+                        type: "HTMLElement | string | (() => HTMLElement | string | false | null | undefined) | false | null",
+                        required: false,
+                        description:
+                            "Where focus goes when the dialog closes, instead of back to what opened it: an element, a CSS selector, or a function returning either, called as it closes, once the page has been updated, so a row that was just added can be found. false leaves focus alone, for you to place. A target that is missing, hidden, disabled or inert falls back to the opener, then to the element with the opener's id, then to the nearest ancestor of the opener that can hold focus (a region with tabindex=-1); while another modal overlay is open, focus stays inside it. The type is ReturnFocusTarget. For a confirmation that removes the row its opener was in.",
+                    },
                 ],
                 variants: ["danger", "warning", "info", "loading"],
                 examples: [
@@ -8158,6 +8241,19 @@ pushToast({
         <Alert variant="error" message={failure} />
     {/if}
 </ConfirmDialog>`,
+                    },
+                    {
+                        title: "Deleting the row the dialog was opened from",
+                        description:
+                            "The opener is gone when the dialog closes, so returnFocus names where focus goes: the next row, or the list",
+                        code: `<ConfirmDialog
+    bind:open={isOpen}
+    variant="danger"
+    title="Delete this trip?"
+    confirmLabel="Delete"
+    onconfirm={removeTrip}
+    returnFocus={() => document.querySelector("[data-trip] a") ?? "#trips"}
+/>`,
                     },
                 ],
             },
@@ -8249,6 +8345,13 @@ pushToast({
                             "CSS selector, inside the panel, of the control that takes focus on open. Without a match the first control does: the close button. A control inside that has already taken focus when the overlay opens (a search field that focuses itself) keeps it.",
                     },
                     {
+                        name: "returnFocus",
+                        type: "HTMLElement | string | (() => HTMLElement | string | false | null | undefined) | false | null",
+                        required: false,
+                        description:
+                            "Where focus goes when the drawer closes, instead of back to what opened it: an element, a CSS selector, or a function returning either, called as it closes, once the page has been updated, so a row that was just added can be found. false leaves focus alone, for you to place. A target that is missing, hidden, disabled or inert falls back to the opener, then to the element with the opener's id, then to the nearest ancestor of the opener that can hold focus (a region with tabindex=-1); while another modal overlay is open, focus stays inside it. The type is ReturnFocusTarget.",
+                    },
+                    {
                         name: "onkeydown",
                         type: "(event: KeyboardEvent) => void",
                         required: false,
@@ -8322,6 +8425,14 @@ pushToast({
         <h3 class="mt-4 text-sm font-medium text-headline">{note.version}</h3>
         <p class="mt-1 text-sm text-description">{note.text}</p>
     {/each}
+</Drawer>`,
+                    },
+                    {
+                        title: "Focus somewhere else on close",
+                        description:
+                            "returnFocus takes an element, a selector or a function; false leaves focus for you to place",
+                        code: `<Drawer bind:open={isOpen} title="Filters" returnFocus="#results-heading">
+    …
 </Drawer>`,
                     },
                 ],
@@ -8816,6 +8927,13 @@ pushToast({
                             "Heading of the sheet, and its accessible name. It wraps; with the text enlarged, a long word is hyphenated by the page's lang before it is cut. It grows with the reader's text size up to 1.3 times (26px); the gutters and the close button of the header stay as they are.",
                     },
                     {
+                        name: "titleContent",
+                        type: "Snippet",
+                        required: false,
+                        description:
+                            "Drawn in place of the title text, for markup of your own such as a name in bdi translate=no. It is still the sheet's name. With an empty title and no titleContent there is no heading: name the sheet with aria-label.",
+                    },
+                    {
                         name: "titlePicture",
                         type: "Snippet",
                         required: false,
@@ -8916,12 +9034,27 @@ pushToast({
                             "CSS selector, looked up inside the sheet, of the control that takes focus on open. Without it, or with no match, the first control does: the grip, or the close button. For a form or a picker, point it at the first field. A control inside that has already taken focus when the overlay opens (a search field that focuses itself) keeps it.",
                     },
                     {
+                        name: "returnFocus",
+                        type: "HTMLElement | string | (() => HTMLElement | string | false | null | undefined) | false | null",
+                        required: false,
+                        description:
+                            "Where focus goes when the sheet closes, instead of back to what opened it: an element, a CSS selector, or a function returning either, called as it closes, once the page has been updated, so a row that was just added can be found. false leaves focus alone, for you to place. A target that is missing, hidden, disabled or inert falls back to the opener, then to the element with the opener's id, then to the nearest ancestor of the opener that can hold focus (a region with tabindex=-1); while another modal overlay is open, focus stays inside it. The type is ReturnFocusTarget.",
+                    },
+                    {
                         name: "closeLabel",
                         type: "string",
                         required: false,
                         defaultValue: "Close",
                         description:
                             "Accessible name of the close button, for translation.",
+                    },
+                    {
+                        name: "showClose",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "true",
+                        description:
+                            "false leaves the close button out, for a sheet whose own buttons close it. Escape, the backdrop and the swipe stay.",
                     },
                     {
                         name: "expandLabel",
@@ -9724,6 +9857,13 @@ pushToast({
                         required: false,
                         description:
                             "Runs when the viewer closes itself. reason is escape, close-button or swipe.",
+                    },
+                    {
+                        name: "returnFocus",
+                        type: "HTMLElement | string | (() => HTMLElement | string | false | null | undefined) | false | null",
+                        required: false,
+                        description:
+                            "Where focus goes when the viewer closes, instead of back to the tile of the photo that was showing: an element, a CSS selector, or a function returning either, called as it closes, once the page has been updated, so a row that was just added can be found. false leaves focus alone, for you to place. A target that is missing, hidden, disabled or inert falls back to the opener, then to the element with the opener's id, then to the nearest ancestor of the opener that can hold focus (a region with tabindex=-1); while another modal overlay is open, focus stays inside it. The type is ReturnFocusTarget.",
                     },
                     {
                         name: "label",
@@ -10951,11 +11091,11 @@ pushToast({
                     },
                     {
                         name: "trigger",
-                        type: "Snippet<[{ isOpen, toggle, props }]>",
+                        type: "Snippet<[{ open, toggle, props }]>",
                         required: false,
                         defaultValue: "—",
                         description:
-                            "The button that opens the drawer, rendered in the place of the rail below lg. Optional: a button of your own that sets open does the same.",
+                            "The button that opens the drawer, rendered in the place of the rail below lg. It gets open (whether the drawer is open), toggle and props; isOpen is the same value as open under its older name. Spread props on it for aria-haspopup and aria-expanded. Optional: a button of your own that sets open does the same.",
                     },
                     {
                         name: "drawerTitle",
@@ -11186,6 +11326,18 @@ pushToast({
                             "Use a search trigger button to open an adjacent picker panel.",
                         code: "&lt;SidebarNavigation mode=&quot;expanded&quot; searchMode=&quot;button&quot; onsearchclick={() =&gt; (panelOpen = true)} /&gt;",
                     },
+                    {
+                        title: "A menu button for the drawer",
+                        description:
+                            "The trigger snippet gets open, toggle and props, as SidebarShell's does",
+                        code: `<SidebarNavigation {items} mobile="drawer" bind:open={menuOpen} drawerTitle="Menu">
+    {#snippet trigger({ open, toggle, props })}
+        <IconButton label={open ? "Close menu" : "Menu"} onclick={toggle} {...props}>
+            <Menu size={20} />
+        </IconButton>
+    {/snippet}
+</SidebarNavigation>`,
+                    },
                 ],
             },
             {
@@ -11241,11 +11393,11 @@ pushToast({
                     },
                     {
                         name: "trigger",
-                        type: "Snippet<[{ isOpen, toggle, props }]>",
+                        type: "Snippet<[{ open, toggle, props }]>",
                         required: false,
                         defaultValue: "—",
                         description:
-                            "The button that opens the drawer, rendered in the place of the rail below lg. Spread props on it for aria-haspopup and aria-expanded. Optional: a button of your own that sets open does the same.",
+                            "The button that opens the drawer, rendered in the place of the rail below lg. It gets open (whether the drawer is open), toggle and props; isOpen is the same value as open under its older name. Spread props on it for aria-haspopup and aria-expanded. Optional: a button of your own that sets open does the same.",
                     },
                     {
                         name: "drawerTitle",
@@ -11318,6 +11470,19 @@ pushToast({
   {#snippet footer({ collapsed, insetX })}
     <SidebarFooter {collapsed} class={insetX} />
   {/snippet}
+</SidebarShell>`,
+                    },
+                    {
+                        title: "A menu button that knows whether the drawer is open",
+                        description:
+                            "The trigger snippet gets open, toggle and props. open is the drawer's state, for the label or the icon; props carries aria-haspopup and aria-expanded",
+                        code: `<SidebarShell mobile="drawer" bind:open={menuOpen} drawerTitle="Menu" aria-label="Main">
+    {#snippet trigger({ open, toggle, props })}
+        <IconButton label={open ? "Close menu" : "Menu"} onclick={toggle} {...props}>
+            <Menu size={20} />
+        </IconButton>
+    {/snippet}
+    …
 </SidebarShell>`,
                     },
                 ],
