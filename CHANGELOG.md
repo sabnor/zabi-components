@@ -284,6 +284,11 @@ removed with the rest, and `ButtonProps.variant` is `ButtonVariant`, as on the c
 
 - `util/open-alias.ts` (`createOpenAlias`), which kept `open` and `isOpen` in step. No `exports` path led to it.
 
+### Known limits
+
+- The peer range for `@sveltejs/kit` is `^2.0.0 || ^3.0.0`. It is a declared range: the checks and tests of this
+  release run on SvelteKit 2 only (2.47 and later), and nothing has been run against SvelteKit 3.
+
 ### Development
 
 - `tests/open-prop.test.ts` replaces `tests/open-alias.test.ts`: `open` bound and one-way on the eight components,
