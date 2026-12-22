@@ -144,6 +144,8 @@
     // native input and the button must not share one once the button is in.
     // svelte-ignore state_referenced_locally
     const ownId = hasLocale(locale) ? generateId("input") : undefined;
+    /** The sheet's id. An open combobox has to say what it opened (`aria-controls`). */
+    const sheetId = generateId("picker-sheet");
     const baseId = $derived(idProp ?? ownId);
 
     let root: HTMLDivElement | undefined = $state();
@@ -393,6 +395,7 @@
             {hint}
             {error}
             expanded={isOpen}
+            controls={isOpen ? sheetId : undefined}
             aria-describedby={describedBy}
             aria-label={hiddenLabelName}
             {...invalidFromOutside}
@@ -446,6 +449,7 @@
 {#if enhanced && effectivePicker === "library"}
     {#if kind === "date"}
         <BottomSheet
+            id={sheetId}
             bind:open={isOpen}
             title={sheetTitle}
             snap={sheetSnap}
@@ -464,6 +468,7 @@
         </BottomSheet>
     {:else}
         <BottomSheet
+            id={sheetId}
             bind:open={isOpen}
             title={sheetTitle}
             snap={sheetSnap}

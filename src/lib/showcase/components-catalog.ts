@@ -1961,7 +1961,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 name: "PickerField",
                 category: "atoms",
                 description:
-                    "A Select-like field that opens whatever the app gives it, such as a sheet. One button named by its label and value. Set appearance row for a sidebar row.",
+                    "A Select-like field that opens whatever the app gives it, such as a sheet. One combobox named by its label. Set appearance row for a sidebar row.",
                 props: [
                     {
                         name: "appearance",
@@ -1976,7 +1976,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: "string",
                         required: false,
                         description:
-                            "The label above the field. It is part of the control's name.",
+                            "The label above the field, and the name of the combobox. Without a label, aria-label or a label element the control is a plain button.",
                     },
                     {
                         name: "value",
@@ -2057,7 +2057,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: "string",
                         required: false,
                         description:
-                            "An error under the field, announced. A button has no aria-invalid, so the error is the edge colour and the described-by message.",
+                            "An error under the field, announced. The control has aria-invalid and data-invalid, so a form can find it.",
                     },
                     {
                         name: "haspopup",
@@ -2065,21 +2065,21 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "\"dialog\"",
                         description:
-                            "What it opens: aria-haspopup. Not put on a link.",
+                            "What it opens: aria-haspopup. With dialog or listbox the control is a combobox; with menu or true it is a button. Not put on a link.",
                     },
                     {
                         name: "expanded",
                         type: "boolean",
                         required: false,
                         description:
-                            "Whether what it opens is open: aria-expanded, and the chevron turns. Not set unless given. Not put on a link.",
+                            "Whether what it opens is open: aria-expanded, and the chevron turns. Left out, a combobox says false. Not put on a link.",
                     },
                     {
                         name: "controls",
                         type: "string",
                         required: false,
                         description:
-                            "Id of what it opens: aria-controls.",
+                            "Id of what it opens: aria-controls. Give it while expanded is true.",
                     },
                     {
                         name: "href",

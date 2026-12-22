@@ -113,7 +113,7 @@
         haspopup?: "dialog" | "listbox" | "menu" | "true";
         /** Whether what it opens is open now: `aria-expanded`, and the chevron turns. Left out, a combobox says it is closed and a plain button says nothing. Not put on a link. */
         expanded?: boolean;
-        /** Id of what it opens: `aria-controls`. */
+        /** Id of what it opens: `aria-controls`. Give it while `expanded` is true: an open combobox has to say what it opened. */
         controls?: string;
         /** Makes the control a link to this address, which works without scripts: a page that does the picking. With scripts, `onclick` may call `preventDefault()` and open a sheet instead. */
         href?: string;

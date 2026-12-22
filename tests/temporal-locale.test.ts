@@ -156,6 +156,21 @@ describe("date field with a locale", () => {
         expect(screen.getByRole("combobox", { name: /^Quiz date/ }).textContent).toContain("20 nov. 2026");
     });
 
+    it.each(["date", "time"] as const)("an open %s combobox says what it opened, and nothing while it is closed", async (piece) => {
+        // axe: aria-required-attr. A combobox with aria-expanded="true" needs aria-controls.
+        render(DateHarness, { props: { piece, locale: "sv", initialValue: piece === "date" ? "2026-11-10" : "19:00" } });
+        const button = await trigger(piece === "date" ? /^Quiz date/ : /./);
+        expect(button.getAttribute("aria-expanded")).toBe("false");
+        expect(button.hasAttribute("aria-controls")).toBe(false);
+        await userEvent.click(button);
+        const sheet = await screen.findByRole("dialog");
+        expect(button.getAttribute("aria-expanded")).toBe("true");
+        expect(button.getAttribute("aria-controls")).toBe(sheet.id);
+        expect(sheet.id).not.toBe("");
+        await userEvent.keyboard("{Escape}");
+        await waitFor(() => expect(button.hasAttribute("aria-controls")).toBe(false));
+    });
+
     it("opens from the keyboard, moves with the grid's keys, and chooses with Enter", async () => {
         render(DateHarness, { props: { piece: "date", locale: "sv", initialValue: "2026-11-10" } });
         const button = await trigger(/^Quiz date/);
