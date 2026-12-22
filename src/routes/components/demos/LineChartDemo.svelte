@@ -55,6 +55,22 @@
             />
         </div>
     </Card>
+{:else if exampleIndex === 3}
+    <div class="w-full">
+        <LineChart
+            label="Kassa per månad"
+            xTitle="Månad"
+            xLabels={["Mar", "Apr", "Maj", "Jun", "Jul"]}
+            series={[
+                { name: "Väntat", points: [82000, 61000, 14200, 38000, 70000] },
+                { name: "Sämsta fall", points: [82000, 52000, 30000, 21000, 44000], dashed: true },
+            ]}
+            references={[{ value: 50000, label: "Golv" }]}
+            annotations={[{ series: "Väntat", index: 2, label: "Lägst, 25 maj" }]}
+            noteTitle="Anmärkning"
+            showTable
+        />
+    </div>
 {:else}
     <div class="w-full" style="--zabi-chart-1: var(--color-accent)">
         <LineChart

@@ -10325,10 +10325,34 @@ pushToast({
                 props: [
                     {
                         name: "series",
-                        type: "{ name: string; points: (number | null)[]; color?: ChartColor }[]",
+                        type: "{ name: string; points: (number | null)[]; color?: ChartColor; dashed?: boolean }[]",
                         required: true,
                         description:
-                            "The lines: a name and one value per x label; null leaves a gap. Up to six keep a colour of their own.",
+                            "The lines: a name and one value per x label; null leaves a gap. Up to six keep a colour of their own. dashed draws a line dashed, in the plot and in the key, so a second scenario is told from the first without colour.",
+                    },
+                    {
+                        name: "references",
+                        type: "{ value: number; label: string }[]",
+                        required: false,
+                        defaultValue: "[]",
+                        description:
+                            "Level lines across the plot, for a floor or a target: thin and short-dashed, with the label and the value written at the end of the line. The y axis grows to hold them; one that a given yMin or yMax leaves off the axis is not drawn. Each is also a sentence next to the data table (\"Floor: 50,000\"), so it is said to assistive technology.",
+                    },
+                    {
+                        name: "annotations",
+                        type: "{ series?: string; index: number; label: string }[]",
+                        required: false,
+                        defaultValue: "[]",
+                        description:
+                            "Texts on single points, for a lowest or a highest value: index is the point counted from 0, series the name of its line (the first line without it). The point gets a ring and keeps its marker, and the text stands over it, moved inwards at the sides of the plot so it is not cut. Each text is in the data table too, on the row of its point.",
+                    },
+                    {
+                        name: "noteTitle",
+                        type: "string",
+                        required: false,
+                        defaultValue: "\"Note\"",
+                        description:
+                            "The heading of the table column that holds the texts of annotations. Without it, the common word chartNote from ZabiStringsProvider.",
                     },
                     {
                         name: "xLabels",
@@ -10467,20 +10491,49 @@ pushToast({
                         description: "The same chart on a tint card, without and with glass. Point at either: the values come up in a pane of the same material, which is there with or without glass",
                         code: "<Card tone=\"tint\">\n    <div class=\"grid gap-6 md:grid-cols-2\">\n        <LineChart label=\"Utan glas\" {xLabels} {series} yMin={0} yMax={100} yFormat=\"percent\" height={200} />\n        <LineChart glass label=\"Med glas\" {xLabels} {series} yMin={0} yMax={100} yFormat=\"percent\" height={200} />\n    </div>\n</Card>",
                     },
+                    {
+                        title: "A floor, a second scenario and the lowest point",
+                        description: "A cash forecast: references draws the floor, dashed tells the worse scenario from the expected one without colour, and annotations names the lowest point. All three are in the data table as well: the floor as a sentence, the text on the row of its point",
+                        code: "<LineChart\n    label=\"Kassa per månad\"\n    xTitle=\"Månad\"\n    xLabels={['Mar', 'Apr', 'Maj', 'Jun', 'Jul']}\n    series={[\n        { name: 'Väntat', points: [82000, 61000, 14200, 38000, 70000] },\n        { name: 'Sämsta fall', points: [82000, 52000, 30000, 21000, 44000], dashed: true },\n    ]}\n    references={[{ value: 50000, label: 'Golv' }]}\n    annotations={[{ series: 'Väntat', index: 2, label: 'Lägst, 25 maj' }]}\n    noteTitle=\"Anmärkning\"\n    showTable\n/>",
+                    },
                 ],
             },
             {
                 name: "BarChart",
                 category: "molecules",
                 description:
-                    "A bar chart of one set of values, drawn as plain SVG: upright bars from a zero line, each with its label and value, and a data table behind it.",
+                    "A bar chart of one set of values in plain SVG: upright or lying bars from zero or a baseline, a mark for a second value, and a data table behind it.",
                 props: [
                     {
                         name: "data",
-                        type: "{ label: string; value: number; color?: ChartColor }[]",
+                        type: "{ label: string; value: number; color?: ChartColor; compare?: number }[]",
                         required: true,
                         description:
-                            "The bars, in order.",
+                            "The bars, in order. compare is a second value for the same bar (a budget, a target, last period): a mark across the bar, a key that says what the mark is, and a column of the data table.",
+                    },
+                    {
+                        name: "orientation",
+                        type: "\"vertical\" | \"horizontal\"",
+                        required: false,
+                        defaultValue: "\"vertical\"",
+                        description:
+                            "Which way the bars go. horizontal lays them in rows, each under its own label, so a long label has the width of the chart; the value is at the end of the row and the value axis along the bottom. The drawing is then as tall as its rows unless a height is given. Lying bars follow the reading direction: in a right-to-left page a higher value is further left.",
+                    },
+                    {
+                        name: "baseline",
+                        type: "{ value: number; label: string }",
+                        required: false,
+                        defaultValue: "\u2014",
+                        description:
+                            "The value the bars start at instead of zero, and what it is called. A bar goes one way from it for more and the other for less, in either orientation, and the axis grows to hold it. Its label and value are written over its line where the bars lie and in the key where they stand, and as a sentence next to the data table.",
+                    },
+                    {
+                        name: "compareTitle",
+                        type: "string",
+                        required: false,
+                        defaultValue: "\"Comparison\"",
+                        description:
+                            "What the second value of a bar is (\"Budget\", \"Last month\"): the heading of its table column and the word in the key. Without it, the common word chartCompare from ZabiStringsProvider.",
                     },
                     {
                         name: "color",
@@ -10496,7 +10549,7 @@ pushToast({
                         required: false,
                         defaultValue: "\u2014",
                         description:
-                            "The top of the value axis, and the ceiling each bar is measured against: with it every bar stands in a track that reaches it, as a Progress does. Without it, the highest value rounded up to a tick and no tracks. Zero is always on the axis.",
+                            "The top of the value axis, and the ceiling each bar is measured against: with it every bar stands in a track that reaches it, as a Progress does. Without it, the highest value rounded up to a tick and no tracks. Zero is always on the axis, unless a baseline takes its place: then the baseline is, and there are no tracks.",
                     },
                     {
                         name: "yFormat",
@@ -10599,6 +10652,16 @@ pushToast({
                         title: "Glass and flat",
                         description: "The bars are glass by default, as the slices of a PieChart are. Inside data-materials=\"opaque\", as with reduced transparency, more contrast or forced colours, they are the flat fill of a Progress",
                         code: "<div class=\"grid gap-6 md:grid-cols-2\">\n    <BarChart label=\"Glas\" data={rounds} yMax={10} height={200} />\n    <div data-materials=\"opaque\">\n        <BarChart label=\"Platt\" data={rounds} yMax={10} height={200} />\n    </div>\n</div>",
+                    },
+                    {
+                        title: "Against a budget",
+                        description: "Each post as a share of its budget: the bars lie under their labels, start at the budget and go either way from it, and the mark is last month. The baseline and the second value are in the data table too",
+                        code: "<BarChart\n    orientation=\"horizontal\"\n    label=\"Utfall mot budget\"\n    categoryTitle=\"Post\"\n    valueTitle=\"Utfall\"\n    compareTitle=\"Förra månaden\"\n    yFormat=\"percent\"\n    baseline={{ value: 100, label: 'Budget' }}\n    data={[\n        { label: 'Mat och hushåll', value: 112, compare: 104 },\n        { label: 'Resor till och från jobbet', value: 86, compare: 95 },\n        { label: 'Nöjen', value: 100, compare: 120 },\n        { label: 'El och värme', value: 93, compare: 90 },\n    ]}\n    showTable\n/>",
+                    },
+                    {
+                        title: "Up and down from a baseline",
+                        description: "The same props on upright bars: a bar stands on the baseline for more and hangs from it for less, the baseline is named in the key, and the mark is the goal",
+                        code: "<BarChart\n    label=\"Poäng mot snittet\"\n    categoryTitle=\"Runda\"\n    valueTitle=\"Poäng\"\n    compareTitle=\"Mål\"\n    baseline={{ value: 6, label: 'Snitt' }}\n    data={[\n        { label: 'R1', value: 7, compare: 8 },\n        { label: 'R2', value: 9, compare: 8 },\n        { label: 'R3', value: 4, compare: 6 },\n        { label: 'R4', value: 8, compare: 7 },\n    ]}\n/>",
                     },
                 ],
             },
