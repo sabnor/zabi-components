@@ -9820,10 +9820,10 @@ pushToast({
                 props: [
                     {
                         name: "steps",
-                        type: "(string | { label: string; description?: string })[]",
+                        type: "(string | { label: string; description?: string; href?: string })[]",
                         required: true,
                         description:
-                            "The steps, in order: labels, or objects with a label and a description. Nothing is rendered without steps.",
+                            "The steps, in order: labels, or objects with a label, a description and an href. A step with an href is a link while it is completed or current, and plain text while it is upcoming; on the current step the link has aria-current=\"step\". A link only goes to its address: it does not change current or call onstepchange. Nothing is rendered without steps.",
                     },
                     {
                         name: "current",
@@ -9850,12 +9850,20 @@ pushToast({
                             "full draws every step with its marker and label; compact draws one line of text under a segmented bar. auto is compact while the Stepper itself is narrower than 30rem, or than its labels need to keep every word whole when that is more, and full from there, whatever the width of the screen.",
                     },
                     {
+                        name: "orientation",
+                        type: "'horizontal' | 'vertical'",
+                        required: false,
+                        defaultValue: "horizontal",
+                        description:
+                            "vertical puts the steps under each other, each with its description under its label and a line down to the next. It is the full drawing at every width, down to a 320px screen, so layout is not read. Right-to-left mirrors it.",
+                    },
+                    {
                         name: "interactive",
                         type: "boolean",
                         required: false,
                         defaultValue: "false",
                         description:
-                            "Makes the completed steps buttons that go back to that step. The current step and the ones after it are never buttons. Without it the Stepper only shows progress.",
+                            "Makes the completed steps buttons that go back to that step. The current step and the ones after it are never buttons. A step with an href is a link instead. Without it the Stepper only shows progress.",
                     },
                     {
                         name: "label",
@@ -9887,6 +9895,8 @@ pushToast({
                     "auto",
                     "full",
                     "compact",
+                    "horizontal",
+                    "vertical",
                     "interactive",
                 ],
                 examples: [
@@ -9987,6 +9997,34 @@ pushToast({
             }\`,
         announcement: (step, total, label) => \`Now on part \${step} of \${total}: \${label}\`,
     }}
+/>`,
+                    },
+                    {
+                        title: "Vertical",
+                        description:
+                            "The steps under each other, each with its description under its label: for a side column, or steps that need a sentence each. The same on a phone as on a wide screen",
+                        code: `<Stepper
+    steps={[
+        { label: "Details", description: "Place and date of the visit" },
+        { label: "Ratings", description: "Quiz, food and mood, one to five" },
+        { label: "Result + notes", description: "The score, and what happened" },
+    ]}
+    current={1}
+    orientation="vertical"
+/>`,
+                    },
+                    {
+                        title: "Steps that are pages",
+                        description:
+                            "A step with an href is a link while it is completed or current; an upcoming one is plain text. Each page of the flow renders the Stepper with its own current",
+                        code: `<Stepper
+    steps={[
+        { label: "Cart", href: "/checkout/cart" },
+        { label: "Delivery", href: "/checkout/delivery" },
+        { label: "Payment", href: "/checkout/payment" },
+    ]}
+    current={1}
+    orientation="vertical"
 />`,
                     },
                 ],

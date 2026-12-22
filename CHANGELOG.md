@@ -229,6 +229,16 @@ removed with the rest, and `ButtonProps.variant` is `ButtonVariant`, as on the c
 
 ### Added
 
+- **Stepper: a vertical layout, and steps that are links (G15).** `orientation="vertical"` puts the steps under each
+  other, each with its description under its label and a line down to the next step, solid up to the current step
+  and dashed after it. It is the full drawing at every width, down to a 320px screen, so `layout` is not read; right
+  to left mirrors it. A step may have an `href` (`{ label, description, href }`): it is then a link while it is
+  completed or current, with `aria-current="step"` on the current step's link, and plain text while it is upcoming,
+  so nothing can be skipped. A link only goes to its address: it does not change `current` or call `onstepchange`,
+  and it works without scripts. It is a 44px target on a touch screen, as a step that is a button. With
+  `interactive` as well, a completed step with an `href` is the link. The landmark, the one `<ol>` and what each step
+  is read as are unchanged, and a Stepper given neither renders exactly the markup it did
+  (`tests/stepper-unchanged-markup-ssr.test.ts`). New type: `StepperOrientation`.
 - **`zabi-codemod`**, a second bin next to `zabi-theme`. `npx zabi-codemod v10 src` rewrites every rename in the
   tables above in the `.svelte`, `.ts`, `.js`, `.mts` and `.mjs` files under `src`: on a tag (`isOpen={…}`, `{isOpen}`,
   `bind:isOpen`), and in a props object passed to `mount`, `hydrate` or `render`, typed as the component's props, or

@@ -254,8 +254,9 @@ export type SizeVariant = 'sm' | 'md' | 'lg';
 ### Stepper
 - Sizes: `sm`, `md`, `lg`
 - Layouts: `auto` (default: compact while the Stepper itself is narrower than 30rem, or than its labels need to keep every word whole when that is more; full from there), `full`, `compact`
+- Orientations: `horizontal` (default), `vertical` (the steps under each other, the description under each label, the line between steps drawn downwards; always the full drawing, so `layout` is not read)
 - States of a step: completed, current, upcoming (set by `current`, not by a prop of the step)
-- Modes: `interactive` (completed steps are buttons that go back)
+- Modes: `interactive` (completed steps are buttons that go back); a step with an `href` is a link while it is completed or current
 
 ### Spinner
 - Sizes: `xs`, `sm`, `md`, `lg`

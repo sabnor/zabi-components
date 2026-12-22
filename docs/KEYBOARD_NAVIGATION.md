@@ -1083,6 +1083,8 @@ sentence for that reason; keep a translated one short too.
 - ✅ **Nothing to operate by default**: it shows progress, and has no Tab stop
 - ✅ **Tab / Shift + Tab** (with `interactive`): Through the completed steps, in order
 - ✅ **Enter / Space** (with `interactive`): Go back to that step
+- ✅ **Tab / Shift + Tab** (steps with an `href`): Through the links, in order: the completed steps and the current one
+- ✅ **Enter** (on a step that is a link): Go to that step's page
 
 It is a navigation landmark ("Progress") holding one ordered list. Each step
 is read as its number, label and state: "Step 1 of 3: Details, completed",
@@ -1094,6 +1096,15 @@ With `interactive`, only completed steps are buttons. The current step and the
 ones after it are not, so a press never lands on the current step and nothing
 can be skipped. A pressed step becomes the current one and keeps focus, as
 plain text that is not a Tab stop.
+
+A step with an `href` is a link while it is completed or current, and plain
+text while it is upcoming, so nothing can be skipped this way either. The
+link goes to the step's page and changes nothing else: the page it leads to
+renders the Stepper with its own `current`. The current step's link has
+`aria-current="step"` (the list item then does not, so it is read once).
+With `interactive` as well, a completed step with an `href` is the link, not
+a button. `orientation="vertical"` changes the drawing only: the list, the
+names and the keys are the same.
 
 When the step changes it is read out once, politely ("Step 2 of 3: Ratings"),
 and focus is not moved. Moving focus to the new step's heading is the app's
