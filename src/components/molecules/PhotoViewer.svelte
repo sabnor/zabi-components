@@ -921,7 +921,7 @@
                     decoding="async"
                     draggable="false"
                     class={cn(
-                        "absolute inset-0 size-full object-contain transition-opacity duration-200 motion-reduce:transition-none",
+                        "absolute inset-0 size-full object-contain transition-opacity duration-(--duration-moderate) motion-reduce:transition-none",
                         ready ? "opacity-100" : "opacity-0",
                     )}
                     onload={() => markLoaded(source)}
@@ -1135,7 +1135,7 @@
                                 <button
                                     type="button"
                                     class={cn(
-                                        "focus-ring inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-control px-4 text-sm font-medium transition-colors duration-150 motion-reduce:transition-none",
+                                        "focus-ring inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-control px-4 text-sm font-medium transition-colors duration-(--duration-base) motion-reduce:transition-none",
                                         plateButton,
                                         action.tone === "danger" && "text-error-text",
                                         action.disabled && "cursor-not-allowed opacity-50",

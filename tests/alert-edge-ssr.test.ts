@@ -14,7 +14,7 @@ describe("Alert edge on the server", () => {
         const body = html({ variant: "info", title: "Hi", message: "There" });
         expect(body).toContain(WIDTH);
         expect(body.replace(WIDTH, "border")).toContain(
-            'class="relative rounded-container p-4 border block w-full bg-info-subtle border-info-border text-info-text transition-colors duration-150 motion-reduce:transition-none"',
+            'class="relative rounded-container p-4 border block w-full bg-info-subtle border-info-border text-info-text transition-colors duration-(--duration-base) motion-reduce:transition-none"',
         );
         expect(body).toContain('role="status"');
         expect(body).not.toContain("border-transparent");

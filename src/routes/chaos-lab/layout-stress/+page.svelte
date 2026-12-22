@@ -341,6 +341,9 @@
 
     <section data-stress="sidebar-search-long" aria-label="SidebarNavigation with a long search placeholder">
         <SidebarNavigation
+            profileName="Zabi"
+            profileEmail="hello@zabi.dev"
+            profileInitials="ZA"
             mode="expanded"
             searchMode="button"
             searchPlaceholder="Sök bland arbetsmiljöverksinspektionsrapporterna"

@@ -627,8 +627,8 @@
                 >
                     {#if isLoading}
                         <div class="space-y-2 px-2 py-2" role="status" aria-live="polite">
-                            <div class="h-8 w-full animate-pulse rounded-control bg-base-200"></div>
-                            <div class="h-8 w-full animate-pulse rounded-control bg-base-200"></div>
+                            <div class="h-8 w-full animate-pulse motion-reduce:animate-none rounded-control bg-neutral-subtle"></div>
+                            <div class="h-8 w-full animate-pulse motion-reduce:animate-none rounded-control bg-neutral-subtle"></div>
                             <p class="text-xs text-description">{text.loading}</p>
                         </div>
                     {:else if filteredOptions().length > 0}

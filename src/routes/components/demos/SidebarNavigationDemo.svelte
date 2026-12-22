@@ -58,6 +58,9 @@
 {#if exampleIndex === 0}
     <div class="w-full">
         <SidebarNavigation
+            profileName="Zabi"
+            profileEmail="hello@zabi.dev"
+            profileInitials="ZA"
             mode="expanded"
             items={sidebarNavItems}
             currentPath={sidebarPath}
@@ -76,6 +79,9 @@
         class="inline-flex max-w-full flex-col gap-4 align-top md:flex-row md:flex-nowrap"
     >
         <SidebarNavigation
+            profileName="Zabi"
+            profileEmail="hello@zabi.dev"
+            profileInitials="ZA"
             mode="expanded"
             searchMode="button"
             items={sidebarNavItems}
@@ -125,6 +131,9 @@
 {:else if exampleIndex === 2}
     <div class="w-full">
         <SidebarNavigation
+            profileName="Zabi"
+            profileEmail="hello@zabi.dev"
+            profileInitials="ZA"
             mode="collapsed"
             items={sidebarNavItems}
             currentPath={sidebarPath}
@@ -139,6 +148,9 @@
 {:else}
     <div class="w-full">
         <SidebarNavigation
+            profileName="Zabi"
+            profileEmail="hello@zabi.dev"
+            profileInitials="ZA"
             mode="expanded"
             items={sidebarNavItems}
             currentPath={sidebarPath}

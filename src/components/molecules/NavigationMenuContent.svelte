@@ -140,7 +140,7 @@
     <div
         bind:this={contentElement}
         id={panelId || undefined}
-        class={cn("absolute left-0 top-full mt-2 bg-surface-overlay rounded-overlay shadow-lg border border-border-overlay p-4 z-dropdown min-w-[200px] transition-[opacity,translate] duration-200 ease-in-out", className)}
+        class={cn("absolute left-0 top-full mt-2 bg-surface-overlay rounded-overlay shadow-lg border border-border-overlay p-4 z-dropdown min-w-[200px] transition-[opacity,translate] duration-(--duration-moderate) ease-in-out", className)}
         style:position={fixedAt ? "fixed" : undefined}
         style:top={fixedAt ? `${fixedAt.top}px` : undefined}
         style:left={fixedAt ? `${fixedAt.left}px` : leftOffset !== 0 ? `${leftOffset}px` : undefined}

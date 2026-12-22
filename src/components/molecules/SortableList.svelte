@@ -509,7 +509,7 @@
     $effect(() => stopSession);
 
     const controlClasses =
-        "focus-ring focus-ring--muted flex size-8 pointer-coarse:min-h-11 pointer-coarse:min-w-11 shrink-0 items-center justify-center rounded-control text-description transition-colors duration-150 hover:bg-surface-hover hover:text-body active:bg-surface-active motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-description disabled:active:bg-transparent";
+        "focus-ring focus-ring--muted flex size-8 pointer-coarse:min-h-11 pointer-coarse:min-w-11 shrink-0 items-center justify-center rounded-control text-description transition-colors duration-(--duration-base) hover:bg-surface-hover hover:text-body active:bg-surface-active motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-description disabled:active:bg-transparent";
 </script>
 
 <div
@@ -590,7 +590,7 @@
                     controls === "auto" && "flex items-start gap-2",
                     drag?.active &&
                         !dragging &&
-                        "transition-transform duration-150 ease-out motion-reduce:transition-none",
+                        "transition-transform duration-(--duration-base) ease-out motion-reduce:transition-none",
                     dragging && "relative z-10 rounded-container shadow-lg",
                 )}
                 style:transform={rowTransform(index)}

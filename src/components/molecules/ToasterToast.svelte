@@ -586,7 +586,7 @@
                         onclick={() => (isExpanded = !isExpanded)}
                     >
                         <ChevronDown
-                            class="size-5 transition-transform duration-200 {isExpanded
+                            class="size-5 transition-transform duration-(--duration-moderate) {isExpanded
                                 ? 'rotate-180'
                                 : ''}"
                             aria-hidden="true"
@@ -667,7 +667,7 @@
             aria-hidden="true"
         >
             <div
-                class="h-full origin-left rtl:origin-right {progressFillClass} forced-colors:bg-[color:Highlight]! transition-transform duration-1000 ease-linear"
+                class="h-full origin-left rtl:origin-right {progressFillClass} forced-colors:bg-[color:Highlight]! transition-transform duration-1000 ease-linear motion-reduce:transition-none"
                 style="transform: scaleX({count / maxSeconds})"
             ></div>
         </div>

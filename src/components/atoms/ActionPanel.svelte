@@ -51,7 +51,7 @@
     );
 
     const baseClasses =
-        "group focus-ring focus-ring--muted block rounded-container border border-border bg-card p-6 text-left transition-colors duration-150";
+        "group focus-ring focus-ring--muted block rounded-container border border-border bg-card p-6 text-left transition-colors duration-(--duration-base)";
 
     /**
      * The hover and pressed tints are translucent, so they are drawn as a

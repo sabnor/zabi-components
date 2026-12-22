@@ -1240,6 +1240,9 @@
                             class="inline-block overflow-visible rounded-2xl border border-border"
                         >
                             <SidebarNavigation
+                                profileName="Zabi"
+                                profileEmail="hello@zabi.dev"
+                                profileInitials="ZA"
                                 mode="expanded"
                                 searchMode="input"
                                 items={sidebarNavItems}
@@ -1278,6 +1281,9 @@
                                 />
                             {/snippet}
                             <SidebarNavigation
+                                profileName="Zabi"
+                                profileEmail="hello@zabi.dev"
+                                profileInitials="ZA"
                                 mode="expanded"
                                 searchMode="button"
                                 items={sidebarNavItems}

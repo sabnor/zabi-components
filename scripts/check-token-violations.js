@@ -88,6 +88,23 @@ const rawBackdropRegex =
 const halfStepSpacingRegex =
     /(?<![\w-])(?:[a-z-]+:)*(?:gap|gap-x|gap-y|space-x|space-y|p|px|py|pt|pb|pl|pr|ps|pe)-\d*\.\d+(?![\w-])/g;
 
+/**
+ * Reduced motion works by setting the duration tokens to zero (app.css,
+ * `prefers-reduced-motion`). A literal `duration-200` or `duration-[200ms]`
+ * is not a token, so the transition keeps running for someone who asked for
+ * none. Use `duration-(--duration-base | --duration-moderate | --duration-slow)`.
+ *
+ * A literal is allowed when the same line stops the transition itself, with
+ * `motion-reduce:transition-none` or `motion-reduce:duration-0` (the toast
+ * countdown bar, whose length is the time). Another `motion-reduce:` class,
+ * such as `motion-reduce:animate-none`, does not stop a transition.
+ *
+ * Only utility classes are read. A duration in a `<style>` block or an inline
+ * `style` is out of this rule's reach and needs its own reduced-motion rule.
+ */
+const rawDurationRegex = /(?<![\w-])(?:[a-z-]+:)*duration-(?:\d+|\[[^\]]+\])(?![\w-])/g;
+const stopsTransitionRegex = /motion-reduce:(?:transition-none|duration-0)(?![\w-])/;
+
 /** Raw Tailwind default-palette utilities (e.g. `bg-red-500`) bypass semantic tokens. */
 const paletteClassRegex =
     /(?<![\w-])(?:[a-z]+:)*(?:bg|text|border(?:-[trblxy])?|ring|ring-offset|outline|fill|stroke|from|via|to|divide|shadow|accent|caret|decoration|placeholder)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-\d{2,3}\b/g;
@@ -176,6 +193,18 @@ function scanForViolations() {
                 value: match[0],
                 line: line.trim(),
                 hint: "elevation is two steps: shadow-sm (raised) or shadow-lg (floating); shadow-none for none",
+            });
+        }
+        while ((match = rawDurationRegex.exec(content)) !== null) {
+            const lineNumber = getLineNumber(content, match.index);
+            const line = content.split("\n")[lineNumber - 1] || "";
+            if (isCommentLine(line) || stopsTransitionRegex.test(line)) continue;
+            violations.push({
+                file,
+                lineNumber,
+                value: match[0],
+                line: line.trim(),
+                hint: "use a duration token, e.g. duration-(--duration-base): reduced motion zeroes the tokens, not literals",
             });
         }
         while ((match = rawBackdropRegex.exec(content)) !== null) {

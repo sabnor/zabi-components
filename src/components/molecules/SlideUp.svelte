@@ -250,7 +250,7 @@
                 footer && "overflow-y-hidden",
                 // Back to rest after a swipe that did not close it.
                 swipeToClose &&
-                    "overscroll-contain transition-transform duration-200 ease-out motion-reduce:transition-none",
+                    "overscroll-contain transition-transform duration-(--duration-moderate) ease-out motion-reduce:transition-none",
                 className,
             )}
             style:transform={dragOffset > 0 ? `translateY(${dragOffset}px)` : undefined}
