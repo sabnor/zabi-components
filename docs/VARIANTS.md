@@ -50,7 +50,7 @@ Some components support additional semantic variants:
 
 - **Input** - `default` | `success` | `warning` | `error`
 - **Textarea** - `default` | `success` | `warning` | `error`
-- **Badge** - `default` | `success` | `warning` | `error` | `info` | `neutral` | `energetic`
+- **Badge** - `default` | `success` | `warning` | `error` | `info` | `neutral` | `energetic` | `accent` | `brand`
 - **Alert** - `info` | `success` | `warning` | `error` | `neutral` | `energetic`
 
 ## Style Variants
@@ -184,14 +184,17 @@ Use style variants when:
 The shared variants are defined in `src/components/types/variants.ts` and
 exported from `zabi-components/types`:
 
+The source is `src/components/types/variants.ts`; when the two disagree, that file is right.
+
 ```typescript
 // Semantic variants
 export type SemanticVariant = 'default' | 'success' | 'warning' | 'error' | 'info';
 export type ExtendedSemanticVariant = SemanticVariant | 'neutral' | 'energetic';
 
 // Style variants
-export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'outline' | 'link' | 'accent' | 'tonal' | 'text';
-export type ButtonSize = SizeVariant | 'xl'; // Button only
+export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'outline' | 'link' | 'accent' | 'tonal' | 'text' | 'outline-danger';
+export type ButtonSize = SizeVariant | 'xl' | 'tv'; // Button only
+export type BadgeVariant = ExtendedSemanticVariant | 'accent' | 'brand';
 export type CardVariant = 'default' | 'elevated' | 'outlined' | 'flat';
 
 // Size variants
@@ -201,8 +204,8 @@ export type SizeVariant = 'sm' | 'md' | 'lg';
 ## Component-Specific Variants
 
 ### Button
-- Variants: `primary`, `secondary`, `danger`, `ghost`, `outline`, `link`
-- Sizes: `sm`, `md`, `lg`
+- Variants: `primary`, `secondary`, `danger`, `ghost`, `outline`, `link`, `accent`, `tonal`, `text`, `outline-danger`
+- Sizes: `sm`, `md`, `lg`, `xl`, `tv`
 
 ### IconButton
 - Variants: the Button variants
@@ -218,7 +221,7 @@ export type SizeVariant = 'sm' | 'md' | 'lg';
 - Sizes: `sm`, `md`, `lg`
 
 ### Badge
-- Variants: `default`, `success`, `warning`, `error`, `info`, `neutral`, `energetic`
+- Variants: `default`, `success`, `warning`, `error`, `info`, `neutral`, `energetic`, `accent`, `brand`
 - Sizes: `sm`, `md`, `lg`
 
 ### Alert

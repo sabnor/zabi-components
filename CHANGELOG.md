@@ -10,6 +10,48 @@ Whenever token or CSS import API surface changes, include:
 - mapping rule updates (for example dark semantic mapping)
 - migration guidance when compatibility aliases remain temporarily
 
+## [Unreleased]
+
+Fixes found by a review of 9.1.0. No `exports` path, prop, variant, string key or token is removed or renamed.
+
+### Upgrade notes
+
+- `SidebarNavigation` and `SidebarFooter` no longer show a signed-in user of their own. `profileName`,
+  `profileEmail` and `profileInitials` defaulted to "Zabi", "hello@zabi.dev" and "ZA"; they now default to empty.
+  An app that passed none of them sees a person icon and no name where "Zabi" was. Pass the props to show a profile.
+
+### Fixed
+
+- **Reduced motion.** 34 transitions in components had a literal duration (`duration-150`, `duration-200`) and so
+  kept running under `prefers-reduced-motion`, which works by setting the duration tokens to zero. They use
+  `--duration-base` and `--duration-moderate` now (the same 150ms and 200ms). Among them: the press dip of
+  Checkbox and Radio, the chevron of a toast, RadioGroup, NavigationMenu, PhotoGrid, Collapsible and Alert. The
+  toast's countdown bar and Select's loading bars turn their motion off themselves.
+- **Toggle.** The loading ring was one fixed brand step, 1.47:1 on the off knob in light and 2.22:1 in dark. It
+  takes the track colour on the off knob (3.81:1, 7.07:1) and the on fill on the on knob (4.86:1).
+- **Select.** The loading bars had the dark menu's own colour; they use the Skeleton's fill (`--color-neutral-subtle`).
+- **SidebarFooter.** With no `profileName`, the profile button is named "Open account panel" instead of
+  "Open account panel for " and a name. Initials are taken from the name when `profileInitials` is not given.
+  An empty name or email no longer leaves an empty line.
+
+### Docs
+
+- `THEMING.md` said in three places that the primary fill is step 400 in dark. It is step 600, as in light;
+  `darkPrimary: "mirror"` writes step 400. The table, the quoted generator warning and the `--pin` table say so.
+- `THEME_QUICK_REFERENCE.md` is removed. It was not in the package, no page linked to it, and it told readers to set
+  a role to a hex, which `THEMING.md` says not to do. `THEMING.md` § For maintainers covers where a role is defined.
+- `docs/VARIANTS.md` lists the Button variants and sizes and the Badge variants that `variants.ts` has.
+
+### Development
+
+- `npm run check` runs `svelte-kit sync` first, so it passes on a fresh checkout.
+- `check:tokens` fails on a literal `duration-<n>` in a component unless the line has a `motion-reduce:` class.
+- `.cursor/rules/zabi-components-rules.mdc` described Svelte 4 (`export let`, `$:`, `on:click`, stores). It now
+  describes what the components do: runes, callback props, snippets, role tokens, strings through the provider.
+- Security fixes for the dev and docs toolchain within the current ranges (`npm audit fix`: vite, storybook, ws,
+  undici, parse5, source-map-js). `npm audit --omit=dev` was and is clean. Left: the vitest and tinypool
+  advisories need vitest 5, and the `@sveltejs/kit` ones a release outside the current range.
+
 ## [9.1.0] - 2026-12-09
 
 9.1.0 fills the gaps that apps on 9.0.0 reported. New components: `Combobox`, `MultiSelect`, `NumberField`,

@@ -44,10 +44,13 @@ it was designed with.
 So the exact hex you give may not be in the ramp, and it is usually not the
 colour of the primary button:
 
-| You give | Nearest step | Primary button, light (step 600) | Primary button, dark (step 400) |
-|---|---|---|---|
-| `#0026EA` | 800, `#0024e1` (ΔE 3.5) | `#2b65ff` | `#84acff` |
-| `#C17B00` | 500, exact | `#9b6200` | `#d99f58` |
+| You give | Nearest step | Primary button, light and dark (step 600) |
+|---|---|---|
+| `#0026EA` | 800, `#0024e1` (ΔE 3.5) | `#2b65ff` |
+| `#C17B00` | 500, exact | `#9b6200` |
+
+The fill is the same step 600 in dark as in light. `darkPrimary: "mirror"`
+writes the mirrored step 400 in dark instead (`#84acff` and `#d99f58` here).
 
 `#0026EA` is darker than a 600, so it lands near step 800 and the button is the
 lighter `#2b65ff`. The header of the generated file, the command's summary line
@@ -57,7 +60,7 @@ A very bright colour has no step that bright at its chroma. `#FFE600` lands
 nearest step 300 at ΔE 14.8, and the generator says so:
 
 ```
-zabi-theme: warning: brand #ffe600 is not in the ramp built from it: the nearest step is 300 (#dcc600, ΔE 14.8). The ramp keeps its hue on the library's lightness curve; fills use step 600 in light and 400 in dark.
+zabi-theme: warning: brand #ffe600 is not in the ramp built from it: the nearest step is 300 (#dcc600, ΔE 14.8). The ramp keeps its hue on the library's lightness curve; fills use step 600 in light and in dark (400 in dark with darkPrimary: "mirror").
 ```
 
 If the brand colour itself has to be the button, use
@@ -936,7 +939,7 @@ ramp, and the roles that *are* the brand colour are written as role overrides:
 | Hover, pressed | steps 700, 800 | the same hue, darker by the same distances: `#0100c4`, `#000e78` |
 | Focus ring, links, checked boxes | steps 600 and 700 | the colour itself, because every guarded pair still passes |
 | Tints and borders (`-subtle`, `-border`), `--color-brand-*` | on the ramp | on the ramp, unchanged |
-| Dark | step 400, `#84acff` | step 400, `#84acff`: not pinned |
+| Dark | step 600, `#2b65ff` | step 600, `#2b65ff`: not pinned |
 
 What it decides, and how:
 
