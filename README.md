@@ -40,6 +40,8 @@ Import each icon from its own file, `import House from "@lucide/svelte/icons/hou
 No Tailwind? Import the compiled stylesheet instead: `@import "zabi-components/css";`. See [docs/theme-imports.md](./docs/theme-imports.md).
 
 > **On 8.0.0 or earlier?** The theme files in those versions leave components unstyled. Upgrade to the latest release, or import `zabi-components/css`.
+>
+> **Coming from 9?** 10.0 removes the prop names 9.2.0 deprecated. `npx zabi-codemod v10 src` rewrites them; [docs/MIGRATING-10.md](./docs/MIGRATING-10.md) has the steps.
 
 **3. Use a component** (`+page.svelte` or any Svelte 5 component)
 
@@ -687,7 +689,7 @@ There is no CI: every gate runs locally, and releases are published by hand. See
 
 ## More documentation
 
-[THEME.md](./THEME.md) · [THEMING.md](./THEMING.md) · [docs/theme-imports.md](./docs/theme-imports.md) · [docs/lucide-icons.md](./docs/lucide-icons.md) · [CHANGELOG.md](./CHANGELOG.md) · [RELEASING.md](https://github.com/sabnor/zabi-components/blob/main/RELEASING.md) (in the repository; it is not part of the package)
+[THEME.md](./THEME.md) · [THEMING.md](./THEMING.md) · [docs/theme-imports.md](./docs/theme-imports.md) · [docs/lucide-icons.md](./docs/lucide-icons.md) · [docs/MIGRATING-10.md](./docs/MIGRATING-10.md) (9 → 10) · [CHANGELOG.md](./CHANGELOG.md) (also: [what a 10.x release may change](./CHANGELOG.md#what-a-10x-release-may-change)) · [RELEASING.md](https://github.com/sabnor/zabi-components/blob/main/RELEASING.md) (in the repository; it is not part of the package)
 
 ## License
 

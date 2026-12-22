@@ -676,3 +676,38 @@ test('the programmatic run returns one entry per file with something to report',
   assert.equal(app.read('a.svelte'), PENDING);
   assert.throws(() => run('v11', [app.dir]), /Unknown transform/);
 });
+
+/* ------------------------------------------------------------------ */
+/* The migration guide                                                  */
+/* ------------------------------------------------------------------ */
+
+test('the migration guide names every rename the codemod makes, and its anchors exist', () => {
+  const guide = fs.readFileSync(path.join(projectRoot, 'docs', 'MIGRATING-10.md'), 'utf8');
+  for (const [name, renames] of Object.entries(RENAMES)) {
+    assert.ok(guide.includes(name), `the guide does not mention ${name}`);
+    for (const [from, to] of Object.entries(renames)) {
+      assert.ok(guide.includes(`\`${from}\``), `the guide does not mention ${from}`);
+      assert.ok(guide.includes(`\`${to}\``), `the guide does not mention ${to}`);
+    }
+  }
+  for (const [typeName, members] of Object.entries(TYPE_ONLY)) {
+    assert.ok(guide.includes(`\`${typeName}\``), `the guide does not mention ${typeName}`);
+    for (const member of Object.keys(members)) assert.ok(guide.includes(`\`${member}\``), `the guide does not mention ${typeName}.${member}`);
+  }
+
+  // GitHub's heading anchors: lower case, punctuation dropped, spaces to hyphens.
+  const anchors = (markdown) =>
+    new Set(
+      [...markdown.replace(/```[\s\S]*?```/g, '').matchAll(/^#{1,6} +(.+)$/gm)].map((m) =>
+        m[1].trim().toLowerCase().replace(/[^\w\- ]/g, '').replace(/ /g, '-'),
+      ),
+    );
+  const changelog = anchors(fs.readFileSync(path.join(projectRoot, 'CHANGELOG.md'), 'utf8'));
+  const own = anchors(guide);
+  const links = [...guide.matchAll(/\]\(([^)\s]*)#([^)\s]+)\)/g)];
+  assert.ok(links.length >= 6);
+  for (const [, file, anchor] of links) {
+    assert.ok(file === '' || file === '../CHANGELOG.md', `unexpected link target ${file}`);
+    assert.ok((file === '' ? own : changelog).has(anchor), `no heading for ${file}#${anchor}`);
+  }
+});

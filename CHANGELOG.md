@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## What a 10.x release may change
+
+From 10.0.0, for every 10.x release:
+
+- **No breaking change** to props, exports, tokens, string keys or documented data attributes.
+- **No intentional restyle.**
+- **A deprecated name stays for one full major.** A name deprecated in 10.x still works in every 11.x release.
+- **Every major ships a codemod** that rewrites what can be rewritten and reports the rest. For 10.0 that is
+  `zabi-codemod v10`: see [docs/MIGRATING-10.md](./docs/MIGRATING-10.md).
+
+One exception: an accessibility fix that needs a markup change may land in a minor. Each one is listed in this
+file, in the entry of the release it lands in.
+
 ## Changelog policy (theme/token surface)
 
 Whenever token or CSS import API surface changes, include:
@@ -17,6 +30,9 @@ had two, the members of the exported types that were never props, and Textarea's
 token, `exports` path, string key or CSS output changes. Every removal but one has a replacement that already works in 9.2.0, so an app can move to the new
 names on 9.2.0 first and upgrade afterwards; the one is Dropdown's `aria-labelledby`, which is new here.
 `svelte-check` reports each old name still passed to a component in typed code.
+
+[docs/MIGRATING-10.md](./docs/MIGRATING-10.md) has the steps, with before and after for each change.
+`npx zabi-codemod v10 src` makes the renames (see Added).
 
 ### Breaking
 
@@ -134,8 +150,8 @@ Not changed: SlideUp's `onclick` is still how it reports its own close. It was n
 Textarea's props and of `TextareaProps`, so `svelte-check` reports it. The field looks as it did. One still passed
 from untyped code becomes a `size` attribute on the `<textarea>`, which browsers ignore. It was not marked deprecated
 in 9.2.0; removing it there changes nothing either, so this too can be done before the upgrade. `zabi-codemod v10`
-reports each one and leaves the line to you. A `size` that works
-as on `Input` can be added in a 10.x minor without a break.
+reports each one and leaves the line to you. A `size` that works as on `Input` can be added in a 10.x minor without
+a break.
 
 #### `zabi-components/types`
 

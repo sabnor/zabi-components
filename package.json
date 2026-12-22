@@ -84,7 +84,8 @@
     "THEME.md",
     "THEMING.md",
     "docs/theme-imports.md",
-    "docs/lucide-icons.md"
+    "docs/lucide-icons.md",
+    "docs/MIGRATING-10.md"
   ],
   "keywords": [
     "svelte",
