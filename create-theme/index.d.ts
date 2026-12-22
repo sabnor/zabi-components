@@ -86,6 +86,10 @@ export interface CreateThemeBaseOptions {
      * value for (or one you invented) cannot be put back in dark: it stays what
      * `light` says there unless you also set it in `dark`.
      *
+     * With `pin`, a role set in one mode only is yours in that mode and still
+     * pinned in the other (where that mode takes the pin). A role in `both`,
+     * or a flat key, is yours in both.
+     *
      * @example
      * overrides: { light: { "--color-surface-raised": "#f8faff" } }
      */
