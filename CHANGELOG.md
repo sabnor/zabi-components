@@ -70,6 +70,14 @@ renamed. Some props gain a new name and keep the old one as a deprecated alias; 
   an empty `profileInitials` with a name to get a blank avatar now gets those. An empty name or email no longer
   leaves an empty line, and a `null` one is taken as empty.
 
+- **A flat theme keeps its focus ring** (`docs/GAPS.md` G1). `--shadow-control-highlight: none` voided the whole
+  `box-shadow` of a filled Button, focus ring included, and Button's own comment recommended it. In Chromium and
+  Safari `none` now means no highlight (a style query in the stylesheet). Firefox has no style queries yet: there,
+  and to be safe everywhere, write `0 0 #0000`. The comment and `THEMING.md` say so.
+- **An invalid DateField or TimeField with a `locale` can be found** (G2). Its control is a button, which cannot be
+  `aria-invalid`, so a form looking for its first wrong field went past it. PickerField's control has
+  `data-invalid="true"` with an error; look for `[aria-invalid="true"], [data-invalid="true"]`.
+
 ### Added
 
 - **`open`** on Modal, Drawer, SlideUp, BottomSheet, Dropdown, PhotoViewer, SidebarShell and SidebarNavigation:
@@ -113,6 +121,7 @@ Each keeps working until the next major.
   `darkPrimary: "mirror"` writes step 400. The table, the quoted generator warning and the `--pin` table say so.
 - `THEME_QUICK_REFERENCE.md` is removed. It was not in the package, no page linked to it, and it told readers to set
   a role to a hex, which `THEMING.md` says not to do. `THEMING.md` § For maintainers covers where a role is defined.
+- `THEMING.md` gives the dark control veil as it is: 0% / 14%, as in light; 22% / 6% is the accent's in dark (#6).
 - `docs/VARIANTS.md` lists the Button variants and sizes and the Badge variants that `variants.ts` has.
 
 ### Development
