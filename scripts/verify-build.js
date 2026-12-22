@@ -24,7 +24,11 @@ const requiredThemeFiles = [
   'zabi-components-theme.css',
   'zabi-components-theme-only.css',
   'zabi-components-theme-dark.css',
-  'zabi-components-theme-dark-only.css'
+  'zabi-components-theme-dark-only.css',
+  // G8: the same two without the `@source` line and the scope, and the scope by itself.
+  'zabi-components-theme-core.css',
+  'zabi-components-theme-dark-core.css',
+  'zabi-components-theme-scope.css'
 ];
 
 // Required component files
@@ -55,6 +59,9 @@ const minFileSizes = {
   'zabi-components-theme-only.css': 1000,
   'zabi-components-theme-dark.css': 500,
   'zabi-components-theme-dark-only.css': 500,
+  'zabi-components-theme-core.css': 1000,
+  'zabi-components-theme-dark-core.css': 500,
+  'zabi-components-theme-scope.css': 500,
   'zabi-components.css': 10000,
   'zabi-components-colors.css': 500,
   'index.js': 100,
@@ -101,7 +108,7 @@ function verifyFile(fileName, isRequired = true) {
     }
     
     // Check for @theme in theme files
-    if (fileName.includes('theme') && !fileName.includes('dark')) {
+    if (fileName.includes('theme') && !fileName.includes('dark') && !fileName.includes('scope')) {
       if (!content.includes('@theme')) {
         console.error(`❌ Theme file missing @theme block: ${fileName}`);
         return false;
@@ -320,6 +327,10 @@ function verifyPackageExports() {
     './theme-only',
     './theme-dark',
     './theme-dark-only',
+    './theme-core',
+    './theme-dark-core',
+    './theme-scope',
+    './source/*',
     './colors',
     './css'
   ];
@@ -329,6 +340,12 @@ function verifyPackageExports() {
     if (!exports[exportPath]) {
       console.error(`❌ Missing export in package.json: ${exportPath}`);
       allExportsValid = false;
+    } else if (exportPath.includes('*')) {
+      // A pattern: its files are checked one by one in verifySourceFiles.
+      if (exports[exportPath] !== './dist/source/*.css') {
+        console.error(`❌ Export ${exportPath} must point at ./dist/source/*.css (found ${exports[exportPath]})`);
+        allExportsValid = false;
+      }
     } else {
       const exportFile = exports[exportPath].replace('./dist/', '');
       if (!fs.existsSync(path.join(distDir, exportFile))) {
@@ -349,7 +366,7 @@ function verifyPackageExports() {
   for (const [exportPath, targetPath] of cssExportEntries) {
     const distRelative = targetPath.replace('./dist/', '');
     const outputPath = path.join(distDir, distRelative);
-    if (!fs.existsSync(outputPath)) {
+    if (!exportPath.includes('*') && !fs.existsSync(outputPath)) {
       console.error(`❌ CSS export points to missing file: ${exportPath} -> ${targetPath}`);
       allExportsValid = false;
     }
@@ -384,6 +401,53 @@ function verifyPackageExports() {
   }
 
   return allExportsValid;
+}
+
+/**
+ * dist/source/<Name>.css (G8): one per component and one per layer, each a list
+ * of `@source` lines. A line that names a file dist/ does not have would make
+ * Tailwind skip that file's classes without a word, so every line is followed.
+ */
+function verifySourceFiles() {
+  const sourceDir = path.join(distDir, 'source');
+  if (!fs.existsSync(sourceDir)) {
+    console.error('❌ dist/source is missing (scripts/build-css.js writes it)');
+    return false;
+  }
+  let ok = true;
+  const files = fs.readdirSync(sourceDir).filter((name) => name.endsWith('.css'));
+  const names = new Set(files.map((name) => name.slice(0, -'.css'.length)));
+  for (const layer of ['atoms', 'molecules', 'organisms']) {
+    if (!names.has(layer)) {
+      console.error(`❌ dist/source/${layer}.css is missing`);
+      ok = false;
+    }
+    const dir = path.join(distDir, layer);
+    if (!fs.existsSync(dir)) continue;
+    for (const component of fs.readdirSync(dir).filter((name) => name.endsWith('.svelte'))) {
+      const name = component.slice(0, -'.svelte'.length);
+      if (!names.has(name)) {
+        console.error(`❌ dist/source/${name}.css is missing: ${layer}/${component} has no source file`);
+        ok = false;
+      }
+    }
+  }
+  for (const file of files) {
+    const lines = fs.readFileSync(path.join(sourceDir, file), 'utf8').split('\n').filter((line) => line.startsWith('@source'));
+    if (lines.length === 0) {
+      console.error(`❌ dist/source/${file} has no @source line`);
+      ok = false;
+    }
+    for (const line of lines) {
+      const target = /^@source "(\.\.\/[^"*]+)";$/.exec(line)?.[1];
+      if (!target || !fs.existsSync(path.join(sourceDir, target))) {
+        console.error(`❌ dist/source/${file}: ${line} does not name a file in dist/`);
+        ok = false;
+      }
+    }
+  }
+  if (ok) console.log(`✓ Source files verified (${files.length} files, every @source line names a file in dist/)`);
+  return ok;
 }
 
 /** Ensure shared util imports resolve under dist/util (not above dist/). */
@@ -643,6 +707,11 @@ async function verifyBuild() {
     allValid = false;
   } else {
     console.log(`✓ Relative links in ${documents.join(', ')} all lead to packaged files`);
+  }
+
+  console.log('\n📦 Verifying the per-component source files...');
+  if (!verifySourceFiles()) {
+    allValid = false;
   }
 
   console.log('\n📦 Verifying the documentation for coding agents...');
