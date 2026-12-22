@@ -10565,7 +10565,7 @@ pushToast({
                         required: false,
                         defaultValue: "240",
                         description:
-                            "Height of the drawing in px. The width is the container's.",
+                            "Height of the drawing in px. The width is the container's. With orientation=\"horizontal\" and no height given, the drawing is as tall as its rows, and 240 does not apply.",
                     },
                     {
                         name: "label",
