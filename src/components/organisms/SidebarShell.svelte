@@ -115,7 +115,7 @@
     let {
         mode = "expanded",
         layout = "rail",
-        ariaLabel: ariaLabelGiven = "Sidebar navigation",
+        ariaLabel: ariaLabelGiven,
         "aria-label": ariaLabelAttr,
         label = "Navigation links",
         mobile = "none",
@@ -134,7 +134,8 @@
     }: Props = $props();
 
     // `aria-label` is the name going forward; `ariaLabel` is the older prop the code below reads.
-    const ariaLabel = $derived(ariaLabelAttr ?? ariaLabelGiven);
+    // An empty name is no name: it falls through to the next, and last to the default.
+    const ariaLabel = $derived(ariaLabelAttr || ariaLabelGiven || "Sidebar navigation");
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws

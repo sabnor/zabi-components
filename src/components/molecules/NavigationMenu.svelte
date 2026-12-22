@@ -57,13 +57,14 @@
         children,
         listClassName = "",
         menuId = "",
-        ariaLabel: ariaLabelGiven = "Main navigation",
+        ariaLabel: ariaLabelGiven,
         "aria-label": ariaLabelAttr,
         ...restProps
     }: Props = $props();
 
     // `aria-label` is the name going forward; `ariaLabel` is the older prop the code below reads.
-    const ariaLabel = $derived(ariaLabelAttr ?? ariaLabelGiven);
+    // An empty name is no name: it falls through to the next, and last to the default.
+    const ariaLabel = $derived(ariaLabelAttr || ariaLabelGiven || "Main navigation");
 
     /** `class` is the public prop; `className` is a deprecated alias.
      * Both are merged here so existing call sites keep working. */

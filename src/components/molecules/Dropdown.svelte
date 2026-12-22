@@ -116,7 +116,7 @@
         sheetCloseLabel: sheetCloseLabelGiven,
         sheetExpandLabel: sheetExpandLabelGiven,
         sheetCollapseLabel: sheetCollapseLabelGiven,
-        ariaLabel: ariaLabelGiven = 'Menu',
+        ariaLabel: ariaLabelGiven,
         "aria-label": ariaLabelAttr,
         ariaLabelledby = undefined,
         menuRole = 'menu',
@@ -131,7 +131,8 @@
     }: Props = $props();
 
     // `aria-label` is the name going forward; `ariaLabel` is the older prop the code below reads.
-    const ariaLabel = $derived(ariaLabelAttr ?? ariaLabelGiven);
+    // An empty name is no name: it falls through to the next, and last to the default.
+    const ariaLabel = $derived(ariaLabelAttr || ariaLabelGiven || 'Menu');
 
     // The lowercase names are the props going forward; the code below reads the older ones.
     const onOptionClick = $derived(onoptionclick ?? onOptionClickDeprecated);

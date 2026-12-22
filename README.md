@@ -536,7 +536,7 @@ it while a component initialises and read `.current` where they are used.
 The library ships no translations. The object is the app's.
 
 What is not behind the provider is the names of landmarks and regions, which
-say what a part of the app is and so are the app's to give: `ariaLabel` and
+say what a part of the app is and so are the app's to give: `aria-label` and
 `label` props such as SidebarNavigation's "Sidebar navigation", a
 PhotoViewer's, a Stepper's or a BottomTabBar's. Set those on the component.
 
@@ -559,21 +559,21 @@ A `strings` key and an older prop for the same text: the prop wins.
 | ConfirmDialog | `confirmLabel`, `cancelLabel`, `loadingLabel` |
 | ContactForm | `strings` (the whole form is ready-made English: pass them all, or build your own from Form and FormField) |
 | Drawer, Modal, SlideUp | `closeLabel` |
-| Dropdown | `ariaLabel`; in a sheet also `sheetTitle`, `sheetCloseLabel`, `sheetExpandLabel`, `sheetCollapseLabel` |
+| Dropdown | `aria-label`; in a sheet also `sheetTitle`, `sheetCloseLabel`, `sheetExpandLabel`, `sheetCollapseLabel` |
 | FormField | `requiredLabel` |
 | ImageUpload | `placeholder`, `browseText`, `changeText`, `removeText`, `selectedText`, `removedText`, `errorTitle` |
-| List | `ariaLabel` |
+| List | `aria-label` |
 | AvatarGroup, PullToRefresh, SwipeableListItem | `strings` (and `label` on AvatarGroup) |
 | MediaGrid, PhotoGrid, PhotoViewer, SortableList, Stepper, Rating | `strings` (and `label` on PhotoViewer and Stepper) |
-| NavigationMenu | `ariaLabel` |
+| NavigationMenu | `aria-label` |
 | PropsTable | `caption`, `strings` |
 | Select | `strings` (every text, the name of the option list included); the older `placeholder`, `searchPlaceholder`, `noResultsText`, `loadingText`, `emptyStateTitle`, `emptyStateDescription` still work and win over it |
 | SidebarAccountPanel | `strings`, `logoutLabel` |
 | SidebarBrandHeader | `logoAlt`, `strings` |
 | SidebarFooter | `strings` |
-| SidebarNavigation | `strings` (its own, the footer's and the brand header's), `ariaLabel`, `searchPlaceholder`, `logoutLabel`, `emptyStateTitle`, `emptyStateDescription`, `emptyStateActionLabel` |
-| SidebarPanel | `ariaLabel`, `title`, `subtitle`, `searchPlaceholder`, `emptyStateTitle`, `emptyStateDescription`, `selectLabel`, `closeLabel` |
-| SidebarShell | `ariaLabel` |
+| SidebarNavigation | `strings` (its own, the footer's and the brand header's), `aria-label`, `searchPlaceholder`, `logoutLabel`, `emptyStateTitle`, `emptyStateDescription`, `emptyStateActionLabel` |
+| SidebarPanel | `aria-label`, `title`, `subtitle`, `searchPlaceholder`, `emptyStateTitle`, `emptyStateDescription`, `selectLabel`, `closeLabel` |
+| SidebarShell | `aria-label` |
 | Skeleton | `aria-label` |
 | TableBulkBar | `strings` (`selected` takes the count, so each language does its own plural) |
 | TableRowSelect | `label` (the row's own name; "Select" and the rest come from the `tableSelection` entry) |
@@ -582,7 +582,7 @@ A `strings` key and an older prop for the same text: the prop wins.
 | Toast | `closeLabel` |
 | Toaster | `strings`, `aria-label` |
 | Toggle | `label`, or `aria-label` / `aria-labelledby` (without any of them it is called "Toggle") |
-| TopNavbar | `strings` (`openMenu`, `closeMenu`, `menuTitle`, `themeHeading`, `opensInNewTab`), `ariaLabel`, `themeLabels` |
+| TopNavbar | `strings` (`openMenu`, `closeMenu`, `menuTitle`, `themeHeading`, `opensInNewTab`), `aria-label`, `themeLabels` |
 | UnsavedChangesBar | `message`, `label`, `saveLabel`, `discardLabel` |
 
 The name of the list in a SidebarShell is its `label` prop. One text is the

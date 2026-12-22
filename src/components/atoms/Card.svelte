@@ -95,6 +95,7 @@
          */
         revealIndex?: number;
         /** Names the card when it is interactive and its content does not (the content names a link well enough in most cases). */
+        "aria-label"?: string;
         /** @deprecated Use `aria-label`. Removed in the next major. */
         ariaLabel?: string;
         children?: Snippet;

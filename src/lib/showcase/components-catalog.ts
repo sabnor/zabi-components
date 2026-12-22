@@ -912,7 +912,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: "(event: MouseEvent) => void",
                         required: false,
                         description:
-                            "Makes the card clickable. Pair it with ariaLabel.",
+                            "Makes the card clickable. Pair it with aria-label.",
                     },
                     {
                         name: "aria-label",
@@ -1147,7 +1147,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         code: `<List
   items={items}
   selectedId="billing"
-  ariaLabel="Account navigation"
+  aria-label="Account navigation"
 />`,
                     },
                     {
@@ -1163,7 +1163,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
   ];
 </script>
 
-<List items={items} ariaLabel="Account" />`,
+<List items={items} aria-label="Account" />`,
                     },
                     {
                         title: "Arrow hidden",
@@ -1172,7 +1172,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         code: `<List
   items={items}
   showArrow={false}
-  ariaLabel="Options"
+  aria-label="Options"
 />`,
                     },
                 ],

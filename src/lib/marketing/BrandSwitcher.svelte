@@ -122,7 +122,7 @@
 {:else}
 <Dropdown
     bind:open={isOpen}
-    ariaLabel="Brand accent"
+    aria-label="Brand accent"
     menuRole="menu"
     placement={atEndOfBar ? "bottom-end" : "bottom-start"}
 >
