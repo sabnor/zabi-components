@@ -1705,6 +1705,12 @@ export interface LineChartProps extends Omit<HTMLAttributes<HTMLElement>, 'class
 export interface BarChartProps extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
     /** The bars, in order. A `compare` on one is a second value, drawn as a mark across the bar. */
     data: ChartDatum[];
+    /** `vertical` (default) stands the bars up, `horizontal` lays them in rows, each under its label. */
+    orientation?: 'vertical' | 'horizontal';
+    /** The value the bars start at instead of zero, and what it is called. */
+    baseline?: ChartReference;
+    /** What the second value of a bar is: the heading of its table column and the word in the key. */
+    compareTitle?: string;
     /** The colour of the bars. Without it, the first series colour. */
     color?: ChartColor;
     /** The top of the value axis. */
