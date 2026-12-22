@@ -212,6 +212,22 @@ Components use **DOM-style props** (`onclick`, `oninput`), not legacy `on:click`
 <RadioGroup legend="Plan" options={[{ value: "pro", label: "Pro" }]} bind:value={plan} />
 ```
 
+**CheckboxGroup** — `bind:value` is an array of the ticked values:
+
+```svelte
+<script lang="ts">
+    import { CheckboxGroup } from "zabi-components";
+
+    let days = $state<string[]>(["mon"]);
+    const options = [
+        { value: "mon", label: "Monday" },
+        { value: "tue", label: "Tuesday" },
+    ];
+</script>
+
+<CheckboxGroup legend="Days" name="days" {options} bind:value={days} hint="Pick any." />
+```
+
 **Table row selection** — `TableSelectAll`, `TableRowSelect` and `TableBulkBar`. The app keeps the rows and the selection; `summarizeSelection` counts what is really there.
 
 When does `TableBulkBar` need `tableId`? When it is not certain which table is its own. When the bar is done (the selection is cleared and its button is gone) it returns focus, and the last place it can choose is the table's first control. Without `tableId` it picks the table only when exactly one `<table>` is in the bar's parent and the bar stands right beside it. So give `tableId` when:

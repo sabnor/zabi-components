@@ -33,6 +33,7 @@ listed is implemented; there is no "planned" behaviour in this file.
 - [Button](#button)
 - [Calendar](#calendar)
 - [Card](#card)
+- [CheckboxGroup](#checkboxgroup)
 - [Collapsible and CollapsibleGroup](#collapsible-and-collapsiblegroup)
 - [Combobox](#combobox)
 - [ConfirmDialog](#confirmdialog)
@@ -270,6 +271,35 @@ by itself. A card without `onclick` is a plain container and takes no focus.
 **Best Practices:**
 - Give an interactive card a name with `aria-label` when its content does not say what it does
 - Do not put a button or a link inside an interactive card: a control inside a `role="button"` cannot be reached reliably. Make the card a plain container and put the action on a control in it
+
+---
+
+### CheckboxGroup
+
+**Keyboard support** (native `<input type="checkbox">`, one per option):
+- ✅ **Tab / Shift + Tab**: To the next / previous box. Every box that is not disabled is a Tab stop of its own
+- ✅ **Space**: Tick or untick the focused box
+
+There are no arrow keys and no roving focus: that is the pattern of a radio
+group, where one choice replaces another. Each box here is a choice by itself,
+so it is reached and answered by itself, as a single Checkbox is. Enter does
+not tick a box; in a form it submits, as it does from any native checkbox.
+
+Focus stays on the box that was ticked. With `max`, the boxes that are not
+ticked are disabled once the limit is reached and leave the Tab order until
+one is unticked; the ticked ones stay reachable, so the way back is always
+there.
+
+**Usage:**
+```svelte
+<CheckboxGroup legend="Days" name="days" {options} bind:value={days} />
+```
+
+**Best Practices:**
+- Give it a `legend`, or `aria-label` / `aria-labelledby` when a heading above it already names it: the name is read when focus enters the group
+- Put what has to be ticked in the `hint` ("Choose at least one") and what is wrong in the `error`: `required`, `min` and `max` have no words of their own
+- For one choice out of the list, use RadioGroup
+- The focus ring is drawn around the row of the focused box
 
 ---
 
