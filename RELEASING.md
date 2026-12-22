@@ -121,6 +121,35 @@ names is missing from the built CSS, and refreshing the snapshots only ever
 adds names, so the only way to remove one is to edit that file by hand. If a
 commit does, the release is a major.
 
+Props, exports and string keys have the same kind of list:
+`tests/__snapshots__/public-surface.snap.json`, read by
+`tests/public-surface.test.ts` in `npm test`. It records every component with
+its prop names (props, snippets and callbacks, from the data `catalog.json` is
+written from), the keys of `exports` and of `bin` in `package.json`, and every
+key of `ZabiStrings`, the object `ZabiStringsProvider` takes. A recorded name
+that is gone from the source fails the test. A new name fails it too, until it
+is recorded:
+
+```sh
+npm run snapshot:surface
+```
+
+That only ever adds names. Taking one off the list is a hand edit of the
+snapshot file, and a commit that does it makes the release a major. The list
+does not see a prop's type or default, or the members of a union: those are
+still judged by reading the diff.
+
+The baseline of a major is recorded at its release commit. Until `x.0.0` is
+published nothing on the list is promised yet, so a name removed while the
+major is being prepared is taken off by recording the file again from nothing:
+
+```sh
+rm tests/__snapshots__/public-surface.snap.json && npm run snapshot:surface
+```
+
+Do that once, in the commit that sets the version to `x.0.0`, and not again
+in that major.
+
 ### What a 10.x release may change
 
 `CHANGELOG.md` states this at its top, where consumers read it. A release has to keep it:
