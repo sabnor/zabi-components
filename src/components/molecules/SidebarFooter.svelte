@@ -49,7 +49,7 @@
         isLightMode = $bindable<Exclude<Props["isLightMode"], undefined>>(),
         onlogout,
         onthemetoggle,
-        class: classAttr = "",
+        class: className = "",
         profilePanelOpen = false,
         profilePanelControlsId = "",
         onprofileclick,
@@ -66,8 +66,6 @@
     };
     applyDefaults();
     $effect.pre(applyDefaults);
-
-    const className = $derived(cn(classAttr));
 
     /** The app-wide words for this component, from a `ZabiStringsProvider` above it, if there is one. */
     const provided = zabiStringsFor("sidebarFooter");
@@ -113,7 +111,7 @@
 {#if showFooter}
     <div class="w-full shrink-0" data-sidebar-flyout-root>
         <footer
-            class={cn(`flex w-full shrink-0 flex-col gap-3 border-t border-border-weak pt-3 pb-1 ${className}`)}
+            class={cn(`flex w-full shrink-0 flex-col gap-3 border-t border-border-weak pt-3 pb-1`, className)}
             aria-label={text.accountAndSettings}
         >
             {#if showPanelLauncher}

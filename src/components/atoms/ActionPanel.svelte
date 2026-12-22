@@ -31,13 +31,11 @@
         badgeText,
         badgeVariant = "neutral",
         "aria-label": ariaLabel,
-        class: classAttr = "",
+        class: className = "",
         target,
         rel,
         ...restProps
     }: Props = $props();
-
-    const className = $derived(classAttr.trim());
 
     const isDisabled = $derived(disabled || loading);
 

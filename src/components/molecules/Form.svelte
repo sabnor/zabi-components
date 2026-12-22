@@ -20,14 +20,13 @@
     let {
         method = "post",
         action = "",
-        class: classAttr = "",
+        class: className = "",
         novalidate = false,
         onsubmit,
         children,
         ...restProps
     }: Props = $props();
 
-    const className = $derived(cn(classAttr));
 </script>
 
 <form

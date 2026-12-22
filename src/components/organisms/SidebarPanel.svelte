@@ -40,7 +40,7 @@
     }
 
     let {
-        class: classAttr = "",
+        class: className = "",
         widthClass = "w-80",
         variant = "elevated",
         "aria-label": ariaLabelAttr,
@@ -81,8 +81,6 @@
     const common = zabiCommonStrings();
     const searchPlaceholder = $derived(searchPlaceholderGiven ?? common().search);
 
-    const className = $derived(cn(classAttr));
-
     const normalizedSearchTerm = $derived(searchValue.trim().toLowerCase());
     const filteredItems = $derived(
         normalizedSearchTerm
@@ -95,7 +93,7 @@
     const containerClasses = $derived.by(() => {
         const resolvedWidthClass = widthClass.trim() || "w-80";
         const shell = "rounded-container border border-border bg-card text-headline";
-        return cn(`${resolvedWidthClass} shrink-0 p-5 ${shell} ${className}`);
+        return cn(`${resolvedWidthClass} shrink-0 p-5 ${shell}`, className);
     });
 
     function getItemClasses(itemId: string): string {

@@ -16,12 +16,10 @@
 
     let {
         value = "",
-        class: classAttr = "",
+        class: className = "",
         children,
         ...restProps
     }: Props = $props();
-
-    const className = $derived(cn(classAttr));
 
     const context = getContext<NavigationMenuContextValue>(
         NAVIGATION_MENU_CONTEXT_KEY,

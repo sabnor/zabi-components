@@ -14,12 +14,11 @@
         alt = "",
         width = "100%",
         height = "auto",
-        class: classAttr = "",
+        class: className = "",
         children,
         ...restProps
     } = $props<Props & { children?: any }>();
 
-    const className = $derived(classAttr.trim());
 </script>
 
 <img

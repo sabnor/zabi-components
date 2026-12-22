@@ -8,12 +8,11 @@
     }
 
     let {
-        class: classAttr = "",
+        class: className = "",
         children,
         ...restProps
     }: Props = $props();
 
-    const className = $derived(cn(classAttr));
 </script>
 
 <!-- A list of links and disclosure buttons inside the `<nav>`, which is what

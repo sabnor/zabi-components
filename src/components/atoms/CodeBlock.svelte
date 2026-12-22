@@ -24,7 +24,7 @@
     let {
         code,
         language = "svelte",
-        class: classAttr = "",
+        class: className = "",
         showCopyButton = true,
         copyLabel: copyLabelGiven,
         copiedLabel: copiedLabelGiven,
@@ -37,8 +37,6 @@
     const provided = zabiStringsFor("codeBlock");
     const copyLabel = $derived(copyLabelGiven ?? provided()?.copyLabel ?? DEFAULT_CODE_BLOCK_TEXTS.copyLabel);
     const copiedLabel = $derived(copiedLabelGiven ?? provided()?.copiedLabel ?? DEFAULT_CODE_BLOCK_TEXTS.copiedLabel);
-
-    const className = $derived(cn(classAttr));
 
     let copied = $state(false);
 

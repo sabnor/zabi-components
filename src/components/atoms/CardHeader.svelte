@@ -22,19 +22,17 @@
         subtitleId,
         descriptionId,
         level = 3,
-        class: classAttr = "",
+        class: className = "",
         children,
         ...restProps
     }: Props = $props();
-
-    const className = $derived(cn(classAttr));
 
     const headingClasses = $derived(() => {
         return "text-2xl font-semibold leading-none tracking-tight text-headline";
     });
 </script>
 
-<header class={cn(`flex flex-col space-y-2 pb-4 ${className}`)} {...restProps}>
+<header class={cn(`flex flex-col space-y-2 pb-4`, className)} {...restProps}>
     {#if title}
         <!-- One branch per level, not a dynamic element: hydration takes a dynamic
         element out and puts it back, which blurs a control inside it that the user

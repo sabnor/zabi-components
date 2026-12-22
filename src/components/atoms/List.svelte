@@ -32,7 +32,7 @@
         leadingShape,
         pressedIds,
         descriptionLive,
-        class: classAttr = "",
+        class: className = "",
         onclick,
         ...restProps
     }: Props = $props();
@@ -40,14 +40,12 @@
     // An empty name is no name: it falls back to the default.
     const ariaLabel = $derived(ariaLabelAttr || "List items");
 
-    const className = $derived(cn(classAttr));
-
     const listClasses = $derived(
         // The same radius as its rows. Not `overflow-hidden`: the rows fill
         // the list edge to edge, so clipping here cut a row's focus ring off
         // on every side but the gap to the next row. `list-dividers` draws the
         // hairline in the gap between rows (app.css).
-        cn(`list-dividers space-y-1 rounded-[var(--zabi-list-row-radius,var(--radius-container))] ${className}`),
+        cn(`list-dividers space-y-1 rounded-[var(--zabi-list-row-radius,var(--radius-container))]`, className),
     );
 </script>
 

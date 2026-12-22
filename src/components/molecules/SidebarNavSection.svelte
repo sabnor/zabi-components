@@ -18,11 +18,9 @@
         sectionKey = "",
         listAriaLabel,
         collapsed = false,
-        class: classAttr = "",
+        class: className = "",
         children,
     }: Props = $props();
-
-    const className = $derived(cn(classAttr));
 
     const trimmedTitle = $derived(title.trim());
     const headingId = $derived(
@@ -33,7 +31,7 @@
     const showHeading = $derived(Boolean(trimmedTitle) && !collapsed);
 </script>
 
-<div class={cn(`flex w-full flex-col gap-2 ${className}`)}>
+<div class={cn(`flex w-full flex-col gap-2`, className)}>
     {#if showHeading && headingId}
         <h2
             class="px-0 text-xs font-medium text-description"

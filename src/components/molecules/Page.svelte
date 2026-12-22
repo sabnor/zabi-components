@@ -22,12 +22,11 @@
     let {
         children,
         safeArea = true,
-        class: classAttr = "",
+        class: className = "",
     }: Props = $props();
 
     const inShell = isInsideAppShell();
 
-    const className = $derived(cn(classAttr));
 </script>
 
 <div

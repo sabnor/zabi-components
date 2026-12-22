@@ -23,12 +23,10 @@
         logoSrc = "",
         logoAlt = "",
         strings,
-        class: classAttr = "",
+        class: className = "",
     }: Props = $props();
 
     const provided = zabiStringsFor("sidebarBrandHeader");
-
-    const className = $derived(classAttr.trim());
 
     const trimmedName = $derived(brandName.trim());
     const monogram = $derived(

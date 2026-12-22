@@ -116,7 +116,7 @@
         closeLabel: closeLabelGiven,
         onclose,
         trigger,
-        class: classAttr = "",
+        class: className = "",
         header,
         children,
         footer,
@@ -141,7 +141,6 @@
     const common = zabiCommonStrings();
     const closeLabel = $derived(closeLabelGiven ?? common().close);
 
-    const className = $derived(cn(classAttr));
     const isCollapsed = $derived(mode === "collapsed");
     const isCard = $derived(layout === "card");
 
@@ -158,7 +157,7 @@
         const display = asDrawer ? "hidden lg:flex" : "flex";
         const baseClasses = `${display} h-full min-h-0 max-h-full flex-col overflow-visible ${verticalPad}`;
 
-        return cn(`${baseClasses} ${widthClass} ${surfaceClasses} ${className}`);
+        return cn(`${baseClasses} ${widthClass} ${surfaceClasses}`, className);
     });
 
     const region = $derived({ collapsed: isCollapsed, insetX });

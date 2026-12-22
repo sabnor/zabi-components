@@ -47,7 +47,7 @@
 
     let {
         viewport = true,
-        class: classAttr = "",
+        class: className = "",
         items = [],
         children,
         listClassName = "",
@@ -58,8 +58,6 @@
 
     // An empty name is no name: it falls back to the default.
     const ariaLabel = $derived(ariaLabelAttr || "Main navigation");
-
-    const className = $derived(cn(classAttr));
 
     let activeItem = $state<string | null>(null);
     let isMobile = $state(false);

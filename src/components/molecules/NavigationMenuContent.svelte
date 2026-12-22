@@ -19,12 +19,10 @@
 
     let {
         value = "",
-        class: classAttr = "",
+        class: className = "",
         children,
         ...restProps
     }: Props = $props();
-
-    const className = $derived(cn(classAttr));
 
     let contentElement = $state<HTMLElement | null>(null);
     /** Wraps the panel: lifted into the browser's top layer while it is open (util/float.ts). */
