@@ -128,7 +128,7 @@
                         : undefined}
                     aria-label={collapsed || !(name || email)
                         ? text.openAccountPanel
-                        : text.openAccountPanelFor(name || email)}
+                        : text.openAccountPanelFor([name, email].filter(Boolean).join(", "))}
                     onclick={handleProfileClick}
                 >
                     <span class="flex w-full items-center gap-3 text-left">

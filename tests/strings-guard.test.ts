@@ -328,7 +328,7 @@ describe("an existing prop wins over a strings key for the same text", () => {
     it("SidebarFooter: collapsed and expanded use the two names", () => {
         const footer = DEFAULT_SIDEBAR_FOOTER_STRINGS as unknown as Words;
         const first = render(StringsHarness, { kind: "SidebarFooter", words: sentinel(footer) });
-        expect(screen.getByRole("button", { name: said(footer, "openAccountPanelFor", "Anna") })).toBeTruthy();
+        expect(screen.getByRole("button", { name: said(footer, "openAccountPanelFor", "Anna, anna@example.se") })).toBeTruthy();
         first.unmount();
         render(StringsHarness, { kind: "SidebarFooter", collapsed: true, words: sentinel(footer) });
         expect(screen.getByRole("button", { name: said(footer, "openAccountPanel") })).toBeTruthy();
@@ -340,7 +340,7 @@ describe("an existing prop wins over a strings key for the same text", () => {
         const open = everythingSaid();
         for (const [key, input] of [
             ["accountAndSettings"],
-            ["openAccountPanelFor", "Anna"],
+            ["openAccountPanelFor", "Anna, anna@example.se"],
             ["brandAlt"],
             ["primaryNavigation"],
             ["secondaryNavigation"],
