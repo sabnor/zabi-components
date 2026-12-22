@@ -323,6 +323,8 @@ npm run publish:npm
 
 The tests come after the build because some of them read `dist`. It takes
 several minutes; a failure in any step stops the publish and nothing is sent.
+A unit test that times out because the machine is busy with something else
+stops it as well: publish from a machine that is otherwise idle.
 Playwright is not part of it: run `npm run test:e2e` by hand (§ 1).
 `npm run build:lib` alone still only builds.
 
