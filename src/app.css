@@ -1969,6 +1969,18 @@ body {
     var(--tw-shadow, 0 0 #0000);
 }
 
+/* A theme that wants no highlight may write `--shadow-control-highlight: none`.
+ * `none` is not a shadow and cannot stand in a list of them: the whole
+ * box-shadow above would be invalid, and the focus ring in it would go too.
+ * Where the browser can ask what a custom property holds, `none` is read as
+ * "no highlight". Elsewhere the list is still invalid, so write `0 0 #0000`. */
+@container style(--shadow-control-highlight: none) {
+  .bg-control-gradient,
+  .bg-control-gradient-accent {
+    --tw-inset-shadow: 0 0 #0000;
+  }
+}
+
 .bg-control-gradient {
   background-image: var(--gradient-control);
 }

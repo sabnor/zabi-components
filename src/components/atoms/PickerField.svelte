@@ -26,6 +26,12 @@
      * A `success`, `warning` or `error` status keeps its edge colour on the
      * row, which reads as a ring around it, and its message below.
      *
+     * With an error the control has `data-invalid="true"`. A button has no
+     * `aria-invalid` (it belongs to the roles of fields), so a form that moves
+     * focus to its first wrong field looks for both:
+     * `[aria-invalid="true"], [data-invalid="true"]`. The message is in the
+     * control's description either way.
+     *
      * `required` is for a control the field owns the label of. A button has no
      * `aria-required` (that belongs to the roles of fields), so the shared
      * word (`common.required`, as FormField says it) is in the name, between
@@ -288,6 +294,7 @@
             aria-controls={controls}
             aria-labelledby={labelledBy}
             aria-describedby={fieldDescribedBy(fieldId, status, describedBy)}
+            data-invalid={status.variant === "error" ? "true" : undefined}
             {...restProps}
             aria-label={restProps["aria-label"] ?? requiredName}
             {onclick}
