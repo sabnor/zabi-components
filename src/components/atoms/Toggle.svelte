@@ -155,8 +155,13 @@
     >
         <span class={toggleThumbClasses()}>
             {#if loading}
+                <!-- The ring is drawn on the knob, so its colour is chosen against the
+                     knob: the track colour on the grey off knob, the primary fill on
+                     the white on knob. One fixed brand step was 1.5:1 on the off knob. -->
                 <span
-                    class="inline-block size-3 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent text-brand-500 motion-reduce:animate-pulse"
+                    class="inline-block size-3 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-pulse {checked
+                        ? 'text-(color:--color-toggle-track-checked,var(--color-action-primary))'
+                        : 'text-(color:--color-toggle-track)'}"
                     aria-hidden="true"
                 ></span>
             {/if}
