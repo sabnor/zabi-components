@@ -53,7 +53,7 @@
 {#snippet menu(id: string, label: string, placement: "bottom-start" | "bottom-end" | "top-start" | "top-end", list: DropdownOption[])}
     <span data-testid={`lab-${id}`}>
         <Dropdown
-            bind:isOpen={() => openById[id] ?? false, (value) => (openById[id] = value)}
+            bind:open={() => openById[id] ?? false, (value) => (openById[id] = value)}
             {placement}
             ariaLabel={label}
             options={list}
@@ -161,7 +161,7 @@
             Open the dialog
         </Button>
     </div>
-    <Modal bind:isOpen={modalOpen} title="A short dialog">
+    <Modal bind:open={modalOpen} title="A short dialog">
         <p class="text-sm text-description">The menu below has no room inside this dialog.</p>
         <div class="mt-2">
             {@render menu("in-modal", "In a dialog", "bottom-start", options)}

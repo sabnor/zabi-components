@@ -54,7 +54,7 @@ width (the viewport toolbar) to see it as on a phone. -->
 {/snippet}
 
 <BottomSheet
-    bind:isOpen={open}
+    bind:open={open}
     bind:snap
     {title}
     {description}

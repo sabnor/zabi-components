@@ -212,7 +212,7 @@
   confirm button carries `aria-busy` itself.
 -->
 <Modal
-    bind:isOpen={open}
+    bind:open={open}
     {title}
     {titleContent}
     role="alertdialog"

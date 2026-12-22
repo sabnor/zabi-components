@@ -388,7 +388,7 @@
 </main>
 
 <Modal
-    bind:isOpen={formOpen}
+    bind:open={formOpen}
     fullScreen
     title="New quiz round"
     description="Fourteen questions, in the order they are asked."
@@ -413,7 +413,7 @@
 </Modal>
 
 <Modal
-    bind:isOpen={mobileOpen}
+    bind:open={mobileOpen}
     fullScreen="mobile"
     title="Edit team"
     data-testid="modal-mobile"
@@ -429,7 +429,7 @@
     {/snippet}
 </Modal>
 
-<Modal bind:isOpen={textOpen} fullScreen title="House rules" data-testid="modal-text">
+<Modal bind:open={textOpen} fullScreen title="House rules" data-testid="modal-text">
     {#each paragraphs as paragraph (paragraph)}
         <p class="mb-4 text-body">
             Rule {paragraph + 1}. Phones stay in pockets while a round is being played, and the
@@ -438,7 +438,7 @@
     {/each}
 </Modal>
 
-<Modal bind:isOpen={plainOpen} title="Confirm changes" data-testid="modal-plain">
+<Modal bind:open={plainOpen} title="Confirm changes" data-testid="modal-plain">
     <p class="text-description">This change affects all team members.</p>
     {#snippet footer()}
         <Button variant="secondary" onclick={() => (plainOpen = false)}>Cancel</Button>
@@ -446,7 +446,7 @@
     {/snippet}
 </Modal>
 
-<BottomSheet bind:isOpen={sheetOpen} title="Filters" data-testid="lab-sheet">
+<BottomSheet bind:open={sheetOpen} title="Filters" data-testid="lab-sheet">
     <div class="space-y-4">
         <Input label="Team" />
         <Input label="City" />
@@ -459,7 +459,7 @@
     {/snippet}
 </BottomSheet>
 
-<SlideUp bind:isOpen={slideOpen} title="Rename team">
+<SlideUp bind:open={slideOpen} title="Rename team">
     <div class="space-y-4">
         <Input label="Team name" />
         <Button data-testid="slide-save" onclick={() => (slideOpen = false)}>Save</Button>
@@ -467,7 +467,7 @@
 </SlideUp>
 
 <!-- With a footer: the content scrolls and the buttons stay. -->
-<SlideUp bind:isOpen={slideFormOpen} title="Edit note">
+<SlideUp bind:open={slideFormOpen} title="Edit note">
     <div class="space-y-4">
         {#each fields as field (field)}
             <Input label={field} />
@@ -479,11 +479,11 @@
     {/snippet}
 </SlideUp>
 
-<SlideUp bind:isOpen={slideSwipeOpen} title="Swipe me" swipeToClose>
+<SlideUp bind:open={slideSwipeOpen} title="Swipe me" swipeToClose>
     <p class="text-body">Drag the grip down to close.</p>
 </SlideUp>
 
-<Drawer bind:isOpen={drawerOpen} title="Team" data-testid="lab-drawer">
+<Drawer bind:open={drawerOpen} title="Team" data-testid="lab-drawer">
     <div class="space-y-4">
         <Input label="Name" />
         <Input label="Captain" />
@@ -509,7 +509,7 @@ a Swedish title with a word of ten letters, three paragraphs, one large button. 
 {/snippet}
 
 <BottomSheet
-    bind:isOpen={chromeOpen.sheet}
+    bind:open={chromeOpen.sheet}
     title="Lägg till på hemskärmen"
     lang="sv"
     data-testid="chrome-sheet"
@@ -519,7 +519,7 @@ a Swedish title with a word of ten letters, three paragraphs, one large button. 
 </BottomSheet>
 
 <Modal
-    bind:isOpen={chromeOpen.modal}
+    bind:open={chromeOpen.modal}
     fullScreen
     title="Lägg till på hemskärmen"
     lang="sv"
@@ -530,7 +530,7 @@ a Swedish title with a word of ten letters, three paragraphs, one large button. 
 </Modal>
 
 <Drawer
-    bind:isOpen={chromeOpen.drawer}
+    bind:open={chromeOpen.drawer}
     title="Lägg till på hemskärmen"
     lang="sv"
     data-testid="chrome-drawer"
@@ -542,7 +542,7 @@ a Swedish title with a word of ten letters, three paragraphs, one large button. 
 <!-- A SlideUp is rendered in place and types no `lang` or `data-testid` of its own: the element around it has them. -->
 <div lang="sv" data-testid="chrome-slide-host">
     <SlideUp
-        bind:isOpen={chromeOpen.slide}
+        bind:open={chromeOpen.slide}
         title="Lägg till på hemskärmen"
         footer={installDone}
     >
@@ -551,7 +551,7 @@ a Swedish title with a word of ten letters, three paragraphs, one large button. 
 </div>
 
 <!-- A drawer of links and no footer: the last link has to end above the home indicator. -->
-<Drawer bind:isOpen={drawerPlainOpen} title="Rounds" side="start" data-testid="lab-drawer-plain">
+<Drawer bind:open={drawerPlainOpen} title="Rounds" side="start" data-testid="lab-drawer-plain">
     <ul class="space-y-1">
         {#each rows as row (row)}
             <li><a href="#lab-lengths" class="focus-ring block rounded-control px-2 py-3 text-body" data-drawer-link>{row}</a></li>
@@ -559,7 +559,7 @@ a Swedish title with a word of ten letters, three paragraphs, one large button. 
     </ul>
 </Drawer>
 
-<PhotoViewer photos={labPhotos} bind:isOpen={viewerOpen} actions={viewerActions} />
+<PhotoViewer photos={labPhotos} bind:open={viewerOpen} actions={viewerActions} />
 
 {#if topToast}
     <Toast message="The round starts in a minute." />

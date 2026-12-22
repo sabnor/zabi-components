@@ -22,7 +22,7 @@
 {#if exampleIndex === 0}
     <div class="w-full">
         <Button onclick={() => (modalOpen = true)}>Open modal</Button>
-        <Modal bind:isOpen={modalOpen} title="Confirm changes">
+        <Modal bind:open={modalOpen} title="Confirm changes">
             <p class="text-description">
                 This change affects all team members.
             </p>
@@ -43,7 +43,7 @@
             Last close: {lastClose || "none yet"}
         </p>
         <Modal
-            bind:isOpen={modalOpen}
+            bind:open={modalOpen}
             title="Confirm changes"
             onclose={({ reason }) => (lastClose = reason)}
         >
@@ -57,7 +57,7 @@
         <Button onclick={() => (modalOpen = true)}>Open modal</Button>
         <Modal
             portal
-            bind:isOpen={modalOpen}
+            bind:open={modalOpen}
             title="Delete project"
             dismissible={!saving}
         >
@@ -79,7 +79,7 @@
 {:else if exampleIndex === 3}
     <div class="w-full">
         <Button onclick={() => (modalOpen = true)}>Open form</Button>
-        <Modal bind:isOpen={modalOpen} fullScreen="mobile" title="New quiz round">
+        <Modal bind:open={modalOpen} fullScreen="mobile" title="New quiz round">
             <div class="space-y-4">
                 <Input label="Round name" />
                 {#each [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as number (number)}
@@ -99,7 +99,7 @@
 {:else}
     <div class="w-full">
         <Button onclick={() => (modalOpen = true)}>Open modal</Button>
-        <Modal bind:isOpen={modalOpen} title="Confirm changes">
+        <Modal bind:open={modalOpen} title="Confirm changes">
             <p class="text-description">Modal content</p>
         </Modal>
     </div>

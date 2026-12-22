@@ -65,7 +65,7 @@
             onclick={() => (open = true)}
             {size}
         />
-        <BottomSheet bind:isOpen={open} title="Choose a pub">
+        <BottomSheet bind:open={open} title="Choose a pub">
             <ul class="flex flex-col">
                 {#each pubs as pub (pub)}
                     <li>

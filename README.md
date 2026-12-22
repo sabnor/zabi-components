@@ -178,7 +178,7 @@ Components use **DOM-style props** (`onclick`, `oninput`), not legacy `on:click`
 <List items={items} selectedId="1" ariaLabel="Navigation" />
 ```
 
-**Modal** — `bind:isOpen`, body in the default slot, optional `{#snippet footer()}`:
+**Modal** — `bind:open`, body in the default slot, optional `{#snippet footer()}`:
 
 ```svelte
 <script lang="ts">
@@ -189,7 +189,7 @@ Components use **DOM-style props** (`onclick`, `oninput`), not legacy `on:click`
 
 <Button onclick={() => (open = true)}>Open</Button>
 
-<Modal bind:isOpen={open} title="Confirm">
+<Modal bind:open={open} title="Confirm">
     <p class="text-description">Continue?</p>
     {#snippet footer()}
         <Button variant="secondary" onclick={() => (open = false)}>Cancel</Button>

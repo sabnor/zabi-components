@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { createOpenAlias } from "../util/open-alias.js";
     import { topLayerOverlay } from "../util/float.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import type { Snippet } from 'svelte';
@@ -46,6 +47,9 @@
         HTMLAttributes<HTMLDivElement>,
         'class' | 'title' | 'role' | 'onclick' | 'onkeydown' | 'onclose' | 'children'
     > & {
+        /** Whether it is open. Bindable. The name going forward; wins if `isOpen` is given too. */
+        open?: boolean;
+        /** @deprecated Use `open`. Still bindable, and removed in the next major. */
         isOpen?: boolean;
         title?: string;
         /**
@@ -111,6 +115,7 @@
 
     let {
         isOpen = $bindable<Exclude<Props["isOpen"], undefined>>(),
+        open = $bindable<Exclude<Props["open"], undefined>>(),
         title = '',
         titleContent,
         description = '',
@@ -141,8 +146,12 @@
     // while it hydrates never becomes interactive. The default is applied
     // here instead: at once, for the server and the first render, and again
     // whenever a parent hands back `undefined`.
+    const openAlias = createOpenAlias();
     const applyDefaults = () => {
-        if (isOpen === undefined) isOpen = false;
+        // `open` and `isOpen` are one switch: see util/open-alias.ts.
+        const value = openAlias(open, isOpen);
+        if (isOpen !== value) isOpen = value;
+        if (open !== value) open = value;
     };
     applyDefaults();
     $effect.pre(applyDefaults);
@@ -252,7 +261,7 @@
 
     function closeModal(reason: CloseReason, event?: Event) {
         if (!dismissible) return;
-        isOpen = false;
+        isOpen = open = false;
         if (focusActive) {
             focusActive = false;
             returnFocus();

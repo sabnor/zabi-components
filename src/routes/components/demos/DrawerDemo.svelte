@@ -44,7 +44,7 @@
 
 {#snippet picker()}
     <Drawer
-        bind:isOpen={open}
+        bind:open={open}
         title="Choose a project"
         description="The page moves to the project you pick."
         initialFocus="#drawer-demo-search"
@@ -81,7 +81,7 @@
                     New project
                 </Button>
             </div>
-            <Modal bind:isOpen={newProjectOpen} title="New project" portal>
+            <Modal bind:open={newProjectOpen} title="New project" portal>
                 <Input label="Project name" placeholder="Name" />
                 {#snippet footer()}
                     <Button onclick={() => (newProjectOpen = false)}>Create</Button>
@@ -105,7 +105,7 @@
 {:else if exampleIndex === 1}
     <div class="w-full">
         <Button variant="outline" onclick={() => (open = true)}>Filters</Button>
-        <Drawer bind:isOpen={open} title="Filters" side="start" size="sm">
+        <Drawer bind:open={open} title="Filters" side="start" size="sm">
             <div class="space-y-3">
                 <Checkbox label="Published" checked />
                 <Checkbox label="Drafts" />
@@ -119,7 +119,7 @@
 {:else if exampleIndex === 3}
     <div class="w-full">
         <Button variant="outline" onclick={() => (open = true)}>Release notes</Button>
-        <Drawer bind:isOpen={open} title="Release notes" size="sm">
+        <Drawer bind:open={open} title="Release notes" size="sm">
             {#each notes as note (note.version)}
                 <h3 class="mt-4 text-sm font-medium text-headline">{note.version}</h3>
                 <p class="mt-1 text-sm text-description">{note.text}</p>
@@ -129,7 +129,7 @@
 {:else}
     <div class="w-full">
         <Button variant="outline" onclick={() => (editOpen = true)}>Edit page</Button>
-        <Modal bind:isOpen={editOpen} title="Edit page" portal>
+        <Modal bind:open={editOpen} title="Edit page" portal>
             <p class="text-description">Project: {selected}</p>
             <div class="mt-4">
                 <Button onclick={() => (open = true)}>Move to project</Button>

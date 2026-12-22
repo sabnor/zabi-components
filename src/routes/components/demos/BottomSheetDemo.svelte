@@ -40,7 +40,7 @@
             Chosen: {chosen}. Snap: {snap}. Last close: {lastClose}.
         </p>
         <BottomSheet
-            bind:isOpen={open}
+            bind:open={open}
             bind:snap
             title="Choose a team"
             description="The grip drags the sheet, or press it to change its height."
@@ -76,7 +76,7 @@
             Saved name: {savedName}
         </p>
         <BottomSheet
-            bind:isOpen={formOpen}
+            bind:open={formOpen}
             title="Rename team"
             snapPoints={["half"]}
             initialFocus="#bottom-sheet-demo-name"
@@ -96,7 +96,7 @@
             Read the rules
         </Button>
         <BottomSheet
-            bind:isOpen={termsOpen}
+            bind:open={termsOpen}
             title="Rules"
             fit
             fitMax={0.85}

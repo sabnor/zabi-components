@@ -121,7 +121,7 @@
     </fieldset>
 {:else}
 <Dropdown
-    bind:isOpen
+    bind:open={isOpen}
     ariaLabel="Brand accent"
     menuRole="menu"
     placement={atEndOfBar ? "bottom-end" : "bottom-start"}

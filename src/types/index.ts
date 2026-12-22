@@ -589,7 +589,9 @@ export interface ModalProps
         HTMLAttributes<HTMLDivElement>,
         'class' | 'title' | 'role' | 'onclick' | 'onkeydown' | 'onclose' | 'children'
     > {
-    /** Open state. Bindable. */
+    /** Open state. Bindable. The name going forward; wins if `isOpen` is given too. */
+    open?: boolean;
+    /** @deprecated Use `open`. Still bindable, and removed in the next major. */
     isOpen?: boolean;
     title?: string;
     /** Drawn in place of the title text: a name in `<bdi translate=no>`, say. */
@@ -1246,6 +1248,9 @@ export interface StickyActionBarProps extends Omit<HTMLAttributes<HTMLDivElement
 // BottomSheet component props
 export interface BottomSheetProps
     extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'title' | 'onclose' | 'onkeydown'> {
+    /** Open state. Bindable. The name going forward; wins if `isOpen` is given too. */
+    open?: boolean;
+    /** @deprecated Use `open`. Still bindable, and removed in the next major. */
     isOpen?: boolean;
     /** Heading of the sheet, and its accessible name. */
     title: string;
@@ -1568,6 +1573,9 @@ export interface PhotoViewerProps extends Omit<HTMLAttributes<HTMLDivElement>, '
     photos: Photo[];
     /** Place in `photos` of the photo that is showing. Supports `bind:index`. */
     index?: number;
+    /** Open state. Bindable. The name going forward; wins if `isOpen` is given too. */
+    open?: boolean;
+    /** @deprecated Use `open`. Still bindable, and removed in the next major. */
     isOpen?: boolean;
     /** Things to do with the photo that is showing. */
     actions?: PhotoViewerAction[];

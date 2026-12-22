@@ -80,7 +80,7 @@
         <Button size="sm" variant="outline" data-testid="lab-action">Sign in</Button>
         {#if extra}
             <Dropdown
-                bind:isOpen={accountOpen}
+                bind:open={accountOpen}
                 ariaLabel="Account"
                 options={[
                     { value: "profile", label: "Profile" },

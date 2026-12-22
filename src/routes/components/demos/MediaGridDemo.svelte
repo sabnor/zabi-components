@@ -153,7 +153,7 @@
         <p class="text-sm text-description">
             Picked: <span data-testid="media-demo-picked">{picked ?? "nothing"}</span>
         </p>
-        <Modal bind:isOpen={pickerOpen} title="Media library" data-testid="media-demo-modal">
+        <Modal bind:open={pickerOpen} title="Media library" data-testid="media-demo-modal">
             <MediaGrid
                 items={pickerItems}
                 getKey={(item) => item.id}

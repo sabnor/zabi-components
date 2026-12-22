@@ -523,7 +523,7 @@
 
     {#if !isNative}
     <Dropdown
-        bind:isOpen={isOpen}
+        bind:open={isOpen}
         placement="bottom-start"
         selectedValue={value}
         onOptionClick={handleOptionClick}

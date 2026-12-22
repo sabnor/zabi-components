@@ -107,7 +107,7 @@
         <Button onclick={() => (sheetOpen = true)} data-testid="sticky-action-bar-demo-sheet-open">
             Add a visit
         </Button>
-        <BottomSheet bind:isOpen={sheetOpen} title="Add a visit" snapPoints={["half"]}>
+        <BottomSheet bind:open={sheetOpen} title="Add a visit" snapPoints={["half"]}>
             <!-- The sheet's content is the scrolling box: the bar sticks to
             the bottom of it, inside its padding. The negative side margins
             undo that padding, so the bar reaches the edges of the sheet. -->

@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { createOpenAlias } from "../util/open-alias.js";
     import { cutTitle } from "../util/cut-title.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { zabiStringsFor, zabiCommonStrings } from "../util/zabi-strings.js";
@@ -90,7 +91,9 @@
          * This and the six props after it are SidebarShell's; see there.
          */
         mobile?: "none" | "drawer";
-        /** Whether the drawer is open. Bindable. */
+        /** Whether the drawer is open. Bindable. The name going forward; wins if `isOpen` is given too. */
+        open?: boolean;
+        /** @deprecated Use `open`. Still bindable, and removed in the next major. */
         isOpen?: boolean;
         /** The button that opens the drawer, rendered in the rail's place below `lg`. */
         trigger?: Snippet<[SidebarTriggerContext]>;
@@ -147,6 +150,7 @@
         profilePanel,
         mobile = "none",
         isOpen = $bindable<Exclude<Props["isOpen"], undefined>>(),
+        open = $bindable<Exclude<Props["open"], undefined>>(),
         trigger,
         drawerTitle,
         closeLabel,
@@ -160,10 +164,14 @@
     // while it hydrates never becomes interactive. The default is applied
     // here instead: at once, for the server and the first render, and again
     // whenever a parent hands back `undefined`.
+    const openAlias = createOpenAlias();
     const applyDefaults = () => {
         if (searchValue === undefined) searchValue = "";
         if (isLightMode === undefined) isLightMode = false;
-        if (isOpen === undefined) isOpen = false;
+        // `open` and `isOpen` are one switch: see util/open-alias.ts.
+        const value = openAlias(open, isOpen);
+        if (isOpen !== value) isOpen = value;
+        if (open !== value) open = value;
     };
     applyDefaults();
     $effect.pre(applyDefaults);
@@ -375,7 +383,7 @@
     class={classAttr}
     className={legacyClass}
     {mobile}
-    bind:isOpen
+    bind:open={isOpen}
     {trigger}
     {drawerTitle}
     {closeLabel}

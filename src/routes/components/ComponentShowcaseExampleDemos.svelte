@@ -542,7 +542,7 @@
                 </div>
             {:else if component.name === "Dropdown"}
                 <div class="w-full space-y-4">
-                    <Dropdown bind:isOpen={dropdownDemoAOpen}>
+                    <Dropdown bind:open={dropdownDemoAOpen}>
                         {#snippet trigger(aria)}
                             <Button
                                 text="Select an option"
@@ -573,7 +573,7 @@
                             </div>
                         {/snippet}
                     </Dropdown>
-                    <Dropdown bind:isOpen={dropdownDemoBOpen}>
+                    <Dropdown bind:open={dropdownDemoBOpen}>
                         {#snippet trigger(aria)}
                             <Button
                                 text="Choose a color"
@@ -605,7 +605,7 @@
                         {/snippet}
                     </Dropdown>
                     <Dropdown
-                        bind:isOpen={dropdownDemoCOpen}
+                        bind:open={dropdownDemoCOpen}
                         ariaLabel="Project actions"
                         options={dropdownDemoOptions}
                         onOptionClick={() => (dropdownDemoCOpen = false)}
@@ -653,7 +653,7 @@
                         onclick={() => (modalOpen = true)}
                         text="Open Modal"
                     />
-                    <Modal bind:isOpen={modalOpen} title="Example Modal">
+                    <Modal bind:open={modalOpen} title="Example Modal">
                         <p class="text-description mb-4">
                             This is a modal dialog with some content.
                         </p>
@@ -676,7 +676,7 @@
                         onclick={() => (slideUpOpen = true)}
                         text="Open Slide Up"
                     />
-                    <SlideUp bind:isOpen={slideUpOpen} title="Slide Up Panel">
+                    <SlideUp bind:open={slideUpOpen} title="Slide Up Panel">
                         <div class="p-6">
                             <h3
                                 class="text-lg font-semibold text-headline mb-4"

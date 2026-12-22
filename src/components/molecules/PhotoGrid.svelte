@@ -31,7 +31,7 @@
      *
      * ```svelte
      * <PhotoGrid {photos} max={9} onopen={(at) => { index = at; open = true; }} onadd={pickFiles} />
-     * <PhotoViewer {photos} bind:index bind:isOpen={open} />
+     * <PhotoViewer {photos} bind:index bind:open={open} />
      * ```
      *
      * With `selectable` a press selects instead, for choosing a cover photo

@@ -4821,12 +4821,20 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Menu items, when not supplying children. icon is a component such as a lucide icon, tone is default or danger, and description is a second line under the label. A disabled item stays focusable (aria-disabled) so its description can be read, but cannot be chosen.",
                     },
                     {
-                        name: "isOpen",
+                        name: "open",
                         type: "boolean",
                         required: false,
                         defaultValue: "false",
                         description:
                             "Open state. Bindable.",
+                    },
+                    {
+                        name: "isOpen",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
                     },
                     {
                         name: "menuRole",
@@ -5607,12 +5615,20 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     "Dialog that keeps focus inside while open and returns it to the trigger, in three widths.",
                 props: [
                     {
-                        name: "isOpen",
+                        name: "open",
                         type: "boolean",
                         required: false,
                         defaultValue: "false",
                         description:
                             "Open state. Bindable.",
+                    },
+                    {
+                        name: "isOpen",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
                     },
                     {
                         name: "title",
@@ -5738,12 +5754,20 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     "Panel that slides up from the bottom edge, with a title and close control.",
                 props: [
                     {
-                        name: "isOpen",
+                        name: "open",
                         type: "boolean",
                         required: false,
                         defaultValue: "false",
                         description:
                             "Open state. Bindable.",
+                    },
+                    {
+                        name: "isOpen",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
                     },
                     {
                         name: "title",
@@ -8048,11 +8072,18 @@ pushToast({
                     "A modal panel that slides in from the left or right edge, with a focus trap and the scroll lock shared with Modal and SlideUp.",
                 props: [
                     {
-                        name: "isOpen",
+                        name: "open",
                         type: "boolean",
                         required: false,
                         defaultValue: "false",
                         description: "Whether the drawer is shown. Bindable.",
+                    },
+                    {
+                        name: "isOpen",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description: "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
                     },
                     {
                         name: "title",
@@ -8682,11 +8713,18 @@ pushToast({
                     "Modal panel that slides up from the bottom for pickers, filters and short forms, and rests at half or full height.",
                 props: [
                     {
-                        name: "isOpen",
+                        name: "open",
                         type: "boolean",
                         required: false,
                         defaultValue: "false",
                         description: "Open state. Bindable.",
+                    },
+                    {
+                        name: "isOpen",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description: "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
                     },
                     {
                         name: "title",
@@ -9584,11 +9622,18 @@ pushToast({
                             "Place in photos of the photo that is showing. Bindable. If photos gets shorter while the viewer is open, it stays on a photo that exists, and the viewer closes when none is left.",
                     },
                     {
-                        name: "isOpen",
+                        name: "open",
                         type: "boolean",
                         required: false,
                         defaultValue: "false",
                         description: "Open state. Bindable.",
+                    },
+                    {
+                        name: "isOpen",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description: "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
                     },
                     {
                         name: "actions",
@@ -10822,12 +10867,20 @@ pushToast({
                             "What the sidebar is below the lg breakpoint (1024px). drawer: the rail is hidden there and the sidebar opens in a Drawer from the start edge, closing when a link in it is followed. This and the next six are passed to SidebarShell.",
                     },
                     {
-                        name: "isOpen",
+                        name: "open",
                         type: "boolean",
                         required: false,
                         defaultValue: "false",
                         description:
                             "Whether the drawer is open. Bindable.",
+                    },
+                    {
+                        name: "isOpen",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
                     },
                     {
                         name: "trigger",
@@ -11168,12 +11221,20 @@ pushToast({
                             "What the sidebar is below the lg breakpoint (1024px). none: the rail, as everywhere. drawer: the rail is hidden there and the same regions open in a Drawer from the start edge, always expanded, with the Drawer's focus trap, Escape and backdrop. It closes when a link in it is followed and when the screen reaches lg. From lg up nothing changes.",
                     },
                     {
-                        name: "isOpen",
+                        name: "open",
                         type: "boolean",
                         required: false,
                         defaultValue: "false",
                         description:
                             "Whether the drawer is open. Bindable. Only used with mobile drawer.",
+                    },
+                    {
+                        name: "isOpen",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
                     },
                     {
                         name: "trigger",

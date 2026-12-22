@@ -141,7 +141,7 @@
             onadd={() => picker?.click()}
         />
         {@render status("photo-grid-demo-note")}
-        <PhotoViewer {photos} bind:index bind:isOpen={open} {actions} />
+        <PhotoViewer {photos} bind:index bind:open={open} {actions} />
     </div>
 {:else if component === "PhotoGrid" && exampleIndex === 1}
     <!-- 288px is a 320px phone less its margins: the card this example sits
@@ -164,7 +164,7 @@
                 {chosen.length} selected.
             </p>
         </div>
-        <PhotoViewer photos={photos.slice(0, 9)} bind:index bind:isOpen={open} />
+        <PhotoViewer photos={photos.slice(0, 9)} bind:index bind:open={open} />
     </div>
     </div>
 {:else if component === "PhotoGrid"}
@@ -189,7 +189,7 @@
         <PhotoViewer
             {photos}
             bind:index
-            bind:isOpen={open}
+            bind:open={open}
             {actions}
             onclose={({ reason }) => (lastClose = reason)}
         />
@@ -197,7 +197,7 @@
 {:else}
     <div class="w-full space-y-3" data-testid="photo-viewer-demo-captions">
         <PhotoGrid photos={captioned} aria-label="Photos with captions" onopen={show} />
-        <PhotoViewer photos={captioned} bind:index bind:isOpen={open} label="Photos with captions" />
+        <PhotoViewer photos={captioned} bind:index bind:open={open} label="Photos with captions" />
     </div>
 {/if}
 

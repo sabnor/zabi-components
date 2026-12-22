@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { createOpenAlias } from "../util/open-alias.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import type { Snippet } from "svelte";
     import type { HTMLAttributes } from "svelte/elements";
@@ -38,7 +39,7 @@
      * the start edge, with the Drawer's focus trap, Escape and backdrop:
      *
      * ```svelte
-     * <SidebarShell mobile="drawer" bind:isOpen drawerTitle="Menu">
+     * <SidebarShell mobile="drawer" bind:open={isOpen} drawerTitle="Menu">
      *     {#snippet trigger({ props, toggle })}
      *         <IconButton label="Menu" onclick={toggle} {...props}><Menu /></IconButton>
      *     {/snippet}
@@ -84,7 +85,9 @@
          * in a Drawer from the start edge instead.
          */
         mobile?: "none" | "drawer";
-        /** Whether the drawer is open. Bindable. Only used with `mobile="drawer"`. */
+        /** Whether the drawer is open. Bindable. Only used with `mobile="drawer"`. The name going forward; wins if `isOpen` is given too. */
+        open?: boolean;
+        /** @deprecated Use `open`. Still bindable, and removed in the next major. */
         isOpen?: boolean;
         /** Heading of the drawer, and its accessible name. Without it, `ariaLabel` is. */
         drawerTitle?: string;
@@ -115,6 +118,7 @@
         label = "Navigation links",
         mobile = "none",
         isOpen = $bindable<Exclude<Props["isOpen"], undefined>>(),
+        open = $bindable<Exclude<Props["open"], undefined>>(),
         drawerTitle = undefined,
         closeLabel: closeLabelGiven,
         onclose,
@@ -132,8 +136,12 @@
     // while it hydrates never becomes interactive. The default is applied
     // here instead: at once, for the server and the first render, and again
     // whenever a parent hands back `undefined`.
+    const openAlias = createOpenAlias();
     const applyDefaults = () => {
-        if (isOpen === undefined) isOpen = false;
+        // `open` and `isOpen` are one switch: see util/open-alias.ts.
+        const value = openAlias(open, isOpen);
+        if (isOpen !== value) isOpen = value;
+        if (open !== value) open = value;
     };
     applyDefaults();
     $effect.pre(applyDefaults);
@@ -170,7 +178,7 @@
 
     function closeDrawer(reason: SidebarDrawerCloseReason) {
         if (!isOpen) return;
-        isOpen = false;
+        isOpen = open = false;
         onclose?.({ reason });
     }
 
@@ -194,7 +202,7 @@
 
     const triggerContext = $derived<SidebarTriggerContext>({
         isOpen,
-        toggle: () => (isOpen ? closeDrawer("close-button") : (isOpen = true)),
+        toggle: () => (isOpen ? closeDrawer("close-button") : (isOpen = open = true)),
         props: { "aria-haspopup": "dialog", "aria-expanded": isOpen },
     });
 </script>
@@ -241,7 +249,7 @@
     nothing of the sidebar is in the page twice until then, and the server
     renders the rail alone. -->
     <Drawer
-        bind:isOpen
+        bind:open={isOpen}
         side="start"
         size="sm"
         title={drawerTitle || ariaLabel}
