@@ -12,13 +12,38 @@ Whenever token or CSS import API surface changes, include:
 
 ## [Unreleased]
 
-Fixes found by a review of 9.1.0. No `exports` path, prop, variant, string key or token is removed or renamed.
+Fixes and additions from a review of 9.1.0. No `exports` path, prop, variant, string key or token is removed or
+renamed. Some props gain a new name and keep the old one as a deprecated alias; some English defaults are reworded.
 
 ### Upgrade notes
 
 - `SidebarNavigation` and `SidebarFooter` no longer show a signed-in user of their own. `profileName`,
   `profileEmail` and `profileInitials` defaulted to "Zabi", "hello@zabi.dev" and "ZA"; they now default to empty.
   An app that passed none of them sees a person icon and no name where "Zabi" was. Pass the props to show a profile.
+
+- **English defaults reworded**, so the same thing has one name everywhere. No key or prop is renamed. An app that
+  wants an old wording back passes it through the prop or `strings` key named here, or once through
+  `ZabiStringsProvider`. Tests that find a control by its English name need the new one.
+
+  | Where | Was | Is |
+  |---|---|---|
+  | `logoutLabel` on SidebarNavigation, SidebarAccountPanel | "Logout", "Log out" | "Sign out" |
+  | Toaster `strings.dismiss`, Toast `closeLabel` | "Dismiss notification" | "Close notification" |
+  | Alert `closeLabel` | "Dismiss alert" | "Close alert" |
+  | Select `strings.noResults` | "No results found" | "No matches" |
+  | SidebarNavigation `strings.noMatchesDescription` | "No results found for …" | "No matches for …" |
+  | Select `strings.loading` | "Loading options..." | "Loading options…" |
+  | common `search` (sidebar `searchPlaceholder`) | "Search..." | "Search…" |
+  | ImageUpload `browseText` | "Click to choose a file" | "Choose a file" |
+  | ImageUpload `errorRecovery` | "Recovery action: try another file or retry upload." | "Choose another file or try again." |
+  | ColorPicker `strings.invalidHex` | "Please enter a valid hex color (e.g., #ff0000 or #f00)" | "Enter a valid hex color, for example #ff0000 or #f00." |
+  | ContactForm `heading`, `submit` | "Get in Touch", "Send Message" | "Get in touch", "Send message" |
+  | ContactForm `nameRequired`, `emailRequired`, `emailInvalid`, `messageRequired` | "Please enter …" | "Enter …" |
+  | ContactForm `errorRecovery` | "Recovery action: review your inputs and resubmit." | "Check the marked fields and send again." |
+
+- **Toast** used by itself is `role="status"` for `success` and `info` (it was `role="alert"` for every type), as
+  Alert and the Toaster's toasts already are. A test that finds a success toast with `getByRole("alert")` needs
+  `"status"`.
 
 ### Fixed
 
@@ -41,6 +66,43 @@ Fixes found by a review of 9.1.0. No `exports` path, prop, variant, string key o
   an empty `profileInitials` with a name to get a blank avatar now gets those. An empty name or email no longer
   leaves an empty line, and a `null` one is taken as empty.
 
+### Added
+
+- **`open`** on Modal, Drawer, SlideUp, BottomSheet, Dropdown, PhotoViewer, SidebarShell and SidebarNavigation:
+  the same switch as `isOpen`, under the name Collapsible and every newer component uses. Bindable. Either name
+  works, bound or one-way; given both, `open` decides at first and afterwards whichever changes.
+- **Lowercase callbacks** on Select (`onemptystateaction`), Dropdown (`onoptionclick`), SidebarPanel (`onselect`,
+  `onclose`, `onemptystateaction`), SidebarAccountPanel (`onthemetoggle`, `onthememodechange`, `onlogout`,
+  `onaccount`, `onclose`), SidebarNavigation (`onnavigate`, `onsearchclick`, `onlogout`, `onthemetoggle`,
+  `onemptystateaction`, `onprofileclick`) and SidebarFooter (`onlogout`, `onthemetoggle`, `onprofileclick`).
+  Given both spellings, the lowercase one is called.
+- **`hint` and `error`** on RadioGroup, SegmentedControl, Rating, Toggle and ChipGroup, drawn and announced as
+  under Input and Checkbox, and **`required`** on all but Toggle. With none of them given the markup is as before.
+  RadioGroup's fieldset is `role="radiogroup"` while it has an error or is required, since `group` takes neither
+  `aria-invalid` nor `aria-required`. ChipGroup marks a radio group invalid or required; a checkbox group only
+  gets the error in its description.
+- **Common words** in `ZabiStringsProvider`: `working` (ConfirmDialog's `loadingLabel`), `signOut` (`logoutLabel`),
+  `chartCategory`, `chartValue` and `chartShare` (the data-table headings of BarChart and PieChart). These were
+  English an app could only replace one prop at a time. The props still win.
+- `Combobox`, `ComboboxItem` and `ComboboxStrings` are exported from `zabi-components/molecules`; they were only
+  in the root entry.
+- `watchThemeMode(changed)` beside `getThemeMode` and `isThemeDark`: calls back when the page's theme may have
+  changed, and returns the function that stops watching.
+
+### Deprecated
+
+Each keeps working until the next major.
+
+- `isOpen` on the eight components above: use `open`.
+- The camelCase callbacks listed above (`onLogout`, `onSelect`, `onClose`, `onOptionClick` and the rest): use the
+  lowercase names.
+
+### Removed (never reachable from the package)
+
+- `trapFocus` and `FOCUS_NAV_CLASS` in `util/focus-utils.ts`, `SSRSafe.svelte`, and the files of `src/routes/lib`
+  other than `variant-utils`: nothing imported them and no `exports` path led to them.
+- SidebarFooter's `logoutLabel` default. The footer never showed the label; the prop is still accepted.
+
 ### Docs
 
 - `THEMING.md` said in three places that the primary fill is step 400 in dark. It is step 600, as in light;
@@ -51,6 +113,9 @@ Fixes found by a review of 9.1.0. No `exports` path, prop, variant, string key o
 
 ### Development
 
+- `zabi-components/lib/variant-utils` is built from `src/components/util` and served from `dist/util`, as
+  `lib/ssr-safe` is. The import path is the same. `build:lib` runs the CSS build once instead of twice.
+- A test holds the root entry and the three layer entries to the same list of components.
 - `npm run check` runs `svelte-kit sync` first, so it passes on a fresh checkout.
 - `check:tokens` fails on a literal `duration-<n>` or `duration-[…]` class in a component unless the line stops the
   transition itself (`motion-reduce:transition-none` or `motion-reduce:duration-0`). It reads utility classes only.
