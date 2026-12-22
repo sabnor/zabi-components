@@ -19,6 +19,7 @@
                 { label: "Components", href: "/components" },
                 { label: "Docs", href: "/docs" },
                 { label: "Theming", href: "/theming" },
+                { label: "Accessibility", href: "/accessibility" },
             ],
         },
         {

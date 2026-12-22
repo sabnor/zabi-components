@@ -62,6 +62,7 @@
                     <Select
                         {size}
                         searchable={false}
+                        aria-label="Team"
                         placeholder="Team"
                         options={[{ value: "a", label: "Quizzly Bears" }]}
                     />

@@ -440,7 +440,7 @@ export interface PickerFieldProps
     > {
     /** Id of the control. Omit to auto-generate. */
     id?: string;
-    /** The label above the field. It is part of the control's name. */
+    /** The label above the field. As a combobox the control is named by it alone; as a plain button its name is the label and the value. */
     label?: string;
     /** The text of what is chosen. It is display text; `formValue` is what a form sends. */
     value?: string;
@@ -458,20 +458,20 @@ export interface PickerFieldProps
     children?: Snippet;
     size?: 'sm' | 'md' | 'lg';
     disabled?: boolean;
-    /** Reads "(required)" (the shared word) in the name, between the label and the value, and draws the label's asterisk. Needs a `label`. */
+    /** Draws the label's asterisk and sets `aria-required` on the combobox. Where the control is a plain button, "(required)" (the shared word) is read in its name instead. Needs a `label`. */
     required?: boolean;
     /** Status text under the field. Shown with a `success`, `warning` or `error` variant; for neutral help, use `hint`. */
     message?: string;
     variant?: 'default' | 'success' | 'warning' | 'error';
     /** Help text under the field, read out with it. */
     hint?: string;
-    /** An error under the field, announced. A button cannot take `aria-invalid`, so the error is the error edge colour and the described-by message; it wins over `variant` and `message`. */
+    /** An error under the field, announced. The combobox has `aria-invalid="true"` and `data-invalid="true"`; a plain button or a link has `data-invalid` only. It wins over `variant` and `message`. */
     error?: string;
-    /** What the control opens: `aria-haspopup`. Default `"dialog"`. Not put on a link. */
+    /** What the control opens: `aria-haspopup`. Default `"dialog"`. With `"dialog"` or `"listbox"` and a name, the button is a select-only combobox; with `"menu"` or `"true"` it stays a button. Not put on a link. */
     haspopup?: 'dialog' | 'listbox' | 'menu' | 'true';
-    /** Whether what it opens is open now: `aria-expanded`, and the chevron turns. Leave it out and neither is set. Not put on a link. */
+    /** Whether what it opens is open now: `aria-expanded`, and the chevron turns. Left out, a combobox says `false` and a plain button says nothing. Not put on a link. */
     expanded?: boolean;
-    /** Id of what it opens: `aria-controls`. */
+    /** Id of what it opens: `aria-controls`. Give it while `expanded` is true: an open combobox has to say what it opened. */
     controls?: string;
     /** Makes the control a link to this address, which works without scripts: a page that does the picking. With scripts, `onclick` may call `preventDefault()` and open a sheet instead. */
     href?: string;

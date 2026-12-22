@@ -691,7 +691,6 @@ describe("a reset pressed while the message waits for the press", () => {
 
 describe("required is said once, by the fields, in every mode", () => {
     const buttons = () => [...document.querySelectorAll<HTMLButtonElement>('button[aria-haspopup="dialog"]')];
-    const words = (text: string) => text.split("(required)").length - 1;
 
     it("the legend is the group's name alone, whatever the mode", async () => {
         render(DateRangeHarness, { props: { required: true } });
@@ -709,20 +708,23 @@ describe("required is said once, by the fields, in every mode", () => {
         expect(screen.getByLabelText("Start date")).toHaveProperty("required", true);
     });
 
-    it("the library's buttons say it, each once, so a field reached directly says it too", async () => {
+    it("the library's controls say it, each with aria-required, so a field reached directly says it too", async () => {
         render(DateRangeHarness, { props: { required: true, locale: "sv" } });
         await waitFor(() => expect(buttons()).toHaveLength(2));
-        expect(screen.getByRole("button", { name: /^Start date, \(required\)/ })).toBe(buttons()[0]);
-        expect(screen.getByRole("button", { name: /^End date, \(required\)/ })).toBe(buttons()[1]);
+        // Each is a combobox named by its label; the word is not in a name.
+        expect(screen.getByRole("combobox", { name: "Start date" })).toBe(buttons()[0]);
+        expect(screen.getByRole("combobox", { name: "End date" })).toBe(buttons()[1]);
+        for (const button of buttons()) expect(button.getAttribute("aria-required")).toBe("true");
+        expect(document.body.textContent).not.toContain("(required)");
         expect(screen.queryAllByRole("textbox")).toHaveLength(0);
         for (const input of [startInput(), endInput()]) expect(input.getAttribute("aria-hidden")).toBe("true");
     });
 
-    it("so do the buttons of the platform's own picker, where there is one", async () => {
+    it("so do the controls of the platform's own picker, where there is one", async () => {
         prototype.showPicker = vi.fn();
         render(DateRangeHarness, { props: { required: true, locale: "sv", picker: "native" } });
         await waitFor(() => expect(buttons()).toHaveLength(2));
-        for (const button of buttons()) expect(words(button.getAttribute("aria-label")!)).toBe(1);
+        for (const button of buttons()) expect(button.getAttribute("aria-required")).toBe("true");
         expect(fieldset().querySelector("legend .sr-only")).toBeNull();
     });
 
@@ -742,13 +744,15 @@ describe("required is said once, by the fields, in every mode", () => {
         render(DateRangeHarness, { props: { required: true, locale: "sv", hideLabel: true } });
         await waitFor(() => expect(buttons()).toHaveLength(2));
         expect(screen.getByRole("group", { name: "Report period" })).toBe(fieldset());
-        expect(buttons().every((button) => words(button.getAttribute("aria-label")!) === 1)).toBe(true);
+        expect(buttons().every((button) => button.getAttribute("aria-required") === "true")).toBe(true);
+        expect(document.body.textContent).not.toContain("(required)");
     });
 
-    it("the word is the provider's", async () => {
+    it("the provider's word for required is not needed: the attribute says it in the user's own language", async () => {
         render(ZabiStringsHarness, { kind: "DateRangeField", strings: { common: { required: "(obligatoriskt)" } } });
         await waitFor(() => expect(buttons()).toHaveLength(2));
-        expect(buttons().every((button) => /^[^,]+, \(obligatoriskt\), /.test(button.getAttribute("aria-label")!))).toBe(true);
+        expect(buttons().every((button) => button.getAttribute("aria-required") === "true")).toBe(true);
+        expect(buttons().some((button) => /obligatoriskt/.test(button.getAttribute("aria-label") ?? ""))).toBe(false);
     });
 });
 
@@ -761,6 +765,20 @@ describe("an error from the app", () => {
         expect(endInput().getAttribute("aria-invalid")).toBe("true");
         expect(startInput().getAttribute("aria-describedby")).toBe(alerts()[0].id);
         expect(endInput().getAttribute("aria-describedby")).toBe(alerts()[0].id);
+    });
+
+    it("with a locale the comboboxes that stand in for the inputs are the invalid ones a form finds (G2)", async () => {
+        render(DateRangeHarness, { props: { ...REVERSED, locale: "sv", error: "Reports older than a year are archived." } });
+        const controls = () => [...document.querySelectorAll<HTMLButtonElement>('button[aria-haspopup="dialog"]')];
+        await waitFor(() => expect(controls()).toHaveLength(2));
+        for (const control of controls()) {
+            expect(control.getAttribute("role")).toBe("combobox");
+            expect(control.getAttribute("aria-invalid")).toBe("true");
+            expect(control.getAttribute("data-invalid")).toBe("true");
+        }
+        // The hidden native inputs are out of the tree, so the first match a form focuses is one a person can use.
+        const first = [...document.querySelectorAll('[aria-invalid="true"]')].find((element) => element.getAttribute("aria-hidden") !== "true");
+        expect(first).toBe(controls()[0]);
     });
 
     it("is the app's: on its own it does not stop the form being sent", () => {

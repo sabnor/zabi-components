@@ -315,23 +315,20 @@
 </script>
 
 <div class={cn("tabs-container", className)}>
-    <!-- The tablist keeps the line under the tabs, and the tabs scroll in a
-    box of their own inside it, so the line stays put. That box is
-    presentational: the tabs are still the tablist's tabs. -->
+    <!-- This row keeps the line under the tabs, and the tabs scroll in a box
+    of their own inside it, so the line stays put. The scrolling box is the
+    tablist: a tablist may only hold tabs, and a focusable box between the
+    two (the `tabindex` below) would be a child that is not one. -->
     <!-- `flow-root`: the inner box's negative margin stays inside this one,
     so the row is as tall as its tabs and its line, as it was. -->
-    <div
-        class="flow-root border-b border-border"
-        role="tablist"
-        tabindex="-1"
-        onkeydown={handleKeydown}
-    >
+    <div class="flow-root border-b border-border" data-tabs-row>
     <!-- `tabindex="-1"`: a scrolling box is otherwise a Tab stop of its own. -->
     <div
         bind:this={listElement}
         class="tabs-list relative flex"
-        role="presentation"
+        role="tablist"
         tabindex="-1"
+        onkeydown={handleKeydown}
         data-fade-left={fadeLeft ? "" : undefined}
         data-fade-right={fadeRight ? "" : undefined}
         data-fits={fits === true ? "" : undefined}

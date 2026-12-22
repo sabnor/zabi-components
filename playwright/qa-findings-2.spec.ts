@@ -196,7 +196,7 @@ test.describe("Tabs fullWidth outside two or three tabs", () => {
                 }
                 // The tablist itself does not grow past its section: what does not fit scrolls.
                 const widths = await section.evaluate((element) => {
-                    const list = element.querySelector('[role="tablist"]')!;
+                    const list = element.querySelector('[data-tabs-row]')!;
                     return { section: element.clientWidth, list: list.getBoundingClientRect().width };
                 });
                 expect(widths.list, id).toBeLessThanOrEqual(widths.section + 0.5);

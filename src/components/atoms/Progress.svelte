@@ -96,6 +96,13 @@
     let valueText = $derived(asSegments ? text.valueText(filled, safeMax) : undefined);
 
     $effect(() => {
+        if (!isDevBuild() || label || ariaLabel || ariaLabelledby) return;
+        console.warn(
+            "[zabi-components] Progress: a progressbar needs a name. Give it `label`, `aria-label` or `aria-labelledby`.",
+        );
+    });
+
+    $effect(() => {
         if (!isDevBuild() || !segmented || canSegment(max)) return;
         console.warn(
             "[zabi-components] Progress: `segmented` needs a whole-number `max` from 2 to 24; drawing the continuous bar instead.",

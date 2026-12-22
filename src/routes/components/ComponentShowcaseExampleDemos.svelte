@@ -472,7 +472,7 @@
                             </p>
                         </CardContent>
                     </Card>
-                    <Card href="#card-link" aria-label="Link card">
+                    <Card href="#card-link">
                         <CardHeader title="Link" />
                         <CardContent>
                             <p class="text-description">
@@ -1691,7 +1691,7 @@
             {:else if component.name === "Progress"}
                 <div class="space-y-4">
                     <Progress value={62} max={100} label="Storage used" />
-                    <Progress value={20} max={100} size="sm" />
+                    <Progress value={20} max={100} size="sm" aria-label="Upload" />
                 </div>
             {:else if component.name === "CardHeader" || component.name === "CardContent" || component.name === "CardFooter"}
                 <div class="">

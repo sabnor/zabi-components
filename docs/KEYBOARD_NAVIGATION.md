@@ -444,6 +444,18 @@ On a phone, a tap opens the system picker. The library adds the label, the
 hint and the error, wired to the field as in Input, and nothing in between the
 user and the native control.
 
+With `locale` or `picker="library"` the field is the library's own control
+instead: a select-only combobox (since 10.0.0; a button before) that shows the
+value in the page's language.
+
+- ✅ **Enter / Space / Arrow Down / Alt + Arrow Down**: Open the calendar or the time picker
+- ✅ **Escape**: Close it and return to the field, value unchanged
+- ✅ In the calendar: the keys under [Calendar](#calendar); **Enter** chooses the day and closes
+
+The control is named by its label; a screen reader reads the value as the
+combobox's value. It has `aria-required` when required and `aria-invalid`
+when it has an error.
+
 The value is always `YYYY-MM-DD` or 24-hour `HH:mm` (an empty string while
 empty), whatever the field shows. The field shows the browser's or the
 device's own format, not the page's, and cannot be told otherwise. Use
@@ -1182,7 +1194,8 @@ When the tabs do not fit their row, the list scrolls sideways. The tab that
 takes focus from a key is scrolled into view, with room to spare for its focus
 ring, and so is the selected tab when the list first appears; only the list
 moves, never the page, and it moves at once under `prefers-reduced-motion`.
-The tablist is still one Tab stop: the box that scrolls is not focusable.
+The tablist is still one Tab stop: the box that scrolls is the tablist itself
+(since 10.0.0) and is not in the Tab order.
 
 **Usage:**
 ```svelte

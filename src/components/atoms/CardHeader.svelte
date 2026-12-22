@@ -36,7 +36,10 @@
     });
 </script>
 
-<header class={cn(`flex flex-col space-y-2 pb-4`, className)} {...domProps}>
+<!-- `role="none"`: a `<header>` that is not inside `main` or a sectioning
+element is the page's banner landmark, and a card's header never is. That is
+where the header of a Modal ends up, since the dialog is moved to `<body>`. -->
+<header class={cn(`flex flex-col space-y-2 pb-4`, className)} role="none" {...domProps}>
     {#if title}
         <!-- One branch per level, not a dynamic element: hydration takes a dynamic
         element out and puts it back, which blurs a control inside it that the user

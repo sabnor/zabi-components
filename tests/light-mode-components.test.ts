@@ -162,7 +162,7 @@ describe("state variants that used to lose to a hand-written colour class", () =
         const { rerender } = render(ActionPanel, {
             props: { title: "Billing", description: "Invoices", onclick: () => {} },
         });
-        const enabled = classesOf(screen.getByRole("button", { name: "Billing" }));
+        const enabled = classesOf(screen.getByRole("button", { name: "Billing Invoices" }));
 
         expect(enabled).toContain("bg-card");
         expect(enabled).toEqual(
@@ -178,7 +178,7 @@ describe("state variants that used to lose to a hand-written colour class", () =
         expect(enabled).not.toContain("active:bg-surface-active");
 
         await rerender({ disabled: true });
-        const disabled = classesOf(screen.getByRole("button", { name: "Billing" }));
+        const disabled = classesOf(screen.getByRole("button", { name: "Billing Invoices" }));
         expect(disabled.filter((name) => /^(hover|active):/.test(name))).toEqual([]);
     });
 
@@ -205,7 +205,7 @@ describe("state variants that used to lose to a hand-written colour class", () =
 
     it("Tabs: the rule under the tabs is the border token", () => {
         render(LightModeHarness);
-        const list = classesOf(screen.getByTestId("tabs").querySelector('[role="tablist"]'));
+        const list = classesOf(screen.getByTestId("tabs").querySelector("[data-tabs-row]"));
 
         expect(list).toContain("border-border");
         expect(list).not.toContain("border-base-200");

@@ -356,8 +356,8 @@
 
     /**
      * The error edge on whatever the field shows: the native input, or with a
-     * `locale` the button that stands in for it. A button cannot be
-     * `aria-invalid`, so what it is described by carries the words.
+     * `locale` the control that stands in for it (a `<button>` with the
+     * combobox role, which is `aria-invalid` as the input is).
      */
     const INVALID_EDGE = "[&_:is(input,button[aria-haspopup=dialog])]:border-error!";
 

@@ -31,7 +31,8 @@ describe("SidebarFooter profile without an identity", () => {
 
     it("names the button after the profile and takes initials from the name", () => {
         render(SidebarFooter, { props: { profileName: "Anna Lind", profileEmail: "anna@example.com" } });
-        const button = screen.getByRole("button", { name: "Open account panel for Anna Lind" });
+        // The name holds what the button shows, the address too (WCAG 2.5.3).
+        const button = screen.getByRole("button", { name: "Open account panel for Anna Lind, anna@example.com" });
         expect(button.textContent).toContain("AL");
         expect(button.textContent).toContain("Anna Lind");
         expect(button.textContent).toContain("anna@example.com");

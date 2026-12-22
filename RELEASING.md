@@ -24,6 +24,16 @@ npm run build:lib    # also runs prepublishOnly's work + verify-build.js
 `index.md`, the guides and `catalog.json`. In the `npm pack --dry-run` list,
 look for `dist/docs/AGENTS.md` and about 120 files under `dist/docs/`.
 
+The Playwright suite includes the accessibility scan (`playwright/axe.spec.ts`), which compares what axe-core finds
+on every component page with `src/lib/accessibility/axe-results.json`. When it fails after a change that was meant
+to change the result, record again and commit the file; the `/accessibility` page of the site is made from it.
+
+```sh
+AXE_RECORD=1 npx playwright test playwright/axe.spec.ts   # write the results file
+npm run sync:keyboard-coverage                             # after adding or renaming a test file
+PLAYWRIGHT_WEBKIT=1 npm run test:e2e                       # also run in WebKit (needs `npx playwright install webkit`)
+```
+
 The package lists no install scripts. `prepare` used to patch `@lucide/svelte`'s
 typings in `node_modules`, and npm named it in an `install-scripts` notice for
 anyone installing a tarball; it is now `npm run fix:lucide-types`, which nobody

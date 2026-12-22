@@ -32,7 +32,8 @@ afterEach(() => {
 
 const state = () => screen.getByTestId("state").textContent!.split("|")[0];
 const native = () => document.querySelector<HTMLInputElement>("input[data-temporal-native]")!;
-const trigger = (name: string | RegExp) => screen.findByRole("button", { name, expanded: false });
+/** The control that stands in for the native input: a select-only combobox (a `<button>` element). */
+const trigger = (name: string | RegExp) => screen.findByRole("combobox", { name, expanded: false });
 const dialog = () => screen.queryByRole("dialog");
 const hours = () => within_listbox("Hours");
 const minutes = () => within_listbox("Minutes");
@@ -151,8 +152,23 @@ describe("date field with a locale", () => {
         expect(onfieldchange).toHaveBeenCalledTimes(1);
         expect(onfieldinput).toHaveBeenCalledTimes(1);
         expect((onfieldchange.mock.calls[0][0] as Event).target).toBe(native());
-        await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: /^Quiz date/ })));
-        expect(screen.getByRole("button", { name: /^Quiz date/ }).textContent).toContain("20 nov. 2026");
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("combobox", { name: /^Quiz date/ })));
+        expect(screen.getByRole("combobox", { name: /^Quiz date/ }).textContent).toContain("20 nov. 2026");
+    });
+
+    it.each(["date", "time"] as const)("an open %s combobox says what it opened, and nothing while it is closed", async (piece) => {
+        // axe: aria-required-attr. A combobox with aria-expanded="true" needs aria-controls.
+        render(DateHarness, { props: { piece, locale: "sv", initialValue: piece === "date" ? "2026-11-10" : "19:00" } });
+        const button = await trigger(piece === "date" ? /^Quiz date/ : /./);
+        expect(button.getAttribute("aria-expanded")).toBe("false");
+        expect(button.hasAttribute("aria-controls")).toBe(false);
+        await userEvent.click(button);
+        const sheet = await screen.findByRole("dialog");
+        expect(button.getAttribute("aria-expanded")).toBe("true");
+        expect(button.getAttribute("aria-controls")).toBe(sheet.id);
+        expect(sheet.id).not.toBe("");
+        await userEvent.keyboard("{Escape}");
+        await waitFor(() => expect(button.hasAttribute("aria-controls")).toBe(false));
     });
 
     it("opens from the keyboard, moves with the grid's keys, and chooses with Enter", async () => {
@@ -179,7 +195,7 @@ describe("date field with a locale", () => {
         await waitFor(() => expect(dialog()).toBeNull());
         expect(state()).toBe("2026-11-10");
         expect(onfieldchange).not.toHaveBeenCalled();
-        await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: /^Quiz date/ })));
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("combobox", { name: /^Quiz date/ })));
     });
 
     it("min and max: days outside are aria-disabled and cannot be chosen", async () => {
@@ -205,7 +221,7 @@ describe("date field with a locale", () => {
         expect(state()).toBe("");
         expect(native().value).toBe("");
         expect(onfieldchange).toHaveBeenCalledTimes(1);
-        await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: /^Quiz date/ })));
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("combobox", { name: /^Quiz date/ })));
         first.unmount();
 
         render(DateHarness, { props: { piece: "date", locale: "sv", initialValue: "2026-11-10", required: true } });
@@ -226,7 +242,8 @@ describe("date field with a locale", () => {
         render(DateHarness, {
             props: { piece: "date", locale: "sv", initialValue: "2026-11-10", label: "", strings: { clear: "Rensa", chooseDate: "Välj datum" } },
         });
-        await userEvent.click(await trigger(/./));
+        // No label and no name from the app: the control stays a button, named by its value.
+        await userEvent.click(await screen.findByRole("button", { name: /./, expanded: false }));
         await screen.findByRole("dialog", { name: "Välj datum" });
         expect(screen.getByRole("button", { name: "Rensa" })).toBeTruthy();
     });
@@ -241,7 +258,7 @@ describe("date field with a locale", () => {
         first.unmount();
 
         render(DateHarness, { props: { piece: "date", locale: "sv", initialValue: "2026-11-10", disabled: true } });
-        const off = await screen.findByRole("button", { name: /^Quiz date/ });
+        const off = await screen.findByRole("combobox", { name: /^Quiz date/ });
         expect((off as HTMLButtonElement).disabled).toBe(true);
         expect(native().disabled).toBe(true);
     });
@@ -255,6 +272,9 @@ describe("date field with a locale", () => {
         expect(document.getElementById(described[1])!.textContent).toContain("Pick a day.");
         expect(screen.getAllByText("Pick a day.")).toHaveLength(1);
         expect(native().hasAttribute("aria-invalid")).toBe(false);
+        // G2: a form that looks for the first invalid field finds the date.
+        expect(button.getAttribute("aria-invalid")).toBe("true");
+        expect(document.querySelector('[aria-invalid="true"]')).toBe(button);
     });
 
     it("the browser's own validation on the hidden input is cancelled and moves focus to the button", async () => {
@@ -275,7 +295,7 @@ describe("date field with a locale", () => {
 
     it("works inside a FormField: its label points at the button", async () => {
         render(DateHarness, { props: { piece: "date", locale: "sv", inFormField: true, initialValue: "2026-11-10" } });
-        const button = await screen.findByRole("button", { name: /Quiz date/ });
+        const button = await screen.findByRole("combobox", { name: /Quiz date/ });
         const label = document.querySelector(`label[for="${button.id}"]`);
         expect(label?.textContent).toContain("Quiz date");
         expect(native().id).not.toBe(button.id);
@@ -343,8 +363,8 @@ describe("time field with a locale", () => {
         expect(native().value).toBe("20:45");
         expect(onfieldchange).toHaveBeenCalledTimes(1);
         expect(onfieldinput).toHaveBeenCalledTimes(1);
-        await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: /^Starts/ })));
-        expect(screen.getByRole("button", { name: /^Starts/ }).textContent).toContain("20:45");
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("combobox", { name: /^Starts/ })));
+        expect(screen.getByRole("combobox", { name: /^Starts/ }).textContent).toContain("20:45");
     });
 
     it("from empty: Done waits for an hour, which brings a first minute with it", async () => {
@@ -448,7 +468,8 @@ describe("time field with a locale", () => {
                 strings: { clear: "Rensa", done: "Klar", hours: "Timmar", minutes: "Minuter", chooseTime: "Välj tid" },
             },
         });
-        await userEvent.click(await trigger(/./));
+        // No label and no name from the app: the control stays a button, named by its value.
+        await userEvent.click(await screen.findByRole("button", { name: /./, expanded: false }));
         await screen.findByRole("dialog", { name: "Välj tid" });
         expect(screen.getByRole("listbox", { name: "Timmar" })).toBeTruthy();
         expect(screen.getByRole("listbox", { name: "Minuter" })).toBeTruthy();
@@ -459,65 +480,69 @@ describe("time field with a locale", () => {
 
 // These come before the tests that make showPicker throw: that is remembered for the page's life.
 describe("required, said by the visible control", () => {
-    const named = (name: RegExp) => screen.findByRole("button", { name });
+    const named = (name: RegExp) => screen.findByRole("combobox", { name });
     const wordsIn = (text: string) => text.split("(required)").length - 1;
 
     it.each([
-        ["date", /^Quiz date, \(required\), 10 nov\. 2026$/],
-        ["time", /^Starts, \(required\), 18:30$/],
-    ] as const)("%s: the button's name says required once, after the label", async (piece, name) => {
+        ["date", "Quiz date", "10 nov. 2026"],
+        ["time", "Starts", "18:30"],
+    ] as const)("%s: the combobox is aria-required, and its name is the label alone", async (piece, label, shown) => {
         render(DateHarness, { props: { piece, locale: "sv", initialValue: piece === "date" ? "2026-11-10" : "18:30", required: true } });
-        const button = await named(name);
-        // A button cannot carry aria-required: the word is in its name, and only there.
-        expect(button.hasAttribute("aria-required")).toBe(false);
-        // The same punctuation as with a hidden label: the name is one string, with breaks, and nothing sits before the label.
-        expect(button.hasAttribute("aria-labelledby")).toBe(false);
-        expect(button.getAttribute("aria-label")).toMatch(/^[^,]+, \(required\), /);
-        expect(document.querySelector(".sr-only")?.textContent ?? "").not.toContain("(required)");
+        const control = await named(new RegExp(`^${label}$`));
+        // A combobox can say it is required, so the word is not in its name, nor anywhere else.
+        expect(control.getAttribute("aria-required")).toBe("true");
+        expect(control.hasAttribute("aria-label")).toBe(false);
+        expect(control.getAttribute("aria-labelledby")).toBe(`${control.id}-label`);
+        expect(document.body.textContent).not.toContain("(required)");
+        // The value is what the control shows, not part of the name.
+        expect(control.textContent).toContain(shown);
         // The hidden native input is out of the tree, so it does not say it a second time.
         expect(native().getAttribute("aria-hidden")).toBe("true");
         expect(screen.queryAllByRole("textbox")).toHaveLength(0);
     });
 
-    it("an empty field: label, the word, then the placeholder", async () => {
+    it("an empty field: the name is still the label, and the placeholder is the content", async () => {
         render(DateHarness, { props: { piece: "date", locale: "sv", required: true, placeholder: "Välj dag" } });
-        await named(/^Quiz date, \(required\), Välj dag$/);
+        const control = await named(/^Quiz date$/);
+        expect(control.textContent).toContain("Välj dag");
+        expect(control.getAttribute("aria-required")).toBe("true");
     });
 
-    it("with a hidden label the name is built with the word once", async () => {
+    it("with a hidden label the name is the label, and required is the attribute", async () => {
         render(DateHarness, { props: { piece: "date", locale: "sv", initialValue: "2026-11-10", required: true, hideLabel: true } });
-        const button = await named(/Quiz date/);
-        expect(button.getAttribute("aria-label")).toBe("Quiz date, (required), 10 nov. 2026");
-        expect(wordsIn(button.getAttribute("aria-label")!)).toBe(1);
+        const control = await named(/^Quiz date$/);
+        expect(control.getAttribute("aria-label")).toBe("Quiz date");
+        expect(control.getAttribute("aria-required")).toBe("true");
     });
 
     it("not without required", async () => {
         render(DateHarness, { props: { piece: "date", locale: "sv", initialValue: "2026-11-10" } });
-        const button = await named(/^Quiz date/);
-        expect(button.textContent).not.toContain("required");
-        expect(document.getElementById(button.getAttribute("aria-labelledby")!.split(" ")[0])).not.toBeNull();
-        expect(button.getAttribute("aria-labelledby")!.split(" ")).toHaveLength(2);
+        const control = await named(/^Quiz date$/);
+        expect(control.hasAttribute("aria-required")).toBe(false);
+        expect(control.textContent).not.toContain("required");
+        expect(document.getElementById(control.getAttribute("aria-labelledby")!)!.textContent).toBe("Quiz date");
     });
 
-    it("inside a FormField the FormField's label says it, so the button does not add it again", async () => {
+    it("inside a FormField the label is the FormField's, and the control is a combobox once the page runs", async () => {
         render(DateHarness, { props: { piece: "date", locale: "sv", initialValue: "2026-11-10", required: true, inFormField: true } });
-        const button = await named(/Quiz date/);
-        expect(wordsIn(button.textContent ?? "")).toBe(0);
-        expect(button.hasAttribute("aria-label")).toBe(false);
-        expect(document.querySelector(`label[for="${button.id}"]`)!.textContent).toMatch(/\(required\)/);
-        expect(button.getAttribute("aria-labelledby")).toBeNull();
+        const control = await named(/Quiz date/);
+        expect(wordsIn(control.textContent ?? "")).toBe(0);
+        expect(control.hasAttribute("aria-label")).toBe(false);
+        expect(document.querySelector(`label[for="${control.id}"]`)!.textContent).toMatch(/\(required\)/);
+        expect(control.getAttribute("aria-labelledby")).toBeNull();
+        expect(control.getAttribute("aria-required")).toBe("true");
     });
 
-    it("with the platform's own picker, where it exists, the button says it too; where it does not the native input does", async () => {
+    it("with the platform's own picker, where it exists, the combobox says it too; where it does not the native input does", async () => {
         prototype.showPicker = vi.fn();
         render(DateHarness, { props: { piece: "date", locale: "sv", initialValue: "2026-11-10", required: true, picker: "native" } });
-        await named(/^Quiz date, \(required\), 10 nov\. 2026$/);
+        expect((await named(/^Quiz date$/)).getAttribute("aria-required")).toBe("true");
         cleanup();
         delete prototype.showPicker;
         render(DateHarness, { props: { piece: "date", locale: "sv", initialValue: "2026-11-10", required: true, picker: "native" } });
         const input = (await screen.findByLabelText("Quiz date")) as HTMLInputElement;
         expect(input.required).toBe(true);
-        expect(screen.queryByRole("button", { name: /Quiz date/ })).toBeNull();
+        expect(screen.queryByRole("combobox", { name: /Quiz date/ })).toBeNull();
     });
 
     it("without a locale it is the native input alone", () => {
@@ -528,13 +553,14 @@ describe("required, said by the visible control", () => {
 
     it("follows the locale and the picker as they change, still once", async () => {
         const { rerender } = render(DateHarness, { props: { piece: "date", locale: "sv", initialValue: "2026-11-10", required: true } });
-        await named(/^Quiz date, \(required\)/);
+        expect((await named(/^Quiz date$/)).getAttribute("aria-required")).toBe("true");
         await rerender({ piece: "date", initialValue: "2026-11-10", required: true, locale: undefined });
-        await waitFor(() => expect(screen.queryByRole("button", { name: /Quiz date/ })).toBeNull());
+        await waitFor(() => expect(screen.queryByRole("combobox", { name: /Quiz date/ })).toBeNull());
         expect((screen.getByLabelText(/Quiz date/) as HTMLInputElement).required).toBe(true);
         await rerender({ piece: "date", initialValue: "2026-11-10", required: true, locale: "sv" });
-        const again = await named(/^Quiz date, \(required\), 10 nov/);
-        expect(wordsIn(again.getAttribute("aria-labelledby") ? again.textContent! : "")).toBe(0);
+        const again = await named(/^Quiz date$/);
+        expect(again.getAttribute("aria-required")).toBe("true");
+        expect(document.body.textContent).not.toContain("(required)");
     });
 });
 
@@ -635,7 +661,7 @@ describe("picker native", () => {
     it("where showPicker is missing the field is today's native input", async () => {
         render(DateHarness, { props: { piece: "date", locale: "sv", initialValue: "2026-11-10", picker: "native" } });
         await screen.findByLabelText("Quiz date");
-        expect(screen.queryByRole("button", { name: /Quiz date/ })).toBeNull();
+        expect(screen.queryByRole("combobox", { name: /Quiz date/ })).toBeNull();
         const input = screen.getByLabelText("Quiz date") as HTMLInputElement;
         expect(input.getAttribute("aria-hidden")).toBeNull();
         expect(input.getAttribute("tabindex")).toBeNull();
@@ -652,7 +678,7 @@ describe("picker native", () => {
         const input = (await screen.findByLabelText("Quiz date")) as HTMLInputElement;
         expect(input.tagName).toBe("INPUT");
         expect(input.getAttribute("aria-hidden")).toBeNull();
-        expect(screen.queryByRole("button", { name: /Quiz date/ })).toBeNull();
+        expect(screen.queryByRole("combobox", { name: /Quiz date/ })).toBeNull();
         await waitFor(() => expect(document.activeElement).toBe(input));
         cleanup();
 
@@ -660,6 +686,6 @@ describe("picker native", () => {
         prototype.showPicker = vi.fn();
         render(DateHarness, { props: { piece: "time", locale: "sv", initialValue: "18:30", picker: "native" } });
         await screen.findByLabelText("Starts");
-        expect(screen.queryByRole("button", { name: /Starts/ })).toBeNull();
+        expect(screen.queryByRole("combobox", { name: /Starts/ })).toBeNull();
     });
 });

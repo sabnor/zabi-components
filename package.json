@@ -128,6 +128,7 @@
     "build:create-theme": "node scripts/build-create-theme.js",
     "build:codemod": "node scripts/build-codemod.js",
     "build:agent-docs": "node scripts/build-agent-docs.js",
+    "sync:keyboard-coverage": "node scripts/build-keyboard-coverage.js",
     "sync:tokens": "node scripts/sync-theme-tokens.js && node scripts/generate-ramps.js && node scripts/generate-surfaces.js",
     "build:css": "npm run sync:tokens && node scripts/build-css.js && node scripts/validate-theme.js && npm run check:design",
     "check:tokens": "node scripts/check-token-violations.js",
@@ -157,6 +158,7 @@
     "check:design": "npm run check:ramps && npm run check:contrast && npm run check:geometry && npm run check:tokens && npm run check:states"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.63.0",
     "@storybook/addon-docs": "^10.2.19",
     "@storybook/sveltekit": "^10.2.19",

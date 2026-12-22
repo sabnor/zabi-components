@@ -31,8 +31,9 @@ Whenever token or CSS import API surface changes, include:
 This becomes 10.0.0. It removes what 9.2.0 and earlier versions marked deprecated: the older name of each prop that
 had two, the members of the exported types that were never props, and Textarea's `size`, which did nothing. It also
 removes seven props from SidebarFooter and SidebarNavigation that belonged to a sign-out row and a theme row the
-footer does not draw. No
-token, `exports` path, string key or CSS output changes. Every renamed prop has a replacement that already works in
+footer does not draw. And it changes the markup of a few components where an automated accessibility scan (axe-core,
+now part of the browser tests) or a reported gap showed it was wrong; those are under "Markup and accessible names"
+and "Things that take focus now" below. No token, `exports` path or string key changes. Every renamed prop has a replacement that already works in
 9.2.0, so an app can move to the new names on 9.2.0 first and upgrade afterwards.
 `svelte-check` reports each old name still passed to a component in typed code. From untyped code, a dev build
 warns once for each component and name, with the name to use:
@@ -142,7 +143,7 @@ nothing else. Bind the variable to SidebarAccountPanel, which reads it and does 
 
 | Component | Was | Is | Without it |
 |---|---|---|---|
-| ActionPanel | `ariaLabel` | `aria-label` | "Open " and the title with `href`, else the title |
+| ActionPanel | `ariaLabel` | `aria-label` | named by its content: title, description and badge (see "Markup and accessible names") |
 | Card | `ariaLabel` | `aria-label` | no name |
 | List | `ariaLabel` | `aria-label` | "List items" |
 | Dropdown | `ariaLabel` | `aria-label` | "Menu" |
@@ -227,6 +228,34 @@ that sets one on an object typed as the interface no longer compiles:
 The four `variant` values were described as deprecated in a comment on `ButtonProps` and not tagged; they are
 removed with the rest, and `ButtonProps.variant` is `ButtonVariant`, as on the component.
 
+#### Markup and accessible names
+
+Found by the axe scan of every component page, or reported in `docs/GAPS.md`. Each row says what an app would notice.
+
+| Component | What changed | What an app would notice |
+|---|---|---|
+| DateField, TimeField, DateRangeField with `locale` or `picker="library"`; PickerField (G2) | The control is a select-only combobox (`role="combobox"` on the `<button>`), as Select's trigger is. Its name is the label alone and its value is the text it shows. It has `aria-invalid="true"` with an `error` and `aria-required="true"` with `required`; the word "(required)" is no longer in the name. The Down arrow opens the picker, as Enter and Space do | A test that finds the control with `getByRole("button", { name: /Date/ })` finds nothing: use `getByRole("combobox", { name: "Date" })`. A screen reader says "Date, combobox, 6 Oct 2026" where it said "Date, 6 Oct 2026, button". Focusing the first `[aria-invalid="true"]` after a failed save now lands on the date. CSS that selects `button[aria-haspopup="dialog"]` still matches. A PickerField with `haspopup="menu"`, or with no `label`, `aria-label`, `aria-labelledby` or `<label for>`, stays a button. If you use PickerField yourself with `expanded`, also pass `controls` (the id of what it opened) while it is open: an open combobox without `aria-controls` is reported by axe as `aria-required-attr`. DateField and TimeField do this themselves |
+| Tabs | The element with `role="tablist"` is now the inner box that scrolls (`.tabs-list`), not the outer row. The outer row is a plain `<div data-tabs-row>` that keeps the line under the tabs | `getByRole("tablist")` gives the inner box, whose size is the tabs' own. CSS or a test that reached the row with `[role="tablist"]` needs `[data-tabs-row]`. Keys, focus and the tabs themselves are unchanged |
+| ActionPanel | No default `aria-label` (`Open` and the title). The link or button is named by its content: title, description and badge | A panel titled "Billing" with the description "Invoices" is read as "Billing Invoices" where it was "Open Billing". A test that used the name `Open Billing` needs the visible text. An `aria-label` you pass still wins |
+| SidebarFooter, SidebarNavigation | The account button's name includes the e-mail address it shows: "Open account panel for Anna Lind, anna@example.com" | A test that matched the exact name "Open account panel for Anna Lind" needs the address or a pattern. The `openAccountPanelFor` string gets the name and the address as its argument |
+| Modal, Card (G10) | `CardHeader` and `CardFooter` have `role="none"` on their `<header>` and `<footer>`. Modal is built from them | A dialog no longer adds a second banner and a second contentinfo landmark to the page. `getByRole("banner")` and `getByRole("contentinfo")` no longer match a card's or a dialog's header and footer. The elements and their content are the same; a `role` you pass still wins |
+| MultiSelect | The open list's scrolling element is the `<ul role="listbox">`, not a `<div>` around it | Nothing visible. CSS that set a height or overflow on the wrapper needs to target the listbox |
+
+#### Things that take focus now
+
+| Component | What changed | What an app would notice |
+|---|---|---|
+| Table | While the table is wider than its room and holds nothing that takes focus, the box that scrolls is a Tab stop (`tabindex="0"`) with a focus ring; with a `caption` it is also a `region` named by the caption. A table that fits is unchanged | One more Tab stop before a wide table on a narrow screen, so it can be scrolled with the arrow keys. A table with links or buttons in it gets no extra stop |
+| CodeBlock | The same for the `<pre>` when a line is longer than the block | One more Tab stop on a block with a long line |
+
+### Fixed
+
+- **BarChart, LineChart, PieChart**: the data table kept for screen readers (shown with `showTable`) sat in a box
+  that could scroll and could not be reached, which axe reports as `scrollable-region-focusable`. While hidden it is
+  clipped, not scrollable. Nothing visible changes.
+- **MultiSelect**: the open list could be scrolled with a mouse and not from the keyboard unless an option had
+  focus; the listbox itself scrolls now, and it keeps its scroll position when the panel is placed again.
+
 ### Added
 
 - **`zabi-codemod`**, a second bin next to `zabi-theme`. `npx zabi-codemod v10 src` rewrites every rename in the
@@ -255,6 +284,16 @@ removed with the rest, and `ButtonProps.variant` is `ButtonVariant`, as on the c
   `/llms-full.txt` is all of it in one file, and each component page has a Markdown twin at
   `/components/{Name}.md` (the guides are at `/docs/{guide}.md`). They are the package's files with links as full
   addresses, prerendered with the site, and each component page names its twin in a `<link rel="alternate">`.
+- **ListItem `actions`** (G7): a snippet drawn beside the row's link or button, for a switch, a menu or a second
+  button. With `actions`, the row is a `<div data-list-row>` holding the row's own `<a>`, `<button>` or `<div>` and
+  then `<span data-list-row-actions>`; the selected style and `data-selected` are on the outer box. Without
+  `actions` the markup is what it was. `trailing` is still drawn inside the row's control, so it is for text, a
+  badge or an icon and not for controls.
+- **Progress** warns in development when it has no `label`, `aria-label` or `aria-labelledby`: a progressbar
+  without a name is announced as a bare percentage.
+- **Accessibility results page** on the docs site (`/accessibility`): the axe result for every component, which
+  components have a keyboard test, and what has not been tested (screen readers, real phones, browsers other than
+  Chromium). It is generated from the files the tests write.
 
 ### Docs
 
@@ -262,6 +301,17 @@ removed with the rest, and `ButtonProps.variant` is `ButtonVariant`, as on the c
   `validation` on Form, `onTabChange` and a `content` key on Tabs, `showLineNumbers` on CodeBlock, and the removed
   `onSearchClick` on SidebarNavigation. They show the real props now (`onsubmit`, children, `bind:activeTab`,
   `showCopyButton`, `onsearchclick`). SidebarAccountPanel's `themeModes` names its callbacks as they are spelled.
+
+### Known limits
+
+- **Slider**: the value of a disabled slider is drawn in the disabled text colour, which is 3.4:1 on the dark
+  theme. WCAG exempts disabled controls from the contrast requirement; axe reports it because the value is an
+  `<output>` and not the control. It is on the accessibility page as a rule left out, with this reason.
+- **BottomTabBar, AppShell**: a tab with a count is named label first ("Inbox, 3 unread") and the badge is drawn
+  before the label, so axe reads the visible text as "3 Inbox" and reports `label-content-name-mismatch`. The same
+  rule is reported for the initials in the avatar of the SidebarFooter account button. Both are on the
+  accessibility page as rules left out, with the reasons.
+- The axe scan ran in Chromium only, and no component has been tested with a screen reader or on a real phone.
 
 ### Removed (never reachable from the package)
 
@@ -291,6 +341,18 @@ removed with the rest, and `ButtonProps.variant` is `ButtonVariant`, as on the c
   ships and every anchor to a heading; every `llms.txt` link is answered by a route; no file uses a name 10.0
   removed; and in every example, each attribute on a component is a prop of it and `bind:` is only on a bindable
   one (which is what found the seven examples above).
+- `playwright/axe.spec.ts` runs axe-core (`@axe-core/playwright`, a new dev dependency) with the WCAG 2.0, 2.1 and
+  2.2 A and AA rules on every component page in light and dark, on overlays in their open state and on the site's
+  own pages. It compares each scan with `src/lib/accessibility/axe-results.json` and fails on any difference;
+  `AXE_RECORD=1 npx playwright test playwright/axe.spec.ts` writes the file. A rule can be left out for one
+  component only with a written reason in `src/lib/accessibility/axe-scan.ts`, which the results page prints.
+- `PLAYWRIGHT_WEBKIT=1` adds a WebKit project to the Playwright run. The default run is Chromium as before. No
+  WebKit result is recorded: the browser was not installed where 10.0.0 was prepared.
+- `npm run sync:keyboard-coverage` writes `src/lib/accessibility/keyboard-coverage.json`, the list of test files
+  that press keys on each component; `tests/accessibility-results.test.ts` fails when it is out of date or when
+  the results page says anything the two files do not.
+- `vitest.config.ts` resolves the Testing Library setup file from the config file, so the tests run from a git
+  worktree that has its own `node_modules`.
 
 ## [9.2.0] - 2026-12-22
 

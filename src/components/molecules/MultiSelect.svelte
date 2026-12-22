@@ -651,7 +651,9 @@
             <div
                 bind:this={popup}
                 class={cn(
-                    "absolute inset-x-0 z-20 max-h-64 overflow-y-auto rounded-control border border-border bg-surface-overlay shadow-lg forced-colors:border-[CanvasText]",
+                    // The list inside scrolls, not this box: the listbox is then the
+                    // scrolling element, which the arrow keys of the field move through.
+                    "absolute inset-x-0 z-20 flex max-h-64 flex-col overflow-hidden rounded-control border border-border bg-surface-overlay shadow-lg forced-colors:border-[CanvasText]",
                     fit.block === "top" ? "bottom-full mb-1" : "top-full mt-1",
                 )}
                 style:max-height={fit.maxHeight !== null ? `${fit.maxHeight}px` : undefined}
@@ -666,7 +668,7 @@
                     aria-multiselectable="true"
                     aria-label={label || ariaLabel || undefined}
                     hidden={filtered.length === 0}
-                    class="m-0 list-none p-0"
+                    class="m-0 min-h-0 flex-1 list-none overflow-y-auto p-0"
                 >
                     {#each filtered as option, index (option.value)}
                         {@const picked = chosen.includes(option.value)}

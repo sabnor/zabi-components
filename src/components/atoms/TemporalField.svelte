@@ -29,7 +29,7 @@
         type DateFieldStrings,
         type TimeFieldStrings,
     } from "../util/temporal-field.js";
-    import { zabiCommonStrings, zabiStringsFor } from "../util/zabi-strings.js";
+    import { zabiStringsFor } from "../util/zabi-strings.js";
     import BottomSheet from "../molecules/BottomSheet.svelte";
     import Calendar from "../molecules/Calendar.svelte";
     import Button from "./Button.svelte";
@@ -57,12 +57,10 @@
      *
      * `required`: the native input says it itself while it is the control
      * (the server, the first render, no locale, a platform picker that is not
-     * there). Once the button has taken its place the input is out of the
-     * accessibility tree, so the button says it: a button has no
-     * `aria-required`, so "(required)", the shared word (`common.required`, as
-     * FormField), is in its name: "Label, (required), value". Never both, and not when a
-     * FormField owns the label (it says the word in its own). The same asterisk
-     * as Input's is drawn on the label.
+     * there). Once the PickerField has taken its place the input is out of
+     * the accessibility tree, so the PickerField says it: it is a combobox
+     * and has `aria-required`. Never both. The same asterisk as Input's is
+     * drawn on the label. An `error` is `aria-invalid` on it in the same way.
      *
      * `onpick` is the hook for "a person chose this", as distinct from typing:
      * it runs, with the new value, for a change made in the library's picker
@@ -139,7 +137,6 @@
     /** The words of a provider above, then this field's own. */
     const dateProvided = zabiStringsFor("dateField");
     const timeProvided = zabiStringsFor("timeField");
-    const common = zabiCommonStrings();
     const dateText = $derived(mergeStrings(DATE_FIELD_STRINGS, dateProvided(), strings as Partial<DateFieldStrings>));
     const timeText = $derived(mergeStrings(TIME_FIELD_STRINGS, timeProvided(), strings as Partial<TimeFieldStrings>));
 
@@ -147,6 +144,8 @@
     // native input and the button must not share one once the button is in.
     // svelte-ignore state_referenced_locally
     const ownId = hasLocale(locale) ? generateId("input") : undefined;
+    /** The sheet's id. An open combobox has to say what it opened (`aria-controls`). */
+    const sheetId = generateId("picker-sheet");
     const baseId = $derived(idProp ?? ownId);
 
     let root: HTMLDivElement | undefined = $state();
@@ -188,14 +187,19 @@
     const text = $derived(kind === "date" ? dateText : timeText);
 
     /**
-     * What the button is named by when the label is not on the page: the label, the word for
-     * required, and the value. (With the label on the page, PickerField puts the word in the
-     * name itself; with no label here, the one outside, a FormField's, says it.)
+     * What the control is named by when the label is not on the page: the label. The control is
+     * a combobox (see PickerField), so the value is its value and `required` is `aria-required`;
+     * neither is in the name.
      */
-    const hiddenLabelName = $derived(
-        hideLabel && label
-            ? [label, required ? common().required : "", display || placeholder].filter(Boolean).join(", ")
-            : undefined,
+    const hiddenLabelName = $derived(hideLabel && label ? label : undefined);
+
+    /**
+     * `aria-invalid` given from outside, as DateRangeField gives it to the end of the range that
+     * is wrong: it is for whichever control is shown, so the PickerField has it too, with the
+     * `data-invalid` an `error` of its own would give it.
+     */
+    const invalidFromOutside = $derived(
+        String((restProps as Record<string, unknown>)["aria-invalid"]) === "true" ? { "aria-invalid": "true" as const, "data-invalid": "true" } : {},
     );
 
     const nativeInput = () => root?.querySelector<HTMLInputElement>("input[data-temporal-native]") ?? null;
@@ -391,8 +395,10 @@
             {hint}
             {error}
             expanded={isOpen}
+            controls={isOpen ? sheetId : undefined}
             aria-describedby={describedBy}
             aria-label={hiddenLabelName}
+            {...invalidFromOutside}
             data-readonly={readonly ? "" : undefined}
             onclick={openPicker}
         >
@@ -443,6 +449,7 @@
 {#if enhanced && effectivePicker === "library"}
     {#if kind === "date"}
         <BottomSheet
+            id={sheetId}
             bind:open={isOpen}
             title={sheetTitle}
             snap={sheetSnap}
@@ -461,6 +468,7 @@
         </BottomSheet>
     {:else}
         <BottomSheet
+            id={sheetId}
             bind:open={isOpen}
             title={sheetTitle}
             snap={sheetSnap}
