@@ -33,6 +33,7 @@ import type {
     PhotoViewerCloseReason,
     PhotoViewerStrings,
 } from '../components/util/photo.js';
+import type { ReturnFocusTarget } from '../components/util/focus-utils.js';
 import type {
     BottomSheetCloseReason,
     BottomSheetSnap,
@@ -568,6 +569,8 @@ export interface ModalProps
     closeLabel?: string;
     /** CSS selector, inside the panel, of the control that takes focus on open. */
     initialFocus?: string;
+    /** Where focus goes on close: an element, a selector, a function returning either, or `false` to leave it alone. */
+    returnFocus?: ReturnFocusTarget;
     /** Render the overlay in `document.body`. */
     portal?: boolean;
     /** When false, Escape, a backdrop click and the close button do not close the modal. */
@@ -1248,6 +1251,8 @@ export interface BottomSheetProps
     collapseLabel?: string;
     /** CSS selector of the control that takes focus when the sheet opens. */
     initialFocus?: string;
+    /** Where focus goes on close: an element, a selector, a function returning either, or `false` to leave it alone. */
+    returnFocus?: ReturnFocusTarget;
     class?: string;
     children?: Snippet;
     /** Pinned to the bottom of the panel, below the scrolling content. */
@@ -1548,6 +1553,8 @@ export interface PhotoViewerProps extends Omit<HTMLAttributes<HTMLDivElement>, '
     onloaderror?: (photo: Photo, index: number) => void;
     /** Called when "Try again" is pressed, before the image is asked for again; a returned promise is waited for. */
     onretry?: (photo: Photo, index: number) => void | Promise<void>;
+    /** Where focus goes on close: an element, a selector, a function returning either, or `false` to leave it alone. */
+    returnFocus?: ReturnFocusTarget;
     /** Accessible name of the dialog. */
     label?: string;
     /** Overrides for the built-in strings. */

@@ -19,7 +19,11 @@
         watchViewport,
         type PanelPlacement,
     } from "../util/fit-in-viewport.js";
-    import { isInsideToastRegion } from "../util/focus-utils.js";
+    import {
+        isInsideToastRegion,
+        restoreFocusFrom,
+        type ReturnFocusTarget,
+    } from "../util/focus-utils.js";
     import { liftLayer } from "../util/float.js";
     import BottomSheet from './BottomSheet.svelte';
     import DropdownItem from './DropdownItem.svelte';
@@ -77,6 +81,16 @@
         sheetExpandLabel?: string;
         /** The same, while it takes the sheet down a step. */
         sheetCollapseLabel?: string;
+        /**
+         * Where focus goes when the menu closes with focus in it, instead of
+         * back to the trigger: for an item that removes the row its trigger
+         * is in. An element, a CSS selector, or a function returning either,
+         * called as the menu closes, once the page has been updated. `false`
+         * leaves focus alone, for you to place. A target that is missing,
+         * hidden, disabled or inert falls back to the trigger. Focus the
+         * handler of an item has moved already is left where it is.
+         */
+        returnFocus?: ReturnFocusTarget;
         "aria-label"?: string;
         /** Id of an element that names the list; wins over `aria-label` for the pop-over list. */
         "aria-labelledby"?: string;
@@ -109,6 +123,7 @@
         sheetCloseLabel: sheetCloseLabelGiven,
         sheetExpandLabel: sheetExpandLabelGiven,
         sheetCollapseLabel: sheetCollapseLabelGiven,
+        returnFocus: returnFocusTo,
         "aria-label": ariaLabelAttr,
         "aria-labelledby": ariaLabelledby,
         menuRole = 'menu',
@@ -453,6 +468,7 @@
         closedFromSheet = false;
         const timer = setTimeout(() => {
             const active = document.activeElement;
+            if (returnFocusTo === false) return;
             if (!active || active === document.body) triggerElement()?.focus();
         }, 0);
         return () => clearTimeout(timer);
@@ -476,7 +492,8 @@
         // the menu moved focus itself (it opened a dialog, say), that wins.
         const active = document.activeElement;
         if (!active || active === document.body) {
-            triggerElement()?.focus();
+            if (returnFocusTo === undefined) triggerElement()?.focus();
+            else restoreFocusFrom(returnFocusTo, triggerElement());
         }
     });
 
@@ -620,6 +637,7 @@
         the keys are listened to here as well. -->
         <BottomSheet
             bind:open
+            returnFocus={returnFocusTo}
             snap={sheetSnap ?? (options.length > 6 ? 'full' : 'half')}
             fit={sheetFit}
             title={sheetTitle || ariaLabel}

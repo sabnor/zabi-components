@@ -6,7 +6,8 @@
     import type { HTMLAttributes } from 'svelte/elements';
     import {
         saveFocus,
-        returnFocus,
+        restoreFocus,
+        type ReturnFocusTarget,
         focusFirstElement,
         joinOverlayStack,
         recoverStrayFocus,
@@ -74,6 +75,15 @@
          */
         initialFocus?: string;
         /**
+         * Where focus goes when it closes, instead of back to what opened it:
+         * an element, a CSS selector, or a function returning either, called
+         * as it closes, once the page has been updated (so a row that was
+         * added can be found). `false` leaves focus alone, for you to place.
+         * A target that is missing, hidden, disabled or inert falls back to
+         * the opener, then to the nearest ancestor of it that can hold focus.
+         */
+        returnFocus?: ReturnFocusTarget;
+        /**
          * Render the overlay in `document.body` instead of in place, so an
          * ancestor with a transform, filter or clipped overflow cannot trap it.
          * The theme class belongs on `<html>` or `<body>`; set lower, it does
@@ -116,6 +126,7 @@
         showClose = true,
         closeLabel: closeLabelGiven,
         initialFocus,
+        returnFocus: returnFocusTo,
         portal = false,
         dismissible = true,
         fullScreen = false,
@@ -254,9 +265,12 @@
     function closeModal(reason: CloseReason) {
         if (!dismissible) return;
         open = false;
-        if (focusActive) {
+        // With `returnFocus`, focus moves as the panel leaves (the effect
+        // below), once the page has been updated: what the close handler
+        // adds is there to be found.
+        if (focusActive && returnFocusTo === undefined) {
             focusActive = false;
-            returnFocus();
+            restoreFocus();
         }
         onclose?.({ reason });
     }
@@ -308,7 +322,7 @@
                 unlockScroll();
                 if (focusActive) {
                     focusActive = false;
-                    returnFocus();
+                    restoreFocus(returnFocusTo, container);
                 }
             };
         }

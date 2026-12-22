@@ -8,6 +8,7 @@
     import Modal from "./Modal.svelte";
     import { cn } from "../util/cn.js";
     import { generateId } from "../util/ssr-safe.js";
+    import type { ReturnFocusTarget } from "../util/focus-utils.js";
     import type {
         ConfirmDialogCancelReason,
         ConfirmDialogResult,
@@ -66,6 +67,16 @@
          * a portalled dialog.
          */
         portal?: boolean;
+        /**
+         * Where focus goes when the dialog closes, instead of back to what
+         * opened it: for a confirmation that removes the row its opener was
+         * in. An element, a CSS selector, or a function returning either,
+         * called as it closes, once the page has been updated. `false`
+         * leaves focus alone, for you to place. A target that is missing,
+         * hidden, disabled or inert falls back to the opener, then to the
+         * nearest ancestor of it that can hold focus.
+         */
+        returnFocus?: ReturnFocusTarget;
         /** On the dialog panel (testing, analytics). */
         "data-testid"?: string;
         /** Extra classes for the dialog panel. */
@@ -90,6 +101,7 @@
         oncancel,
         onerror,
         portal = true,
+        returnFocus,
         "data-testid": dataTestId = undefined,
         class: className = "",
         children,
@@ -219,6 +231,7 @@
     size="sm"
     showClose={false}
     {portal}
+    {returnFocus}
     dismissible={!busy}
     onclose={({ reason }) => oncancel?.({ reason })}
     data-testid={dataTestId}

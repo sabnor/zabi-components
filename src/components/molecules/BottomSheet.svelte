@@ -24,7 +24,8 @@
         focusFirstElement,
         joinOverlayStack,
         recoverStrayFocus,
-        returnFocus,
+        restoreFocus,
+        type ReturnFocusTarget,
         saveFocus,
     } from "../util/focus-utils.js";
     import {
@@ -162,6 +163,15 @@
          * with no match, the first control does: the grip, or the close button.
          */
         initialFocus?: string;
+        /**
+         * Where focus goes when it closes, instead of back to what opened it:
+         * an element, a CSS selector, or a function returning either, called
+         * as it closes, once the page has been updated (so a row that was
+         * added can be found). `false` leaves focus alone, for you to place.
+         * A target that is missing, hidden, disabled or inert falls back to
+         * the opener, then to the nearest ancestor of it that can hold focus.
+         */
+        returnFocus?: ReturnFocusTarget;
         /** Extra classes for the dialog panel. */
         class?: string;
         children?: Snippet;
@@ -189,6 +199,7 @@
         expandLabel: expandLabelGiven,
         collapseLabel: collapseLabelGiven,
         initialFocus,
+        returnFocus: returnFocusTo,
         class: className = "",
         children,
         footer,
@@ -278,9 +289,12 @@
     function close(reason: BottomSheetCloseReason) {
         if (!dismissible) return;
         open = false;
-        if (focusActive) {
+        // With `returnFocus`, focus moves as the panel leaves (the effect
+        // below), once the page has been updated: what the close handler
+        // adds is there to be found.
+        if (focusActive && returnFocusTo === undefined) {
             focusActive = false;
-            returnFocus();
+            restoreFocus();
         }
         onclose?.({ reason });
     }
@@ -415,7 +429,7 @@
                 dragOffset = 0;
                 if (focusActive) {
                     focusActive = false;
-                    returnFocus();
+                    restoreFocus(returnFocusTo, container);
                 }
             };
         }

@@ -7,7 +7,8 @@
         focusFirstElement,
         joinOverlayStack,
         recoverStrayFocus,
-        returnFocus,
+        restoreFocus,
+        type ReturnFocusTarget,
         saveFocus,
     } from '../util/focus-utils.js';
     import {
@@ -44,6 +45,15 @@
          */
         initialFocus?: string;
         /**
+         * Where focus goes when it closes, instead of back to what opened it:
+         * an element, a CSS selector, or a function returning either, called
+         * as it closes, once the page has been updated (so a row that was
+         * added can be found). `false` leaves focus alone, for you to place.
+         * A target that is missing, hidden, disabled or inert falls back to
+         * the opener, then to the nearest ancestor of it that can hold focus.
+         */
+        returnFocus?: ReturnFocusTarget;
+        /**
          * Adds a grip at the top and lets a swipe down close the sheet. The
          * grip drags from anywhere; a swipe on the content closes only when
          * the content is at its top, and scrolls it otherwise. The close
@@ -73,6 +83,7 @@
         title = '',
         closeLabel: closeLabelGiven,
         initialFocus,
+        returnFocus: returnFocusTo,
         swipeToClose = false,
         onclick,
         onkeydown,
@@ -125,9 +136,12 @@
 
     function closeSlideUp(event?: Event) {
         open = false;
-        if (focusActive) {
+        // With `returnFocus`, focus moves as the panel leaves (the effect
+        // below), once the page has been updated: what the close handler
+        // adds is there to be found.
+        if (focusActive && returnFocusTo === undefined) {
             focusActive = false;
-            returnFocus();
+            restoreFocus();
         }
         if (onclick && event) {
             onclick(event);
@@ -169,7 +183,7 @@
                 unlockScroll();
                 if (focusActive) {
                     focusActive = false;
-                    returnFocus();
+                    restoreFocus(returnFocusTo, container);
                 }
             };
         }
