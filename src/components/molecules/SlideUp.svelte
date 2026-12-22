@@ -1,5 +1,4 @@
 <script lang="ts">
-    import { createOpenAlias } from "../util/open-alias.js";
     import { topLayerOverlay } from "../util/float.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import type { Snippet } from 'svelte';
@@ -33,10 +32,8 @@
     interface Props {
         /** Extra classes for the host element. */
         class?: string;
-        /** Whether it is open. Bindable. The name going forward; wins if `isOpen` is given too. */
+        /** Whether it is open. Bindable. */
         open?: boolean;
-        /** @deprecated Use `open`. Still bindable, and removed in the next major. */
-        isOpen?: boolean;
         title?: string;
         /** Accessible name of the close button. */
         closeLabel?: string;
@@ -71,8 +68,7 @@
 
     let {
         class: className = "",
-        isOpen: isOpenProp = $bindable<Exclude<Props["isOpen"], undefined>>(),
-        open: openProp = $bindable<Exclude<Props["open"], undefined>>(),
+        open = $bindable<Exclude<Props["open"], undefined>>(),
         title = '',
         closeLabel: closeLabelGiven,
         initialFocus,
@@ -93,23 +89,8 @@
     // while it hydrates never becomes interactive. The default is applied
     // here instead: at once, for the server and the first render, and again
     // whenever a parent hands back `undefined`.
-    // `open` and `isOpen` are one switch, and the state is kept here: see util/open-alias.ts.
-    const openAlias = createOpenAlias();
-    // svelte-ignore state_referenced_locally
-    let isOpen = $state(openAlias.start(openProp, isOpenProp));
-    const syncOpen = () => {
-        const value = openAlias.next(openProp, isOpenProp, isOpen);
-        if (isOpen !== value) isOpen = value;
-        if (isOpenProp !== value) isOpenProp = value;
-        if (openProp !== value) openProp = value;
-    };
-    /** A change the component makes itself reaches a bound variable of the parent at once. */
-    const setOpen = (value: boolean) => {
-        isOpen = value;
-        syncOpen();
-    };
     const applyDefaults = () => {
-        syncOpen();
+        if (open === undefined) open = false;
     };
     applyDefaults();
     $effect.pre(applyDefaults);
@@ -127,7 +108,7 @@
      */
     let enlargedText = $state(false);
     $effect(() => {
-        if (isOpen) enlargedText = textIsEnlarged();
+        if (open) enlargedText = textIsEnlarged();
     });
     /** With a footer: the content, which is then what scrolls. */
     let scroller = $state<HTMLDivElement>();
@@ -139,7 +120,7 @@
     let depth = $state(0);
 
     function closeSlideUp(event?: Event) {
-        setOpen(false);
+        open = false;
         if (focusActive) {
             focusActive = false;
             returnFocus();
@@ -151,7 +132,7 @@
 
     $effect(() => {
         const container = slideUpContainer;
-        if (isOpen && container) {
+        if (open && container) {
             saveFocus();
             focusActive = true;
             const unlockScroll = lockBodyScroll();
@@ -194,12 +175,12 @@
     // button, and stays off a pinned footer.
     $effect(() => {
         const top = headerElement;
-        if (!isOpen || !top) return;
+        if (!open || !top) return;
         return registerOverlayHeader(top);
     });
     $effect(() => {
         const pinned = footerElement;
-        if (!isOpen || !pinned) return;
+        if (!open || !pinned) return;
         return registerOverlayFooter(pinned);
     });
 
@@ -208,7 +189,7 @@
         const zone = grip;
         // With a footer the content scrolls, not the panel.
         const scrolls = footer ? scroller : container;
-        if (!isOpen || !swipeToClose || !container || !zone || !scrolls) return;
+        if (!open || !swipeToClose || !container || !zone || !scrolls) return;
         const settle = () => {
             dragging = false;
             dragOffset = 0;
@@ -250,7 +231,7 @@
     }
 </script>
 
-{#if isOpen}
+{#if open}
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <div
         class="group/overlay fixed inset-0 z-modal cursor-pointer bg-overlay"

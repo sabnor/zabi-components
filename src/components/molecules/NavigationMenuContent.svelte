@@ -14,22 +14,17 @@
     interface Props {
         value?: string;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
         children?: Snippet;
     }
 
     let {
         value = "",
         class: classAttr = "",
-        className: legacyClass = "",
         children,
         ...restProps
     }: Props = $props();
 
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(cn(`${classAttr} ${legacyClass}`));
+    const className = $derived(cn(classAttr));
 
     let contentElement = $state<HTMLElement | null>(null);
     /** Wraps the panel: lifted into the browser's top layer while it is open (util/float.ts). */

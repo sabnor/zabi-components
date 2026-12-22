@@ -121,8 +121,6 @@
         error?: string;
         onchange?: (event: Event) => void;
         onemptystateaction?: () => void;
-        /** @deprecated Use `onemptystateaction`. Removed in the next major. */
-        onEmptyStateAction?: () => void;
         /** Ids of other elements that describe the field. The hint and the message are added after them. */
         "aria-describedby"?: string | null;
     };
@@ -157,14 +155,10 @@
         hint = "",
         error = "",
         onchange,
-        onEmptyStateAction: onEmptyStateActionDeprecated,
         onemptystateaction,
         "aria-describedby": describedBy,
         ...restProps
     }: Props = $props();
-
-    // The lowercase names are the props going forward; the code below reads the older ones.
-    const onEmptyStateAction = $derived(onemptystateaction ?? onEmptyStateActionDeprecated);
 
     /** The defaults, then a provider's words, then `strings`, then the older props where they are set. */
     const provided = zabiStringsFor("select");
@@ -534,7 +528,7 @@
         selectedValue={value}
         onoptionclick={handleOptionClick}
         aria-label={strings?.listLabel || label || (restProps["aria-label"] as string | undefined) || text.listLabel}
-        ariaLabelledby={strings?.listLabel || label ? undefined : (restProps["aria-labelledby"] as string | undefined)}
+        aria-labelledby={strings?.listLabel || label ? undefined : (restProps["aria-labelledby"] as string | undefined)}
         menuRole="listbox"
         fullWidth
         {topLayer}
@@ -682,11 +676,11 @@
                         <div class="rounded-control border border-border bg-surface-overlay-hover px-3 py-3 text-sm">
                             <p class="font-medium text-headline">{text.emptyTitle}</p>
                             <p class="mt-1 text-description">{text.emptyDescription}</p>
-                            {#if emptyStateActionLabel && onEmptyStateAction}
+                            {#if emptyStateActionLabel && onemptystateaction}
                                 <button
                                     type="button"
                                     class="mt-3 inline-flex min-h-11 cursor-pointer items-center rounded-control bg-action-primary px-3 py-2 text-sm text-action-primary"
-                                    onclick={onEmptyStateAction}
+                                    onclick={onemptystateaction}
                                 >
                                     {emptyStateActionLabel}
                                 </button>

@@ -2,21 +2,21 @@
     import type { Component } from "svelte";
 
     /**
-     * A parent that holds one variable and binds it to a component's `open`,
-     * to its `isOpen`, or to `open` with `isOpen` passed one-way beside it.
+     * A parent that holds one variable and gives it to a component's `open`:
+     * bound, or one-way with `onclose` writing the close back.
      */
     interface Props {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         component: Component<any>;
-        mode: "open" | "isOpen" | "both";
-        /** What the one-way `isOpen` says in "both". */
-        other?: boolean;
+        mode: "bound" | "one-way";
+        /** The callback the component reports its own close through, for "one-way". */
+        closeProp?: string;
         start?: boolean;
         extra?: Record<string, unknown>;
         /** Called from the component's `onclose` with what the parent's variable holds at that moment. */
         report?: (value: boolean) => void;
     }
-    let { component: Subject, mode, other = false, start = false, extra = {}, report }: Props = $props();
+    let { component: Subject, mode, closeProp = "onclose", start = false, extra = {}, report }: Props = $props();
 
     // svelte-ignore state_referenced_locally
     let value = $state(start);
@@ -40,10 +40,8 @@
     <span>trigger</span>
 {/snippet}
 
-{#if mode === "open"}
+{#if mode === "bound"}
     <Subject bind:open={value} children={body} {trigger} {...extra} {...changing} />
-{:else if mode === "isOpen"}
-    <Subject bind:isOpen={value} children={body} {trigger} {...extra} {...changing} />
 {:else}
-    <Subject bind:open={value} isOpen={other} children={body} {trigger} {...extra} {...changing} />
+    <Subject open={value} children={body} {trigger} {...extra} {...changing} {...{ [closeProp]: () => (value = false) }} />
 {/if}

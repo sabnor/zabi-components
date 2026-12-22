@@ -80,7 +80,7 @@ export const doc: ComponentDoc = makeDoc({
             "Use for confirmations and short, self-contained tasks.",
             "Ensure a clear primary action and an obvious way to cancel/close.",
             "Set `portal` when an ancestor has a transform, a filter or clipped overflow: a modal rendered in place is positioned and clipped by that ancestor.",
-            "Use `onclose` to learn why the modal closed. `onclick` still fires on close for older code, but is deprecated for that purpose.",
+            "Use `onclose` to learn why the modal closed. `onclick` reported a close until 10.0 and is not a prop any more.",
             "Set `role=\"alertdialog\"` when the dialog interrupts to ask for a response; for a plain confirmation, use `ConfirmDialog`, which does this for you.",
             "Translate the close button with `closeLabel`.",
             "Set `initialFocus` to a selector when the first control is not where a user should start (a search field, or the safe choice in a confirmation).",

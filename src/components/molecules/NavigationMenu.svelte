@@ -36,8 +36,6 @@
     interface Props {
         viewport?: boolean | "mobile";
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
         items?: NavigationMenuItemData[];
         children?: Snippet;
         listClassName?: string;
@@ -45,30 +43,23 @@
         menuId?: string;
         /** Accessible name for the `<nav>` landmark. */
         "aria-label"?: string;
-        /** @deprecated Use `aria-label`. Removed in the next major. */
-        ariaLabel?: string;
     }
 
     let {
         viewport = true,
         class: classAttr = "",
-        className: legacyClass = "",
         items = [],
         children,
         listClassName = "",
         menuId = "",
-        ariaLabel: ariaLabelGiven,
         "aria-label": ariaLabelAttr,
         ...restProps
     }: Props = $props();
 
-    // `aria-label` is the name going forward; `ariaLabel` is the older prop the code below reads.
-    // An empty name is no name: it falls through to the next, and last to the default.
-    const ariaLabel = $derived(ariaLabelAttr || ariaLabelGiven || "Main navigation");
+    // An empty name is no name: it falls back to the default.
+    const ariaLabel = $derived(ariaLabelAttr || "Main navigation");
 
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(cn(`${classAttr} ${legacyClass}`));
+    const className = $derived(cn(classAttr));
 
     let activeItem = $state<string | null>(null);
     let isMobile = $state(false);
@@ -128,7 +119,7 @@
     {...restProps}
 >
     {#if items.length > 0}
-        <NavigationMenuList className={listClassName}>
+        <NavigationMenuList class={listClassName}>
             {#each items as item}
                 <NavigationMenuItem value={item.value}>
                     {#if item.content && item.content.length > 0}

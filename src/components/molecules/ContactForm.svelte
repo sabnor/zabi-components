@@ -23,8 +23,6 @@
      */
     interface Props {
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
         /** Every label, placeholder, error and the heading, for another language. */
         strings?: Partial<ContactFormStrings>;
         onsubmit?: (event: SubmitEvent) => void;
@@ -32,7 +30,6 @@
 
     let {
         class: classAttr = "",
-        className: legacyClass = "",
         strings,
         onsubmit,
     }: Props = $props();
@@ -41,9 +38,7 @@
     const provided = zabiStringsFor("contactForm");
     const text = $derived(mergeStrings(DEFAULT_CONTACT_FORM_STRINGS, provided(), strings));
 
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(cn(`${classAttr} ${legacyClass}`));
+    const className = $derived(cn(classAttr));
 
     let formData = $state<ContactFormData>({
         name: "",
@@ -103,7 +98,7 @@
     <Card size="md" fullWidth={true}>
         <CardHeader title={text.heading} />
         <CardContent>
-            <Form onsubmit={handleFormSubmit} className="space-y-4">
+            <Form onsubmit={handleFormSubmit} class="space-y-4">
                 {#if formErrorMessage}
                 <div
                     class="rounded-control border border-error px-4 py-3 text-sm text-error"

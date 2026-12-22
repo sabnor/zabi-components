@@ -922,13 +922,6 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Accessible name. Required when onclick is set.",
                     },
                     {
-                        name: "ariaLabel",
-                        type: "string",
-                        required: false,
-                        description:
-                            "Deprecated: use `aria-label`. Removed in the next major.",
-                    },
-                    {
                         name: "reveal",
                         type: 'boolean | "rise" | "fade" | "scale"',
                         required: false,
@@ -1097,13 +1090,6 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "List items",
                         description: "Accessible label for the list container",
-                    },
-                    {
-                        name: "ariaLabel",
-                        type: "string",
-                        required: false,
-                        defaultValue: "List items",
-                        description: "Deprecated: use `aria-label`. Removed in the next major.",
                     },
                     {
                         name: "selectedId",
@@ -4883,14 +4869,6 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Open state. Bindable.",
                     },
                     {
-                        name: "isOpen",
-                        type: "boolean",
-                        required: false,
-                        defaultValue: "false",
-                        description:
-                            "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
-                    },
-                    {
                         name: "menuRole",
                         type: "'menu' | 'listbox'",
                         required: false,
@@ -4918,9 +4896,9 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         name: "sheetTitle",
                         type: "string",
                         required: false,
-                        defaultValue: "ariaLabel",
+                        defaultValue: "aria-label",
                         description:
-                            "Heading of the sheet, and its accessible name. Without it, ariaLabel is.",
+                            "Heading of the sheet, and its accessible name. Without it, aria-label is.",
                     },
                     {
                         name: "sheetSnap",
@@ -4970,13 +4948,6 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Runs when an option is chosen.",
                     },
                     {
-                        name: "onOptionClick",
-                        type: "(value: string | number) => void",
-                        required: false,
-                        description:
-                            "Deprecated: use `onoptionclick`. Removed in the next major.",
-                    },
-                    {
                         name: "topLayer",
                         type: "boolean",
                         required: false,
@@ -4990,13 +4961,13 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     {
                         title: "Basic Dropdown",
                         description: "Simple dropdown with options",
-                        code: '&lt;Dropdown bind:isOpen options={[{ value: "1", label: "Option 1" }]} onOptionClick={choose}&gt;\n  {#snippet trigger(aria)}\n    &lt;Button text="Open" onclick={() => (isOpen = !isOpen)} {...aria} /&gt;\n  {/snippet}\n&lt;/Dropdown&gt;',
+                        code: '&lt;Dropdown bind:open={isOpen} options={[{ value: "1", label: "Option 1" }]} onoptionclick={choose}&gt;\n  {#snippet trigger(aria)}\n    &lt;Button text="Open" onclick={() => (isOpen = !isOpen)} {...aria} /&gt;\n  {/snippet}\n&lt;/Dropdown&gt;',
                     },
                     {
                         title: "Icons, a danger item and a disabled reason",
                         description:
                             "Options with an icon, a danger tone, and a description that explains a disabled item",
-                        code: 'const options = [\n  { value: "edit", label: "Edit", icon: Pencil },\n  { value: "archive", label: "Archive", icon: Archive, disabled: true, description: "Only an owner can archive a project." },\n  { value: "delete", label: "Delete", icon: Trash2, tone: "danger" },\n];\n\n&lt;Dropdown bind:isOpen {options} onOptionClick={choose}&gt;\n  {#snippet trigger(aria)}\n    &lt;Button text="Project actions" onclick={() => (isOpen = !isOpen)} {...aria} /&gt;\n  {/snippet}\n&lt;/Dropdown&gt;',
+                        code: 'const options = [\n  { value: "edit", label: "Edit", icon: Pencil },\n  { value: "archive", label: "Archive", icon: Archive, disabled: true, description: "Only an owner can archive a project." },\n  { value: "delete", label: "Delete", icon: Trash2, tone: "danger" },\n];\n\n&lt;Dropdown bind:open={isOpen} {options} onoptionclick={choose}&gt;\n  {#snippet trigger(aria)}\n    &lt;Button text="Project actions" onclick={() => (isOpen = !isOpen)} {...aria} /&gt;\n  {/snippet}\n&lt;/Dropdown&gt;',
                     },
                 ],
             },
@@ -5063,7 +5034,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: "(event: MouseEvent) => void",
                         required: false,
                         description:
-                            "Runs when the item is chosen. Not called while disabled. The Dropdown does not close itself; set isOpen.",
+                            "Runs when the item is chosen. Not called while disabled. The Dropdown does not close itself; set open.",
                     },
                 ],
                 variants: ["default", "danger"],
@@ -5072,7 +5043,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "Custom children",
                         description:
                             "DropdownItem inside the children snippet of a Dropdown",
-                        code: '&lt;Dropdown bind:isOpen ariaLabel="Project actions"&gt;\n  {#snippet trigger(aria)}\n    &lt;Button text="Project actions" onclick={() => (isOpen = !isOpen)} {...aria} /&gt;\n  {/snippet}\n  {#snippet children()}\n    &lt;DropdownItem label="Edit" icon={Pencil} onclick={edit} /&gt;\n    &lt;DropdownItem label="Delete" icon={Trash2} tone="danger" onclick={remove} /&gt;\n  {/snippet}\n&lt;/Dropdown&gt;',
+                        code: '&lt;Dropdown bind:open={isOpen} aria-label="Project actions"&gt;\n  {#snippet trigger(aria)}\n    &lt;Button text="Project actions" onclick={() => (isOpen = !isOpen)} {...aria} /&gt;\n  {/snippet}\n  {#snippet children()}\n    &lt;DropdownItem label="Edit" icon={Pencil} onclick={edit} /&gt;\n    &lt;DropdownItem label="Delete" icon={Trash2} tone="danger" onclick={remove} /&gt;\n  {/snippet}\n&lt;/Dropdown&gt;',
                     },
                 ],
             },
@@ -5652,7 +5623,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "Picker in a Modal",
                         description:
                             "The grid as the body of a Modal, closing on the first choice",
-                        code: `<Modal bind:isOpen={pickerOpen} title="Media library">
+                        code: `<Modal bind:open={pickerOpen} title="Media library">
     <MediaGrid
         {items}
         getKey={(item) => item.id}
@@ -5682,14 +5653,6 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         defaultValue: "false",
                         description:
                             "Open state. Bindable.",
-                    },
-                    {
-                        name: "isOpen",
-                        type: "boolean",
-                        required: false,
-                        defaultValue: "false",
-                        description:
-                            "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
                     },
                     {
                         name: "title",
@@ -5765,7 +5728,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "true",
                         description:
-                            "When false, Escape, a backdrop click and the close button do not close the modal; the close button stays focusable and is marked aria-disabled. Setting isOpen yourself still closes it.",
+                            "When false, Escape, a backdrop click and the close button do not close the modal; the close button stays focusable and is marked aria-disabled. Setting open yourself still closes it.",
                     },
                     {
                         name: "fullScreen",
@@ -5782,13 +5745,6 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         description:
                             "Called when the modal closes itself, with what the user did.",
                     },
-                    {
-                        name: "onclick",
-                        type: "(event: Event) => void",
-                        required: false,
-                        description:
-                            "Deprecated for close reporting; use onclose. Still called with the event on Escape, a backdrop click and the close button.",
-                    },
                 ],
                 variants: [
                     "sm",
@@ -5799,12 +5755,12 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     {
                         title: "Basic Modal",
                         description: "Simple modal dialog",
-                        code: "&lt;Modal bind:isOpen={isOpen}&gt;\n  &lt;p&gt;Modal content&lt;/p&gt;\n&lt;/Modal&gt;",
+                        code: "&lt;Modal bind:open={isOpen}&gt;\n  &lt;p&gt;Modal content&lt;/p&gt;\n&lt;/Modal&gt;",
                     },
                     {
                         title: "With Title",
                         description: "Modal with title and close button",
-                        code: '&lt;Modal bind:isOpen={isOpen} title="Confirm Action" onclose={({ reason }) => handleClose(reason)}&gt;\n  &lt;p&gt;Are you sure?&lt;/p&gt;\n&lt;/Modal&gt;',
+                        code: '&lt;Modal bind:open={isOpen} title="Confirm Action" onclose={({ reason }) => handleClose(reason)}&gt;\n  &lt;p&gt;Are you sure?&lt;/p&gt;\n&lt;/Modal&gt;',
                     },
                 ],
             },
@@ -5821,14 +5777,6 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         defaultValue: "false",
                         description:
                             "Open state. Bindable.",
-                    },
-                    {
-                        name: "isOpen",
-                        type: "boolean",
-                        required: false,
-                        defaultValue: "false",
-                        description:
-                            "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
                     },
                     {
                         name: "title",
@@ -5880,19 +5828,19 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     {
                         title: "Basic SlideUp",
                         description: "Simple slide-up panel",
-                        code: '&lt;SlideUp bind:isOpen title="Filters"&gt;\n  &lt;p&gt;Panel content&lt;/p&gt;\n&lt;/SlideUp&gt;',
+                        code: '&lt;SlideUp bind:open={isOpen} title="Filters"&gt;\n  &lt;p&gt;Panel content&lt;/p&gt;\n&lt;/SlideUp&gt;',
                     },
                     {
                         title: "Translated close button and first focus",
                         description:
                             "A close label in the app's own words, and focus starting on a field",
-                        code: '&lt;SlideUp bind:isOpen title="Filter" closeLabel="Dismiss filters" initialFocus="#filter-search"&gt;\n  &lt;Input id="filter-search" label="Search" /&gt;\n&lt;/SlideUp&gt;',
+                        code: '&lt;SlideUp bind:open={isOpen} title="Filter" closeLabel="Dismiss filters" initialFocus="#filter-search"&gt;\n  &lt;Input id="filter-search" label="Search" /&gt;\n&lt;/SlideUp&gt;',
                     },
                     {
                         title: "Swipe down to close",
                         description:
                             "A grip at the top; drag it down, or swipe down on the content while it is at its top. The sheet keeps clear of the home indicator",
-                        code: `<SlideUp bind:isOpen title="Release notes" swipeToClose>
+                        code: `<SlideUp bind:open={isOpen} title="Release notes" swipeToClose>
     …
 </SlideUp>`,
                     },
@@ -5900,7 +5848,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "A form with its buttons in a footer",
                         description:
                             "With a footer the fields scroll and the buttons stay: above the on-screen keyboard, and clear of a toast",
-                        code: `<SlideUp bind:isOpen title="Edit note">
+                        code: `<SlideUp bind:open={isOpen} title="Edit note">
     <Input label="Title" />
     <Textarea label="Note" />
     {#snippet footer()}
@@ -8212,13 +8160,6 @@ pushToast({
                         description: "Whether the drawer is shown. Bindable.",
                     },
                     {
-                        name: "isOpen",
-                        type: "boolean",
-                        required: false,
-                        defaultValue: "false",
-                        description: "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
-                    },
-                    {
                         name: "title",
                         type: "string",
                         required: true,
@@ -8269,7 +8210,7 @@ pushToast({
                         required: false,
                         defaultValue: "true",
                         description:
-                            "When false, Escape, a backdrop click and the close button do not close the drawer. Setting isOpen yourself still does.",
+                            "When false, Escape, a backdrop click and the close button do not close the drawer. Setting open yourself still does.",
                     },
                     {
                         name: "onclose",
@@ -8315,7 +8256,7 @@ pushToast({
 <Button onclick={() => (open = true)}>Choose project</Button>
 
 <Drawer
-    bind:isOpen={open}
+    bind:open={open}
     title="Choose a project"
     description="The page moves to the project you pick."
     initialFocus="#project-search"
@@ -8332,7 +8273,7 @@ pushToast({
                         title: "From the start edge",
                         description:
                             "A narrow drawer on the side where reading starts: the left, or the right in a right-to-left page",
-                        code: `<Drawer bind:isOpen={open} title="Filters" side="start" size="sm">
+                        code: `<Drawer bind:open={open} title="Filters" side="start" size="sm">
     <Checkbox label="Published" checked />
     <Checkbox label="Drafts" />
     <Checkbox label="Archived" />
@@ -8345,14 +8286,14 @@ pushToast({
                         title: "With other overlays",
                         description:
                             "Opened from a modal, and opening a modal of its own: Escape closes the topmost one and focus goes back a step at a time",
-                        code: `<Modal bind:isOpen={editOpen} title="Edit page" portal>
+                        code: `<Modal bind:open={editOpen} title="Edit page" portal>
     <Button onclick={() => (pickerOpen = true)}>Move to project</Button>
 </Modal>
 
-<Drawer bind:isOpen={pickerOpen} title="Choose a project">
+<Drawer bind:open={pickerOpen} title="Choose a project">
     <ProjectList />
     <Button variant="outline" onclick={() => (newOpen = true)}>New project</Button>
-    <Modal bind:isOpen={newOpen} title="New project" portal>
+    <Modal bind:open={newOpen} title="New project" portal>
         <Input label="Project name" />
     </Modal>
 </Drawer>`,
@@ -8361,7 +8302,7 @@ pushToast({
                         title: "Text that scrolls",
                         description:
                             "With nothing to focus in the content, the scrolling area itself takes focus so the arrow keys can scroll it",
-                        code: `<Drawer bind:isOpen={open} title="Release notes" size="sm">
+                        code: `<Drawer bind:open={open} title="Release notes" size="sm">
     {#each notes as note (note.version)}
         <h3 class="mt-4 text-sm font-medium text-headline">{note.version}</h3>
         <p class="mt-1 text-sm text-description">{note.text}</p>
@@ -8853,13 +8794,6 @@ pushToast({
                         description: "Open state. Bindable.",
                     },
                     {
-                        name: "isOpen",
-                        type: "boolean",
-                        required: false,
-                        defaultValue: "false",
-                        description: "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
-                    },
-                    {
                         name: "title",
                         type: "string",
                         required: true,
@@ -8942,7 +8876,7 @@ pushToast({
                         required: false,
                         defaultValue: "true",
                         description:
-                            "When false, Escape, the backdrop, the close button and a swipe down do not close the sheet. The grip still moves it between snap points, and setting isOpen yourself still closes it.",
+                            "When false, Escape, the backdrop, the close button and a swipe down do not close the sheet. The grip still moves it between snap points, and setting open yourself still closes it.",
                     },
                     {
                         name: "onclose",
@@ -9032,7 +8966,7 @@ pushToast({
 <Button onclick={() => (open = true)}>Choose a team</Button>
 
 <BottomSheet
-    bind:isOpen={open}
+    bind:open={open}
     bind:snap
     title="Choose a team"
     onclose={({ reason }) => console.log(reason)}
@@ -9048,7 +8982,7 @@ pushToast({
                         description:
                             "One snap point, so the grip only drags. Focus starts in the field, and the buttons stay pinned under it",
                         code: `<BottomSheet
-    bind:isOpen={open}
+    bind:open={open}
     title="Rename team"
     snapPoints={["half"]}
     initialFocus="#team-name"
@@ -9065,7 +8999,7 @@ pushToast({
                         title: "Text to read",
                         description:
                             "As tall as its content, up to 85% of the screen. Focus starts on the panel, so its title is read first, and a line shows under the header while the text is scrolled",
-                        code: `<BottomSheet bind:isOpen={open} title="Rules" fit fitMax={0.85} headerHairline focusOnOpen="panel">
+                        code: `<BottomSheet bind:open={open} title="Rules" fit fitMax={0.85} headerHairline focusOnOpen="panel">
     <ol>…</ol>
 </BottomSheet>`,
                     },
@@ -9161,7 +9095,7 @@ pushToast({
                         title: "In a scrolling box of its own",
                         description:
                             "The bar belongs to the nearest box that scrolls, here the content of a sheet, and stays inside it: with the keyboard up it rises only by the part of that box the keyboard covers. Use one bar per scrolling box. For a sheet's own buttons its footer is simpler",
-                        code: `<BottomSheet bind:isOpen={open} title="Add a visit" snapPoints={["half"]}>
+                        code: `<BottomSheet bind:open={open} title="Add a visit" snapPoints={["half"]}>
     <form class="flex min-h-full flex-col" onsubmit={save}>
         <div class="space-y-4 pb-4">…</div>
         <!-- The negative side margins undo the sheet's padding. -->
@@ -9707,7 +9641,7 @@ pushToast({
     onadd={() => picker.click()}
 />
 
-<PhotoViewer {photos} bind:index bind:isOpen={open} />`,
+<PhotoViewer {photos} bind:index bind:open={open} />`,
                     },
                     {
                         title: "Choosing photos to delete",
@@ -9760,13 +9694,6 @@ pushToast({
                         required: false,
                         defaultValue: "false",
                         description: "Open state. Bindable.",
-                    },
-                    {
-                        name: "isOpen",
-                        type: "boolean",
-                        required: false,
-                        defaultValue: "false",
-                        description: "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
                     },
                     {
                         name: "actions",
@@ -9863,7 +9790,7 @@ pushToast({
 </script>
 
 <PhotoGrid {photos} onopen={(at) => { index = at; open = true; }} />
-<PhotoViewer {photos} bind:index bind:isOpen={open} {actions} />
+<PhotoViewer {photos} bind:index bind:open={open} {actions} />
 
 <ConfirmDialog
     open={toDelete !== null}
@@ -9881,7 +9808,7 @@ pushToast({
                         title: "Captions, and no actions",
                         description:
                             "A caption sits on a plate under the photo, two lines at most; a longer one gets a More button that unfolds it. The second photo here has a long one",
-                        code: `<PhotoViewer {photos} bind:index bind:isOpen={open} label="Photos with captions" />`,
+                        code: `<PhotoViewer {photos} bind:index bind:open={open} label="Photos with captions" />`,
                     },
                 ],
             },
@@ -10939,7 +10866,7 @@ pushToast({
                     {
                         title: "Embedded link list",
                         description: "Link row inside your own header layout",
-                        code: '&lt;TopNavbar embedded ariaLabel="Primary" navVariant="header" items={navItems} /&gt;',
+                        code: '&lt;TopNavbar embedded aria-label="Primary" navVariant="header" items={navItems} /&gt;',
                     },
                 ],
             },
@@ -11008,26 +10935,18 @@ pushToast({
                             "Whether the drawer is open. Bindable.",
                     },
                     {
-                        name: "isOpen",
-                        type: "boolean",
-                        required: false,
-                        defaultValue: "false",
-                        description:
-                            "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
-                    },
-                    {
                         name: "trigger",
                         type: "Snippet<[{ isOpen, toggle, props }]>",
                         required: false,
                         defaultValue: "—",
                         description:
-                            "The button that opens the drawer, rendered in the place of the rail below lg. Optional: a button of your own that sets isOpen does the same.",
+                            "The button that opens the drawer, rendered in the place of the rail below lg. Optional: a button of your own that sets open does the same.",
                     },
                     {
                         name: "drawerTitle",
                         type: "string",
                         required: false,
-                        defaultValue: "ariaLabel",
+                        defaultValue: "aria-label",
                         description:
                             "Heading of the drawer, and its accessible name.",
                     },
@@ -11063,25 +10982,11 @@ pushToast({
                         description: "Accessible name for the nav landmark",
                     },
                     {
-                        name: "ariaLabel",
-                        type: "string",
-                        required: false,
-                        defaultValue: "Sidebar navigation",
-                        description: "Deprecated: use `aria-label`. Removed in the next major.",
-                    },
-                    {
                         name: "class",
                         type: "string",
                         required: false,
                         defaultValue: "\u2014",
                         description: "Extra classes, merged last so they win",
-                    },
-                    {
-                        name: "className",
-                        type: "string",
-                        required: false,
-                        defaultValue: "\u2014",
-                        description: "Deprecated alias for class",
                     },
                     {
                         name: "logoSrc",
@@ -11245,25 +11150,11 @@ pushToast({
                         description: "Fires on item click; call preventDefault for client routing",
                     },
                     {
-                        name: "onNavigate",
-                        type: "(item, event) => void",
-                        required: false,
-                        defaultValue: "\u2014",
-                        description: "Deprecated: use `onnavigate`. Removed in the next major.",
-                    },
-                    {
                         name: "onsearchclick",
                         type: "() => void",
                         required: false,
                         defaultValue: "\u2014",
                         description: "Fires when the search trigger is pressed (button mode)",
-                    },
-                    {
-                        name: "onSearchClick",
-                        type: "() => void",
-                        required: false,
-                        defaultValue: "\u2014",
-                        description: "Deprecated: use `onsearchclick`. Removed in the next major.",
                     },
                     {
                         name: "onlogout",
@@ -11273,25 +11164,11 @@ pushToast({
                         description: "Fires when logout is pressed",
                     },
                     {
-                        name: "onLogout",
-                        type: "() => void",
-                        required: false,
-                        defaultValue: "\u2014",
-                        description: "Deprecated: use `onlogout`. Removed in the next major.",
-                    },
-                    {
                         name: "onthemetoggle",
                         type: "(next: boolean) => void",
                         required: false,
                         defaultValue: "\u2014",
                         description: "Fires with the next light-mode value",
-                    },
-                    {
-                        name: "onThemeToggle",
-                        type: "(next: boolean) => void",
-                        required: false,
-                        defaultValue: "\u2014",
-                        description: "Deprecated: use `onthemetoggle`. Removed in the next major.",
                     },
                     {
                         name: "onemptystateaction",
@@ -11301,25 +11178,11 @@ pushToast({
                         description: "Fires when the empty-state action is pressed",
                     },
                     {
-                        name: "onEmptyStateAction",
-                        type: "() => void",
-                        required: false,
-                        defaultValue: "\u2014",
-                        description: "Deprecated: use `onemptystateaction`. Removed in the next major.",
-                    },
-                    {
                         name: "onprofileclick",
                         type: "(event?) => void",
                         required: false,
                         defaultValue: "\u2014",
                         description: "Fires when the account row is pressed",
-                    },
-                    {
-                        name: "onProfileClick",
-                        type: "(event?) => void",
-                        required: false,
-                        defaultValue: "\u2014",
-                        description: "Deprecated: use `onprofileclick`. Removed in the next major.",
                     },
                     {
                         name: "profilePanelOpen",
@@ -11387,13 +11250,6 @@ pushToast({
                         description: "Accessible name for the nav landmark",
                     },
                     {
-                        name: "ariaLabel",
-                        type: "string",
-                        required: false,
-                        defaultValue: "Sidebar navigation",
-                        description: "Deprecated: use `aria-label`. Removed in the next major.",
-                    },
-                    {
                         name: "label",
                         type: "string",
                         required: false,
@@ -11418,26 +11274,18 @@ pushToast({
                             "Whether the drawer is open. Bindable. Only used with mobile drawer.",
                     },
                     {
-                        name: "isOpen",
-                        type: "boolean",
-                        required: false,
-                        defaultValue: "false",
-                        description:
-                            "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
-                    },
-                    {
                         name: "trigger",
                         type: "Snippet<[{ isOpen, toggle, props }]>",
                         required: false,
                         defaultValue: "—",
                         description:
-                            "The button that opens the drawer, rendered in the place of the rail below lg. Spread props on it for aria-haspopup and aria-expanded. Optional: a button of your own that sets isOpen does the same.",
+                            "The button that opens the drawer, rendered in the place of the rail below lg. Spread props on it for aria-haspopup and aria-expanded. Optional: a button of your own that sets open does the same.",
                     },
                     {
                         name: "drawerTitle",
                         type: "string",
                         required: false,
-                        defaultValue: "ariaLabel",
+                        defaultValue: "aria-label",
                         description:
                             "Heading of the drawer, and its accessible name.",
                     },
@@ -11583,13 +11431,6 @@ pushToast({
                         required: false,
                         description:
                             "With themeModes three: called with the mode the row has switched to.",
-                    },
-                    {
-                        name: "onThemeModeChange",
-                        type: "(mode: ThemeMode) => void",
-                        required: false,
-                        description:
-                            "Deprecated: use `onthememodechange`. Removed in the next major.",
                     },
                     {
                         name: "themeStorageKey",

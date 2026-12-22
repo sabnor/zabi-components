@@ -10,8 +10,6 @@
         listAriaLabel: string;
         collapsed?: boolean;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
         children: Snippet;
     }
 
@@ -21,13 +19,10 @@
         listAriaLabel,
         collapsed = false,
         class: classAttr = "",
-        className: legacyClass = "",
         children,
     }: Props = $props();
 
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(cn(`${classAttr} ${legacyClass}`));
+    const className = $derived(cn(classAttr));
 
     const trimmedTitle = $derived(title.trim());
     const headingId = $derived(

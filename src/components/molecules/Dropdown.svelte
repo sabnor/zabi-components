@@ -1,5 +1,4 @@
 <script lang="ts">
-    import { createOpenAlias } from "../util/open-alias.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import { generateId } from "../util/ssr-safe.js";
     import { onMount, setContext, type Snippet } from 'svelte';
@@ -33,10 +32,8 @@
     interface Props {
         /** Extra classes for the host element. */
         class?: string;
-        /** Whether it is open. Bindable. The name going forward; wins if `isOpen` is given too. */
+        /** Whether it is open. Bindable. */
         open?: boolean;
-        /** @deprecated Use `open`. Still bindable, and removed in the next major. */
-        isOpen?: boolean;
         /**
          * The side the menu opens on. It is where the menu goes whenever it
          * fits there; near an edge of the screen it flips to the other side,
@@ -64,7 +61,7 @@
          * animated or clipping ancestor can cover or cut it. False keeps it in the page's flow.
          */
         topLayer?: boolean;
-        /** Heading of the sheet. Without it, `ariaLabel` is. */
+        /** Heading of the sheet. Without it, `aria-label` is. */
         sheetTitle?: string;
         /**
          * The height the sheet opens at. Without it: half the screen for up
@@ -80,10 +77,8 @@
         /** The same, while it takes the sheet down a step. */
         sheetCollapseLabel?: string;
         "aria-label"?: string;
-        /** @deprecated Use `aria-label`. Removed in the next major. */
-        ariaLabel?: string;
-        /** Id of an element that names the list; wins over `ariaLabel` for the pop-over list. */
-        ariaLabelledby?: string;
+        /** Id of an element that names the list; wins over `aria-label` for the pop-over list. */
+        "aria-labelledby"?: string;
         /** `listbox` for Select-style; `menu` for actions. */
         menuRole?: 'menu' | 'listbox';
         selectedValue?: string | number | null;
@@ -94,8 +89,6 @@
          */
         options?: DropdownOption[];
         onoptionclick?: (value: string | number) => void;
-        /** @deprecated Use `onoptionclick`. Removed in the next major. */
-        onOptionClick?: (value: string | number) => void;
         trigger: Snippet<[DropdownTriggerProps]>;
         /** Rendered in the popup above the menu/listbox, outside its role (e.g. a search field). */
         header?: Snippet;
@@ -104,8 +97,7 @@
 
     let {
         class: className = "",
-        isOpen: isOpenProp = $bindable<Exclude<Props["isOpen"], undefined>>(),
-        open: openProp = $bindable<Exclude<Props["open"], undefined>>(),
+        open = $bindable<Exclude<Props["open"], undefined>>(),
         placement = 'bottom-start',
         presentation = 'popover',
         fullWidth = false,
@@ -116,13 +108,11 @@
         sheetCloseLabel: sheetCloseLabelGiven,
         sheetExpandLabel: sheetExpandLabelGiven,
         sheetCollapseLabel: sheetCollapseLabelGiven,
-        ariaLabel: ariaLabelGiven,
         "aria-label": ariaLabelAttr,
-        ariaLabelledby = undefined,
+        "aria-labelledby": ariaLabelledby,
         menuRole = 'menu',
         selectedValue = null,
         options = [],
-        onOptionClick: onOptionClickDeprecated,
         onoptionclick,
         trigger,
         header,
@@ -130,35 +120,16 @@
         ...restProps
     }: Props = $props();
 
-    // `aria-label` is the name going forward; `ariaLabel` is the older prop the code below reads.
-    // An empty name is no name: it falls through to the next, and last to the default.
-    const ariaLabel = $derived(ariaLabelAttr || ariaLabelGiven || 'Menu');
-
-    // The lowercase names are the props going forward; the code below reads the older ones.
-    const onOptionClick = $derived(onoptionclick ?? onOptionClickDeprecated);
+    // An empty name is no name: it falls back to the default.
+    const ariaLabel = $derived(ariaLabelAttr || 'Menu');
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws
     // while it hydrates never becomes interactive. The default is applied
     // here instead: at once, for the server and the first render, and again
     // whenever a parent hands back `undefined`.
-    // `open` and `isOpen` are one switch, and the state is kept here: see util/open-alias.ts.
-    const openAlias = createOpenAlias();
-    // svelte-ignore state_referenced_locally
-    let isOpen = $state(openAlias.start(openProp, isOpenProp));
-    const syncOpen = () => {
-        const value = openAlias.next(openProp, isOpenProp, isOpen);
-        if (isOpen !== value) isOpen = value;
-        if (isOpenProp !== value) isOpenProp = value;
-        if (openProp !== value) openProp = value;
-    };
-    /** A change the component makes itself reaches a bound variable of the parent at once. */
-    const setOpen = (value: boolean) => {
-        isOpen = value;
-        syncOpen();
-    };
     const applyDefaults = () => {
-        syncOpen();
+        if (open === undefined) open = false;
     };
     applyDefaults();
     $effect.pre(applyDefaults);
@@ -180,7 +151,7 @@
     let rootEl = $state<HTMLDivElement | null>(null);
 
     /**
-     * Whether the open menu is in a sheet. Worked out when `isOpen` turns
+     * Whether the open menu is in a sheet. Worked out when `open` turns
      * true and kept while it is open, so turning the phone does not swap one
      * for the other under the finger. Never before the component has mounted:
      * a menu rendered open on the server is a pop-over, and stays one through
@@ -190,14 +161,14 @@
     onMount(() => {
         mounted = true;
     });
-    const asSheet = $derived(isOpen && mounted && opensAsSheet(presentation));
+    const asSheet = $derived(open && mounted && opensAsSheet(presentation));
     /** The sheet's content, when the menu is in one: it is outside `rootEl`, in `<body>`. */
     let sheetElement = $state<HTMLElement | null>(null);
 
     let openedViaKeyboard = $state(false);
 
     const triggerAria = $derived({
-        'aria-expanded': isOpen,
+        'aria-expanded': open,
         'aria-haspopup': menuRole === 'listbox' ? 'listbox' as const : 'menu' as const,
         'aria-controls': menuId,
     } satisfies DropdownTriggerProps);
@@ -214,7 +185,7 @@
     }
 
     function handleKeydown(event: KeyboardEvent) {
-        if (!isOpen) {
+        if (!open) {
             if (event.key === ' ' && isTextEntryTarget(event.target)) {
                 return;
             }
@@ -225,7 +196,7 @@
             ) {
                 event.preventDefault();
                 openedViaKeyboard = true;
-                setOpen(true);
+                open = true;
             }
             return;
         }
@@ -239,7 +210,7 @@
         switch (event.key) {
             case 'Escape':
                 event.preventDefault();
-                setOpen(false);
+                open = false;
                 break;
             case 'ArrowDown':
                 event.preventDefault();
@@ -273,7 +244,7 @@
                     event.preventDefault();
                     tabStop()?.focus();
                 } else {
-                    setOpen(false);
+                    open = false;
                 }
                 break;
             }
@@ -346,7 +317,7 @@
      */
     $effect(() => {
         const popup = sheetElement ?? menuElement;
-        if (!isOpen || !popup) return;
+        if (!open || !popup) return;
         const rove = (current?: HTMLElement) => {
             const items = getMenuItems();
             const stop =
@@ -424,14 +395,14 @@
     }
 
     $effect(() => {
-        if (isOpen && menuElement && openedViaKeyboard) {
+        if (open && menuElement && openedViaKeyboard) {
             const t = setTimeout(() => {
                 focusFirstItem();
                 openedViaKeyboard = false;
             }, 0);
             return () => clearTimeout(t);
         }
-        if (!isOpen) {
+        if (!open) {
             openedViaKeyboard = false;
         }
     });
@@ -443,7 +414,7 @@
      */
     let focusWasInPopup = false;
     $effect.pre(() => {
-        if (!isOpen) {
+        if (!open) {
             focusWasInPopup =
                 !!menuElement && menuElement.contains(document.activeElement);
         }
@@ -474,7 +445,7 @@
     // it to whatever had focus when it opened, but a tap on a button does not
     // focus it in every browser, and then that is `<body>`.
     $effect(() => {
-        if (isOpen || !closedFromSheet) return;
+        if (open || !closedFromSheet) return;
         closedFromSheet = false;
         const timer = setTimeout(() => {
             const active = document.activeElement;
@@ -495,7 +466,7 @@
     }
 
     $effect(() => {
-        if (isOpen || !focusWasInPopup) return;
+        if (open || !focusWasInPopup) return;
         focusWasInPopup = false;
         // Only when the close left focus nowhere. If the handler that closed
         // the menu moved focus itself (it opened a dialog, say), that wins.
@@ -507,12 +478,12 @@
 
     $effect(() => {
         // A sheet has a backdrop of its own, and is not inside `rootEl`.
-        if (!isOpen || asSheet) return;
+        if (!open || asSheet) return;
         function onDocMouseDown(e: MouseEvent) {
             const t = e.target as Node;
             if (isInsideToastRegion(t)) return;
             if (rootEl && !rootEl.contains(t)) {
-                setOpen(false);
+                open = false;
             }
         }
         document.addEventListener('mousedown', onDocMouseDown);
@@ -563,7 +534,7 @@
     let layerElement = $state<HTMLElement | null>(null);
     $effect(() => {
         const side = preferred;
-        if (!isOpen || !menuElement || !rootEl) {
+        if (!open || !menuElement || !rootEl) {
             measured = null;
             return;
         }
@@ -595,7 +566,7 @@
     });
 
     const transformClasses = $derived(() => {
-        if (!isOpen) {
+        if (!open) {
             const hiddenTransform: Record<typeof placement, string> = {
                 'bottom-start': 'translate-y-1',
                 'bottom-end': 'translate-y-1',
@@ -644,7 +615,7 @@
         overlays. It is rendered in `<body>`, outside this component's root, so
         the keys are listened to here as well. -->
         <BottomSheet
-            bind:open={() => isOpen, setOpen}
+            bind:open
             snap={sheetSnap ?? (options.length > 6 ? 'full' : 'half')}
             fit={sheetFit}
             title={sheetTitle || ariaLabel}
@@ -673,7 +644,7 @@
                 </div>
             </div>
         </BottomSheet>
-    {:else if isOpen}
+    {:else if open}
         <!-- The inline styles are only set when the menu would leave the screen,
         or be cut off by a scrolling box around it (`fit.fixed`: placed against
         the viewport instead, with the classes' own offsets switched off).
@@ -748,7 +719,7 @@
                     selected={selectedValue !== null &&
                         String(selectedValue) === String(option.value)}
                     data-value={String(option.value)}
-                    onclick={() => onOptionClick?.(option.value)}
+                    onclick={() => onoptionclick?.(option.value)}
                 />
             {/each}
         </div>

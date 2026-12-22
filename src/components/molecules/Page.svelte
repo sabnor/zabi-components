@@ -17,21 +17,17 @@
          */
         safeArea?: boolean;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
     }
 
     let {
         children,
         safeArea = true,
         class: classAttr = "",
-        className: legacyClass = "",
     }: Props = $props();
 
     const inShell = isInsideAppShell();
 
-    /** `class` is the public prop; `className` is a deprecated alias. */
-    const className = $derived(cn(`${classAttr} ${legacyClass}`));
+    const className = $derived(cn(classAttr));
 </script>
 
 <div

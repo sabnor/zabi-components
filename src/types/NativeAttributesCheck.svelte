@@ -85,8 +85,7 @@
         "data-testid": "size",
         "aria-describedby": "elsewhere",
     };
-    // `variant` aside: the exported type still lists deprecated values the component never took.
-    const link: Omit<ButtonProps, "variant"> = { href: "/login", target: "_blank", rel: "noopener", download: true };
+    const link: ButtonProps = { href: "/login", target: "_blank", rel: "noopener", download: true };
 </script>
 
 <Input {...input} />

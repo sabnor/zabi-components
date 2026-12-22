@@ -13,10 +13,11 @@ import SidebarShell from "../src/components/organisms/SidebarShell.svelte";
 import TopNavbar from "../src/components/organisms/TopNavbar.svelte";
 
 /**
- * Nine components named themselves through an `ariaLabel` prop where every
- * other takes the attribute. `aria-label` is the name going forward: it is
- * what the component reads, in every place it used the old prop, and it wins
- * when both are given. `ariaLabel` still works.
+ * Nine components took their name through an `ariaLabel` prop until 10.0,
+ * where every other takes the attribute. `aria-label` is the prop now, and it
+ * is what the component reads in every place it used the old one: a drawer
+ * heading and a sheet title as well as the root element. An empty one is no
+ * name, and the default stands.
  */
 
 afterEach(cleanup);
@@ -28,7 +29,7 @@ describe.each([
 ] as const)("in use: %s", (_name, component, props, selector, fallback) => {
     const name = () => document.querySelector(selector)?.getAttribute("aria-label");
 
-    it("has its default name with neither", () => {
+    it("has its default name without one", () => {
         render(component, { props });
         expect(name()).toBe(fallback);
     });
@@ -38,20 +39,7 @@ describe.each([
         expect(name()).toBe("Teams");
     });
 
-    it("still takes ariaLabel", () => {
-        render(component, { props: { ...props, ariaLabel: "Older" } });
-        expect(name()).toBe("Older");
-    });
-
-    it("given both, aria-label wins", () => {
-        render(component, { props: { ...props, "aria-label": "Teams", ariaLabel: "Older" } });
-        expect(name()).toBe("Teams");
-    });
-
-    it("an empty aria-label is no name: the older prop, then the default", () => {
-        const first = render(component, { props: { ...props, "aria-label": "", ariaLabel: "Older" } });
-        expect(name()).toBe("Older");
-        first.unmount();
+    it("an empty aria-label is no name: the default stands", () => {
         render(component, { props: { ...props, "aria-label": "" } });
         expect(name()).toBe(fallback);
     });
@@ -62,10 +50,21 @@ const names = (selector: string) =>
     [...document.querySelectorAll(selector)].map((element) => element.getAttribute("aria-label"));
 
 describe("beyond the root element", () => {
-    it.each(["aria-label", "ariaLabel"] as const)("Dropdown: %s names the menu, not the wrapper", (prop) => {
-        const { container } = render(Dropdown, { props: { trigger, open: true, [prop]: "Row actions" } });
+    it("Dropdown: aria-label names the menu, not the wrapper", () => {
+        const { container } = render(Dropdown, { props: { trigger, open: true, "aria-label": "Row actions" } });
         expect(names('[role="menu"]')).toEqual(["Row actions"]);
         expect(container.firstElementChild?.getAttribute("aria-label")).toBeNull();
+    });
+
+    // `ariaLabelledby` until 10.0. The attribute used to land on the wrapper, which it names nothing on.
+    it("Dropdown: aria-labelledby names the menu in place of aria-label, not the wrapper", () => {
+        const { container } = render(Dropdown, {
+            props: { trigger, open: true, "aria-label": "Row actions", "aria-labelledby": "heading" },
+        });
+        const menu = document.querySelector('[role="menu"]');
+        expect(menu?.getAttribute("aria-labelledby")).toBe("heading");
+        expect(menu?.getAttribute("aria-label")).toBeNull();
+        expect(container.firstElementChild?.getAttribute("aria-labelledby")).toBeNull();
     });
 
     it("Dropdown: an empty aria-label leaves the menu its default name", () => {
@@ -89,11 +88,11 @@ describe("beyond the root element", () => {
         expect(document.querySelector('[role="dialog"] h2')?.textContent?.trim()).toBe("Sidebar navigation");
     });
 
-    it.each(["aria-label", "ariaLabel"] as const)("Card: %s names an interactive card, as a link and as a button", (prop) => {
-        const link = render(Card, { props: { href: "/a", [prop]: "Open team" } });
+    it("Card: aria-label names an interactive card, as a link and as a button", () => {
+        const link = render(Card, { props: { href: "/a", "aria-label": "Open team" } });
         expect(names("a")).toEqual(["Open team"]);
         link.unmount();
-        render(Card, { props: { onclick: () => {}, [prop]: "Open team" } });
+        render(Card, { props: { onclick: () => {}, "aria-label": "Open team" } });
         expect(document.querySelector('[aria-label="Open team"]')).not.toBeNull();
     });
 
@@ -105,8 +104,8 @@ describe("beyond the root element", () => {
         expect(names("a")).toEqual(["Go to billing"]);
     });
 
-    it.each(["aria-label", "ariaLabel"] as const)("TopNavbar: %s names the bar", (prop) => {
-        render(TopNavbar, { props: { brand: "Zabi", [prop]: "Site" } });
+    it("TopNavbar: aria-label names the bar", () => {
+        render(TopNavbar, { props: { brand: "Zabi", "aria-label": "Site" } });
         expect(names("nav")[0]).toBe("Site");
     });
 });

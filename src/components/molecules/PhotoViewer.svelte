@@ -1,5 +1,4 @@
 <script lang="ts">
-    import { createOpenAlias } from "../util/open-alias.js";
     import { topLayerOverlay } from "../util/float.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
@@ -89,9 +88,9 @@
      * It does not take the browser's Back. A history entry made by a
      * component conflicts with the app's router (SvelteKit warns against
      * `history.pushState` outside `$app/navigation`), so make the history
-     * entry with the router's `pushState` on open, keep `isOpen` in the
+     * entry with the router's `pushState` on open, keep `open` in the
      * page's own state, clear it on `popstate`, and go back to close
-     * (Z-131). Do not read `isOpen` from the router's state: SvelteKit's
+     * (Z-131). Do not read `open` from the router's state: SvelteKit's
      * `invalidate()` empties `page.state` while the entry stays, and the
      * viewer would close when the page's data is read again.
      *
@@ -105,10 +104,8 @@
         photos: Photo[];
         /** Place in `photos` of the photo that is showing. Supports `bind:index`. */
         index?: number;
-        /** Whether it is open. Bindable. The name going forward; wins if `isOpen` is given too. */
+        /** Whether it is open. Bindable. */
         open?: boolean;
-        /** @deprecated Use `open`. Still bindable, and removed in the next major. */
-        isOpen?: boolean;
         /**
          * Things to do with the photo that is showing. Up to three are
          * buttons in a bar under the photo; with more, two are, and the
@@ -147,8 +144,7 @@
     let {
         photos,
         index = $bindable<Exclude<Props["index"], undefined>>(),
-        isOpen: isOpenProp = $bindable<Exclude<Props["isOpen"], undefined>>(),
-        open: openProp = $bindable<Exclude<Props["open"], undefined>>(),
+        open = $bindable<Exclude<Props["open"], undefined>>(),
         actions = [],
         portal = true,
         onclose,
@@ -165,24 +161,9 @@
     // while it hydrates never becomes interactive. The default is applied
     // here instead: at once, for the server and the first render, and again
     // whenever a parent hands back `undefined`.
-    // `open` and `isOpen` are one switch, and the state is kept here: see util/open-alias.ts.
-    const openAlias = createOpenAlias();
-    // svelte-ignore state_referenced_locally
-    let isOpen = $state(openAlias.start(openProp, isOpenProp));
-    const syncOpen = () => {
-        const value = openAlias.next(openProp, isOpenProp, isOpen);
-        if (isOpen !== value) isOpen = value;
-        if (isOpenProp !== value) isOpenProp = value;
-        if (openProp !== value) openProp = value;
-    };
-    /** A change the component makes itself reaches a bound variable of the parent at once. */
-    const setOpen = (value: boolean) => {
-        isOpen = value;
-        syncOpen();
-    };
     const applyDefaults = () => {
         if (index === undefined) index = 0;
-        syncOpen();
+        if (open === undefined) open = false;
     };
     applyDefaults();
     $effect.pre(applyDefaults);
@@ -296,7 +277,7 @@
     $effect(() => {
         const source = photo?.src;
         slow = false;
-        if (!isOpen || !source || loaded.includes(source) || failed.includes(source)) return;
+        if (!open || !source || loaded.includes(source) || failed.includes(source)) return;
         const timer = setTimeout(() => (slow = true), SLOW_MS);
         return () => clearTimeout(timer);
     });
@@ -630,25 +611,25 @@
     // caption) and go with the viewer.
     $effect(() => {
         const top = topRow;
-        if (!isOpen || !top) return;
+        if (!open || !top) return;
         return registerOverlayHeader(top);
     });
 
     $effect(() => {
         const bottom = bottomRow;
-        if (!isOpen || !bottom) return;
+        if (!open || !bottom) return;
         return registerOverlayFooter(bottom);
     });
 
     function close(reason: PhotoViewerCloseReason) {
-        setOpen(false);
+        open = false;
         giveFocusBack();
         onclose?.({ reason });
     }
 
     $effect(() => {
         const container = panel;
-        if (isOpen && container) {
+        if (open && container) {
             opener = document.activeElement;
             openerGrid = opener?.closest?.("[data-photo-grid]") ?? null;
             saveFocus();
@@ -691,9 +672,9 @@
     $effect(() => {
         const total = count;
         untrack(() => {
-            if (!isOpen) return;
+            if (!open) return;
             if (total === 0) {
-                setOpen(false);
+                open = false;
                 return;
             }
             if (index !== clampIndex(index, total)) index = clampIndex(index, total);
@@ -701,7 +682,7 @@
     });
 
     $effect(() => {
-        if (!isDevBuild() || !isOpen) return;
+        if (!isDevBuild() || !open) return;
         const unnamed = photos.filter((item) => !item.alt?.trim()).length;
         if (unnamed > 0) {
             console.warn(
@@ -811,7 +792,7 @@
         void captionOpen;
         void failed;
         const container = panel;
-        if (!isOpen || !container || !focusActive) return;
+        if (!open || !container || !focusActive) return;
         const active = document.activeElement;
         if (!active || active === document.body) container.focus({ preventScroll: true });
     });
@@ -827,7 +808,7 @@
      */
     $effect(() => {
         const container = panel;
-        if (!isOpen || !container || typeof MutationObserver !== "function") return;
+        if (!open || !container || typeof MutationObserver !== "function") return;
         let timer: ReturnType<typeof setTimeout> | undefined;
         const check = () => {
             timer = undefined;
@@ -954,7 +935,7 @@
     </div>
 {/snippet}
 
-{#if isOpen && photo}
+{#if open && photo}
     <div
         bind:this={root}
         class="fixed inset-x-0 top-0 z-modal h-dvh overflow-hidden"

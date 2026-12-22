@@ -41,8 +41,6 @@
         brandHref?: string;
         /** `aria-label` on `<nav>` when multiple nav landmarks exist. */
         "aria-label"?: string;
-        /** @deprecated Use `aria-label`. Removed in the next major. */
-        ariaLabel?: string;
         showThemeToggle?: boolean;
         /**
          * How the theme toggle steps: `"two"` flips light and dark, `"three"`
@@ -60,8 +58,6 @@
         /** The words the bar says by itself: the menu button's two names, the name of the menu sheet and the note on a link that opens a new tab. */
         strings?: Partial<TopNavbarStrings>;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
         /** Slim mode: only the `nav` region (no full chrome bar). */
         embedded?: boolean;
         items?: TopNavbarNavItem[];
@@ -94,15 +90,13 @@
     let {
         brand = "",
         brandHref,
-        ariaLabel: ariaLabelGiven,
-        "aria-label": ariaLabelAttr,
+        "aria-label": ariaLabel,
         showThemeToggle = true,
         themeModes = "two",
         themeStorageKey,
         themeLabels,
         strings,
         class: classAttr = "",
-        className: legacyClass = "",
         embedded = false,
         items = [],
         navVariant = "header",
@@ -117,12 +111,7 @@
         ...restProps
     }: Props & { nav?: Snippet; actions?: Snippet } = $props();
 
-    // `aria-label` is the name going forward; `ariaLabel` is the older prop the code below reads.
-    const ariaLabel = $derived(ariaLabelAttr ?? ariaLabelGiven);
-
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(cn(`${classAttr} ${legacyClass}`));
+    const className = $derived(cn(classAttr));
 
     const mobileMenuId = generateId("topnavbar-menu");
 

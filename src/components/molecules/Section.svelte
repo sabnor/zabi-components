@@ -20,8 +20,6 @@
         padding?: "none" | "flush" | "sm" | "md" | "lg" | "xl";
         centered?: boolean;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
         children?: Snippet;
     }
 
@@ -35,14 +33,11 @@
         padding = "lg",
         centered = false,
         class: classAttr = "",
-        className: legacyClass = "",
         children,
         ...restProps
     }: Props = $props();
 
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(cn(`${classAttr} ${legacyClass}`));
+    const className = $derived(cn(classAttr));
 
     const sizeClasses = $derived.by(() => {
         switch (size) {

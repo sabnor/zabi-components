@@ -9,7 +9,7 @@
      * written the way the component's own example shows was a type error:
      * "Target signature provides too few arguments". This file is that
      * snippet. It also holds the small-screen props, on the shell and passed
-     * through SidebarNavigation, `bind:isOpen` included.
+     * through SidebarNavigation, `bind:open` included.
      */
     import SidebarNavigation from "../components/organisms/SidebarNavigation.svelte";
     import SidebarShell from "../components/organisms/SidebarShell.svelte";
@@ -18,7 +18,7 @@
     let reason = $state("");
 </script>
 
-<SidebarShell mobile="drawer" bind:isOpen drawerTitle="Menu" label="Länkar">
+<SidebarShell mobile="drawer" bind:open={isOpen} drawerTitle="Menu" label="Länkar">
     {#snippet trigger({ props, toggle, isOpen: open })}
         <button type="button" onclick={toggle} {...props}>{open ? "Stäng" : "Meny"}</button>
     {/snippet}
@@ -41,7 +41,7 @@
 <SidebarNavigation
     items={[]}
     mobile="drawer"
-    bind:isOpen
+    bind:open={isOpen}
     drawerTitle="Meny"
     closeLabel="Stäng"
     label="Länkar"

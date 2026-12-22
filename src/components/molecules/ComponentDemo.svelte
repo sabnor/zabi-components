@@ -19,8 +19,6 @@
         /** The words of the switch between the preview and the code. */
         strings?: Partial<ComponentDemoStrings>;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
     }
 
     let {
@@ -30,14 +28,11 @@
         language = "svelte",
         strings,
         class: classAttr = "",
-        className: legacyClass = "",
         children,
         ...restProps
     } = $props<Props & { children?: any }>();
 
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(cn(`${classAttr} ${legacyClass}`));
+    const className = $derived(cn(classAttr));
 
     let showCode = $state(false);
 
@@ -49,7 +44,7 @@
     <Card
         size="lg"
         fullWidth={true}
-        className="overflow-visible {className}"
+        class="overflow-visible {className}"
         {...restProps}
     >
         <CardHeader {title} {description} />

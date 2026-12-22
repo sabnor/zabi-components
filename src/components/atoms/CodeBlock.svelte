@@ -10,8 +10,6 @@
         code: string;
         language?: string;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
         showCopyButton?: boolean;
         /** Accessible name of the copy button. */
         copyLabel?: string;
@@ -27,7 +25,6 @@
         code,
         language = "svelte",
         class: classAttr = "",
-        className: legacyClass = "",
         showCopyButton = true,
         copyLabel: copyLabelGiven,
         copiedLabel: copiedLabelGiven,
@@ -41,9 +38,7 @@
     const copyLabel = $derived(copyLabelGiven ?? provided()?.copyLabel ?? DEFAULT_CODE_BLOCK_TEXTS.copyLabel);
     const copiedLabel = $derived(copiedLabelGiven ?? provided()?.copiedLabel ?? DEFAULT_CODE_BLOCK_TEXTS.copiedLabel);
 
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(cn(`${classAttr} ${legacyClass}`));
+    const className = $derived(cn(classAttr));
 
     let copied = $state(false);
 

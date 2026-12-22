@@ -71,19 +71,11 @@ export type ZabiComponent<T extends Record<string, any> = Record<string, any>, E
  * The `*Props` interfaces below describe what each component accepts today;
  * `tests/exported-types.test.ts` compares them with the component's own
  * `Props`, so they cannot drift again.
- *
- * Members marked `@deprecated` were exported by earlier versions but were
- * never props of the component. They stay so existing code keeps compiling,
- * and do nothing when passed.
  */
 
 // Button component props and events
 export interface ButtonProps extends Omit<HTMLButtonAttributes, 'class'> {
-    /**
-     * `success`, `warning`, `info` and `neutral` are deprecated: Button never
-     * styled them, and they render as `primary`.
-     */
-    variant?: ButtonVariant | 'success' | 'warning' | 'info' | 'neutral';
+    variant?: ButtonVariant;
     size?: ButtonSize;
     disabled?: boolean;
     loading?: boolean;
@@ -107,8 +99,6 @@ export interface ButtonProps extends Omit<HTMLButtonAttributes, 'class'> {
     text?: string;
     /** Stretch to the width of the container. */
     fullWidth?: boolean;
-    /** @deprecated use `fullWidth`. */
-    isFullWidth?: boolean;
     class?: string;
     children?: Snippet;
     /**
@@ -124,22 +114,6 @@ export interface ButtonProps extends Omit<HTMLButtonAttributes, 'class'> {
     backgroundWhileLoading?: boolean;
     /** `false` draws a solid fill flat, without the gradient and top highlight. Default true. */
     gradient?: boolean;
-    /** @deprecated never accepted by the component; use `class`. */
-    className?: string;
-    /** @deprecated never accepted by the component; render the icon in `children`. */
-    iconLeft?: string | any;
-    /** @deprecated never accepted by the component; render the icon in `children`. */
-    iconRight?: string | any;
-    /** @deprecated never accepted by the component; use `aria-label`. */
-    ariaLabel?: string;
-    /** @deprecated never accepted by the component; use `aria-describedby`. */
-    ariaDescribedBy?: string;
-    /** @deprecated never accepted by the component; use `aria-expanded`. */
-    ariaExpanded?: boolean;
-    /** @deprecated never accepted by the component; use `aria-controls`. */
-    ariaControls?: string;
-    /** @deprecated never accepted by the component; use `aria-pressed`. */
-    ariaPressed?: boolean;
 }
 
 export interface ButtonEvents {
@@ -164,8 +138,6 @@ export interface HeadingProps extends Omit<HTMLAttributes<HTMLHeadingElement>, '
     fluid?: boolean;
     class?: string;
     children?: Snippet;
-    /** @deprecated never accepted by the component; use `class`. */
-    className?: string;
 }
 
 // Icon component props
@@ -231,13 +203,9 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'class'>
     size?: SizeVariant;
     fullWidth?: boolean;
     class?: string;
-    /** @deprecated use `class`. */
-    className?: string;
     onclick?: (event: MouseEvent) => void | Promise<void>;
     /** Names the card when it is interactive and its content does not. */
     "aria-label"?: string | null;
-    /** @deprecated Use `aria-label`. Removed in the next major. */
-    ariaLabel?: string;
     /** The card arrives with motion: `true` or `"rise"`, `"fade"`, `"scale"`. Off by default; nothing is left on the card once it has arrived. */
     reveal?: boolean | RevealEffect;
     /** With `reveal`: `"scroll"` (default, as it scrolls into view) or `"load"` (once, when first drawn). */
@@ -299,8 +267,6 @@ export interface InputProps
     onblur?: (event: Event) => void;
     'aria-label'?: string;
     class?: string;
-    /** @deprecated never accepted by the component; use `class`. */
-    className?: string;
 }
 
 export interface InputEvents {
@@ -348,8 +314,6 @@ export interface CheckboxProps
     /** Same as `onchange`; both are called. */
     onChange?: (event: Event) => void;
     class?: string;
-    /** @deprecated never accepted by the component; use `class`. */
-    className?: string;
 }
 
 export interface CheckboxEvents {
@@ -393,8 +357,6 @@ export interface SelectProps
     emptyStateDescription?: string;
     emptyStateActionLabel?: string;
     onemptystateaction?: () => void;
-    /** @deprecated Use `onemptystateaction`. Removed in the next major. */
-    onEmptyStateAction?: () => void;
     placeholder?: string;
     label?: string;
     /** When set, a hidden input submits the selected value with native forms. */
@@ -413,8 +375,6 @@ export interface SelectProps
     'aria-describedby'?: string | null;
     onchange?: (event: Event) => void;
     class?: string;
-    /** @deprecated never accepted by the component; use `class`. */
-    className?: string;
 }
 
 // RadioGroup component props
@@ -584,8 +544,6 @@ export interface TextareaProps
     'aria-describedby'?: string | null;
     oninput?: (event: Event) => void;
     class?: string;
-    /** @deprecated never accepted by the component; use `class`. */
-    className?: string;
 }
 
 export interface TextareaEvents {
@@ -599,10 +557,8 @@ export interface ModalProps
         HTMLAttributes<HTMLDivElement>,
         'class' | 'title' | 'role' | 'onclick' | 'onkeydown' | 'onclose' | 'children'
     > {
-    /** Open state. Bindable. The name going forward; wins if `isOpen` is given too. */
+    /** Open state. Bindable. */
     open?: boolean;
-    /** @deprecated Use `open`. Still bindable, and removed in the next major. */
-    isOpen?: boolean;
     title?: string;
     /** Drawn in place of the title text: a name in `<bdi translate=no>`, say. */
     titleContent?: Snippet;
@@ -620,15 +576,11 @@ export interface ModalProps
     /** Fills the screen: `true` at every width, `'mobile'` below 768px only. */
     fullScreen?: boolean | 'mobile';
     onclose?: (detail: { reason: 'escape' | 'backdrop' | 'close-button' }) => void;
-    /** @deprecated for close reporting: use `onclose`. Still called on close. */
-    onclick?: (event: Event) => void;
     onkeydown?: (event: Event) => void;
     'data-testid'?: string;
     class?: string;
     children?: Snippet;
     footer?: Snippet;
-    /** @deprecated never accepted by the component; use `class`. */
-    className?: string;
 }
 
 export interface ModalEvents {
@@ -653,11 +605,7 @@ export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'
     bordered?: boolean;
     onclick?: (event: Event) => void;
     class?: string;
-    /** @deprecated use `class`. */
-    className?: string;
     children?: Snippet;
-    /** @deprecated never accepted by the component; use `variant`. */
-    type?: 'success' | 'error' | 'warning' | 'info';
 }
 
 // Stat component props
@@ -704,8 +652,6 @@ export interface BadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'class
     showIcon?: boolean;
     class?: string;
     children?: Snippet;
-    /** @deprecated never accepted by the component; use `class`. */
-    className?: string;
 }
 
 // Chip component props
@@ -801,8 +747,6 @@ export interface ProgressProps
     /** Points the progressbar at another element's id for its name. */
     'aria-labelledby'?: string;
     class?: string;
-    /** @deprecated never accepted by the component; use `class`. */
-    className?: string;
 }
 
 // Skeleton component props
@@ -868,8 +812,6 @@ export interface ToggleProps
     onclick?: (event: MouseEvent) => void;
     onchange?: (event: { checked: boolean }) => void;
     class?: string;
-    /** @deprecated never accepted by the component; use `class`. */
-    className?: string;
 }
 
 export interface ToggleEvents {
@@ -894,10 +836,6 @@ export interface TooltipProps extends Omit<HTMLAttributes<HTMLDivElement>, 'clas
     topLayer?: boolean;
     class?: string;
     children?: Snippet;
-    /** @deprecated never accepted by the component; use `placement`. */
-    position?: 'top' | 'bottom' | 'left' | 'right';
-    /** @deprecated never accepted by the component; use `class`. */
-    className?: string;
 }
 
 // BottomTabBar component props
@@ -1025,8 +963,6 @@ export interface CodeBlockProps {
     code: string;
     language?: string;
     class?: string;
-    /** @deprecated use `class`. */
-    className?: string;
     showCopyButton?: boolean;
     /** Accessible name of the copy button. */
     copyLabel?: string;
@@ -1278,10 +1214,8 @@ export interface StickyActionBarProps extends Omit<HTMLAttributes<HTMLDivElement
 // BottomSheet component props
 export interface BottomSheetProps
     extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'title' | 'onclose' | 'onkeydown'> {
-    /** Open state. Bindable. The name going forward; wins if `isOpen` is given too. */
+    /** Open state. Bindable. */
     open?: boolean;
-    /** @deprecated Use `open`. Still bindable, and removed in the next major. */
-    isOpen?: boolean;
     /** Heading of the sheet, and its accessible name. */
     title: string;
     /** A picture before the title, up to 40 × 40px, centred on its first line; `aria-hidden`. */
@@ -1603,10 +1537,8 @@ export interface PhotoViewerProps extends Omit<HTMLAttributes<HTMLDivElement>, '
     photos: Photo[];
     /** Place in `photos` of the photo that is showing. Supports `bind:index`. */
     index?: number;
-    /** Open state. Bindable. The name going forward; wins if `isOpen` is given too. */
+    /** Open state. Bindable. */
     open?: boolean;
-    /** @deprecated Use `open`. Still bindable, and removed in the next major. */
-    isOpen?: boolean;
     /** Things to do with the photo that is showing. */
     actions?: PhotoViewerAction[];
     /** Render the overlay in `document.body`; `false` renders in place. */

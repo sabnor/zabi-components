@@ -18,14 +18,10 @@
 
     interface Props {
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
         widthClass?: string;
         /** Both values draw the same flat card now (D127); the prop stays so existing usage compiles. */
         variant?: "plain" | "elevated";
         "aria-label"?: string;
-        /** @deprecated Use `aria-label`. Removed in the next major. */
-        ariaLabel?: string;
         title?: string;
         subtitle?: string;
         showSearch?: boolean;
@@ -39,22 +35,14 @@
         selectLabel?: string;
         closeLabel?: string;
         onselect?: (item: SidebarPanelItem) => void;
-        /** @deprecated Use `onselect`. Removed in the next major. */
-        onSelect?: (item: SidebarPanelItem) => void;
         onclose?: () => void;
-        /** @deprecated Use `onclose`. Removed in the next major. */
-        onClose?: () => void;
         onemptystateaction?: () => void;
-        /** @deprecated Use `onemptystateaction`. Removed in the next major. */
-        onEmptyStateAction?: () => void;
     }
 
     let {
         class: classAttr = "",
-        className: legacyClass = "",
         widthClass = "w-80",
         variant = "elevated",
-        ariaLabel: ariaLabelGiven,
         "aria-label": ariaLabelAttr,
         title = "Items",
         subtitle = "Choose an item to continue",
@@ -68,23 +56,14 @@
         emptyStateActionLabel = "",
         selectLabel = "Select item",
         closeLabel = "Close panel",
-        onSelect: onSelectDeprecated,
         onselect,
-        onClose: onCloseDeprecated,
         onclose,
-        onEmptyStateAction: onEmptyStateActionDeprecated,
         onemptystateaction,
         ...restProps
     }: Props = $props();
 
-    // `aria-label` is the name going forward; `ariaLabel` is the older prop the code below reads.
-    // An empty name is no name: it falls through to the next, and last to the default.
-    const ariaLabel = $derived(ariaLabelAttr || ariaLabelGiven || "Picker panel");
-
-    // The lowercase names are the props going forward; the code below reads the older ones.
-    const onSelect = $derived(onselect ?? onSelectDeprecated);
-    const onClose = $derived(onclose ?? onCloseDeprecated);
-    const onEmptyStateAction = $derived(onemptystateaction ?? onEmptyStateActionDeprecated);
+    // An empty name is no name: it falls back to the default.
+    const ariaLabel = $derived(ariaLabelAttr || "Picker panel");
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws
@@ -102,9 +81,7 @@
     const common = zabiCommonStrings();
     const searchPlaceholder = $derived(searchPlaceholderGiven ?? common().search);
 
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(cn(`${classAttr} ${legacyClass}`));
+    const className = $derived(cn(classAttr));
 
     const normalizedSearchTerm = $derived(searchValue.trim().toLowerCase());
     const filteredItems = $derived(
@@ -135,20 +112,20 @@
 
     function handleSelect(item: SidebarPanelItem): void {
         selectedItemId = item.id;
-        if (onSelect) {
-            onSelect(item);
+        if (onselect) {
+            onselect(item);
         }
     }
 
     function handleClose(): void {
-        if (onClose) {
-            onClose();
+        if (onclose) {
+            onclose();
         }
     }
 
     function handleEmptyStateAction(): void {
-        if (onEmptyStateAction) {
-            onEmptyStateAction();
+        if (onemptystateaction) {
+            onemptystateaction();
         }
     }
 </script>
@@ -240,7 +217,7 @@
         >
             <h4 class="text-sm font-semibold text-headline">{emptyStateTitle}</h4>
             <p class="mt-1 text-sm leading-relaxed text-description">{emptyStateDescription}</p>
-            {#if emptyStateActionLabel.trim() && onEmptyStateAction}
+            {#if emptyStateActionLabel.trim() && onemptystateaction}
                 <button
                     type="button"
                     class="mt-3 inline-flex min-h-9 pointer-coarse:min-h-11 cursor-pointer items-center rounded-control bg-action-primary px-3 py-2 text-sm font-medium text-action-primary transition-colors hover:bg-action-primary-hover focus-ring focus-ring--nav"

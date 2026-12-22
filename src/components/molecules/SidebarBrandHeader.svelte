@@ -15,8 +15,6 @@
         /** `brandAlt`: the logo's alt text when neither `logoAlt` nor `brandName` is given. */
         strings?: Partial<SidebarBrandHeaderStrings>;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
     }
 
     let {
@@ -26,14 +24,11 @@
         logoAlt = "",
         strings,
         class: classAttr = "",
-        className: legacyClass = "",
     }: Props = $props();
 
     const provided = zabiStringsFor("sidebarBrandHeader");
 
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(`${classAttr} ${legacyClass}`.trim());
+    const className = $derived(classAttr.trim());
 
     const trimmedName = $derived(brandName.trim());
     const monogram = $derived(

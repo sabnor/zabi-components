@@ -4,9 +4,6 @@
      * library build takes only `.ts` from this folder): each exported `*Props`
      * interface must be assignable to the component it describes. A prop whose
      * type has drifted from the component fails svelte-check here.
-     *
-     * Deprecated members are left out where their type is not one the
-     * component takes; they were never props.
      */
     import Badge from "../components/atoms/Badge.svelte";
     import Stat from "../components/atoms/Stat.svelte";
@@ -116,8 +113,7 @@
         speechBubble?: SpeechBubbleProps;
         chip?: ChipProps;
         chipGroup?: ChipGroupProps;
-        /** `variant` still lists four values Button never had; see the interface. */
-        button?: Omit<ButtonProps, "variant">;
+        button?: ButtonProps;
         card?: CardProps;
         checkbox?: CheckboxProps;
         heading?: HeadingProps;

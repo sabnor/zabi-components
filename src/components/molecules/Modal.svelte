@@ -1,5 +1,4 @@
 <script lang="ts">
-    import { createOpenAlias } from "../util/open-alias.js";
     import { topLayerOverlay } from "../util/float.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import type { Snippet } from 'svelte';
@@ -47,10 +46,8 @@
         HTMLAttributes<HTMLDivElement>,
         'class' | 'title' | 'role' | 'onclick' | 'onkeydown' | 'onclose' | 'children'
     > & {
-        /** Whether it is open. Bindable. The name going forward; wins if `isOpen` is given too. */
+        /** Whether it is open. Bindable. */
         open?: boolean;
-        /** @deprecated Use `open`. Still bindable, and removed in the next major. */
-        isOpen?: boolean;
         title?: string;
         /**
          * Drawn in place of the title text, for markup of your own: a
@@ -85,7 +82,7 @@
         /**
          * When false, Escape, a backdrop click and the close button do not
          * close the modal (a pending confirm, say). Focus stays trapped, and
-         * setting `isOpen` yourself still closes it.
+         * setting `open` yourself still closes it.
          */
         dismissible?: boolean;
         /**
@@ -99,11 +96,6 @@
         fullScreen?: boolean | 'mobile';
         /** Fired when the modal closes itself, with what the user did. */
         onclose?: (detail: { reason: CloseReason }) => void;
-        /**
-         * @deprecated for close reporting: use `onclose`. Still called with the
-         * event on Escape, a backdrop click and the close button.
-         */
-        onclick?: (event: Event) => void;
         onkeydown?: (event: Event) => void;
         /** On the `role="dialog"` panel (testing, analytics). */
         "data-testid"?: string;
@@ -114,8 +106,7 @@
     };
 
     let {
-        isOpen: isOpenProp = $bindable<Exclude<Props["isOpen"], undefined>>(),
-        open: openProp = $bindable<Exclude<Props["open"], undefined>>(),
+        open = $bindable<Exclude<Props["open"], undefined>>(),
         title = '',
         titleContent,
         description = '',
@@ -129,13 +120,20 @@
         fullScreen = false,
         class: className = "",
         onclose,
-        onclick,
         onkeydown,
         "data-testid": dataTestId = undefined,
         children,
         footer,
         ...restProps
     }: Props = $props();
+
+    // `onclick` reported a close until 10.0 and is not a prop now. It is kept
+    // off the panel as well: a callback written for the close would otherwise
+    // run on every click inside the dialog.
+    const panelProps = $derived.by(() => {
+        const { onclick: _was, ...rest } = restProps as Record<string, unknown>;
+        return rest;
+    });
 
     /** Words many components share: a `ZabiStringsProvider` above this one may give them; else English. */
     const common = zabiCommonStrings();
@@ -146,23 +144,8 @@
     // while it hydrates never becomes interactive. The default is applied
     // here instead: at once, for the server and the first render, and again
     // whenever a parent hands back `undefined`.
-    // `open` and `isOpen` are one switch, and the state is kept here: see util/open-alias.ts.
-    const openAlias = createOpenAlias();
-    // svelte-ignore state_referenced_locally
-    let isOpen = $state(openAlias.start(openProp, isOpenProp));
-    const syncOpen = () => {
-        const value = openAlias.next(openProp, isOpenProp, isOpen);
-        if (isOpen !== value) isOpen = value;
-        if (isOpenProp !== value) isOpenProp = value;
-        if (openProp !== value) openProp = value;
-    };
-    /** A change the component makes itself reaches a bound variable of the parent at once. */
-    const setOpen = (value: boolean) => {
-        isOpen = value;
-        syncOpen();
-    };
     const applyDefaults = () => {
-        syncOpen();
+        if (open === undefined) open = false;
     };
     applyDefaults();
     $effect.pre(applyDefaults);
@@ -258,34 +241,31 @@
      */
     let enlargedText = $state(false);
     $effect(() => {
-        if (isOpen) enlargedText = textIsEnlarged();
+        if (open) enlargedText = textIsEnlarged();
     });
 
     $effect(() => {
         const box = scroller;
-        if (!isOpen || !box) {
+        if (!open || !box) {
             scrollerNeedsFocus = false;
             return;
         }
         return watchScrollerNeedsFocus(box, (needsFocus) => (scrollerNeedsFocus = needsFocus));
     });
 
-    function closeModal(reason: CloseReason, event?: Event) {
+    function closeModal(reason: CloseReason) {
         if (!dismissible) return;
-        setOpen(false);
+        open = false;
         if (focusActive) {
             focusActive = false;
             returnFocus();
-        }
-        if (onclick && event) {
-            onclick(event);
         }
         onclose?.({ reason });
     }
 
     $effect(() => {
         const container = modalContainer;
-        if (isOpen && container) {
+        if (open && container) {
             saveFocus();
             focusActive = true;
             const unlockScroll = lockBodyScroll();
@@ -304,7 +284,7 @@
             // loading disables the focused button); the topmost dialog takes
             // Tab and Escape back from `<body>`.
             const stopRecovery = recoverStrayFocus(container, {
-                onEscape: (event) => closeModal('escape', event),
+                onEscape: () => closeModal('escape'),
             });
             // Where the on-screen keyboard covers the page, the overlay
             // keeps to what is left above it.
@@ -338,7 +318,7 @@
 
     function handleBackdropClick(event: Event) {
         if (event.target === event.currentTarget) {
-            closeModal('backdrop', event);
+            closeModal('backdrop');
         }
     }
 
@@ -348,13 +328,13 @@
         // it closed itself, or it is not dismissible and must keep its parent open.
         if (keyboardEvent.key === 'Escape' && !keyboardEvent.defaultPrevented) {
             keyboardEvent.preventDefault();
-            closeModal('escape', event);
+            closeModal('escape');
         }
         onkeydown?.(event);
     }
 </script>
 
-{#if isOpen}
+{#if open}
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <div
         class={cn(
@@ -392,7 +372,7 @@
             data-testid={dataTestId}
             data-full-screen={fullScreenMode === 'all' ? 'true' : (fullScreenMode ?? undefined)}
             onkeydown={(event) => trapTabKey(modalContainer, event)}
-            {...restProps}
+            {...panelProps}
         >
             <!-- The panel owns padding: Card's own p-6 would stack with the header's px-6/pt-6 and indent the title 24px past the body. -->
             <!-- And the corners: the Card fills the panel (the material's rim is
@@ -403,7 +383,7 @@
             <Card
                 variant="flat"
                 fullWidth={false}
-                className={cn(
+                class={cn(
                     "bg-transparent! p-0! min-h-0 overflow-y-auto rounded-b-none rounded-t-overlay md:rounded-overlay",
                     full('card'),
                 )}
@@ -415,7 +395,7 @@
                     <CardHeader
                         {description}
                         descriptionId={description ? modalDescriptionId : undefined}
-                        className={cn("px-6 pt-6 pb-4", OVERLAY_CHROME, full('header'))}
+                        class={cn("px-6 pt-6 pb-4", OVERLAY_CHROME, full('header'))}
                     >
                         <!-- 12px between a long title and the button: the title wraps, the button keeps its size. -->
                         <div class="flex items-center gap-[12px] {hasTitle ? 'justify-between' : 'justify-end'}">
@@ -435,7 +415,7 @@
                                 <!-- `aria-disabled`, not `disabled` or removed: the button may hold focus when `dismissible` turns false, and a disabled or missing element would drop focus out of the trap. -->
                                 <button
                                     type="button"
-                                    onclick={(event) => closeModal('close-button', event)}
+                                    onclick={() => closeModal('close-button')}
                                     class="focus-ring pointer-coarse:relative flex size-8 shrink-0 items-center justify-center rounded-control {OVERLAY_CLOSE_GLYPH} text-description transition-colors {TOUCH_HIT_AREA} {dismissible
                                         ? 'cursor-pointer hover:bg-surface-overlay-hover hover:text-headline active:bg-surface-active'
                                         : 'cursor-not-allowed opacity-50'}"
@@ -451,7 +431,7 @@
 
                 {#if children && fullScreenMode}
                     <!-- The padding is on the box that scrolls, so its scrollbar is at the edge of the screen. -->
-                    <CardContent className={cn("flex-1", full('content'))}>
+                    <CardContent class={cn("flex-1", full('content'))}>
                         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
                         <div
                             bind:this={scroller}
@@ -472,14 +452,14 @@
                     </CardContent>
                 {:else if children}
                     <CardContent
-                        className="flex-1 px-[24px] {hasTitle || description || showClose ? '' : 'pt-[24px]'} {footer ? '' : 'pb-[24px]'}"
+                        class="flex-1 px-[24px] {hasTitle || description || showClose ? '' : 'pt-[24px]'} {footer ? '' : 'pb-[24px]'}"
                     >
                         {@render children?.()}
                     </CardContent>
                 {/if}
 
                 {#if footer}
-                    <CardFooter className={cn("flex justify-end gap-[12px] p-[24px] pt-[16px]", full('footer'))}>
+                    <CardFooter class={cn("flex justify-end gap-[12px] p-[24px] pt-[16px]", full('footer'))}>
                         {@render footer?.()}
                     </CardFooter>
                 {/if}

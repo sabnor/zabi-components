@@ -7,8 +7,6 @@
         width?: number | string;
         height?: number | string;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
     }
 
     let {
@@ -17,14 +15,11 @@
         width = "100%",
         height = "auto",
         class: classAttr = "",
-        className: legacyClass = "",
         children,
         ...restProps
     } = $props<Props & { children?: any }>();
 
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(`${classAttr} ${legacyClass}`.trim());
+    const className = $derived(classAttr.trim());
 </script>
 
 <img

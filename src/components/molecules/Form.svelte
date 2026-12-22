@@ -7,8 +7,6 @@
         method?: "get" | "post";
         action?: string;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
         /** Skip native constraint validation (e.g. when validating in `onsubmit`). */
         novalidate?: boolean;
         /**
@@ -23,16 +21,13 @@
         method = "post",
         action = "",
         class: classAttr = "",
-        className: legacyClass = "",
         novalidate = false,
         onsubmit,
         children,
         ...restProps
     }: Props = $props();
 
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(cn(`${classAttr} ${legacyClass}`));
+    const className = $derived(cn(classAttr));
 </script>
 
 <form

@@ -12,8 +12,6 @@
         descriptionId?: string;
         level?: 1 | 2 | 3 | 4 | 5 | 6;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
         children?: Snippet;
     }
 
@@ -25,14 +23,11 @@
         descriptionId,
         level = 3,
         class: classAttr = "",
-        className: legacyClass = "",
         children,
         ...restProps
     }: Props = $props();
 
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(cn(`${classAttr} ${legacyClass}`));
+    const className = $derived(cn(classAttr));
 
     const headingClasses = $derived(() => {
         return "text-2xl font-semibold leading-none tracking-tight text-headline";

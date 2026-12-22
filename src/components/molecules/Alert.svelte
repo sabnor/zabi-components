@@ -49,8 +49,6 @@
          */
         bordered?: boolean;
         class?: string;
-        /** @deprecated use `class` — kept so 7.x call sites keep working. */
-        className?: string;
         onclick?: (event: Event) => void;
     };
 
@@ -65,7 +63,6 @@
         live = true,
         bordered = true,
         class: classProp = "",
-        className = "",
         onclick,
         children,
         ...restProps
@@ -166,7 +163,6 @@
         !bordered && 'border-transparent',
         'transition-colors duration-(--duration-base) motion-reduce:transition-none',
         classProp,
-        className,
     )}
     role={live ? alertRole : undefined}
     aria-atomic={live ? "true" : undefined}

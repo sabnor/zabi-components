@@ -44,8 +44,6 @@
         text?: string;
         /** Stretch to the width of the container. */
         fullWidth?: boolean;
-        /** @deprecated use `fullWidth` — kept so 7.x call sites keep working. */
-        isFullWidth?: boolean;
         class?: string;
         children?: Snippet;
         /**
@@ -89,7 +87,6 @@
         href,
         text = "",
         fullWidth = false,
-        isFullWidth = false,
         class: className = "",
         onclick,
         children,
@@ -287,7 +284,7 @@
 
     const buttonClasses = $derived.by(() => {
         const s = sizeClass;
-        const layout = fullWidth || isFullWidth ? "flex w-full" : "inline-flex";
+        const layout = fullWidth ? "flex w-full" : "inline-flex";
         if (isInlineLink) {
             // Flows with the sentence it is in: no box, no minimum height, and
             // it breaks across lines as a link does.
@@ -295,7 +292,7 @@
                 ? "text-action-disabled-text no-underline cursor-not-allowed"
                 : "text-link hover:text-link-hover underline underline-offset-4 decoration-1 hover:decoration-2 cursor-pointer";
             return cn(
-                `focus-ring focus-ring--muted inline rounded-button font-button transition-colors duration-(--duration-base) ${s.text} ${state} ${fullWidth || isFullWidth ? "block w-full" : ""} ${className}`,
+                `focus-ring focus-ring--muted inline rounded-button font-button transition-colors duration-(--duration-base) ${s.text} ${state} ${fullWidth ? "block w-full" : ""} ${className}`,
             );
         }
         // The label wraps when it has to, balanced over its lines; the icon

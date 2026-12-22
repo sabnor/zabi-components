@@ -278,7 +278,7 @@ wins outright rather than racing the component's own:
 <Card class="rounded-pill" />   <!-- rounded-container is dropped, not fought -->
 ```
 
-`className` still works as a deprecated alias on the 27 components that had it; newer components take `class` only.
+The `className` alias some components had is removed in 10.0: `class` is the only name.
 
 **Library code (contributors)**
 

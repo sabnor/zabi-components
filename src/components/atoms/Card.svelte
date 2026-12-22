@@ -70,8 +70,6 @@
         loading?: boolean;
         fullWidth?: boolean;
         class?: string;
-        /** @deprecated use `class` — kept so 7.x call sites keep working. */
-        className?: string;
         /**
          * The card arrives with motion: `true` or `"rise"` (moves up into
          * place), `"fade"` or `"scale"`. Off by default. By default it is
@@ -96,8 +94,6 @@
         revealIndex?: number;
         /** Names the card when it is interactive and its content does not (the content names a link well enough in most cases). */
         "aria-label"?: string | null;
-        /** @deprecated Use `aria-label`. Removed in the next major. */
-        ariaLabel?: string;
         children?: Snippet;
     };
 
@@ -119,9 +115,7 @@
         loading = false,
         fullWidth = true,
         class: classProp = "",
-        className = "",
-        ariaLabel: ariaLabelGiven,
-        "aria-label": ariaLabelAttr,
+        "aria-label": ariaLabel,
         reveal = false,
         revealOn = "scroll",
         revealIndex,
@@ -129,9 +123,6 @@
         children,
         ...restProps
     }: Props = $props();
-
-    // `aria-label` is the name going forward; `ariaLabel` is the older prop the code below reads.
-    const ariaLabel = $derived(ariaLabelAttr ?? ariaLabelGiven);
 
     /** Size changes the padding. It does NOT change the corner — see
      * `--radius-container`. A large card is a bigger box, not a rounder one. */
@@ -218,7 +209,6 @@
             fullWidth ? "w-full" : "",
             sizeClass,
             classProp,
-            className,
         ),
     );
 

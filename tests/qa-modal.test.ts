@@ -31,8 +31,7 @@ describe("Modal (QA): closing", () => {
     it("lets the parent close a non-dismissible modal, without an onclose", async () => {
         const user = userEvent.setup();
         const onclose = vi.fn();
-        const onclick = vi.fn();
-        render(ModalCloseHarness, { props: { initialOpen: true, onclose, onclick } });
+        render(ModalCloseHarness, { props: { initialOpen: true, onclose } });
 
         await user.click(screen.getByTestId("lock"));
         await user.keyboard("{Escape}");
@@ -41,16 +40,13 @@ describe("Modal (QA): closing", () => {
         await user.click(screen.getByTestId("close-from-parent"));
         await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
         expect(onclose).not.toHaveBeenCalled();
-        // The deprecated close report stays silent too.
-        expect(onclick).not.toHaveBeenCalled();
         expect(document.body.style.overflow).toBe("");
     });
 
-    it("reports each close once, through onclose and the deprecated onclick alike", async () => {
+    it("reports each close once, through onclose", async () => {
         const user = userEvent.setup();
         const onclose = vi.fn();
-        const onclick = vi.fn();
-        render(ModalCloseHarness, { props: { portal: true, onclose, onclick } });
+        render(ModalCloseHarness, { props: { portal: true, onclose } });
 
         for (const [reason, close] of [
             ["escape", () => user.keyboard("{Escape}")],
@@ -62,18 +58,34 @@ describe("Modal (QA): closing", () => {
             await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
             expect(onclose).toHaveBeenCalledTimes(1);
             expect(onclose).toHaveBeenCalledWith({ reason });
-            expect(onclick).toHaveBeenCalledTimes(1);
             onclose.mockClear();
-            onclick.mockClear();
         }
         // Nothing of the portalled overlay is left behind.
         expect(document.body.querySelector('[role="presentation"]')).toBeNull();
     });
 
+    // Until 10.0 `onclick` reported a close. It is not a prop now, and it does not
+    // become a click handler of the panel either: code written for the close would
+    // then run on every click in the dialog.
+    it("does not call an onclick still passed: not on a close, and not for a click in the panel", async () => {
+        const user = userEvent.setup();
+        const onclose = vi.fn();
+        const onclick = vi.fn();
+        render(ModalCloseHarness, { props: { initialOpen: true, onclose, onclick } });
+
+        await user.click(screen.getByTestId("modal-action"));
+        await user.click(screen.getByRole("dialog"));
+        expect(screen.getByRole("dialog")).toBeTruthy();
+        await user.keyboard("{Escape}");
+        await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+        expect(onclose).toHaveBeenCalledTimes(1);
+        expect(onclick).not.toHaveBeenCalled();
+    });
+
     it("still hands Escape to the consumer's onkeydown when not dismissible", async () => {
         const onkeydown = vi.fn();
         render(Modal, {
-            props: { isOpen: true, dismissible: false, title: "Pending", onkeydown },
+            props: { open: true, dismissible: false, title: "Pending", onkeydown },
         });
 
         await fireEvent.keyDown(dialog("Pending"), { key: "Escape" });
@@ -90,9 +102,9 @@ describe("Modal (QA): stacking and focus", () => {
     // focus trap. The later modal must end up on top: by order, or by a
     // z-index that grows with the number of open overlays.
     it("puts a modal opened later on top of a portalled one", async () => {
-        const later = render(Modal, { props: { isOpen: false, title: "Confirm" } });
-        render(Modal, { props: { isOpen: true, portal: true, title: "Editor" } });
-        await later.rerender({ isOpen: true });
+        const later = render(Modal, { props: { open: false, title: "Confirm" } });
+        render(Modal, { props: { open: true, portal: true, title: "Editor" } });
+        await later.rerender({ open: true });
 
         const first = dialog("Editor").parentElement as HTMLElement;
         const second = dialog("Confirm").parentElement as HTMLElement;
@@ -118,7 +130,7 @@ describe("Modal (QA): stacking and focus", () => {
         opener.focus();
 
         render(Modal, {
-            props: { isOpen: true, showClose: false, children: paragraph("Saving…") },
+            props: { open: true, showClose: false, children: paragraph("Saving…") },
         });
 
         await waitFor(() =>
@@ -127,8 +139,8 @@ describe("Modal (QA): stacking and focus", () => {
     });
 
     it("lifts a sheet opened after a modal, and reuses no depth that is still open", async () => {
-        const first = render(Modal, { props: { isOpen: true, portal: true, title: "First" } });
-        render(SlideUp, { props: { isOpen: true, title: "Sheet" } });
+        const first = render(Modal, { props: { open: true, portal: true, title: "First" } });
+        render(SlideUp, { props: { open: true, title: "Sheet" } });
         const depth = (name: string) =>
             Number((dialog(name).parentElement as HTMLElement).dataset.overlayDepth);
         expect(depth("First")).toBe(0);
@@ -137,17 +149,17 @@ describe("Modal (QA): stacking and focus", () => {
         // The one underneath closes first: the next overlay still has to land
         // above the sheet, not beside it.
         first.unmount();
-        render(Modal, { props: { isOpen: true, title: "Third" } });
+        render(Modal, { props: { open: true, title: "Third" } });
         expect(depth("Third")).toBe(2);
     });
 
     it("starts again at the base z-index once every overlay has closed", async () => {
-        const first = render(Modal, { props: { isOpen: true, title: "First" } });
-        const second = render(Modal, { props: { isOpen: true, title: "Second" } });
+        const first = render(Modal, { props: { open: true, title: "First" } });
+        const second = render(Modal, { props: { open: true, title: "Second" } });
         second.unmount();
         first.unmount();
 
-        render(Modal, { props: { isOpen: true, title: "Again" } });
+        render(Modal, { props: { open: true, title: "Again" } });
         const overlay = dialog("Again").parentElement as HTMLElement;
         expect(overlay.dataset.overlayDepth).toBe("0");
         expect(overlay.style.zIndex).toBe("");
@@ -158,7 +170,7 @@ describe("Modal (QA): stacking and focus", () => {
         document.body.append(opener);
         opener.focus();
 
-        render(SlideUp, { props: { isOpen: true, children: paragraph("Saving…") } });
+        render(SlideUp, { props: { open: true, children: paragraph("Saving…") } });
         await waitFor(() =>
             expect(document.activeElement).toBe(screen.getByRole("dialog")),
         );
@@ -188,10 +200,10 @@ describe("Modal (QA): tooltip and motion", () => {
     // Was DEFECT QA-M-10. jsdom has no media queries: this pins the class, and
     // the chaos-lab e2e test checks the computed animation.
     it("drops the slide-up animation under reduced motion", () => {
-        render(Modal, { props: { isOpen: true, title: "Motion" } });
+        render(Modal, { props: { open: true, title: "Motion" } });
         expect(dialog("Motion").className.split(/\s+/)).toContain("motion-reduce:animate-none");
         cleanup();
-        render(SlideUp, { props: { isOpen: true, title: "Sheet motion" } });
+        render(SlideUp, { props: { open: true, title: "Sheet motion" } });
         expect(dialog("Sheet motion").className.split(/\s+/)).toContain(
             "motion-reduce:animate-none",
         );

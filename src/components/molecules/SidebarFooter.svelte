@@ -28,19 +28,11 @@
         lightModeLabel?: string;
         isLightMode?: boolean;
         onlogout?: () => void;
-        /** @deprecated Use `onlogout`. Removed in the next major. */
-        onLogout?: () => void;
         onthemetoggle?: (nextIsLightMode: boolean) => void;
-        /** @deprecated Use `onthemetoggle`. Removed in the next major. */
-        onThemeToggle?: (nextIsLightMode: boolean) => void;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
         profilePanelOpen?: boolean;
         profilePanelControlsId?: string;
         onprofileclick?: (event?: MouseEvent) => void;
-        /** @deprecated Use `onprofileclick`. Removed in the next major. */
-        onProfileClick?: (event?: MouseEvent) => void;
         profilePanel?: Snippet;
     }
 
@@ -55,23 +47,14 @@
         showThemeToggle = true,
         lightModeLabel = "Light mode",
         isLightMode = $bindable<Exclude<Props["isLightMode"], undefined>>(),
-        onLogout: onLogoutDeprecated,
         onlogout,
-        onThemeToggle: onThemeToggleDeprecated,
         onthemetoggle,
         class: classAttr = "",
-        className: legacyClass = "",
         profilePanelOpen = false,
         profilePanelControlsId = "",
-        onProfileClick: onProfileClickDeprecated,
         onprofileclick,
         profilePanel,
     }: Props = $props();
-
-    // The lowercase names are the props going forward; the code below reads the older ones.
-    const onLogout = $derived(onlogout ?? onLogoutDeprecated);
-    const onThemeToggle = $derived(onthemetoggle ?? onThemeToggleDeprecated);
-    const onProfileClick = $derived(onprofileclick ?? onProfileClickDeprecated);
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws
@@ -84,9 +67,7 @@
     applyDefaults();
     $effect.pre(applyDefaults);
 
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(cn(`${classAttr} ${legacyClass}`));
+    const className = $derived(cn(classAttr));
 
     /** The app-wide words for this component, from a `ZabiStringsProvider` above it, if there is one. */
     const provided = zabiStringsFor("sidebarFooter");
@@ -125,7 +106,7 @@
     }
 
     function handleProfileClick(event: MouseEvent): void {
-        onProfileClick?.(event);
+        onprofileclick?.(event);
     }
 </script>
 
