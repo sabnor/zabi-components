@@ -156,7 +156,7 @@
         if (isOpenProp !== value) isOpenProp = value;
         if (openProp !== value) openProp = value;
     };
-    /** A change the component makes itself reaches a parent's bound variable at once. */
+    /** A change the component makes itself reaches a bound variable of the parent at once. */
     const setOpen = (value: boolean) => {
         isOpen = value;
         syncOpen();
