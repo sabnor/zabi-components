@@ -353,6 +353,16 @@ import { MapView } from "zabi-components/map";`;
                             /><span class="sr-only">(opens in a new tab)</span></a
                         >.
                     </p>
+                    <p class="mt-4 max-w-3xl text-base leading-7 text-description">
+                        Working with a coding agent? The package holds Markdown
+                        documentation for the version that is installed: one file per
+                        component with its props, a list of them all, and short guides.
+                        Point the agent at
+                        <code class={inlineCode}>dist/docs/AGENTS.md</code> in
+                        <code class={inlineCode}>node_modules/zabi-components</code>. The
+                        same pages for the latest release are listed in
+                        <a href="/llms.txt" class={textLink} data-sveltekit-reload>llms.txt</a>.
+                    </p>
                 </section>
             </div>
         </div>
