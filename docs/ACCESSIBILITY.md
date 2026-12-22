@@ -524,17 +524,41 @@ The low-priority recommendations were not re-checked, and the components added s
 
 1. **Done:** the critical, high and medium items of the original audit (above).
 
-2. **Still open:**
-   - Comprehensive screen reader testing
-   - Automated accessibility testing
-   - Accessibility documentation updates
+2. **Done in 10.0.0:** automated testing. See [Automated testing](#automated-testing) below.
+
+3. **Still open:**
+   - Screen reader testing: no component has been tested with VoiceOver, TalkBack, NVDA or JAWS
+   - Testing on real phones
+   - A run of the browser tests in WebKit and Firefox
+
+## Automated testing
+
+Since 10.0.0 the browser tests include a scan with [axe-core](https://github.com/dequelabs/axe-core).
+
+- **What runs.** `playwright/axe.spec.ts` opens the page of every component on the docs site and runs axe with the
+  rules tagged `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` and `wcag22aa`, once in the light and once in the dark
+  colour scheme. Components that open something (a dialog, a list, a calendar, a toast, a menu) are scanned again
+  with it open. The site's own pages are scanned whole.
+- **Where the results are.** `src/lib/accessibility/axe-results.json`, and as a table on the site's
+  `/accessibility` page, which is generated from that file. The page also says which components have a keyboard
+  test and links the test files.
+- **How it stays true.** The spec compares every scan with the file and fails on any difference, in either
+  direction. After a fix, record again: `AXE_RECORD=1 npx playwright test playwright/axe.spec.ts`.
+- **Rules left out.** No rule is switched off for the whole scan. A rule can be left out for named elements of one
+  component, with a written reason in `src/lib/accessibility/axe-scan.ts`; the reasons are printed on the results
+  page. A test fails when such an entry no longer hides anything.
+- **What it covers.** The examples on each component's page, in Chromium, at 1280 by 720. A state that no example
+  shows is not scanned.
+- **What it does not cover.** A scan finds a part of what a person would. It does not tell whether a name makes
+  sense, whether the focus order is logical or how a screen reader reads the page. The run is Chromium only: the
+  Playwright config has a WebKit project (`PLAYWRIGHT_WEBKIT=1`), and no WebKit result has been recorded.
 
 ## Testing Recommendations
 
 1. **Automated Testing:**
-   - Use axe-core for automated testing
-   - Run it with the other gates (the project has no CI; see RELEASING.md)
-   - Test all components regularly
+   - Run `npx playwright test playwright/axe.spec.ts` with the other gates (the project has no CI; see RELEASING.md)
+   - A new component is scanned as soon as it is in the catalog; record its result with `AXE_RECORD=1`
+   - Add an open state for a new overlay in `src/lib/accessibility/axe-scan.ts`
 
 2. **Manual Testing:**
    - Test with keyboard only (no mouse)
