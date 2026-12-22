@@ -59,6 +59,7 @@ import type { RatingStrings } from '../components/util/rating.js';
 import type {
     StepperItem,
     StepperLayout,
+    StepperOrientation,
     StepperStrings,
 } from '../components/util/stepper.js';
 import type { PaginationStrings } from '../components/util/pagination.js';
@@ -1559,7 +1560,10 @@ export interface PhotoViewerProps extends Omit<HTMLAttributes<HTMLDivElement>, '
 // Stepper component props
 export interface StepperProps extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
     class?: string;
-    /** The steps, in order: labels, or objects with a label and a description. */
+    /**
+     * The steps, in order: labels, or objects with a label, a description and
+     * an `href`. A step with an `href` is a link while it is completed or current.
+     */
     steps: StepperItem[];
     /**
      * Index of the current step, counted from 0. Bindable. A value outside
@@ -1570,6 +1574,8 @@ export interface StepperProps extends Omit<HTMLAttributes<HTMLElement>, 'class'>
     size?: SizeVariant;
     /** `auto` is compact while the Stepper itself is narrower than 30rem, or than its labels need, if more. */
     layout?: StepperLayout;
+    /** `vertical` puts the steps under each other, the description under each label. Always the full drawing. */
+    orientation?: StepperOrientation;
     /** Makes the completed steps buttons that go back to that step. */
     interactive?: boolean;
     /** Accessible name of the navigation landmark. */

@@ -221,6 +221,7 @@ export { default as Stepper } from './molecules/Stepper.svelte';
 export type {
     StepperItem,
     StepperLayout,
+    StepperOrientation,
     StepperStep,
     StepperStepState,
     StepperStrings,
