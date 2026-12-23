@@ -533,7 +533,7 @@ What a component says is decided in this order, the later winning:
 
 So a provider changes nothing for a component that already has its texts set,
 and outside a provider everything is as it was. The entries are `alert`,
-`appNavigation`, `avatarGroup`, `breadcrumbs`, `calendar`, `codeBlock`,
+`appNavigation`, `avatarGroup`, `breadcrumbs`, `calendar`, `checkboxGroup`, `codeBlock`,
 `codeField`, `colorPicker`, `combobox`, `componentDemo`, `contactForm`,
 `dateField`, `dateRangeField`, `fileUpload`, `imageUpload`, `mapView`,
 `mediaGrid`, `monthField`, `multiSelect`, `numberField`, `pagination`, `photoGrid`,

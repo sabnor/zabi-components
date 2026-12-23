@@ -53,6 +53,7 @@ import {
     DEFAULT_ZABI_COMMON_STRINGS,
     type ZabiStrings,
 } from "../src/components/util/zabi-strings";
+import { CHECKBOX_GROUP_STRINGS } from "../src/components/util/checkbox-group";
 import StringsHarness from "./fixtures/StringsHarness.svelte";
 import ZabiStringsHarness from "./fixtures/ZabiStringsHarness.svelte";
 
@@ -499,6 +500,7 @@ const ENTRY_DEFAULTS: Record<keyof ZabiStrings, Words> = {
     dateRangeField: DATE_RANGE_FIELD_STRINGS as unknown as Words,
     timeField: TIME_FIELD_STRINGS as unknown as Words,
     monthField: MONTH_FIELD_STRINGS as unknown as Words,
+    checkboxGroup: CHECKBOX_GROUP_STRINGS as unknown as Words,
     progress: PROGRESS_STRINGS as unknown as Words,
     rating: RATING_STRINGS as unknown as Words,
     toaster: DEFAULT_TOASTER_STRINGS as unknown as Words,
@@ -595,6 +597,7 @@ const PROVIDED: {
     { kind: "DateRangeField", entries: ["dateRangeField"], common: ["required"] },
     { kind: "TimeField", entries: ["timeField"] },
     { kind: "MonthField", entries: ["monthField"] },
+    { kind: "CheckboxGroup", entries: ["checkboxGroup"] },
     { kind: "AvatarGroup", entries: ["avatarGroup"] },
     { kind: "SwipeableListItem", entries: ["swipeableListItem"] },
     { kind: "PullToRefresh", entries: ["pullToRefresh"] },

@@ -6682,7 +6682,13 @@ pushToast({
                         name: "max",
                         type: "number",
                         required: false,
-                        description: "The most options that can be ticked. At that number the boxes that are not ticked are disabled until one is unticked.",
+                        description: "The most options that can be ticked. At that number the boxes that are not ticked are disabled until one is unticked, and a sentence under the options says why: strings.maxHint, by default You can choose up to 3.",
+                    },
+                    {
+                        name: "strings",
+                        type: "Partial<CheckboxGroupStrings>",
+                        required: false,
+                        description: "The words the group says. maxHint is a function of the limit, (max) => string: the sentence shown, as part of the group's description, while max holds a box back. Return an empty string to say nothing. A ZabiStringsProvider can set it once as checkboxGroup.",
                     },
                     {
                         name: "onchange",

@@ -65,6 +65,7 @@ import type {
     StepperStrings,
 } from '../components/util/stepper.js';
 import type { MonthFieldStrings } from '../components/util/month-field.js';
+import type { CheckboxGroupStrings } from '../components/util/checkbox-group.js';
 import type { PaginationStrings } from '../components/util/pagination.js';
 import type { BreadcrumbItem, BreadcrumbsStrings } from '../components/util/breadcrumbs.js';
 import type { SegmentedControlOption } from '../components/util/segmented-control.js';
@@ -463,8 +464,10 @@ export interface CheckboxGroupProps extends Omit<HTMLFieldsetAttributes, 'class'
     required?: boolean;
     /** The least number of ticked options. While fewer are ticked, each box that can still be ticked is required: `required` with a `name`, `aria-required` without. */
     min?: number;
-    /** The most ticked options. At that number the boxes that are not ticked are disabled. */
+    /** The most ticked options. At that number the boxes that are not ticked are disabled, and `strings.maxHint` says why. */
     max?: number;
+    /** The words the group says: `maxHint`, a function of the limit. */
+    strings?: Partial<CheckboxGroupStrings>;
     /** Called with the new `value` when a person changes it. */
     onchange?: (detail: CheckboxGroupChangeDetail) => void;
 }

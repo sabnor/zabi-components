@@ -10,6 +10,7 @@
     import CodeField from "../../src/components/atoms/CodeField.svelte";
     import NumberField from "../../src/components/atoms/NumberField.svelte";
     import MultiSelect from "../../src/components/molecules/MultiSelect.svelte";
+    import CheckboxGroup from "../../src/components/molecules/CheckboxGroup.svelte";
     import Skeleton from "../../src/components/atoms/Skeleton.svelte";
     import CodeBlock from "../../src/components/atoms/CodeBlock.svelte";
     import Toast from "../../src/components/atoms/Toast.svelte";
@@ -172,6 +173,17 @@
     {:else if kind === "MonthField"}
         <!-- A value, so Clear and "selected" show; a min in its year, so "unavailable" does. -->
         <MonthHarness locale="sv" initialValue="2026-10" min="2026-03" label="" />
+    {:else if kind === "CheckboxGroup"}
+        <!-- At its limit, with a box left over: the sentence that says why that box is disabled. -->
+        <CheckboxGroup
+            legend="Dagar"
+            max={1}
+            value={["a"]}
+            options={[
+                { value: "a", label: "Alfa" },
+                { value: "b", label: "Beta" },
+            ]}
+        />
     {:else if kind === "Portals"}
         <!-- App code inside overlays that are rendered in <body>: each still reads the provider it was written under. -->
         <Modal open title="Dialog" portal>

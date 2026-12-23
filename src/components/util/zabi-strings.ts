@@ -27,6 +27,7 @@ import type { AppNavigationStrings } from "./bottom-tab-bar.js";
 import type { AvatarGroupStrings } from "./avatar.js";
 import type { BreadcrumbsStrings } from "./breadcrumbs.js";
 import type { CalendarStrings } from "./calendar.js";
+import type { CheckboxGroupStrings } from "./checkbox-group.js";
 import type { ComboboxStrings } from "./combobox.js";
 import type { DateFieldStrings, TimeFieldStrings } from "./temporal-field.js";
 import type { MonthFieldStrings } from "./month-field.js";
@@ -193,6 +194,7 @@ export interface ZabiStrings {
     avatarGroup?: Partial<AvatarGroupStrings>;
     breadcrumbs?: Partial<BreadcrumbsStrings>;
     calendar?: Partial<CalendarStrings>;
+    checkboxGroup?: Partial<CheckboxGroupStrings>;
     codeBlock?: Partial<CodeBlockTexts>;
     codeField?: Partial<CodeFieldStrings>;
     colorPicker?: Partial<ColorPickerStrings>;

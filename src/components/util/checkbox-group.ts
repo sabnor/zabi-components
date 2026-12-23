@@ -24,3 +24,17 @@ export function repeatedValues(options: readonly { value: string }[]): string[] 
     }
     return [...repeated];
 }
+
+/** The words CheckboxGroup says. Replace any of them to translate. */
+export interface CheckboxGroupStrings {
+    /**
+     * Said under the options while `max` is reached and holds a box back:
+     * why the boxes that are not ticked cannot be. It is given the limit.
+     * Return an empty string to say nothing.
+     */
+    maxHint: (max: number) => string;
+}
+
+export const CHECKBOX_GROUP_STRINGS: CheckboxGroupStrings = {
+    maxHint: (max) => `You can choose up to ${max}.`,
+};

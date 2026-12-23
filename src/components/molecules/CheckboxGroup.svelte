@@ -3,10 +3,14 @@
     import type { HTMLFieldsetAttributes } from "svelte/elements";
     import { isDevBuild } from "../util/app-shell.js";
     import {
+        CHECKBOX_GROUP_STRINGS,
         repeatedValues,
         type CheckboxGroupChangeDetail,
         type CheckboxGroupOption,
+        type CheckboxGroupStrings,
     } from "../util/checkbox-group.js";
+    import { mergeStrings } from "../util/ready-made-strings.js";
+    import { zabiStringsFor } from "../util/zabi-strings.js";
     import { generateId } from "../util/ssr-safe.js";
     import { cn } from "../util/cn.js";
     import { toggleValue } from "../util/chip.js";
@@ -69,9 +73,17 @@
         min?: number;
         /**
          * The most options that can be ticked. At that number the boxes that
-         * are not ticked are disabled until one is unticked.
+         * are not ticked are disabled until one is unticked, and a sentence
+         * under the options says why (`strings.maxHint`).
          */
         max?: number;
+        /**
+         * The words the group says; replace any of them to translate.
+         * `maxHint` is a function of the limit: the sentence shown while
+         * `max` holds a box back. A `ZabiStringsProvider` can set them once,
+         * as `checkboxGroup`.
+         */
+        strings?: Partial<CheckboxGroupStrings>;
         /** Called with the new `value` when a person changes it. */
         onchange?: (detail: CheckboxGroupChangeDetail) => void;
     };
@@ -90,6 +102,7 @@
         required = false,
         min,
         max,
+        strings,
         onchange,
         ...restProps
     }: Props = $props();
@@ -108,7 +121,10 @@
     const fieldId = generateId("checkboxgroup");
     const legendText = $derived(legend || label);
 
-    const status = $derived(fieldMessageState({ hint, error }));
+    const provided = zabiStringsFor("checkboxGroup");
+    const text = $derived(mergeStrings(CHECKBOX_GROUP_STRINGS, provided(), strings));
+
+    const status = $derived(fieldMessageState({ hint: hintShown, error }));
     const hasFieldText = $derived(status.showMessage || status.showHint);
     // The caller's ids, then the hint and the error.
     const describedBy = $derived(fieldDescribedBy(fieldId, status, restProps["aria-describedby"]));
@@ -150,6 +166,18 @@
             `[zabi-components] CheckboxGroup: more than one option has the value ${repeated.map((item) => JSON.stringify(item)).join(", ")}. Give each option its own \`value\`.`,
         );
     });
+
+    /**
+     * Why the rest cannot be ticked, while the limit is what stops them: not
+     * when every box is ticked, or when the ones left were disabled anyway.
+     * It follows the hint of the app in the same paragraph, so it is in the
+     * description of the group with it.
+     */
+    const heldBack = $derived(
+        full && !disabled && options.some((option) => !isChecked(option) && !option.disabled),
+    );
+    const maxText = $derived(heldBack && most !== undefined ? text.maxHint(most) : "");
+    const hintShown = $derived([hint, maxText].filter(Boolean).join(" "));
 
     function isOptionDisabled(option: CheckboxGroupOption): boolean {
         return disabled || !!option.disabled || (full && !isChecked(option));
@@ -206,7 +234,7 @@
     {#if hasFieldText}
         <!-- One child of the fieldset, so its `space-y-3` is the distance from the options. -->
         <div>
-            <FieldMessages {fieldId} {status} {hint} gap="mt-1" />
+            <FieldMessages {fieldId} {status} hint={hintShown} gap="mt-1" />
         </div>
     {/if}
 </fieldset>

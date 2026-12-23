@@ -329,3 +329,71 @@ describe("the option types are exported with the component", () => {
         }
     });
 });
+
+/**
+ * At `max` the boxes that are not ticked are disabled. Nothing said why, so
+ * the group says it, in words the app can replace (D5): a sentence under the
+ * options, part of the group's description, there while the limit holds a
+ * box back.
+ */
+describe("CheckboxGroup: why the rest are disabled at max", () => {
+    const hintOf = (group: HTMLElement) =>
+        (group.getAttribute("aria-describedby") ?? "")
+            .split(" ")
+            .filter(Boolean)
+            .map((id) => document.getElementById(id)?.textContent?.replace(/\s+/g, " ").trim());
+
+    it("says the limit while it holds a box back, in the description of the group, and stops when one is unticked", async () => {
+        const user = userEvent.setup();
+        render(CheckboxGroup, { props: { legend: "Letters", options, max: 2 } });
+        const group = screen.getByRole("group", { name: "Letters" });
+        expect(group.hasAttribute("aria-describedby")).toBe(false);
+        expect(group.textContent).not.toContain("You can choose up to");
+        await user.click(box("Alpha"));
+        expect(group.textContent).not.toContain("You can choose up to");
+        await user.click(box("Beta"));
+        expect(hintOf(group)).toEqual(["You can choose up to 2."]);
+        // Not an alert: it is read with the group, not shouted as a box is ticked.
+        expect(group.querySelector('[role="alert"]')).toBeNull();
+        await user.click(box("Beta"));
+        expect(group.hasAttribute("aria-describedby")).toBe(false);
+        expect(group.textContent).not.toContain("You can choose up to");
+    });
+
+    it("comes after the hint of the app, in the same description, and beside an error", async () => {
+        render(CheckboxGroup, { props: { legend: "Letters", options, max: 1, value: ["a"], hint: "Pick your favourite." } });
+        const group = screen.getByRole("group", { name: "Letters" });
+        expect(hintOf(group)).toEqual(["Pick your favourite. You can choose up to 1."]);
+        cleanup();
+        render(CheckboxGroup, { props: { legend: "Letters", options, max: 1, value: ["a"], error: "Too many." } });
+        const said = hintOf(screen.getByRole("group", { name: "Letters" }));
+        expect(said).toContain("You can choose up to 1.");
+        expect(said.join(" ")).toContain("Too many.");
+    });
+
+    it("is not said when the limit holds nothing back: every box is ticked, or the rest were disabled anyway", () => {
+        const two = options.slice(0, 2);
+        render(CheckboxGroup, { props: { legend: "Letters", options: two, max: 2, value: two.map((option) => option.value) } });
+        expect(screen.getByRole("group", { name: "Letters" }).textContent).not.toContain("You can choose up to");
+        cleanup();
+        // Gamma is disabled by the app: the limit of two disables nothing more.
+        const lastOff = [...two, { value: "c", label: "Gamma", disabled: true }];
+        render(CheckboxGroup, { props: { legend: "Letters", options: lastOff, max: 2, value: ["a", "b"] } });
+        expect(screen.getByRole("group", { name: "Letters" }).textContent).not.toContain("You can choose up to");
+        cleanup();
+        render(CheckboxGroup, { props: { legend: "Letters", options, max: 1, value: ["a"], disabled: true } });
+        expect(screen.getByRole("group", { name: "Letters" }).textContent).not.toContain("You can choose up to");
+    });
+
+    it("the words are the app's: from strings, as a function of the limit; an empty string says nothing", () => {
+        render(CheckboxGroup, {
+            props: { legend: "Letters", options, max: 1, value: ["a"], strings: { maxHint: (max: number) => `Högst ${max}.` } },
+        });
+        const group = screen.getByRole("group", { name: "Letters" });
+        expect(hintOf(group)).toEqual(["Högst 1."]);
+        expect(group.textContent).not.toContain("You can choose");
+        cleanup();
+        render(CheckboxGroup, { props: { legend: "Letters", options, max: 1, value: ["a"], strings: { maxHint: () => "" } } });
+        expect(screen.getByRole("group", { name: "Letters" }).hasAttribute("aria-describedby")).toBe(false);
+    });
+});
