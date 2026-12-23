@@ -88,6 +88,7 @@
     ],
     "Modal": [
         "playwright/chaos.spec.ts",
+        "playwright/modal-long-content.spec.ts",
         "playwright/modal-presentation.spec.ts",
         "tests/modal-presentation.test.ts"
     ],
