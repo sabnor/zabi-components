@@ -136,8 +136,10 @@ Props, exports and string keys have the same kind of list:
 `tests/__snapshots__/public-surface.snap.json`, read by
 `tests/public-surface.test.ts` in `npm test`. It records every component with
 its prop names (props, snippets and callbacks, from the data `catalog.json` is
-written from), the keys of `exports` and of `bin` in `package.json`, and every
-key of `ZabiStrings`, the object `ZabiStringsProvider` takes. A recorded name
+written from), the keys of `exports` and of `bin` in `package.json`, every
+key of `ZabiStrings`, the object `ZabiStringsProvider` takes, every name each
+entry point exports (`entries`: values and types, read from the index files
+with the TypeScript checker) and every file under `dist/source` (`sources`). A recorded name
 that is gone from the source fails the test. A new name fails it too, until it
 is recorded:
 
@@ -218,27 +220,190 @@ tagged.
 latest version and where each dist-tag points. On 2026-12-22 it showed
 `latest: 9.1.0` and `next: 9.1.0`.
 
-**Publish in order.** Three publishes, in this order:
+**Publish in order.** Three publishes, in this order: 9.2.0, then a candidate
+of 10.0.0, then 10.0.0. The steps below are written for the state of the
+repository on 2026-12-23:
 
-1. **9.2.0**, with `npm run publish:npm`. It becomes `latest`.
-2. **10.0.0-rc.0**, a release candidate, with a tag of its own:
+- `main` is at 9.1.0, the version npm has.
+- Pull request #14 (branch `claude/trusting-cannon-bqy1bm`) is the 9.2.0
+  release.
+- `claude/release-10` is stacked on that branch. Its version is 10.0.0 and its
+  changelog already has the `[10.0.0]` heading.
+
+Step 0. Sign in, and register the names of the two bins.
+
+```sh
+npm login --registry https://registry.npmjs.org/
+npm whoami --registry https://registry.npmjs.org/
+```
+
+`npm whoami` has to print the account that owns `zabi-components`.
+
+`zabi-codemod` and `zabi-theme` are commands inside this package, and neither
+name is a package on npm (both answered 404 on 2026-12-22). `npx` followed by
+one of those names alone, in a project that does not have `zabi-components`
+installed, finds no local command and asks the registry for a package of that
+name. Whoever registers the name decides what runs on that machine. The docs
+give the form that names the package
+(`npx -p zabi-components@10 zabi-codemod v10 src`), and
+`tests/codemod-command.test.ts` keeps the bare codemod command out of them,
+but a reader can still type the short form. A placeholder package under each
+name, published from the account that owns `zabi-components`, closes that. It
+has a name, a version and a README, and no `bin`. Do this once, in an empty
+folder outside the repository, for each of the two names:
+
+```sh
+mkdir zabi-codemod && cd zabi-codemod
+npm init -y
+npm pkg set version=0.0.1 description="Placeholder. The zabi-codemod command is part of the zabi-components package."
+printf '%s\n' '# zabi-codemod' '' 'This name is reserved. The command is part of [zabi-components](https://www.npmjs.com/package/zabi-components):' '' '    npx -p zabi-components@10 zabi-codemod v10 src' > README.md
+npm publish --access public --registry https://registry.npmjs.org/
+cd ..
+```
+
+```sh
+mkdir zabi-theme && cd zabi-theme
+npm init -y
+npm pkg set version=0.0.1 description="Placeholder. The zabi-theme command is part of the zabi-components package."
+printf '%s\n' '# zabi-theme' '' 'This name is reserved. The command is part of [zabi-components](https://www.npmjs.com/package/zabi-components):' '' '    npx -p zabi-components zabi-theme' > README.md
+npm publish --access public --registry https://registry.npmjs.org/
+cd ..
+```
+
+`npm view zabi-codemod version` and `npm view zabi-theme version` then print
+`0.0.1`.
+
+Step 1. Publish 9.2.0.
+
+1. Merge pull request #14 into `main`. The site deploys from `main` (§ 5) and
+   shows 9.2.0 from that moment, so go on to the publish without a break.
+2. Get the merge commit and install from the lockfile:
+
+   ```sh
+   git checkout main
+   git pull origin main
+   npm ci
+   node -p "require('./package.json').version"
+   ```
+
+   The last command has to print `9.2.0`.
+
+3. Run the gates by hand. At this commit `prepublishOnly` only builds, so the
+   publish does not run them for you:
+
+   ```sh
+   npm run check
+   npm test
+   npm run test:themes
+   npm run test:e2e
+   npm run build:lib
+   ```
+
+   `git status` has to show nothing afterwards.
+
+4. Publish, then tag that commit:
+
+   ```sh
+   npm run publish:npm
+   git tag -a v9.2.0 -m "Release 9.2.0"
+   git push origin v9.2.0
+   ```
+
+   `npm view zabi-components version` now prints `9.2.0`.
+
+Step 2. Publish a candidate of 10.0.0 and try it in an app.
+
+1. Make a branch for the candidate from the release branch. It is thrown away
+   afterwards and never merged, so the release branch stays at `10.0.0`:
+
+   ```sh
+   git fetch origin
+   git switch -c rc/10.0.0-rc.0 origin/claude/release-10
+   npm ci
+   npm version 10.0.0-rc.0 --no-git-tag-version
+   git commit -am "chore: 10.0.0-rc.0"
+   ```
+
+2. Publish it with a tag of its own:
 
    ```sh
    npm publish --access public --registry https://registry.npmjs.org/ --tag next
    ```
 
-   Then try it in one real app that is on 9.2.0:
+   `--tag next` has to be typed: `publish:npm` has none, and without a tag the
+   candidate would become `latest` (recent versions of npm refuse to publish a
+   prerelease with no tag at all). `prepublishOnly` runs first, the same steps
+   as for a release (listed under Publishing below): it stops when the tree has
+   a change that is not in a commit, then runs `check`, `build:lib`, `test`,
+   `test:themes` and `test:codemod`. `build:lib` writes `10.0.0-rc.0` into
+   `dist/docs`, and `verify-build.js` checks it.
+
+3. Tag the candidate and push the tag. The branch itself does not have to be
+   pushed:
+
+   ```sh
+   git tag -a v10.0.0-rc.0 -m "Release 10.0.0-rc.0"
+   git push origin v10.0.0-rc.0
+   ```
+
+4. Try it in one real app that is on 9.2.0 and has no deprecation warnings
+   left, from that app's folder:
 
    ```sh
    npx -p zabi-components@next zabi-codemod v10 src --dry
    npx -p zabi-components@next zabi-codemod v10 src
    npm install zabi-components@next
+   npx -p zabi-components@next zabi-codemod v10 src --check
    ```
 
    The docs give the codemod command with `@10`, which does not match a
    prerelease; `@next` does, and only until 10.0.0 is out.
 
-3. **10.0.0**, with `npm run publish:npm`. It becomes `latest`.
+5. The candidate passes when the last command exits 0 and the app's own checks
+   (its type check, its tests, its build) pass on `@next`. Go through
+   "What looks different" in `docs/MIGRATING-10.md` in the running app as well.
+   If something fails because of the library, fix it on `claude/release-10`,
+   make a branch `rc/10.0.0-rc.1` from it in the same way and publish
+   `10.0.0-rc.1`. Repeat until a candidate passes.
+
+Step 3. Publish 10.0.0.
+
+1. On the release branch, before anything is merged, run the two checks that
+   the publish itself does not make final:
+
+   ```sh
+   git switch claude/release-10
+   git pull origin claude/release-10
+   npm ci
+   npm run test:e2e
+   npm publish --dry-run --access public --registry https://registry.npmjs.org/
+   ```
+
+   The dry run goes through `prepublishOnly` and lists the tarball without
+   sending it.
+
+2. If today is not the date under the `[10.0.0]` heading in `CHANGELOG.md`,
+   set it to today in a commit on the release branch.
+3. Merge the release pull request into `main` only when you are ready to
+   publish: the site shows 10.0.0 as soon as it is merged (§ 5).
+4. Publish at once, from the merge commit, then tag it:
+
+   ```sh
+   git checkout main
+   git pull origin main
+   npm ci
+   node -p "require('./package.json').version"
+   npm run publish:npm
+   git tag -a v10.0.0 -m "Release 10.0.0"
+   git push origin v10.0.0
+   ```
+
+   The version printed has to be `10.0.0`. Push the one tag by name, not
+   `--tags`: the candidate branches have left tags of their own, already
+   pushed, and any other local tag would go out with them.
+
+5. `npm view zabi-components version dist-tags` now shows `latest: 10.0.0`.
+   Remove the `next` tag (below) and delete the `rc/` branches.
 
 9.2.0 goes first because the way from 9 to 10 goes through it: every name
 10.0 removes is deprecated in 9.2.0 with its replacement next to it, and
@@ -251,24 +416,14 @@ release may change starts at 10.0.0 and does not cover a prerelease. A fault
 found in a candidate costs another candidate (`10.0.0-rc.1`); the same fault
 found after 10.0.0 costs a deprecation that is carried through two majors.
 
-**What a candidate means for the gates.** `prepublishOnly` runs the same steps
-for a prerelease as for a release, and nothing in it looks at the tag:
-
-- The version is set with `npm version 10.0.0-rc.0 --no-git-tag-version` and
-  committed, since the publish refuses a tree with changes. `build:lib` then
-  writes that version into `dist/docs`, and `verify-build.js` checks it.
-- Publish the candidate from the release branch, not from `main`. The site
-  prints `package.json`'s version (§ 5), and `10.0.0-rc.0` next to the install
-  command would send `npm install zabi-components` readers to a version
-  `latest` does not give them.
-- `--tag next` has to be typed: `publish:npm` has none, and without a tag the
-  candidate would become `latest` (recent versions of npm refuse to publish a
-  prerelease with no tag at all).
-- The changelog keeps its `[Unreleased]` heading for a candidate. It becomes
-  `[10.0.0]` in the commit that sets the version to `10.0.0`.
-- The surface snapshot is checked as usual. Record it again from nothing
-  (§ 2) in the commit that sets `10.0.0`, not in the candidate's: a name
-  taken out between the candidate and the release is the point of having one.
+The candidate is published from a branch of its own, not from `main` and not
+from the release branch. The site prints `package.json`'s version (§ 5), and
+`10.0.0-rc.0` next to the install command would send
+`npm install zabi-components` readers to a version `latest` does not give
+them. The surface snapshot (§ 2) was recorded from nothing in the commit that
+set `10.0.0`; when a name is taken out between a candidate and the release,
+record it from nothing once more in that commit, and not again after 10.0.0 is
+published.
 
 **An older line published after a newer one needs `--tag`.** `publish:npm` is
 `npm publish` with no `--tag`, and npm then moves `latest` to whatever was
@@ -299,25 +454,13 @@ prerelease:
 npm dist-tag rm zabi-components next --registry https://registry.npmjs.org/
 ```
 
-**Register the names of the two bins.** `zabi-codemod` and `zabi-theme` are
-commands inside this package, and neither name is a package on npm (both
-answered 404 on 2026-12-22). `npx` followed by one of those names alone, in a
-project that does not have `zabi-components` installed, finds no local command
-and asks the registry for a package of that name. Whoever registers the name
-decides what runs on that machine. The docs give the form that names the
-package (`npx -p zabi-components@10 zabi-codemod v10 src`), and
-`tests/codemod-command.test.ts` keeps the bare codemod command out of them,
-but a reader can still type the short form. Publishing a placeholder package
-under each name from the account that owns `zabi-components` closes that: a
-`package.json` with the name, a version and a README that points at
-`zabi-components`, and no `bin`.
-
 ### Publishing
 
 ```sh
-npm login --registry https://registry.npmjs.org/
 npm run publish:npm
 ```
+
+Sign in first (step 0 above).
 
 `prepublishOnly` runs before the tarball is made, in this order:
 
@@ -348,11 +491,12 @@ means no verified-build badge on npm.
 
 ```sh
 git tag -a v<version> -m "Release <version>"
-git push origin main --tags
+git push origin v<version>
 ```
 
-Nothing is triggered by the tag; it is for the record. A push to `main` does
-deploy the site (§ 5).
+Tag the commit that was published, and push that one tag by name. Nothing is
+triggered by the tag; it is for the record. A merge to `main` does deploy the
+site (§ 5).
 
 ## 5. Deploy the site
 
