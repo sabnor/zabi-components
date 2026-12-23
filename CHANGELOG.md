@@ -387,6 +387,15 @@ component looks, so they are made in 10.0.
   at the button now; scrolling the block still shows the rest.
 - **MultiSelect**: the open list could be scrolled with a mouse and not from the keyboard unless an option had
   focus; the listbox itself scrolls now, and it keeps its scroll position when the panel is placed again.
+- **MultiSelect and a loading Card in forced colours** (Windows high contrast). The active option of a MultiSelect
+  was drawn in the page's text colour on the `Highlight` fill, which can be dark on dark: its text and its tick
+  are `HighlightText` now, and an option that cannot be chosen is `GrayText`. A Card that is a button and is
+  `loading` has `GrayText` text there, as its comment said it had. In both the forced-colours class was losing to
+  the role class beside it (`text-headline`, `text-body`), which `zabi-components/css` holds outside the cascade
+  layers; it is now important, as in CommandPalette. The edge of the MultiSelect list and of an empty segment of
+  a segmented Progress are written the same way, with no change in what is drawn.
+  `tests/forced-colors-important.test.ts` reads every component for a forced-colours colour a role class would
+  beat.
 - **`zabi-theme --pin`: a role set for one mode keeps the pin in the other** (G9). With `--pin`, a role given to
   `--set-dark` only (`overrides.dark` in `createTheme()`) was left out of the light rule as well, so light fell back
   to the ramp step with no message; `--set-light` only did the same to a dark that takes the pin, and left a dark

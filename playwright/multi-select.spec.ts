@@ -11,8 +11,6 @@ import { gotoHydrated } from "./helpers/hydration";
  * in its own form with its own state, buttons that change the values from
  * outside, and the values, the last submit and every `onchange` printed as
  * text, so nothing here needs a hook on `window`.
- *
- * This spec has been type-checked but not run in this change.
  */
 
 test.use({ locale: "en-US" });
@@ -512,6 +510,60 @@ test.describe("MultiSelect: forced colours", () => {
         const highlighted = lab(page, "plain").getByRole("option", { name: "Stockholm" });
         await page.keyboard.press("ArrowDown");
         await expect(highlighted).toBeVisible();
+    });
+
+    test("the active option is Highlight with HighlightText, and the others keep the page's text colour", async ({ page }) => {
+        await page.emulateMedia({ forcedColors: "active" });
+        await open(page);
+        expect(await page.evaluate(() => matchMedia("(forced-colors: active)").matches)).toBe(true);
+        const input = field(page, "plain");
+        await input.click();
+        const list = lab(page, "plain").getByRole("listbox");
+        await expect(list).toBeVisible();
+        await page.keyboard.press("ArrowDown");
+        const activeId = await input.getAttribute("aria-activedescendant");
+        expect(activeId).toBeTruthy();
+
+        // What the system colours are here, read from an element that asks for them by name.
+        const system = await page.evaluate(() => {
+            const probe = document.createElement("span");
+            probe.style.forcedColorAdjust = "none";
+            document.body.append(probe);
+            const read = (name: string) => {
+                probe.style.color = name;
+                return getComputedStyle(probe).color;
+            };
+            const colours = { highlight: read("Highlight"), highlightText: read("HighlightText"), canvasText: read("CanvasText") };
+            probe.remove();
+            return colours;
+        });
+        expect(new Set(Object.values(system)).size).toBe(3);
+
+        const colours = (option: Locator) =>
+            option.evaluate((row) => ({
+                background: getComputedStyle(row).backgroundColor,
+                row: getComputedStyle(row).color,
+                label: getComputedStyle(row.querySelector("span")!).color,
+                // The tick of a chosen option is drawn with the row's colour.
+                tick: row.querySelector("svg") ? getComputedStyle(row.querySelector("svg")!).color : null,
+            }));
+
+        const active = list.locator(`[id="${activeId}"]`);
+        const activeColours = await colours(active);
+        expect(activeColours).toMatchObject({ background: system.highlight, row: system.highlightText, label: system.highlightText });
+        if (activeColours.tick !== null) expect(activeColours.tick).toBe(system.highlightText);
+
+        const other = list.locator(`[role="option"]:not([id="${activeId}"])`).first();
+        const otherColours = await colours(other);
+        expect(otherColours).toMatchObject({ row: system.canvasText, label: system.canvasText });
+        expect(otherColours.background).not.toBe(system.highlight);
+
+        // The panel's edge is the text colour, so the list can be told from the page under it.
+        const edge = await lab(page, "plain")
+            .locator("[data-multi-select-option]")
+            .first()
+            .evaluate((row) => getComputedStyle(row.closest("ul")!.parentElement!).borderTopColor);
+        expect(edge).toBe(system.canvasText);
     });
 });
 

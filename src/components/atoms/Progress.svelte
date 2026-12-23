@@ -139,7 +139,7 @@
                 <span
                     class="h-full flex-1 min-w-0 rounded-full {index < filled
                         ? 'bg-progress-fill forced-colors:bg-[Highlight]'
-                        : 'bg-progress-track border border-progress-track-border forced-colors:border-[CanvasText]'}"
+                        : 'bg-progress-track border border-progress-track-border forced-colors:border-[CanvasText]!'}"
                     aria-hidden="true"
                 ></span>
             {/each}

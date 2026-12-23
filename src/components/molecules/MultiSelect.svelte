@@ -657,7 +657,7 @@
                 class={cn(
                     // The list inside scrolls, not this box: the listbox is then the
                     // scrolling element, which the arrow keys of the field move through.
-                    "absolute inset-x-0 z-20 flex max-h-64 flex-col overflow-hidden rounded-control border border-border bg-surface-overlay shadow-lg forced-colors:border-[CanvasText]",
+                    "absolute inset-x-0 z-20 flex max-h-64 flex-col overflow-hidden rounded-control border border-border bg-surface-overlay shadow-lg forced-colors:border-[CanvasText]!",
                     fit.block === "top" ? "bottom-full mb-1" : "top-full mt-1",
                 )}
                 style:max-height={fit.maxHeight !== null ? `${fit.maxHeight}px` : undefined}
@@ -686,8 +686,11 @@
                             class={cn(
                                 "flex min-h-9 cursor-pointer items-center gap-2 px-3 py-2 text-sm text-headline pointer-coarse:min-h-11",
                                 picked && "font-medium",
-                                index === active && "bg-surface-overlay-hover forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]",
-                                blocked && "cursor-not-allowed text-action-disabled-text",
+                                // Forced colours: the active option is Highlight with HighlightText, and one
+                                // that cannot be chosen is GrayText. Important, because the role classes
+                                // (`text-headline`) are outside the layers and would win.
+                                blocked && "cursor-not-allowed text-action-disabled-text forced-colors:text-[color:GrayText]!",
+                                index === active && "bg-surface-overlay-hover forced-colors:bg-[Highlight] forced-colors:text-[color:HighlightText]!",
                             )}
                             onmousedown={(event) => event.preventDefault()}
                             onclick={() => toggle(option)}
