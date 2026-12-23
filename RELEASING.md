@@ -88,7 +88,9 @@ For each profile it runs these steps, and stops at the first that fails:
    a failed request fails it (`compat/sveltekit-2/tests/support.ts` lists the exceptions, each with its reason).
    Then what depends on SvelteKit: Pagination with `href` (navigation, cancelled and refused navigation, focus),
    an overlay that is open when the app navigates (scroll lock released, focus in the document), the fields in a
-   form with a form action (native, `use:enhance` through `Form`, and a plain `<form use:enhance>`), components
+   form with a form action (native, `use:enhance` through `Form`, and a plain `<form use:enhance>`),
+   `focusFirstInvalid` after an action that fails for two fields (with `error` as a list and `required="mark"`),
+   CommandPalette opened by its button and by its shortcut, narrowed by typing and a command run, components
    that draw a link navigating through the router, AppNavigation with the address from SvelteKit, and some pages
    with JavaScript off.
 6. **dev**: `vite dev`, the pages that use SvelteKit opened once. Every warning the server writes and every
@@ -103,7 +105,7 @@ flags are at the top of `compat/run.js`.
 **Why it is not in `prepublishOnly`.** It needs a browser and the registry, and `prepublishOnly` holds the gates
 that need neither. It also installs whatever the registry resolves that minute, so it can fail on a release of
 somebody else's package; that should stop a release when you have read why, not in the middle of `npm publish`.
-Both profiles together take about seven minutes on the machine this was written on. Run it before step 3, from the
+Both profiles together take five to seven minutes on the machine this was written on. Run it before step 3, from the
 commit you publish.
 
 **Versions: pinned, resolved again every run, and recorded.** The app's direct dependencies are exact versions

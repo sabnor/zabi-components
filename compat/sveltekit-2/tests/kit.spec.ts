@@ -8,7 +8,9 @@ import { gotoHydrated, markDocument, sameDocument, scrollLock, waitForHydration,
  *   Pagination with `href` on SvelteKit's navigation, the cases of playwright/pagination.spec.ts in the main
  *   repository that are about navigation and focus (they run there on SvelteKit 3);
  *   an overlay that is open when the app navigates;
- *   the fields in a form with a form action, with and without `use:enhance`;
+ *   the fields in a form with a form action, with and without `use:enhance`, and `focusFirstInvalid` after
+ *   an action that fails;
+ *   CommandPalette opened by its button and by its shortcut, narrowed by typing, and a command run;
  *   components that draw a link, which the router has to pick up;
  *   AppNavigation with the address from SvelteKit.
  */
@@ -288,6 +290,91 @@ test.describe("the fields in a form with a SvelteKit form action", () => {
         await expect(page.getByTestId("form-enhanced").getByText("Enter a name.")).toBeVisible();
         await expect(page.getByTestId("form-native").getByText("Enter a name.")).toHaveCount(0);
         expect(await sameDocument(page)).toBe(true);
+    });
+});
+
+test.describe("focusFirstInvalid after a form action that fails", () => {
+    test("each field shows the first message of its list, and focus goes to the first field that has one", async ({ page }, info) => {
+        const watched = await watch(page, "/kit/form");
+        await gotoHydrated(page, "/kit/form");
+        await markDocument(page);
+        const form = page.getByTestId("form-focus");
+        const name = form.getByLabel("Name");
+        const notes = form.getByLabel("Notes");
+        // required="mark": said to be required, and nothing for the browser to hold the form on.
+        await expect(name).toHaveAttribute("aria-required", "true");
+        expect(await name.evaluate((input) => (input as HTMLInputElement).required)).toBe(false);
+
+        await page.getByTestId("submit-focus").click();
+        await expect(page.getByTestId("result-saved")).toHaveText("false");
+        await expect(name).toHaveAttribute("aria-invalid", "true");
+        await expect(notes).toHaveAttribute("aria-invalid", "true");
+        await expect(form.getByText("Enter a name.")).toBeVisible();
+        await expect(form.getByText("A name has at least two letters.")).toHaveCount(0);
+        await expect(form.getByText("Enter a note.")).toBeVisible();
+        await expect(page.getByTestId("focus-moved")).toHaveText("true");
+        await expect(name).toBeFocused();
+
+        // With the first field mended, the next failure puts focus on the one that is left.
+        await name.fill("Ada");
+        await page.getByTestId("submit-focus").click();
+        await expect(name).not.toHaveAttribute("aria-invalid", "true");
+        await expect(notes).toBeFocused();
+        await expect(name).toHaveValue("Ada");
+
+        await notes.fill("A window seat");
+        await page.getByTestId("submit-focus").click();
+        await expect(page.getByTestId("result-saved")).toHaveText("true");
+        expect(JSON.parse((await page.getByTestId("result-values").textContent())!)).toMatchObject({ name: "Ada", notes: "A window seat", via: "focus" });
+        expect(await sameDocument(page), "enhance keeps the document").toBe(true);
+        watched.expectClean(info);
+    });
+});
+
+test.describe("CommandPalette", () => {
+    const ROUTE = "/components/CommandPalette";
+    const opener = (page: Page) => page.getByRole("button", { name: "Open command palette" });
+    const palette = (page: Page) => page.getByRole("dialog", { name: "Command palette" });
+    const field = (page: Page) => palette(page).getByRole("combobox", { name: "Search commands" });
+
+    test("opens with focus in its field, narrows the list as text is typed, and runs the command on Enter", async ({ page }, info) => {
+        const watched = await watch(page, ROUTE);
+        await gotoHydrated(page, ROUTE);
+        await opener(page).click();
+        await expect(palette(page)).toBeVisible();
+        await expect(field(page)).toBeFocused();
+        await expect(palette(page).getByRole("option")).toHaveCount(6);
+
+        // A keyword of one command, in another case.
+        await page.keyboard.type("SHARE");
+        await expect(palette(page).getByRole("option")).toHaveCount(1);
+        await expect(palette(page).getByRole("option", { name: "Invite a traveller" })).toBeVisible();
+        const active = await field(page).getAttribute("aria-activedescendant");
+        expect(active).toBeTruthy();
+        await expect(palette(page).locator(`[id="${active}"]`)).toContainText("Invite a traveller");
+
+        await page.keyboard.press("Enter");
+        await expect(palette(page)).toHaveCount(0);
+        await expect(page.getByTestId("command-palette-demo-last")).toHaveText("Invite a traveller");
+        await expect(opener(page)).toBeFocused();
+        // Closed, the page scrolls again.
+        await expect.poll(async () => (await scrollLock(page)).attribute).toBeNull();
+        watched.expectClean(info);
+    });
+
+    test("the shortcut opens it, and Escape clears the text and then closes it", async ({ page }) => {
+        await gotoHydrated(page, ROUTE);
+        await page.locator("body").click({ position: { x: 5, y: 5 } });
+        await page.keyboard.press("Control+k");
+        await expect(palette(page)).toBeVisible();
+        await expect(field(page)).toBeFocused();
+        await page.keyboard.type("zzz");
+        await expect(palette(page).getByRole("option")).toHaveCount(0);
+        await page.keyboard.press("Escape");
+        await expect(palette(page)).toBeVisible();
+        await expect(field(page)).toHaveValue("");
+        await page.keyboard.press("Escape");
+        await expect(palette(page)).toHaveCount(0);
     });
 });
 

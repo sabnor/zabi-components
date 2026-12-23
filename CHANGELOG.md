@@ -785,7 +785,9 @@ component looks, so they are made in 10.0.
   in Chromium, and a console error, a hydration warning, an uncaught exception or a failed request fails the
   run; and what depends on SvelteKit is tried in the browser: Pagination with `href`, an overlay that is open
   when the app navigates, the fields in a form with a form action (native, through `Form`, and with a plain
-  `<form use:enhance>`), components that draw a link, AppNavigation, and some pages with JavaScript off. Not checked on SvelteKit 2: keyboard handling,
+  `<form use:enhance>`), `focusFirstInvalid` after a form action that fails, with `error` as a list and
+  `required="mark"`, CommandPalette opened, narrowed and run, components that draw a link, AppNavigation, and
+  some pages with JavaScript off. Not checked on SvelteKit 2: keyboard handling,
   layout at each width, themes, contrast and accessibility rules, since the browser tests and the axe scan run
   on SvelteKit 3 only. The gate opens each example and presses a control or two and does not walk through every
   prop, it runs in Chromium on Node 22 with npm, and versions between the two sets are not installed.

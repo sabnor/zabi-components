@@ -1,7 +1,9 @@
 <script lang="ts">
     import { enhance } from "$app/forms";
+    import type { SubmitFunction } from "@sveltejs/kit";
+    import { tick } from "svelte";
     import { fromAction } from "svelte/attachments";
-    import { Button, Checkbox, CheckboxGroup, Form, Input, NumberField, RadioGroup, Select, Textarea } from "zabi-components";
+    import { Button, Checkbox, CheckboxGroup, Form, Input, NumberField, RadioGroup, Select, Textarea, focusFirstInvalid } from "zabi-components";
     import type { ActionData } from "./$types";
 
     /**
@@ -11,10 +13,27 @@
      * `Form` with `use:enhance` handed over as an attachment (an action cannot be put on a component), and a
      * plain `<form use:enhance>` around the same fields. `enhance` updates `form` without loading the page
      * again; the counter below is kept only when that is so.
+     *
+     * A fourth form is the one of the validation guide, cut down: its action can fail for two fields, each with
+     * a list of messages, and once `form` holds the answer `focusFirstInvalid` moves focus to the first field
+     * that shows one. Its Name is `required="mark"`: said to be required, with no native `required`.
      */
     let { form }: { form: ActionData } = $props();
 
     let renders = $state(0);
+
+    /** What focusFirstInvalid returned after the last failed submit of the fourth form. */
+    let moved = $state("");
+    const focusAfterFailure: SubmitFunction = ({ formElement }) => {
+        return async ({ result, update }) => {
+            await update();
+            if (result.type === "failure") {
+                await tick();
+                moved = String(focusFirstInvalid(formElement));
+            }
+        };
+    };
+    const ofFocus = $derived(form?.values?.via === "focus" ? form : null);
     const roles = [
         { value: "admin", label: "Admin" },
         { value: "member", label: "Member" },
@@ -66,6 +85,16 @@
         <form method="post" action="?/save" novalidate class="space-y-4" data-testid="form-plain" use:enhance>
             {@render fields("plain")}
         </form>
+    </section>
+
+    <section aria-label="A form that moves focus to the first field with an error">
+        <form method="post" action="?/save" novalidate class="space-y-4" data-testid="form-focus" use:enhance={focusAfterFailure}>
+            <input type="hidden" name="via" value="focus" />
+            <Input label="Name" name="name" required="mark" value={ofFocus?.values.name ?? ""} error={ofFocus?.errors?.name} />
+            <Textarea label="Notes" name="notes" value={ofFocus?.values.notes ?? ""} error={ofFocus?.errors?.notes} />
+            <Button type="submit" data-testid="submit-focus">Save</Button>
+        </form>
+        <p>focusFirstInvalid returned <output data-testid="focus-moved">{moved}</output></p>
     </section>
 
     {#if form}
