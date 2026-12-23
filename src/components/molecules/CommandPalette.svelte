@@ -258,46 +258,69 @@
         open = false;
     }
 
+    /** The pointer over a command makes it the active one. */
+    function point(item: T) {
+        if (!item.disabled && chosenId !== item.id) chosenId = item.id;
+    }
+
     function closeFromButton() {
         open = false;
         onclose?.({ reason: "close-button" });
     }
 </script>
 
+{#snippet optionContent(item: T)}
+    {@const Icon = item.icon}
+    {#if Icon}
+        <span class={cn("shrink-0", !item.disabled && "text-description")} aria-hidden="true">
+            <Icon size={16} />
+        </span>
+    {/if}
+    <span class="min-w-0 flex-1 break-words" data-command-label>{item.label}</span>
+    {#if item.hint}
+        <span class={cn("shrink-0 text-xs", !item.disabled && "text-description")} data-command-hint>{item.hint}</span>
+    {/if}
+{/snippet}
+
 {#snippet option(item: T)}
     {@const index = positions.get(item.id) ?? 0}
     {@const isActive = index === activeIndex}
-    {@const Icon = item.icon}
-    <!-- Focus stays in the field: the option is pressed, never focused, and the keys are the field's. -->
-    <!-- svelte-ignore a11y_click_events_have_key_events -->
-    <svelte:element
-        this={item.href ? "a" : "div"}
-        id={optionId(index)}
-        role="option"
-        href={item.href && !item.disabled ? item.href : undefined}
-        tabindex={item.href ? -1 : undefined}
-        aria-selected={isActive}
-        aria-disabled={item.disabled ? "true" : undefined}
-        class={cn(
-            "flex min-h-10 items-center gap-3 rounded-control px-3 py-2 text-start text-sm no-underline pointer-coarse:min-h-11",
-            item.disabled ? "cursor-not-allowed text-action-disabled-text" : "cursor-pointer text-body",
-            isActive && "bg-surface-active text-headline forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]",
-        )}
-        onclick={(event: MouseEvent) => run(item, event)}
-        onpointermove={() => {
-            if (!item.disabled && chosenId !== item.id) chosenId = item.id;
-        }}
-    >
-        {#if Icon}
-            <span class={cn("shrink-0", !item.disabled && "text-description")} aria-hidden="true">
-                <Icon size={16} />
-            </span>
-        {/if}
-        <span class="min-w-0 flex-1 break-words" data-command-label>{item.label}</span>
-        {#if item.hint}
-            <span class={cn("shrink-0 text-xs", !item.disabled && "text-description")} data-command-hint>{item.hint}</span>
-        {/if}
-    </svelte:element>
+    {@const classes = cn(
+        "flex min-h-10 items-center gap-3 rounded-control px-3 py-2 text-start text-sm no-underline pointer-coarse:min-h-11",
+        item.disabled ? "cursor-not-allowed text-action-disabled-text" : "cursor-pointer text-body",
+        isActive && "bg-surface-active text-headline forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]",
+    )}
+    <!-- Focus stays in the field: the option is pressed, never focused, and the keys are the field's.
+    One branch per tag: a dynamic element is taken out and put back when the page hydrates. -->
+    {#if item.href}
+        <!-- svelte-ignore a11y_click_events_have_key_events -->
+        <a
+            id={optionId(index)}
+            role="option"
+            href={item.disabled ? undefined : item.href}
+            tabindex={-1}
+            aria-selected={isActive}
+            aria-disabled={item.disabled ? "true" : undefined}
+            class={classes}
+            onclick={(event: MouseEvent) => run(item, event)}
+            onpointermove={() => point(item)}
+        >
+            {@render optionContent(item)}
+        </a>
+    {:else}
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
+        <div
+            id={optionId(index)}
+            role="option"
+            aria-selected={isActive}
+            aria-disabled={item.disabled ? "true" : undefined}
+            class={classes}
+            onclick={(event: MouseEvent) => run(item, event)}
+            onpointermove={() => point(item)}
+        >
+            {@render optionContent(item)}
+        </div>
+    {/if}
 {/snippet}
 
 <Modal
