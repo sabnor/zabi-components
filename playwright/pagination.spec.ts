@@ -631,4 +631,22 @@ test.describe("Pagination with href keeps focus after a SvelteKit navigation, wi
         await expect(page.getByTestId("nav-data-page")).toHaveText("5");
         await expect(navControl(page).locator(":focus")).toHaveCount(0);
     });
+
+    test("Back after the navigation: focus is not pulled back to the pressed link, which is no longer current", async ({
+        page,
+    }) => {
+        await gotoNavLab(page, "unbound");
+        const pressed = pageOf(navControl(page), 5);
+        await pressed.focus();
+        await page.keyboard.press("Enter");
+        await expect(page.getByTestId("nav-data-page")).toHaveText("5");
+        await expect(pressed).toBeFocused();
+        // The browser's own Back: no key and no pointer reaches the page.
+        await page.goBack();
+        await expect(page.getByTestId("nav-data-page")).toHaveText("3");
+        await expect(currentOf(navControl(page))).toHaveAttribute("data-page", "3");
+        // Past anything the component could still do about it.
+        await page.waitForTimeout(300);
+        await expect(navControl(page).locator(":focus")).toHaveCount(0);
+    });
 });

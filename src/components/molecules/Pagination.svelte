@@ -88,6 +88,14 @@
          * `<nav>`, and win): SvelteKit 2 then resets it, and the component
          * leaves it where it was put, on any router.
          *
+         * Only the navigation the press started is mended. The press is over
+         * once the page it asked for is shown, when the person presses a
+         * pointer or a key (other than a bare modifier such as Shift), or
+         * after 10 seconds without a new page (a cancelled or failed
+         * navigation). Focus a router resets after that is left where the
+         * router put it: after the browser's Back button, for instance, or
+         * after a navigation that took longer than 10 seconds.
+         *
          * Loading. The page changes only when the new data has arrived, so
          * show that something is loading yourself, and say it, but only
          * once it has lasted about 300 ms (a quick navigation should not
@@ -235,30 +243,89 @@
      * position, which is not wanted here. So the component puts focus back
      * itself, whatever the router is.
      *
-     * From a plain press on a link until the person next presses a key or a
-     * pointer anywhere: when focus leaves the row and lands on `<body>`, it
-     * goes back to the control that was pressed, or to the current page when
-     * that control is gone or unavailable (Next, on the last page). Without
-     * scrolling: where the page scrolls to is the router's to decide. Focus
-     * that went to anything else is left there, and so is focus on `<body>`
-     * when the app opted out (`data-sveltekit-keepfocus="off"`).
+     * While a press is watched: when focus leaves the row and lands on
+     * `<body>`, it goes back to the control that was pressed, or to the
+     * current page when that control is gone or unavailable (Next, on the
+     * last page). Without scrolling: where the page scrolls to is the
+     * router's to decide. Focus that went to anything else is left there, and
+     * so is focus on `<body>` when the app opted out
+     * (`data-sveltekit-keepfocus="off"`).
+     *
+     * A plain press on a link is watched until the first of:
+     * - the person presses a pointer anywhere, or a key that moves focus or
+     *   does something (not a bare modifier): what happens next is theirs;
+     * - focus was put back, or went elsewhere;
+     * - the navigation has landed: the shown page changed, and the router has
+     *   had the rest of that task and the next one to reset focus (SvelteKit
+     *   draws the page first and resets focus after it, in the same task; a
+     *   router that resets first was mended already). A reset later than
+     *   that with no input in between, such as the one after the browser's
+     *   Back button, belongs to another navigation: the pressed link is not
+     *   the current page then;
+     * - `PRESS_LIMIT` has passed and the page never changed: the navigation
+     *   was cancelled or failed, and a blur long afterwards is not its doing.
      */
     let pressed: HTMLElement | null = null;
+    /** The page shown when the press was made: another one means the navigation has landed. */
+    let pressedOn = 0;
+    let pressTimer: ReturnType<typeof setTimeout> | undefined;
+    /** How long a press waits for its page. A navigation slower than this leaves focus where the router put it. */
+    const PRESS_LIMIT = 10_000;
+
+    /** Keys that leave focus and the page as they are: held for a shortcut, or doing nothing here. */
+    function isInput(event: KeyboardEvent) {
+        const key = event.key;
+        // A character, with or without a modifier held.
+        if (key.length === 1) return true;
+        return (
+            key === "Tab" ||
+            key === "Enter" ||
+            key === "Escape" ||
+            key === "Home" ||
+            key === "End" ||
+            key === "PageUp" ||
+            key === "PageDown" ||
+            key === "Spacebar" ||
+            key.startsWith("Arrow")
+        );
+    }
+
+    function unwatchOnKey(event: KeyboardEvent) {
+        if (isInput(event)) unwatchFocus();
+    }
 
     function unwatchFocus() {
         if (!pressed) return;
         pressed = null;
+        clearTimeout(pressTimer);
+        pressTimer = undefined;
         document.removeEventListener("pointerdown", unwatchFocus, true);
-        document.removeEventListener("keydown", unwatchFocus, true);
+        document.removeEventListener("keydown", unwatchOnKey, true);
     }
 
     function watchFocus(control: HTMLElement) {
         unwatchFocus();
         pressed = control;
+        pressedOn = shown;
+        pressTimer = setTimeout(unwatchFocus, PRESS_LIMIT);
         // What the person does next is theirs: a press elsewhere or Tab moves focus on purpose.
         document.addEventListener("pointerdown", unwatchFocus, true);
-        document.addEventListener("keydown", unwatchFocus, true);
+        document.addEventListener("keydown", unwatchOnKey, true);
     }
+
+    $effect(() => {
+        // After the new page is drawn. `pressed` is not state: only the page brings this here.
+        const now = shown;
+        if (!pressed || now === pressedOn) return;
+        pressedOn = now;
+        clearTimeout(pressTimer);
+        // Two timers, not one: a reset the router left for the next task was queued after this
+        // effect ran, so it comes after the first timer and before the second.
+        const landedFor = pressed;
+        pressTimer = setTimeout(() => {
+            if (pressed === landedFor) pressTimer = setTimeout(unwatchFocus, 0);
+        }, 0);
+    });
 
     onDestroy(unwatchFocus);
 

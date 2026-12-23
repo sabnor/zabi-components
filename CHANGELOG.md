@@ -381,6 +381,8 @@ component looks, so they are made in 10.0.
   focus itself is left alone, and a function that returns `false` no longer ends on the trigger. A Dropdown whose
   menu is closed (never opened, or closed in an earlier turn) does none of this when it is destroyed with focus
   on its trigger: the chain is walked on destroy only when the menu is open then, or was closed in the same turn.
+  A row removed in a later turn than the close (an item that awaits a delete) is not covered, with `null`
+  either: `returnFocus` applies at the close only, so name a target that outlives the row or move focus yourself.
 - **LineChart, BarChart**: a chart whose values are all the same number at or above 2^53, or a single such value,
   never finished drawing its value axis and hung the page. The axis has at most twelve ticks.
 - **LineChart, BarChart in forced colours** (Windows high contrast): the line at the foot of the value axis is drawn in the text
@@ -414,7 +416,12 @@ component looks, so they are made in 10.0.
   `data-sveltekit-reset="false"`, would have kept the scroll position as well. Focus that went anywhere else is
   left there, and so is focus that the person moved with a key or a press after the link.
   `data-sveltekit-keepfocus="off"` on `Pagination` still means "do not keep focus", on both versions. On
-  SvelteKit 2 nothing changes: the attribute is still set, and focus never leaves the link.
+  SvelteKit 2 the attribute is still set and focus never leaves the link, so there is nothing to put back for the
+  navigation the press started. Only that navigation is mended, on either version: the press is over once the
+  page it asked for is shown, when the person presses a pointer or a key that moves focus or does something (a
+  bare Shift, Control, Alt or Meta does not end it), or after 10 seconds without a new page (a cancelled or
+  failed navigation). A focus reset after that, such as the one after the browser's Back button, is left where
+  the router put it, and so is the reset of a navigation that took longer than 10 seconds.
 - **ColorPicker, Dropdown and SortableList did not compile on a fresh install of Svelte 5.43.8 to 5.56.3**, which
   the peer range allows. Each had a function with an optional parameter (`event?: MouseEvent`); those versions of
   Svelte, with the `esrap` 2.3 or newer that npm installs for them today, leave the question mark in the output,
@@ -725,7 +732,7 @@ component looks, so they are made in 10.0.
 - `vitest.config.ts` resolves the Testing Library setup file from the config file, so the tests run from a git
   worktree that has its own `node_modules`.
 - Vitest 4.1.12 (was 3.2), which clears the `@vitest/mocker` and `tinypool` advisories `npm audit` reported for
-  the development tools. The same 294 test files and 6463 tests run. `package-lock.json` was written with npm 11;
+  the development tools. The tests pass as before. `package-lock.json` was written with npm 11;
   npm 10.9 installs from it with `npm ci` but cannot resolve the change itself.
 
 ## [9.2.0] - 2026-12-22
