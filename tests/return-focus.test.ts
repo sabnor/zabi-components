@@ -545,6 +545,31 @@ describe("Dropdown returnFocus", () => {
         expect(document.activeElement).toBe(document.body);
     });
 
+    it("destroyed with focus on a trigger whose menu was never opened: the chain is not walked", async () => {
+        const target = vi.fn(() => screen.getByTestId("next-row"));
+        render(DropdownReturnFocusHarness, { returnFocus: target } as never);
+        trigger().focus();
+        // Without moving focus: the row goes while the trigger has it.
+        await fireEvent.click(screen.getByTestId("remove-row"));
+        await waitFor(() => expect(screen.queryByTestId("row")).toBeNull());
+        await settle();
+        expect(target).not.toHaveBeenCalled();
+        expect(document.activeElement).toBe(document.body);
+    });
+
+    it("destroyed with the menu open and focus on its trigger: the chain is walked", async () => {
+        const target = vi.fn(() => screen.getByTestId("next-row"));
+        const user = await openMenu({ returnFocus: target });
+        trigger().focus();
+        expect(screen.queryByRole("menu")).not.toBeNull();
+        await fireEvent.click(screen.getByTestId("remove-row"));
+        await waitFor(() => expect(screen.queryByTestId("row")).toBeNull());
+        await settle();
+        void user;
+        expect(target).toHaveBeenCalledTimes(1);
+        expect(document.activeElement).toBe(screen.getByTestId("next-row"));
+    });
+
     /**
      * "Delete" in a row menu removes the row, and the Dropdown with it: there
      * is no close for it to act on, so it restores as it is destroyed.

@@ -74,3 +74,5 @@
 <output data-testid="state">{isOpen ? "open" : "closed"}</output>
 <button type="button" data-testid="next-row">Next row</button>
 <button type="button" bind:this={elsewhere}>Elsewhere</button>
+<!-- Something other than the menu removes the row: a list that reloads, a filter. -->
+<button type="button" data-testid="remove-row" onclick={() => (rowThere = false)}>Remove the row</button>

@@ -357,7 +357,8 @@ component looks, so they are made in 10.0.
 - **Dropdown `returnFocus` when the chosen item removes the row the menu is in.** The Dropdown is destroyed with
   the row, so nothing restored focus and a `returnFocus` function was never called: focus fell to `<body>`. The
   chain is walked as the Dropdown is destroyed, once the row has left the page. In a sheet, a handler that moved
-  focus itself is left alone, and a function that returns `false` no longer ends on the trigger.
+  focus itself is left alone, and a function that returns `false` no longer ends on the trigger. A Dropdown whose
+  menu was never opened does none of this when it is destroyed with focus on its trigger.
 - **LineChart, BarChart**: a chart whose values are all the same number at or above 2^53, or a single such value,
   never finished drawing its value axis and hung the page. The axis has at most twelve ticks.
 - **LineChart, BarChart in forced colours** (Windows high contrast): the line at the foot of the value axis is drawn in the text

@@ -549,7 +549,15 @@
      * followed while it is alive, with the trigger and the ancestors it had.
      * With `returnFocus`, the same walk is done once the page has been
      * updated, if focus was left nowhere. A sheet does this itself.
+     *
+     * Only for a menu that is open, or has been since the component mounted:
+     * a row that goes while focus is on a trigger nobody pressed is not this
+     * menu closing, and its `returnFocus` has nothing to say about it.
      */
+    let openedInThisLifetime = false;
+    $effect.pre(() => {
+        if (open) openedInThisLifetime = true;
+    });
     let focusInside = false;
     let openerInside: ReturnType<typeof rememberOpener> = null;
     $effect(() => {
@@ -577,6 +585,7 @@
     onDestroy(() => {
         const target = returnFocusTo;
         if (target === undefined || !focusInside || closedFromSheet) return;
+        if (!openedInThisLifetime) return;
         const opener = openerInside;
         queueMicrotask(() => {
             const active = document.activeElement;
