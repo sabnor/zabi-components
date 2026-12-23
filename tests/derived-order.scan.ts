@@ -9,8 +9,24 @@ import { parse } from "svelte/compiler";
  * a `$derived(expression)` or a `$derived.by(() => …)`. A function is not:
  * `const f = () => later` reads `later` when it is called. So what a value
  * reads is what its expression names, and what the top-level functions it
- * names read in turn, whether or not this run would call them. The scan does
- * not follow a function passed to an effect, a context or a callback.
+ * names read in turn, whether or not this run would call them.
+ *
+ * What the scan does not follow, so a read through one of these is not found:
+ *
+ *   - a function passed to an effect, a context or a callback;
+ *   - a getter or a method of an object literal: `const box = { get value()
+ *     { return later; } }` followed by `const now = box.value` reads `later`
+ *     too early and is not reported, since `box.value` names only `box`;
+ *   - a class: a field's initialiser, the constructor and the methods of a
+ *     class declared in the script, run by `new Name()` or a call on what it
+ *     gives;
+ *   - a function reached through anything but its own top-level name: one
+ *     held in an object or an array, returned by another function, or
+ *     imported from another file.
+ *
+ * The components keep to plain names for what the script works out while it
+ * is set up; the compatibility gate renders every one of them on the lowest
+ * Svelte the package allows and is the check for the rest.
  */
 
 type Node = { type: string; start: number; [key: string]: unknown };
@@ -165,7 +181,7 @@ export function readsBeforeDeclared(source: string, file: string): OrderFinding[
                 const label = declared(declarator.id as Node).join(", ");
                 const rune = calleeName(init);
                 if (rune === "$derived" || rune === "$derived.by") {
-                    // Svelte before 5.44 works a derived out where it is declared when it renders on the server.
+                    // Svelte before 5.52.0 works a derived out where it is declared when it renders on the server.
                     for (const argument of init.arguments as Node[]) check(index, label, declarator, argument, true);
                 } else check(index, label, declarator, init, false);
                 // A default in the pattern (`let { a = later } = $props()`) is worked out with it.

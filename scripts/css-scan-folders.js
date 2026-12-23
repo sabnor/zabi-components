@@ -6,7 +6,7 @@
  * versions have carried those classes and an app may use one, so they stay. The folders
  * named here were added to the repository after 9.1.0 and are neither the library nor the
  * site: no published file ever held a class that only they use, and none should start to.
- * tests/css-scan-folders.test.ts fails when the repository gains a top-level folder that
+ * tests/theme-output.test.js (`npm run test:themes`) fails when the repository gains a top-level folder that
  * is in neither list, and when a class used only in examples/ is in the built file.
  *
  * Only this build takes the lines. The site and Storybook read src/app.css as it is, so
