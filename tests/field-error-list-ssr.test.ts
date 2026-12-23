@@ -40,3 +40,27 @@ describe.each(formFields.filter((field) => field.error).map((field) => [field.na
         expect(empty).not.toMatch(/role="alert"|aria-invalid="true"|data-invalid="true"/);
     });
 });
+
+/**
+ * A value that is neither a text nor a list of texts threw "error is not
+ * iterable" while the field rendered: a 500 for the whole page. It is no
+ * error now. See tests/field-error-list.test.ts for the warning.
+ */
+describe.each(formFields.filter((field) => field.error).map((field) => [field.name, field] as const))("%s on the server: an error that is not a text or a list", (_name, field) => {
+    it.each([
+        ["the object of a nested field", { _errors: [FIRST] }],
+        ["true", true],
+        ["a list of objects", [{ message: FIRST }]],
+    ])("%s renders as no error does", (_kind, given) => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        try {
+            const none = body(field.component, { ...field.props });
+            const odd = body(field.component, { ...field.props, error: given });
+            expect(odd).toBe(none);
+            expect(odd).not.toContain(FIRST);
+            expect(odd).not.toMatch(/role="alert"|aria-invalid="true"|data-invalid="true"/);
+        } finally {
+            warn.mockRestore();
+        }
+    });
+});

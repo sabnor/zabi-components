@@ -723,6 +723,9 @@ component looks, so they are made in 10.0.
   Select, Combobox, MultiSelect, NumberField, CodeField, DateField, TimeField, MonthField, DateRangeField,
   PickerField, Checkbox, Radio, Toggle, CheckboxGroup, RadioGroup, SegmentedControl, Rating, ChipGroup, FileUpload
   and FormField.
+  A value that is neither a text nor a list (the object of a nested field, `{ _errors: [...] }`, or `true` from
+  untyped code) is no error, and a dev build says what the prop takes; in a list,
+  only the texts count. The field renders either way, in the browser and on the server.
 - **`required="mark"`**, on every field that takes `required`: the field says it is required, with
   `aria-required="true"` and the asterisk where it draws one, and has no native `required` attribute. The browser
   then holds nothing and shows no message of its own, and the field shows none of its own for a missing value

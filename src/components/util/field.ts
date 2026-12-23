@@ -6,6 +6,7 @@
  */
 
 import type { SemanticVariant } from "../types/variants.js";
+import { isDevBuild } from "./app-shell.js";
 
 /**
  * What a field's `error` prop takes: one message, or the list a validation
@@ -19,11 +20,30 @@ import type { SemanticVariant } from "../types/variants.js";
  */
 export type FieldError = string | readonly string[];
 
-/** The one message a field shows for its `error`: the string, or the first message of a list that is not empty. `""` when there is none. */
+/**
+ * The one message a field shows for its `error`: the string, or the first
+ * text of a list that is not empty. `""` when there is none.
+ *
+ * Untyped code passes other things: the object a validation library gives
+ * for a nested field (`{ _errors: [...] }`), `true`, a number. None of them
+ * is a message, so each is no error, and a dev build says what the prop
+ * takes. In a list, only the texts count: an object or `undefined` among
+ * them is passed over.
+ */
 export function firstFieldError(error: FieldError | null | undefined): string {
     if (typeof error === "string") return error;
-    if (!error) return "";
-    for (const message of error) if (message) return message;
+    const given: unknown = error;
+    if (Array.isArray(given)) {
+        for (const message of given) if (typeof message === "string" && message) return message;
+        return "";
+    }
+    // `false`, `0` and `null` are how untyped code says "no error".
+    if (given && isDevBuild()) {
+        const kind = given === true ? "true" : typeof given === "object" ? "an object" : `a ${typeof given}`;
+        console.warn(
+            `[zabi-components] "error" takes a text or a list of texts, and was given ${kind}: no error is shown. For a nested field of a validation library, pass its list of messages (\`errors.field?._errors\`).`,
+        );
+    }
     return "";
 }
 
