@@ -453,9 +453,15 @@
         -webkit-tap-highlight-color: transparent;
     }
 
-    /* A step that is a link looks as a step that is a button: the label is underlined under the pointer. */
+    /* A step that is a link says so at rest, on every pointer: its label is underlined, the marker is not. */
     a.stepper-body {
         text-decoration: none;
+    }
+
+    a.stepper-body .stepper-label {
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.2em;
     }
 
     /*
@@ -618,6 +624,11 @@
         border-radius: var(--radius-control);
     }
 
+    /* The focus ring of a link step is drawn round its box: 8px keeps it clear of the last letter. */
+    .stepper[data-orientation="vertical"] a.stepper-body {
+        padding-inline-end: 8px;
+    }
+
     /* From 4px under this marker to 4px over the next one, which stands
        half the difference between the row and the marker into its own step. */
     .stepper[data-orientation="vertical"] .stepper-connector {
@@ -643,9 +654,13 @@
             --zabi-stepper-fill: var(--color-action-primary-hover);
         }
 
-        button.stepper-body:hover .stepper-label,
-        a.stepper-body:hover .stepper-label {
+        button.stepper-body:hover .stepper-label {
             text-decoration: underline;
+        }
+
+        /* Underlined already: under the pointer the line is heavier. */
+        a.stepper-body:hover .stepper-label {
+            text-decoration-thickness: 2px;
         }
     }
 

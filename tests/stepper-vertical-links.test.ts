@@ -183,3 +183,19 @@ describe("Stepper, steps that are links", () => {
         expect(list().tagName).toBe("OL");
     });
 });
+
+describe("a step that is a link, at rest", () => {
+    it("is underlined without a pointer over it, and its focus ring clears the text in a column", async () => {
+        const { readFileSync } = await import("node:fs");
+        const source = readFileSync("src/components/molecules/Stepper.svelte", "utf8");
+        const style = source.slice(source.indexOf("<style>"));
+        const hover = style.slice(style.indexOf("@media (hover: hover)"));
+        const rest = style.slice(0, style.indexOf("@media (hover: hover)"));
+        // The cue is outside the hover query: a touch screen has it too.
+        expect(rest).toMatch(/a\.stepper-body \.stepper-label \{\s*text-decoration: underline;/);
+        // A button step is still underlined under the pointer only.
+        expect(rest).not.toMatch(/button\.stepper-body \.stepper-label \{\s*text-decoration: underline;/);
+        expect(hover).toMatch(/button\.stepper-body:hover \.stepper-label \{\s*text-decoration: underline;/);
+        expect(rest).toMatch(/\[data-orientation="vertical"\] a\.stepper-body \{\s*padding-inline-end: 8px;/);
+    });
+});
