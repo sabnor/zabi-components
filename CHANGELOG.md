@@ -49,9 +49,9 @@ Whenever token or CSS import API surface changes, include:
 
 - The checks and tests now run on SvelteKit 3 only (3.7, with Vite 8 and TypeScript 6): the development tools
   moved there to clear the SvelteKit advisories `npm audit` reported, and no patched 2.x exists. The package and
-  its peer range (`^2.0.0 || ^3.0.0`) are unchanged. On SvelteKit 2, from here on, only this is tried: the packed
-  tarball in a new app on 2.47.2 with Svelte 5.43.8, where a page with eight components type-checks, builds and
-  prerenders.
+  its peer range (`^2.0.0 || ^3.0.0`) are unchanged. On SvelteKit 2 one thing was tried, once, for
+  this change: the packed tarball in a new app on 2.47.2, which type-checked, built and prerendered. Nothing in
+  the release steps repeats it.
 - SvelteKit 3.7 (was 2.70), with what it requires: Vite 8, TypeScript 6, `@sveltejs/vite-plugin-svelte` 7,
   `@sveltejs/adapter-auto` 10, and Node 22.17 or newer to build the site. `@sveltejs/package` 3 and `svelte-check`
   4.8 come with them. This clears the four `@sveltejs/kit` advisories; `npm audit` now reports none. SvelteKit 3

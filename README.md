@@ -19,7 +19,7 @@ Requires **Svelte ≥ 5.43.8**. Components are written with runes and take DOM-s
 npm install zabi-components
 ```
 
-Svelte `^5.43.8` is required; a SvelteKit app usually has it already. If your app needs SvelteKit too: `npm install zabi-components @sveltejs/kit`. The peer range allows SvelteKit 2 and 3. The checks and tests here run on SvelteKit 3 only; the changelog says what is still tried on SvelteKit 2. The package is Svelte-only (the unmaintained `zabi-components/react` export was removed in 8.0.0).
+Svelte `^5.43.8` is required; a SvelteKit app usually has it already. If your app needs SvelteKit too: `npm install zabi-components @sveltejs/kit`. The peer range allows SvelteKit 2 and 3. The checks and tests here run on SvelteKit 3 only; the changelog says what was tried on SvelteKit 2 when the tools moved. The package is Svelte-only (the unmaintained `zabi-components/react` export was removed in 8.0.0).
 
 **Icons.** The library uses [`@lucide/svelte`](https://lucide.dev) for its own icons and re-exports only the dozen it needs. For your own tab, navigation and action icons, install it in your app at a version inside the range the library depends on (any 0.x from 0.544), so both use one copy:
 
