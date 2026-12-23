@@ -21,7 +21,9 @@ npm run test:compat  # the packed tarball in a SvelteKit 2 app (see "The SvelteK
 
 `npm pack --dry-run` is a useful last look at what will actually ship.
 
-The gates run on SvelteKit 3 (with Vite 8 and TypeScript 6), which needs Node 22.17 or newer. The package's peer
+**Node 22.17 or newer.** The gates run on SvelteKit 3 (with Vite 8 and TypeScript 6), which needs it; `node -v`
+before anything else. `package.json` has no `engines` field on purpose: the file is published, and an app that
+installs the package on SvelteKit 2 needs no such Node. The package's peer
 range also allows SvelteKit 2: `npm run test:compat` is the one gate that runs on it, and "The SvelteKit 2 gate"
 below says what it checks there and what it does not. SvelteKit 3 stops with an
 error when a `svelte.config.js` exists; its options are in `kit-options.js`. `package-lock.json` is written with
@@ -344,8 +346,10 @@ repository on 2026-12-23:
 - `main` is at 9.1.0, the version npm has.
 - Pull request #14 (branch `claude/trusting-cannon-bqy1bm`) is the 9.2.0
   release.
-- `claude/release-10` is stacked on that branch. Its version is 10.0.0 and its
-  changelog already has the `[10.0.0]` heading.
+- Pull request #17 (branch `claude/release-10`) is the 10.0.0 release. It is
+  stacked on that branch. Its version is 10.0.0 and its changelog already has
+  the `[10.0.0]` heading. The move of the development tools to SvelteKit 3 and
+  the SvelteKit 2 gate are part of it: nothing else is merged for 10.0.0.
 
 Step 0. Sign in, and register the names of the three bins and of the Svelte
 CLI add-on.
@@ -450,7 +454,9 @@ Step 1. Publish 9.2.0.
    npm run build:lib
    ```
 
-   `git status` has to show nothing afterwards.
+   `git status` has to show nothing afterwards. The tools of 9.2.0 are on
+   SvelteKit 2 and that commit has no `test:compat`, `test:codemod` or
+   `test:mcp`.
 
 4. Publish, then tag that commit:
 
@@ -465,7 +471,9 @@ Step 1. Publish 9.2.0.
 Step 2. Publish a candidate of 10.0.0 and try it in an app.
 
 1. Make a branch for the candidate from the release branch. It is thrown away
-   afterwards and never merged, so the release branch stays at `10.0.0`:
+   afterwards and never merged, so the release branch stays at `10.0.0`. From
+   here on the tools need Node 22.17 or newer (§ 1), and `npm ci` replaces the
+   SvelteKit 2 tools Step 1 installed:
 
    ```sh
    git fetch origin
@@ -539,23 +547,28 @@ Step 2. Publish a candidate of 10.0.0 and try it in an app.
 
 Step 3. Publish 10.0.0.
 
-1. On the release branch, before anything is merged, run the two checks that
-   the publish itself does not make final:
+1. On the release branch, before anything is merged, run the gates that
+   `prepublishOnly` does not hold, and then a dry run of the publish:
 
    ```sh
    git switch claude/release-10
    git pull origin claude/release-10
    npm ci
    npm run test:e2e
+   npm run test:compat
    npm publish --dry-run --access public --registry https://registry.npmjs.org/
    ```
 
+   `test:compat` is the SvelteKit 2 gate (§ 1): it packs this commit and
+   installs it in a SvelteKit 2 app at the floor and at the newest SvelteKit 2.
+   If it prints that a package now resolves to another version and still
+   passes, run it once more with `--update-locks` and commit `compat/locks`.
    The dry run goes through `prepublishOnly` and lists the tarball without
    sending it.
 
 2. If today is not the date under the `[10.0.0]` heading in `CHANGELOG.md`,
    set it to today in a commit on the release branch.
-3. Merge the release pull request into `main` only when you are ready to
+3. Merge the release pull request (#17) into `main` only when you are ready to
    publish: the site shows 10.0.0 as soon as it is merged (§ 5).
 4. Publish at once, from the merge commit, then tag it:
 
