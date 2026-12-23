@@ -339,6 +339,9 @@ component looks, so they are made in 10.0.
   classes: a test that read `style.minHeight` reads the property.
 - **A required RadioGroup** draws the asterisk of a required Input after its legend. The asterisk is hidden from
   assistive technology, which is told by `aria-required` as before.
+- **A required Select** with a `label` draws the asterisk of a required Input after it. Before, it was the one
+  required field of a form whose label had none. The asterisk is hidden from assistive technology, which is told
+  by `aria-required` as before.
 - **A `readonly` DateField or TimeField** drawn by the library (`locale` or `picker="library"`) has the default
   cursor and no hover fill. See "Markup and accessible names" for what it says.
 

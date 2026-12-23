@@ -2,6 +2,7 @@ import { cleanup, render, screen } from "@testing-library/svelte";
 import { afterEach, describe, expect, it } from "vitest";
 
 import Input from "../src/components/atoms/Input.svelte";
+import Select from "../src/components/atoms/Select.svelte";
 import Textarea from "../src/components/atoms/Textarea.svelte";
 import CheckboxGroup from "../src/components/molecules/CheckboxGroup.svelte";
 import RadioGroup from "../src/components/molecules/RadioGroup.svelte";
@@ -33,6 +34,29 @@ describe.each([
         const { container } = render(Component as typeof Input, { label: "Email", hideLabel: true, required: true });
         expect(container.querySelector("label")).toBeNull();
         expect(container.textContent).not.toContain("*");
+    });
+});
+
+/**
+ * A required Select says so to the eye as a required Input does. Before
+ * 10.0.0 its label had no asterisk: in a form of required fields it read as
+ * the one that could be left empty.
+ */
+describe("Select required marker", () => {
+    const options = [{ value: "a", label: "A" }];
+
+    it("draws Input's asterisk on its label, keeping its text and the name", () => {
+        const { container } = render(Select, { label: "Session", options, required: true });
+        const label = container.querySelector("label")!;
+        expect(label.textContent).toBe("Session");
+        expect(label.className).toContain("after:content-['*'_/_'']");
+        expect(label.className).toContain("after:text-error");
+        expect(screen.getByRole("combobox", { name: "Session" }).getAttribute("aria-required")).toBe("true");
+    });
+
+    it("has none when not required", () => {
+        const { container } = render(Select, { label: "Session", options });
+        expect(container.querySelector("label")!.className).not.toContain("after:content");
     });
 });
 
