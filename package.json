@@ -161,7 +161,7 @@
     "test:themes": "node --test --test-concurrency=1 tests/theme-output.test.js tests/create-theme.test.js",
     "test:codemod": "node --test tests/codemod.test.js",
     "test:mcp": "node --test tests/mcp.test.js",
-    "version": "node scripts/sync-plugin-versions.js",
+    "version": "node scripts/sync-versions.js --stage",
     "snapshot:surface": "UPDATE_SNAPSHOTS=1 vitest run tests/public-surface.test.ts",
     "fix:lucide-types": "node scripts/fix-lucide-svelte-icon-dts.js",
     "check:clean-tree": "node scripts/check-clean-tree.js",

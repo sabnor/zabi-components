@@ -23,7 +23,8 @@ npm run build:lib    # builds dist and runs verify-build.js on it
 `build:lib` also writes the documentation for coding agents to `dist/docs`
 (`scripts/build-agent-docs.js`): one Markdown file per component, `AGENTS.md`,
 `index.md`, the guides and `catalog.json`. In the `npm pack --dry-run` list,
-look for `dist/docs/AGENTS.md` and about 120 files under `dist/docs/`.
+look for `dist/docs/AGENTS.md`, `dist/docs/guides/form-validation.md` and one
+file per component.
 
 `build:lib` copies the MCP server from `mcp/` to `dist/mcp` as well
 (`scripts/build-mcp.js`): four files, with `dist/mcp/cli.js` as the bin
@@ -125,12 +126,22 @@ npm version <major|minor|patch> --no-git-tag-version
 ```
 
 `npm version` also writes the new version into `.claude-plugin/plugin.json` and
-`.cursor-plugin/plugin.json` (the `version` script,
-`scripts/sync-plugin-versions.js`). They describe the skill in
-`skills/zabi-components` to Claude Code and to Cursor, and
-`tests/agent-skill.test.ts` fails when one states another version than
+`.cursor-plugin/plugin.json`. Its `version` script is
+`node scripts/sync-versions.js --stage`: the script sets the version in every
+file on its list (`SYNCED_FILES`) and then runs `git add` on them. With
+`--no-git-tag-version`, as above, `npm version` commits nothing, so the two
+files are left staged and go into the release commit with `package.json`,
+`package-lock.json` and the changelog. Without that flag, the commit and the
+tag that `npm version` makes carry them.
+
+The two files describe the skill in `skills/zabi-components` to Claude Code
+and to Cursor, and `tests/agent-skill.test.ts` and
+`tests/sync-versions.test.ts` fail when either differs from the version in
 `package.json`. After editing the version by hand, run
-`node scripts/sync-plugin-versions.js`. Commit the two files with the bump.
+`node scripts/sync-versions.js`; with `--check` it writes nothing and exits 1
+when a file is behind. A new file that states the version goes on that
+script's list, not into a script of its own. `tests/sync-versions.test.ts`
+runs `npm version` in a copy of these files, with the tag and without.
 
 Judge the bump against **what is published on npm**, not against the previous
 commit — a version prepared but never published means consumers skip it
@@ -411,7 +422,27 @@ Step 2. Publish a candidate of 10.0.0 and try it in an app.
    The docs give the codemod command with `@10`, which does not match a
    prerelease; `@next` does, and only until 10.0.0 is out.
 
-5. The candidate passes when the last command exits 0 and the app's own checks
+5. Try it in the example app of this repository as well: it is the code of
+   the form-validation guide, built against the published candidate.
+
+   ```sh
+   cd examples/form-validation
+   npm install zabi-components@10.0.0-rc.0
+   npm run check && npm run build
+   cd ../..
+   git status --short examples/form-validation
+   git checkout -- examples/form-validation/package.json
+   ```
+
+   The one `npm install` installs everything: the example asks for
+   `zabi-components@^10.0.0`, which npm cannot resolve before 10.0.0 is out
+   and which a prerelease does not match, so the candidate is named. That
+   writes the candidate's version into the example's `package.json`; the last
+   line puts it back. `git status` shows what else the install left (a
+   `package-lock.json`): delete it, the example has none in the repository.
+
+6. The candidate passes when the last command of item 4 exits 0, the example
+   app checks and builds, and the app's own checks
    (its type check, its tests, its build) pass on `@next`. Go through
    "What looks different" in `docs/MIGRATING-10.md` in the running app as well.
    If something fails because of the library, fix it on `claude/release-10`,
