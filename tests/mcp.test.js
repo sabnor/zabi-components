@@ -42,9 +42,34 @@ const modernMeta = (version = MODERN) => ({
 
 const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', input: '' });
 
+/**
+ * A project folder of its own, removed when the test ends: `files` under its root, by relative path.
+ * A server started with `cwd` inside it sees what an app's coding agent would start it in.
+ */
+function projectFolder(t, files) {
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'zabi-mcp-project-')));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  for (const [name, content] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
+    fs.writeFileSync(path.join(dir, name), content);
+  }
+  return dir;
+}
+/** The files of an installed zabi-components at `version`, with docs that say which version they are. */
+const installed = (version, prefix = '') => ({
+  [`${prefix}node_modules/zabi-components/package.json`]: JSON.stringify({ name: 'zabi-components', version }),
+  [`${prefix}node_modules/zabi-components/dist/docs/AGENTS.md`]: `# zabi-components ${version}\n\nThe rules of ${version}.\n`,
+  [`${prefix}node_modules/zabi-components/dist/docs/components/Thing.md`]: `# Thing\n\nThe Thing of ${version}.\n`,
+  [`${prefix}node_modules/zabi-components/dist/docs/catalog.json`]: JSON.stringify({
+    name: 'zabi-components',
+    version,
+    components: [{ name: 'Thing', layer: 'atoms', description: 'A thing.', doc: 'components/Thing.md' }],
+  }),
+});
+
 /** A running server and the client's side of the pipe. Stopped when the test ends. */
-function start(t, args = []) {
-  const child = spawn(process.execPath, [cli, ...args], { stdio: ['pipe', 'pipe', 'pipe'] });
+function start(t, args = [], options = {}) {
+  const child = spawn(process.execPath, [cli, ...args], { stdio: ['pipe', 'pipe', 'pipe'], ...options });
   const lines = [];
   const waiting = [];
   let buffer = '';
@@ -194,6 +219,91 @@ test('a docs folder that cannot be served exits 1', (t) => {
   const badCatalog = run(`--docs=${docsFolder(t, { 'AGENTS.md': '# Rules\n', 'catalog.json': '{"components":3}' })}`);
   assert.equal(badCatalog.status, 1);
   assert.match(badCatalog.stderr, /has no "components" list/);
+});
+
+/* ------------------------------------------------------------------ */
+/* Whose docs: the project's installed version, or the server's own    */
+/* ------------------------------------------------------------------ */
+
+const handshake = (server) => server.request('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'test-client', version: '1.0.0' } });
+
+test('started inside a project that has zabi-components installed, it serves the docs of that version', async (t) => {
+  const project = projectFolder(t, { ...installed('10.4.2'), 'apps/web/src/routes/+page.svelte': '<h1>Hi</h1>\n' });
+  // From the root of the project and from a folder deep inside it.
+  for (const cwd of [project, path.join(project, 'apps', 'web', 'src', 'routes')]) {
+    const server = start(t, [], { cwd });
+    const { result } = await handshake(server);
+    assert.equal(result.serverInfo.version, manifest.version, 'serverInfo.version is the server\'s own version');
+    assert.equal(result.serverInfo.title, 'zabi-components 10.4.2 docs');
+    assert.match(result.instructions, /^Documentation of zabi-components 10\.4\.2, the version installed in this project \(/);
+    assert.ok(result.instructions.includes(path.join(project, 'node_modules', 'zabi-components')));
+    assert.match(server.textOf(await server.call('get_rules')), /^# zabi-components 10\.4\.2\n/);
+    assert.match(server.textOf(await server.call('get_component', { name: 'Thing' })), /The Thing of 10\.4\.2\./);
+    assert.match(server.textOf(await server.call('list_components')), /^zabi-components 10\.4\.2: 1 of 1 components\./);
+    const discovered = await server.request('server/discover', { _meta: modernMeta() });
+    assert.match(discovered.result.instructions, /^Documentation of zabi-components 10\.4\.2, the version installed in this project/);
+    assert.equal(discovered.result._meta['io.modelcontextprotocol/serverInfo'].title, 'zabi-components 10.4.2 docs');
+  }
+});
+
+test('the nearest installed copy is the one: a workspace package before the root of the repository', async (t) => {
+  const project = projectFolder(t, { ...installed('10.1.0'), ...installed('10.7.0', 'packages/app/'), 'packages/app/src/x.ts': '' });
+  const inner = start(t, [], { cwd: path.join(project, 'packages', 'app', 'src') });
+  assert.equal((await handshake(inner)).result.serverInfo.title, 'zabi-components 10.7.0 docs');
+  const outer = start(t, [], { cwd: project });
+  assert.equal((await handshake(outer)).result.serverInfo.title, 'zabi-components 10.1.0 docs');
+});
+
+test('outside any project with the package, it serves its own docs and says so', async (t) => {
+  const empty = projectFolder(t, { 'README.md': 'nothing here\n' });
+  const server = start(t, [], { cwd: empty });
+  const { result } = await handshake(server);
+  assert.equal(result.serverInfo.title, `zabi-components ${manifest.version} docs`);
+  assert.match(result.instructions, new RegExp(`^Documentation of zabi-components ${manifest.version.replaceAll('.', '\\.')}, the version this server is part of: no zabi-components with docs is installed in `));
+  assert.ok(result.instructions.includes(empty));
+  assert.match(server.textOf(await server.call('get_rules')), new RegExp(`^# zabi-components ${manifest.version.replaceAll('.', '\\.')}\\b`));
+});
+
+test('a folder named zabi-components that is another package, or a version without docs, is passed over', async (t) => {
+  const other = projectFolder(t, {
+    ...installed('10.4.2'),
+    'node_modules/zabi-components/package.json': JSON.stringify({ name: 'not-zabi-components', version: '1.0.0' }),
+  });
+  const first = start(t, [], { cwd: other });
+  assert.equal((await handshake(first)).result.serverInfo.title, `zabi-components ${manifest.version} docs`);
+
+  // 9.x is installed: it carries no dist/docs. The server says whose docs these are, and that they are not the project's.
+  const nine = projectFolder(t, { 'node_modules/zabi-components/package.json': JSON.stringify({ name: 'zabi-components', version: '9.2.0' }) });
+  const second = start(t, [], { cwd: nine });
+  const { result } = await handshake(second);
+  assert.equal(result.serverInfo.title, `zabi-components ${manifest.version} docs`);
+  assert.match(result.instructions, /This project has zabi-components 9\.2\.0 installed, which carries no docs: props and names may differ from what is installed\./);
+
+  // Docs that cannot be served (no catalog) are passed over too, with a line on stderr.
+  const broken = projectFolder(t, {
+    'node_modules/zabi-components/package.json': JSON.stringify({ name: 'zabi-components', version: '10.9.9' }),
+    'node_modules/zabi-components/dist/docs/AGENTS.md': '# Rules\n',
+  });
+  const third = start(t, [], { cwd: broken });
+  assert.equal((await handshake(third)).result.serverInfo.title, `zabi-components ${manifest.version} docs`);
+  assert.match(third.stderr(), /^zabi-mcp: the docs of the installed zabi-components cannot be served \(.*catalog\.json.*\); serving the server's own\.$/m);
+});
+
+test('--docs wins over an installed copy', async (t) => {
+  const project = projectFolder(t, installed('10.4.2'));
+  const dir = docsFolder(t, { 'AGENTS.md': '# Other rules\n', 'catalog.json': smallCatalog, 'components/Thing.md': '# Thing\n\nFrom --docs.\n' });
+  const server = start(t, ['--docs', dir], { cwd: project });
+  const { result } = await handshake(server);
+  assert.equal(result.serverInfo.title, 'zabi-components 0.0.1 docs');
+  assert.match(result.instructions, /^Documentation of zabi-components 0\.0\.1, from the folder given with --docs \(/);
+  assert.equal(server.textOf(await server.call('get_rules')), '# Other rules\n');
+});
+
+test('--help says whose docs are served', () => {
+  const { stdout } = run('--help');
+  assert.match(stdout, /node_modules\/zabi-components/);
+  assert.match(stdout, /--docs <dir>/);
+  assert.doesNotMatch(stdout, /npx -y zabi-components\b(?! zabi-mcp)/, '--help does not offer a bin named after the package');
 });
 
 /* ------------------------------------------------------------------ */
@@ -354,7 +464,7 @@ test('tools/list: five tools, each with a schema, a description and the read-onl
     assert.ok(!('run' in tool));
   }
   const schema = Object.fromEntries(tools.map((tool) => [tool.name, tool.inputSchema]));
-  assert.deepEqual(Object.keys(schema.list_components.properties), ['query', 'category']);
+  assert.deepEqual(Object.keys(schema.list_components.properties), ['query', 'layer']);
   assert.ok(!schema.list_components.required);
   assert.deepEqual(schema.get_component.required, ['name']);
   assert.deepEqual(Object.keys(schema.get_guide.properties), ['name']);
@@ -364,7 +474,7 @@ test('tools/list: five tools, each with a schema, a description and the read-onl
   assert.deepEqual(schema.get_rules.properties, {});
 });
 
-test('list_components lists every component of the catalog, and filters by words and by category', async (t) => {
+test('list_components lists every component of the catalog, and filters by words and by layer', async (t) => {
   const server = start(t);
   const catalog = JSON.parse(fs.readFileSync(path.join(docsDir, 'catalog.json'), 'utf8'));
   const all = server.textOf(await server.call('list_components'));
@@ -376,7 +486,7 @@ test('list_components lists every component of the catalog, and filters by words
   assert.match(sheets, /- BottomSheet: /);
   assert.doesNotMatch(sheets, /- Button: /);
 
-  const atoms = server.textOf(await server.call('list_components', { category: 'Atoms' }));
+  const atoms = server.textOf(await server.call('list_components', { layer: 'Atoms' }));
   assert.match(atoms, /## atoms/);
   assert.doesNotMatch(atoms, /## molecules|## organisms/);
   const expected = catalog.components.filter((component) => component.layer === 'atoms').length;
@@ -388,9 +498,11 @@ test('list_components lists every component of the catalog, and filters by words
   const near = server.textOf(await server.call('list_components', { query: 'Buton' }));
   assert.match(near, /Closest names: Button/);
 
-  const wrongCategory = await server.call('list_components', { category: 'widgets' });
-  assert.equal(wrongCategory.isError, true);
-  assert.match(server.textOf(wrongCategory), /Categories: atoms, molecules, organisms\./);
+  const wrongLayer = await server.call('list_components', { layer: 'widgets' });
+  assert.equal(wrongLayer.isError, true);
+  assert.equal(server.textOf(wrongLayer), 'No layer "widgets". Layers: atoms, molecules, organisms.');
+  const inLayer = server.textOf(await server.call('list_components', { query: 'zzzqqq', layer: 'atoms' }));
+  assert.match(inLayer, /^No component matches "zzzqqq" in atoms\./);
 });
 
 test('get_component returns the Markdown file of the component, by name in any letter case', async (t) => {
@@ -428,6 +540,33 @@ test('get_component: an unknown name is a tool error that names the closest comp
   // A name is looked up in the catalog and never used as a path.
   const escape = await server.call('get_component', { name: '../../package.json' });
   assert.equal(escape.isError, true);
+});
+
+test('get_component: a component of the catalog whose file is missing says what to do next', async (t) => {
+  const dir = docsFolder(t, { 'AGENTS.md': '# Rules\n', 'catalog.json': smallCatalog });
+  const server = start(t, ['--docs', dir]);
+  const result = await server.call('get_component', { name: 'thing' });
+  assert.equal(result.isError, true);
+  assert.equal(
+    server.textOf(result),
+    'The docs folder has no file for Thing (components/Thing.md). Call search_docs with the name, or check the folder given with --docs.',
+  );
+});
+
+test('no tool description promises the installed version: the server may be serving its own docs', async (t) => {
+  const server = start(t);
+  const { tools } = (await server.request('tools/list')).result;
+  for (const tool of tools) assert.doesNotMatch(tool.description, /\binstalled\b/, tool.name);
+});
+
+test('the descriptions that list the guides name form validation', async (t) => {
+  const server = start(t);
+  const { tools } = (await server.request('tools/list')).result;
+  assert.match(tools.find((tool) => tool.name === 'get_guide').description, /form validation/);
+  const { instructions } = (await server.request('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'c', version: '1' } })).result;
+  assert.match(instructions, /form validation/);
+  assert.ok(fs.existsSync(path.join(docsDir, 'guides', 'form-validation.md')), 'the guide the descriptions name is in dist/docs');
+  assert.equal((await server.call('get_guide', { name: 'form-validation' })).isError, false);
 });
 
 test('get_guide lists the guides without a name and returns one with a name', async (t) => {
@@ -542,6 +681,11 @@ test('protocol errors carry the JSON-RPC codes', async (t) => {
   const unknownTool = await server.request('tools/call', { name: 'delete_everything', arguments: {} });
   assert.equal(unknownTool.error.code, -32602);
   assert.equal(unknownTool.error.message, 'Unknown tool: delete_everything');
+  // An echoed name is cut: the answer to a request is not as long as the request.
+  const longTool = await server.request('tools/call', { name: 'x'.repeat(5000), arguments: {} });
+  assert.equal(longTool.error.message, `Unknown tool: ${'x'.repeat(80)}…`);
+  const longMethod = await server.request(`tools/${'y'.repeat(5000)}`);
+  assert.equal(longMethod.error.message, `Method not found: tools/${'y'.repeat(74)}…`);
   assert.equal((await server.request('tools/call', {})).error.code, -32602);
   assert.equal((await server.request('tools/call', { name: 'get_rules', arguments: 'none' })).error.code, -32602);
   assert.equal((await server.request('tools/call', { name: 'get_rules', arguments: ['a'] })).error.code, -32602);
@@ -554,6 +698,7 @@ test('protocol errors carry the JSON-RPC codes', async (t) => {
     { id: 1, method: 'ping' },
     { jsonrpc: '1.0', id: 1, method: 'ping' },
     { jsonrpc: '2.0', id: null, method: 'ping' },
+    { jsonrpc: '2.0', id: null, method: 'tools/list', params: { _meta: modernMeta() } },
     { jsonrpc: '2.0', id: 1.5, method: 'ping' },
     { jsonrpc: '2.0', id: {}, method: 'ping' },
     { jsonrpc: '2.0', id: 9 },
@@ -570,6 +715,149 @@ test('protocol errors carry the JSON-RPC codes', async (t) => {
   server.write({ jsonrpc: '2.0', id: 77, result: {} });
   server.write({ jsonrpc: '2.0', id: 78, error: { code: -1, message: 'x' } });
   assert.deepEqual((await server.request('ping')).result, {});
+});
+
+test('names that every object has are not methods and not tools, in either form of the protocol', async (t) => {
+  const server = start(t);
+  // A method table that is a plain object answers `constructor` with Object itself.
+  const inherited = ['constructor', 'toString', '__proto__', 'valueOf', 'hasOwnProperty', 'isPrototypeOf', '__defineGetter__'];
+  for (const name of inherited) {
+    const legacy = await server.request(name, {});
+    assert.deepEqual(legacy.error, { code: -32601, message: `Method not found: ${name}` }, `${name}, handshake form`);
+    assert.ok(!('result' in legacy));
+    const modern = await server.request(name, { _meta: modernMeta() });
+    assert.deepEqual(modern.error, { code: -32601, message: `Method not found: ${name}` }, `${name}, 2026-07-28`);
+    assert.ok(!('result' in modern));
+
+    for (const meta of [undefined, modernMeta()]) {
+      const tool = await server.request('tools/call', { name, arguments: {}, ...(meta ? { _meta: meta } : {}) });
+      assert.deepEqual(tool.error, { code: -32602, message: `Unknown tool: ${name}` }, `tool ${name}`);
+      assert.ok(!('result' in tool));
+    }
+    // And they are not components, guides or resources either.
+    const component = await server.call('get_component', { name });
+    assert.equal(component.isError, true, `component ${name}`);
+    const guide = await server.call('get_guide', { name });
+    assert.equal(guide.isError, true, `guide ${name}`);
+    const resource = await server.request('resources/read', { uri: `zabi-components://docs/${name}` });
+    assert.equal(resource.error.code, -32002, `resource ${name}`);
+  }
+  // Arguments named like that are only arguments.
+  const args = await server.call('get_component', JSON.parse('{"name":"Button","__proto__":{"name":"Modal"},"constructor":1}'));
+  assert.match(server.textOf(args), /^# Button\n/);
+  assert.deepEqual((await server.request('ping')).result, {});
+});
+
+test('an error with no id to answer to has no "id" at all, in both forms', async (t) => {
+  // schema/2025-11-25/schema.ts and schema/2026-07-28/schema.ts of the specification:
+  //   interface JSONRPCErrorResponse { jsonrpc; id?: RequestId; error }   with RequestId = string | number
+  // so the member is left out. JSON-RPC 2.0 itself asks for `"id": null`, which no revision of MCP
+  // allows; 2025-06-18 and earlier require an id (JSONRPCError.id: RequestId) and have no valid
+  // form for this answer, and they get the same line.
+  const server = start(t);
+  const answer = async (line) => {
+    server.write(line);
+    return JSON.parse(await server.nextLine());
+  };
+  const cases = [
+    ['{"jsonrpc":"2.0","id":1,"method":"ping"\n', -32700],
+    ['{\n', -32700],
+    [{ jsonrpc: '2.0', id: null, method: 'ping' }, -32600],
+    [{ jsonrpc: '2.0', id: null, method: 'tools/list', params: { _meta: modernMeta() } }, -32600],
+    [{ jsonrpc: '2.0', id: 1.5, method: 'tools/list', params: { _meta: modernMeta() } }, -32600],
+    [{ jsonrpc: '2.0', id: [1], method: 'ping' }, -32600],
+    [{ jsonrpc: '2.0', id: true }, -32600],
+    ['[]\n', -32600],
+    ['7\n', -32600],
+  ];
+  for (const [message, code] of cases) {
+    const reply = await answer(message);
+    assert.equal(reply.error.code, code, JSON.stringify(message));
+    assert.deepEqual(Object.keys(reply).sort(), ['error', 'jsonrpc'], `${JSON.stringify(message)}: no "id" member, not even null`);
+  }
+  // Where the id can be used it is given back, also when the rest of the message cannot.
+  for (const [message, id] of [
+    [{ id: 41, method: 'ping' }, 41],
+    [{ jsonrpc: '1.0', id: 'a', method: 'ping' }, 'a'],
+    [{ jsonrpc: '2.0', id: 42 }, 42],
+  ]) {
+    const reply = await answer(message);
+    assert.equal(reply.error.code, -32600);
+    assert.equal(reply.id, id, JSON.stringify(message));
+  }
+});
+
+test('ping is a method of the handshake versions only', async (t) => {
+  // docs/specification/2026-07-28/changelog.mdx, item 5: "Remove `ping`, `logging/setLevel`, and
+  // `notifications/roots/list_changed`" (SEP-2575); schema/2026-07-28/schema.ts has no PingRequest.
+  // schema/2025-11-25/schema.ts and the three before it have `PingRequest { method: "ping" }`.
+  const server = start(t);
+  assert.deepEqual((await server.request('ping')).result, {});
+  for (const version of LEGACY) {
+    const reply = await server.request('ping', { _meta: { 'io.modelcontextprotocol/protocolVersion': version } });
+    assert.deepEqual(reply.result, {}, version);
+  }
+  const modern = await server.request('ping', { _meta: modernMeta() });
+  assert.deepEqual(modern.error, { code: -32601, message: 'Method not found: ping' });
+});
+
+test('a name or a query of any length is answered at once, and is not sent back whole', async (t) => {
+  const server = start(t);
+  const huge = 'Buton '.repeat(34_000); // about 200 000 characters
+  assert.ok(huge.length > 200_000);
+  const timed = async (name, args) => {
+    const from = process.hrtime.bigint();
+    const result = await server.call(name, args);
+    return { result, text: server.textOf(result), ms: Number(process.hrtime.bigint() - from) / 1e6 };
+  };
+  for (const [name, args, key] of [
+    ['get_component', { name: huge }, 'name'],
+    ['get_guide', { name: huge }, 'name'],
+    ['list_components', { query: huge }, 'query'],
+    ['list_components', { layer: huge }, 'layer'],
+    ['search_docs', { query: huge }, 'query'],
+  ]) {
+    const { result, text, ms } = await timed(name, args);
+    assert.equal(result.isError, true, name);
+    assert.equal(text, `"${key}" is ${huge.trim().length} characters long; the most is 200.`, name);
+    assert.ok(ms < 1000, `${name} took ${Math.round(ms)} ms`);
+  }
+  // 200 characters is still a name, and what is sent back of it is its start.
+  const atLimit = 'Q'.repeat(200);
+  const unknown = await timed('get_component', { name: atLimit });
+  assert.equal(unknown.text, `No component named "${'Q'.repeat(80)}…". Call list_components for every name.`);
+  assert.ok(unknown.ms < 1000);
+  const noGuide = await timed('get_guide', { name: atLimit });
+  assert.ok(noGuide.text.startsWith(`No guide named "${'Q'.repeat(80)}…". Guides:`));
+  const noMatch = await timed('list_components', { query: atLimit });
+  assert.ok(noMatch.text.startsWith(`No component matches "${'Q'.repeat(80)}…".`));
+  const noHit = await timed('search_docs', { query: atLimit });
+  assert.ok(noHit.text.startsWith(`Nothing in the docs matches "${'Q'.repeat(80)}…".`));
+  const noLayer = await timed('list_components', { layer: 'w'.repeat(200) });
+  assert.ok(noLayer.text.startsWith(`No layer "${'w'.repeat(80)}…". Layers:`));
+
+  // A resource address of that length is refused with its start.
+  const resource = await server.request('resources/read', { uri: `zabi-components://docs/${huge}` });
+  assert.equal(resource.error.code, -32002);
+  assert.ok(JSON.stringify(resource).length < 400);
+});
+
+test('search_docs searches for the first 16 words of a query', async (t) => {
+  const dir = docsFolder(t, {
+    'AGENTS.md': '# Rules\n',
+    'catalog.json': smallCatalog,
+    'components/Thing.md': '# Thing\n\nseventeenthword only.\n',
+    'guides/words.md': '# Words\n\nw01 w02 w03 w04 w05 w06 w07 w08 w09 w10 w11 w12 w13 w14 w15 w16\n',
+  });
+  const server = start(t, ['--docs', dir]);
+  const sixteen = Array.from({ length: 16 }, (_, index) => `w${String(index + 1).padStart(2, '0')}`).join(' ');
+  const text = server.textOf(await server.call('search_docs', { query: `${sixteen} seventeenthword` }));
+  assert.match(text, /^1 result for /, 'the seventeenth word is not searched for, so the page that only has it is not a hit');
+  assert.match(text, /guides\/words\.md/);
+  assert.match(text, /Only the first 16 words were searched for\./);
+  const few = server.textOf(await server.call('search_docs', { query: 'w01 seventeenthword' }));
+  assert.match(few, /^2 results for /);
+  assert.doesNotMatch(few, /first 16 words/);
 });
 
 test('a line that is not JSON is answered with -32700, and the server goes on', async (t) => {

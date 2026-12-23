@@ -740,12 +740,12 @@ These are files to read. App code still imports only from the package's `exports
 
 ### MCP server
 
-The package also carries a [Model Context Protocol](https://modelcontextprotocol.io) server, `zabi-mcp`, that serves those same files to an agent as tools. It runs on your machine over stdin and stdout, reads `dist/docs` of the package it is part of, opens no network connection and writes no file.
+The package also carries a [Model Context Protocol](https://modelcontextprotocol.io) server, `zabi-mcp`, that serves those same files to an agent as tools. It runs on your machine over stdin and stdout, opens no network connection and writes no file. It reads `dist/docs` of the `zabi-components` the project has installed (the nearest `node_modules/zabi-components` at or above the folder it is started in), and of the package it is part of when there is none. Its instructions to the client, and the title in its `serverInfo`, say which version's docs it serves.
 
 | Tool | What it returns |
 |---|---|
 | `get_rules` | `AGENTS.md`: the library's rules |
-| `list_components` | Every component with a one-line description; `query` and `category` narrow the list |
+| `list_components` | Every component with a one-line description; `query` and `layer` (`atoms`, `molecules` or `organisms`) narrow the list |
 | `get_component` | One component's Markdown file, by `name`. An unknown name is answered with the closest ones |
 | `get_guide` | One guide, by `name`; without a name, the list of guides |
 | `search_docs` | The pages that match a `query`, each with its path, section and an excerpt |
@@ -757,6 +757,8 @@ Start it with the package named, so that `npx` does not look for a package calle
 ```sh
 npx -y -p zabi-components zabi-mcp
 ```
+
+The entries below follow each client's own documentation as read in December 2026. The server was run with a scripted MCP client and the tests in `npm run test:mcp`, not inside Claude Code, Cursor or VS Code.
 
 Claude Code, from the app's folder (add `--scope project` to write the entry to `.mcp.json` for everyone who works in the repository):
 
@@ -777,7 +779,7 @@ Cursor, in `.cursor/mcp.json`:
 }
 ```
 
-VS Code, in `.mcp.json` at the workspace root:
+VS Code: the same entry in the workspace's MCP file. Depending on the VS Code version that is `.mcp.json` with `mcpServers`, as below, or `.vscode/mcp.json` with a top-level `servers` key.
 
 ```json
 {
@@ -791,9 +793,7 @@ VS Code, in `.mcp.json` at the workspace root:
 }
 ```
 
-A `.vscode/mcp.json` from before that format takes the same entry under a top-level `servers` key instead of `mcpServers`.
-
-`zabi-mcp --help` lists the options: `--docs <dir>` serves another docs folder, `--version` prints the package version. It exits 0 when the client closes stdin, 1 when the docs folder cannot be read and 2 on bad usage. The tool names, their arguments, the options and the exit codes are kept through 10.x; the text the tools return is documentation and changes with it.
+`zabi-mcp --help` lists the options: `--docs <dir>` serves another docs folder, whatever is installed, and `--version` prints the version of the package the server is part of. `zabi-mcp` is the server's only name: the package has no bin called `zabi-components`. It exits 0 when the client closes stdin, 1 when the docs folder cannot be read and 2 on bad usage. The tool names, their arguments, the options and the exit codes are kept through 10.x; the text the tools return is documentation and changes with it.
 
 ### Skill
 

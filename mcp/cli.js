@@ -5,10 +5,15 @@
  *   npx -y -p zabi-components zabi-mcp
  *
  * It speaks MCP over stdin and stdout (the stdio transport) and answers from
- * the Markdown the package carries in dist/docs, so what a coding agent reads
- * is for the version that is installed. It opens no connection and writes no
- * file. Nothing but protocol messages goes to stdout; anything said to a
- * person goes to stderr.
+ * the Markdown a zabi-components package carries in dist/docs. Which package:
+ * the one installed in the project it is started in (the nearest
+ * node_modules/zabi-components at or above the working directory), so what a
+ * coding agent reads is for the version the app has; without one, the package
+ * this file is part of. --docs names another folder and wins over both. The
+ * server says which it is in its instructions and in the title of serverInfo.
+ *
+ * It opens no connection and writes no file. Nothing but protocol messages
+ * goes to stdout; anything said to a person goes to stderr.
  *
  * Exit codes: 0 the client closed stdin (also --help, --version) · 1 the docs
  * folder cannot be read · 2 bad usage.
@@ -17,7 +22,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DocsError, loadDocs } from './docs.js';
+import { DocsError, findInstalledPackage, loadDocs } from './docs.js';
 import { createServer, SUPPORTED_VERSIONS } from './server.js';
 import { TOOLS } from './tools.js';
 
@@ -32,20 +37,24 @@ A coding agent starts it and talks to it over stdin and stdout. Run it with the 
 so that npx does not look for a package called zabi-mcp:
   npx -y -p zabi-components zabi-mcp
 
-In an app that has zabi-components installed, that runs the installed version, and the docs are
-the ones for it. The package also carries the same command under its own name (npx -y zabi-components).
+Whose docs it serves
+  1. The folder given with --docs.
+  2. The zabi-components the project has installed: the nearest node_modules/zabi-components
+     at or above the folder it is started in. A version without docs (9.x and earlier) is passed over.
+  3. The package this command is part of.
+The server tells the client which, with the version, in its instructions.
 
 Tools
 ${TOOLS.map((tool) => `  ${tool.name.padEnd(17)}${tool.title}`).join('\n')}
 
 Options
-  --docs <dir>   Serve another docs folder instead of the package's own dist/docs. It needs an
-                 AGENTS.md and a catalog.json in the shape the package writes.
+  --docs <dir>   Serve this docs folder, whatever is installed. It needs an AGENTS.md and a
+                 catalog.json in the shape the package writes.
   --version      Print the version of the package and exit.
   --help         This text.
 
-It reads the files of the docs folder and its own package.json. It opens no network connection
-and writes no file. Protocol versions: ${SUPPORTED_VERSIONS.join(', ')}.
+It reads the files of the docs folder, its own package.json and the package.json of the
+installed zabi-components. It opens no network connection and writes no file. Protocol versions: ${SUPPORTED_VERSIONS.join(', ')}.
 
 Exit codes
   0  The client closed stdin. Also --help and --version.
@@ -74,7 +83,8 @@ function packageInfo() {
 }
 
 const args = process.argv.slice(2);
-let docsDir = path.join(here, '..', 'docs');
+/** @type {string | undefined} The folder given with --docs. */
+let docsDir;
 for (let i = 0; i < args.length; i += 1) {
     const arg = args[i];
     if (arg === '--help' || arg === '-h') {
@@ -93,16 +103,50 @@ for (let i = 0; i < args.length; i += 1) {
     else fail(`unexpected argument ${arg}`);
 }
 
+const ownDocs = path.join(here, '..', 'docs');
+
+/** The docs to serve and where they were found: --docs, then the project's installed copy, then the server's own. */
+function resolveDocs() {
+    if (docsDir !== undefined) return { docs: loadDocs(docsDir), source: { kind: 'flag', path: docsDir } };
+    const cwd = process.cwd();
+    const installed = findInstalledPackage(cwd);
+    if (installed?.docs && fs.realpathSync(installed.docs) !== realpathOrSelf(ownDocs)) {
+        try {
+            return { docs: loadDocs(installed.docs), source: { kind: 'project', path: installed.root } };
+        } catch (error) {
+            if (!(error instanceof DocsError)) throw error;
+            log(`the docs of the installed zabi-components cannot be served (${error.message}); serving the server's own.`);
+        }
+    }
+    // The installed copy is this very package (the usual case under npx in a project): its docs are the project's.
+    if (installed?.docs && fs.realpathSync(installed.docs) === realpathOrSelf(ownDocs)) {
+        return { docs: loadDocs(ownDocs), source: { kind: 'project', path: installed.root } };
+    }
+    return {
+        docs: loadDocs(ownDocs),
+        source: { kind: 'own', cwd, ...(installed && !installed.docs ? { installedWithoutDocs: installed.version } : {}) },
+    };
+}
+
+function realpathOrSelf(target) {
+    try {
+        return fs.realpathSync(target);
+    } catch {
+        return target;
+    }
+}
+
 let docs;
+let source;
 try {
-    docs = loadDocs(docsDir);
+    ({ docs, source } = resolveDocs());
 } catch (error) {
     if (!(error instanceof DocsError)) throw error;
     log(error.message);
     process.exit(1);
 }
 
-const server = createServer(docs, packageInfo());
+const server = createServer(docs, packageInfo(), source);
 
 // One message per line, and none with a line break in it. JSON.stringify escapes \n and \r; U+2028 and
 // U+2029 are legal raw in JSON but end a line for some readers (Node's readline is one), so they are escaped too.

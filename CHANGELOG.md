@@ -537,15 +537,19 @@ component looks, so they are made in 10.0.
   tools. Its shape is in `dist/docs/AGENTS.md`.
 - **`zabi-mcp`**, a Model Context Protocol server in the package, for coding agents that read tools and not files:
   `npx -y -p zabi-components zabi-mcp`. It speaks MCP over stdin and stdout and answers from `dist/docs` of the
-  version it is part of, with five tools: `get_rules` (`AGENTS.md`), `list_components` (optional `query` and
-  `category`), `get_component` (`name`; an unknown name is answered with the closest ones), `get_guide` (`name`, or
+  `zabi-components` installed in the project it is started in (the nearest `node_modules/zabi-components` at or
+  above the working directory), or of the version it is part of when there is none; its instructions and the title
+  of its `serverInfo` say which version that is. It has five tools: `get_rules` (`AGENTS.md`), `list_components`
+  (optional `query` and
+  `layer`), `get_component` (`name`; an unknown name is answered with the closest ones), `get_guide` (`name`, or
   the list of guides without one) and `search_docs` (`query`, optional `limit`). The Markdown files are also MCP
   resources under `zabi-components://docs/`. It serves clients of the protocol revisions 2024-11-05 to 2025-11-25
   (the `initialize` handshake) and 2026-07-28 (no handshake, `server/discover`). It opens no network connection,
-  writes no file and adds no dependency. `--docs <dir>` serves another docs folder; exit codes are 0 (the client
-  closed stdin), 1 (the docs folder cannot be read) and 2 (bad usage). The same command is also the package's bin
-  under its own name, `zabi-components`, which is what `npx` runs for a client that starts the server from its
-  `server.json` entry in the MCP Registry. `README.md` § For coding agents has the configuration for three clients.
+  writes no file and adds no dependency. `--docs <dir>` serves another docs folder, whatever is installed; a name
+  or a query is at most 200 characters. Exit codes are 0 (the client
+  closed stdin), 1 (the docs folder cannot be read) and 2 (bad usage). `zabi-mcp` is its only name: the package has
+  no bin called `zabi-components`. `README.md` § For coding agents has the entries for Claude Code, Cursor and VS
+  Code, written from their documentation and not run in those clients.
 - **`llms.txt` on the docs site**, in the llmstxt.org format: `/llms.txt` lists the guides and every component,
   `/llms-full.txt` is all of it in one file, and each component page has a Markdown twin at
   `/components/{Name}.md` (the guides are at `/docs/{guide}.md`). They are the package's files with links as full

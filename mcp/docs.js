@@ -12,6 +12,41 @@ import path from 'node:path';
 /** The docs folder cannot be used. The bin prints the message and exits 1. */
 export class DocsError extends Error {}
 
+/** The name of the package whose docs these are, and its place under a project's node_modules. */
+export const PACKAGE_NAME = 'zabi-components';
+
+/** The most words of a query that are searched for. The rest are left out, and the answer says so. */
+export const SEARCH_TERMS_MAX = 16;
+
+/**
+ * The copy of the package a project has installed: the nearest
+ * `node_modules/zabi-components` at or above `start` whose package.json has
+ * that name. `docs` is its `dist/docs` when it carries an AGENTS.md there, and
+ * undefined otherwise (9.x and earlier have no docs in the package).
+ *
+ * @param {string} start A folder inside the project, usually the working directory.
+ * @returns {{ root: string, version: string, docs: string | undefined } | undefined}
+ */
+export function findInstalledPackage(start) {
+    for (let dir = path.resolve(start); ; dir = path.dirname(dir)) {
+        const root = path.join(dir, 'node_modules', PACKAGE_NAME);
+        try {
+            const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+            if (manifest && manifest.name === PACKAGE_NAME) {
+                const docs = path.join(root, 'dist', 'docs');
+                return {
+                    root,
+                    version: typeof manifest.version === 'string' ? manifest.version : '',
+                    docs: fs.existsSync(path.join(docs, ENTRY_FILE)) ? docs : undefined,
+                };
+            }
+        } catch {
+            // No package of that name at this level: look one up.
+        }
+        if (path.dirname(dir) === dir) return undefined;
+    }
+}
+
 export const ENTRY_FILE = 'AGENTS.md';
 export const INDEX_FILE = 'index.md';
 export const CATALOG_FILE = 'catalog.json';
@@ -147,11 +182,11 @@ export function loadDocs(directory) {
         .filter((component) => component && typeof component.name === 'string')
         .map((component) => ({
             name: component.name,
-            category: typeof component.layer === 'string' ? component.layer : '',
+            layer: typeof component.layer === 'string' ? component.layer : '',
             description: typeof component.description === 'string' ? component.description : '',
             path: typeof component.doc === 'string' ? component.doc : `components/${component.name}.md`,
         }));
-    const categories = [...new Set(components.map((component) => component.category).filter(Boolean))];
+    const layers = [...new Set(components.map((component) => component.layer).filter(Boolean))];
 
     const guidePaths = paths.filter((relative) => /^guides\/[^/]+\.md$/.test(relative));
     let guideList;
@@ -190,7 +225,7 @@ export function loadDocs(directory) {
         paths,
         read,
         components,
-        categories,
+        layers,
         guides,
 
         /** A component by name, in any letter case, with or without `.md` or the folder. */
@@ -206,8 +241,11 @@ export function loadDocs(directory) {
 
         /** Files that mention the words of `query`, the best first, one section each. */
         search(query, limit) {
-            const terms = [...new Set(String(query).toLowerCase().split(/[^a-z0-9]+/).filter((term) => term.length > 1))];
-            if (terms.length === 0) return { terms, hits: [] };
+            const words = [...new Set(String(query).toLowerCase().split(/[^a-z0-9]+/).filter((term) => term.length > 1))];
+            // Every word is looked for in every section of every file: a query of thousands of words is cut.
+            const terms = words.slice(0, SEARCH_TERMS_MAX);
+            const cut = words.length > terms.length;
+            if (terms.length === 0) return { terms, cut, hits: [] };
             const whole = fold(query);
             const hits = [];
             for (const doc of indexed()) {
@@ -241,7 +279,7 @@ export function loadDocs(directory) {
                 });
             }
             hits.sort((a, b) => b.matched - a.matched || b.score - a.score || a.path.localeCompare(b.path));
-            return { terms, hits: hits.slice(0, limit) };
+            return { terms, cut, hits: hits.slice(0, limit) };
         },
     };
 }
