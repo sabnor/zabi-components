@@ -406,6 +406,7 @@ are made in 10.0.
   `max-height` but the custom properties `--zabi-textarea-min` and `--zabi-textarea-max`, read by classes: CSS or
   a test that read `style.minHeight` reads the property instead.
 - **A required RadioGroup** has the asterisk of a required Input after its legend.
+- **A required Select** with a `label` has that asterisk after it as well.
 - **A `readonly` DateField or TimeField** (with `locale` or `picker="library"`) no longer has the pointer cursor
   or the hover fill, and says `aria-readonly`.
 
@@ -493,6 +494,11 @@ line longer than the block, take focus so they can be scrolled with the arrow ke
 across one of them needs one more.
 
 MultiSelect's open list scrolls on the `<ul role="listbox">` itself, not on a `<div>` around it.
+
+**A ticked Checkbox with a `name` and no `value` is posted as `on`.** In 9 it was posted as an empty string. A
+server that tested the entry for being there (`formData.has("terms")`) reads it as before; one that compared it
+with the empty string needs `=== "on"`. A Checkbox with a `value` of its own, and a CheckboxGroup, post what they
+did.
 
 ## Check the result
 
