@@ -27,6 +27,8 @@ Longer references ship at the package root: [README.md](pkg:README.md), [THEMING
 2. Open the file of each component you use and take prop names, types and defaults from its tables.
 3. Read the guide for the area you are in (a form, an overlay, colours, texts) once.
 
+An MCP client gets the same files as tools from the package's own server: `npx -y -p zabi-components zabi-mcp` (`get_rules`, `list_components`, `get_component`, `get_guide`, `search_docs`).
+
 ## House rules
 
 - **Svelte 5 only.** Runes, snippets and callback props. Events are props: `onclick={handler}`, never `on:click`. Content goes in `children` or a named `{#snippet}`, never in a slot.

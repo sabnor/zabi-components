@@ -48,6 +48,10 @@ const NOT_TOKENS = new Set([
     "--pin-accent",
     "--pin-dark",
     "--pin-nearest-aa",
+    // zabi-mcp options, and the option of the `claude mcp add` command quoted next to them
+    "--docs",
+    "--version",
+    "--scope",
     // placeholders the docs use for a token of your own
     "--my-gap",
     "--token",

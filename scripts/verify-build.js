@@ -12,6 +12,8 @@ import {
   renderThemeData,
 } from './build-create-theme.js';
 import { CODEMOD_FILES } from './build-codemod.js';
+import { MCP_FILES } from './build-mcp.js';
+import { serverJsonProblems } from './sync-server-json.js';
 import { componentSources } from './component-sources.js';
 import { AGENT_DOCS_DIR, AGENT_DOCS_ENTRY, generateAgentDocs, listFiles } from './build-agent-docs.js';
 
@@ -249,6 +251,59 @@ function verifyCodemod() {
   }
 
   if (ok) console.log('✓ Codemod verified (files, bin, runs from dist)');
+  return ok;
+}
+
+/**
+ * The MCP server: the `zabi-mcp` bin. It runs from dist/ under plain Node and
+ * answers from dist/docs, so it is started here from dist and asked for one
+ * component over its stdin. Call this after the docs have been verified.
+ *
+ * server.json, which the MCP Registry is given, has to name this version.
+ */
+function verifyMcp() {
+  const dir = path.join(distDir, 'mcp');
+  let ok = true;
+  const fail = (message) => {
+    console.error(`❌ ${message}`);
+    ok = false;
+  };
+
+  for (const file of MCP_FILES) {
+    if (!fs.existsSync(path.join(dir, file))) fail(`MCP server file missing: mcp/${file}`);
+  }
+  if (!ok) return false;
+
+  const packageJson = JSON.parse(fs.readFileSync(path.join(__dirname, '../package.json'), 'utf8'));
+  const cli = path.join(dir, 'cli.js');
+  // `zabi-components` as well: npx finds a bin by the package's name, and that is what a client reading server.json runs.
+  for (const name of ['zabi-mcp', packageJson.name]) {
+    const bin = packageJson.bin?.[name];
+    if (!bin || path.resolve(__dirname, '..', bin) !== cli) fail(`package.json bin "${name}" must point at ./dist/mcp/cli.js (found ${bin})`);
+  }
+  if (!fs.readFileSync(cli, 'utf8').startsWith('#!/usr/bin/env node')) fail('mcp/cli.js has no node shebang');
+  for (const problem of serverJsonProblems(packageJson)) fail(`${problem}. Run node scripts/sync-server-json.js.`);
+
+  const input = [
+    { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'verify-build', version: '0' } } },
+    { jsonrpc: '2.0', method: 'notifications/initialized' },
+    { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'get_component', arguments: { name: 'Button' } } },
+  ]
+    .map((message) => JSON.stringify(message))
+    .join('\n');
+  const run = spawnSync(process.execPath, [cli], { encoding: 'utf8', input: `${input}\n` });
+  if (run.status !== 0) fail(`zabi-mcp exited ${run.status}:\n${run.stderr}`);
+  else {
+    try {
+      const [initialized, called] = run.stdout.trim().split('\n').map((line) => JSON.parse(line));
+      if (initialized.result?.serverInfo?.version !== packageJson.version) fail(`zabi-mcp says it is ${initialized.result?.serverInfo?.version}, package.json is ${packageJson.version}`);
+      if (!called.result?.content?.[0]?.text?.startsWith('# Button')) fail('zabi-mcp get_component "Button" did not return the Button docs');
+    } catch (error) {
+      fail(`zabi-mcp wrote something that is not a protocol message: ${error.message}`);
+    }
+  }
+
+  if (ok) console.log('✓ MCP server verified (files, bins, server.json, answers from dist)');
   return ok;
 }
 
@@ -717,6 +772,11 @@ async function verifyBuild() {
 
   console.log('\n📦 Verifying the documentation for coding agents...');
   if (!(await verifyAgentDocs())) {
+    allValid = false;
+  }
+
+  console.log('\n🔌 Verifying MCP server...');
+  if (!verifyMcp()) {
     allValid = false;
   }
 

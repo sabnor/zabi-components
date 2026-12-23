@@ -2670,6 +2670,8 @@
   ],
   "bin": [
     "zabi-codemod",
+    "zabi-components",
+    "zabi-mcp",
     "zabi-theme"
   ],
   "strings": [

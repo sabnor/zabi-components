@@ -77,8 +77,11 @@
   },
   "bin": {
     "zabi-theme": "./dist/create-theme/cli.js",
-    "zabi-codemod": "./dist/codemod/cli.js"
+    "zabi-codemod": "./dist/codemod/cli.js",
+    "zabi-mcp": "./dist/mcp/cli.js",
+    "zabi-components": "./dist/mcp/cli.js"
   },
+  "mcpName": "io.github.sabnor/zabi-components",
   "sideEffects": [
     "**/*.css"
   ],
@@ -134,9 +137,10 @@
     "build": "vite build && npm run build:types",
     "build:components": "svelte-package -o dist --input src/components",
     "build:lib-files": "mkdir -p dist/types && cp src/components/types/variants.ts dist/types/ && cp src/components/types/page.types.ts dist/types/",
-    "build:lib": "npm run sync:tokens && npm run check:design && npm run build:components && npm run build:lib-files && npm run build:types && node scripts/build-css.js && node scripts/validate-theme.js && npm run build:create-theme && npm run build:codemod && npm run build:agent-docs && node scripts/verify-build.js",
+    "build:lib": "npm run sync:tokens && npm run check:design && npm run build:components && npm run build:lib-files && npm run build:types && node scripts/build-css.js && node scripts/validate-theme.js && npm run build:create-theme && npm run build:codemod && npm run build:mcp && npm run build:agent-docs && node scripts/verify-build.js",
     "build:create-theme": "node scripts/build-create-theme.js",
     "build:codemod": "node scripts/build-codemod.js",
+    "build:mcp": "node scripts/build-mcp.js",
     "build:agent-docs": "node scripts/build-agent-docs.js",
     "sync:keyboard-coverage": "node scripts/build-keyboard-coverage.js",
     "sync:tokens": "node scripts/sync-theme-tokens.js && node scripts/generate-ramps.js && node scripts/generate-surfaces.js",
@@ -158,10 +162,12 @@
     "size:css": "node scripts/report-css-size.js",
     "test:themes": "node --test --test-concurrency=1 tests/theme-output.test.js tests/create-theme.test.js",
     "test:codemod": "node --test tests/codemod.test.js",
+    "test:mcp": "node --test tests/mcp.test.js",
+    "version": "node scripts/sync-server-json.js",
     "snapshot:surface": "UPDATE_SNAPSHOTS=1 vitest run tests/public-surface.test.ts",
     "fix:lucide-types": "node scripts/fix-lucide-svelte-icon-dts.js",
     "check:clean-tree": "node scripts/check-clean-tree.js",
-    "prepublishOnly": "npm run check:clean-tree && npm run check && npm run build:lib && npm test && npm run test:themes && npm run test:codemod && npm run check:clean-tree",
+    "prepublishOnly": "npm run check:clean-tree && npm run check && npm run build:lib && npm test && npm run test:themes && npm run test:codemod && npm run test:mcp && npm run check:clean-tree",
     "publish:npm": "npm publish --access public --registry https://registry.npmjs.org/",
     "check:ramps": "node scripts/check-ramp-lightness.js",
     "check:contrast": "node scripts/check-contrast.js",

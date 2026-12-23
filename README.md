@@ -701,6 +701,7 @@ When the data arrives `Pagination` announces "Page 3 of 10" once, so the two rea
 | Design system | `npm run check:design` | Ramp lightness, WCAG AA on every rendered pair, the focus ring at 3:1, interaction fills and hover tints that read on their surface, control geometry, token violations (raw palette classes, off-scale shadows, half-step spacing), and state variants that cannot win |
 | Theme output | `npm run test:themes` | Built CSS is reproducible and matches the frozen hashes |
 | Codemod | `npm run test:codemod` | `zabi-codemod` as it ships: every rename, what it leaves alone, what it reports, exit codes |
+| MCP server | `npm run test:mcp` | `zabi-mcp` as it ships, started from `dist` and spoken to over its stdin: both forms of the protocol, every tool, errors, exit codes |
 
 There is no CI: every gate runs locally, and releases are published by hand. See
 [RELEASING.md](https://github.com/sabnor/zabi-components/blob/main/RELEASING.md) in the repository for the order to run them in.
@@ -728,6 +729,63 @@ Those files describe the installed version; prefer them to what you remember of 
 ```
 
 These are files to read. App code still imports only from the package's `exports`.
+
+### MCP server
+
+The package also carries a [Model Context Protocol](https://modelcontextprotocol.io) server, `zabi-mcp`, that serves those same files to an agent as tools. It runs on your machine over stdin and stdout, reads `dist/docs` of the package it is part of, opens no network connection and writes no file.
+
+| Tool | What it returns |
+|---|---|
+| `get_rules` | `AGENTS.md`: the library's rules |
+| `list_components` | Every component with a one-line description; `query` and `category` narrow the list |
+| `get_component` | One component's Markdown file, by `name`. An unknown name is answered with the closest ones |
+| `get_guide` | One guide, by `name`; without a name, the list of guides |
+| `search_docs` | The pages that match a `query`, each with its path, section and an excerpt |
+
+The Markdown files are also listed as MCP resources (`zabi-components://docs/AGENTS.md`, `zabi-components://docs/components/Button.md`).
+
+Start it with the package named, so that `npx` does not look for a package called `zabi-mcp`. In an app that has `zabi-components` installed, this runs the installed version and serves its docs:
+
+```sh
+npx -y -p zabi-components zabi-mcp
+```
+
+Claude Code, from the app's folder (add `--scope project` to write the entry to `.mcp.json` for everyone who works in the repository):
+
+```sh
+claude mcp add zabi-components -- npx -y -p zabi-components zabi-mcp
+```
+
+Cursor, in `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "zabi-components": {
+      "command": "npx",
+      "args": ["-y", "-p", "zabi-components", "zabi-mcp"]
+    }
+  }
+}
+```
+
+VS Code, in `.mcp.json` at the workspace root:
+
+```json
+{
+  "mcpServers": {
+    "zabi-components": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "-p", "zabi-components", "zabi-mcp"]
+    }
+  }
+}
+```
+
+A `.vscode/mcp.json` from before that format takes the same entry under a top-level `servers` key instead of `mcpServers`.
+
+`zabi-mcp --help` lists the options: `--docs <dir>` serves another docs folder, `--version` prints the package version. It exits 0 when the client closes stdin, 1 when the docs folder cannot be read and 2 on bad usage. The tool names, their arguments, the options and the exit codes are kept through 10.x; the text the tools return is documentation and changes with it.
 
 The docs site serves the same content for the latest release: [llms.txt](https://zabi-components.vercel.app/llms.txt) is the index in the [llmstxt.org](https://llmstxt.org) format, [llms-full.txt](https://zabi-components.vercel.app/llms-full.txt) is everything in one file, and each component page has a Markdown twin, for example [/components/Button.md](https://zabi-components.vercel.app/components/Button.md).
 

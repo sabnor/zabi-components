@@ -16,8 +16,10 @@ From 10.0.0, for every 10.x release:
   know.
 - **A new callback takes one detail object**, as `onclose({ reason })` does. The callbacks that take positional
   arguments today stay as they are; `onpick` on the date, time and month fields is one of them.
-- **The bins**, `zabi-codemod` and `zabi-theme`: a flag or an exit code is not removed or given another meaning. The
-  text they print may change.
+- **The bins**, `zabi-codemod`, `zabi-theme` and `zabi-mcp`: a flag or an exit code is not removed or given another
+  meaning. The text they print may change. For `zabi-mcp` the same holds for the names of its tools and of their
+  arguments and for the resource addresses of `AGENTS.md` and `components/{Name}.md`; what a tool returns is
+  documentation and changes with it.
 - **`catalog.json`** (`zabi-components/catalog.json`): its keys are only added to. Its values (type strings,
   descriptions, examples, `related` lists) are documentation and may change in any release.
 - **The docs in the package and on the site.** The paths `dist/docs/AGENTS.md` and `dist/docs/components/{Name}.md`
@@ -525,6 +527,17 @@ component looks, so they are made in 10.0.
   `README.md` § For coding agents has the line to put in a project's own instructions file.
 - **`zabi-components/catalog.json`**: the same component data as one JSON file (`dist/docs/catalog.json`), for
   tools. Its shape is in `dist/docs/AGENTS.md`.
+- **`zabi-mcp`**, a Model Context Protocol server in the package, for coding agents that read tools and not files:
+  `npx -y -p zabi-components zabi-mcp`. It speaks MCP over stdin and stdout and answers from `dist/docs` of the
+  version it is part of, with five tools: `get_rules` (`AGENTS.md`), `list_components` (optional `query` and
+  `category`), `get_component` (`name`; an unknown name is answered with the closest ones), `get_guide` (`name`, or
+  the list of guides without one) and `search_docs` (`query`, optional `limit`). The Markdown files are also MCP
+  resources under `zabi-components://docs/`. It serves clients of the protocol revisions 2024-11-05 to 2025-11-25
+  (the `initialize` handshake) and 2026-07-28 (no handshake, `server/discover`). It opens no network connection,
+  writes no file and adds no dependency. `--docs <dir>` serves another docs folder; exit codes are 0 (the client
+  closed stdin), 1 (the docs folder cannot be read) and 2 (bad usage). The same command is also the package's bin
+  under its own name, `zabi-components`, which is what `npx` runs for a client that starts the server from its
+  `server.json` entry in the MCP Registry. `README.md` § For coding agents has the configuration for three clients.
 - **`llms.txt` on the docs site**, in the llmstxt.org format: `/llms.txt` lists the guides and every component,
   `/llms-full.txt` is all of it in one file, and each component page has a Markdown twin at
   `/components/{Name}.md` (the guides are at `/docs/{guide}.md`). They are the package's files with links as full
