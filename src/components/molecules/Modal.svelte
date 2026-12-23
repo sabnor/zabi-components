@@ -293,19 +293,19 @@
         },
         content: {
             all: 'flex min-h-[120px] flex-col',
-            mobile: 'max-md:flex max-md:min-h-[120px] max-md:flex-col',
+            mobile: 'flex flex-col max-md:min-h-[120px] md:min-h-0',
         },
-        /** From `md` up, `mobile` restates the padding of the usual dialog. */
+        /** From `md` up, `mobile` restates the padding of the usual dialog, whose content scrolls as well. */
         scroller: {
             all: 'min-h-0 flex-1 overflow-y-auto overscroll-contain pr-[max(24px,env(safe-area-inset-right,0px))] pl-[max(24px,env(safe-area-inset-left,0px))]',
-            mobile: 'max-md:min-h-0 max-md:flex-1 max-md:overflow-y-auto max-md:overscroll-contain max-md:pr-[max(24px,env(safe-area-inset-right,0px))] max-md:pl-[max(24px,env(safe-area-inset-left,0px))] md:px-[24px]',
+            mobile: 'min-h-0 flex-1 overflow-y-auto overscroll-contain max-md:pr-[max(24px,env(safe-area-inset-right,0px))] max-md:pl-[max(24px,env(safe-area-inset-left,0px))] md:px-[24px]',
         },
-        scrollerBelowHeader: { all: 'pt-[16px]', mobile: 'max-md:pt-[16px]' },
+        scrollerBelowHeader: { all: 'pt-[16px]', mobile: 'max-md:pt-[16px] md:-mt-[4px] md:pt-[4px]' },
         scrollerAtTop: {
             all: 'pt-[max(24px,calc(env(safe-area-inset-top,0px)_+_8px))]',
             mobile: 'max-md:pt-[max(24px,calc(env(safe-area-inset-top,0px)_+_8px))] md:pt-[24px]',
         },
-        scrollerAboveFooter: { all: 'pb-[16px]', mobile: 'max-md:pb-[16px]' },
+        scrollerAboveFooter: { all: 'pb-[16px]', mobile: 'max-md:pb-[16px] md:-mb-[4px] md:pb-[4px]' },
         scrollerAtBottom: {
             all: 'pb-[max(24px,calc(env(safe-area-inset-bottom,0px)_+_8px))]',
             mobile: 'max-md:pb-[max(24px,calc(env(safe-area-inset-bottom,0px)_+_8px))] md:pb-[24px]',
@@ -515,7 +515,12 @@
                 variant="flat"
                 fullWidth={false}
                 class={cn(
-                    "bg-transparent! p-0! min-h-0 overflow-y-auto rounded-b-none rounded-t-overlay md:rounded-overlay",
+                    // A column: the header and the footer keep their height and
+                    // the content between them scrolls, so the title, the close
+                    // button and the actions stay in view. The Card itself only
+                    // scrolls when the header and the footer alone are taller
+                    // than the panel.
+                    "bg-transparent! p-0! flex min-h-0 flex-col overflow-y-auto rounded-b-none rounded-t-overlay md:rounded-overlay",
                     full('card'),
                 )}
             >
@@ -526,7 +531,7 @@
                     <CardHeader
                         {description}
                         descriptionId={description ? modalDescriptionId : undefined}
-                        class={cn("px-6 pt-6 pb-4", OVERLAY_CHROME, full('header'))}
+                        class={cn("shrink-0 px-6 pt-6 pb-4", OVERLAY_CHROME, full('header'))}
                     >
                         <!-- 12px between a long title and the button: the title wraps, the button keeps its size. -->
                         <div class="flex items-center gap-[12px] {hasTitle ? 'justify-between' : 'justify-end'}">
@@ -582,15 +587,24 @@
                         </div>
                     </CardContent>
                 {:else if children}
+                    <!-- What scrolls when the dialog is taller than the screen allows. A box
+                    that scrolls clips, and the focus ring of a first or last control reaches
+                    past it: 4px of padding at an end that meets the header or the footer,
+                    taken back by the margin, keeps the ring whole and moves nothing. -->
                     <CardContent
-                        class="flex-1 px-[24px] {hasTitle || description || showClose ? '' : 'pt-[24px]'} {footer ? '' : 'pb-[24px]'}"
+                        data-modal-body
+                        class={cn(
+                            "min-h-0 flex-1 overflow-y-auto overscroll-contain px-[24px]",
+                            hasTitle || description || showClose ? "-mt-[4px] pt-[4px]" : "pt-[24px]",
+                            footer ? "-mb-[4px] pb-[4px]" : "pb-[24px]",
+                        )}
                     >
                         {@render children?.()}
                     </CardContent>
                 {/if}
 
                 {#if footer}
-                    <CardFooter class={cn("flex justify-end gap-[12px] p-[24px] pt-[16px]", full('footer'))}>
+                    <CardFooter class={cn("flex shrink-0 justify-end gap-[12px] p-[24px] pt-[16px]", full('footer'))}>
                         {@render footer?.()}
                     </CardFooter>
                 {/if}
