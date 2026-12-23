@@ -339,3 +339,42 @@ describe("readDirection", () => {
         elsewhere.remove();
     });
 });
+
+describe("a label on at most two lines", () => {
+    it("is one line while it fits", async () => {
+        const { wrapLabel } = await import("../src/components/util/chart");
+        expect(wrapLabel("Rent", 10, 12)).toEqual(["Rent"]);
+        expect(wrapLabel("Exactly ten", 11, 12)).toEqual(["Exactly ten"]);
+        expect(wrapLabel("", 10, 12)).toEqual([""]);
+    });
+
+    it("breaks between words, keeping the space so the two lines read as the label", async () => {
+        const { wrapLabel } = await import("../src/components/util/chart");
+        expect(wrapLabel("Groceries and food", 12, 20)).toEqual(["Groceries ", "and food"]);
+        expect(wrapLabel("Groceries and food", 13, 20).join("")).toBe("Groceries and food");
+    });
+
+    it("breaks a word that is longer than a line where the line ends", async () => {
+        const { wrapLabel } = await import("../src/components/util/chart");
+        expect(wrapLabel("Donaudampfschifffahrt", 10, 20)).toEqual(["Donaudampf", "schifffahrt"]);
+    });
+
+    it("cuts the second line with an ellipsis only when two lines do not hold it", async () => {
+        const { wrapLabel } = await import("../src/components/util/chart");
+        const [first, second] = wrapLabel("one two three four five six seven", 8, 10);
+        expect(first).toBe("one two ");
+        expect(second).toBe("three fou…");
+        expect(second.length).toBeLessThanOrEqual(10);
+    });
+
+    it("on one line only, it is cut as it always was", async () => {
+        const { wrapLabel } = await import("../src/components/util/chart");
+        expect(wrapLabel("one two three four", 8, 10, 1)).toEqual(["one two…"]);
+    });
+
+    it("never an empty first line or a room below one character", async () => {
+        const { wrapLabel } = await import("../src/components/util/chart");
+        expect(wrapLabel("abc def", 0, 0)).toEqual(["a", "…"]);
+        expect(wrapLabel(" leading space", 3, 20)[0]).not.toBe("");
+    });
+});

@@ -266,6 +266,26 @@ export function labelShown(index: number, count: number, every: number): boolean
     return (last - index) % every === 0 && index >= every;
 }
 
+/**
+ * A label on at most `maxLines` lines (one or two), each a number of
+ * characters wide: `first` for the first line, `rest` for the second. It is
+ * broken between words, and inside a word only when the word is longer than
+ * the line. The space it was broken at stays at the end of the first line,
+ * so the lines put together are the label. What the last line cannot hold is
+ * cut, with an ellipsis in its place.
+ */
+export function wrapLabel(text: string, first: number, rest: number, maxLines: 1 | 2 = 2): string[] {
+    const cut = (line: string, room: number) =>
+        line.length > room ? `${line.slice(0, room - 1).trimEnd()}…` : line;
+    const firstRoom = Math.max(1, Math.floor(first));
+    if (text.length <= firstRoom) return [text];
+    if (maxLines === 1) return [cut(text, firstRoom)];
+    // The last space the first line can end on: at its end, or one past it.
+    const space = text.lastIndexOf(" ", firstRoom);
+    const end = space > 0 ? space + 1 : firstRoom;
+    return [text.slice(0, end), cut(text.slice(end).trimStart(), Math.max(1, Math.floor(rest)))];
+}
+
 const round = (value: number) => Math.round(value * 100) / 100;
 
 /** A line through the points, broken where one is missing. */

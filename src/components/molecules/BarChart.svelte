@@ -14,6 +14,7 @@
         labelEvery,
         measureWidth,
         readDirection,
+        wrapLabel,
         widestText,
         type ChartColor,
         type ChartDatum,
@@ -215,13 +216,33 @@
     const lineHeight = $derived(Math.round(20 * rem));
     const rowCount = $derived(Math.max(data.length, 1));
     const acrossTop = $derived(named ? lineHeight + 4 : 4);
-    const acrossHeight = $derived(
-        heightGiven === undefined ? acrossTop + rowCount * (lineHeight + ROD + 12) + bottom : Math.max(heightGiven, 80),
+    const charWidth = $derived(7 * rem);
+    /**
+     * A label has the first line of its row but for the value at its end. One
+     * longer than that goes on to a second line, which has the whole row, and
+     * only what two lines cannot hold is cut with an ellipsis (the table has
+     * it whole). A chart with a height of its own that has no room for the
+     * second lines keeps every label on one.
+     */
+    const labelRoom = (bar: { text: string }) =>
+        (width - (showValues && bar.text ? bar.text.length * charWidth + 12 : 0)) / charWidth;
+    const wrapped = $derived(bars.map((bar) => wrapLabel(bar.label, labelRoom(bar), width / charWidth)));
+    const extraLines = (lines: string[][]) => lines.reduce((sum, row) => sum + row.length - 1, 0);
+    const wraps = $derived(
+        heightGiven === undefined ||
+            (Math.max(heightGiven, 80) - acrossTop - bottom - extraLines(wrapped) * lineHeight) / rowCount - lineHeight - 8 >= 4,
     );
-    const rowBand = $derived(Math.max(acrossHeight - acrossTop - bottom, 10) / rowCount);
+    const labelLines = $derived(wraps ? wrapped : bars.map((bar) => wrapLabel(bar.label, labelRoom(bar), 0, 1)));
+    const extra = $derived(extraLines(labelLines));
+    const acrossHeight = $derived(
+        heightGiven === undefined
+            ? acrossTop + rowCount * (lineHeight + ROD + 12) + extra * lineHeight + bottom
+            : Math.max(heightGiven, 80),
+    );
+    /** What a row with a one-line label takes; a second line adds a line to its own row. */
+    const rowBand = $derived(Math.max(acrossHeight - acrossTop - bottom - extra * lineHeight, 10) / rowCount);
     /** With a height of its own a bar takes what its row has left, between a hairline and the widest a bar gets. */
     const rod = $derived(heightGiven === undefined ? ROD : Math.min(Math.max(rowBand - lineHeight - 8, 4), WIDEST));
-    const charWidth = $derived(7 * rem);
     const tickEvery = $derived(labelEvery(tickLabels, width, charWidth));
 
     const across = (value: number) => {
@@ -234,30 +255,26 @@
         if (at + textWidth / 2 > width) return { x: width, anchor: rtl ? "start" : "end" };
         return { x: at, anchor: "middle" };
     };
-    /** A label has the row to itself but for the value at its end; one longer than that is cut with an ellipsis (the table has it whole). */
-    const fitted = (text: string, room: number) => {
-        const most = Math.max(1, Math.floor(room / charWidth));
-        return text.length > most ? `${text.slice(0, most - 1).trimEnd()}…` : text;
-    };
-
     const rows = $derived(
         bars.map((bar, index) => {
             const datum = data[index];
             const value = isValue(datum.value) ? Math.min(Math.max(datum.value, scale.min), scale.max) : 0;
-            const rowTop = acrossTop + rowBand * index;
+            const lines = labelLines[index] ?? [bar.label];
+            // Under the rows before it, each a line taller for a second line of its label.
+            const rowTop = acrossTop + rowBand * index + extraLines(labelLines.slice(0, index)) * lineHeight;
+            const barTop = rowTop + lines.length * lineHeight;
             const from = across(zero);
             const to = across(value);
-            const valueRoom = showValues && bar.text ? bar.text.length * charWidth + 12 : 0;
             return {
                 label: bar.label,
-                shown: fitted(bar.label, width - valueRoom),
+                lines,
                 text: bar.text,
                 color: bar.color,
                 textY: rowTop + 14 * rem,
-                top: rowTop + lineHeight,
+                top: barTop,
                 length: Math.abs(to - from),
-                path: barPathAcross(rowTop + lineHeight, rod, from, to, rod / 2),
-                track: barPathAcross(rowTop + lineHeight, rod, from, across(scale.max), rod / 2),
+                path: barPathAcross(barTop, rod, from, to, rod / 2),
+                track: barPathAcross(barTop, rod, from, across(scale.max), rod / 2),
                 compare: bar.compare,
                 mark: onAxis(datum.compare) ? across(datum.compare) : null,
             };
@@ -297,7 +314,10 @@
                     <path class="bar" style:--_c={row.color} d={row.path}>
                         <title>{row.label}: {row.text}</title>
                     </path>
-                    <text class="label" x={rtl ? width : 0} y={row.textY} text-anchor="start">{row.shown}</text>
+                    <!-- One line, or two: the second a line under the first, from the same start. -->
+                    <text class="label" x={rtl ? width : 0} y={row.textY} text-anchor="start"
+                        >{#each row.lines as line, at (at)}<tspan x={rtl ? width : 0} dy={at === 0 ? 0 : lineHeight}>{line}</tspan>{/each}</text
+                    >
                     {#if showValues && row.text}
                         <text class="value" x={rtl ? 0 : width} y={row.textY} text-anchor="end">{row.text}</text>
                     {/if}

@@ -107,20 +107,89 @@ describe("BarChart: bars that lie", () => {
         expect(bare.container.querySelectorAll("text.value")).toHaveLength(0);
     });
 
-    it("gives a long label the width of the chart, and cuts one longer than that with an ellipsis while the table has it whole", () => {
+    /**
+     * A label that does not fit its line goes on to a second one before any
+     * of it is cut: a `<title>` is all a cut label leaves a reader, and a
+     * touch screen has no way to show one. Only what two lines cannot hold is
+     * cut, and the table has it whole either way.
+     */
+    it("gives a long label the width of the chart, wraps one longer than that onto a second line, and cuts only what two lines cannot hold", () => {
         const long = "Groceries and everything else the household needs in a month";
-        const longer = `${long}, ${long.toLowerCase()}, ${long.toLowerCase()}`;
+        const twice = `${long}, ${long.toLowerCase()}`;
+        const thrice = `${twice}, ${long.toLowerCase()}, ${long.toLowerCase()}`;
         const { container } = render(BarChart, {
-            props: { ...props, orientation: "horizontal", data: [{ label: long, value: 3 }, { label: longer, value: 5 }] },
+            props: { ...props, orientation: "horizontal", data: [{ label: long, value: 3 }, { label: twice, value: 5 }, { label: thrice, value: 4 }] },
         });
-        const [first, second] = texts(container, "svg.plot text.label");
-        expect(first).toBe(long);
-        expect(second!.endsWith("…")).toBe(true);
-        expect(longer.startsWith(second!.slice(0, -1))).toBe(true);
-        // Short enough to end before the value at the end of the row (7 px a character).
-        expect(second!.length * 7).toBeLessThanOrEqual(WIDTH - 7 - 12);
-        expect(table(container)[2][0]).toBe(longer);
-        expect(container.querySelectorAll("svg.plot path.bar title")[1].textContent).toBe(`${longer}: 5`);
+        const labels = Array.from(container.querySelectorAll("svg.plot text.label"));
+        const lines = (label: Element) => Array.from(label.querySelectorAll("tspan")).map((line) => line.textContent ?? "");
+        // One line: the label as it is.
+        expect(labels[0].textContent).toBe(long);
+        expect(lines(labels[0])).toHaveLength(1);
+        // Two lines, nothing cut: every word is there, broken between words.
+        expect(lines(labels[1])).toHaveLength(2);
+        expect(labels[1].textContent).toBe(twice);
+        expect(labels[1].textContent).not.toContain("…");
+        expect(lines(labels[1])[0].endsWith(" ")).toBe(true);
+        // The first line ends before the value at the end of the row (7 px a character); the second has the row.
+        expect(lines(labels[1])[0].trimEnd().length * 7).toBeLessThanOrEqual(WIDTH - 7 - 12);
+        expect(lines(labels[1])[1].length * 7).toBeLessThanOrEqual(WIDTH);
+        // More than two lines hold: cut at the end of the second, and only there.
+        expect(lines(labels[2])).toHaveLength(2);
+        expect(lines(labels[2])[0]).not.toContain("…");
+        expect(lines(labels[2])[1].endsWith("…")).toBe(true);
+        expect(thrice.startsWith(labels[2].textContent!.slice(0, -1))).toBe(true);
+        expect(lines(labels[2])[1].length * 7).toBeLessThanOrEqual(WIDTH);
+        expect(table(container)[2][0]).toBe(twice);
+        expect(table(container)[3][0]).toBe(thrice);
+        expect(container.querySelectorAll("svg.plot path.bar title")[2].textContent).toBe(`${thrice}: 4`);
+    });
+
+    it("a row with a second line is a line taller: its bar is under both lines, the rows after it move down, and so does the height", () => {
+        const long = "Groceries and everything else the household needs in a month";
+        const twice = `${long}, ${long.toLowerCase()}`;
+        const height = (container: HTMLElement) => number(container.querySelector("svg.plot")!, "height");
+        const short = render(BarChart, {
+            props: { ...props, orientation: "horizontal", data: [{ label: "a", value: 3 }, { label: "b", value: 5 }, { label: "c", value: 4 }] },
+        });
+        const plainHeight = height(short.container);
+        const plainTops = bars(short.container).map((bar) => lying(bar)!.top);
+        cleanup();
+        const { container } = render(BarChart, {
+            props: { ...props, orientation: "horizontal", data: [{ label: "a", value: 3 }, { label: twice, value: 5 }, { label: "c", value: 4 }] },
+        });
+        const LINE = 20;
+        expect(height(container)).toBe(plainHeight + LINE);
+        const tops = bars(container).map((bar) => lying(bar)!.top);
+        expect(tops[0]).toBeCloseTo(plainTops[0]);
+        expect(tops[1]).toBeCloseTo(plainTops[1] + LINE);
+        expect(tops[2]).toBeCloseTo(plainTops[2] + LINE);
+        // The second line is a line under the first, at the same start, and over the bar of its row.
+        const [first, second] = Array.from(container.querySelectorAll("svg.plot text.label")[1].querySelectorAll("tspan"));
+        expect(number(second, "x")).toBe(number(first, "x"));
+        expect(number(second, "dy")).toBe(LINE);
+        const labelY = number(container.querySelectorAll("svg.plot text.label")[1], "y");
+        expect(labelY + LINE).toBeLessThan(tops[1]);
+        // The value stays on the first line.
+        expect(number(container.querySelectorAll("svg.plot text.value")[1], "y")).toBe(labelY);
+    });
+
+    it("with a height of its own that has no room for a second line, a long label is cut on one line as before", () => {
+        const long = "Groceries and everything else the household needs in a month";
+        const twice = `${long}, ${long.toLowerCase()}`;
+        const { container } = render(BarChart, {
+            props: { ...props, orientation: "horizontal", height: 120, data: [{ label: twice, value: 5 }, { label: twice, value: 4 }, { label: twice, value: 4 }] },
+        });
+        for (const label of container.querySelectorAll("svg.plot text.label")) {
+            expect(label.querySelectorAll("tspan")).toHaveLength(1);
+            expect(label.textContent!.endsWith("…")).toBe(true);
+        }
+        cleanup();
+        // And with room, it wraps inside the height that was given.
+        const roomy = render(BarChart, {
+            props: { ...props, orientation: "horizontal", height: 320, data: [{ label: twice, value: 5 }, { label: "b", value: 4 }] },
+        });
+        expect(number(roomy.container.querySelector("svg.plot")!, "height")).toBe(320);
+        expect(roomy.container.querySelectorAll("svg.plot text.label")[0].querySelectorAll("tspan")).toHaveLength(2);
     });
 
     it("is as tall as its rows when no height is given, and as tall as the height that is", () => {
