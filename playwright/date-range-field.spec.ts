@@ -890,6 +890,13 @@ test.describe("with a locale: the library's own picker, in Swedish", () => {
         await press(page, "library", "Send library").click();
         await expect(count(page, "library")).toHaveText("0");
         await expect(alert(page, "library")).toHaveCount(1);
+        // The edge colour is a transition (focus has just left the first button for Send): read both
+        // once every transition on them has ended, not at two moments of one.
+        for (const name of ["Startdatum", "Slutdatum"]) {
+            await trigger(page, name).evaluate((element) =>
+                Promise.all(element.getAnimations().map((animation) => animation.finished)),
+            );
+        }
         // The error edge is on what is shown, the two buttons, and not only on the hidden inputs.
         expect(await edgeOf("Startdatum")).not.toBe(normal);
         expect(await edgeOf("Slutdatum")).not.toBe(normal);
@@ -898,6 +905,39 @@ test.describe("with a locale: the library's own picker, in Swedish", () => {
 });
 
 test.describe("layout", () => {
+    /*
+     * The root is a fieldset, and it reset every margin (`m-0`) to take away
+     * the 2px a browser puts at a fieldset's sides. That also took away the
+     * space a parent gives its children with `space-y-*`, which is a margin
+     * under each of them: the message of a period lay against the label of
+     * the next field. Only the sides are reset now.
+     */
+    test("in a stack of fields the period keeps the space the stack puts under each field", async ({ page }) => {
+        await gotoHydrated(page, "/chaos-lab/focus-first-invalid");
+        const send = page.getByRole("button", { name: "Send", exact: true });
+        await send.scrollIntoViewIfNeeded();
+        await send.click();
+        const period = page.getByRole("group", { name: /Period/ });
+        await expect(period.getByRole("alert")).toHaveText("Check period.");
+        const gaps = await period.evaluate((fieldset) => {
+            const box = fieldset.getBoundingClientRect();
+            const before = fieldset.previousElementSibling!.getBoundingClientRect();
+            const after = fieldset.nextElementSibling!.getBoundingClientRect();
+            const message = fieldset.querySelector('[role="alert"]')!.getBoundingClientRect();
+            const style = getComputedStyle(fieldset);
+            return {
+                above: Math.round(box.top - before.bottom),
+                below: Math.round(after.top - box.bottom),
+                underMessage: Math.round(after.top - message.bottom),
+                sides: [style.marginLeft, style.marginRight],
+            };
+        });
+        expect(gaps.above).toBeGreaterThanOrEqual(16);
+        expect(gaps.below).toBe(gaps.above);
+        expect(gaps.underMessage).toBe(gaps.above);
+        expect(gaps.sides).toEqual(["0px", "0px"]);
+    });
+
     test("side by side where there is room, the first at the inline start; one above the other where there is not", async ({ page }) => {
         await page.setViewportSize({ width: 800, height: 900 });
         await open(page);

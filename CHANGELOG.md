@@ -403,6 +403,9 @@ component looks, so they are made in 10.0.
   that box and not on the `Highlight` fill, and was a solid box where `HighlightText` is the page's colour. The
   same test reads for a `Highlight` fill with `HighlightText` on it that does not opt out, and the browser tests
   count the painted pixels of the label.
+- **DateRangeField in a stack of fields.** Its fieldset reset every margin, the one a parent puts under each
+  child with `space-y-*` included, so the message of a period lay against the next field. Only the 2px a browser
+  puts at a fieldset's sides are reset.
 - **CodeField in forced colours** (Windows high contrast) showed nothing for focus: its ring is a box-shadow on
   the box the caret is in, which forced colours drop, and the caret of its input is transparent. The box has a
   2px `Highlight` outline there.

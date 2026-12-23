@@ -413,7 +413,7 @@
     bind:this={root}
     {...restProps}
     id={baseId}
-    class={cn("m-0 min-w-0 border-0 p-0", required && !hideLabel && "[&_label]:after:hidden", className)}
+    class={cn("mx-0 min-w-0 border-0 p-0", required && !hideLabel && "[&_label]:after:hidden", className)}
     aria-describedby={groupDescribedBy}
     onfocusout={handleFocusOut}
 >
