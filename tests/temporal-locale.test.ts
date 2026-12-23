@@ -255,6 +255,9 @@ describe("date field with a locale", () => {
         await userEvent.click(button);
         expect(dialog()).toBeNull();
         expect(native().readOnly).toBe(true);
+        expect(button.getAttribute("aria-readonly")).toBe("true");
+        expect(button.className.split(/\s+/)).toContain("cursor-default");
+        expect(button.className.split(/\s+/)).not.toContain("hover:bg-input-hover");
         first.unmount();
 
         render(DateHarness, { props: { piece: "date", locale: "sv", initialValue: "2026-11-10", disabled: true } });

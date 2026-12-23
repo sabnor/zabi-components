@@ -207,6 +207,19 @@
 
     const isRow = $derived(appearance === "row");
 
+    /**
+     * `data-readonly` on the control (DateField, TimeField and MonthField put
+     * it there for `readonly`): a value that is shown and cannot be changed.
+     * A combobox says so (`aria-readonly`); a plain button has no way to. It
+     * keeps its Tab stop, so the value can be read, and loses the pointer
+     * cursor and the hover and pressed fills.
+     */
+    const readOnly = $derived(
+        (restProps as Record<string, unknown>)["data-readonly"] !== undefined &&
+            (restProps as Record<string, unknown>)["data-readonly"] !== false &&
+            (restProps as Record<string, unknown>)["data-readonly"] !== null,
+    );
+
     /** A row has no field surface: the edge is transparent unless a status colours it, and the fills are a navigation row's. */
     const ROW_TRIGGER =
         "focus-ring flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-control border bg-transparent text-body transition-colors duration-(--duration-base) hover:bg-surface-hover active:bg-surface-active focus:outline-none focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-transparent disabled:text-action-disabled-text";
@@ -227,6 +240,9 @@
                   fieldControlEdge(status.variant),
                   // `disabled:` does not match an `<a>`: a disabled link wears the pair itself.
                   isLink && disabled && "cursor-not-allowed border-input-border bg-input-disabled text-action-disabled-text hover:bg-input-disabled active:bg-input-disabled",
+                  // Shown, not changed: nothing about it says a press does something.
+                  readOnly && "cursor-default hover:bg-input active:bg-input",
+                  readOnly && status.variant === "default" && "enabled:hover:border-input-border",
               ),
     );
 
@@ -349,6 +365,7 @@
             aria-describedby={fieldDescribedBy(fieldId, status, describedBy)}
             aria-invalid={isCombobox && status.variant === "error" ? "true" : undefined}
             aria-required={isCombobox && required ? "true" : undefined}
+            aria-readonly={isCombobox && readOnly ? "true" : undefined}
             data-invalid={status.variant === "error" ? "true" : undefined}
             {...restProps}
             aria-label={restProps["aria-label"] ?? requiredName}
