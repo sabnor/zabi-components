@@ -86,6 +86,61 @@ describe("months as strings", () => {
         expect(monthNames("2026-05", "fi").long).toBe("toukokuu 2026");
     });
 
+    /**
+     * The value and the grid are Gregorian (`YYYY-MM`, twelve months, years
+     * that step by one). So is what is written, whatever calendar the
+     * language uses by default: a field that read "Mehr 1405" over a grid
+     * titled 2026 would be two different months to the reader.
+     */
+    it.each([
+        ["fa", "۲۰۲۶", "۱۴۰۵"],
+        ["th", "2026", "2569"],
+        ["ja-JP-u-ca-japanese", "2026", "令和"],
+        ["ar-SA", "٢٠٢٦", "١٤٤٨"],
+    ])("%s: the month is written in the Gregorian calendar, in the language's own digits", (locale, gregorianYear, otherYear) => {
+        const written = formatMonth("2026-10", locale);
+        expect(written, written).toContain(gregorianYear);
+        expect(written, written).not.toContain(otherYear);
+        expect(written).toBe(
+            new Intl.DateTimeFormat(locale, { calendar: "gregory", month: "long", year: "numeric", timeZone: "UTC" }).format(
+                new Date(Date.UTC(2026, 9, 1)),
+            ),
+        );
+        // The year alone, as the grid's title has it, and the names of the grid.
+        expect(formatMonth("2026-01", locale, { year: "numeric" })).toContain(gregorianYear);
+        expect(monthNames("2026-10", locale).long).toContain(gregorianYear);
+        expect(monthNames("2026-10", locale).long).not.toContain(otherYear);
+        expect(monthNames("2026-10", locale).name).toBe(
+            new Intl.DateTimeFormat(locale, { calendar: "gregory", month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 9, 1))),
+        );
+    });
+
+    it("a calendar the caller names in the format is the caller's", () => {
+        expect(formatMonth("2026-10", "th", { month: "long", year: "numeric", calendar: "buddhist" })).toContain("2569");
+        expect(formatMonth("2026-10", "en-GB", { month: "long", year: "numeric", calendar: "gregory" })).toBe("October 2026");
+    });
+
+    it("where a language writes the month and the year without a space, the long name is the one Intl gives", () => {
+        expect(monthNames("2026-10", "ja")).toEqual({ name: "10月", short: "10月", long: "2026年10月" });
+        expect(monthNames("2026-01", "ja").long).toBe("2026年1月");
+        // Chinese names the month in words alone ("十月") and in figures beside a year ("2026年10月"):
+        // the long name keeps the word that is shown, so it is the name and the year.
+        expect(monthNames("2026-10", "zh").long).toBe("十月 2026年");
+        expect(monthNames("2026-10", "zh-TW").long).toContain(monthNames("2026-10", "zh-TW").name);
+        expect(monthNames("2026-10", "ko").long).toBe("2026년 10월");
+    });
+
+    it("a bound is a real month or a real day, and nothing else", () => {
+        expect(monthBound("2026-02-28")).toBe("2026-02");
+        expect(monthBound("2026-02-31")).toBeNull();
+        expect(monthBound("2026-13-01")).toBeNull();
+        expect(monthBound("2026-02-")).toBeNull();
+        expect(monthBound("2026-2")).toBeNull();
+        expect(monthBound(" 2026-02")).toBeNull();
+        expect(monthBound("")).toBeNull();
+        expect(monthBound(null)).toBeNull();
+    });
+
     it("lays a year out as four rows of three", () => {
         expect(yearGrid(2026)).toEqual([
             ["2026-01", "2026-02", "2026-03"],
@@ -664,5 +719,65 @@ describe("MonthField", () => {
             unmount();
             cleanup();
         }
+    });
+
+    it.each(["fa", "th", "ja-JP-u-ca-japanese", "ar-SA"])(
+        "%s: the field, the title of the grid and the names in it are one calendar, the Gregorian one",
+        async (locale) => {
+            render(MonthHarness, { props: { locale, initialValue: "2026-10" } });
+            const field = await control();
+            const gregorian = (options: Intl.DateTimeFormatOptions, month = 9, fullYear = 2026) =>
+                new Intl.DateTimeFormat(locale, { calendar: "gregory", timeZone: "UTC", ...options }).format(new Date(Date.UTC(fullYear, month, 1)));
+            expect(field.textContent).toContain(gregorian({ month: "long", year: "numeric" }));
+            await userEvent.click(field);
+            const sheet = await screen.findByRole("dialog");
+            expect(year(sheet)).toBe("2026");
+            const title = gregorian({ year: "numeric" }, 0);
+            expect(within(sheet).getByRole("grid", { name: title })).toBeTruthy();
+            expect(cell(sheet, "2026-10").getAttribute("aria-label")).toContain(gregorian({ month: "long", year: "numeric" }));
+            // A year forward is the next Gregorian year, in the title too.
+            await userEvent.click(within(sheet).getByRole("button", { name: "Next year" }));
+            expect(year(sheet)).toBe("2027");
+            expect(within(sheet).getByRole("grid", { name: gregorian({ year: "numeric" }, 0, 2027) })).toBeTruthy();
+        },
+    );
+
+    it.each(["2026-13", "2026-1", "October", "2026-10-06", "2026"])(
+        'a value that is not a month ("%s") is an empty field: the placeholder, no Clear, nothing marked, and the value left as the app set it',
+        async (bad) => {
+            render(MonthHarness, { props: { locale: "en-GB", initialValue: bad, placeholder: "Pick a month", openAt: "2027-03" } });
+            const field = await control();
+            expect(field.textContent).toContain("Pick a month");
+            expect(field.textContent).not.toContain(bad);
+            expect(state()).toBe(bad);
+            const sheet = await open();
+            // As an empty field opens: on `openAt`, with nothing chosen.
+            expect(year(sheet)).toBe("2027");
+            expect(sheet.querySelectorAll('[aria-selected="true"]')).toHaveLength(0);
+            expect(within(sheet).queryByRole("button", { name: "Clear" })).toBeNull();
+            expect(state()).toBe(bad);
+            // Choosing a month replaces it.
+            await userEvent.click(cell(sheet, "2027-05"));
+            expect(state()).toBe("2027-05");
+        },
+    );
+
+    it("min after max is said in a dev build, once, and nothing can be chosen", async () => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        render(MonthHarness, { props: { locale: "en-GB", min: "2027-01", max: "2026-06" } });
+        await control();
+        const said = warn.mock.calls.map((call) => String(call[0])).filter((message) => message.includes("MonthField"));
+        expect(said).toHaveLength(1);
+        expect(said[0]).toContain("`min` (2027-01) is after `max` (2026-06)");
+    });
+
+    it("min before max, or one of them alone or invalid, says nothing", async () => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        render(MonthHarness, { props: { locale: "en-GB", min: "2026-01", max: "2026-06" } });
+        await control();
+        cleanup();
+        render(MonthHarness, { props: { locale: "en-GB", min: "2027-01", max: "nonsense" } });
+        await control();
+        expect(warn.mock.calls.filter((call) => String(call[0]).includes("MonthField"))).toHaveLength(0);
     });
 });

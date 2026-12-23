@@ -4,7 +4,7 @@
  * reads and writes; two of them compare as strings.
  */
 
-import { addMonthsToMonth, formatMonth, isIsoMonth, parseIsoMonth, toIsoMonth } from "./date.js";
+import { addMonthsToMonth, formatMonth, isIsoDate, isIsoMonth, parseIsoMonth, toIsoMonth } from "./date.js";
 
 /** The words MonthField says. Replace any of them to translate. */
 export interface MonthFieldStrings {
@@ -39,12 +39,12 @@ export const MONTH_GRID_COLUMNS = 3;
 
 /**
  * A bound as a month: `YYYY-MM`, or the month of a `YYYY-MM-DD` (so a
- * DateField's `min` can be handed on as it is). Null for anything else.
+ * DateField's `min` can be handed on as it is). Null for anything else,
+ * a day that does not exist (`2026-02-31`) among them.
  */
 export function monthBound(value: string | null | undefined): string | null {
     if (isIsoMonth(value)) return value;
-    const day = /^(\d{4}-\d{2})-\d{2}$/.exec(value ?? "");
-    return day && isIsoMonth(day[1]) ? day[1] : null;
+    return isIsoDate(value) ? value.slice(0, 7) : null;
 }
 
 /** A month held between `min` and `max`, either of which may be missing or invalid. */
@@ -95,7 +95,10 @@ export function yearGrid(year: number): string[][] {
 export function monthNames(month: string, locale?: string | string[]): { name: string; short: string; long: string } {
     const name = formatMonth(month, locale, { month: "long" });
     const withYear = formatMonth(month, locale, { month: "long", year: "numeric" });
-    const holds = withYear.toLocaleLowerCase().split(/\s+/).includes(name.toLocaleLowerCase());
+    // Japanese and Chinese write "2026年10月", with no space to split at: the
+    // name is in it as it stands. Otherwise it has to be one of its words.
+    const holds =
+        withYear.includes(name) || withYear.toLocaleLowerCase().split(/\s+/).includes(name.toLocaleLowerCase());
     return {
         name,
         short: formatMonth(month, locale, { month: "short" }),

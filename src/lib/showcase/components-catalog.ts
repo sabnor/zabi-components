@@ -4661,7 +4661,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: '""',
                         description:
-                            "The month as YYYY-MM, or an empty string while empty. Bindable. It is this format whatever the field shows: what an input of type month reads and writes.",
+                            "The month as YYYY-MM, or an empty string while empty. Bindable. It is this format whatever the field shows: what an input of type month reads and writes. A value that is not a month (2026-13, a whole date, a word) is shown as an empty field, with no Clear, and is left as you set it until a month is chosen.",
                     },
                     {
                         name: "label",
@@ -4699,7 +4699,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: "string",
                         required: false,
                         description:
-                            "Latest month that can be picked, as YYYY-MM. Later months of its year say unavailable; later years cannot be reached.",
+                            "Latest month that can be picked, as YYYY-MM. Later months of its year say unavailable; later years cannot be reached. With min after max no month can be picked, and a dev build warns.",
                     },
                     {
                         name: "required",
@@ -6126,6 +6126,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         description:
                             "Where focus goes when the sheet closes, instead of back to what opened it: an element, a CSS selector, or a function returning either, called as it closes, once the page has been updated, so a row that was just added can be found. false leaves focus alone, for you to place. A target that is missing, hidden, disabled or inert falls back to the opener, then to the element with the opener's id, then to the nearest ancestor of the opener that can hold focus (a region with tabindex=-1); while another modal overlay is open, focus stays inside it. The type is ReturnFocusTarget.",
+                    },
+                    {
+                        name: "portal",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "true",
+                        description:
+                            "Render the overlay in document.body, so an ancestor with a transform, filter or clipped overflow cannot trap it; false renders it in place. On by default from 10.0, as on Modal, Drawer, BottomSheet and PhotoViewer; until 10.0 a SlideUp was always rendered in place. The theme class belongs on html or body; set lower, it does not reach a portalled sheet.",
                     },
                     {
                         name: "swipeToClose",

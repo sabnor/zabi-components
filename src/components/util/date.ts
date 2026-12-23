@@ -247,6 +247,11 @@ export function formatDate(
  * `value` is `YYYY-MM`, what a MonthField holds. An empty or invalid value
  * gives an empty string. `locale` and `options` as for `formatDate`; an
  * option that asks for a day shows the first of the month.
+ *
+ * The month is written in the Gregorian calendar, the one `YYYY-MM` counts
+ * in, whatever calendar the language uses by default: Persian, Thai and
+ * Saudi Arabic get October 2026 in their own words and digits, not Mehr
+ * 1405 or 2569. Name another one in `options.calendar` to have it.
  */
 export function formatMonth(
     value: string | null | undefined,
@@ -255,7 +260,7 @@ export function formatMonth(
 ): string {
     const parts = parseIsoMonth(value);
     if (!parts) return "";
-    return formatter(locale, options)?.format(utcOf({ ...parts, day: 1 })) ?? (value as string);
+    return formatter(locale, { calendar: "gregory", ...options })?.format(utcOf({ ...parts, day: 1 })) ?? (value as string);
 }
 
 /**

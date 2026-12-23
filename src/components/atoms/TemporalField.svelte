@@ -13,7 +13,8 @@
     import type { SizeVariant } from "../types/variants.js";
     import { cn } from "../util/cn.js";
     import { clampDate, formatDate, formatMonth, formatTime, isIsoDate, isIsoMonth, monthOf, parseIsoMonth, todayIso } from "../util/date.js";
-    import { MONTH_FIELD_STRINGS, clampMonth, thisMonthIso, type MonthFieldStrings } from "../util/month-field.js";
+    import { MONTH_FIELD_STRINGS, clampMonth, monthBound, thisMonthIso, type MonthFieldStrings } from "../util/month-field.js";
+    import { isDevBuild } from "../util/app-shell.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { generateId } from "../util/ssr-safe.js";
     import {
@@ -196,11 +197,31 @@
             (effectivePicker === "library" || (supportsNativePicker && !sessionBroken)),
     );
 
+    // A `min` after `max` leaves no month to choose: said once in a dev build.
+    $effect(() => {
+        if (!isMonth || !isDevBuild()) return;
+        const lower = monthBound(min);
+        const upper = monthBound(max);
+        if (!lower || !upper || lower <= upper) return;
+        console.warn(
+            `[zabi-components] MonthField: \`min\` (${lower}) is after \`max\` (${upper}), so no month can be chosen.`,
+        );
+    });
+
     /** The language a month field is written in: its `locale`, else the page's. */
     const monthLocale = $derived(hasLocale(locale) ? locale : detectedLocale);
 
+    /**
+     * Whether the field holds something. A month field holds a month or
+     * nothing: a `value` that is not `YYYY-MM` ("2026-13", "October") is an
+     * empty field in every respect (the placeholder, no Clear, nothing
+     * marked in the grid), and is left as the app set it until a month is
+     * chosen.
+     */
+    const filled = $derived(isMonth ? isIsoMonth(value) : !!value);
+
     const display = $derived(
-        !value
+        !filled
             ? ""
             : kind === "date"
               ? formatDate(value, locale, format)
@@ -309,7 +330,7 @@
         }
     }
 
-    const canClear = $derived(!required && value !== "");
+    const canClear = $derived(!required && filled);
     const sheetTitle = $derived(
         label || (kind === "date" ? dateText.chooseDate : kind === "month" ? monthText.chooseMonth : timeText.chooseTime),
     );
@@ -417,7 +438,7 @@
             "block min-w-0 appearance-none",
             // The format the browser shows in an empty field ("mm/dd/yyyy")
             // is a hint, not a value: in the placeholder colour.
-            !value && "text-input-placeholder",
+            !filled && "text-input-placeholder",
             className,
         ),
     );

@@ -51,7 +51,12 @@
     > & {
         /** Omit to auto-generate; pair with FormField's `id` when used inside FormField. */
         id?: string;
-        /** The month as `YYYY-MM`, or `""` while empty. Supports `bind:value`. */
+        /**
+         * The month as `YYYY-MM`, or `""` while empty. Supports `bind:value`.
+         * Anything that is not a month (`2026-13`, `October`, a whole date)
+         * is shown as an empty field, with no Clear, and is left as you set
+         * it until a month is chosen.
+         */
         value?: string;
         /** Name the value is submitted under in a form. */
         name?: string;
@@ -64,7 +69,10 @@
         error?: string;
         /** Earliest month that can be picked, as `YYYY-MM`. Years before it cannot be reached. */
         min?: string;
-        /** Latest month that can be picked, as `YYYY-MM`. Years after it cannot be reached. */
+        /**
+         * Latest month that can be picked, as `YYYY-MM`. Years after it cannot be reached.
+         * With `min` after `max` no month can be picked, and a dev build warns.
+         */
         max?: string;
         required?: boolean;
         disabled?: boolean;
@@ -80,7 +88,11 @@
          * one language, or no `lang`.
          */
         locale?: string | string[];
-        /** How the value is shown, as options of `Intl.DateTimeFormat`. Default: the long month and the year, "October 2026". */
+        /**
+         * How the value is shown, as options of `Intl.DateTimeFormat`. Default: the long month and
+         * the year, "October 2026". Written in the Gregorian calendar, as the value and the grid
+         * are, in every language; `calendar` here changes the field only, not the grid.
+         */
         format?: Intl.DateTimeFormatOptions;
         /** Shown in the placeholder colour while the field is empty. */
         placeholder?: string;
