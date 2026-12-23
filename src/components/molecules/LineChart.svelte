@@ -692,9 +692,13 @@
         }
 
         .grid,
-        .grid.axis,
         .guide {
             stroke: GrayText;
+        }
+
+        /* The line at the foot of the axis is not one of the grid: the text colour sets it apart. */
+        .grid.axis {
+            stroke: CanvasText;
         }
     }
 </style>

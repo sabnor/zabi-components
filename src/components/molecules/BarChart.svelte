@@ -213,6 +213,8 @@
      * counted from the start of the reading direction.
      */
     const ROD = 12;
+    /** The stroke of the mark of a second value, as the style sheet below has it. */
+    const MARK_STROKE = 3;
     const lineHeight = $derived(Math.round(20 * rem));
     const rowCount = $derived(Math.max(data.length, 1));
     const acrossTop = $derived(named ? lineHeight + 4 : 4);
@@ -276,7 +278,10 @@
                 path: barPathAcross(barTop, rod, from, to, rod / 2),
                 track: barPathAcross(barTop, rod, from, across(scale.max), rod / 2),
                 compare: bar.compare,
-                mark: onAxis(datum.compare) ? across(datum.compare) : null,
+                // At either end of the axis the mark is half outside the drawing: held half its stroke inside.
+                mark: onAxis(datum.compare)
+                    ? Math.min(Math.max(across(datum.compare), MARK_STROKE / 2), width - MARK_STROKE / 2)
+                    : null,
             };
         }),
     );
@@ -687,9 +692,13 @@
             stroke: CanvasText;
         }
 
-        .grid,
-        .grid.axis {
+        .grid {
             stroke: GrayText;
+        }
+
+        /* The line the bars start at is not one of the grid: the text colour sets it apart. */
+        .grid.axis {
+            stroke: CanvasText;
         }
 
         .track {

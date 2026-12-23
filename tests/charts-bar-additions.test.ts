@@ -555,6 +555,31 @@ describe("BarChart: a second value per bar", () => {
         expect(lying(bars(container)[0])!.to).toBeCloseTo((WIDTH * 4) / 20);
     });
 
+    it("a mark at either end of the axis is drawn whole: half its stroke inside the edge of the drawing", () => {
+        const STROKE = 3;
+        const at = (container: HTMLElement) => Number(container.querySelector("svg.plot path.mark")!.getAttribute("d")!.match(/^M([\d.-]+) /)![1]);
+        const far = render(BarChart, { props: { ...props, orientation: "horizontal", yMax: 20, data: [{ label: "a", value: 4, compare: 20 }] } });
+        expect(at(far.container)).toBeCloseTo(WIDTH - STROKE / 2);
+        cleanup();
+        const near = render(BarChart, { props: { ...props, orientation: "horizontal", yMax: 20, data: [{ label: "a", value: 4, compare: 0 }] } });
+        expect(at(near.container)).toBeCloseTo(STROKE / 2);
+        cleanup();
+        // Anywhere else it is where its value is.
+        const mid = render(BarChart, { props: { ...props, orientation: "horizontal", yMax: 20, data: [{ label: "a", value: 4, compare: 10 }] } });
+        expect(at(mid.container)).toBeCloseTo(WIDTH / 2);
+    });
+
+    it("forced colours: the line the bars start at is the text colour, apart from the grid", async () => {
+        const { readFileSync } = await import("node:fs");
+        for (const file of ["BarChart", "LineChart"]) {
+            const source = readFileSync(`src/components/molecules/${file}.svelte`, "utf8");
+            const forced = source.slice(source.lastIndexOf("@media (forced-colors: active)"));
+            expect(forced, file).toMatch(/\.grid\.axis \{\s*stroke: CanvasText;/);
+            expect(forced, file).toMatch(/\.grid(,\s*\.guide)? \{\s*stroke: GrayText;/);
+            expect(forced, file).not.toMatch(/\.grid\.axis,?\s*(\.guide )?\{\s*stroke: GrayText;/);
+        }
+    });
+
     it("draws no mark for a second value a yMax leaves off the axis, and the table still has it", () => {
         const { container } = render(BarChart, {
             props: { ...props, compareTitle: "Goal", orientation: "horizontal", yMax: 10, data: [{ label: "a", value: 4, compare: 18 }, { label: "b", value: 6, compare: 8 }] },
