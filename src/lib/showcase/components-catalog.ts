@@ -8584,7 +8584,7 @@ pushToast({
                         type: "CommandPaletteItem[]",
                         required: true,
                         description:
-                            "The commands, in the order they are listed. Each has an id and a label, and may have a group (the heading it is listed under), keywords (other words the default filter finds it by), a hint (a short text at the end of the row), an icon, an href (which makes it a link), disabled and an onselect of its own. Commands without a group come first.",
+                            "The commands, in the order they are listed. The fields of a CommandPaletteItem: id (string, required; each command needs its own). label (string, required; the text of the command, and what the default filter searches). group (string; the heading it is listed under; commands without one come first, under no heading). keywords (string[]; other words the default filter finds it by, not shown). hint (string; a short plain text at the end of the row, such as where the command leads; it is not searched, takes at most two fifths of the row and wraps). icon (a component, as the @lucide/svelte icons are; drawn before the label at 16px, decorative). href (string; makes the command a real link; running it follows the link, and also calls onselect and closes the palette). disabled (boolean; shown, but it cannot be run and the arrow keys pass it). onselect (({ item }) => void; called when the user runs this command, before the palette's own onselect). Fields of your own are kept: onselect gets the object you gave. Arrow Down and Arrow Up move through the list, pass a disabled command and wrap at the ends; Home and End go to the first and the last command that can be run; Enter runs the active one.",
                     },
                     {
                         name: "open",
@@ -8599,7 +8599,7 @@ pushToast({
                         required: false,
                         defaultValue: '""',
                         description:
-                            "The text in the search field. Bindable: read it to load commands for what is typed. It is cleared when the palette closes.",
+                            "The text in the search field. Bindable: read it to load commands for what is typed. Escape clears it and keeps the palette open; Escape with no text closes the palette. It is cleared when the palette closes.",
                     },
                     {
                         name: "filter",
@@ -8614,7 +8614,7 @@ pushToast({
                         required: false,
                         defaultValue: "false",
                         description:
-                            "Set while commands are being loaded. The palette says so under the list, and does not say that nothing was found. Its live region speaks once the list has been still for half a second, so a screen reader hears that it is loading only when that lasts.",
+                            "Set while commands are being loaded. The palette says so under the list, and does not say that nothing was found. While it is set no command is the active one: what is listed is the answer to an earlier text, so Enter and the arrow keys do nothing and the field has no aria-activedescendant; a press on a command still runs it. When it is cleared, the first command that can be run becomes the active one. Its live region speaks once the list has been still for half a second, so a screen reader hears that it is loading only when that lasts.",
                     },
                     {
                         name: "shortcut",
@@ -8650,14 +8650,14 @@ pushToast({
                         type: "Partial<CommandPaletteStrings>",
                         required: false,
                         description:
-                            "Every word the palette says by itself: label (the dialog's name), searchLabel, placeholder, listLabel, empty, loading and results(count). Set once for the app with ZabiStringsProvider under the key commandPalette. The close button says the common word close.",
+                            "Every word the palette says by itself: label (the dialog's name), searchLabel, placeholder, listLabel, empty, loading and results(count). empty and loading are plain texts, as the no-matches texts of MultiSelect and Combobox are; results is the one that is given a number. Set once for the app with ZabiStringsProvider under the key commandPalette. The close button says the common word close.",
                     },
                     {
                         name: "onselect",
                         type: "(detail: { item: T }) => void",
                         required: false,
                         description:
-                            "Called with the command the user ran, after the command's own onselect. The palette then closes.",
+                            "Called with the command the user ran, after the command's own onselect. The palette then closes. A command with an href calls it too, and the link is followed.",
                     },
                     {
                         name: "onclose",
@@ -8667,7 +8667,7 @@ pushToast({
                             "Called when the palette closes itself for another reason than a command: escape, backdrop, close-button, swipe (the sheet) or shortcut.",
                     },
                 ],
-                variants: ["auto", "loading"],
+                variants: [],
                 examples: [
                     {
                         title: "Commands and pages",
@@ -8683,7 +8683,7 @@ pushToast({
     let last = $state("Nothing yet.");
 
     const items: CommandPaletteItem[] = [
-        { id: "new-trip", label: "New trip", group: "Trips", icon: Plus, keywords: ["create", "add"], hint: "N" },
+        { id: "new-trip", label: "New trip", group: "Trips", icon: Plus, keywords: ["create", "add"], hint: "Starts empty" },
         { id: "invite", label: "Invite a traveller", group: "Trips", icon: UserPlus, keywords: ["share"] },
         { id: "export", label: "Export as PDF", group: "Trips", icon: FileDown, disabled: true, hint: "No trips yet" },
         { id: "theming", label: "Theming", group: "Go to", href: "/theming" },
@@ -8724,7 +8724,10 @@ pushToast({
                 items = found;
                 loading = false;
             })
-            .catch(() => {});
+            .catch(() => {
+                // An aborted request was replaced by a newer one, and \`loading\` is that one's now.
+                if (!controller.signal.aborted) loading = false;
+            });
         return () => controller.abort();
     });
 </script>
@@ -8752,20 +8755,23 @@ pushToast({
                     {
                         title: "Swedish strings",
                         description:
-                            "Every word the palette says, in another language; the close button takes the common word from ZabiStringsProvider",
-                        code: `<CommandPalette
-    bind:open
-    {items}
+                            "Every word the palette says, in another language, given once with ZabiStringsProvider: its own words under commandPalette, and the close button's under common. The palette is drawn in document.body, so it takes lang itself",
+                        code: `<ZabiStringsProvider
     strings={{
-        label: "Kommandon",
-        searchLabel: "Sök kommando",
-        placeholder: "Sök kommando…",
-        listLabel: "Kommandon",
-        empty: "Inga kommandon hittades",
-        loading: "Hämtar kommandon…",
-        results: (count) => (count === 1 ? "1 kommando" : \`\${count} kommandon\`),
+        common: { close: "Stäng" },
+        commandPalette: {
+            label: "Kommandon",
+            searchLabel: "Sök kommando",
+            placeholder: "Sök kommando…",
+            listLabel: "Kommandon",
+            empty: "Inga kommandon hittades",
+            loading: "Hämtar kommandon…",
+            results: (count) => (count === 1 ? "1 kommando" : \`\${count} kommandon\`),
+        },
     }}
-/>`,
+>
+    <CommandPalette bind:open {items} lang="sv" />
+</ZabiStringsProvider>`,
                     },
                 ],
             },

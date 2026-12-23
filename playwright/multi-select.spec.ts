@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { gotoHydrated } from "./helpers/hydration";
+import { paintedColour, textColourShares } from "./helpers/pixels";
 
 /**
  * MultiSelect in a real browser: what jsdom cannot be trusted for (the
@@ -564,6 +565,35 @@ test.describe("MultiSelect: forced colours", () => {
             .first()
             .evaluate((row) => getComputedStyle(row.closest("ul")!.parentElement!).borderTopColor);
         expect(edge).toBe(system.canvasText);
+    });
+
+    test("the text of the active option is painted on the fill, not on a box of the page's colour", async ({ page }) => {
+        await page.emulateMedia({ forcedColors: "active" });
+        await open(page);
+        // As they are painted: Chromium's Highlight is partly transparent.
+        const system = { highlight: await paintedColour(page, "Highlight"), highlightText: await paintedColour(page, "HighlightText") };
+        expect(system.highlight).not.toBe(system.highlightText);
+        const input = field(page, "plain");
+        await input.click();
+        const list = lab(page, "plain").getByRole("listbox");
+        await expect(list).toBeVisible();
+        await page.keyboard.press("ArrowDown");
+        const activeId = await input.getAttribute("aria-activedescendant");
+        expect(activeId).toBeTruthy();
+        const active = list.locator(`[id="${activeId}"]`);
+        const label = active.locator("span").first();
+        // The option opts out of the box Chromium paints behind text, and its label with it.
+        expect(await active.evaluate((element) => getComputedStyle(element).forcedColorAdjust)).toBe("none");
+        expect(await label.evaluate((element) => getComputedStyle(element).forcedColorAdjust)).toBe("none");
+        // With that box, all of the label's box was the page's colour and none of it the fill.
+        const shares = await textColourShares(label, system);
+        expect(shares.highlight, JSON.stringify(shares)).toBeGreaterThan(0.5);
+        expect(shares.highlightText, JSON.stringify(shares)).toBeGreaterThan(0.005);
+        expect(shares.highlightText, JSON.stringify(shares)).toBeLessThan(0.4);
+
+        const other = list.locator(`[role="option"]:not([id="${activeId}"])`).first();
+        expect(await other.evaluate((element) => getComputedStyle(element).forcedColorAdjust)).toBe("auto");
+        expect((await textColourShares(other.locator("span").first(), system)).highlight).toBe(0);
     });
 });
 

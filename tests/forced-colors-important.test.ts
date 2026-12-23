@@ -22,8 +22,17 @@ import { describe, expect, it } from "vitest";
  * - a forced-colours border or background colour is important when the same
  *   string names a hand-written class of that property.
  *
+ * A third rule, for a fill with text on it. With forced colours Chromium
+ * paints a box of the page's colour behind every run of text, so a class list
+ * that fills an element with `Highlight` and writes its text in
+ * `HighlightText` showed the text on that box, not on the fill (and as a
+ * solid box where the two colours are the same). The element has to say
+ * `forced-color-adjust-none` in the same string, as the `<style>` blocks of
+ * SegmentedControl and Calendar say `forced-color-adjust: none`.
+ *
  * playwright/multi-select.spec.ts and playwright/command-palette.spec.ts read
- * the colours in a browser with forced colours on.
+ * the colours in a browser with forced colours on, and count the painted
+ * pixels of the active row.
  */
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -71,6 +80,21 @@ function notImportant(source: string, name: string, classes: Record<"bg" | "bord
     return found;
 }
 
+/** Class lists that fill with Highlight and write HighlightText without opting out of the box behind text. */
+function fillWithoutOptOut(source: string, name: string): string[] {
+    const found: string[] = [];
+    for (const literal of source.matchAll(STRING)) {
+        const text = literal[0].slice(1, -1);
+        const names = text.split(/\s+/);
+        const fills = names.some((one) => /forced-colors:(?:[\w-]+(?:\[[^\]\s]*\])?:)*bg-\[(?:color:)?Highlight\]!?$/.test(one));
+        const writes = names.some((one) => /forced-colors:(?:[\w-]+(?:\[[^\]\s]*\])?:)*text-\[(?:color:)?HighlightText\]!?$/.test(one));
+        if (fills && writes && !names.includes("forced-color-adjust-none")) {
+            found.push(`${name}:${source.slice(0, literal.index).split("\n").length}`);
+        }
+    }
+    return found;
+}
+
 describe("a colour for forced colours beside a role class", () => {
     const classes = handWritten(fs.readFileSync(path.join(root, "src/app.css"), "utf-8"));
 
@@ -102,5 +126,27 @@ describe("a colour for forced colours beside a role class", () => {
         expect(files.length).toBeGreaterThan(100);
         const found = files.flatMap((file) => notImportant(fs.readFileSync(file, "utf-8"), path.relative(root, file).split(path.sep).join("/"), classes));
         expect(found).toEqual([]);
+    });
+
+    it("the scan finds a Highlight fill with HighlightText that does not opt out of the box behind text", () => {
+        const source = [
+            'const a = "bg-card forced-colors:bg-[Highlight] forced-colors:text-[color:HighlightText]!";',
+            'const b = "forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[color:HighlightText]!";',
+            'const c = "forced-colors:bg-[Highlight]";',
+            'const d = "forced-colors:text-[color:HighlightText]!";',
+            'const e = "forced-colors:bg-[color:Highlight]! forced-colors:has-[:checked]:text-[HighlightText]!";',
+        ].join("\n");
+        expect(fillWithoutOptOut(source, "Example.svelte")).toEqual(["Example.svelte:1", "Example.svelte:5"]);
+    });
+
+    it("src/components has no Highlight fill with text on it that keeps the box behind the text", () => {
+        const files = sourceFiles(path.join(root, "src/components"));
+        const found = files.flatMap((file) => fillWithoutOptOut(fs.readFileSync(file, "utf-8"), path.relative(root, file).split(path.sep).join("/")));
+        expect(found).toEqual([]);
+        // The two that have such a row: the scan reads them.
+        for (const name of ["molecules/CommandPalette.svelte", "molecules/MultiSelect.svelte"]) {
+            const source = fs.readFileSync(path.join(root, "src/components", name), "utf-8");
+            expect(source).toMatch(/forced-color-adjust-none forced-colors:bg-\[Highlight\] forced-colors:text-\[color:HighlightText\]!/);
+        }
     });
 });

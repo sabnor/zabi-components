@@ -25,6 +25,7 @@
         type CommandPaletteStrings,
     } from "../util/command-palette.js";
     import { topOverlayPanel, type ReturnFocusTarget } from "../util/focus-utils.js";
+    import { watchKeyboardInset } from "../util/keyboard-inset.js";
     import type { ModalPresentation } from "../util/modal.js";
     import { generateId } from "../util/ssr-safe.js";
     import { zabiCommonStrings, zabiStringsFor } from "../util/zabi-strings.js";
@@ -75,6 +76,12 @@
          * list, and does not say that nothing was found. A screen reader
          * hears it only when it lasts: the live region speaks once the list
          * has been still for half a second.
+         *
+         * While it is set, no command is the active one: what is listed is
+         * the answer to an earlier text, so Enter and the arrow keys do
+         * nothing and the field has no `aria-activedescendant`. A press on a
+         * command still runs it. When it is cleared, the first command that
+         * can be run becomes the active one.
          */
         loading?: boolean;
         /**
@@ -144,6 +151,9 @@
     const words = $derived({ ...DEFAULT_COMMAND_PALETTE_STRINGS, ...provided(), ...strings });
     const common = zabiCommonStrings();
 
+    /** Two rows of 44px: the least the list is given over a keyboard. */
+    const MIN_LIST_ROOM = 88;
+
     const baseId = generateId("command-palette");
     const listId = `${baseId}-listbox`;
     const optionId = (index: number) => `${baseId}-option-${index}`;
@@ -159,10 +169,12 @@
     /**
      * The command the user moved to. The active command is that one while it
      * is listed and can be run, and the first that can be run otherwise: the
-     * top match after every key typed.
+     * top match after every key typed. While `loading` is set there is none:
+     * the list is the answer to an earlier text, and Enter pressed right
+     * after typing would run its first row.
      */
     let chosenId = $state<string>();
-    const activeItem = $derived(runnable.find((item) => item.id === chosenId) ?? runnable[0]);
+    const activeItem = $derived(loading ? undefined : (runnable.find((item) => item.id === chosenId) ?? runnable[0]));
     const activeIndex = $derived(activeItem ? (positions.get(activeItem.id) ?? -1) : -1);
 
     const status = $derived(
@@ -199,6 +211,45 @@
         console.warn(
             `[zabi-components] CommandPalette: more than one command has the id ${repeated.map((id) => JSON.stringify(id)).join(", ")}. Give each command its own \`id\`.`,
         );
+    });
+
+    // What was moved to belongs to the list before: the answer starts from its top.
+    $effect.pre(() => {
+        if (loading) untrack(() => (chosenId = undefined));
+    });
+
+    /**
+     * Room for the list while an on-screen keyboard covers part of the
+     * screen, in px. The list has one height so that the field does not move
+     * as the list is narrowed; on a small phone with the keyboard up that
+     * height is more than the sheet has left, and the sheet would scroll
+     * around a list that scrolls. So the list gets what is left, and not
+     * less than two rows.
+     */
+    let listBox = $state<HTMLElement | null>();
+    let room = $state<number>();
+    $effect(() => {
+        const box = listBox;
+        if (!open || !box) return;
+        const stop = watchKeyboardInset((inset) => {
+            const panel = box.closest<HTMLElement>('[role="dialog"]');
+            const scroller = content?.parentElement;
+            const root = panel?.parentElement;
+            if (inset === 0 || !panel || !scroller || !root) {
+                room = undefined;
+                return;
+            }
+            // The overlay has already been moved clear of the keyboard: its box is the screen that is left.
+            const rootStyle = getComputedStyle(root);
+            const screen = root.clientHeight - parseFloat(rootStyle.paddingTop) - parseFloat(rootStyle.paddingBottom);
+            // Everything of the panel that is not the list, whether or not the panel is cut short now.
+            const around = panel.offsetHeight - scroller.clientHeight + (scroller.scrollHeight - box.offsetHeight);
+            room = Math.max(MIN_LIST_ROOM, Math.floor(screen - around));
+        });
+        return () => {
+            stop();
+            room = undefined;
+        };
     });
 
     // The text is the user's for one opening: closed, the palette forgets it.
@@ -262,7 +313,7 @@
 
     function step(by: 1 | -1) {
         const count = runnable.length;
-        if (count === 0) return;
+        if (count === 0 || loading) return;
         const from = activeItem ? runnable.indexOf(activeItem) : -1;
         void moveTo(runnable[(from + by + count) % count]);
     }
@@ -278,11 +329,11 @@
             event.preventDefault();
             step(-1);
         } else if (event.key === "Home") {
-            if (runnable.length === 0) return;
+            if (runnable.length === 0 || loading) return;
             event.preventDefault();
             void moveTo(runnable[0]);
         } else if (event.key === "End") {
-            if (runnable.length === 0) return;
+            if (runnable.length === 0 || loading) return;
             event.preventDefault();
             void moveTo(runnable[runnable.length - 1]);
         } else if (event.key === "Enter") {
@@ -322,9 +373,9 @@
         open = false;
     }
 
-    /** The pointer over a command makes it the active one. */
+    /** The pointer over a command makes it the active one. Not while loading: there is none then. */
     function point(item: T) {
-        if (!item.disabled && chosenId !== item.id) chosenId = item.id;
+        if (!loading && !item.disabled && chosenId !== item.id) chosenId = item.id;
     }
 
     function closeFromButton() {
@@ -338,7 +389,9 @@
     <!-- With forced colours the active row is the system's Highlight, and what is on it has to be
     HighlightText: the icon and the hint have a colour of their own, so they say it themselves.
     A disabled row is GrayText, the system's colour for what cannot be used. Important, because the
-    role classes (`text-headline`, `text-description`) are outside the layers and would win. -->
+    role classes (`text-headline`, `text-description`) are outside the layers and would win.
+    The label has what room the hint leaves and wraps; the hint has at most two fifths of the row,
+    wraps between words (and inside one that is longer than its line) and ends at the row's end. -->
     {@const quiet = cn(
         !item.disabled && "text-description",
         item.disabled && "forced-colors:text-[color:GrayText]!",
@@ -351,7 +404,7 @@
     {/if}
     <span class="min-w-0 flex-1 break-words" data-command-label>{item.label}</span>
     {#if item.hint}
-        <span class={cn("shrink-0 text-xs", quiet)} data-command-hint>{item.hint}</span>
+        <span class={cn("max-w-[40%] shrink-0 text-end text-xs [overflow-wrap:anywhere]", quiet)} data-command-hint>{item.hint}</span>
     {/if}
 {/snippet}
 
@@ -363,7 +416,12 @@
         item.disabled
             ? "cursor-not-allowed text-action-disabled-text forced-colors:text-[color:GrayText]!"
             : "cursor-pointer text-body",
-        isActive && "bg-surface-active text-headline forced-colors:bg-[Highlight] forced-colors:text-[color:HighlightText]!",
+        // `forced-color-adjust-none`: with forced colours Chromium paints a box of the page's colour
+        // behind text, which covered the fill behind the label and the hint. The row opts out, as the
+        // checked segment of SegmentedControl and the chosen day of Calendar do, and so everything on
+        // it names a system colour itself.
+        isActive &&
+            "bg-surface-active text-headline forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[color:HighlightText]!",
     )}
     <!-- Focus stays in the field: the option is pressed, never focused, and the keys are the field's.
     One branch per tag: a dynamic element is taken out and put back when the page hydrates. -->
@@ -444,11 +502,14 @@
                 <X size={20} aria-hidden="true" />
             </IconButton>
         </div>
-        <!-- One height whatever is listed, so the field does not move as the list is narrowed.
-        A press in it does not take focus from the field. -->
+        <!-- One height whatever is listed, so the field does not move as the list is narrowed;
+        less only while a keyboard leaves no room for it (`room`). A press in it does not take
+        focus from the field. -->
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div
+            bind:this={listBox}
             class="flex h-[min(22rem,45dvh)] flex-col"
+            style:max-height={room === undefined ? undefined : `${room}px`}
             onmousedown={(event) => event.preventDefault()}
         >
             {#if listed.length > 0}

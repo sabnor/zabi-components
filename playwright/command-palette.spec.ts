@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { gotoHydrated } from "./helpers/hydration";
+import { paintedColour, textColourShares } from "./helpers/pixels";
 
 /**
  * CommandPalette on its docs page (/components/CommandPalette).
@@ -8,11 +9,13 @@ import { gotoHydrated } from "./helpers/hydration";
  * What jsdom cannot show: that focus is in the field and goes back to what
  * opened the palette, that a link is followed, that the shortcut works from a
  * text field of the page, that the field keeps its place while the list is
- * narrowed, the sheet on a phone with its 44px targets, and the mirrored
- * layout in a right-to-left page.
+ * narrowed, the sheet on a phone with its 44px targets, the mirrored layout
+ * in a right-to-left page, what is painted with forced colours on, and a row
+ * with more text than a phone is wide (/chaos-lab/command-palette).
  */
 
 const PAGE = "/components/CommandPalette";
+const LAB = "/chaos-lab/command-palette";
 
 const opener = (page: Page) => page.locator("main").getByRole("button", { name: "Open command palette" });
 const palette = (page: Page) => page.getByRole("dialog", { name: "Command palette" });
@@ -247,6 +250,174 @@ test.describe("forced colours", () => {
         // A row that is neither keeps the text colour of the page.
         const plain = await colours("Invite a traveller");
         expect(plain).toMatchObject({ row: system.canvasText, label: system.canvasText, icon: system.canvasText });
+    });
+
+    test("the text of the active row is painted on the fill, not on a box of the page's colour", async ({ page }) => {
+        await gotoHydrated(page, PAGE);
+        // As they are painted: Chromium's Highlight is partly transparent. Read before the palette covers the page.
+        const system = { highlight: await paintedColour(page, "Highlight"), highlightText: await paintedColour(page, "HighlightText") };
+        expect(system.highlight).not.toBe(system.highlightText);
+        await opener(page).click();
+        await expect(field(page)).toBeFocused();
+        await page.keyboard.press("ArrowDown");
+        expect(await activeLabel(page)).toBe("New trip");
+
+        const row = palette(page).getByRole("option", { name: "New trip" });
+        // The row, and so its label, icon and hint, opt out of the box Chromium paints behind text.
+        for (const part of [row, row.locator("[data-command-label]"), row.locator("[data-command-hint]"), row.locator("[data-command-icon]")]) {
+            expect(await part.evaluate((element) => getComputedStyle(element).forcedColorAdjust)).toBe("none");
+        }
+        // Painted: around the letters of the label and of the hint is the fill, and the letters are on it.
+        // With the box behind the text, none of it was the fill.
+        for (const part of [row.locator("[data-command-label]"), row.locator("[data-command-hint]")]) {
+            const shares = await textColourShares(part, system);
+            expect(shares.highlight, JSON.stringify(shares)).toBeGreaterThan(0.5);
+            expect(shares.highlightText, JSON.stringify(shares)).toBeGreaterThan(0.005);
+            expect(shares.highlightText, JSON.stringify(shares)).toBeLessThan(0.4);
+        }
+        // A row that is not the active one leaves the colours to the browser.
+        const plain = palette(page).getByRole("option", { name: "Invite a traveller" });
+        expect(await plain.evaluate((element) => getComputedStyle(element).forcedColorAdjust)).toBe("auto");
+        expect((await textColourShares(plain.locator("[data-command-label]"), system)).highlight).toBe(0);
+    });
+});
+
+test.describe("commands that are loaded", () => {
+    const places = (page: Page) => page.getByRole("dialog", { name: "Find a place" });
+    const search = (page: Page) => places(page).getByRole("combobox", { name: "Search places" });
+    const place = (page: Page) => page.getByTestId("command-palette-demo-place");
+
+    test("Enter pressed before the answer has come runs nothing; the first match is the active one once it has", async ({ page }) => {
+        await gotoHydrated(page, PAGE);
+        await page.locator("main").getByRole("button", { name: "Find a place" }).click();
+        await expect(search(page)).toBeFocused();
+        // The first answer: every place, Stockholm first.
+        await expect(places(page).getByRole("option")).toHaveCount(12);
+        await expect(places(page).locator("[data-command-palette-status]")).toHaveCount(0);
+        await expect(search(page)).toHaveAttribute("aria-activedescendant", /.+/);
+
+        // Typed, and Enter at once: the list is still the answer to the text before.
+        await page.keyboard.type("ume");
+        await page.keyboard.press("Enter");
+        await expect(places(page).locator("[data-command-palette-status]")).toHaveText("Loading places…");
+        await expect(search(page)).not.toHaveAttribute("aria-activedescendant");
+        await expect(places(page).locator('[role="option"][aria-selected="true"]')).toHaveCount(0);
+        await expect(places(page)).toBeVisible();
+        await expect(place(page)).toHaveText("Nothing yet.");
+        // The arrow keys have nothing to move through either.
+        await page.keyboard.press("ArrowDown");
+        await expect(search(page)).not.toHaveAttribute("aria-activedescendant");
+
+        // The answer: one place, and it is the active one.
+        await expect(places(page).getByRole("option")).toHaveCount(1);
+        await expect(places(page).locator("[data-command-palette-status]")).toHaveCount(0);
+        const active = await search(page).getAttribute("aria-activedescendant");
+        expect(active).toBeTruthy();
+        await expect(places(page).locator(`[id="${active}"]`)).toHaveText("Umeå");
+        await page.keyboard.press("Enter");
+        await expect(places(page)).toHaveCount(0);
+        await expect(place(page)).toHaveText("Umeå");
+    });
+});
+
+test.describe("in another language", () => {
+    test("the Swedish example says its close button in Swedish, and the dialog is marked as Swedish", async ({ page }) => {
+        await gotoHydrated(page, PAGE);
+        await page.locator("main").getByRole("button", { name: "Öppna kommandon" }).click();
+        const dialog = page.getByRole("dialog", { name: "Kommandon" });
+        await expect(dialog).toBeVisible();
+        await expect(dialog.getByRole("button", { name: "Stäng" })).toBeVisible();
+        await expect(dialog.getByRole("button", { name: "Close" })).toHaveCount(0);
+        // The dialog is drawn in document.body, outside the element of the page that says `lang`.
+        await expect(dialog).toHaveAttribute("lang", "sv");
+    });
+});
+
+for (const width of [320, 390]) {
+    test.describe(`a row with more text than fits, ${width}px`, () => {
+        test.use({ viewport: { width, height: 740 }, hasTouch: true, isMobile: true });
+
+        test("the label keeps most of the row, the hint wraps at its end, and nothing scrolls sideways", async ({ page }) => {
+            await gotoHydrated(page, LAB);
+            await page.getByRole("button", { name: "Open palette" }).tap();
+            const dialog = palette(page);
+            await expect(dialog).toBeVisible();
+            await page.waitForTimeout(400);
+            const list = dialog.getByRole("listbox");
+            expect(await list.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
+            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+
+            for (const name of [/Move every booking/, /Copy the address/]) {
+                const row = dialog.getByRole("option", { name });
+                const rowBox = await rect(row);
+                const label = await rect(row.locator("[data-command-label]"));
+                const hint = await rect(row.locator("[data-command-hint]"));
+                // Both are in the row, side by side, the hint at the end.
+                expect(label.left).toBeGreaterThanOrEqual(rowBox.left);
+                expect(hint.right).toBeLessThanOrEqual(rowBox.right);
+                expect(label.right).toBeLessThanOrEqual(hint.left);
+                // The hint has at most about 40% of the row; the label has more than the hint.
+                expect(hint.width).toBeLessThanOrEqual(rowBox.width * 0.4 + 1);
+                expect(label.width).toBeGreaterThan(hint.width);
+                expect(label.width).toBeGreaterThanOrEqual(rowBox.width * 0.4);
+                // No part of either text is cut off: each box is as wide as what it holds.
+                for (const part of ["[data-command-label]", "[data-command-hint]"]) {
+                    expect(await row.locator(part).evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
+                }
+                expect(await row.locator("[data-command-hint]").evaluate((element) => getComputedStyle(element).overflowWrap)).toBe("anywhere");
+                expect(await row.locator("[data-command-hint]").evaluate((element) => getComputedStyle(element).textAlign)).toBe("end");
+            }
+            // The long label is on more than one line, whole words on each.
+            const long = dialog.getByRole("option", { name: /Move every booking/ });
+            expect((await rect(long.locator("[data-command-label]"))).height).toBeGreaterThan(30);
+            // A short hint is on one line and takes only its own width.
+            const short = dialog.getByRole("option", { name: /New trip/ }).locator("[data-command-hint]");
+            expect((await rect(short)).height).toBeLessThan(24);
+        });
+    });
+}
+
+test.describe("on a small phone with the keyboard up", () => {
+    test.use({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
+
+    test("the list is what scrolls: the sheet around it does not scroll as well", async ({ page }) => {
+        await gotoHydrated(page, LAB);
+        await page.getByRole("button", { name: "Open palette" }).tap();
+        const dialog = palette(page);
+        await expect(dialog).toBeVisible();
+        await page.waitForTimeout(400);
+        const list = dialog.getByRole("listbox");
+        const body = dialog.locator("[data-bottom-sheet-content]");
+        const overflow = (locator: Locator) => locator.evaluate((element) => element.scrollHeight - element.clientHeight);
+        const tall = (await rect(list)).height;
+        expect(await overflow(body)).toBeLessThanOrEqual(0);
+        expect(await overflow(list)).toBeGreaterThan(0);
+
+        // No keyboard can be raised here: the visual viewport reports one (see playwright/qf-overlays2.spec.ts).
+        const keyboard = (height: number | null) =>
+            page.evaluate((value) => {
+                const viewport = window.visualViewport!;
+                if (value === null) delete (viewport as unknown as Record<string, unknown>).height;
+                else Object.defineProperty(viewport, "height", { configurable: true, get: () => value });
+                viewport.dispatchEvent(new Event("resize"));
+            }, height);
+        await keyboard(300);
+        await expect.poll(async () => Math.round((await rect(dialog)).bottom)).toBeLessThanOrEqual(300);
+        await expect.poll(() => overflow(body)).toBeLessThanOrEqual(0);
+        expect((await rect(dialog)).top).toBeGreaterThanOrEqual(0);
+        const short = await rect(list);
+        expect(short.height).toBeLessThan(tall);
+        expect(short.height).toBeGreaterThanOrEqual(88);
+        expect(await overflow(list)).toBeGreaterThan(0);
+        // The field is still in view, above the list.
+        const input = await rect(field(page));
+        expect(input.top).toBeGreaterThanOrEqual(0);
+        expect(input.bottom).toBeLessThanOrEqual(short.top);
+
+        // The keyboard goes: the list has its height back.
+        await keyboard(null);
+        await expect.poll(async () => (await rect(list)).height).toBe(tall);
+        expect(await overflow(body)).toBeLessThanOrEqual(0);
     });
 });
 

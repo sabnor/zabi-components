@@ -275,6 +275,10 @@ describe("CommandPalette: the markup", () => {
         const [activeRow, otherRow, disabledRow] = options();
         const parts = (row: Element) => [row.querySelector("[data-command-icon]")!, row.querySelector("[data-command-hint]")!];
         expect(activeRow.className).toContain("forced-colors:text-[color:HighlightText]!");
+        // Without it Chromium paints a box of the page's colour behind the text, over the fill.
+        expect(activeRow.className.split(/\s+/)).toContain("forced-color-adjust-none");
+        expect(otherRow.className).not.toContain("forced-color-adjust-none");
+        expect(disabledRow.className).not.toContain("forced-color-adjust-none");
         for (const part of parts(activeRow)) {
             expect(part.className).toContain("forced-colors:text-[color:HighlightText]!");
             expect(part.className).not.toContain("GrayText");
@@ -636,6 +640,57 @@ describe("CommandPalette: commands that are loaded", () => {
         expect(labels()).toHaveLength(5);
         expect(screen.getByRole("listbox").getAttribute("aria-busy")).toBe("true");
         expect(document.querySelector("[data-command-palette-status]")?.textContent?.trim()).toBe("Loading commands…");
+    });
+
+    it("while it is loading no command is the active one, and Enter and the arrow keys do nothing", async () => {
+        const onselect = vi.fn();
+        const view = render(Harness, { items: ITEMS, loading: true, onselect });
+        await open();
+        // The list is the answer to an earlier text: nothing in it is offered to Enter.
+        expect(field().getAttribute("aria-activedescendant")).toBeNull();
+        expect(options().filter((option) => option.getAttribute("aria-selected") === "true")).toHaveLength(0);
+        expect(options().some((option) => option.className.includes("bg-surface-active"))).toBe(false);
+        const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+        field().dispatchEvent(enter);
+        expect(enter.defaultPrevented).toBe(false);
+        for (const name of ["ArrowDown", "ArrowUp", "Home", "End"]) {
+            await key(name);
+            expect(field().getAttribute("aria-activedescendant")).toBeNull();
+        }
+        // Nor does the pointer make one active for the Enter that follows.
+        await fireEvent.pointerMove(options()[3]);
+        expect(field().getAttribute("aria-activedescendant")).toBeNull();
+        await key("Enter");
+        expect(onselect).not.toHaveBeenCalled();
+        expect(state()).toBe("open");
+
+        // The answer has come: the first command that can be run, whatever was pointed at or moved to meanwhile.
+        await view.rerender({ items: ITEMS, loading: false, onselect });
+        expect(activeLabel()).toBe("Sign out");
+        expect(active()?.getAttribute("aria-selected")).toBe("true");
+        await key("Enter");
+        expect(onselect).toHaveBeenCalledTimes(1);
+        expect(onselect.mock.calls[0][0].item.id).toBe("sign-out");
+    });
+
+    it("a press on a command still runs it while more are loading", async () => {
+        const onselect = vi.fn();
+        render(Harness, { items: ITEMS, loading: true, onselect });
+        await open();
+        await fireEvent.click(options()[1]);
+        expect(onselect).toHaveBeenCalledTimes(1);
+        expect(state()).toBe("closed");
+    });
+
+    it("the command moved to is forgotten when loading starts, so the top of the new list is the active one", async () => {
+        const view = render(Harness, { items: ITEMS });
+        await open();
+        await key("End");
+        expect(activeLabel()).toBe("Settings");
+        await view.rerender({ items: ITEMS, loading: true });
+        expect(field().getAttribute("aria-activedescendant")).toBeNull();
+        await view.rerender({ items: ITEMS, loading: false });
+        expect(activeLabel()).toBe("Sign out");
     });
 
     it("the active command stays the same one when the list changes around it", async () => {

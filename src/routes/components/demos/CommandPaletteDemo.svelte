@@ -3,6 +3,7 @@
     import Plus from "@lucide/svelte/icons/plus";
     import UserPlus from "@lucide/svelte/icons/user-plus";
     import Button from "../../../components/atoms/Button.svelte";
+    import ZabiStringsProvider from "../../../components/atoms/ZabiStringsProvider.svelte";
     import CommandPalette from "../../../components/molecules/CommandPalette.svelte";
     import type { CommandPaletteItem } from "../../../components/util/command-palette";
     import type { DemoRendererProps } from "./types";
@@ -13,7 +14,7 @@
     let last = $state("Nothing yet.");
 
     const items: CommandPaletteItem[] = [
-        { id: "new-trip", label: "New trip", group: "Trips", icon: Plus, keywords: ["create", "add"], hint: "N" },
+        { id: "new-trip", label: "New trip", group: "Trips", icon: Plus, keywords: ["create", "add"], hint: "Starts empty" },
         { id: "invite", label: "Invite a traveller", group: "Trips", icon: UserPlus, keywords: ["share"] },
         { id: "export", label: "Export as PDF", group: "Trips", icon: FileDown, disabled: true, hint: "No trips yet" },
         { id: "theming", label: "Theming", group: "Go to", href: "/theming" },
@@ -107,19 +108,22 @@
 {:else if exampleIndex === 2}
     <div class="w-full space-y-3" lang="sv">
         <Button variant="secondary" onclick={() => (open = true)}>Öppna kommandon</Button>
-        <CommandPalette
-            bind:open
-            items={kommandon}
+        <!-- The palette is drawn in document.body, outside this element: it says its language itself. -->
+        <ZabiStringsProvider
             strings={{
-                label: "Kommandon",
-                searchLabel: "Sök kommando",
-                placeholder: "Sök kommando…",
-                listLabel: "Kommandon",
-                empty: "Inga kommandon hittades",
-                loading: "Hämtar kommandon…",
-                results: (count) => (count === 1 ? "1 kommando" : `${count} kommandon`),
+                common: { close: "Stäng" },
+                commandPalette: {
+                    label: "Kommandon",
+                    searchLabel: "Sök kommando",
+                    placeholder: "Sök kommando…",
+                    listLabel: "Kommandon",
+                    empty: "Inga kommandon hittades",
+                    loading: "Hämtar kommandon…",
+                    results: (count) => (count === 1 ? "1 kommando" : `${count} kommandon`),
+                },
             }}
-            data-testid="command-palette-demo-sv"
-        />
+        >
+            <CommandPalette bind:open items={kommandon} lang="sv" data-testid="command-palette-demo-sv" />
+        </ZabiStringsProvider>
     </div>
 {/if}

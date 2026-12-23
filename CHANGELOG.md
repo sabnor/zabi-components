@@ -395,7 +395,11 @@ component looks, so they are made in 10.0.
   layers; it is now important, as in CommandPalette. The edge of the MultiSelect list and of an empty segment of
   a segmented Progress are written the same way, with no change in what is drawn.
   `tests/forced-colors-important.test.ts` reads every component for a forced-colours colour a role class would
-  beat.
+  beat. The active option also says `forced-color-adjust: none`, as the checked segment of SegmentedControl and
+  the chosen day of Calendar do: Chromium paints a box of the page's colour behind text, so the label stood on
+  that box and not on the `Highlight` fill, and was a solid box where `HighlightText` is the page's colour. The
+  same test reads for a `Highlight` fill with `HighlightText` on it that does not opt out, and the browser tests
+  count the painted pixels of the label.
 - **`zabi-theme --pin`: a role set for one mode keeps the pin in the other** (G9). With `--pin`, a role given to
   `--set-dark` only (`overrides.dark` in `createTheme()`) was left out of the light rule as well, so light fell back
   to the ramp step with no message; `--set-light` only did the same to a dark that takes the pin, and left a dark
@@ -630,16 +634,27 @@ component looks, so they are made in 10.0.
   without a group are listed first, then each group under its label, and a command with an `href` is a real link.
   Typing narrows the list with `filter`. The default looks for the text as a part
   of the label or of a keyword, case and accents ignored, and a minor release may make it match more. For commands the app loads, bind `query`, set `loading`
-  and pass `filter={() => true}`. The field is a `role="combobox"` that keeps focus, the list a `role="listbox"`
+  and pass `filter={() => true}`. While `loading` is set no command is the active one: what is listed is the
+  answer to an earlier text, so Enter and the arrow keys do nothing and the field has no
+  `aria-activedescendant`; a press on a command still runs it, and when `loading` is cleared the first command
+  that can be run is the active one. The label of a command has the room its `hint` leaves and wraps; the `hint`
+  is plain text, has at most two fifths of the row and wraps too, so a long one does not make the list scroll
+  sideways. The field is a `role="combobox"` that keeps focus, the list a `role="listbox"`
   with a `role="group"` per group, and the active command is named by `aria-activedescendant`: Arrow Up and Down
   (wrapping, passing a disabled command), Home and End, Enter to run. Escape clears the text first and closes the
   palette second. Running a command calls its own `onselect`, then the palette's `onselect({ item })`, and closes;
   `onclose({ reason })` reports the other ways out, Modal's reasons and `shortcut`. `query` is cleared when it
   closes. It is drawn by Modal with `presentation="auto"`, so it is a sheet on a touch screen narrower than 640px,
-  and the overlay, focus trap, scroll lock, `portal` and `returnFocus` are the Modal's. The count of commands
+  and the overlay, focus trap, scroll lock, `portal` and `returnFocus` are the Modal's. The list has one height
+  whatever it holds, so the field does not move as the list is narrowed; while an on-screen keyboard leaves less
+  than that, the list has what is left (two rows at least), so the sheet does not scroll around it. With forced
+  colours the active command is `Highlight` with `HighlightText` and says `forced-color-adjust: none`, and a
+  disabled one is `GrayText`. The count of commands
   listed, the loading state and the empty state are read out in a polite live region. Its words are
   `CommandPaletteStrings` (`strings`, or `commandPalette` on ZabiStringsProvider); the close button says the common
-  word `close`. Exported with it: `DEFAULT_COMMAND_PALETTE_STRINGS` and the types
+  word `close`. `empty` and `loading` are plain texts, as the no-matches texts of MultiSelect and Combobox are;
+  `results(count)` is the one that is given a number. Other attributes, `lang` among them, land on the dialog
+  panel, which is drawn in `document.body`. Exported with it: `DEFAULT_COMMAND_PALETTE_STRINGS` and the types
   `CommandPaletteItem`, `CommandPaletteIcon`, `CommandPaletteSelectDetail`, `CommandPaletteCloseReason` and
   `CommandPaletteStrings`. The keys are in docs/KEYBOARD_NAVIGATION.md § CommandPalette. It adds no token and no
   documented data attribute.

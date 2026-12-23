@@ -27,11 +27,18 @@ export interface CommandPaletteItem {
     group?: string;
     /** Other words the default filter finds the command by. They are not shown. */
     keywords?: string[];
-    /** A short text at the end of the row: a keyboard shortcut, or where the command leads. */
+    /**
+     * A short text at the end of the row: where the command leads, or the
+     * keys that run it elsewhere in the app. Plain text, and not searched.
+     * It has at most two fifths of the row and wraps; the label has the rest.
+     */
     hint?: string;
     /** Drawn before the label, at 16px. Decorative: the label names the command. */
     icon?: CommandPaletteIcon;
-    /** Makes the command a link to this address. */
+    /**
+     * Makes the command a link to this address. Running it follows the
+     * link, and also calls `onselect` and closes the palette.
+     */
     href?: string;
     /** Shown, but cannot be run; the arrow keys pass it. */
     disabled?: boolean;
@@ -56,7 +63,12 @@ export interface CommandPaletteStrings {
     placeholder: string;
     /** The name of the list. */
     listLabel: string;
-    /** In the list's place and read out when no command matches the text. */
+    /**
+     * In the list's place and read out when no command matches the text. A
+     * plain text, not a function of what was typed: so are the texts of
+     * MultiSelect (`noResults`) and Combobox (`empty`) for a search that
+     * finds nothing.
+     */
     empty: string;
     /** Under the list and read out while `loading` is set. */
     loading: string;

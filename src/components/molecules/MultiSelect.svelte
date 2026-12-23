@@ -689,8 +689,12 @@
                                 // Forced colours: the active option is Highlight with HighlightText, and one
                                 // that cannot be chosen is GrayText. Important, because the role classes
                                 // (`text-headline`) are outside the layers and would win.
+                                // `forced-color-adjust-none`: Chromium paints a box of the page's colour
+                                // behind text, which covered the fill behind the label. The option opts
+                                // out, as the active row of CommandPalette does.
                                 blocked && "cursor-not-allowed text-action-disabled-text forced-colors:text-[color:GrayText]!",
-                                index === active && "bg-surface-overlay-hover forced-colors:bg-[Highlight] forced-colors:text-[color:HighlightText]!",
+                                index === active &&
+                                    "bg-surface-overlay-hover forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[color:HighlightText]!",
                             )}
                             onmousedown={(event) => event.preventDefault()}
                             onclick={() => toggle(option)}
