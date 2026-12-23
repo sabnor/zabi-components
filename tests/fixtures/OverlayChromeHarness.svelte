@@ -31,11 +31,14 @@
         {@render text()}
     </Drawer>
 {:else if kind === "slide" || kind === "slide-swipe"}
-    <!-- Rendered in place, and takes no `lang` of its own. -->
+    <!-- Takes no `lang` of its own, so it is rendered in place, inside the
+    element that has one: in `<body>` (the default from 10.0) only the `lang`
+    of `<html>` reaches it. -->
     <div lang="sv">
         <SlideUp
             bind:open={open}
             {title}
+            portal={false}
             swipeToClose={kind === "slide-swipe"}
             footer={withFooter ? done : undefined}
         >

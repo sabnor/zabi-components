@@ -92,6 +92,7 @@
         "tests/modal-presentation.test.ts"
     ],
     "SlideUp": [
+        "tests/slide-up-portal.test.ts",
         "tests/slide-up-swipe.test.ts"
     ],
     "Tabs": [

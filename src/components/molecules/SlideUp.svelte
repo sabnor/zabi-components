@@ -20,6 +20,7 @@
     } from '../util/overlay.js';
     import { TOUCH_HIT_AREA } from '../util/touch-target.js';
     import { generateId } from "../util/ssr-safe.js";
+    import { portal as portalTo } from "../util/portal.js";
     import { cn } from "../util/cn.js";
     import {
         OVERLAY_CHROME,
@@ -55,6 +56,14 @@
          */
         returnFocus?: ReturnFocusTarget;
         /**
+         * Render the overlay in `document.body`, so an ancestor with a
+         * transform, filter or clipped overflow cannot trap it; pass `false`
+         * to render in place. On by default from 10.0, as on Modal, Drawer,
+         * BottomSheet and PhotoViewer. The theme class belongs on `<html>` or
+         * `<body>`; set lower, it does not reach a portalled sheet.
+         */
+        portal?: boolean;
+        /**
          * Adds a grip at the top and lets a swipe down close the sheet. The
          * grip drags from anywhere; a swipe on the content closes only when
          * the content is at its top, and scrolls it otherwise. The close
@@ -86,6 +95,7 @@
         closeLabel: closeLabelGiven,
         initialFocus,
         returnFocus: returnFocusTo,
+        portal = true,
         swipeToClose = false,
         onclose,
         onkeydown,
@@ -254,6 +264,7 @@
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <div
         class="group/overlay fixed inset-0 z-modal cursor-pointer bg-overlay"
+        use:portalTo={portal}
         use:topLayerOverlay
         style:z-index={depth > 0 ? `calc(var(--z-modal) + ${depth})` : undefined}
         data-overlay-depth={depth}

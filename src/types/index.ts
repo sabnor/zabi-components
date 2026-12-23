@@ -637,9 +637,7 @@ export interface ModalProps
     footer?: Snippet;
 }
 
-export interface ModalEvents {
-    // Modal now uses onclick prop instead of dispatching close events
-}
+export interface ModalEvents {}
 
 // Alert component props. Other attributes (`data-*`, `id`, `aria-*`) land on the host.
 export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class' | 'onclick' | 'children'> {
