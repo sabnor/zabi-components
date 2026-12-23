@@ -55,8 +55,8 @@ now part of the browser tests) or a reported gap showed it was wrong; those are 
 and "Things that take focus now" below. A few components look different with no prop changed; those are under
 "Looks different in 10.0". No token, string key or existing `exports` path changes, and the CSS files
 of the existing entries are built as before. Added: five `exports` paths (four for G8, and `./catalog.json`), the
-`zabi-codemod` bin, the common words `chartNote` and `chartCompare` (G4, G5), the `monthField` strings (G13) and the
-`checkboxGroup` strings (G16). Every renamed prop has a replacement that already works in
+`zabi-codemod` bin, the common words `chartNote` and `chartCompare` (G4, G5), the `monthField` strings (G13), the
+`checkboxGroup` strings (G16) and the `commandPalette` strings. Every renamed prop has a replacement that already works in
 9.2.0, so an app can move to the new names on 9.2.0 first and upgrade afterwards.
 Four changes were not deprecated in 9.x first: SlideUp reports its own close through `onclose` in place of
 `onclick`, Modal and SlideUp are rendered in `document.body` by default, the seven sign-out and theme props of the
@@ -566,6 +566,27 @@ component looks, so they are made in 10.0.
   it; there are no arrow keys. Two options with the same `value` are drawn, and a dev build warns: they would tick
   together. The types `CheckboxGroupOption` and `CheckboxGroupChangeDetail` are exported, and so are RadioGroup's
   `RadioGroupOption` and `RadioGroupOptionState`. It adds no token.
+- **CommandPalette**: a dialog with a search field over a grouped list of commands, opened by the app
+  (`bind:open`) and, when `shortcut` is set, by a key (`shortcut="mod+k"`: Command K on an Apple device, Control K
+  elsewhere). It has no shortcut by default, so it takes no key from a page that did not ask for one; a shortcut
+  without Control, Command or Alt is left alone while focus is in a text field, and it is removed with the prop or
+  the component. `items` are `{ id, label, group?, keywords?, hint?, icon?, href?, disabled?, onselect? }`: commands
+  without a group are listed first, then each group under its label, and a command with an `href` is a real link.
+  Typing narrows the list with `filter`, which defaults to the exported `commandPaletteMatches`: the text as a part
+  of the label or of a keyword, case and accents ignored. For commands the app loads, bind `query`, set `loading`
+  and pass `filter={() => true}`. The field is a `role="combobox"` that keeps focus, the list a `role="listbox"`
+  with a `role="group"` per group, and the active command is named by `aria-activedescendant`: Arrow Up and Down
+  (wrapping, passing a disabled command), Home and End, Enter to run. Escape clears the text first and closes the
+  palette second. Running a command calls its own `onselect`, then the palette's `onselect({ item })`, and closes;
+  `onclose({ reason })` reports the other ways out, Modal's reasons and `shortcut`. `query` is cleared when it
+  closes. It is drawn by Modal with `presentation="auto"`, so it is a sheet on a touch screen narrower than 640px,
+  and the overlay, focus trap, scroll lock, `portal` and `returnFocus` are the Modal's. The count of commands
+  listed, the loading state and the empty state are read out in a polite live region. Its words are
+  `CommandPaletteStrings` (`strings`, or `commandPalette` on ZabiStringsProvider); the close button says the common
+  word `close`. Exported with it: `commandPaletteMatches`, `DEFAULT_COMMAND_PALETTE_STRINGS` and the types
+  `CommandPaletteItem`, `CommandPaletteIcon`, `CommandPaletteSelectDetail`, `CommandPaletteCloseReason` and
+  `CommandPaletteStrings`. The keys are in docs/KEYBOARD_NAVIGATION.md § CommandPalette. It adds no token and no
+  documented data attribute.
 - **An app can leave out the classes of the components it does not use** (G8). `theme-only` makes Tailwind scan
   the whole package, so a page with Heading and Text shipped the classes of every component: 293.7 kB of CSS,
   34.9 kB gzipped. New `exports` paths, all additions:
@@ -635,7 +656,8 @@ component looks, so they are made in 10.0.
   `showCopyButton`, `onsearchclick`). SidebarAccountPanel's `themeModes` names its callbacks as they are spelled.
 - The home page section on what is new is "Added in 10.0": MonthField, CheckboxGroup, the vertical Stepper with
   link steps and Modal `presentation="auto"` work in its tiles, and the other additions link to their pages. On
-  `/components`, "New in 10.0" lists MonthField and CheckboxGroup, the two components this release adds.
+  `/components`, "New in 10.0" lists MonthField, CheckboxGroup and CommandPalette, the components this release
+  adds.
 
 ### Known limits
 
