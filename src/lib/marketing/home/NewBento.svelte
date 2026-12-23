@@ -70,20 +70,29 @@
     /*
      * Modal is fetched when its button is first pointed at, focused or
      * pressed: a reader who never opens it does not download it.
+     *
+     * A fetch that fails is not kept: the promise is dropped, so the next
+     * use of the button asks again. Kept, one dropped connection would
+     * leave the button doing nothing until the page was reloaded.
      */
     let Modal = $state<Component<Record<string, unknown>> | null>(null);
     let modalOpen = $state(false);
     let tripName = $state("Lisboa");
     let loading: Promise<void> | undefined;
-    function loadModal() {
+    function loadModal(): Promise<boolean> {
         loading ??= import("../../../components/molecules/Modal.svelte").then((module) => {
             Modal = module.default as unknown as Component<Record<string, unknown>>;
         });
-        return loading;
+        return loading.then(
+            () => true,
+            () => {
+                loading = undefined;
+                return false;
+            },
+        );
     }
     async function openModal() {
-        await loadModal();
-        modalOpen = true;
+        if (await loadModal()) modalOpen = true;
     }
 
     /* CommandPalette is fetched the same way. It has no shortcut here: the page keeps every key. */
@@ -98,15 +107,20 @@
         { id: "theme", label: "Change theme", group: "Settings", keywords: ["dark", "light"] },
         { id: "sign-out", label: "Sign out" },
     ];
-    function loadPalette() {
+    function loadPalette(): Promise<boolean> {
         loadingPalette ??= import("../../../components/molecules/CommandPalette.svelte").then((module) => {
             Palette = module.default as unknown as Component<Record<string, unknown>>;
         });
-        return loadingPalette;
+        return loadingPalette.then(
+            () => true,
+            () => {
+                loadingPalette = undefined;
+                return false;
+            },
+        );
     }
     async function openPalette() {
-        await loadPalette();
-        paletteOpen = true;
+        if (await loadPalette()) paletteOpen = true;
     }
 </script>
 
@@ -125,7 +139,7 @@
             <h3 class="display text-2xl font-bold text-headline">
                 <!-- 44px tall: the one link of the tile, pressed with a thumb. -->
                 <a href={`/components/${entry.name}`} class="tile-link focus-ring inline-flex min-h-11 items-center rounded-sm">
-                    {entry.name}<ArrowRight size={18} class="arrow ml-2 inline-block shrink-0 align-[-0.1em]" aria-hidden="true" />
+                    {entry.name}<ArrowRight size={18} class="arrow ms-2 inline-block shrink-0 align-[-0.1em]" aria-hidden="true" />
                 </a>
             </h3>
             <p class="mt-2 max-w-lg text-base leading-7 text-description">{pitch[name]}</p>
@@ -251,5 +265,19 @@
     .tile-link:hover :global(.arrow),
     .link-tile:hover :global(.arrow) {
         opacity: 1;
+    }
+
+    /* An arrow to the right points on in a text that reads to the right. In
+       one that reads to the left it is mirrored, and moves on to the left. */
+    .tile-link :global(.arrow:dir(rtl)),
+    .link-tile :global(.arrow:dir(rtl)) {
+        scale: -1 1;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .tile-link:hover :global(.arrow:dir(rtl)),
+        .link-tile:hover :global(.arrow:dir(rtl)) {
+            translate: -3px 0;
+        }
     }
 </style>

@@ -434,6 +434,77 @@ test.describe("live components on the home page", () => {
         await expect(palette).toHaveCount(0);
     });
 
+    /*
+     * Modal and CommandPalette are fetched when their button is first used.
+     * A fetch that fails (the network dropped for a moment) was kept as the
+     * answer: every later press awaited the same rejected promise and the
+     * button did nothing until the page was reloaded.
+     */
+    for (const [name, file, button, dialog] of [
+        ["Modal", "molecules/Modal.svelte", "Rename trip", "Rename trip"],
+        ["CommandPalette", "molecules/CommandPalette.svelte", "Open commands", "Command palette"],
+    ] as const) {
+        test(`${name}: a fetch that failed is tried again at the next press`, async ({ page }) => {
+            const errors: string[] = [];
+            page.on("pageerror", (error) => errors.push(String(error)));
+            let refused = 0;
+            let refusing = true;
+            await page.route(
+                (url) => url.pathname.endsWith(file),
+                (route) => {
+                    if (!refusing) return route.continue();
+                    refused += 1;
+                    return route.abort("failed");
+                },
+            );
+            await gotoHydrated(page, "/");
+            const opener = page.getByRole("button", { name: button });
+            await opener.scrollIntoViewIfNeeded();
+            // The keyboard: focus starts the fetch, the press waits for it.
+            const failed = page.waitForEvent("requestfailed", (request) => new URL(request.url()).pathname.endsWith(file));
+            await opener.focus();
+            await page.keyboard.press("Enter");
+            await failed;
+            expect(refused).toBeGreaterThan(0);
+            // The page has heard of the failure too, not only the network: the import has rejected.
+            await page.evaluate(() => new Promise((done) => setTimeout(done, 100)));
+            await expect(page.getByRole("dialog", { name: dialog })).toHaveCount(0);
+
+            refusing = false;
+            await page.keyboard.press("Enter");
+            await expect(page.getByRole("dialog", { name: dialog })).toBeVisible();
+            // The refused fetch is not an error nobody caught.
+            expect(errors).toEqual([]);
+        });
+    }
+
+    test("the arrows of the tiles point the way the text reads", async ({ page }) => {
+        await gotoHydrated(page, "/");
+        const arrows = page.locator(".tile-link .arrow, .link-tile .arrow");
+        expect(await arrows.count()).toBeGreaterThan(5);
+        const read = () =>
+            arrows.evaluateAll((all) => [...new Set(all.map((arrow) => getComputedStyle(arrow).scale))]);
+        expect(await read()).toEqual(["none"]);
+        await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"));
+        // Mirrored: an arrow to the right points against a text that reads to the left.
+        expect(await read()).toEqual(["-1 1"]);
+        // Between the name and the arrow, on the side the arrow is on.
+        const tile = page.locator(".tile-link").first();
+        const gap = await tile.evaluate((link) => {
+            const arrow = link.querySelector(".arrow")!.getBoundingClientRect();
+            const range = document.createRange();
+            range.selectNodeContents(link.firstChild!);
+            const text = range.getBoundingClientRect();
+            return text.left - arrow.right;
+        });
+        expect(gap).toBeCloseTo(8, 0);
+        // On hover it moves on, the way it points.
+        const linked = page.locator(".link-tile").first();
+        await linked.scrollIntoViewIfNeeded();
+        await linked.hover();
+        await expect.poll(() => linked.locator(".arrow").evaluate((arrow) => getComputedStyle(arrow).translate)).toBe("-3px");
+    });
+
     for (const width of [390, 1280]) {
         test(`what a tile opens is not covered by the tiles after it, ${width}px`, async ({ page }) => {
             await page.setViewportSize({ width, height: 800 });

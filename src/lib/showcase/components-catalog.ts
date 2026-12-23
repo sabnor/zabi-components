@@ -5397,18 +5397,53 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 examples: [
                     {
                         title: "Basic Form",
-                        description: "The fields are its children; onsubmit gets the submit event",
-                        code: '&lt;Form onsubmit={handleSubmit}&gt;\n  &lt;Input label="Name" name="name" /&gt;\n  &lt;Button type="submit"&gt;Save&lt;/Button&gt;\n&lt;/Form&gt;',
+                        description:
+                            "The fields are its children; onsubmit gets the submit event. preventDefault keeps the browser on the page: without it the form is posted to its action",
+                        code: `<script lang="ts">
+  import { Button, Form, Input } from "zabi-components";
+
+  let saved = $state("");
+
+  function save(event: SubmitEvent) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget as HTMLFormElement);
+    saved = String(data.get("name") ?? "").trim();
+  }
+</script>
+
+<Form onsubmit={save}>
+  <Input label="Name" name="name" />
+  <Button type="submit">Save</Button>
+</Form>
+<p role="status">{saved ? \`Saved: \${saved}\` : "Nothing saved yet."}</p>`,
                     },
                     {
                         title: "Your own validation",
                         description: "novalidate turns the browser's messages off; show yours through each field's error",
-                        code: '&lt;Form novalidate onsubmit={validate}&gt;\n  &lt;Input label="Email" name="email" type="email" error={emailError} /&gt;\n  &lt;Button type="submit"&gt;Send&lt;/Button&gt;\n&lt;/Form&gt;',
+                        code: `<script lang="ts">
+  import { Button, Form, Input } from "zabi-components";
+
+  let email = $state("");
+  let emailError = $state("");
+
+  function validate(event: SubmitEvent) {
+    event.preventDefault();
+    emailError = /^\\S+@\\S+\\.\\S+$/.test(email.trim()) ? "" : "Enter an email address, for example ada@example.com.";
+    if (!emailError) {
+      // Send the address.
+    }
+  }
+</script>
+
+<Form novalidate onsubmit={validate}>
+  <Input label="Email" name="email" type="email" bind:value={email} error={emailError} />
+  <Button type="submit">Send</Button>
+</Form>`,
                     },
                     {
                         title: "Focus the first field with an error",
                         description:
-                            "After a failed submit, focusFirstInvalid moves focus to the first field that shows an error and scrolls it into view. Call it after tick(), when the messages are in the page. A field's error takes the list of messages a validation library gives and shows the first.",
+                            "After a failed submit, focusFirstInvalid moves focus to the first field that shows an error and scrolls it into view. Call it after tick(), when the messages are in the page. A field's error takes the list of messages a validation library gives and shows the first. required=\"mark\" says a field is required, with the asterisk and aria-required, and leaves the checking to the submit.",
                         code: `<script lang="ts">
   import { tick } from "svelte";
   import { Button, Form, Input, focusFirstInvalid } from "zabi-components";
@@ -5422,7 +5457,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
     const form = event.currentTarget as HTMLFormElement;
     errors = {
       name: values.name.trim() ? [] : ["Enter your name."],
-      email: values.email.includes("@") ? [] : ["Enter an email address, for example ada@example.com."],
+      email: values.email.includes("@") ? [] : ["Enter an email address, for example ada@example.com.", "Use 80 characters or fewer."],
     };
     await tick();
     if (!focusFirstInvalid(form)) {
@@ -5432,15 +5467,15 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
 </script>
 
 <Form novalidate onsubmit={submit}>
-  <Input label="Name" name="name" required bind:value={values.name} error={errors.name} />
-  <Input label="Email" name="email" type="email" required bind:value={values.email} error={errors.email} />
+  <Input label="Name" name="name" required="mark" bind:value={values.name} error={errors.name} />
+  <Input label="Email" name="email" type="email" required="mark" bind:value={values.email} error={errors.email} />
   <Button type="submit">Send</Button>
 </Form>`,
                     },
                     {
                         title: "A SvelteKit form action, enhanced",
                         description:
-                            "use:enhance cannot be put on a component. An attachment is passed on to the form element: this one runs SvelteKit's enhance action on it. The action's answer is the form prop of the page.",
+                            "use:enhance cannot be put on a component. An attachment is passed on to the form element: this one runs SvelteKit's enhance action on it. The action's answer is the form prop of the page. Shown as code: it needs a form action on the server",
                         code: `<script lang="ts">
   import { enhance } from "$app/forms";
   import { tick } from "svelte";

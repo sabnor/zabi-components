@@ -158,7 +158,7 @@ const ADDITIONS: { name: string; added: string }[] = [
     { name: "Dropdown", added: "onclose with the reason, and returnFocus" },
     { name: "SlideUp", added: "onclose with the reason, and portal" },
     { name: "BottomSheet", added: "titleContent and showClose" },
-    { name: "Input", added: 'error takes a list, and required="mark", as on every field' },
+    { name: "Input", added: 'error takes a list, and required="mark" marks the field and leaves the check to the app' },
     { name: "FileUpload", added: "bind:files" },
     { name: "List", added: "ListItem actions: controls beside a row" },
 ];

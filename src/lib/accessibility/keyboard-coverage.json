@@ -82,6 +82,9 @@
         "tests/dropdown-onclose.test.ts",
         "tests/dropdown-presentation.test.ts"
     ],
+    "Form": [
+        "playwright/form-docs.spec.ts"
+    ],
     "MediaGrid": [
         "playwright/media-grid.spec.ts",
         "tests/media-grid.test.ts"

@@ -620,24 +620,6 @@
                         {/snippet}
                     </Dropdown>
                 </div>
-            {:else if component.name === "Form"}
-                <div class="w-full">
-                    <Form>
-                        <div class="space-y-4">
-                            <Input label="Name" placeholder="Enter your name" />
-                            <Input
-                                label="Email"
-                                type="email"
-                                placeholder="Enter your email"
-                            />
-                            <Textarea
-                                label="Message"
-                                placeholder="Enter your message"
-                            />
-                            <Button type="submit" text="Submit" />
-                        </div>
-                    </Form>
-                </div>
             {:else if component.name === "ImageUpload"}
                 <div class="w-full">
                     <ImageUpload

@@ -51,6 +51,7 @@ import LineChartDemo from "./LineChartDemo.svelte";
 import BarChartDemo from "./BarChartDemo.svelte";
 import PieChartDemo from "./PieChartDemo.svelte";
 import FileUploadDemo from "./FileUploadDemo.svelte";
+import FormDemo from "./FormDemo.svelte";
 import TableSortHeaderDemo from "./TableSortHeaderDemo.svelte";
 import TableSelectionDemo from "./TableSelectionDemo.svelte";
 import type { DemoRendererProps } from "./types";
@@ -84,6 +85,7 @@ const registry: Record<string, Component<DemoRendererProps>> = {
     UnsavedChangesBar: UnsavedChangesBarDemo,
     AppBar: AppBarDemo,
     BottomTabBar: BottomTabBarDemo,
+    Form: FormDemo,
     AppShell: AppShellDemo,
     BottomSheet: BottomSheetDemo,
     FloatingActionButton: FloatingActionButtonDemo,
