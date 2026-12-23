@@ -1638,8 +1638,8 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         name: "value",
                         type: "string",
                         required: false,
-                        defaultValue: "",
-                        description: "Input value submitted with forms",
+                        defaultValue: "on",
+                        description: "What a ticked box is posted as, under name. Default on, as a native checkbox without a value.",
                     },
                     {
                         name: "disabled",

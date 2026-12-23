@@ -341,11 +341,19 @@ component looks, so they are made in 10.0.
   classes: a test that read `style.minHeight` reads the property.
 - **A required RadioGroup** draws the asterisk of a required Input after its legend. The asterisk is hidden from
   assistive technology, which is told by `aria-required` as before.
+- **A required Select** with a `label` draws the asterisk of a required Input after it. Before, it was the one
+  required field of a form whose label had none. The asterisk is hidden from assistive technology, which is told
+  by `aria-required` as before.
 - **A `readonly` DateField or TimeField** drawn by the library (`locale` or `picker="library"`) has the default
   cursor and no hover fill. See "Markup and accessible names" for what it says.
 
 ### Fixed
 
+- **A ticked Checkbox with a `name` and no `value` is posted as `on`**, as a native checkbox and Toggle are. It
+  wrote `value=""`, so the box was posted as an empty string: a server that read `formData.get("terms") === "on"`,
+  or a form library that takes an empty string as false, saw a ticked box as not ticked. A Checkbox with a `value`
+  of its own posts that value as before, and so does every box of a CheckboxGroup. Code that read the empty
+  string (`=== ""`) needs `formData.has("terms")` or `=== "on"`.
 - **Focus after two overlays close at once.** When one handler closed two overlays in the same turn (a
   ConfirmDialog over a Drawer, say), the lower one took the saved focus of the upper one, and its own
   `returnFocus` (a selector, or `false`) was dropped. Each overlay takes back what it saved itself, and the one
@@ -673,6 +681,14 @@ component looks, so they are made in 10.0.
 
 ### Docs
 
+- **A guide to form validation**, `dist/docs/guides/form-validation.md` and `/docs/form-validation.md` on the site: one
+  sign-up form validated by a SvelteKit form action with `fail()`, by `sveltekit-superforms` with a Zod schema, and
+  in the browser with a Valibot schema. Each shows its messages through the fields' `error` props, moves focus to
+  the first field that has one and keeps the entered values; the first two also work without scripts. It has a
+  table of which prop carries what and the rules (validate on submit, the submit button stays enabled, the server
+  decides). Its code is the code of `examples/form-validation` in the repository, an app that was run on SvelteKit
+  2 and 3, and a test fails when the two differ. The Forms guide gains "In a form post": what each field posts
+  under its `name` and how to read it.
 - **npm page:** the description opens with "Svelte component library" and "Svelte UI components", `homepage` is the
   docs site and `bugs` is the issue list. The README's line for a project's `AGENTS.md` also tells an agent to prefer
   the docs in the package to what it remembers.

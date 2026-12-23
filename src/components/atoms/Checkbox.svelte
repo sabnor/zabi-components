@@ -27,6 +27,7 @@
         class?: string;
         id?: string;
         name?: string;
+        /** What a ticked box is posted as, under `name`. Default "on", as a native checkbox without a value. */
         value?: string;
         disabled?: boolean;
         loading?: boolean;
@@ -78,7 +79,7 @@
     let {
         class: className = "",
         id,
-        value = "",
+        value = "on",
         name = "",
         disabled = false,
         loading = false,

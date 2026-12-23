@@ -33,7 +33,7 @@ Pass `label`, `hint` and `error` to the field. The component draws them and ties
 - `error` takes the message. An empty string or `undefined` is no error. It marks the control invalid and is announced.
 - `hint` is help text that is always there. It is not a live region.
 - `required` marks the field; the words read after the label come from the [strings provider](guide:strings).
-- `name` is what the value is submitted under in a native form post. Fields work in a `<form>` with a SvelteKit form action as native inputs do.
+- `name` is what the value is submitted under in a native form post. Fields work in a `<form>` with a SvelteKit form action as native inputs do: see [In a form post](#in-a-form-post).
 
 ## Values
 
@@ -51,6 +51,25 @@ Pass `label`, `hint` and `error` to the field. The component draws them and ties
 | DateRangeField | `bind:start`, `bind:end` | two date strings |
 
 Take the exact types from each component's file.
+
+## In a form post
+
+With a `name`, a field is part of the form around it. This is what the server finds in the form data:
+
+| Field | Posted under its `name` | Read it with |
+|---|---|---|
+| Input, Textarea, Combobox, CodeField | The text; an empty string while empty | `get` |
+| Select | The chosen option's `value`; an empty string while nothing is chosen | `get` |
+| RadioGroup, SegmentedControl | The chosen option's `value`; no entry while nothing is chosen | `get` |
+| CheckboxGroup, MultiSelect | One entry for each chosen value; no entry while none is | `getAll` |
+| Checkbox, Toggle | `on`, or the field's own `value`; no entry while it is off | `get(…) === "on"`, or `has` |
+| DateField, TimeField, MonthField | `2026-10-06`, `19:00`, `2026-10`; an empty string while empty | `get` |
+| DateRangeField | Two entries, under `startName` and `endName` | `get`, for each |
+| NumberField | A plain number such as `1234.5`, whatever the field shows. It needs scripts: without them no entry is posted | `get`, then `Number` |
+| Rating | The number of stars; no entry without a rating | `get`, then `Number` |
+| FileUpload | The file, or each file with `multiple`. An empty one posts a file with no name and no bytes. The form needs `enctype="multipart/form-data"` | `get` or `getAll` |
+
+A field without a `name` posts nothing.
 
 ## Choosing a control
 
@@ -105,11 +124,11 @@ Take the exact types from each component's file.
 
 ## Submitting
 
-- Validate on submit, and show each message through the field's `error`. Keep the submit button enabled; a disabled button cannot say what is missing.
+- Validate on submit, and show each message through the field's `error`. Keep the submit button enabled; a disabled button cannot say what is missing. [Form validation](guide:form-validation) has one whole form validated by a SvelteKit form action, by Superforms and in the browser.
 - While the request runs, set `loading` on the submit [Button](component:Button): it shows a spinner and ignores presses without losing focus.
 - Report the result with `pushToast({ message: "Saved.", type: "success" })` (one [Toaster](component:Toaster) mounted at the root), or an [Alert](component:Alert) above the form for an error that is not one field's.
 - For a settings page that saves on demand, [UnsavedChangesBar](component:UnsavedChangesBar) shows Save and Discard while `dirty` is true.
-- To find the first wrong field after a failed submit, look for `[aria-invalid="true"], [data-invalid="true"]`. For a RadioGroup or a CheckboxGroup that is the `<fieldset>`: scroll to it, and move focus to the first input in it.
+- To find the first wrong field after a failed submit, look for `[aria-invalid="true"], [data-invalid="true"]`. For a group (RadioGroup, CheckboxGroup, SegmentedControl, Rating) that is the element around the inputs, which cannot take focus: scroll to it, and move focus to the chosen input in it, or else the first. [Form validation](guide:form-validation#shared-by-every-approach) has the function.
 
 ## Ready-made
 

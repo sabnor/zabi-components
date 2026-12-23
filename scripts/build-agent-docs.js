@@ -5,7 +5,7 @@
  *   AGENTS.md              where things are, and the library's house rules
  *   index.md               every component, one line each, with its file
  *   components/{Name}.md   one component: import, props, snippets, callbacks, examples
- *   guides/*.md            getting started, theming, strings, overlays, forms
+ *   guides/*.md            getting started, theming, strings, overlays, forms, form validation
  *   catalog.json           the same component data as JSON
  *
  * A coding agent working in an app reads these from node_modules, so what it
