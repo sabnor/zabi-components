@@ -131,7 +131,7 @@ them:
 - **Drawer** takes `sm` | `md` | `lg` for the width of the panel, not a control height.
 - **SegmentedControl** is 32, 40 and 48px tall as the controls above, and never less than 44px a segment on a touch screen, where the three sizes therefore look alike.
 - **Rating** takes `sm` | `md` | `lg` for the star (20, 24 and 32px); the target around an interactive star stays at 44px or more.
-- **DateField** and **TimeField** take the three sizes of Input and are exactly as tall, on a touch screen too.
+- **DateField**, **TimeField** and **MonthField** take the three sizes of Input and are exactly as tall, on a touch screen too. The months in MonthField's sheet are at least 44px tall at every size.
 - **Calendar** has no `size`: it is as wide as its container, in seven equal columns, with days at least 44px tall. Give it a width where the container is wide.
 - **Badge** is 20, 24 and 28px tall for a label on one line, and taller when the label wraps; its corner stays that of one line, so a one-line badge has round ends and a wrapped one is a rounded rectangle.
 - **Button** is 32, 40 and 48px tall for a label on one line, and taller when the label wraps: the size is a minimum height. **IconButton**, **Input** and **Select** are fixed at the same three heights.
@@ -239,6 +239,11 @@ export type SizeVariant = 'sm' | 'md' | 'lg';
 - Sizes: `sm`, `md`, `lg`
 - States: `error` (with a message), `readonly`, `disabled`, `required`
 
+### MonthField
+- Sizes: `sm`, `md`, `lg`
+- States: `error` (with a message), `readonly`, `disabled`, `required`
+- States of a month in the sheet: this month, selected, unavailable (`min`, `max`)
+
 ### Calendar
 - Event tones: `default`, `success`, `warning`, `danger`, `accent` (the colour of a day's dot)
 - States of a day: today, selected, unavailable (`min`, `max`, `isDateDisabled`)
@@ -254,8 +259,9 @@ export type SizeVariant = 'sm' | 'md' | 'lg';
 ### Stepper
 - Sizes: `sm`, `md`, `lg`
 - Layouts: `auto` (default: compact while the Stepper itself is narrower than 30rem, or than its labels need to keep every word whole when that is more; full from there), `full`, `compact`
+- Orientations: `horizontal` (default), `vertical` (the steps under each other, the description under each label, the line between steps drawn downwards; always the full drawing, so `layout` is not read)
 - States of a step: completed, current, upcoming (set by `current`, not by a prop of the step)
-- Modes: `interactive` (completed steps are buttons that go back)
+- Modes: `interactive` (completed steps are buttons that go back); a step with an `href` is a link while it is completed or current
 
 ### Spinner
 - Sizes: `xs`, `sm`, `md`, `lg`

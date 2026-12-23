@@ -29,6 +29,7 @@
     import type { ZabiStrings } from "../../src/components/util/zabi-strings.js";
     import AppBarHarness from "./AppBarHarness.svelte";
     import ConfirmDialogHarness from "./ConfirmDialogHarness.svelte";
+    import MonthHarness from "./MonthHarness.svelte";
     import DateHarness from "./DateHarness.svelte";
     import DateRangeHarness from "./DateRangeHarness.svelte";
     import DropdownOptionsHarness from "./DropdownOptionsHarness.svelte";
@@ -168,6 +169,9 @@
         <DateRangeHarness locale="sv" required label="Period" initialStart="2026-10-20" initialEnd="2026-10-06" />
     {:else if kind === "TimeField"}
         <DateHarness piece="time" locale="sv" initialValue="18:30" label="" />
+    {:else if kind === "MonthField"}
+        <!-- A value, so Clear and "selected" show; a min in its year, so "unavailable" does. -->
+        <MonthHarness locale="sv" initialValue="2026-10" min="2026-03" label="" />
     {:else if kind === "Portals"}
         <!-- App code inside overlays that are rendered in <body>: each still reads the provider it was written under. -->
         <Modal open title="Dialog" portal>

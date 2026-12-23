@@ -83,6 +83,9 @@ export { default as NumberField } from './atoms/NumberField.svelte';
 export { DEFAULT_NUMBER_FIELD_STRINGS } from './util/number-field.js';
 export type { NumberFieldStrings, NumberIssue } from './util/number-field.js';
 export { default as TimeField } from './atoms/TimeField.svelte';
+export { default as MonthField } from './atoms/MonthField.svelte';
+export { MONTH_FIELD_STRINGS } from './util/month-field.js';
+export type { MonthFieldStrings } from './util/month-field.js';
 
 export { default as Alert } from './molecules/Alert.svelte';
 export { default as ComponentDemo } from './molecules/ComponentDemo.svelte';
@@ -226,6 +229,7 @@ export { default as Stepper } from './molecules/Stepper.svelte';
 export type {
     StepperItem,
     StepperLayout,
+    StepperOrientation,
     StepperStep,
     StepperStepState,
     StepperStrings,
@@ -301,10 +305,11 @@ import { generateId } from './util/ssr-safe.js';
 export { generateId };
 
 /**
- * Dates and times for reading, in the page's language: what a DateField or a
- * TimeField holds (`2026-10-06`, `19:00`) as "6 okt. 2026" and "19:00".
+ * Dates and times for reading, in the page's language: what a DateField, a
+ * TimeField or a MonthField holds (`2026-10-06`, `19:00`, `2026-10`) as
+ * "6 okt. 2026", "19:00" and "oktober 2026".
  */
-export { formatDate, formatTime } from './util/date.js';
+export { formatDate, formatMonth, formatTime } from './util/date.js';
 
 export const createId = (prefix: string = 'id'): string => generateId(prefix);
 

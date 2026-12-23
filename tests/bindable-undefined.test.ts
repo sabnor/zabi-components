@@ -18,6 +18,7 @@ import House from "@lucide/svelte/icons/house";
 import Slider from "../src/components/atoms/Slider.svelte";
 import Textarea from "../src/components/atoms/Textarea.svelte";
 import TimeField from "../src/components/atoms/TimeField.svelte";
+import MonthField from "../src/components/atoms/MonthField.svelte";
 import Toggle from "../src/components/atoms/Toggle.svelte";
 import Alert from "../src/components/molecules/Alert.svelte";
 import BottomSheet from "../src/components/molecules/BottomSheet.svelte";
@@ -101,6 +102,7 @@ const cases: Case[] = [
     { name: "Textarea", component: Textarea, prop: "value", becomes: "", props: { label: "Notes" } },
     { name: "DateField", component: DateField, prop: "value", becomes: "", props: { label: "Date" } },
     { name: "TimeField", component: TimeField, prop: "value", becomes: "", props: { label: "Time" } },
+    { name: "MonthField", component: MonthField, prop: "value", becomes: "", props: { label: "Month" } },
     { name: "DateRangeField", component: DateRangeField, prop: "start", becomes: "", props: { label: "Period" } },
     { name: "DateRangeField end", component: DateRangeField, prop: "end", becomes: "", props: { label: "Period" } },
     { name: "ColorPicker", component: ColorPicker, prop: "value", becomes: "" },
@@ -214,6 +216,8 @@ describe("bind:…={undefined}", () => {
             "IconButton.pressed",
             "BottomSheet.snap",
             "Calendar.month",
+            // As Calendar's month: the year the grid of months picks itself, inside MonthField's sheet.
+            "MonthGrid.year",
             "SortableList.items",
             "ThemeToggle.mode",
             // The trigger's element, handed to the app once it is mounted.

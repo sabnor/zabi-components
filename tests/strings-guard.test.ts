@@ -30,6 +30,7 @@ import { PROGRESS_STRINGS } from "../src/components/util/progress";
 import { TABLE_SELECTION_STRINGS } from "../src/components/util/table-selection";
 import { RATING_STRINGS } from "../src/components/util/rating";
 import { DATE_FIELD_STRINGS, TIME_FIELD_STRINGS } from "../src/components/util/temporal-field";
+import { MONTH_FIELD_STRINGS } from "../src/components/util/month-field";
 import { DATE_RANGE_FIELD_STRINGS } from "../src/components/util/date-range";
 import { SORTABLE_LIST_STRINGS } from "../src/components/util/sortable-list";
 import { DEFAULT_TOASTER_STRINGS } from "../src/components/util/toaster";
@@ -497,6 +498,7 @@ const ENTRY_DEFAULTS: Record<keyof ZabiStrings, Words> = {
     dateField: DATE_FIELD_STRINGS as unknown as Words,
     dateRangeField: DATE_RANGE_FIELD_STRINGS as unknown as Words,
     timeField: TIME_FIELD_STRINGS as unknown as Words,
+    monthField: MONTH_FIELD_STRINGS as unknown as Words,
     progress: PROGRESS_STRINGS as unknown as Words,
     rating: RATING_STRINGS as unknown as Words,
     toaster: DEFAULT_TOASTER_STRINGS as unknown as Words,
@@ -592,6 +594,7 @@ const PROVIDED: {
     { kind: "DateField", entries: ["dateField"] },
     { kind: "DateRangeField", entries: ["dateRangeField"], common: ["required"] },
     { kind: "TimeField", entries: ["timeField"] },
+    { kind: "MonthField", entries: ["monthField"] },
     { kind: "AvatarGroup", entries: ["avatarGroup"] },
     { kind: "SwipeableListItem", entries: ["swipeableListItem"] },
     { kind: "PullToRefresh", entries: ["pullToRefresh"] },
@@ -663,6 +666,17 @@ async function revealProvided(kind: string) {
     if (kind === "DateRangeField") {
         // The reversed range is said once it has stayed reversed; here it is rendered so.
         await waitFor(() => expect(document.querySelector('[role="alert"]')).not.toBeNull());
+        return;
+    }
+    if (kind === "MonthField") {
+        // Found by what it does, not by its role: the one control that says whether its sheet is open.
+        const control = await waitFor(() => {
+            const found = document.querySelector<HTMLElement>("[aria-expanded]");
+            expect(found).not.toBeNull();
+            return found!;
+        });
+        await fireEvent.click(control);
+        await waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull());
         return;
     }
     if (kind === "DateField" || kind === "TimeField") {

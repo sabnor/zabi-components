@@ -37,6 +37,7 @@ listed is implemented; there is no "planned" behaviour in this file.
 - [Combobox](#combobox)
 - [ConfirmDialog](#confirmdialog)
 - [DateField and TimeField](#datefield-and-timefield)
+- [MonthField](#monthfield)
 - [Drawer](#drawer)
 - [Dropdown](#dropdown)
 - [FloatingActionButton](#floatingactionbutton)
@@ -472,6 +473,60 @@ device's own format, not the page's, and cannot be told otherwise. Use
 - Give every field a `label`, or put it in a FormField with `hideLabel` and the props FormField hands over
 - Say what `min` and `max` are in the `hint`: the browser enforces them, but only tells the user after the fact
 - Use `size="lg"` in a phone-first form
+
+---
+
+### MonthField
+
+**Keyboard support:**
+- ✅ **Tab**: Reach the field: one Tab stop
+- ✅ **Enter / Space**: Open the sheet; focus goes to the chosen month, else to this month, else to the first month that can be chosen
+- ✅ **Tab** (in the sheet): To the previous and next year buttons, then to one month in the grid, then to Clear and Close: the grid is one Tab stop, and focus stays in the sheet
+- ✅ **Arrow Left / Right**: The month before / after (swapped in a right-to-left page)
+- ✅ **Arrow Up / Down**: The month a row up / down: three months before / after
+- ✅ **Home / End**: The first / last month of the row
+- ✅ **Ctrl + Home / End**: January / December of the year shown
+- ✅ **Page Up / Page Down**: The same month a year before / after
+- ✅ **Shift + Page Up / Page Down**: The same month ten years before / after
+- ✅ **Enter / Space** (on a month): Choose it, close the sheet and return focus to the field
+- ✅ **Escape**: Close the sheet without changing the value; focus returns to the field
+
+The arrows run on past December and January into the next and the previous
+year: the grid changes year and focus stays on the month arrived at. The keys
+stop at `min` and `max`. Moving does not choose.
+
+The grid is the same pattern as Calendar's, a step coarser: an ARIA grid
+(`role="grid"` on a table, four rows of three) named by the year above it.
+The year is a polite live region, so a change of year is announced whether it
+comes from a button or from the keys. Each month is a button in a grid cell,
+named by its full name and year and then what is true of it: "October 2026,
+this month, selected". The chosen cell also has `aria-selected`, and the month
+it is now `aria-current="date"`. A month outside `min` and `max` is
+`aria-disabled` and says "unavailable": it can still be focused and read. The
+same goes for a year button with nowhere to go, so focus is never dropped.
+The month names come from `Intl.DateTimeFormat` in the field's `locale` (the
+page's language without one); the other words come from `strings`.
+
+The field itself is the control DateField shows when it has a `locale`
+(PickerField), in every browser and with or without a `locale`: a native
+month input has a picker in some browsers only. The native
+`<input type="month">` stays in the form as the control that holds and
+submits the value (`YYYY-MM`), out of sight, the tab order and the
+accessibility tree. Before the page has run, and without scripts, it is what
+shows: the browser's own keys apply then, and where the browser draws it as a
+text field, `YYYY-MM` is typed into it.
+
+**Usage:**
+```svelte
+<MonthField label="Expires" name="expires" bind:value={month} min="2026-12" required />
+<p>{formatMonth(month, "sv")}</p>
+```
+
+**Best Practices:**
+- Give every field a `label`, or put it in a FormField with `hideLabel` and the props FormField hands over
+- Pass `locale` where the page has no `lang`, or more than one language
+- Say what `min` and `max` are in the `hint`
+- Translate `strings`, or set `monthField` once on a ZabiStringsProvider
 
 ---
 
@@ -1162,6 +1217,8 @@ sentence for that reason; keep a translated one short too.
 - ✅ **Nothing to operate by default**: it shows progress, and has no Tab stop
 - ✅ **Tab / Shift + Tab** (with `interactive`): Through the completed steps, in order
 - ✅ **Enter / Space** (with `interactive`): Go back to that step
+- ✅ **Tab / Shift + Tab** (steps with an `href`): Through the links, in order: the completed steps and the current one
+- ✅ **Enter** (on a step that is a link): Go to that step's page
 
 It is a navigation landmark ("Progress") holding one ordered list. Each step
 is read as its number, label and state: "Step 1 of 3: Details, completed",
@@ -1173,6 +1230,15 @@ With `interactive`, only completed steps are buttons. The current step and the
 ones after it are not, so a press never lands on the current step and nothing
 can be skipped. A pressed step becomes the current one and keeps focus, as
 plain text that is not a Tab stop.
+
+A step with an `href` is a link while it is completed or current, and plain
+text while it is upcoming, so nothing can be skipped this way either. The
+link goes to the step's page and changes nothing else: the page it leads to
+renders the Stepper with its own `current`. The current step's link has
+`aria-current="step"` (the list item then does not, so it is read once).
+With `interactive` as well, a completed step with an `href` is the link, not
+a button. `orientation="vertical"` changes the drawing only: the list, the
+names and the keys are the same.
 
 When the step changes it is read out once, politely ("Step 2 of 3: Ratings"),
 and focus is not moved. Moving focus to the new step's heading is the app's

@@ -47,6 +47,7 @@ Pass `label`, `hint` and `error` to the field. The component draws them and ties
 | Slider | `bind:value` | `number` |
 | Rating | `bind:value` | `number \| null` |
 | DateField, TimeField | `bind:value` | `"2026-10-06"`, `"19:00"` |
+| MonthField | `bind:value` | `"2026-10"` |
 | DateRangeField | `bind:start`, `bind:end` | two date strings |
 
 Take the exact types from each component's file.
@@ -63,6 +64,7 @@ Take the exact types from each component's file.
 | A number with steps, a currency or a unit | NumberField, not `<Input type="number">` |
 | A one-time code | CodeField |
 | A date, a time, a period | DateField, TimeField, DateRangeField |
+| A month and a year, without a day | MonthField, not a Select with an option a month |
 | Files, a picture | FileUpload, ImageUpload |
 
 ## A control of your own: `FormField`

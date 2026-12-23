@@ -29,6 +29,7 @@ import type { BreadcrumbsStrings } from "./breadcrumbs.js";
 import type { CalendarStrings } from "./calendar.js";
 import type { ComboboxStrings } from "./combobox.js";
 import type { DateFieldStrings, TimeFieldStrings } from "./temporal-field.js";
+import type { MonthFieldStrings } from "./month-field.js";
 import type { DateRangeFieldStrings } from "./date-range.js";
 import type { FileUploadStrings } from "./file-upload.js";
 import type { MapViewStrings } from "./map-view.js";
@@ -198,6 +199,7 @@ export interface ZabiStrings {
     imageUpload?: Partial<ImageUploadTexts>;
     mapView?: Partial<MapViewStrings>;
     mediaGrid?: Partial<MediaGridStrings>;
+    monthField?: Partial<MonthFieldStrings>;
     multiSelect?: Partial<MultiSelectStrings>;
     numberField?: Partial<NumberFieldStrings>;
     photoGrid?: Partial<PhotoGridStrings>;

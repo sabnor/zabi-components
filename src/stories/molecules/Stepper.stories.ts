@@ -19,6 +19,7 @@ const meta = {
         start: { control: { type: 'number', min: 0, max: 6 } },
         size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
         layout: { control: 'inline-radio', options: ['auto', 'full', 'compact'] },
+        orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
         frameWidth: { control: 'inline-radio', options: [288, 343, 480, 640, 960] },
     },
 } satisfies Meta<typeof StepperStory>;
@@ -86,6 +87,37 @@ export const WithDescriptions: Story = {
         docs: {
             description: {
                 story: 'A step can have a line under its label. The compact layout shows the line of the current step.'
+            }
+        }
+    }
+};
+
+export const Vertical: Story = {
+    args: {
+        orientation: 'vertical',
+        descriptions: true,
+        frameWidth: 343,
+    },
+    parameters: {
+        docs: {
+            description: {
+                story: 'orientation="vertical" puts the steps under each other, the description under each label and a line down to the next step: solid up to the current step, dashed after it. It is the full drawing at every width, so layout is not read.'
+            }
+        }
+    }
+};
+
+export const Links: Story = {
+    args: {
+        orientation: 'vertical',
+        descriptions: true,
+        links: true,
+        frameWidth: 343,
+    },
+    parameters: {
+        docs: {
+            description: {
+                story: 'A step with an href is a link while it is completed or current, and plain text while it is upcoming. The current step\'s link has aria-current="step". On a touch screen every link is at least 44px tall.'
             }
         }
     }

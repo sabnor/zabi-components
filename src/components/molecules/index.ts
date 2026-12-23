@@ -137,6 +137,7 @@ export { default as Stepper } from './Stepper.svelte';
 export type {
     StepperItem,
     StepperLayout,
+    StepperOrientation,
     StepperStep,
     StepperStepState,
     StepperStrings,

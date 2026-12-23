@@ -4636,6 +4636,243 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 ],
             },
             {
+                name: "MonthField",
+                category: "atoms",
+                description:
+                    "A month and a year, without a day: a field that opens a grid of months in a sheet, in every browser. The value is YYYY-MM.",
+                props: [
+                    {
+                        name: "value",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "The month as YYYY-MM, or an empty string while empty. Bindable. It is this format whatever the field shows: what an input of type month reads and writes.",
+                    },
+                    {
+                        name: "label",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Label above the field. It names the sheet too.",
+                    },
+                    {
+                        name: "hint",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Help text under the field, read out with it.",
+                    },
+                    {
+                        name: "error",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "An error under the field. It marks the field invalid and is announced.",
+                    },
+                    {
+                        name: "min",
+                        type: "string",
+                        required: false,
+                        description:
+                            "Earliest month that can be picked, as YYYY-MM. Earlier months of its year are struck through and say unavailable; earlier years cannot be reached, with the button or the keys.",
+                    },
+                    {
+                        name: "max",
+                        type: "string",
+                        required: false,
+                        description:
+                            "Latest month that can be picked, as YYYY-MM. Later months of its year say unavailable; later years cannot be reached.",
+                    },
+                    {
+                        name: "required",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "The field must be filled in. The sheet then has no Clear, and the field says it is required.",
+                    },
+                    {
+                        name: "disabled",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Cannot be changed, and is not submitted.",
+                    },
+                    {
+                        name: "readonly",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Shows the value without letting it be changed, and does not open; it is still submitted.",
+                    },
+                    {
+                        name: "size",
+                        type: "'sm' | 'md' | 'lg'",
+                        required: false,
+                        defaultValue: "md",
+                        description:
+                            "Height, on the scale Input and Button use: 32, 40 and 48px, and at least 44px on a touch screen.",
+                    },
+                    {
+                        name: "name",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Name the value is submitted under in a form. The form control is a native month input that stays in the form, out of sight once the page has run.",
+                    },
+                    {
+                        name: "id",
+                        type: "string",
+                        required: false,
+                        defaultValue: "generated",
+                        description:
+                            "Id of the field. Inside FormField, spread the props it hands to its control.",
+                    },
+                    {
+                        name: "hideLabel",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "True when FormField supplies the visible label.",
+                    },
+                    {
+                        name: "class",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Extra classes for the input. Other attributes land on the input too.",
+                    },
+                    {
+                        name: "locale",
+                        type: "string | string[]",
+                        required: false,
+                        description:
+                            "Language of the month names, as a BCP 47 tag such as sv or en-GB, or a list of them. Left out, it is the language of the page (the lang of the html element), then of the browser. The field opens the library's picker with or without it: a native month input has a picker in some browsers only.",
+                    },
+                    {
+                        name: "format",
+                        type: "Intl.DateTimeFormatOptions",
+                        required: false,
+                        description:
+                            "How the value is shown. Default: the long month and the year, October 2026. The value itself stays YYYY-MM.",
+                    },
+                    {
+                        name: "placeholder",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Shown in the placeholder colour while the field is empty.",
+                    },
+                    {
+                        name: "strings",
+                        type: "Partial<MonthFieldStrings>",
+                        required: false,
+                        description:
+                            "The words the field says: clear, chooseMonth (the sheet's name when the field has no label), previousYear, nextYear, and thisMonth, selected and unavailable, which are added to a month's name. A ZabiStringsProvider can set them once as monthField. The month names are not among them: they come from Intl in the locale.",
+                    },
+                    {
+                        name: "openAt",
+                        type: "string",
+                        required: false,
+                        description:
+                            "While the field is empty: the month whose year the grid opens in, as YYYY-MM, kept within min and max. Only where to look: nothing is chosen and value stays empty. A value wins; left out: this year.",
+                    },
+                    {
+                        name: "onpick",
+                        type: "(value: string) => void",
+                        required: false,
+                        description:
+                            "Runs with the month a person chose in the sheet, just before onchange; \"\" when Clear is pressed.",
+                    },
+                ],
+                variants: [
+                    "sm",
+                    "md",
+                    "lg",
+                    "disabled",
+                    "readonly",
+                ],
+                examples: [
+                    {
+                        title: "A month and a year",
+                        description:
+                            "The field shows the month in words and opens a sheet with the twelve months of a year and a button to the year before and after. The value is YYYY-MM; formatMonth turns it into text in the language you name. Without scripts it is a native month input",
+                        code: `<script lang="ts">
+    import { MonthField, formatMonth } from "zabi-components";
+
+    let value = $state("2026-10");
+</script>
+
+<MonthField label="Expires" name="expires" bind:value required />
+
+<!-- October 2026 -->
+<p>{formatMonth(value, "en-GB")}</p>`,
+                    },
+                    {
+                        title: "A language, limits and where to open",
+                        description:
+                            "locale sets the language of the month names; left out, it is the page's. Months outside min and max cannot be chosen and years outside them cannot be reached. openAt is the year an empty field opens in",
+                        code: `<MonthField label="Månad" name="month" locale="sv" bind:value placeholder="Välj månad" />
+
+<MonthField label="Report for" locale="en-GB" min="2024-01" max="2026-12" bind:value />
+
+<MonthField label="Started" locale="en-GB" openAt="2019-06" max="2026-12" bind:value />`,
+                    },
+                    {
+                        title: "A hint, an error, and inside FormField",
+                        description:
+                            "The hint and the error are read out with the field. In a FormField, hide the field's own label and spread the props the FormField hands over",
+                        code: `<MonthField
+    label="Expires"
+    hint="Printed on the front of the card."
+    error={error}
+    min="2026-12"
+    bind:value
+/>
+
+<FormField label="Start month" required>
+    {#snippet control(props)}
+        <MonthField hideLabel bind:value {...props} />
+    {/snippet}
+</FormField>`,
+                    },
+                    {
+                        title: "Sizes and states",
+                        description:
+                            "The three sizes of Input, read only and disabled. On a touch screen sm and md are both 44px tall",
+                        code: `<MonthField label="Small" size="sm" bind:value />
+<MonthField label="Medium" size="md" bind:value />
+<MonthField label="Large" size="lg" bind:value />
+<MonthField label="Read only" readonly bind:value />
+<MonthField label="Disabled" disabled bind:value />`,
+                    },
+                    {
+                        title: "Another way to show it, and the app's own words",
+                        description:
+                            "format takes the options of Intl.DateTimeFormat. strings replaces the words the field adds; the month names follow locale",
+                        code: `<MonthField label="Period" locale="en-GB" format={{ month: "short", year: "2-digit" }} bind:value />
+
+<MonthField
+    label="Månad"
+    locale="sv"
+    strings={{ clear: "Rensa", previousYear: "Föregående år", nextYear: "Nästa år", selected: "vald" }}
+    onpick={(month) => console.log(month)}
+    bind:value
+/>`,
+                    },
+                ],
+            },
+            {
                 name: "Avatar",
                 category: "atoms",
                 description:
@@ -9975,10 +10212,10 @@ pushToast({
                 props: [
                     {
                         name: "steps",
-                        type: "(string | { label: string; description?: string })[]",
+                        type: "(string | { label: string; description?: string; href?: string })[]",
                         required: true,
                         description:
-                            "The steps, in order: labels, or objects with a label and a description. Nothing is rendered without steps.",
+                            "The steps, in order: labels, or objects with a label, a description and an href. A step with an href is a link while it is completed or current, and plain text while it is upcoming; on the current step the link has aria-current=\"step\". A link only goes to its address: it does not change current or call onstepchange. Nothing is rendered without steps.",
                     },
                     {
                         name: "current",
@@ -10005,12 +10242,20 @@ pushToast({
                             "full draws every step with its marker and label; compact draws one line of text under a segmented bar. auto is compact while the Stepper itself is narrower than 30rem, or than its labels need to keep every word whole when that is more, and full from there, whatever the width of the screen.",
                     },
                     {
+                        name: "orientation",
+                        type: "'horizontal' | 'vertical'",
+                        required: false,
+                        defaultValue: "horizontal",
+                        description:
+                            "vertical puts the steps under each other, each with its description under its label and a line down to the next. It is the full drawing at every width, down to a 320px screen, so layout is not read. Right-to-left mirrors it.",
+                    },
+                    {
                         name: "interactive",
                         type: "boolean",
                         required: false,
                         defaultValue: "false",
                         description:
-                            "Makes the completed steps buttons that go back to that step. The current step and the ones after it are never buttons. Without it the Stepper only shows progress.",
+                            "Makes the completed steps buttons that go back to that step. The current step and the ones after it are never buttons. A step with an href is a link instead. Without it the Stepper only shows progress.",
                     },
                     {
                         name: "label",
@@ -10042,6 +10287,8 @@ pushToast({
                     "auto",
                     "full",
                     "compact",
+                    "horizontal",
+                    "vertical",
                     "interactive",
                 ],
                 examples: [
@@ -10142,6 +10389,34 @@ pushToast({
             }\`,
         announcement: (step, total, label) => \`Now on part \${step} of \${total}: \${label}\`,
     }}
+/>`,
+                    },
+                    {
+                        title: "Vertical",
+                        description:
+                            "The steps under each other, each with its description under its label: for a side column, or steps that need a sentence each. The same on a phone as on a wide screen",
+                        code: `<Stepper
+    steps={[
+        { label: "Details", description: "Place and date of the visit" },
+        { label: "Ratings", description: "Quiz, food and mood, one to five" },
+        { label: "Result + notes", description: "The score, and what happened" },
+    ]}
+    current={1}
+    orientation="vertical"
+/>`,
+                    },
+                    {
+                        title: "Steps that are pages",
+                        description:
+                            "A step with an href is a link while it is completed or current; an upcoming one is plain text. Each page of the flow renders the Stepper with its own current",
+                        code: `<Stepper
+    steps={[
+        { label: "Cart", href: "/checkout/cart" },
+        { label: "Delivery", href: "/checkout/delivery" },
+        { label: "Payment", href: "/checkout/payment" },
+    ]}
+    current={1}
+    orientation="vertical"
 />`,
                     },
                 ],

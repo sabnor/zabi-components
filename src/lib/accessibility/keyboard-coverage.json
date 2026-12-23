@@ -70,11 +70,16 @@
         "playwright/date-time-field.spec.ts",
         "tests/temporal-locale.test.ts"
     ],
+    "MonthField": [
+        "playwright/month-field.spec.ts",
+        "tests/month-field.test.ts"
+    ],
     "Dropdown": [
         "playwright/dropdown-clipping.spec.ts",
         "playwright/dropdown-viewport.spec.ts",
         "playwright/dropdown.spec.ts",
         "tests/dropdown-keyboard.test.ts",
+        "tests/dropdown-onclose.test.ts",
         "tests/dropdown-presentation.test.ts"
     ],
     "MediaGrid": [
@@ -82,7 +87,9 @@
         "tests/media-grid.test.ts"
     ],
     "Modal": [
-        "playwright/chaos.spec.ts"
+        "playwright/chaos.spec.ts",
+        "playwright/modal-presentation.spec.ts",
+        "tests/modal-presentation.test.ts"
     ],
     "SlideUp": [
         "tests/slide-up-swipe.test.ts"
@@ -164,7 +171,9 @@
         "tests/photo-viewer.test.ts"
     ],
     "Stepper": [
+        "playwright/stepper-vertical-links.spec.ts",
         "playwright/stepper.spec.ts",
+        "tests/stepper-vertical-links.test.ts",
         "tests/stepper.test.ts"
     ],
     "Pagination": [

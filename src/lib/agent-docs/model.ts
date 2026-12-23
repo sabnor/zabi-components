@@ -95,6 +95,7 @@ const FORM_CONTROLS = new Set([
     "ChipGroup",
     "DateField",
     "TimeField",
+    "MonthField",
     "DateRangeField",
     "FileUpload",
     "ImageUpload",

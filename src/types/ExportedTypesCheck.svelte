@@ -42,6 +42,7 @@
     import DateRangeField from "../components/molecules/DateRangeField.svelte";
     import MultiSelect from "../components/molecules/MultiSelect.svelte";
     import TimeField from "../components/atoms/TimeField.svelte";
+    import MonthField from "../components/atoms/MonthField.svelte";
     import Calendar from "../components/molecules/Calendar.svelte";
     import PhotoGrid from "../components/molecules/PhotoGrid.svelte";
     import PhotoViewer from "../components/molecules/PhotoViewer.svelte";
@@ -92,6 +93,7 @@
         DateRangeFieldProps,
         MultiSelectProps,
         TimeFieldProps,
+        MonthFieldProps,
         CalendarProps,
         PhotoGridProps,
         PhotoViewerProps,
@@ -144,6 +146,7 @@
         dateRangeField?: DateRangeFieldProps;
         multiSelect?: MultiSelectProps;
         timeField?: TimeFieldProps;
+        monthField?: MonthFieldProps;
         calendar?: CalendarProps;
         photoGrid?: PhotoGridProps;
         photoViewer?: PhotoViewerProps;
@@ -196,6 +199,7 @@
         dateRangeField = { label: "Period" },
         multiSelect = { options: [] },
         timeField = {},
+        monthField = {},
         calendar = {},
         photoGrid = { photos: [] },
         photoViewer = { photos: [] },
@@ -248,6 +252,7 @@
 <DateRangeField {...dateRangeField} />
 <MultiSelect {...multiSelect} />
 <TimeField {...timeField} />
+<MonthField {...monthField} />
 <Calendar {...calendar} />
 <PhotoGrid {...photoGrid} />
 <PhotoViewer {...photoViewer} />

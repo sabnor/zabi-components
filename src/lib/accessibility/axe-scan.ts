@@ -54,6 +54,7 @@ export const AXE_OPEN_STATES: AxeOpenState[] = [
     { component: "Tooltip", label: "tooltip shown", control: { role: "button", name: "Hover me" }, action: "focus", expect: '[role="tooltip"]' },
     { component: "DateField", label: "calendar open", control: { role: "combobox" }, action: "press", expect: '[role="dialog"]' },
     { component: "TimeField", label: "time picker open", control: { role: "combobox" }, action: "press", expect: '[role="dialog"]' },
+    { component: "MonthField", label: "month picker open", control: { role: "combobox" }, action: "press", expect: '[role="dialog"]' },
     { component: "DateRangeField", label: "calendar open", control: { role: "combobox" }, action: "press", expect: '[role="dialog"]' },
     { component: "ColorPicker", label: "picker open", control: { role: "button", name: /Choose a color/ }, action: "press", expect: '[role="dialog"]' },
     { component: "PhotoViewer", label: "viewer open", control: { role: "button", name: "The quiz team at their table" }, action: "press", expect: '[role="dialog"]' },

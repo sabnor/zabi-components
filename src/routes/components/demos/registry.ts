@@ -34,6 +34,7 @@ import CalendarDemo from "./CalendarDemo.svelte";
 import DateFieldDemo from "./DateFieldDemo.svelte";
 import DateRangeFieldDemo from "./DateRangeFieldDemo.svelte";
 import TimeFieldDemo from "./TimeFieldDemo.svelte";
+import MonthFieldDemo from "./MonthFieldDemo.svelte";
 import PhotoGridDemo from "./PhotoGridDemo.svelte";
 import PhotoViewerDemo from "./PhotoViewerDemo.svelte";
 import StepperDemo from "./StepperDemo.svelte";
@@ -88,6 +89,7 @@ const registry: Record<string, Component<DemoRendererProps>> = {
     DateField: DateFieldDemo,
     DateRangeField: DateRangeFieldDemo,
     TimeField: TimeFieldDemo,
+    MonthField: MonthFieldDemo,
     PhotoGrid: PhotoGridDemo,
     PhotoViewer: PhotoViewerDemo,
     Stepper: StepperDemo,
