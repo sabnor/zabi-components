@@ -118,17 +118,22 @@
     const keepsFiles = $derived(!!name || !!required);
     let kept = $state.raw<File[]>([]);
     const sameFiles = (a: File[], b: File[]) => a.length === b.length && a.every((file, index) => file === b[index]);
-    /** What the field holds is also what `files` says. */
+    /**
+     * What the field holds is also what `files` says. A list of its own for
+     * each: the app's variable is a `$state`, which changes the list it is
+     * given when the app writes `files.splice(…)`, and `kept` has to stay
+     * what the field held, to tell that something changed.
+     */
     function hold(next: File[]) {
         kept = next;
-        files = next;
+        files = [...next];
     }
 
     // No fallback on a bindable prop (see SelectionControl): `files` is given
     // what the field holds, here, so `bind:files={undefined}` works and gets
     // the list, at first an empty one.
     const applyDefaults = () => {
-        if (files === undefined) files = untrack(() => kept);
+        if (files === undefined) files = untrack(() => [...kept]);
     };
     applyDefaults();
     $effect.pre(applyDefaults);
@@ -228,15 +233,19 @@
 
     // The app set `files`: the input holds them, and what was said about the choice before is over.
     // Without a `name` or `required` the field holds nothing, so there is nothing to set.
+    // The copy is made here, where it is tracked: it reads the length and every entry, so a list
+    // changed in place (`files.length = 0`, `files.splice(i, 1)`) is seen as a new list is.
+    // What this writes is `kept`, which it does not read here, and `files` only when the field
+    // holds nothing and was given something: it runs once more, finds the two alike and stops.
     $effect(() => {
-        const next = files;
+        const next = files === undefined ? undefined : [...files];
         untrack(() => {
             if (next === undefined || sameFiles(next, kept)) return;
             if (!keepsFiles) {
                 hold([]);
                 return;
             }
-            kept = [...next];
+            kept = next;
             rejected = [];
             writeInput(kept);
         });

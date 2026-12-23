@@ -745,7 +745,9 @@ component looks, so they are made in 10.0.
   app's validation or the server's answer. So that every field can be found, a Radio with an `error`, a ChipGroup
   with an `error` and a PickerField that is a link with an `error` now have `data-invalid="true"`.
 - **FileUpload `bind:files`**: the files the field holds, as a `File[]`. It follows a choice, `clear()` and a form
-  reset, and setting it to `[]` empties the field, so a page needs no `bind:this` to reset an upload. It is empty
+  reset, and setting it to `[]` empties the field, so a page needs no `bind:this` to reset an upload. A list
+  changed in place is followed too: `files.length = 0` empties the field and `files.splice(i, 1)` takes one file
+  out of it. It is empty
   for a FileUpload with neither `name` nor `required`, which holds no files. `onfiles` is unchanged: it is called
   for a choice that passed and never with an empty list, since an app may call `clear()` from it.
 

@@ -82,6 +82,52 @@ describe("FileUpload bind:files", () => {
         expect(document.querySelector('[role="alert"]')).toBeNull();
     });
 
+    it("emptied in place with length = 0, empties the field and what it said about the last choice", async () => {
+        const onvalue = vi.fn();
+        render(FileUploadBindHarness, { props: { name: "sie", multiple: true, accept: ".se", onvalue } });
+        const user = userEvent.setup({ applyAccept: false });
+        await user.upload(input(), [file("a.se"), file("b.se"), file("c.txt")]);
+        expect(shown()).toContain("a.se");
+        expect(document.querySelector('[role="alert"]')).not.toBeNull();
+        await user.click(screen.getByRole("button", { name: "Truncate" }));
+        await waitFor(() => expect(shown()).toBe(""));
+        expect(names()).toBe("");
+        expect(input().value).toBe("");
+        expect(document.querySelector('[role="alert"]')).toBeNull();
+        // It settles: the page is told the empty list and nothing after it.
+        const calls = onvalue.mock.calls.length;
+        await new Promise((resolve) => setTimeout(resolve, 30));
+        expect(onvalue.mock.calls.length).toBe(calls);
+        expect(onvalue.mock.lastCall?.[0]).toEqual([]);
+    });
+
+    it("a file taken out in place with splice or pop leaves the field with the others", async () => {
+        const onvalue = vi.fn();
+        const onfiles = vi.fn();
+        render(FileUploadBindHarness, { props: { name: "sie", multiple: true, onvalue, onfiles } });
+        const user = userEvent.setup();
+        await user.upload(input(), [file("a.se"), file("b.se"), file("c.se")]);
+        expect(names()).toBe("a.se,b.se,c.se");
+        await user.click(screen.getByRole("button", { name: "Remove first" }));
+        await waitFor(() => expect(shown()).not.toContain("a.se"));
+        expect(shown()).toContain("b.se");
+        expect(shown()).toContain("c.se");
+        expect(names()).toBe("b.se,c.se");
+        await user.click(screen.getByRole("button", { name: "Remove last" }));
+        await waitFor(() => expect(shown()).not.toContain("c.se"));
+        expect(shown()).toContain("b.se");
+        expect(names()).toBe("b.se");
+        // The app took them out: no choice was made, and nothing goes round.
+        expect(onfiles).toHaveBeenCalledTimes(1);
+        const calls = onvalue.mock.calls.length;
+        await new Promise((resolve) => setTimeout(resolve, 30));
+        expect(onvalue.mock.calls.length).toBe(calls);
+        // A choice after it is taken as any other.
+        await user.upload(input(), [file("d.se")]);
+        expect(names()).toBe("d.se");
+        await waitFor(() => expect(shown()).toBe("d.se"));
+    });
+
     it.each([{ required: true }, { required: "mark" as const }])("holds files for %o too", async (props) => {
         render(FileUploadBindHarness, { props });
         await userEvent.setup().upload(input(), file("a.se"));

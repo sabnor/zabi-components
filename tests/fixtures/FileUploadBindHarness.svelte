@@ -25,6 +25,10 @@
     <!-- Not an <output>: a form reset puts that back to its first text. -->
     <p data-testid="names">{files.map((file) => file.name).join(",")}</p>
     <button type="button" onclick={() => (files = [])}>Empty</button>
+    <!-- Changed in place: the list is the same one, with other contents. -->
+    <button type="button" onclick={() => (files.length = 0)}>Truncate</button>
+    <button type="button" onclick={() => files.splice(0, 1)}>Remove first</button>
+    <button type="button" onclick={() => files.pop()}>Remove last</button>
     <button type="button" onclick={() => upload?.clear()}>Clear</button>
     <button type="reset">Reset</button>
 </form>
