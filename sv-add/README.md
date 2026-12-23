@@ -6,13 +6,13 @@ The [Svelte CLI](https://svelte.dev/docs/cli) add-on for [zabi-components](https
 npx sv add zabi-components-sv
 ```
 
-In a new project, with the project:
+The CLI's documented form for a new project (not run before this release):
 
 ```bash
 npx sv create my-app --add tailwindcss zabi-components-sv
 ```
 
-This is a community add-on. The Svelte CLI downloads it from npm and runs it, and says so before it does.
+This is a community add-on: the Svelte CLI downloads it from npm and runs it. The CLI's documentation says it asks before running one.
 
 ## What it does
 
@@ -41,7 +41,9 @@ It stops, and changes nothing, when:
 
 - no stylesheet imports Tailwind;
 - the project is on Tailwind CSS v3 (`@tailwind base`);
-- a stylesheet already imports `zabi-components/css`, the compiled stylesheet for apps without Tailwind. An app uses that or the theme files, never both.
+- a stylesheet already imports `zabi-components/css` (or `zabi-components/dist/zabi-components.css`, its older name), the compiled stylesheet for apps without Tailwind. An app uses that or the theme files, never both.
+
+A stylesheet that already imports a theme file under another of its names keeps it: `zabi-components/theme`, `theme-core` and the `zabi-components/dist/…` paths are the same light theme as `theme-only`, and likewise for dark. The add-on then adds only the file that is missing, the other of that pair.
 
 Running it a second time changes nothing.
 
@@ -57,7 +59,7 @@ The major of this package is the major of `zabi-components` it installs. It is w
 
 ## Development
 
-The source is two files, `index.js` and `stylesheet.js`, with no build step. From this folder:
+The source is three files, `index.js`, `stylesheet.js` and `range.js`, with no build step. From this folder:
 
 ```bash
 npm install

@@ -526,6 +526,18 @@ export function isOpenOverlay(panel: Element): boolean {
     return overlayStack.some((entry) => entry.panel === panel);
 }
 
+/**
+ * The panel of the modal overlay on top of the stack (the one opened last),
+ * or undefined when none is open. For what must stand back while a modal is
+ * open, such as a shortcut that would open something under it.
+ */
+export function topOverlayPanel(): HTMLElement | undefined {
+    for (let index = overlayStack.length - 1; index >= 0; index -= 1) {
+        if (overlayStack[index].panel.isConnected) return overlayStack[index].panel;
+    }
+    return undefined;
+}
+
 /** Whether `panel` is the overlay on top of the stack: the one opened last. */
 export function isTopOverlay(panel: HTMLElement): boolean {
     return overlayStack[overlayStack.length - 1]?.panel === panel;

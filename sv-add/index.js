@@ -11,14 +11,15 @@
  *   3. imports the two theme files after Tailwind in the global stylesheet.
  *
  * The add-on API is `sv`'s (https://svelte.dev/docs/cli/community). This file
- * imports only `sv`, which the CLI provides, and ./stylesheet.js: a community
+ * imports only `sv`, which the CLI provides, ./stylesheet.js and ./range.js: a community
  * add-on's own dependencies are not installed when it runs, and with none
  * there is nothing to bundle.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineAddon } from 'sv';
-import { addThemeImports, importsCompiledCss, importsTailwind, usesTailwindDirectives } from './stylesheet.js';
+import { highestMajor } from './range.js';
+import { addThemeImports, compiledImport, importsTailwind, usesTailwindDirectives } from './stylesheet.js';
 
 const manifest = JSON.parse(fs.readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 
@@ -31,7 +32,6 @@ export const ICONS_RANGE = '>=0.544.0 <1.0.0';
 
 const GETTING_STARTED = 'https://zabi-components.vercel.app/docs/getting-started.md';
 
-const major = (version) => Number.parseInt(String(version ?? '').replace(/^\D*/, ''), 10);
 const readIfFile = (cwd, file) => {
     const target = path.resolve(cwd, file);
     return fs.existsSync(target) && fs.statSync(target).isFile() ? fs.readFileSync(target, 'utf8') : undefined;
@@ -52,7 +52,7 @@ export function findStylesheet({ cwd, file, directory }) {
     const read = [...first, ...others].map((candidate) => ({ file: candidate, text: readIfFile(cwd, candidate) })).filter((entry) => entry.text !== undefined);
     return {
         tailwind: read.find((entry) => importsTailwind(entry.text)),
-        compiled: read.find((entry) => importsCompiledCss(entry.text)),
+        compiled: read.map((entry) => ({ ...entry, specifier: compiledImport(entry.text) })).find((entry) => entry.specifier !== undefined),
         directives: read.find((entry) => usesTailwindDirectives(entry.text)),
     };
 }
@@ -66,10 +66,10 @@ export default defineAddon({
 
     setup: ({ dependencyVersion, dependsOn, runsAfter, unsupported }) => {
         const svelte = dependencyVersion('svelte');
-        if (svelte && major(svelte) < 5) unsupported('zabi-components needs Svelte 5: its components use runes and snippets.');
+        if (svelte && highestMajor(svelte) < 5) unsupported('zabi-components needs Svelte 5: its components use runes and snippets.');
 
         const tailwind = dependencyVersion('tailwindcss');
-        if (tailwind && major(tailwind) < 4) {
+        if (tailwind && highestMajor(tailwind) < 4) {
             unsupported(`The theme files need Tailwind CSS v4, and this project has ${tailwind}. Without Tailwind v4, set the library up by hand with its compiled stylesheet: ${GETTING_STARTED}`);
         }
         // A project that has Tailwind keeps its own set-up. One that has none gets the official add-on first.
@@ -81,7 +81,7 @@ export default defineAddon({
         const found = findStylesheet({ cwd, file, directory });
 
         if (found.compiled) {
-            return cancel(`${found.compiled.file} imports the compiled stylesheet "zabi-components/css". An app with Tailwind imports the two theme files instead, never both: remove that import and run this again.`);
+            return cancel(`${found.compiled.file} imports the compiled stylesheet "${found.compiled.specifier}". An app with Tailwind imports the two theme files instead, never both: remove that import and run this again.`);
         }
         if (!found.tailwind) {
             return cancel(

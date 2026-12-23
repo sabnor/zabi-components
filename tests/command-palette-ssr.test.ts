@@ -30,7 +30,9 @@ describe("CommandPalette on the server", () => {
         expect(body.match(/role="group"/g)).toHaveLength(2);
         expect(body.match(/role="option"/g)).toHaveLength(3);
         expect(body).toMatch(/<a[^>]*href="\/settings"[^>]*role="option"|<a[^>]*role="option"[^>]*href="\/settings"/);
-        expect(body).toMatch(/aria-live="polite"[^>]*>\s*3 commands/);
+        // The live region starts empty: it speaks once the page runs and the list has been still.
+        expect(body).toMatch(/aria-live="polite"[^>]*>\s*<\/span>/);
+        expect(body).not.toContain("3 commands");
         // On the server `auto` is the dialog, as Modal's is.
         expect(body).not.toContain('data-modal-presentation="sheet"');
     });

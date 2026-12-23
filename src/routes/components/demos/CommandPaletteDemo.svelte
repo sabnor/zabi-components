@@ -97,6 +97,7 @@
                 placeholder: "Search places…",
                 listLabel: "Places",
                 empty: "No places found",
+                loading: "Loading places…",
                 results: (count) => (count === 1 ? "1 place" : `${count} places`),
             }}
             onselect={({ item }) => (last = item.label)}
@@ -115,7 +116,7 @@
                 placeholder: "Sök kommando…",
                 listLabel: "Kommandon",
                 empty: "Inga kommandon hittades",
-                loading: "Hämtar…",
+                loading: "Hämtar kommandon…",
                 results: (count) => (count === 1 ? "1 kommando" : `${count} kommandon`),
             }}
             data-testid="command-palette-demo-sv"

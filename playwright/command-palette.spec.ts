@@ -188,6 +188,68 @@ test.describe("on a phone", () => {
     });
 });
 
+test.describe("forced colours", () => {
+    test.use({ forcedColors: "active" });
+
+    test("the active row is Highlight with HighlightText on all of it, and a disabled row is GrayText", async ({ page }) => {
+        await gotoHydrated(page, PAGE);
+        expect(await page.evaluate(() => matchMedia("(forced-colors: active)").matches)).toBe(true);
+        await opener(page).click();
+        await expect(field(page)).toBeFocused();
+        await page.keyboard.press("ArrowDown");
+        expect(await activeLabel(page)).toBe("New trip");
+
+        // What the system colours are here, read from an element that asks for them by name.
+        const system = await page.evaluate(() => {
+            const probe = document.createElement("span");
+            probe.style.forcedColorAdjust = "none";
+            document.body.append(probe);
+            const read = (name: string) => {
+                probe.style.color = name;
+                return getComputedStyle(probe).color;
+            };
+            const colours = { highlight: read("Highlight"), highlightText: read("HighlightText"), grayText: read("GrayText"), canvasText: read("CanvasText") };
+            probe.remove();
+            return colours;
+        });
+        expect(new Set(Object.values(system)).size).toBe(4);
+
+        const colours = (name: string) =>
+            palette(page)
+                .getByRole("option", { name })
+                .evaluate((row) => {
+                    const colour = (selector: string) => {
+                        const part = row.querySelector(selector);
+                        return part ? getComputedStyle(part).color : null;
+                    };
+                    return {
+                        background: getComputedStyle(row).backgroundColor,
+                        row: getComputedStyle(row).color,
+                        label: colour("[data-command-label]"),
+                        icon: colour("[data-command-icon]"),
+                        // The stroke of the drawing is what is seen of the icon.
+                        drawing: colour("[data-command-icon] svg"),
+                        hint: colour("[data-command-hint]"),
+                    };
+                });
+
+        expect(await colours("New trip")).toEqual({
+            background: system.highlight,
+            row: system.highlightText,
+            label: system.highlightText,
+            icon: system.highlightText,
+            drawing: system.highlightText,
+            hint: system.highlightText,
+        });
+        const disabled = await colours("Export as PDF");
+        expect(disabled).toMatchObject({ row: system.grayText, label: system.grayText, icon: system.grayText, drawing: system.grayText, hint: system.grayText });
+        expect(disabled.background).not.toBe(system.highlight);
+        // A row that is neither keeps the text colour of the page.
+        const plain = await colours("Invite a traveller");
+        expect(plain).toMatchObject({ row: system.canvasText, label: system.canvasText, icon: system.canvasText });
+    });
+});
+
 test.describe("right to left", () => {
     test("rtl: the close button, the icons and the hints change sides", async ({ page }) => {
         await gotoHydrated(page, PAGE);

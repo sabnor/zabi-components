@@ -24,7 +24,7 @@ export { default as Combobox } from './molecules/Combobox.svelte';
 export { DEFAULT_COMBOBOX_STRINGS } from './util/combobox.js';
 export type { ComboboxItem, ComboboxStrings } from './util/combobox.js';
 export { default as CommandPalette } from './molecules/CommandPalette.svelte';
-export { commandPaletteMatches, DEFAULT_COMMAND_PALETTE_STRINGS } from './util/command-palette.js';
+export { DEFAULT_COMMAND_PALETTE_STRINGS } from './util/command-palette.js';
 export type {
     CommandPaletteCloseReason,
     CommandPaletteIcon,

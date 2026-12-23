@@ -8542,7 +8542,7 @@ pushToast({
                         type: "(item: T, query: string) => boolean",
                         required: false,
                         description:
-                            "Decides whether a command is listed for the text in the field, which it is given as typed. The default, exported as commandPaletteMatches, looks for the text in the label and the keywords and ignores case and accents. Pass () => true when items is already the answer to query.",
+                            "Decides whether a command is listed for the text in the field, which it is given as typed. The default looks for the text, without the spaces around it, as a part of the label or of a keyword, and ignores case and accents; a minor release may make it match more. Pass a function of your own for matching that has to stay as it is, and () => true when items is already the answer to query.",
                     },
                     {
                         name: "loading",
@@ -8550,14 +8550,14 @@ pushToast({
                         required: false,
                         defaultValue: "false",
                         description:
-                            "Set while commands are being loaded. The palette says so under the list and in its live region, and does not say that nothing was found.",
+                            "Set while commands are being loaded. The palette says so under the list, and does not say that nothing was found. Its live region speaks once the list has been still for half a second, so a screen reader hears that it is loading only when that lasts.",
                     },
                     {
                         name: "shortcut",
                         type: "string",
                         required: false,
                         description:
-                            "A key that opens the palette from anywhere on the page and closes it again: modifiers and one key joined with +, as in mod+k. mod is Command on an Apple device and Control elsewhere; ctrl, meta, alt and shift are those keys. A shortcut without Control, Command or Alt, such as /, is left alone while focus is in a text field. None by default; undefined takes it away.",
+                            "A key that opens the palette from anywhere on the page and closes it again: modifiers and one key joined with +, as in mod+k. The modifiers are mod (Command on an Apple device, Control elsewhere), ctrl, meta, alt and shift, and no other name. The key is the character it types, or space; + alone or last, as in ctrl++, is the plus key. A letter or a digit is also matched by its place on the keyboard where the layout types something else there. A shortcut without Control, Command or Alt, such as /, is left alone while focus is in a text field, and none is taken while another modal overlay is open. None by default; undefined takes it away.",
                     },
                     {
                         name: "presentation",
@@ -8608,7 +8608,7 @@ pushToast({
                     {
                         title: "Commands and pages",
                         description:
-                            "Grouped commands with icons, hints and a disabled one, pages as links, and Ctrl K or Command K to open it",
+                            "Grouped commands with icons, hints and a disabled one, pages as links, and a shortcut to open it: Control K, or Command K on an Apple device",
                         code: `<script lang="ts">
     import { Button, CommandPalette, type CommandPaletteItem } from "zabi-components";
     import FileDown from "@lucide/svelte/icons/file-down";
@@ -8679,6 +8679,7 @@ pushToast({
         placeholder: "Search places…",
         listLabel: "Places",
         empty: "No places found",
+        loading: "Loading places…",
         results: (count) => (count === 1 ? "1 place" : \`\${count} places\`),
     }}
     onselect={({ item }) => goToPlace(item.id)}
@@ -8697,7 +8698,7 @@ pushToast({
         placeholder: "Sök kommando…",
         listLabel: "Kommandon",
         empty: "Inga kommandon hittades",
-        loading: "Hämtar…",
+        loading: "Hämtar kommandon…",
         results: (count) => (count === 1 ? "1 kommando" : \`\${count} kommandon\`),
     }}
 />`,

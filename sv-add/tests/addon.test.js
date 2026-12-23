@@ -54,6 +54,21 @@ const BEFORE = {
         setDependency(cwd, 'tailwindcss', '^4.1.0');
         write(cwd, 'src/app.css', '@import "tailwindcss";\n@import "zabi-components/css";\n');
     },
+    // The same stylesheet under its older name.
+    'compiled-css-dist-path': ({ cwd }) => {
+        setDependency(cwd, 'tailwindcss', '^4.1.0');
+        write(cwd, 'src/app.css', '@import "tailwindcss";\n@import "zabi-components/dist/zabi-components.css";\n');
+    },
+    // The light theme is there under another of its names, in a project whose Tailwind range allows 3 and 4.
+    'other-name': ({ cwd }) => {
+        setDependency(cwd, 'tailwindcss', '^3.4.0 || ^4.0.0');
+        write(cwd, 'src/app.css', '@import "tailwindcss";\n@import "zabi-components/theme-core";\n@import "zabi-components/source/Button";\n');
+    },
+    // Both are there under other names: the stylesheet is left as it is, and the packages are still added.
+    'both-other-names': ({ cwd }) => {
+        setDependency(cwd, 'tailwindcss', '^4.1.0');
+        write(cwd, 'src/app.css', '@import "zabi-components/theme";\n@import "zabi-components/theme-dark";\n');
+    },
 };
 
 // The official Tailwind add-on in the same run, as in `sv add tailwindcss zabi-components-sv`.
@@ -120,7 +135,22 @@ test.for(only('half-done'))('$kind.type $variant: adds only what is missing', (t
     expect(devDependencies(cwd)[ICONS]).toBe('^0.600.0');
 });
 
-test.for(only('no-import', 'compiled-css'))('$kind.type $variant: stops and changes nothing', (testCase, ctx) => {
+test.for(only('other-name'))('$kind.type $variant: adds the dark file of the pair that is there', (testCase, ctx) => {
+    const cwd = ctx.cwd(testCase);
+    expect(read(cwd, 'src/app.css')).toBe(
+        '@import "tailwindcss";\n@import "zabi-components/theme-core";\n@import "zabi-components/theme-dark-core";\n@import "zabi-components/source/Button";\n',
+    );
+    // A range that allows Tailwind 4 is not refused for also allowing 3.
+    expect(dependencies(cwd)).toMatchObject({ [LIBRARY]: LIBRARY_RANGE, [ICONS]: ICONS_RANGE });
+});
+
+test.for(only('both-other-names'))('$kind.type $variant: a stylesheet that has both theme files keeps them, and the packages are added', (testCase, ctx) => {
+    const cwd = ctx.cwd(testCase);
+    expect(read(cwd, 'src/app.css')).toBe('@import "zabi-components/theme";\n@import "zabi-components/theme-dark";\n');
+    expect(dependencies(cwd)).toMatchObject({ [LIBRARY]: LIBRARY_RANGE, [ICONS]: ICONS_RANGE });
+});
+
+test.for(only('no-import', 'compiled-css', 'compiled-css-dist-path'))('$kind.type $variant: stops and changes nothing', (testCase, ctx) => {
     const cwd = ctx.cwd(testCase);
     expect(dependencies(cwd)[LIBRARY]).toBeUndefined();
     expect(dependencies(cwd)[ICONS]).toBeUndefined();
