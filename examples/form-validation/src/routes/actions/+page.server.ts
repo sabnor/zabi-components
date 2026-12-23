@@ -1,5 +1,5 @@
 import { fail } from "@sveltejs/kit";
-import { MAX_FILE_BYTES, MAX_NOTES, MAX_TOPICS, SESSIONS, TOPICS } from "$lib/signup";
+import { MAX_EMAIL, MAX_FILE_BYTES, MAX_NAME, MAX_NOTES, MAX_TOPICS, SESSIONS, TOPICS, isCalendarDate, isPdf } from "$lib/signup";
 import type { Actions } from "./$types";
 
 type Field = "name" | "email" | "session" | "topics" | "date" | "notes" | "outline" | "terms";
@@ -15,25 +15,30 @@ export const actions: Actions = {
             name: text("name"),
             email: text("email"),
             session: text("session"),
-            topics: data.getAll("topics").map(String),
+            // Each topic once, whatever was posted.
+            topics: [...new Set(data.getAll("topics").map(String))],
             date: text("date"),
-            notes: text("notes"),
+            // A browser posts a line break as CR LF; the field counts it as one character.
+            notes: text("notes").replace(/\r\n/g, "\n"),
             terms: data.get("terms") === "on",
         };
 
         const errors: Partial<Record<Field, string>> = {};
         if (!values.name) errors.name = "Enter your name.";
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) errors.email = "Enter an email address, for example ada@example.com.";
+        else if (values.name.length > MAX_NAME) errors.name = `Use ${MAX_NAME} characters or fewer.`;
+        // The length first: the pattern is slow on a text of many thousand characters.
+        if (values.email.length > MAX_EMAIL || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email))
+            errors.email = "Enter an email address, for example ada@example.com.";
         if (!SESSIONS.some((session) => session.value === values.session)) errors.session = "Choose a session.";
         if (values.topics.length < 1) errors.topics = "Choose at least one topic.";
         else if (values.topics.length > MAX_TOPICS || values.topics.some((topic) => !TOPICS.some((known) => known.value === topic)))
-            errors.topics = `Choose up to ${MAX_TOPICS} topics from the list.`;
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(values.date) || Number.isNaN(Date.parse(values.date))) errors.date = "Choose a date.";
+            errors.topics = `Choose up to ${MAX_TOPICS} topics.`;
+        if (!isCalendarDate(values.date)) errors.date = "Choose a date.";
         if (values.notes.length > MAX_NOTES) errors.notes = `Use ${MAX_NOTES} characters or fewer.`;
         // An empty file input posts a File with no name and no bytes.
         if (outline instanceof File && outline.size > 0) {
-            if (outline.type !== "application/pdf") errors.outline = "Attach a PDF file.";
-            else if (outline.size > MAX_FILE_BYTES) errors.outline = "Attach a file of 1 MB or less.";
+            if (outline.size > MAX_FILE_BYTES) errors.outline = "Attach a file of 256 KB or less.";
+            else if (!(await isPdf(outline))) errors.outline = "Attach a PDF file.";
         }
         if (!values.terms) errors.terms = "Accept the terms to sign up.";
 

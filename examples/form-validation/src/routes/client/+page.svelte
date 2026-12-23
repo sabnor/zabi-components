@@ -1,28 +1,27 @@
 <script lang="ts">
     import { tick } from "svelte";
     import * as v from "valibot";
-    import { Alert, Button, Checkbox, CheckboxGroup, DateField, FileUpload, Form, Input, Select, Textarea } from "zabi-components";
-    import { focusFirstInvalid } from "$lib/focus-first-invalid";
+    import { Alert, Button, Checkbox, CheckboxGroup, DateField, FileUpload, Form, Input, Select, Textarea, focusFirstInvalid } from "zabi-components";
     import { MAX_NOTES, MAX_TOPICS, SESSIONS, TOPICS } from "$lib/signup";
     import { signupSchema, type Signup } from "$lib/signup-valibot";
 
-    const empty = () => ({ name: "", email: "", session: "", topics: [] as string[], date: "", notes: "", terms: false, outline: undefined as File | undefined });
+    const empty = () => ({ name: "", email: "", session: "", topics: [] as string[], date: "", notes: "", terms: false });
 
     let values = $state(empty());
-    let errors = $state<Partial<Record<keyof Signup, string>>>({});
+    let files = $state<File[]>([]);
+    let errors = $state<Partial<Record<keyof Signup, string[]>>>({});
     let saved = $state<Signup>();
-    let upload = $state<FileUpload>();
 
     async function submit(event: SubmitEvent) {
         event.preventDefault();
+        // Read before the await: currentTarget is null after it.
         const form = event.currentTarget as HTMLFormElement;
-        const result = v.safeParse(signupSchema, values);
+        const result = v.safeParse(signupSchema, { ...values, outline: files[0] });
 
         if (!result.success) {
             saved = undefined;
-            // One message for each field: the first the schema gives.
-            const nested = v.flatten<typeof signupSchema>(result.issues).nested ?? {};
-            errors = Object.fromEntries(Object.entries(nested).map(([field, messages]) => [field.split(".")[0], messages?.[0]]));
+            // Every message of each field; the field shows the first.
+            errors = v.flatten<typeof signupSchema>(result.issues).nested ?? {};
             // The messages are in the page after the next update; then the first field that has one takes focus.
             await tick();
             focusFirstInvalid(form);
@@ -33,7 +32,7 @@
         errors = {};
         saved = result.output;
         values = empty();
-        upload?.clear();
+        files = [];
     }
 </script>
 
@@ -69,15 +68,7 @@
     />
     <DateField label="Date" name="date" required bind:value={values.date} error={errors.date} />
     <Textarea label="Anything we should know" name="notes" rows={3} maxlength={MAX_NOTES} bind:value={values.notes} error={errors.notes} />
-    <FileUpload
-        bind:this={upload}
-        label="Talk outline"
-        name="outline"
-        accept="application/pdf"
-        hint="A PDF of 1 MB or less. Not required."
-        error={errors.outline}
-        onfiles={(files) => (values.outline = files[0])}
-    />
+    <FileUpload label="Talk outline" name="outline" accept="application/pdf" hint="A PDF of 256 KB or less." bind:files error={errors.outline} />
     <Checkbox label="I accept the workshop terms" name="terms" bind:checked={values.terms} error={errors.terms} />
     <Button type="submit">Sign up</Button>
 </Form>

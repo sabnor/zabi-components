@@ -694,8 +694,8 @@ component looks, so they are made in 10.0.
   either: the app's validation answers. `<Form novalidate>` with plain `required` already does this for a form
   that is validated on the server; `"mark"` is for a form that cannot be `novalidate`, such as one whose
   Superforms `validators` run in the browser, which a `novalidate` form skips. `required` (true) is unchanged. A
-  FileUpload says it in the name of its input, since a file input takes no `aria-required`. One value of the
-  existing prop and no second prop, so there are not two that can disagree. FormField hands its control
+  FileUpload says it in the name of its input, since a file input takes no `aria-required`. It is a value of the
+  existing prop and not a prop of its own, so no pair of props can disagree. FormField hands its control
   `aria-required="true"` in place of `required`.
 - **`focusFirstInvalid(root)`**, exported from `zabi-components`: moves focus to the first field inside `root`
   that shows an error, in document order, scrolls it to the middle of its scrolling box (at once where less
@@ -719,7 +719,10 @@ component looks, so they are made in 10.0.
   the first field that has one and keeps the entered values; the first two also work without scripts. It has a
   table of which prop carries what and the rules (validate on submit, the submit button stays enabled, the server
   decides). Its code is the code of `examples/form-validation` in the repository, an app that was run on SvelteKit
-  2 and 3, and a test fails when the two differ. The Forms guide gains "In a form post": what each field posts
+  2 and 3, and a test fails when the two differ. The form uses `focusFirstInvalid`, `error` as a list and
+  `bind:files` (see Added), and its server routes cap the length of a text before matching it, take a date only
+  if it is a day of the calendar, read the first bytes of the file and keep the upload under the request size
+  `adapter-node` takes by default. The Forms guide gains "In a form post": what each field posts
   under its `name` and how to read it.
 - **npm page:** the description opens with "Svelte component library" and "Svelte UI components", `homepage` is the
   docs site and `bugs` is the issue list. The README's line for a project's `AGENTS.md` also tells an agent to prefer

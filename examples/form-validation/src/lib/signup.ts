@@ -13,6 +13,23 @@ export const TOPICS = [
     { value: "deploy", label: "Deploying" },
 ];
 
+export const MAX_NAME = 100;
+/** The longest address a mail server takes. Checked before the pattern, so a long text is turned away at once. */
+export const MAX_EMAIL = 254;
 export const MAX_TOPICS = 2;
 export const MAX_NOTES = 500;
-export const MAX_FILE_BYTES = 1024 * 1024;
+/** Below the 512 KB that adapter-node takes for a whole request unless BODY_SIZE_LIMIT says otherwise. */
+export const MAX_FILE_BYTES = 256 * 1024;
+
+/** A date as a date field posts it, that is also a day of the calendar: 2025-02-30 is not. */
+export function isCalendarDate(value: string): boolean {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const date = new Date(`${value}T00:00:00Z`);
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+/** Whether the file starts as a PDF does. The type a browser sends with a file is the sender's word for it. */
+export async function isPdf(file: File): Promise<boolean> {
+    const start = new Uint8Array(await file.slice(0, 5).arrayBuffer());
+    return String.fromCharCode(...start) === "%PDF-";
+}
