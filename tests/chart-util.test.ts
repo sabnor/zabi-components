@@ -10,6 +10,8 @@ import {
     linePath,
     niceStep,
     barPath,
+    barPathAcross,
+    keepInside,
     chartColors,
     CHART_SERIES_COLORS,
     pieSlices,
@@ -214,5 +216,36 @@ describe("pie slices", () => {
         expect(whole).not.toContain("NaN");
         expect(slicePath(50, 50, 50, 30, 0, Math.PI * 2).match(/A/g)).toHaveLength(4);
         expect(slicePath(50, 50, 50, 0, 1, 1)).toBe("");
+    });
+});
+
+describe("a bar that lies", () => {
+    it("runs from where it starts to its value, round at the far end and square at the near one", () => {
+        expect(barPathAcross(10, 12, 100, 300, 6)).toBe("M100 10h194a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-194Z");
+    });
+
+    it("runs the other way for a value before where it starts, round at that end", () => {
+        expect(barPathAcross(10, 12, 100, 40, 6)).toBe("M100 10h-54a6 6 0 0 0 -6 6v0a6 6 0 0 0 6 6h54Z");
+    });
+
+    it("is nothing when it has no length, and never rounder than it is long", () => {
+        expect(barPathAcross(10, 12, 100, 100, 6)).toBe("");
+        expect(barPathAcross(0, 12, 0, 2, 6)).toBe("M0 0h0a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h0Z");
+    });
+});
+
+describe("a text kept inside the plot", () => {
+    it("is centred on its point while it fits", () => {
+        expect(keepInside(300, 100, 50, 600)).toBe(300);
+    });
+
+    it("is moved inwards by as much as it would cross either edge", () => {
+        expect(keepInside(60, 100, 50, 600)).toBe(100);
+        expect(keepInside(590, 100, 50, 600)).toBe(550);
+    });
+
+    it("is in the middle when it is wider than the room", () => {
+        expect(keepInside(60, 800, 50, 600)).toBe(325);
+        expect(keepInside(60, 550, 50, 600)).toBe(325);
     });
 });

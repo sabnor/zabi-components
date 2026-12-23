@@ -220,10 +220,12 @@ export { default as LineChart } from './molecules/LineChart.svelte';
 export { default as BarChart } from './molecules/BarChart.svelte';
 export { default as PieChart } from './molecules/PieChart.svelte';
 export type {
+    ChartAnnotation,
     ChartColor,
     ChartColorName,
     ChartDatum,
     ChartFormat,
+    ChartReference,
     ChartSeries,
 } from './util/chart.js';
 export { default as Stepper } from './molecules/Stepper.svelte';

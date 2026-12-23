@@ -8,14 +8,17 @@
         chartColor,
         chartFormatter,
         barPath,
+        barPathAcross,
         chartScale,
         chartTextScale,
         labelEvery,
         measureWidth,
+        readDirection,
         widestText,
         type ChartColor,
         type ChartDatum,
         type ChartFormat,
+        type ChartReference,
         isValue,
     } from "../util/chart.js";
 
@@ -29,17 +32,35 @@
      * from assistive technology, and the same numbers are in a real table
      * (off screen unless `showTable`). The bars are one colour, since the
      * labels tell them apart; a datum may carry its own.
+     *
+     * With `orientation="horizontal"` the bars lie in rows, each under its
+     * own label, so a long label has the width of the chart; the height is
+     * then the rows it takes unless one is given. A `baseline` is the value
+     * the bars start at instead of zero: they go either way from it, in
+     * either orientation, and its name and value are written at its line. A
+     * datum with `compare` has a second value, drawn as a mark across its
+     * bar, with a key that says what the mark is. The baseline is a sentence
+     * next to the table, and the second value a column of it.
+     *
+     * Lying bars follow the reading direction: in a right-to-left page a
+     * higher value is further left, and the labels start at the right.
      */
     type Props = Omit<HTMLAttributes<HTMLElement>, "class"> & {
-        /** The bars, in order: a `label`, a `value`, and a `color` of its own if it needs one. */
+        /** The bars, in order: a `label`, a `value`, a `color` of its own if it needs one, and a `compare` (a second value, drawn as a mark across the bar). */
         data: ChartDatum[];
+        /** Which way the bars go: `vertical` (default) stands them up, `horizontal` lays them in rows, each under its label. */
+        orientation?: "vertical" | "horizontal";
+        /** The value the bars start at instead of zero, and what it is called: a `value` and a `label`. A bar goes one way from it for more and the other for less. */
+        baseline?: ChartReference;
+        /** What the second value of a bar is ("Budget"): the heading of its table column and the word in the key. */
+        compareTitle?: string;
         /** The colour of the bars: a theme colour by name or any CSS colour. Without it, the first series colour. */
         color?: ChartColor;
-        /** The top of the value axis, and the ceiling each bar is measured against: with it every bar stands in a track that reaches it. Without it, the highest value rounded up to a tick, and no tracks. */
+        /** The top of the value axis (its far end when the bars lie), and the ceiling each bar is measured against: with it every bar stands in a track that reaches it. Without it, the highest value rounded up to a tick, and no tracks. */
         yMax?: number;
         /** How a value is written: `number` (default), `percent` (72 is "72 %"), or a function. */
         yFormat?: ChartFormat;
-        /** Height of the drawing in px. The width is the container's. */
+        /** Height of the drawing in px (240 without it). The width is the container's. With `orientation="horizontal"` and no height, the drawing is as tall as its rows. */
         height?: number;
         /** The caption, and what the chart is called. */
         label: string;
@@ -62,10 +83,13 @@
 
     let {
         data,
+        orientation = "vertical",
+        baseline,
+        compareTitle: compareTitleGiven,
         color,
         yMax,
         yFormat = "number",
-        height = 240,
+        height: heightGiven,
         label,
         labelHidden = false,
         showValues = true,
@@ -81,6 +105,9 @@
     const common = zabiCommonStrings();
     const categoryTitle = $derived(categoryTitleGiven ?? common().chartCategory);
     const valueTitle = $derived(valueTitleGiven ?? common().chartValue);
+    const compareTitle = $derived(compareTitleGiven ?? common().chartCompare);
+    const height = $derived(heightGiven ?? 240);
+    const horizontal = $derived(orientation === "horizontal");
 
     /** Before it is measured (on the server) the drawing is laid out this wide and scaled to fit. */
     const FALLBACK_WIDTH = 600;
@@ -96,6 +123,9 @@
 
     let measured = $state(0);
     let tickWidth = $state(0);
+    /** The reading direction, once it can be read; on the server, what a `dir` on the chart itself says. */
+    let directionRead = $state<boolean | null>(null);
+    const rtl = $derived(directionRead ?? restProps.dir === "rtl");
 
     const width = $derived(measured > 0 ? measured : FALLBACK_WIDTH);
     /** Chart text is set in rem; the room for it grows with the reader's text size. */
@@ -104,7 +134,19 @@
     const top = $derived(showValues ? Math.round(24 * rem) : 8);
     const bottom = $derived(Math.round(28 * rem));
     const format = $derived(chartFormatter(yFormat, locale));
-    const scale = $derived(chartScale(data.map((datum) => datum.value), { max: yMax, zero: true }));
+    /** The value the bars start at, when the app set one. */
+    const origin = $derived(baseline && isValue(baseline.value) ? baseline.value : undefined);
+    /** Whether any bar has a second value: then there is a key, and a column for it in the table. */
+    const compared = $derived(data.some((datum) => isValue(datum.compare)));
+    /** The axis holds the baseline and the second values as it holds the bars; zero only when the bars start there. */
+    const scale = $derived(
+        chartScale(
+            compared || origin !== undefined
+                ? [...data.map((datum) => datum.value), ...data.map((datum) => datum.compare), origin]
+                : data.map((datum) => datum.value),
+            { max: yMax, zero: origin === undefined },
+        ),
+    );
     const tickLabels = $derived(scale.ticks.map((tick) => format(tick)));
     /** The value axis takes the width of its widest label as drawn; until that is known, an estimate. */
     const left = $derived((tickWidth || Math.max(...tickLabels.map((text) => text.length), 1) * 7 * rem) + 12);
@@ -113,12 +155,17 @@
     const band = $derived(innerWidth / Math.max(data.length, 1));
     const barWidth = $derived(Math.max(1, Math.min(band * 0.5, WIDEST)));
     /** A ceiling the app gave, and nothing below zero: each bar has a track up to it. */
-    const tracks = $derived(isValue(yMax) && scale.min >= 0 && scale.max > 0);
+    const tracks = $derived(isValue(yMax) && scale.min >= 0 && scale.max > 0 && origin === undefined);
     const every = $derived(labelEvery(data.map((datum) => datum.label), innerWidth, 7 * rem));
     /** A value over every bar only while each has room for it. */
     const valuesFit = $derived(showValues && band >= Math.max(...tickLabels.map((text) => text.length), 1) * 7 * rem);
-    /** Where the bars stand: zero, or the end of the axis nearest to it. */
-    const zero = $derived(Math.min(Math.max(0, scale.min), scale.max));
+    /** Where the bars stand: zero or the baseline, or the end of the axis nearest to it. */
+    const zero = $derived(Math.min(Math.max(origin ?? 0, scale.min), scale.max));
+    /** The baseline is named in the drawing only where its line is at its own value: not when a `yMax` leaves it off the axis. */
+    const named = $derived(
+        baseline && origin !== undefined && origin === zero ? { label: baseline.label, text: format(origin) } : undefined,
+    );
+    const onAxis = (value: number | undefined): value is number => isValue(value) && value >= scale.min && value <= scale.max;
 
     const y = (value: number) => top + innerHeight - ((value - scale.min) / (scale.max - scale.min)) * innerHeight;
 
@@ -137,15 +184,157 @@
                 path: barPath(left + band * (index + 0.5) - barWidth / 2, barWidth, from, to, barWidth / 2),
                 track: barPath(left + band * (index + 0.5) - barWidth / 2, barWidth, from, y(scale.max), barWidth / 2),
                 below: value < zero,
+                compare: isValue(datum.compare) ? format(datum.compare) : "",
+                /** The mark is drawn only where the second value is on the axis; the table has it either way. */
+                mark: onAxis(datum.compare) ? y(datum.compare) : null,
             };
         }),
+    );
+    /** Under a bar that hangs from a baseline, unless that is where the labels are: then over the line it hangs from. */
+    const valueY = (bar: { below: boolean; top: number; height: number }) => {
+        if (!bar.below) return (tracks ? top : bar.top) - 8;
+        const under = bar.top + bar.height + 16 * rem;
+        return origin !== undefined && under > top + innerHeight ? y(zero) - 8 : under;
+    };
+
+    /*
+     * The bars lying: rows from the top, each a line of text (the label at the start, the value
+     * at the end) over its bar, and the value axis along the bottom. Distances along the rows are
+     * counted from the start of the reading direction.
+     */
+    const ROD = 12;
+    const lineHeight = $derived(Math.round(20 * rem));
+    const rowCount = $derived(Math.max(data.length, 1));
+    const acrossTop = $derived(named ? lineHeight + 4 : 4);
+    const acrossHeight = $derived(
+        heightGiven === undefined ? acrossTop + rowCount * (lineHeight + ROD + 12) + bottom : Math.max(heightGiven, 80),
+    );
+    const rowBand = $derived(Math.max(acrossHeight - acrossTop - bottom, 10) / rowCount);
+    /** With a height of its own a bar takes what its row has left, between a hairline and the widest a bar gets. */
+    const rod = $derived(heightGiven === undefined ? ROD : Math.min(Math.max(rowBand - lineHeight - 8, 4), WIDEST));
+    const charWidth = $derived(7 * rem);
+    const tickEvery = $derived(labelEvery(tickLabels, width, charWidth));
+
+    const across = (value: number) => {
+        const share = (value - scale.min) / (scale.max - scale.min);
+        return (rtl ? 1 - share : share) * width;
+    };
+    /** A text centred on `at`, or against the edge it would cross, running inwards from it. */
+    const inside = (at: number, textWidth: number) => {
+        if (at - textWidth / 2 < 0) return { x: 0, anchor: rtl ? "end" : "start" };
+        if (at + textWidth / 2 > width) return { x: width, anchor: rtl ? "start" : "end" };
+        return { x: at, anchor: "middle" };
+    };
+    /** A label has the row to itself but for the value at its end; one longer than that is cut with an ellipsis (the table has it whole). */
+    const fitted = (text: string, room: number) => {
+        const most = Math.max(1, Math.floor(room / charWidth));
+        return text.length > most ? `${text.slice(0, most - 1).trimEnd()}…` : text;
+    };
+
+    const rows = $derived(
+        bars.map((bar, index) => {
+            const datum = data[index];
+            const value = isValue(datum.value) ? Math.min(Math.max(datum.value, scale.min), scale.max) : 0;
+            const rowTop = acrossTop + rowBand * index;
+            const from = across(zero);
+            const to = across(value);
+            const valueRoom = showValues && bar.text ? bar.text.length * charWidth + 12 : 0;
+            return {
+                label: bar.label,
+                shown: fitted(bar.label, width - valueRoom),
+                text: bar.text,
+                color: bar.color,
+                textY: rowTop + 14 * rem,
+                top: rowTop + lineHeight,
+                length: Math.abs(to - from),
+                path: barPathAcross(rowTop + lineHeight, rod, from, to, rod / 2),
+                track: barPathAcross(rowTop + lineHeight, rod, from, across(scale.max), rod / 2),
+                compare: bar.compare,
+                mark: onAxis(datum.compare) ? across(datum.compare) : null,
+            };
+        }),
+    );
+    const acrossTicks = $derived(
+        scale.ticks.map((tick, index) => ({
+            tick,
+            at: across(tick),
+            text: tickLabels[index],
+            shown: index % tickEvery === 0,
+            ...inside(across(tick), tickLabels[index].length * charWidth),
+        })),
+    );
+    const acrossName = $derived(
+        named ? { ...named, ...inside(across(zero), (named.label.length + named.text.length + 1) * charWidth) } : undefined,
     );
 </script>
 
 <figure class={cn("zabi-chart relative m-0 flex flex-col gap-3", glass && CHART_GLASS, className)} {...restProps}>
     <figcaption class={cn("text-label text-sm font-medium", labelHidden && "sr-only")}>{label}</figcaption>
 
-    <div class="w-full" use:measureWidth={(value) => (measured = value)}>
+    <div class="w-full" use:measureWidth={(value) => (measured = value)} use:readDirection={(value) => (directionRead = value)}>
+        {#if horizontal}
+            <svg class="plot across block w-full" viewBox="0 0 {width} {acrossHeight}" height={acrossHeight} aria-hidden="true" focusable="false">
+                {#each acrossTicks as tick (tick.tick)}
+                    {#if tick.tick !== zero}
+                        <line class="grid" x1={tick.at} x2={tick.at} y1={acrossTop} y2={acrossHeight - bottom} />
+                    {/if}
+                    {#if tick.shown}
+                        <text class="tick" x={tick.x} y={acrossHeight - bottom + 20 * rem} text-anchor={tick.anchor}>{tick.text}</text>
+                    {/if}
+                {/each}
+
+                {#each rows as row, index (index)}
+                    {#if tracks}<path class="track" d={row.track} />{/if}
+                    <path class="bar" style:--_c={row.color} d={row.path}>
+                        <title>{row.label}: {row.text}</title>
+                    </path>
+                    <text class="label" x={rtl ? width : 0} y={row.textY} text-anchor="start">{row.shown}</text>
+                    {#if showValues && row.text}
+                        <text class="value" x={rtl ? 0 : width} y={row.textY} text-anchor="end">{row.text}</text>
+                    {/if}
+                {/each}
+
+                <!-- The glass of the upright bars, on a rod that lies: the veil and the hairline of light along its upper side. -->
+                <defs>
+                    <clipPath id={clipId}>
+                        {#each rows as row, index (index)}<path d={row.path} />{/each}
+                    </clipPath>
+                    <linearGradient id={veilId} x1="0" y1="0" x2="0" y2="1">
+                        <stop class="veil-top" offset="0" />
+                        <stop class="veil-bottom" offset="1" />
+                    </linearGradient>
+                    <linearGradient id={shineId} x1="0" y1="0" x2="0" y2="1">
+                        <stop class="light" offset="0" />
+                        <stop class="light off" offset="0.5" />
+                    </linearGradient>
+                </defs>
+                <g class="glass" clip-path="url(#{clipId})">
+                    {#each rows as row, index (index)}
+                        {#if row.length > 0}
+                            <path class="veil" d={row.path} fill="url(#{veilId})" />
+                            <path class="rim" d={row.path} stroke="url(#{shineId})" />
+                        {/if}
+                    {/each}
+                </g>
+
+                <!-- The second value of a bar: a mark across it, longer than the bar is thick, so it shows on the bar and past its end. -->
+                {#each rows as row, index (index)}
+                    {#if row.mark !== null}
+                        <path class="mark" d="M{row.mark} {row.top - 4}V{row.top + rod + 4}">
+                            <title>{row.label}, {compareTitle}: {row.compare}</title>
+                        </path>
+                    {/if}
+                {/each}
+
+                <!-- The line the bars start at is drawn last, so every bar starts on it. -->
+                <line class="grid axis" x1={across(zero)} x2={across(zero)} y1={acrossTop} y2={acrossHeight - bottom} />
+                {#if acrossName}
+                    <text class="baseline" x={acrossName.x} y={acrossTop - 8} text-anchor={acrossName.anchor}>
+                        {acrossName.label} <tspan class="baseline-value">{acrossName.text}</tspan>
+                    </text>
+                {/if}
+            </svg>
+        {:else}
         <svg class="plot block w-full" viewBox="0 0 {width} {plotHeight}" height={plotHeight} aria-hidden="true" focusable="false">
             <g use:widestText={{ onwidth: (value) => (tickWidth = value), key: [tickLabels, measured] }}>
                 {#each scale.ticks as tick, index (tick)}
@@ -167,7 +356,7 @@
                     <text
                         class="value"
                         x={bar.centre}
-                        y={bar.below ? bar.top + bar.height + 16 * rem : (tracks ? top : bar.top) - 8}
+                        y={valueY(bar)}
                         text-anchor="middle"
                     >
                         {bar.text}
@@ -223,19 +412,58 @@
                 {/each}
             </g>
 
+            <!-- The second value of a bar: a mark across it, wider than the bar, so it shows on the bar and over its end. -->
+            {#each bars as bar, index (index)}
+                {#if bar.mark !== null}
+                    <path class="mark" d="M{bar.centre - barWidth / 2 - 4} {bar.mark}H{bar.centre + barWidth / 2 + 4}">
+                        <title>{bar.label}, {compareTitle}: {bar.compare}</title>
+                    </path>
+                {/if}
+            {/each}
+
             <!-- The zero line is drawn last, so every bar stands on it. -->
             <line class="grid axis" x1={left} x2={left + innerWidth} y1={y(zero)} y2={y(zero)} />
         </svg>
+        {/if}
     </div>
 
-    <!-- The library's own Table, so the numbers look like every other table in the app. -->
-    <!-- Hidden from view, the table is clipped and has nothing to scroll:
-    `overflow-hidden` takes the place of the box's own sideways scrolling. -->
-    <Table class={showTable ? "" : "sr-only overflow-hidden"}>
+    <!-- The key: what the mark is, and under upright bars what the line they start at is (over lying bars that
+         is written at the line, where a row is kept for it; between upright bars there is no place a text is clear
+         of every bar). The table below says the same to assistive technology. Then the baseline, said: the drawing
+         is hidden from assistive technology, and the baseline is not a row of the table. Then the library's own
+         Table, so the numbers look like every other table in the app. (The blocks stand against each other and
+         the Table with no space between, so a chart with neither has the same text nodes it always had.)
+         Hidden from view, the table is clipped and has nothing to scroll: `overflow-hidden` takes the place of
+         the box's own sideways scrolling. -->
+    {#if compared || (named && !horizontal)}
+        <div class="key text-description text-sm" aria-hidden="true">
+            {#if compared}
+                <span class="entry">
+                    <svg class="swatch" viewBox="0 0 12 12" width="12" height="12">
+                        <path class="mark" d={horizontal ? "M6 1V11" : "M1 6H11"} />
+                    </svg>
+                    <span>{compareTitle}</span>
+                </span>
+            {/if}
+            {#if named && !horizontal}
+                <span class="entry">
+                    <svg class="swatch" viewBox="0 0 12 12" width="12" height="12">
+                        <path class="grid axis" d="M0 6H12" />
+                    </svg>
+                    <span>{named.label} <span class="text-headline font-semibold tabular-nums">{named.text}</span></span>
+                </span>
+            {/if}
+        </div>
+    {/if}{#if baseline && origin !== undefined}
+        <ul class={showTable ? "text-description m-0 list-none p-0 text-sm" : "sr-only"}>
+            <li>{baseline.label}: {format(origin)}</li>
+        </ul>
+    {/if}<Table class={showTable ? "" : "sr-only overflow-hidden"}>
         <thead class="border-border bg-surface-elevated border-b">
             <tr>
                 <th class="text-headline px-4 py-3 text-start font-medium" scope="col">{categoryTitle}</th>
                 <th class="text-headline px-4 py-3 text-end font-medium" scope="col">{valueTitle}</th>
+                {#if compared}<th class="text-headline px-4 py-3 text-end font-medium" scope="col">{compareTitle}</th>{/if}
             </tr>
         </thead>
         <tbody class="divide-border divide-y">
@@ -243,6 +471,7 @@
                 <tr>
                     <th class="text-body px-4 py-3 text-start font-normal" scope="row">{bar.label}</th>
                     <td class="text-body px-4 py-3 text-end tabular-nums">{bar.text}</td>
+                    {#if compared}<td class="text-body px-4 py-3 text-end tabular-nums">{bar.compare}</td>{/if}
                 </tr>
             {/each}
         </tbody>
@@ -343,6 +572,45 @@
         opacity: 0.45;
     }
 
+    /* A second value: a short line across the bar, in the colour of the numbers. Its shape says what it is;
+       the bar under it keeps its own colour. */
+    .mark {
+        fill: none;
+        stroke: var(--color-headline);
+        stroke-width: 3;
+        stroke-linecap: round;
+    }
+
+    /* The name of the baseline, over its line where the bars lie. It follows the reading direction, as they do. */
+    .baseline {
+        fill: var(--color-description);
+        font-size: 0.75rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .baseline-value {
+        fill: var(--color-headline);
+        font-weight: 600;
+    }
+
+    .key {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 1.25rem;
+    }
+
+    .entry {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .swatch {
+        flex: none;
+        overflow: visible;
+    }
+
     /* Flat where the library's materials are opaque: the same switches, the same reasons. */
     @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
         .glass {
@@ -367,8 +635,14 @@
         .bar,
         .tick,
         .label,
-        .value {
+        .value,
+        .baseline,
+        .baseline-value {
             fill: CanvasText;
+        }
+
+        .mark {
+            stroke: CanvasText;
         }
 
         .grid,

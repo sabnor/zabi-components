@@ -36,4 +36,45 @@ describe("charts (server render)", () => {
         expect(spark).toContain('aria-label="Upp"');
         for (const body of [bar, pie, spark]) expect(body).not.toContain("NaN");
     });
+
+    it("LineChart sends its reference line, its dashed series and its labelled point, and says them outside the drawing", () => {
+        const { body } = renderOnServer(LineChart, {
+            props: {
+                label: "Cash",
+                locale: "en",
+                xLabels: ["a", "b", "c"],
+                series: [{ name: "Expected", points: [5, 1, 4] }, { name: "Worst", points: [5, 0, 2], dashed: true }],
+                references: [{ value: 3, label: "Floor" }],
+                annotations: [{ series: "Expected", index: 1, label: "Lowest" }],
+            },
+        });
+        expect(body.match(/class="line[^"]*dashed/g)).toHaveLength(2);
+        expect(body).toMatch(/<line class="reference/);
+        expect(body).toMatch(/<circle class="note-ring/);
+        expect(body).toMatch(/<li>Floor: 3<\/li>/);
+        expect(body).toMatch(/<th[^>]*scope="col"[^>]*>Note<\/th>/);
+        expect(body).toContain("Expected: Lowest");
+        expect(body).not.toContain("NaN");
+    });
+
+    it("BarChart sends its lying bars, its baseline and its marks, mirrored when the chart itself says rtl", () => {
+        const props = {
+            label: "Spent",
+            locale: "en",
+            orientation: "horizontal" as const,
+            baseline: { value: 3000, label: "Limit" },
+            compareTitle: "Last month",
+            data: [{ label: "Groceries", value: 3400, compare: 3100 }, { label: "Rent", value: 2600 }],
+        };
+        const ltr = renderOnServer(BarChart, { props }).body;
+        expect(ltr.match(/class="bar/g)).toHaveLength(2);
+        expect(ltr.match(/<path class="mark/g)).toHaveLength(2);
+        expect(ltr).toMatch(/<li>Limit: 3,000<\/li>/);
+        expect(ltr).toMatch(/<th[^>]*scope="col"[^>]*>Last month<\/th>/);
+        // More than the limit runs right of the middle of the 600 px the server draws at.
+        expect(ltr).toMatch(/class="bar[^"]*"[^>]*d="M300 \d+h\d/);
+        const rtl = renderOnServer(BarChart, { props: { ...props, dir: "rtl" } }).body;
+        expect(rtl).toMatch(/class="bar[^"]*"[^>]*d="M300 \d+h-\d/);
+        for (const body of [ltr, rtl]) expect(body).not.toContain("NaN");
+    });
 });

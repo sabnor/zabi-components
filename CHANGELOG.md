@@ -465,6 +465,26 @@ Found by the axe scan of every component page, or reported in `docs/GAPS.md`. Ea
   added, renamed or removed, no mapping changes, and `theme`, `theme-only`, `theme-dark`, `theme-dark-only`,
   `colors` and `css` are byte for byte what they were: nothing to migrate.
   See [docs/theme-imports.md](./docs/theme-imports.md#only-the-components-you-use).
+- **G4, `LineChart`: a reference line, a dashed series and a text on a point**
+  ([#7](https://github.com/sabnor/zabi-components/issues/7)). `references={[{ value, label }]}` draws level lines
+  for a floor or a target, thin and short-dashed, with the label and the value at the end of the line; the y axis
+  grows to hold them, and one that a given `yMin` or `yMax` leaves off the axis is not drawn. `dashed: true` on a
+  series draws that line dashed in the plot and in the key, so a second scenario is told from the first without
+  colour. `annotations={[{ series, index, label }]}` rings a point and writes a text over it, moved inwards at the
+  sides of the plot so it is not cut. The drawing is hidden from assistive technology, so all of it is said
+  outside it: each reference as a sentence next to the data table ("Floor: 50,000"), each text in a column of the
+  table on the row of its point, under `noteTitle` (the new common word `chartNote`, "Note"). New exported types:
+  `ChartReference`, `ChartAnnotation`. A chart that gives none of these is drawn as it was: every element,
+  attribute and text node, on the server and in the browser (`tests/charts-unchanged*.test.ts`).
+- **G5, `BarChart`: lying bars, a baseline to diverge from and a second value per bar.**
+  `orientation="horizontal"` lays the bars in rows, each under its own label, so a long label has the width of the
+  chart; the drawing is as tall as its rows unless a `height` is given. `baseline={{ value, label }}` is the value
+  the bars start at instead of zero: a bar goes one way for more and the other for less, in either orientation,
+  and the axis grows to hold a baseline outside the data. `compare` on a datum is a second value (a budget, a
+  target, last period), drawn as a mark across the bar, with a key that says what the mark is. The baseline is a
+  sentence next to the data table and the second value a column of it, under `compareTitle` (the new common word
+  `chartCompare`, "Comparison"). Lying bars follow the reading direction: under `dir="rtl"` a higher value is
+  further left and the labels start at the right. A chart that gives none of these is drawn as it was.
 
 ### Docs
 

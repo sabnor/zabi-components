@@ -97,6 +97,10 @@ export interface ZabiCommonStrings {
     chartValue: string;
     /** PieChart's heading over each slice's share of the whole (`shareTitle`). */
     chartShare: string;
+    /** LineChart's heading over the texts of its labelled points (`noteTitle`). */
+    chartNote: string;
+    /** BarChart's heading over the second value of each bar, and the word in its key (`compareTitle`). */
+    chartCompare: string;
 }
 
 export const DEFAULT_ZABI_COMMON_STRINGS: ZabiCommonStrings = {
@@ -114,6 +118,8 @@ export const DEFAULT_ZABI_COMMON_STRINGS: ZabiCommonStrings = {
     chartCategory: "Category",
     chartValue: "Value",
     chartShare: "Share",
+    chartNote: "Note",
+    chartCompare: "Comparison",
 };
 
 /*
