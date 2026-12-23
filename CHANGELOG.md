@@ -400,6 +400,9 @@ component looks, so they are made in 10.0.
   that box and not on the `Highlight` fill, and was a solid box where `HighlightText` is the page's colour. The
   same test reads for a `Highlight` fill with `HighlightText` on it that does not opt out, and the browser tests
   count the painted pixels of the label.
+- **CodeField in forced colours** (Windows high contrast) showed nothing for focus: its ring is a box-shadow on
+  the box the caret is in, which forced colours drop, and the caret of its input is transparent. The box has a
+  2px `Highlight` outline there.
 - **`zabi-theme --pin`: a role set for one mode keeps the pin in the other** (G9). With `--pin`, a role given to
   `--set-dark` only (`overrides.dark` in `createTheme()`) was left out of the light rule as well, so light fell back
   to the ramp step with no message; `--set-light` only did the same to a dark that takes the pin, and left a dark
@@ -737,7 +740,12 @@ component looks, so they are made in 10.0.
   `aria-required="true"` in place of `required`.
 - **`focusFirstInvalid(root)`**, exported from `zabi-components`: moves focus to the first field inside `root`
   that shows an error, in document order, scrolls it to the middle of its scrolling box (at once where less
-  motion is asked for) and returns whether a field took focus. Call it after a failed submit, after `tick()`. It
+  motion is asked for, also on a page whose own CSS says `scroll-behavior: smooth`) and returns whether a field
+  took focus. The field shows its focus ring also after a submit pressed with a mouse or a finger, when a browser
+  shows none on a control that is not a text field (a Select, a date field, a tick box, a segment, a star, a
+  chip, a FileUpload): focus is given with `focusVisible: true`, and where the browser does not take that the
+  control has `data-zabi-focus-visible` until focus leaves it, for which the library's CSS draws an outline on
+  the control or on the `<label>` around it. Call it after a failed submit, after `tick()`. It
   finds a control with `aria-invalid="true"` or `data-invalid="true"`, and for a group that is marked on the
   element around its controls (RadioGroup, SegmentedControl, Rating, CheckboxGroup, ChipGroup) the chosen radio
   or else the first control that can take focus. A disabled field and one that is not shown are passed over.

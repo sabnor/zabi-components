@@ -187,8 +187,14 @@
                 : "border-input-border",
     );
 
-    /** The focus ring of `.focus-ring`, drawn on the box the caret is in. */
-    const RING = "shadow-[0_0_0_2px_var(--color-focus-ring-offset),0_0_0_4px_var(--color-focus-ring)]";
+    /**
+     * The focus ring of `.focus-ring`, drawn on the box the caret is in. Forced
+     * colours drop every box-shadow, and the caret of the input is transparent,
+     * so there the box had nothing to show for focus: it gets an outline, which
+     * forced colours keep, as `.focus-ring` does in app.css.
+     */
+    const RING =
+        "shadow-[0_0_0_2px_var(--color-focus-ring-offset),0_0_0_4px_var(--color-focus-ring)] forced-colors:outline-2 forced-colors:outline-offset-2 forced-colors:outline-[color:Highlight]";
 
     let complete = "";
 

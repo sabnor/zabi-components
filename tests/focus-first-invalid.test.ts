@@ -202,7 +202,8 @@ describe("focusFirstInvalid", () => {
             window.matchMedia ??= (() => ({ matches: false })) as never;
             media(false);
             const { scrollIntoView, focus } = await scrolled();
-            expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+            // `focusVisible`: the ring shows although the submit was pressed with a mouse.
+            expect(focus).toHaveBeenCalledWith({ preventScroll: true, focusVisible: true });
             expect(scrollIntoView).toHaveBeenCalledWith({ block: "center", inline: "nearest", behavior: "smooth" });
         });
 
@@ -210,7 +211,130 @@ describe("focusFirstInvalid", () => {
             window.matchMedia ??= (() => ({ matches: false })) as never;
             media(true);
             const { scrollIntoView } = await scrolled();
-            expect(scrollIntoView).toHaveBeenCalledWith({ block: "center", inline: "nearest", behavior: "auto" });
+            // "instant", not "auto": "auto" follows the page's own `scroll-behavior`, which may be smooth.
+            expect(scrollIntoView).toHaveBeenCalledWith({ block: "center", inline: "nearest", behavior: "instant" });
+        });
+    });
+
+    describe("what is around the field, or around the root", () => {
+        it.each([
+            ["hidden", "hidden", ""],
+            ["inert", "inert", ""],
+            ["hidden from assistive technology", "aria-hidden", "true"],
+        ] as const)("skips a field whose ancestor, some levels up, is %s", async (_name, attribute, value) => {
+            const root = form();
+            root.innerHTML = "<section><div><div data-slot></div></div></section>";
+            const skipped = await add(root.querySelector("[data-slot]")!, Input, { label: "First", error: ERROR });
+            root.querySelector("section")!.setAttribute(attribute, value);
+            const next = await add(root, Input, { label: "Second", error: ERROR });
+            expect(focusFirstInvalid(root)).toBe(true);
+            expect(document.activeElement).toBe(next.querySelector("input"));
+            expect(skipped.contains(document.activeElement)).toBe(false);
+        });
+
+        it.each([
+            ["hidden", "hidden", ""],
+            ["inert", "inert", ""],
+            ["hidden from assistive technology", "aria-hidden", "true"],
+        ] as const)("skips a group whose ancestor is %s, whole", async (_name, attribute, value) => {
+            const root = form();
+            root.innerHTML = "<section><div data-slot></div></section>";
+            await add(root.querySelector("[data-slot]")!, RadioGroup, { legend: "Size", name: "size", options, value: "b", error: ERROR });
+            root.querySelector("section")!.setAttribute(attribute, value);
+            const outside = document.getElementById("outside")!;
+            outside.focus();
+            expect(focusFirstInvalid(root)).toBe(false);
+            expect(document.activeElement).toBe(outside);
+        });
+
+        it.each([
+            ["hidden", "hidden", ""],
+            ["inert", "inert", ""],
+            ["hidden from assistive technology", "aria-hidden", "true"],
+        ] as const)("finds nothing in a root that is itself inside an element that is %s", async (_name, attribute, value) => {
+            const root = form();
+            const wrapper = document.createElement("div");
+            wrapper.setAttribute(attribute, value);
+            root.replaceWith(wrapper);
+            wrapper.append(root);
+            await add(root, Input, { label: "Name", error: ERROR });
+            await add(root, CheckboxGroup, { legend: "Days", name: "days", options, error: ERROR });
+            const outside = document.getElementById("outside")!;
+            outside.focus();
+            expect(focusFirstInvalid(root)).toBe(false);
+            expect(document.activeElement).toBe(outside);
+        });
+
+        it("a root that is not in the document: false, focus stays where it was, and nothing is scrolled or marked", async () => {
+            const root = form();
+            const host = await add(root, Input, { label: "Name", error: ERROR });
+            await add(root, RadioGroup, { legend: "Size", name: "size", options, error: ERROR });
+            const input = host.querySelector("input")!;
+            const scrollIntoView = vi.fn();
+            input.scrollIntoView = scrollIntoView;
+            const outside = document.getElementById("outside")!;
+            outside.focus();
+            root.remove();
+            expect(root.isConnected).toBe(false);
+            expect(focusFirstInvalid(root)).toBe(false);
+            expect(document.activeElement).toBe(outside);
+            expect(scrollIntoView).not.toHaveBeenCalled();
+            expect(root.querySelector("[data-zabi-focus-visible]")).toBeNull();
+        });
+    });
+
+    describe("the focus ring", () => {
+        /** What the browser answers for `:focus-visible` on the element, which jsdom cannot know. */
+        function focusVisible(element: HTMLElement, answer: boolean | "unknown") {
+            const matches = element.matches.bind(element);
+            element.matches = (selector: string) => {
+                if (selector !== ":focus-visible") return matches(selector);
+                if (answer === "unknown") throw new DOMException("not a valid selector", "SyntaxError");
+                return answer;
+            };
+        }
+
+        async function picker() {
+            const root = form();
+            const host = await add(root, PickerField, { label: "Sort", value: "Newest", haspopup: "menu", error: ERROR });
+            return { root, button: host.querySelector("button")! };
+        }
+
+        it("where the browser shows the ring by itself, the control is not marked", async () => {
+            const { root, button } = await picker();
+            focusVisible(button, true);
+            expect(focusFirstInvalid(root)).toBe(true);
+            expect(button.hasAttribute("data-zabi-focus-visible")).toBe(false);
+        });
+
+        it.each([
+            ["says the focus is not one to show", false],
+            ["does not know :focus-visible", "unknown"],
+        ] as const)("where the browser %s, the control is marked until focus leaves it", async (_name, answer) => {
+            const { root, button } = await picker();
+            focusVisible(button, answer);
+            expect(focusFirstInvalid(root)).toBe(true);
+            expect(document.activeElement).toBe(button);
+            expect(button.getAttribute("data-zabi-focus-visible")).toBe("");
+            // Called again for the same field: still one mark, and one blur clears it.
+            expect(focusFirstInvalid(root)).toBe(true);
+            expect(button.getAttribute("data-zabi-focus-visible")).toBe("");
+            document.getElementById("outside")!.focus();
+            expect(button.hasAttribute("data-zabi-focus-visible")).toBe(false);
+            // Focused again by the person, it is the browser's to decide.
+            button.focus();
+            expect(button.hasAttribute("data-zabi-focus-visible")).toBe(false);
+        });
+
+        it("a field that is passed over is not marked", async () => {
+            const root = form();
+            const skipped = await add(root, PickerField, { label: "Sort", value: "Newest", haspopup: "menu", error: ERROR });
+            skipped.setAttribute("inert", "");
+            const next = await add(root, PickerField, { label: "Place", value: "", error: ERROR });
+            focusVisible(next.querySelector("button")!, false);
+            expect(focusFirstInvalid(root)).toBe(true);
+            expect(skipped.querySelector("[data-zabi-focus-visible]")).toBeNull();
+            expect(next.querySelector("button")!.hasAttribute("data-zabi-focus-visible")).toBe(true);
         });
     });
 });

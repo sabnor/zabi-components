@@ -3207,6 +3207,25 @@ body {
   }
 }
 
+/* ========================================
+   THE RING OF A FIELD THAT `focusFirstInvalid` GAVE FOCUS TO
+   ========================================
+   After a submit pressed with a mouse or a finger, a browser does not match
+   `:focus-visible` on a control that is not a text field, so the field that
+   was given focus showed nothing. The helper asks for the ring with
+   `focus({ focusVisible: true })`; where the browser does not take that, it
+   sets `data-zabi-focus-visible` on the control until focus leaves it, and
+   this one rule draws the ring: on the control, or on the `<label>` around a
+   control that is not itself drawn (a tick box, a star, a segment, a chip,
+   the input of a FileUpload). An outline, so forced colours keep it, in the
+   geometry of `.focus-ring`: 2px, 2px out. Outside the layers, like the
+   forced-colours rule above: the controls carry `outline-none` utilities. */
+[data-zabi-focus-visible]:focus,
+label:has([data-zabi-focus-visible]:focus) {
+  outline: 2px solid var(--zabi-focus-ring-color, var(--color-focus-ring));
+  outline-offset: 2px;
+}
+
 /* A selected row of a table with `TableRowSelect`: a tint, with the tick in
    the row's checkbox as the mark that does not rest on colour. Only a row
    with that cell matches, so other tables are as they were. In the layer, so

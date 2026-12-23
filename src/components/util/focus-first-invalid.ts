@@ -33,7 +33,19 @@
  *
  * The page is scrolled so that the field is in the middle of its scrolling
  * box, where a sticky header or the keyboard of a phone does not cover it:
- * smoothly, or at once where the person has asked for less motion.
+ * smoothly, or at once where the person has asked for less motion (at once
+ * also on a page whose own CSS says `scroll-behavior: smooth`).
+ *
+ * The field shows its focus ring, also when the submit was pressed with a
+ * mouse or a finger. A browser shows the ring of a text field whenever it
+ * has focus, and of any other control (a Select, a checkbox, a segment) only
+ * when the person is using the keyboard: after a press on Submit that field
+ * had focus and nothing to show for it. So focus is given with
+ * `focusVisible: true`, which Chromium and Firefox take. Where the browser
+ * still does not match `:focus-visible`, the control gets
+ * `data-zabi-focus-visible` until focus leaves it, and one rule of the
+ * library's CSS draws a ring for it: on the control, or on the `<label>`
+ * around a control that is not itself drawn (a tick box, a star, a segment).
  *
  * Returns whether a field took focus. `false` on the server.
  */
@@ -43,16 +55,34 @@ export function focusFirstInvalid(root: HTMLElement): boolean {
     for (const element of marked) {
         const target = focusTarget(element);
         if (!target) continue;
-        target.focus({ preventScroll: true });
+        target.focus({ preventScroll: true, focusVisible: true });
+        // A root that is not in the document, or a control the browser will not focus.
         if (document.activeElement !== target) continue;
-        // Not in jsdom.
-        target.scrollIntoView?.({ block: "center", inline: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
+        showRing(target);
+        // Not in jsdom. "instant", not "auto": "auto" follows the page's own `scroll-behavior`.
+        target.scrollIntoView?.({ block: "center", inline: "nearest", behavior: reducedMotion() ? "instant" : "smooth" });
         return true;
     }
     return false;
 }
 
 const INVALID = '[aria-invalid="true"], [data-invalid="true"]';
+
+/** On the control `focusFirstInvalid` gave focus to, where the browser shows no ring for it. See src/app.css. */
+const RING_MARK = "data-zabi-focus-visible";
+
+/** Marks the focused control when the browser does not match `:focus-visible` on it, until it loses focus. */
+function showRing(target: HTMLElement): void {
+    let shown = false;
+    try {
+        shown = target.matches(":focus-visible");
+    } catch {
+        // An engine that does not know the selector shows no ring by it either.
+    }
+    if (shown || target.hasAttribute(RING_MARK)) return;
+    target.setAttribute(RING_MARK, "");
+    target.addEventListener("blur", () => target.removeAttribute(RING_MARK), { once: true });
+}
 
 /** What can take focus. `tabindex="-1"` counts: it is how a roving group holds its other items. */
 const CONTROL = 'input:not([type="hidden"]), select, textarea, button, a[href], [tabindex], [contenteditable]:not([contenteditable="false"])';
