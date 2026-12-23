@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { page } from "$app/stores";
+    import { page } from "$app/state";
     import Button from "../../../components/atoms/Button.svelte";
     import Input from "../../../components/atoms/Input.svelte";
     import ConfirmDialog from "../../../components/molecules/ConfirmDialog.svelte";
@@ -21,7 +21,7 @@
     ]);
     let nextId = 3;
 
-    let formOpen = $state($page.url.searchParams.has("open"));
+    let formOpen = $state(page.url.searchParams.has("open"));
     let name = $state("");
     let lastClose = $state("");
 

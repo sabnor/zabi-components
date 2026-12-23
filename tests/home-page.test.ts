@@ -3,7 +3,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { render as renderOnServer } from "svelte/server";
-import { readable } from "svelte/store";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 /**
@@ -18,10 +17,10 @@ vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServe
 
 // SvelteKit's own modules load its browser client under this config. The page
 // needs two things from them: the address it is served at, and asset paths.
-vi.mock("$app/stores", () => ({
-    page: readable({ url: new URL("https://preview.example.test/?brand=amber") }),
+vi.mock("$app/state", () => ({
+    page: { url: new URL("https://preview.example.test/?brand=amber") },
 }));
-vi.mock("$app/paths", () => ({ asset: (file: string) => file, base: "" }));
+vi.mock("$app/paths", () => ({ asset: (file: string) => `/${file}` }));
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const exists = (file: string) => fs.existsSync(path.join(root, file));
@@ -286,10 +285,10 @@ describe("links that stand alone are 44px tall on the site", () => {
 });
 
 describe("claims the page backs", () => {
-    it("names SvelteKit 2 in the badge, and says of 3 only that the peer range declares it", () => {
+    it("names SvelteKit 3 in the badge, which the checks run on, and says of 2 only that the peer range declares it", () => {
         const text = readable_(body);
-        // The badge row: SvelteKit 2 stands between the Svelte badge and the Tailwind one, with no "and 3".
-        expect(text.replace(/\s+/g, " ")).toMatch(/Svelte 5\.43\.8 or newer\s+SvelteKit 2\s+Tailwind CSS 4/);
+        // The badge row: SvelteKit 3 stands between the Svelte badge and the Tailwind one, with no "2 and".
+        expect(text.replace(/\s+/g, " ")).toMatch(/Svelte 5\.43\.8 or newer\s+SvelteKit 3\s+Tailwind CSS 4/);
         expect(text).toContain("declares SvelteKit 2 and 3 as peers");
     });
 

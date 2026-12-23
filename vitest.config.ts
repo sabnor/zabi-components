@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { dirname } from 'node:path';
 import { searchForWorkspaceRoot } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { kitOptions, libAlias } from './kit-options.js';
 import { brandThemes } from './vite-plugin-brand-themes.js';
 
 /**
@@ -16,7 +17,10 @@ const require = createRequire(import.meta.url);
 const resolvedNodeModules = dirname(dirname(require.resolve('vitest/package.json')));
 
 export default defineConfig({
-    plugins: [sveltekit(), svelteTesting(), brandThemes()],
+    plugins: [sveltekit(kitOptions), svelteTesting(), brandThemes()],
+    resolve: {
+        alias: libAlias,
+    },
     server: {
         fs: {
             // Setting allow drops Vite's default (the workspace root), so it is named again.

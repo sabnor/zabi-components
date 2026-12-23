@@ -59,7 +59,7 @@
 <svelte:head>
     <link
         rel="preload"
-        href={asset("/fonts/familjen-grotesk-latin.woff2")}
+        href={asset("fonts/familjen-grotesk-latin.woff2")}
         as="font"
         type="font/woff2"
         crossorigin="anonymous"

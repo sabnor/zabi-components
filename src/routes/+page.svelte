@@ -66,7 +66,7 @@
     with the document instead of after the first layout. -->
     <link
         rel="preload"
-        href={asset("/fonts/familjen-grotesk-latin.woff2")}
+        href={asset("fonts/familjen-grotesk-latin.woff2")}
         as="font"
         type="font/woff2"
         crossorigin="anonymous"
@@ -158,7 +158,7 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                         <li><Badge variant="neutral">MIT license</Badge></li>
                         <li><Badge variant="neutral">3 runtime dependencies</Badge></li>
                         <li><Badge variant="neutral">Svelte 5.43.8 or newer</Badge></li>
-                        <li><Badge variant="neutral">SvelteKit 2</Badge></li>
+                        <li><Badge variant="neutral">SvelteKit 3</Badge></li>
                         <li><Badge variant="neutral">Tailwind CSS 4 or the built CSS file</Badge></li>
                     </ul>
                 </div>
