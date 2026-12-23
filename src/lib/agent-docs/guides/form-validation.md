@@ -226,7 +226,7 @@ export const actions: Actions = {
 - **A date is a day of the calendar.** `Date.parse` takes 2025-02-30 and moves it into March; `isCalendarDate` writes the date back out and compares.
 - **A PDF is told by its first bytes.** The type that comes with a file is what the sender says it is; `isPdf` reads the start of the file.
 - **What was posted is put in order first**: each topic once, and a line break in the notes as one character. A browser posts it as two (CR LF), so a text that fits the field's `maxlength` would be over the limit.
-- **A file of 256 KB or less.** The server that `adapter-node` builds takes a request of 512 KB at most and answers a larger one with 413 before the action runs. To take larger files, raise `MAX_FILE_BYTES` and start the server with `BODY_SIZE_LIMIT` set above it, for example `BODY_SIZE_LIMIT=2M`.
+- **A file of 256 KB or less.** The server that `adapter-node` builds takes a request of 512 KB at most. A larger one does not reach the checks of the action: this route answers it with 413 and an error page, and the Superforms route with 400 and the form, empty and with no message. To take larger files, raise `MAX_FILE_BYTES` and start the server with `BODY_SIZE_LIMIT` set above it, for example `BODY_SIZE_LIMIT=2M`.
 
 ## Superforms with a Zod schema
 

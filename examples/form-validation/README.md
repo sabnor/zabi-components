@@ -21,7 +21,7 @@ npm run dev
 
 `npm run check` runs svelte-check. `npm run build` and `npm start` run the built app on port 3000; set `ORIGIN=http://localhost:3000` for the form posts to be accepted.
 
-The upload takes a PDF of 256 KB or less. The server that `adapter-node` builds takes a request of 512 KB at most and answers a larger one with 413; to take larger files, raise `MAX_FILE_BYTES` in `src/lib/signup.ts` and set `BODY_SIZE_LIMIT` above it (`BODY_SIZE_LIMIT=2M npm start`).
+The upload takes a PDF of 256 KB or less. The server that `adapter-node` builds takes a request of 512 KB at most, and a larger one gets no message of the form (413 from `/actions`, 400 and an empty form from `/superforms`); to take larger files, raise `MAX_FILE_BYTES` in `src/lib/signup.ts` and set `BODY_SIZE_LIMIT` above it (`BODY_SIZE_LIMIT=2M npm start`).
 
 ## What it was run with
 
