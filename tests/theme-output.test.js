@@ -964,12 +964,21 @@ test('G8: every component has a source file, and each names files that are in di
   const dir = path.join(projectRoot, 'dist/source');
   const expected = [...componentNames, ...SOURCE_LAYERS, ...Object.keys(HELPER_SOURCES)].sort();
   assert.deepEqual(fs.readdirSync(dir).map((name) => name.replace(/\.css$/, '')).sort(), expected);
+  // Every `.svelte` file of a layer is an exported component with a file, or an internal one without.
+  const internalNames = Object.keys(sources.internal);
   for (const layer of SOURCE_LAYERS) {
     for (const file of fs.readdirSync(path.join(projectRoot, 'src/components', layer))) {
-      if (file.endsWith('.svelte')) assert.ok(componentNames.includes(file.slice(0, -7)), `${layer}/${file} has no source file`);
+      if (!file.endsWith('.svelte')) continue;
+      const name = file.slice(0, -7);
+      assert.ok(componentNames.includes(name) !== internalNames.includes(name), `${layer}/${file} is neither exported nor internal, or both`);
     }
   }
-  assert.ok(componentNames.length >= 124, 'the component list shrank');
+  // `source/<Name>` is a path an app writes: none for a file that is not exported.
+  assert.deepEqual(internalNames.sort(), [
+    'FieldMessages', 'ListItemLeading', 'MonthGrid', 'PropsTable', 'SelectionControl',
+    'TemporalField', 'TimeColumn', 'ToasterToast', 'TopNavbarSheetContent',
+  ]);
+  assert.ok(componentNames.length >= 118, 'the component list shrank');
   for (const name of expected) {
     const css = read(`dist/source/${name}.css`);
     const root = postcss.parse(css);
@@ -993,7 +1002,7 @@ test('G8: a source file follows imports: the component itself, what it draws, an
     for (const item of paths) {
       const drawn = /^(?:atoms|molecules|organisms)\/(\w+)\.svelte$/.exec(item)?.[1];
       if (!drawn || drawn === name) continue;
-      for (const inner of sources.components[drawn]) assert.ok(paths.includes(inner), `${name} draws ${drawn} but does not list ${inner}`);
+      for (const inner of sources.components[drawn] ?? sources.internal[drawn]) assert.ok(paths.includes(inner), `${name} draws ${drawn} but does not list ${inner}`);
     }
   }
   // The example in the docs: Modal draws a Card.
@@ -1004,7 +1013,8 @@ test('G8: a source file follows imports: the component itself, what it draws, an
   }
   // Each layer is the union of its components.
   for (const layer of SOURCE_LAYERS) {
-    const union = new Set(componentNames.filter((name) => layerOfComponent(name) === layer).flatMap((name) => sources.components[name]));
+    const all = { ...sources.components, ...sources.internal };
+    const union = new Set(Object.keys(all).filter((name) => layerOfComponent(name) === layer).flatMap((name) => all[name]));
     assert.deepEqual(sources.layers[layer], [...union].sort());
   }
 });

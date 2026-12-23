@@ -12,6 +12,7 @@ import {
   renderThemeData,
 } from './build-create-theme.js';
 import { CODEMOD_FILES } from './build-codemod.js';
+import { componentSources } from './component-sources.js';
 import { AGENT_DOCS_DIR, AGENT_DOCS_ENTRY, generateAgentDocs, listFiles } from './build-agent-docs.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -404,7 +405,7 @@ function verifyPackageExports() {
 }
 
 /**
- * dist/source/<Name>.css (G8): one per component and one per layer, each a list
+ * dist/source/<Name>.css (G8): one per exported component and one per layer, each a list
  * of `@source` lines. A line that names a file dist/ does not have would make
  * Tailwind skip that file's classes without a word, so every line is followed.
  */
@@ -417,19 +418,19 @@ function verifySourceFiles() {
   let ok = true;
   const files = fs.readdirSync(sourceDir).filter((name) => name.endsWith('.css'));
   const names = new Set(files.map((name) => name.slice(0, -'.css'.length)));
-  for (const layer of ['atoms', 'molecules', 'organisms']) {
-    if (!names.has(layer)) {
-      console.error(`❌ dist/source/${layer}.css is missing`);
+  // One per exported component and per layer, and none for a file the
+  // components only use between themselves: `source/<Name>` is a public path.
+  const sources = componentSources();
+  for (const name of [...Object.keys(sources.components), ...Object.keys(sources.layers), ...Object.keys(sources.helpers)]) {
+    if (!names.has(name)) {
+      console.error(`❌ dist/source/${name}.css is missing`);
       ok = false;
     }
-    const dir = path.join(distDir, layer);
-    if (!fs.existsSync(dir)) continue;
-    for (const component of fs.readdirSync(dir).filter((name) => name.endsWith('.svelte'))) {
-      const name = component.slice(0, -'.svelte'.length);
-      if (!names.has(name)) {
-        console.error(`❌ dist/source/${name}.css is missing: ${layer}/${component} has no source file`);
-        ok = false;
-      }
+  }
+  for (const name of Object.keys(sources.internal)) {
+    if (names.has(name)) {
+      console.error(`❌ dist/source/${name}.css exists, and ${name} is not exported: it would be a public import path`);
+      ok = false;
     }
   }
   for (const file of files) {
