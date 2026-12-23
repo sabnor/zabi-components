@@ -161,6 +161,7 @@
     "snapshot:surface": "UPDATE_SNAPSHOTS=1 vitest run tests/public-surface.test.ts",
     "fix:lucide-types": "node scripts/fix-lucide-svelte-icon-dts.js",
     "check:clean-tree": "node scripts/check-clean-tree.js",
+    "version": "node scripts/sync-plugin-versions.js",
     "prepublishOnly": "npm run check:clean-tree && npm run check && npm run build:lib && npm test && npm run test:themes && npm run test:codemod && npm run check:clean-tree",
     "publish:npm": "npm publish --access public --registry https://registry.npmjs.org/",
     "check:ramps": "node scripts/check-ramp-lightness.js",

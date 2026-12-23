@@ -729,6 +729,25 @@ Those files describe the installed version; prefer them to what you remember of 
 
 These are files to read. App code still imports only from the package's `exports`.
 
+### Skill
+
+The repository has a skill that tells an agent to do the above by itself: read `dist/docs/AGENTS.md` and the component's file before it writes any UI with the library, follow the rules listed there, and run `zabi-codemod` on an upgrade. It is one file, [skills/zabi-components/SKILL.md](https://github.com/sabnor/zabi-components/blob/main/skills/zabi-components/SKILL.md), and it is not part of the npm package: install it into the project, or into your own agent settings, from the repository.
+
+With the [skills](https://github.com/vercel-labs/skills) command, for any agent it knows:
+
+```bash
+npx skills add sabnor/zabi-components
+```
+
+In Claude Code, as a plugin:
+
+```text
+/plugin marketplace add sabnor/zabi-components
+/plugin install zabi-components@zabi-components
+```
+
+The skill holds no prop tables. It sends the agent to the files of the version that is installed, so a new release of the library does not make it wrong.
+
 The docs site serves the same content for the latest release: [llms.txt](https://zabi-components.vercel.app/llms.txt) is the index in the [llmstxt.org](https://llmstxt.org) format, [llms-full.txt](https://zabi-components.vercel.app/llms-full.txt) is everything in one file, and each component page has a Markdown twin, for example [/components/Button.md](https://zabi-components.vercel.app/components/Button.md).
 
 ---

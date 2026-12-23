@@ -529,6 +529,13 @@ component looks, so they are made in 10.0.
   `/llms-full.txt` is all of it in one file, and each component page has a Markdown twin at
   `/components/{Name}.md` (the guides are at `/docs/{guide}.md`). They are the package's files with links as full
   addresses, prerendered with the site, and each component page names its twin in a `<link rel="alternate">`.
+- **A skill for coding agents, in the repository.** `skills/zabi-components/SKILL.md` tells an agent working in an
+  app to read `dist/docs/AGENTS.md` and the component's file from `node_modules` before it writes UI with the
+  library, repeats the rules most often broken, and gives the codemod command for an upgrade. It holds no prop
+  tables: those are in the package, for the version that is installed. Install it with
+  `npx skills add sabnor/zabi-components`, or in Claude Code with `/plugin marketplace add sabnor/zabi-components`
+  and `/plugin install zabi-components@zabi-components` (`.claude-plugin/`; `.cursor-plugin/` is the same for
+  Cursor). It is not in the npm package. `README.md` § For coding agents has the commands.
 - **ListItem `actions`** (G7): a snippet drawn beside the row's link or button, for a switch, a menu or a second
   button. With `actions`, the row is a `<div data-list-row>` holding the row's own `<a>`, `<button>` or `<div>` and
   then `<span data-list-row-actions>`; the selected style and `data-selected` are on the outer box. Without

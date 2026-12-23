@@ -118,6 +118,14 @@ heading with today's date.
 npm version <major|minor|patch> --no-git-tag-version
 ```
 
+`npm version` also writes the new version into `.claude-plugin/plugin.json` and
+`.cursor-plugin/plugin.json` (the `version` script,
+`scripts/sync-plugin-versions.js`). They describe the skill in
+`skills/zabi-components` to Claude Code and to Cursor, and
+`tests/agent-skill.test.ts` fails when one states another version than
+`package.json`. After editing the version by hand, run
+`node scripts/sync-plugin-versions.js`. Commit the two files with the bump.
+
 Judge the bump against **what is published on npm**, not against the previous
 commit — a version prepared but never published means consumers skip it
 entirely. Check with `npm view zabi-components version`. Removing an `exports`
