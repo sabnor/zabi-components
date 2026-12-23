@@ -11,7 +11,8 @@ export const load: PageServerLoad = async () => {
 export const actions: Actions = {
     default: async ({ request }) => {
         const form = await superValidate(request, zod4(signupSchema));
-        // The schema goes by the type the browser sent with the file; the first bytes say what it is.
+        // The schema checks the size. The first bytes say whether the file is a PDF: the same rule, in the same
+        // order, as the form action without a library.
         if (form.data.outline && !form.errors.outline && !(await isPdf(form.data.outline))) setError(form, "outline", "Attach a PDF file.");
         // `fail` from Superforms, not from SvelteKit: it leaves the File out of what goes back.
         if (!form.valid) return fail(400, { form });

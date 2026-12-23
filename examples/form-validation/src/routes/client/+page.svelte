@@ -12,16 +12,31 @@
     let errors = $state<Partial<Record<keyof Signup, string[]>>>({});
     let saved = $state<Signup>();
 
+    /**
+     * Every message of each field, under the field's name. Valibot files an issue of one topic under
+     * "topics.0": that is the group's message, so a path is folded to its first part.
+     */
+    function byField(issues: [v.InferIssue<typeof signupSchema>, ...v.InferIssue<typeof signupSchema>[]]) {
+        const nested: Record<string, string[] | undefined> = v.flatten<typeof signupSchema>(issues).nested ?? {};
+        const folded: Partial<Record<keyof Signup, string[]>> = {};
+        for (const [path, messages] of Object.entries(nested)) {
+            const field = path.split(".")[0] as keyof Signup;
+            folded[field] = [...(folded[field] ?? []), ...(messages ?? [])];
+        }
+        return folded;
+    }
+
     async function submit(event: SubmitEvent) {
         event.preventDefault();
         // Read before the await: currentTarget is null after it.
         const form = event.currentTarget as HTMLFormElement;
-        const result = v.safeParse(signupSchema, { ...values, outline: files[0] });
+        // Async: the schema reads the first bytes of the file.
+        const result = await v.safeParseAsync(signupSchema, { ...values, outline: files[0] });
 
         if (!result.success) {
             saved = undefined;
             // Every message of each field; the field shows the first.
-            errors = v.flatten<typeof signupSchema>(result.issues).nested ?? {};
+            errors = byField(result.issues);
             // The messages are in the page after the next update; then the first field that has one takes focus.
             await tick();
             focusFirstInvalid(form);

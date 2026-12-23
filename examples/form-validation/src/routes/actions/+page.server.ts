@@ -35,7 +35,8 @@ export const actions: Actions = {
             errors.topics = `Choose up to ${MAX_TOPICS} topics.`;
         if (!isCalendarDate(values.date)) errors.date = "Choose a date.";
         if (values.notes.length > MAX_NOTES) errors.notes = `Use ${MAX_NOTES} characters or fewer.`;
-        // An empty file input posts a File with no name and no bytes.
+        // An empty file input posts a File with no name and no bytes. The size, then the first bytes: the type
+        // the browser sent with the file is not asked.
         if (outline instanceof File && outline.size > 0) {
             if (outline.size > MAX_FILE_BYTES) errors.outline = "Attach a file of 256 KB or less.";
             else if (!(await isPdf(outline))) errors.outline = "Attach a PDF file.";

@@ -28,7 +28,11 @@ export function isCalendarDate(value: string): boolean {
     return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-/** Whether the file starts as a PDF does. The type a browser sends with a file is the sender's word for it. */
+/**
+ * Whether the file starts as a PDF does. The three forms go by this and not by the type a browser sends with
+ * a file, which is the sender's word for it: a PDF sent as "application/octet-stream" is taken, and a picture
+ * sent as "application/pdf" is not.
+ */
 export async function isPdf(file: File): Promise<boolean> {
     const start = new Uint8Array(await file.slice(0, 5).arrayBuffer());
     return String.fromCharCode(...start) === "%PDF-";

@@ -77,7 +77,11 @@ export function isCalendarDate(value: string): boolean {
     return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-/** Whether the file starts as a PDF does. The type a browser sends with a file is the sender's word for it. */
+/**
+ * Whether the file starts as a PDF does. The three forms go by this and not by the type a browser sends with
+ * a file, which is the sender's word for it: a PDF sent as "application/octet-stream" is taken, and a picture
+ * sent as "application/pdf" is not.
+ */
 export async function isPdf(file: File): Promise<boolean> {
     const start = new Uint8Array(await file.slice(0, 5).arrayBuffer());
     return String.fromCharCode(...start) === "%PDF-";
@@ -128,7 +132,8 @@ export const actions: Actions = {
             errors.topics = `Choose up to ${MAX_TOPICS} topics.`;
         if (!isCalendarDate(values.date)) errors.date = "Choose a date.";
         if (values.notes.length > MAX_NOTES) errors.notes = `Use ${MAX_NOTES} characters or fewer.`;
-        // An empty file input posts a File with no name and no bytes.
+        // An empty file input posts a File with no name and no bytes. The size, then the first bytes: the type
+        // the browser sent with the file is not asked.
         if (outline instanceof File && outline.size > 0) {
             if (outline.size > MAX_FILE_BYTES) errors.outline = "Attach a file of 256 KB or less.";
             else if (!(await isPdf(outline))) errors.outline = "Attach a PDF file.";
@@ -224,7 +229,8 @@ export const actions: Actions = {
 - **A ticked Checkbox is posted as `on`**, and not at all when it is not ticked: `data.get("terms") === "on"`.
 - **The length is checked before the pattern.** The pattern for an address takes time that grows with the square of the length on a text with no `@` in the right place, and the field is as long as the sender makes it.
 - **A date is a day of the calendar.** `Date.parse` takes 2025-02-30 and moves it into March; `isCalendarDate` writes the date back out and compares.
-- **A PDF is told by its first bytes.** The type that comes with a file is what the sender says it is; `isPdf` reads the start of the file.
+- **A PDF is told by its first bytes.** The type that comes with a file is what the sender says it is; `isPdf` reads the start of the file. The three forms have this one rule, in this order: 256 KB or less, then the first bytes. None of them asks for the type, so a PDF sent as `application/octet-stream` is taken and a picture sent as `application/pdf` is not. `accept` on the FileUpload is help for the person choosing, not a check.
+- **The texts are trimmed** before they are checked and before they go back to the page, the address included: a space after an address is how a phone's keyboard leaves it.
 - **What was posted is put in order first**: each topic once, and a line break in the notes as one character. A browser posts it as two (CR LF), so a text that fits the field's `maxlength` would be over the limit.
 - **A file of 256 KB or less.** The server that `adapter-node` builds takes a request of 512 KB at most. A larger one does not reach the checks of the action: this route answers it with 413 and an error page, and the Superforms route with 400 and the form, empty and with no message. To take larger files, raise `MAX_FILE_BYTES` and start the server with `BODY_SIZE_LIMIT` set above it, for example `BODY_SIZE_LIMIT=2M`.
 
@@ -248,7 +254,9 @@ const UP_TO = `Choose up to ${MAX_TOPICS} topics.`;
 /** One schema for the server action and for the browser. The messages are what the fields show. */
 export const signupSchema = z.object({
     name: z.string().trim().min(1, "Enter your name.").max(MAX_NAME, `Use ${MAX_NAME} characters or fewer.`),
-    email: z.email(EMAIL).max(MAX_EMAIL, EMAIL),
+    // Trimmed as the name is, and the length before the pattern. `z.email()` alone takes no `.trim()`: it is a
+    // format, not a string, so the text is trimmed and measured as a string and then piped to the format.
+    email: z.string().trim().max(MAX_EMAIL, EMAIL).pipe(z.email(EMAIL)),
     // Superforms starts an enum at its first value. This default starts the Select empty; "" still fails the enum.
     session: z.enum(["morning", "afternoon", "evening"], "Choose a session.").default("" as "morning"),
     topics: z
@@ -266,8 +274,9 @@ export const signupSchema = z.object({
         .overwrite((notes) => notes.replace(/\r\n/g, "\n"))
         .max(MAX_NOTES, `Use ${MAX_NOTES} characters or fewer.`),
     terms: z.boolean().refine((accepted) => accepted, "Accept the terms to sign up."),
-    // The type is what the browser says the file is. The action reads the file's first bytes as well.
-    outline: z.file().max(MAX_FILE_BYTES, "Attach a file of 256 KB or less.").mime("application/pdf", "Attach a PDF file.").optional(),
+    // The size only. Whether it is a PDF is read from the file's first bytes, which takes an await: the action
+    // does that with isPdf(), as the two other forms do. The type a browser sends with a file is not asked.
+    outline: z.file().max(MAX_FILE_BYTES, "Attach a file of 256 KB or less.").optional(),
 });
 
 export type Signup = z.infer<typeof signupSchema>;
@@ -289,7 +298,8 @@ export const load: PageServerLoad = async () => {
 export const actions: Actions = {
     default: async ({ request }) => {
         const form = await superValidate(request, zod4(signupSchema));
-        // The schema goes by the type the browser sent with the file; the first bytes say what it is.
+        // The schema checks the size. The first bytes say whether the file is a PDF: the same rule, in the same
+        // order, as the form action without a library.
         if (form.data.outline && !form.errors.outline && !(await isPdf(form.data.outline))) setError(form, "outline", "Attach a PDF file.");
         // `fail` from Superforms, not from SvelteKit: it leaves the File out of what goes back.
         if (!form.valid) return fail(400, { form });
@@ -359,7 +369,8 @@ export const actions: Actions = {
 - **A select starts empty by a default.** Superforms starts an enum at its first value, which would choose the first session for the person. The default `""` is not one of the values, so it shows the placeholder and fails the schema until a session is chosen.
 - **`fail` comes from Superforms when the form has a file.** A file cannot be sent back to the page, and its `fail` leaves it out.
 - **Its client-side `validators` do not run on a form with `novalidate`.** This form is validated by the action, as the one above is. To validate in the browser as well, before the post, pass `validators: zod4Client(signupSchema)` and `validationMethod: "onsubmit"` to `superForm`, take `novalidate` off the Form and write `required="mark"` where the fields have `required`: the asterisk and `aria-required` stay, and with no native `required` the browser holds nothing. An Input with `type="email"` is still checked by the browser on such a form; `type="text"` with `inputmode="email"` is not. This page was run that way too: an empty form showed the same messages and posted nothing.
-- **The action reads the file's first bytes** after the schema has passed it, and adds its message with `setError`. The schema goes by the type sent with the file, which it can also do in the browser.
+- **The action reads the file's first bytes** after the schema has passed its size, and adds its message with `setError`. Reading a file takes an `await`, and the schema is kept one that can be parsed without: it does not ask for the type sent with the file, so the rule is the one of the form action above.
+- **The address is a string that is piped to a format**: `z.string().trim().max(…).pipe(z.email(…))`. `z.email()` is a format and has no `.trim()`; written this way the text is trimmed and measured first, as the other two forms do it.
 - **A ticked Checkbox is `true`** in a `z.boolean()`: it is posted as `on`.
 
 ## In the browser, with a Valibot schema
@@ -374,12 +385,15 @@ For a form with no action behind it. It needs scripts: without them the browser 
 
 ```ts
 import * as v from "valibot";
-import { MAX_EMAIL, MAX_FILE_BYTES, MAX_NAME, MAX_NOTES, MAX_TOPICS, isCalendarDate } from "./signup";
+import { MAX_EMAIL, MAX_FILE_BYTES, MAX_NAME, MAX_NOTES, MAX_TOPICS, isCalendarDate, isPdf } from "./signup";
 
 const EMAIL = "Enter an email address, for example ada@example.com.";
 
-/** The messages are what the fields show. */
-export const signupSchema = v.object({
+/**
+ * The messages are what the fields show. The schema is an async one for the file's sake: whether it is a PDF is
+ * read from its first bytes. Parse with `v.safeParseAsync`.
+ */
+export const signupSchema = v.objectAsync({
     name: v.pipe(v.string(), v.trim(), v.nonEmpty("Enter your name."), v.maxLength(MAX_NAME, `Use ${MAX_NAME} characters or fewer.`)),
     email: v.pipe(v.string(), v.trim(), v.maxLength(MAX_EMAIL, EMAIL), v.email(EMAIL)),
     session: v.picklist(["morning", "afternoon", "evening"], "Choose a session."),
@@ -390,10 +404,17 @@ export const signupSchema = v.object({
     ),
     // isoDate goes by the shape alone and takes 2025-02-30.
     date: v.pipe(v.string(), v.check(isCalendarDate, "Choose a date.")),
-    notes: v.pipe(v.string(), v.trim(), v.maxLength(MAX_NOTES, `Use ${MAX_NOTES} characters or fewer.`)),
+    notes: v.pipe(
+        v.string(),
+        v.trim(),
+        // A line break is one character, as the field counts it and as the two server forms count it.
+        v.transform((notes) => notes.replace(/\r\n/g, "\n")),
+        v.maxLength(MAX_NOTES, `Use ${MAX_NOTES} characters or fewer.`),
+    ),
     terms: v.literal(true, "Accept the terms to sign up."),
-    outline: v.optional(
-        v.pipe(v.file(), v.maxSize(MAX_FILE_BYTES, "Attach a file of 256 KB or less."), v.mimeType(["application/pdf"], "Attach a PDF file.")),
+    // The size, then the first bytes: the rule of the two server forms. The type the browser gives the file is not asked.
+    outline: v.optionalAsync(
+        v.pipeAsync(v.file(), v.maxSize(MAX_FILE_BYTES, "Attach a file of 256 KB or less."), v.checkAsync(isPdf, "Attach a PDF file.")),
     ),
 });
 
@@ -417,16 +438,31 @@ export type Signup = v.InferOutput<typeof signupSchema>;
     let errors = $state<Partial<Record<keyof Signup, string[]>>>({});
     let saved = $state<Signup>();
 
+    /**
+     * Every message of each field, under the field's name. Valibot files an issue of one topic under
+     * "topics.0": that is the group's message, so a path is folded to its first part.
+     */
+    function byField(issues: [v.InferIssue<typeof signupSchema>, ...v.InferIssue<typeof signupSchema>[]]) {
+        const nested: Record<string, string[] | undefined> = v.flatten<typeof signupSchema>(issues).nested ?? {};
+        const folded: Partial<Record<keyof Signup, string[]>> = {};
+        for (const [path, messages] of Object.entries(nested)) {
+            const field = path.split(".")[0] as keyof Signup;
+            folded[field] = [...(folded[field] ?? []), ...(messages ?? [])];
+        }
+        return folded;
+    }
+
     async function submit(event: SubmitEvent) {
         event.preventDefault();
         // Read before the await: currentTarget is null after it.
         const form = event.currentTarget as HTMLFormElement;
-        const result = v.safeParse(signupSchema, { ...values, outline: files[0] });
+        // Async: the schema reads the first bytes of the file.
+        const result = await v.safeParseAsync(signupSchema, { ...values, outline: files[0] });
 
         if (!result.success) {
             saved = undefined;
             // Every message of each field; the field shows the first.
-            errors = v.flatten<typeof signupSchema>(result.issues).nested ?? {};
+            errors = byField(result.issues);
             // The messages are in the page after the next update; then the first field that has one takes focus.
             await tick();
             focusFirstInvalid(form);
@@ -480,7 +516,8 @@ export type Signup = v.InferOutput<typeof signupSchema>;
 ```
 
 - **The values are bound**, `bind:value` and `bind:checked`, to one object the schema reads on submit.
-- **`flatten` gives a list of messages for each field**, which is what `error` takes.
+- **`flatten` gives a list of messages for each path**, and a path is folded to its field: a topic that is not one of the options is an issue at `topics.0`, and its message is the group's. `error` takes the list.
+- **The schema is an async one**, parsed with `safeParseAsync`, because it reads the file's first bytes: the same rule for the file as on the server, in the same order.
 - **The file is bound**, `bind:files`, and set to `[]` with the other values after a success.
 - **`event.currentTarget` is read before the `await`.** It is `null` once the event has been handled.
 - **The endpoint that receives the data validates it again**, with the same schema if it is yours.
