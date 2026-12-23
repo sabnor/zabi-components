@@ -300,6 +300,63 @@ describe("Modal presentation", () => {
         expect(onchilddestroy).not.toHaveBeenCalled();
     });
 
+    it.each([
+        ["a dialog", "dialog", true],
+        ["an alertdialog", "alertdialog", true],
+        ["a dialog, on a desktop", "dialog", false],
+    ] as const)(
+        "with %s of the app in the page, the content mounts once and is not destroyed",
+        async (_name, foreignDialog, phone) => {
+            device(phone);
+            const onchildmount = vi.fn();
+            const onchilddestroy = vi.fn();
+            render(ModalMountedOpenHarness, { presentation: "auto", onchildmount, onchilddestroy, foreignDialog });
+            await settle();
+            const opener = screen.getByTestId("opener");
+            opener.focus();
+            await fireEvent.click(opener);
+            await screen.findByRole("dialog", { name: "Mounted open" });
+            await settle();
+            expect(
+                screen.getByRole("dialog", { name: "Mounted open" }).getAttribute("data-modal-presentation"),
+            ).toBe(phone ? "sheet" : null);
+            expect(onchildmount).toHaveBeenCalledTimes(1);
+            expect(onchilddestroy).not.toHaveBeenCalled();
+            // The app's own dialog is left as it was.
+            expect(screen.getByTestId("foreign").isConnected).toBe(true);
+        },
+    );
+
+    it.each([
+        ["on a phone", true],
+        ["on a desktop", false],
+    ])("two auto modals mounted open in the same update %s: each content mounts once", async (_name, phone) => {
+        device(phone);
+        const probes = { onchildmount: vi.fn(), onchilddestroy: vi.fn(), onsecondmount: vi.fn(), onseconddestroy: vi.fn() };
+        render(ModalMountedOpenHarness, { presentation: "auto", two: true, ...probes });
+        await settle();
+        await fireEvent.click(screen.getByTestId("opener"));
+        await screen.findByRole("dialog", { name: "Mounted open" });
+        await screen.findByRole("dialog", { name: "Second, mounted open" });
+        await settle();
+        for (const name of ["Mounted open", "Second, mounted open"]) {
+            expect(screen.getByRole("dialog", { name }).getAttribute("data-modal-presentation")).toBe(
+                phone ? "sheet" : null,
+            );
+        }
+        expect(probes.onchildmount).toHaveBeenCalledTimes(1);
+        expect(probes.onsecondmount).toHaveBeenCalledTimes(1);
+        expect(probes.onchilddestroy).not.toHaveBeenCalled();
+        expect(probes.onseconddestroy).not.toHaveBeenCalled();
+    });
+
+    it("the dialog panel of a Modal carries the marker the first render looks for", async () => {
+        device(false);
+        render(ModalPresentationHarness, { presentation: "dialog" });
+        await open();
+        expect(panel()!.hasAttribute("data-zabi-modal")).toBe(true);
+    });
+
     it("mounted open in the browser on a desktop, auto is the dialog", async () => {
         device(false);
         render(ModalMountedOpenHarness, { presentation: "auto" });

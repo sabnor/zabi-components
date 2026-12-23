@@ -404,7 +404,10 @@ component looks, so they are made in 10.0.
   breakpoint neither swaps it, closes it nor moves focus. On the server `auto` is the dialog; a modal that is open
   in the server's markup hydrates as that dialog, with no mismatch and no swap, and is a sheet the next time it
   opens. One mounted open in the browser is looked up at once and is the sheet from its first render, so its content
-  is mounted once. `ModalPresentation` and `ModalCloseReason` are
+  is mounted once, also when the page has a dialog of its own (a cookie banner with `role="dialog"`, a
+  ColorPicker panel) and when two such modals mount in one update. The dialog panel of a Modal carries
+  `data-zabi-modal` in the browser and in the server's markup: that, and not every `role="dialog"` in the page, is
+  what tells server markup from a mount in the browser. `ModalPresentation` and `ModalCloseReason` are
   exported.
 - **BottomSheet `titleContent` and `showClose`**, which the sheet presentation of Modal needs: markup of your own in
   place of the title text, and a sheet without the close button. With an empty `title` and no `titleContent` the

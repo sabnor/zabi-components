@@ -5,7 +5,6 @@
     import { onMount, untrack, type Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
     import {
-        DIALOG_SELECTOR,
         isOpenOverlay,
         saveFocus,
         restoreFocus,
@@ -199,8 +198,9 @@
     let asSheet = $state(false);
     let presentationChosen = false;
     /**
-     * The dialogs in the document before this component rendered, when it
-     * starts open as `auto`: a panel found among them came from the server.
+     * The dialog panels of Modals in the document before this component
+     * rendered, when it starts open as `auto`: a panel found among them came
+     * from the server.
      */
     let renderedBefore: Set<Element> | null = null;
     function choosePresentation(firstRender: boolean) {
@@ -220,10 +220,13 @@
             // for this modal in it, and it is not on the stack of open
             // overlays yet. With no such dialog in the document there is no
             // server markup to match: this is a mount in the browser, and
-            // `auto` is decided now, so the content mounts once.
-            const dialogs = Array.from(document.querySelectorAll(DIALOG_SELECTOR));
-            if (dialogs.every(isOpenOverlay)) asSheet = modalOpensAsSheet(presentation);
-            else renderedBefore = new Set(dialogs);
+            // `auto` is decided now, so the content mounts once. Only the
+            // panels of Modals are looked at (the server renders the marker
+            // too): a dialog of the app, or another component with the
+            // dialog role, is never the markup of this modal.
+            const panels = Array.from(document.querySelectorAll('[data-zabi-modal]'));
+            if (panels.every(isOpenOverlay)) asSheet = modalOpensAsSheet(presentation);
+            else renderedBefore = new Set(panels);
         }
     }
     choosePresentation(true);
@@ -231,9 +234,9 @@
         void open;
         untrack(() => choosePresentation(false));
     });
-    // Only when the first render could not tell (a dialog that is not an
-    // open overlay was in the document: server markup, or a dialog of the
-    // app). Mounted open in the browser after all, `auto` is looked up now,
+    // Only when the first render could not tell (the dialog panel of a
+    // Modal that is not an open overlay was in the document: server markup).
+    // Mounted open in the browser after all, `auto` is looked up now,
     // before anything is painted; the content is rendered a second time.
     // Hydrated, the panel is the one the server sent, and it stays a dialog:
     // swapping it would be a flash for the visitor who is reading it.
@@ -504,6 +507,7 @@
             data-full-screen={fullScreenMode === 'all' ? 'true' : (fullScreenMode ?? undefined)}
             onkeydown={(event) => trapTabKey(modalContainer, event)}
             {...panelProps}
+            data-zabi-modal=""
         >
             <!-- The panel owns padding: Card's own p-6 would stack with the header's px-6/pt-6 and indent the title 24px past the body. -->
             <!-- And the corners: the Card fills the panel (the material's rim is
