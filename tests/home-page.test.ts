@@ -285,11 +285,18 @@ describe("links that stand alone are 44px tall on the site", () => {
 });
 
 describe("claims the page backs", () => {
-    it("names SvelteKit 3 in the badge, which the checks run on, and says of 2 only that the peer range declares it", () => {
+    it("names SvelteKit 2 and 3 in the badge, and says which checks run on which", () => {
         const text = readable_(body);
-        // The badge row: SvelteKit 3 stands between the Svelte badge and the Tailwind one, with no "2 and".
-        expect(text.replace(/\s+/g, " ")).toMatch(/Svelte 5\.43\.8 or newer\s+SvelteKit 3\s+Tailwind CSS 4/);
+        // The badge row: SvelteKit 2 and 3 stands between the Svelte badge and the Tailwind one.
+        expect(text.replace(/\s+/g, " ")).toMatch(/Svelte 5\.43\.8 or newer\s+SvelteKit 2 and 3\s+Tailwind CSS 4/);
         expect(text).toContain("declares SvelteKit 2 and 3 as peers");
+        // The badge is backed by the compatibility gate (npm run test:compat), and the page does not say
+        // more than the gate does: the browser suite is SvelteKit 3's.
+        expect(text.replace(/\s+/g, " ")).toContain(
+            "The browser tests run on SvelteKit 3; on SvelteKit 2 the packed package is built, rendered and hydrated in a test app before a release.",
+        );
+        expect(pkg.scripts["test:compat"]).toBe("node compat/run.js");
+        expect(exists("compat/sveltekit-2/package.json")).toBe(true);
     });
 
     it("gives no count of components in the hero or the description", () => {

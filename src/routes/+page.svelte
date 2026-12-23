@@ -158,7 +158,7 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                         <li><Badge variant="neutral">MIT license</Badge></li>
                         <li><Badge variant="neutral">3 runtime dependencies</Badge></li>
                         <li><Badge variant="neutral">Svelte 5.43.8 or newer</Badge></li>
-                        <li><Badge variant="neutral">SvelteKit 3</Badge></li>
+                        <li><Badge variant="neutral">SvelteKit 2 and 3</Badge></li>
                         <li><Badge variant="neutral">Tailwind CSS 4 or the built CSS file</Badge></li>
                     </ul>
                 </div>
@@ -302,7 +302,9 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                         </Text>
                         <CodeBlock compact language="bash" code={DEPENDENCIES_COMMAND} copyLabel="Copy dependencies command" />
                         <Text tone="description">
-                            The package declares SvelteKit 2 and 3 as peers.
+                            The package declares SvelteKit 2 and 3 as peers. The browser tests run on
+                            SvelteKit 3; on SvelteKit 2 the packed package is built, rendered and hydrated
+                            in a test app before a release.
                         </Text>
                     </Card>
                     <Card size="lg" reveal="rise" revealIndex={2} class="min-w-0 space-y-4">
