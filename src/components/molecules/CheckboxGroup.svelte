@@ -202,7 +202,9 @@
     aria-describedby={describedBy}
 >
     {#if legendText}
-        <legend class="text-sm font-medium text-label mb-1">
+        <!-- Required: the asterisk of Input, drawn by `::after` with an empty alternative text,
+             so the legend and the name of the group stay the words alone. -->
+        <legend class={cn("text-sm font-medium text-label mb-1", needed > 0 && "after:ms-1 after:text-error after:content-['*'_/_'']")}>
             {legendText}
         </legend>
     {/if}
