@@ -38,12 +38,36 @@ export const doc: ComponentDoc = makeDoc({
 </Modal>`,
         },
         {
-            title: "Portalled, and locked while saving",
+            title: "Focus on the row that was added",
             description:
-                "With portal the overlay renders in document.body. While dismissible is false nothing the user does closes it.",
+                "returnFocus is called as the modal closes, once the page has been updated: the new row is there to take focus. If it is not, focus goes back to what opened the modal.",
+            demoId: demoId("Modal", "return-focus"),
+            code: `<Modal bind:open={open} title="New trip" returnFocus={() => document.querySelector("[data-trip]:last-child a")}>
+  <Input label="Name" bind:value={name} />
+  {#snippet footer()}
+    <Button onclick={addTripAndClose}>Add trip</Button>
+  {/snippet}
+</Modal>`,
+        },
+        {
+            title: "A sheet on a phone, a dialog on a desktop",
+            description:
+                "One short form for both. On a touch screen narrower than 640px it is a BottomSheet as tall as its content; everywhere else it is the dialog.",
+            demoId: demoId("Modal", "presentation"),
+            code: `<Modal bind:open={open} title="Rename trip" presentation="auto" onclose={({ reason }) => (lastClose = reason)}>
+  <Input label="Name" bind:value={name} />
+  {#snippet footer()}
+    <Button variant="secondary" onclick={() => (open = false)}>Cancel</Button>
+    <Button onclick={save}>Save</Button>
+  {/snippet}
+</Modal>`,
+        },
+        {
+            title: "Locked while saving",
+            description:
+                "While dismissible is false nothing the user does closes it. The overlay renders in document.body, as every modal does unless portal is false.",
             demoId: demoId("Modal", "portal"),
             code: `<Modal
-  portal
   title="Delete project"
   bind:open={open}
   dismissible={!saving}
@@ -79,7 +103,9 @@ export const doc: ComponentDoc = makeDoc({
         whenToUse: [
             "Use for confirmations and short, self-contained tasks.",
             "Ensure a clear primary action and an obvious way to cancel/close.",
-            "Set `portal` when an ancestor has a transform, a filter or clipped overflow: a modal rendered in place is positioned and clipped by that ancestor.",
+            "The modal renders in `document.body`, so an ancestor with a transform, a filter or clipped overflow does not position or clip it. `portal={false}` keeps it where it is written, for a subtree with a theme or styles of its own.",
+            "Set `presentation=\"auto\"` for a short form that should be a bottom sheet on a phone and a dialog on a desktop.",
+            "Set `returnFocus` when what opened the modal is gone when it closes, or when something the modal added should have focus next.",
             "Use `onclose` to learn why the modal closed. `onclick` reported a close until 10.0 and is not a prop any more.",
             "Set `role=\"alertdialog\"` when the dialog interrupts to ask for a response; for a plain confirmation, use `ConfirmDialog`, which does this for you.",
             "Translate the close button with `closeLabel`.",

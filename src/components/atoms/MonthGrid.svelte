@@ -31,8 +31,9 @@
      * ten with Shift. A month outside `min` and `max` can be read but not
      * chosen, and the keys stop at the first and the last month that can be.
      *
-     * The names come from `Intl.DateTimeFormat` in `locale`: the short one is
-     * shown, the long one with its year is the name that is read out.
+     * The names come from `Intl.DateTimeFormat` in `locale`: the month's whole
+     * name is shown, and the same name with its year is what is read out, so
+     * the name holds the words on the button (see `monthNames`).
      */
     interface Props {
         /** The year shown. Supports `bind:year`. Left out: the year of `selected`, else this year. */
@@ -190,7 +191,7 @@
                         {@const isNow = month === now}
                         {@const isSelected = month === selectedMonth}
                         {@const disabled = isDisabled(month)}
-                        <td role="gridcell" class="p-0" aria-selected={isSelected ? "true" : undefined}>
+                        <td role="gridcell" class="cell p-0" aria-selected={isSelected ? "true" : undefined}>
                             <button
                                 type="button"
                                 class="month"
@@ -204,7 +205,7 @@
                                 onclick={() => select(month)}
                                 onfocus={() => (focused = month)}
                             >
-                                <span class="face"><span>{names.short}</span></span>
+                                <span class="face"><span>{names.name}</span></span>
                             </button>
                         </td>
                     {/each}
@@ -222,10 +223,19 @@
      * is drawn 2px inside it, so two marked months side by side do not run
      * into each other, and the focus ring follows the face.
      */
+    /* A cell with a height of its own, however small, is what lets the button in it be as tall
+       as the row: when one name of a row is on two lines, all three months are that tall. */
+    .cell {
+        height: 1px;
+    }
+
     .month {
         position: relative;
-        display: block;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
         width: 100%;
+        height: 100%;
         /* 44px for the finger, in px: it must not shrink. The rem part lets
            a name on two lines fit when the text is enlarged. */
         min-height: max(44px, calc(1.25rem + 24px));
@@ -255,6 +265,7 @@
     /* In the flow, unlike a day's: a long name on two lines makes the row taller. */
     .face {
         display: flex;
+        flex: 1 1 auto;
         align-items: center;
         justify-content: center;
         box-sizing: border-box;
@@ -263,6 +274,9 @@
         padding: 4px;
         border-radius: var(--radius-control);
         text-align: center;
+        /* A whole name that is wider than its third of the grid (large text on a narrow phone)
+           breaks where the language hyphenates, and anywhere only if it must. */
+        hyphens: auto;
         overflow-wrap: anywhere;
         transition: background-color 150ms;
     }

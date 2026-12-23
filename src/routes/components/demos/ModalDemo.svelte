@@ -69,7 +69,7 @@
         <ul bind:this={list} class="m-0 list-none space-y-1 p-0">
             {#each trips as trip (trip)}
                 <li>
-                    <a href="#{trip}" class="focus-ring rounded-control text-body underline" onclick={(event) => event.preventDefault()}>{trip}</a>
+                    <a href="#{trip}" class="focus-ring inline-flex items-center rounded-control text-body underline pointer-coarse:min-h-11 pointer-coarse:min-w-11" onclick={(event) => event.preventDefault()}>{trip}</a>
                 </li>
             {/each}
         </ul>

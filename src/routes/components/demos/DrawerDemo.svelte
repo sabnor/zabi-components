@@ -118,12 +118,13 @@
     </div>
 {:else if exampleIndex === 4}
     <div class="w-full space-y-3">
-        <Button variant="outline" onclick={() => (open = true)}>Filters</Button>
+        <!-- Not "Filters": the second example has that button and that drawer, and the page has one of each name. -->
+        <Button variant="outline" onclick={() => (open = true)}>Narrow the results</Button>
         <h3 id="drawer-demo-results" tabindex="-1" class="focus-ring rounded-control text-sm font-medium text-headline">
             12 results
         </h3>
         <p class="text-sm text-description">Close the drawer: focus goes to the heading of the results.</p>
-        <Drawer bind:open={open} title="Filters" size="sm" returnFocus="#drawer-demo-results">
+        <Drawer bind:open={open} title="Narrow the results" size="sm" returnFocus="#drawer-demo-results">
             <div class="space-y-3">
                 <Checkbox label="Published" checked />
                 <Checkbox label="Drafts" />

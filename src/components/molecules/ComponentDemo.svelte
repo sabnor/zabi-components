@@ -51,7 +51,9 @@
         class="overflow-visible {className}"
         {...domProps}
     >
-        <CardHeader {title} {description} />
+        <!-- Room at the right for the Code button, which is drawn over the header's corner:
+             a title as wide as the card would run under it. -->
+        <CardHeader {title} {description} class="[&_:is(h1,h2,h3)]:pr-28" />
         <CardContent>
             <button
                 onclick={() => (showCode = !showCode)}

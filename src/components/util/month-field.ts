@@ -81,14 +81,25 @@ export function yearGrid(year: number): string[][] {
 }
 
 /**
- * The names of a month in a language: the short one the grid shows ("okt.")
- * and the long one with its year that is read out ("oktober 2026"). From
- * `Intl`, so no language is written here.
+ * The names of a month in a language: the one the grid shows ("oktober"),
+ * the one with its year that is read out ("oktober 2026"), and the short one
+ * ("okt."). From `Intl`, so no language is written here.
+ *
+ * The grid shows the whole name and not the short one because the name that
+ * is read out has to hold the words that are shown (WCAG 2.5.3, Label in
+ * Name): a person who speaks to the page says what they see. "Jan" is not a
+ * word of "January 2026". Where a language writes the month differently
+ * beside a year, so that `long` would not hold `name`, `long` is the name
+ * and the year.
  */
-export function monthNames(month: string, locale?: string | string[]): { short: string; long: string } {
+export function monthNames(month: string, locale?: string | string[]): { name: string; short: string; long: string } {
+    const name = formatMonth(month, locale, { month: "long" });
+    const withYear = formatMonth(month, locale, { month: "long", year: "numeric" });
+    const holds = withYear.toLocaleLowerCase().split(/\s+/).includes(name.toLocaleLowerCase());
     return {
+        name,
         short: formatMonth(month, locale, { month: "short" }),
-        long: formatMonth(month, locale, { month: "long", year: "numeric" }),
+        long: holds || !name ? withYear : `${name} ${formatMonth(month, locale, { year: "numeric" })}`,
     };
 }
 

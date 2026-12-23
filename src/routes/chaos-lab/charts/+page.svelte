@@ -99,6 +99,51 @@
         />
     </section>
 
+    <!-- A second value a hair over its bar, where the number is: the number goes over the mark. -->
+    <section data-lab="bar-upright-near">
+        <BarChart
+            label="Poäng mot målet"
+            compareTitle="Mål"
+            data={[
+                { label: "R1", value: 70, compare: 73 },
+                { label: "R2", value: 90, compare: 60 },
+                { label: "R3", value: 40, compare: 42 },
+            ]}
+            locale="sv"
+        />
+    </section>
+
+    <section data-lab="bar-upright-rtl" dir="rtl">
+        <BarChart
+            label="Poäng mot snittet"
+            compareTitle="Mål"
+            baseline={{ value: 6, label: "Snitt" }}
+            data={[
+                { label: "R1", value: 7, compare: 8 },
+                { label: "R2", value: 9, compare: 8 },
+                { label: "R3", value: 4, compare: 6 },
+                { label: "R4", value: 8, compare: 7 },
+            ]}
+            locale="sv"
+        />
+    </section>
+
+    <!-- Two long texts on points next to each other, at about the same height. -->
+    <section data-lab="line-crowded">
+        <LineChart
+            label="Kassa, två texter bredvid varandra"
+            xLabels={months}
+            series={[{ name: "Väntat", points: [60000, 30000, 31000, 60000, 70000] }]}
+            yMin={0}
+            yMax={100000}
+            annotations={[
+                { index: 1, label: "Hyran dras den 28 april" },
+                { index: 2, label: "Lägst i prognosen, 25 maj" },
+            ]}
+            locale="sv"
+        />
+    </section>
+
     <section data-lab="line-rtl" dir="rtl">
         <LineChart
             label="Kassa per månad"

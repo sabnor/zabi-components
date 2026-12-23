@@ -58,9 +58,11 @@ async function expectGrid(page: Page, direction: "ltr" | "rtl" = "ltr") {
             }),
         );
     expect(cells).toHaveLength(12);
+    // A hundredth of a pixel is allowed for: the sheet is placed with a transform, and a box read through
+    // one comes back as 43.99994 where the layout has 44 (layout has no such fraction: it counts in 64ths).
     for (const cell of cells) {
-        expect(cell.height, cell.month).toBeGreaterThanOrEqual(MIN_TARGET);
-        expect(cell.width, cell.month).toBeGreaterThanOrEqual(MIN_TARGET);
+        expect(cell.height, cell.month).toBeGreaterThanOrEqual(MIN_TARGET - 0.01);
+        expect(cell.width, cell.month).toBeGreaterThanOrEqual(MIN_TARGET - 0.01);
     }
     for (let row = 0; row < 4; row += 1) {
         const [first, second, third] = cells.slice(row * 3, row * 3 + 3);

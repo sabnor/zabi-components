@@ -8831,7 +8831,7 @@ pushToast({
                         title: "Focus somewhere else on close",
                         description:
                             "returnFocus takes an element, a selector or a function; false leaves focus for you to place",
-                        code: `<Drawer bind:open={isOpen} title="Filters" returnFocus="#results-heading">
+                        code: `<Drawer bind:open={isOpen} title="Narrow the results" returnFocus="#results-heading">
     …
 </Drawer>`,
                     },

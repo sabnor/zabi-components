@@ -79,9 +79,9 @@ describe("months as strings", () => {
         expect(formatMonth("2026-12", "en-GB")).toBe("December 2026");
     });
 
-    it("takes its month names from Intl, short and long", () => {
-        expect(monthNames("2026-03", "en-GB")).toEqual({ short: "Mar", long: "March 2026" });
-        expect(monthNames("2026-03", "sv")).toEqual({ short: "mars", long: "mars 2026" });
+    it("takes its month names from Intl: the name, the short one, and the name with its year", () => {
+        expect(monthNames("2026-03", "en-GB")).toEqual({ name: "March", short: "Mar", long: "March 2026" });
+        expect(monthNames("2026-03", "sv")).toEqual({ name: "mars", short: "mars", long: "mars 2026" });
         expect(monthNames("2026-03", "fr").long).toBe("mars 2026");
         expect(monthNames("2026-05", "fi").long).toBe("toukokuu 2026");
     });
@@ -268,9 +268,27 @@ describe("MonthField", () => {
         expect(cell(sheet, "2026-10").closest("td")!.getAttribute("aria-selected")).toBe("true");
         expect(grid.querySelectorAll('[aria-selected="true"]')).toHaveLength(1);
         expect(cell(sheet, "2026-10").getAttribute("aria-label")).toBe("oktober 2026, selected");
-        expect(cell(sheet, "2026-10").textContent!.trim()).toBe("okt.");
+        // The whole name is shown, so the name that is read out holds the words on the button (WCAG 2.5.3).
+        expect(cell(sheet, "2026-10").textContent!.trim()).toBe("oktober");
         expect(cell(sheet, "2026-05").getAttribute("aria-label")).toBe("maj 2026");
     });
+
+    it.each(["en-GB", "sv", "fi", "fr", "de", "es", "pl", "ru", "el", "ar", "ja"])(
+        "%s: every month's name holds, as words, what its button shows",
+        async (locale) => {
+            render(MonthHarness, { props: { locale, initialValue: "2026-10" } });
+            const sheet = await open();
+            const buttons = [...sheet.querySelectorAll<HTMLElement>("[data-month]")];
+            expect(buttons).toHaveLength(12);
+            for (const button of buttons) {
+                const shown = button.textContent!.trim().toLocaleLowerCase();
+                const said = button.getAttribute("aria-label")!.toLocaleLowerCase();
+                expect(shown).not.toBe("");
+                // Japanese writes the month and the year without a space between words.
+                expect(said.split(/[\s,]+/).includes(shown) || (locale === "ja" && said.includes(shown)), `${locale}: "${shown}" in "${said}"`).toBe(true);
+            }
+        },
+    );
 
     it("has no English month name in it: every name is the locale's", async () => {
         render(MonthHarness, { props: { locale: "fi", initialValue: "2026-10" } });

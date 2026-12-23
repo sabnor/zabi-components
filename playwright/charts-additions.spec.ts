@@ -55,10 +55,9 @@ for (const viewport of [PHONE, DESKTOP]) {
         test("no chart makes the page wider than the screen, and no text of a drawing is cut", async ({ page }) => {
             await gotoHydrated(page, LAB);
             expect(await sideways(page)).toBe(0);
-            // Not "line-rtl": the axis labels of a LineChart are anchored by pixel and inherit the page's direction,
-            // as they did before 10.0, so right to left they are not where they are left to right. The words 10.0
-            // added are checked there on their own, under "right to left" below.
-            for (const name of ["line", "line-edges", "bar", "bar-rtl", "bar-upright"]) {
+            // Right to left too: the upright drawings are laid out left to right wherever they stand, so the
+            // numbers of the scale end at the plot there as well, and are not drawn over it.
+            for (const name of ["line", "line-edges", "line-crowded", "line-rtl", "bar", "bar-rtl", "bar-upright", "bar-upright-near", "bar-upright-rtl"]) {
                 // A pixel of slack for the rounding of a glyph's box.
                 expect(await cut(lab(page, name)), `${name}: text outside the drawing`).toBeLessThanOrEqual(1);
             }
@@ -151,7 +150,7 @@ test.describe("dashes and marks", () => {
     test("nothing in a chart moves, with or without reduced motion", async ({ page }) => {
         await page.emulateMedia({ reducedMotion: "reduce" });
         await gotoHydrated(page, LAB);
-        expect(await page.evaluate(() => document.querySelectorAll("figure.zabi-chart").length)).toBe(6);
+        expect(await page.evaluate(() => document.querySelectorAll("figure.zabi-chart").length)).toBe(9);
         const moving = await page.evaluate(() =>
             document.getAnimations().filter((animation) => (animation.effect as KeyframeEffect | null)?.target?.closest("figure.zabi-chart")).length,
         );
@@ -178,8 +177,70 @@ test.describe("what assistive technology gets", () => {
     });
 });
 
+test.describe("texts that would be drawn across something", () => {
+    test.use({ viewport: PHONE });
+
+    test("two long texts on points next to each other do not cover each other", async ({ page }) => {
+        await gotoHydrated(page, LAB);
+        const notes = lab(page, "line-crowded").locator("svg.plot text.note");
+        await expect(notes).toHaveCount(2);
+        const [one, other] = [await box(notes.nth(0)), await box(notes.nth(1))];
+        const apart = one.right <= other.left || other.right <= one.left || one.bottom <= other.top || other.bottom <= one.top;
+        expect(apart, JSON.stringify([one, other])).toBe(true);
+    });
+
+    test("a bar's number is not drawn through the mark of its second value", async ({ page }) => {
+        await gotoHydrated(page, LAB);
+        for (const name of ["bar-upright", "bar-upright-near"]) {
+            const section = lab(page, name);
+            const values = section.locator("svg.plot text.value");
+            const marks = section.locator("svg.plot .mark");
+            const count = await values.count();
+            expect(count).toBeGreaterThan(2);
+            expect(await marks.count()).toBe(count);
+            for (let index = 0; index < count; index += 1) {
+                const [value, mark] = [await box(values.nth(index)), await box(marks.nth(index))];
+                // The mark is a line: its middle is not inside the number's box, with a pixel around it.
+                const middle = (mark.top + mark.bottom) / 2;
+                expect(middle < value.top + 1 || middle > value.bottom - 1, `${name}, bar ${index + 1}`).toBe(true);
+            }
+        }
+    });
+});
+
 test.describe("right to left", () => {
     test.use({ viewport: PHONE });
+
+    test("upright drawings keep their scale at the left, its numbers ending at the plot, as left to right", async ({ page }) => {
+        await gotoHydrated(page, LAB);
+        for (const [rtl, ltr] of [["bar-upright-rtl", "bar-upright"], ["line-rtl", "line"]]) {
+            const here = lab(page, rtl);
+            const there = lab(page, ltr);
+            const place = async (section: Locator) => {
+                const plot = await box(section.locator("svg.plot"));
+                const tick = await box(section.locator("svg.plot text.tick").first());
+                const axis = await box(section.locator("svg.plot line.grid").first());
+                return { tickLeft: Math.round(tick.left - plot.left), gap: Math.round(axis.left - tick.right) };
+            };
+            const [mirrored, plain] = [await place(here), await place(there)];
+            expect(mirrored.gap, rtl).toBeGreaterThanOrEqual(4);
+            expect(mirrored.tickLeft, rtl).toBeGreaterThanOrEqual(0);
+            expect(mirrored.gap, rtl).toBe(plain.gap);
+        }
+    });
+
+    test("lying bars: a number keeps its order and a label that is cut is cut at its end", async ({ page }) => {
+        await gotoHydrated(page, LAB);
+        const section = lab(page, "bar-rtl");
+        const value = section.locator("svg.plot text.value").first();
+        await expect(value).toHaveText("112 %");
+        // The digits are drawn before the sign: the first character's box is left of the last one's.
+        const order = await value.evaluate((text: SVGTextElement) => {
+            const last = text.getNumberOfChars() - 1;
+            return text.getStartPositionOfChar(0).x < text.getStartPositionOfChar(last).x;
+        });
+        expect(order).toBe(true);
+    });
 
     test("lying bars are mirrored: labels start at the right, values end at the left, more than the baseline runs left", async ({ page }) => {
         await gotoHydrated(page, LAB);

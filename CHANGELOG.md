@@ -313,6 +313,11 @@ Found by the axe scan of every component page, or reported in `docs/GAPS.md`. Ea
   stderr and the file header say so. The file changes only for `--pin` (or `--pin-accent`, `--pin-nearest-aa`)
   together with a pinned role (`--color-action-primary*`, `--color-primary*`, `--color-focus*`, `--color-link*`,
   `--color-accent*`) set for one mode only; every other input gives the same bytes. No token is added or renamed.
+- **LineChart, BarChart under `dir="rtl"`**: the numbers of the scale of a LineChart and of upright bars were drawn
+  over the plot, because the texts are placed by pixel and "end" was the other end of a text there. Those two
+  drawings are laid out left to right wherever they stand; the key and the table follow the page. Left to right
+  nothing changes.
+- **ComponentDemo**: a title as wide as the card ran under the Code button. The title keeps clear of it.
 
 ### Added
 
@@ -356,7 +361,8 @@ Found by the axe scan of every component page, or reported in `docs/GAPS.md`. Ea
   a card expires or which month a report covers; an app no longer needs a Select with an option a month. `value`
   is `YYYY-MM` (bindable, `""` while empty), as `<input type="month">` writes it. The field shows the month in
   words ("October 2026") and opens a BottomSheet, at every width, with the twelve months of a year in four rows of
-  three, a button to the year before and after, and Clear unless it is `required`. It takes `min` and `max` (months
+  three, each with its whole name (the name that is read out is that name and the year, so it holds the words on
+  the button), a button to the year before and after, and Clear unless it is `required`. It takes `min` and `max` (months
   outside say "unavailable", years outside cannot be reached), `required`, `error`, `hint`, `disabled`, `readonly`,
   `name`, `size`, `placeholder`, `format`, `openAt`, `onpick`, `hideLabel` and `strings`, as DateField does.
   `locale` sets the language of the month names, which come from `Intl.DateTimeFormat`; left out, it is the
@@ -473,7 +479,8 @@ Found by the axe scan of every component page, or reported in `docs/GAPS.md`. Ea
   grows to hold them, and one that a given `yMin` or `yMax` leaves off the axis is not drawn. `dashed: true` on a
   series draws that line dashed in the plot and in the key, so a second scenario is told from the first without
   colour. `annotations={[{ series, index, label }]}` rings a point and writes a text over it, moved inwards at the
-  sides of the plot so it is not cut. The drawing is hidden from assistive technology, so all of it is said
+  sides of the plot so it is not cut, and put under its point when over it would cover the text of the point
+  before. The drawing is hidden from assistive technology, so all of it is said
   outside it: each reference as a sentence next to the data table ("Floor: 50,000"), each text in a column of the
   table on the row of its point, under `noteTitle` (the new common word `chartNote`, "Note"). New exported types:
   `ChartReference`, `ChartAnnotation`. A chart that gives none of these is drawn as it was: every element,
@@ -486,7 +493,9 @@ Found by the axe scan of every component page, or reported in `docs/GAPS.md`. Ea
   target, last period), drawn as a mark across the bar, with a key that says what the mark is. The baseline is a
   sentence next to the data table and the second value a column of it, under `compareTitle` (the new common word
   `chartCompare`, "Comparison"). Lying bars follow the reading direction: under `dir="rtl"` a higher value is
-  further left and the labels start at the right. A chart that gives none of these is drawn as it was.
+  further left and the labels start at the right; each text keeps its own direction, so a number stays "112 %"
+  and a Latin label is cut at its end. A bar's number is drawn clear of the mark. A chart that gives none of
+  these is drawn as it was.
 
 ### Docs
 

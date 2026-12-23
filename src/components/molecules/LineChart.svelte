@@ -220,23 +220,36 @@
         notes.filter((note) => note.index === index).map((note) => (series.length > 1 ? `${series[note.column].name}: ${note.label}` : note.label));
     /** A point with a text keeps its marker whatever `markers` says and however close the points stand. */
     const noted = (column: number, at: number) => notes.some((note) => note.column === column && note.index - start === at);
-    /** The texts in the drawing: over the point, under it at the top of the plot, and moved inwards at either side. */
-    const drawnNotes = $derived(
-        notes
+    /**
+     * The texts in the drawing: over the point, under it at the top of the plot, and moved inwards at either side.
+     * A text that would be drawn across one already placed goes to the other side of its point when it is clear
+     * there and inside the plot; two texts that cannot both be read stay where they were (the table has them).
+     */
+    const drawnNotes = $derived.by(() => {
+        const longest = Math.max(1, ...notes.map((note) => note.label.length));
+        const placed: { from: number; to: number; top: number; bottom: number }[] = [];
+        return notes
             .filter((note) => note.index >= start)
             .map((note) => {
                 const point = { x: x(note.index - start), y: y(series[note.column].points[note.index] as number) };
-                const textWidth = noteWidth || note.label.length * 7 * rem;
-                const over = point.y - RING - 6 - 12 * rem >= 0;
-                return {
-                    label: note.label,
-                    color: colors[note.column],
-                    point,
-                    textX: keepInside(point.x, textWidth, left, left + innerWidth),
-                    textY: over ? point.y - RING - 6 : point.y + RING + 4 + 10 * rem,
+                // The widest text is measured; the others are taken to be as much narrower as they are shorter.
+                const textWidth = noteWidth ? (noteWidth * note.label.length) / longest : note.label.length * 7 * rem;
+                const textX = keepInside(point.x, textWidth, left, left + innerWidth);
+                const overY = point.y - RING - 6;
+                const underY = point.y + RING + 4 + 10 * rem;
+                const box = (textY: number) => ({ from: textX - textWidth / 2 - 4, to: textX + textWidth / 2 + 4, top: textY - 12 * rem, bottom: textY + 3 * rem });
+                const inside = (textY: number) => box(textY).top >= 0 && box(textY).bottom <= TOP + innerHeight;
+                const clear = (textY: number) => {
+                    const own = box(textY);
+                    return placed.every((other) => own.to <= other.from || own.from >= other.to || own.bottom <= other.top || own.top >= other.bottom);
                 };
-            }),
-    );
+                const first = overY - 12 * rem >= 0 ? overY : underY;
+                const second = first === overY ? underY : overY;
+                const textY = !clear(first) && inside(second) && clear(second) ? second : first;
+                placed.push(box(textY));
+                return { label: note.label, color: colors[note.column], point, textX, textY };
+            });
+    });
 
     /** The word for the number: `valueTitle` on a chart of one series, otherwise each series' name. */
     const valueName = (name: string) => (series.length === 1 && valueTitle ? valueTitle : name);
@@ -464,6 +477,10 @@
      */
     .plot {
         overflow: visible;
+        /* Every text of the drawing is set by pixel, with the scale at the left: in a right-to-left
+           page "end" would be the other end of a text, and the numbers of the scale would be drawn
+           over the plot. The key and the table under the drawing follow the page. */
+        direction: ltr;
         /* A sideways drag reads along the line; an up or down one still scrolls the page. */
         touch-action: pan-y;
     }

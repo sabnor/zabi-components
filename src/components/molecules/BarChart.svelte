@@ -191,10 +191,13 @@
         }),
     );
     /** Under a bar that hangs from a baseline, unless that is where the labels are: then over the line it hangs from. */
-    const valueY = (bar: { below: boolean; top: number; height: number }) => {
-        if (!bar.below) return (tracks ? top : bar.top) - 8;
+    const valueY = (bar: { below: boolean; top: number; height: number; mark: number | null }) => {
         const under = bar.top + bar.height + 16 * rem;
-        return origin !== undefined && under > top + innerHeight ? y(zero) - 8 : under;
+        const at = !bar.below ? (tracks ? top : bar.top) - 8 : origin !== undefined && under > top + innerHeight ? y(zero) - 8 : under;
+        // The mark of the second value is a line across the bar's column: a number it would be drawn
+        // through goes over the mark (under it, for a number under its bar).
+        if (bar.mark === null || bar.mark < at - 13 * rem || bar.mark > at + 3) return at;
+        return at === under ? Math.max(under, bar.mark + 4 + 12 * rem) : bar.mark - 8;
     };
 
     /*
@@ -486,6 +489,19 @@
      */
     .plot {
         overflow: visible;
+    }
+
+    /* Upright bars are set by pixel, with the scale at the left: in a right-to-left page "end" would be
+       the other end of a text, and the numbers of the scale would be drawn over the bars. The key and
+       the table under the drawing follow the page. */
+    .plot:not(.across) {
+        direction: ltr;
+    }
+
+    /* Lying bars follow the page, and each text is laid out in its own direction: in a right-to-left
+       page a Latin label is still cut at its end, and "112 %" is not turned into "% 112". */
+    .plot.across text {
+        unicode-bidi: plaintext;
     }
 
     /* The library's hairline, as between the rows of a list; the line the bars

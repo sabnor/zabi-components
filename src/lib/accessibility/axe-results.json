@@ -1,5 +1,5 @@
 {
-    "scanned": "2026-12-22",
+    "scanned": "2026-12-23",
     "axe": "4.14.1",
     "browser": "Chromium 159",
     "tags": [
@@ -912,6 +912,35 @@
                 }
             ]
         },
+        "MonthField": {
+            "category": "atoms",
+            "scans": [
+                {
+                    "state": "page",
+                    "scheme": "light",
+                    "violations": [],
+                    "excluded": []
+                },
+                {
+                    "state": "page",
+                    "scheme": "dark",
+                    "violations": [],
+                    "excluded": []
+                },
+                {
+                    "state": "month picker open",
+                    "scheme": "light",
+                    "violations": [],
+                    "excluded": []
+                },
+                {
+                    "state": "month picker open",
+                    "scheme": "dark",
+                    "violations": [],
+                    "excluded": []
+                }
+            ]
+        },
         "Avatar": {
             "category": "atoms",
             "scans": [
@@ -1211,6 +1240,23 @@
             ]
         },
         "RadioGroup": {
+            "category": "molecules",
+            "scans": [
+                {
+                    "state": "page",
+                    "scheme": "light",
+                    "violations": [],
+                    "excluded": []
+                },
+                {
+                    "state": "page",
+                    "scheme": "dark",
+                    "violations": [],
+                    "excluded": []
+                }
+            ]
+        },
+        "CheckboxGroup": {
             "category": "molecules",
             "scans": [
                 {
@@ -2278,7 +2324,7 @@
                     "excluded": [
                         {
                             "rule": "label-content-name-mismatch",
-                            "nodes": 124
+                            "nodes": 126
                         }
                     ]
                 },
@@ -2289,7 +2335,7 @@
                     "excluded": [
                         {
                             "rule": "label-content-name-mismatch",
-                            "nodes": 124
+                            "nodes": 126
                         }
                     ]
                 }
