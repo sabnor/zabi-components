@@ -1,3 +1,5 @@
 node_modules
 /.svelte-kit
 /build
+# An install writes one. The example has no lockfile in the repository: it installs what its ranges allow.
+/package-lock.json

@@ -487,4 +487,4 @@ export type Signup = v.InferOutput<typeof signupSchema>;
 
 ## What this was run with
 
-`zabi-components` 10.0.0, `svelte` 5.63.0, `@sveltejs/kit` 2.70.4 and 3.7.0, `tailwindcss` 4.3.5, `sveltekit-superforms` 3.1.0, `zod` 4.6.7, `valibot` 1.6.0. In an app created with SvelteKit 3 the alias `$lib` is `#lib`, and an import through it names the file with its extension: `#lib/signup.ts`. Nothing else was changed for it.
+`zabi-components` 10.0.0, `svelte` 5.63.0, `@sveltejs/kit` 2.70.4 and 3.7.0, `tailwindcss` 4.3.5, `sveltekit-superforms` 3.1.0, `zod` 4.6.7, `valibot` 1.6.0. In an app created with SvelteKit 3 the alias `$lib` is `#lib`, and an import through it names the file with its extension: `#lib/signup.ts`. Nothing else in the pages was changed for it; the example's README lists what its configuration files need on SvelteKit 3.

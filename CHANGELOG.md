@@ -738,8 +738,8 @@ component looks, so they are made in 10.0.
   in the browser with a Valibot schema. Each shows its messages through the fields' `error` props, moves focus to
   the first field that has one and keeps the entered values; the first two also work without scripts. It has a
   table of which prop carries what and the rules (validate on submit, the submit button stays enabled, the server
-  decides). Its code is the code of `examples/form-validation` in the repository, an app that was run on SvelteKit
-  2 and 3, and a test fails when the two differ. The form uses `focusFirstInvalid`, `error` as a list and
+  decides). Its code is the code of `examples/form-validation` in the repository, a SvelteKit 2 app whose
+  pages were also run on SvelteKit 3 (its README lists the changes that took), and a test fails when the two differ. The form uses `focusFirstInvalid`, `error` as a list and
   `bind:files` (see Added), and its server routes cap the length of a text before matching it, take a date only
   if it is a day of the calendar, read the first bytes of the file and keep the upload under the request size
   `adapter-node` takes by default. The Forms guide gains "In a form post": what each field posts
@@ -826,6 +826,10 @@ component looks, so they are made in 10.0.
   that file is gone and its content is in `kit-options.js`, which `vite.config.ts` and `vitest.config.ts` share.
   The docs site reads the address from `$app/state` (`$app/stores` was removed) and keeps `$lib` as a Vite
   alias. The `cookie` override is gone: it held SvelteKit 2's `cookie` at 0.7, and SvelteKit 3 needs 2.x.
+- `npm run check` hands `svelte-check` the root's own `vite.config.ts` (`--config`). Without it `svelte-check`
+  loaded the configuration of every app under the root, the example app's included, and wrote an error for each
+  package of theirs the root does not install. `tests/repo-scope.test.ts` holds this, the folders
+  `tsconfig.json` and Vitest read, and what git ignores in the two SvelteKit 2 apps of the repository.
 - `OptimizedImage` and `ComponentDemo` declared their props as `$props<…>()`, which newer `svelte2tsx` no longer
   reads: their published types would have lost `Props`. They now use `let { … }: … = $props()` as every other
   component does. The types in `dist` are the same as before, and `dist/docs` now shows their default values.

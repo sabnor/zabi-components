@@ -536,8 +536,11 @@ Step 2. Publish a candidate of 10.0.0 and try it in an app.
    `zabi-components@^10.0.0`, which npm cannot resolve before 10.0.0 is out
    and which a prerelease does not match, so the candidate is named. That
    writes the candidate's version into the example's `package.json`; the last
-   line puts it back. `git status` shows what else the install left (a
-   `package-lock.json`): delete it, the example has none in the repository.
+   line puts it back. `git status` then shows nothing: the example's own
+   `.gitignore` covers what the install and the build leave (`node_modules`,
+   `.svelte-kit`, `build` and a `package-lock.json`, which the example does
+   not have in the repository). The example is a SvelteKit 2 app; its README
+   says what it takes to run it on SvelteKit 3.
 
 6. The candidate passes when the last command of item 4 exits 0, the example
    app checks and builds, and the app's own checks
