@@ -684,6 +684,9 @@ component looks, so they are made in 10.0.
   not exported (`tests/component-sources.test.ts`).
 - `vitest.config.ts` resolves the Testing Library setup file from the config file, so the tests run from a git
   worktree that has its own `node_modules`.
+- Vitest 4.1.12 (was 3.2), which clears the `@vitest/mocker` and `tinypool` advisories `npm audit` reported for
+  the development tools. The same 294 test files and 6463 tests run. `package-lock.json` was written with npm 11;
+  npm 10.9 installs from it with `npm ci` but cannot resolve the change itself.
 
 ## [9.2.0] - 2026-12-22
 
