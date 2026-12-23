@@ -105,7 +105,10 @@ By default, back to what opened the overlay. That is wrong when the overlay remo
 - The selector is looked up, and the function called, as the overlay closes and after the page has been updated: a row added by the same handler that closed the overlay is found. A row that arrives later (after an `await`) is not: close the overlay once it is in the page.
 - `false` leaves focus alone, for code that places it itself.
 - When the target is missing, detached, disabled, hidden or inert, focus goes to the opener; then to the element that now has the opener's `id`; then to the nearest ancestor of the opener that can hold focus (give the list a heading or a wrapper with `tabindex="-1"`); then to the overlay that is still open underneath. It is never left on a removed element.
+- Leaving the prop out (or passing `undefined`) is the behavior before 10.0: the opener, or the element that now has its `id`, and nothing else. `null`, or a function that returns `null` or `undefined`, names no target and still walks the whole chain above, so `returnFocus={null}` is how to get the ancestor step without a target.
 - With one overlay open over another, closing the top one always puts focus inside the one underneath, whatever the target.
+- Closing the one underneath while the top one stays open does not move focus out of the top one.
+- When one handler closes both, each follows its own `returnFocus`, and the overlay that was opened first decides where focus ends.
 - Dropdown uses it when the menu closes with focus in it and the item's handler has not moved focus itself.
 
 ## A sheet on a phone, a dialog on a desktop

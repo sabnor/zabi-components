@@ -601,16 +601,19 @@
         );
     }
 
+    /** The panel that saved the focus entry: the same one takes it back. */
+    let focusOwner: HTMLElement | null = null;
+
     function giveFocusBack() {
         if (!focusActive) return;
         focusActive = false;
         // `returnFocus` says where: the tile is not looked for.
         if (returnFocusTo !== undefined) {
-            restoreFocus(returnFocusTo, panel);
+            restoreFocus(returnFocusTo, focusOwner);
             return;
         }
         const tile = tileOfCurrent();
-        restoreFocus();
+        restoreFocus(undefined, focusOwner);
         if (tile) {
             tile.focus();
             return;
@@ -654,7 +657,8 @@
         if (open && container) {
             opener = document.activeElement;
             openerGrid = opener?.closest?.("[data-photo-grid]") ?? null;
-            saveFocus();
+            focusOwner = container;
+            saveFocus(container);
             focusActive = true;
             rtl = isRtl(container);
             const unlockScroll = lockBodyScroll();

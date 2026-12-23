@@ -99,58 +99,118 @@ export function cycleTrappedFocus(container: HTMLElement, event: KeyboardEvent):
     }
 }
 
-/**
- * One entry per overlay open; `returnFocus` pops LIFO (nested modals). The id
- * is kept beside the element: the element may be gone by the time the overlay
- * closes, replaced by another that carries the same id. So are its ancestors,
- * nearest first: when the opener is gone and nothing has its id, the nearest
- * of them that is still there and can take focus is where `restoreFocus`
- * ends up.
- */
-const focusReturnStack: Array<{ element: HTMLElement; id: string; ancestors: HTMLElement[] } | null> = [];
+/** What had focus when an overlay opened, and where to look when it is gone. */
+interface SavedFocus {
+    element: HTMLElement;
+    id: string;
+    ancestors: HTMLElement[];
+}
 
-export function saveFocus(): void {
+/**
+ * One entry per overlay open. The id is kept beside the element: the element
+ * may be gone by the time the overlay closes, replaced by another that
+ * carries the same id. So are its ancestors, nearest first: when the opener
+ * is gone and nothing has its id, the nearest of them that is still there and
+ * can take focus is where `restoreFocus` ends up.
+ *
+ * `owner` is the panel of the overlay that saved the entry, and an overlay
+ * takes back its own entry whatever was saved after it: two overlays closed
+ * by one handler are torn down in the order they are in the page, which need
+ * not be the order they were opened in. An entry without an owner is taken
+ * back last in, first out, as all of them were before 10.0.
+ *
+ * `order` counts the saves: the lower number is the overlay opened first.
+ */
+const focusReturnStack: Array<{ owner: object | null; order: number; saved: SavedFocus | null }> = [];
+let savedOrder = 0;
+
+/**
+ * Remembers what has focus, for `returnFocus` or `restoreFocus` to go back
+ * to. `owner` is the panel of the overlay that is opening: give the same one
+ * when it closes.
+ */
+export function saveFocus(owner?: object | null): void {
     if (typeof document === 'undefined') {
         return;
     }
     const active = document.activeElement;
+    let saved: SavedFocus | null = null;
     if (active instanceof HTMLElement && active !== document.body) {
         const ancestors: HTMLElement[] = [];
         for (let up = active.parentElement; up && up !== document.body; up = up.parentElement) {
             ancestors.push(up);
         }
-        focusReturnStack.push({ element: active, id: active.id, ancestors });
-    } else {
-        focusReturnStack.push(null);
+        saved = { element: active, id: active.id, ancestors };
     }
+    focusReturnStack.push({ owner: owner ?? null, order: ++savedOrder, saved });
 }
 
 /**
- * Restores focus from the last `saveFocus`. If that element has left the
- * document, the element that now has its id takes the focus instead (a
- * dropzone swapped for its Change button, say); with neither, nothing happens.
+ * Takes the entry of `owner` off the stack: the last one it saved. Without an
+ * owner, or when the owner saved none (it called `saveFocus()` with no
+ * owner), the last entry that has no owner.
  */
-export function returnFocus(): void {
+function takeSavedFocus(owner?: object | null) {
+    let index = -1;
+    if (owner) index = focusReturnStack.findLastIndex((entry) => entry.owner === owner);
+    if (index === -1) index = focusReturnStack.findLastIndex((entry) => entry.owner === null);
+    // Nothing of its own and nothing unowned: an owner never takes the entry of another.
+    if (index === -1) return owner ? null : (focusReturnStack.pop() ?? null);
+    return focusReturnStack.splice(index, 1)[0];
+}
+
+/**
+ * Restores focus from the `saveFocus` of `owner` (without one: from the last
+ * `saveFocus` that had none). If that element has left the document, the
+ * element that now has its id takes the focus instead (a dropzone swapped for
+ * its Change button, say); with neither, nothing happens.
+ */
+export function returnFocus(owner?: object | null): void {
     if (typeof document === 'undefined') {
         return;
     }
-    const saved = focusReturnStack.pop();
-    if (!saved) {
+    const entry = takeSavedFocus(owner);
+    const saved = entry?.saved;
+    if (!entry || !saved) {
         return;
     }
-    const el = saved.element.isConnected
-        ? saved.element
-        : saved.id
-          ? document.getElementById(saved.id)
-          : null;
-    if (!el || typeof el.focus !== 'function') {
-        return;
+    const focusSaved = () => {
+        const el = saved.element.isConnected
+            ? saved.element
+            : saved.id
+              ? document.getElementById(saved.id)
+              : null;
+        if (!el || typeof el.focus !== 'function') {
+            return;
+        }
+        try {
+            el.focus({ preventScroll: true });
+        } catch {
+            /* embeds / shadow roots may reject programmatic focus */
+        }
+    };
+    closedThisTurn(entry.order, focusSaved);
+    focusSaved();
+}
+
+/**
+ * The restores of this turn. Two overlays closed by one handler are torn
+ * down in the order they are in the page, and the one torn down last would
+ * decide where focus ends. It is the overlay opened first that is nearest
+ * the page, so it has the last word: when more than one overlay restored in
+ * a turn, the walk of the earliest is done again once all have left.
+ */
+const restoredThisTurn: Array<{ order: number; again: () => void }> = [];
+
+function closedThisTurn(order: number, again: () => void): void {
+    if (restoredThisTurn.length === 0) {
+        queueMicrotask(() => {
+            const all = restoredThisTurn.splice(0);
+            if (all.length < 2) return;
+            all.reduce((first, entry) => (entry.order < first.order ? entry : first)).again();
+        });
     }
-    try {
-        el.focus({ preventScroll: true });
-    } catch {
-        /* embeds / shadow roots may reject programmatic focus */
-    }
+    restoredThisTurn.push({ order, again });
 }
 
 /**
@@ -164,8 +224,19 @@ export function returnFocus(): void {
  *   page has been updated: what the dialog added is there to be found;
  * - `false`: the overlay does not move focus. It is yours to place.
  *
- * `null` or `undefined`, as a value or from the function, is "no target":
- * focus goes back to what opened the overlay.
+ * Three ways to give no target, and what each does:
+ *
+ * - the prop is absent, or `undefined` is passed: as before 10.0. Focus goes
+ *   back to what opened the overlay, or to the element that now carries its
+ *   `id`; when neither is in the document nothing is focused. The steps
+ *   after that are not tried.
+ * - `null`: no target, and the whole fallback chain. The opener, the element
+ *   with its `id`, the nearest ancestor of the opener that can hold focus
+ *   (a region with `tabindex="-1"`, a dialog panel), the modal overlay still
+ *   open on top; each only if it can take focus now. Pass `null` to have the
+ *   ancestor step without naming a target.
+ * - a function that returns `null` or `undefined`, a selector that matches
+ *   nothing, or a target that cannot take focus: the same fallback chain.
  */
 export type ReturnFocusTarget =
     | HTMLElement
@@ -230,8 +301,8 @@ const HOLDS_FOCUS = '[tabindex], a[href], button, input, select, textarea';
 
 /**
  * Restores focus as an overlay closes, to where its `returnFocus` prop says.
- * It pops the entry the overlay's `saveFocus` pushed, so call it exactly
- * where `returnFocus()` was called.
+ * It takes back the entry the overlay's `saveFocus` pushed, so call it
+ * exactly where `returnFocus()` was called.
  *
  * Without the prop (`undefined`) this is `returnFocus()` and nothing else.
  * With `false` nothing is focused. Otherwise the first of these that takes
@@ -245,27 +316,37 @@ const HOLDS_FOCUS = '[tabindex], a[href], button, input, select, textarea';
  *    can hold focus (a dialog panel, a region with `tabindex="-1"`);
  * 5. the panel of the modal overlay that is still open on top, if any.
  *
+ * With focus already inside the overlay that is still open on top, nothing
+ * is focused at all: the user is working there.
+ *
  * A step is skipped when its element is missing, out of the document,
  * disabled, hidden or inert, when it does not take the focus it is given,
  * and, while another modal overlay is open, when it is outside that overlay.
  * When every step is skipped nothing is focused: the browser has put focus on
  * `<body>` when the overlay's panel left, and it is never on a removed node.
  *
- * `closing` is the panel of the overlay that is closing, if it may still be
- * on the stack of open overlays.
+ * `closing` is the panel of the overlay that is closing: the owner it gave
+ * `saveFocus`, whose entry this takes back. It may still be on the stack of
+ * open overlays.
+ *
+ * Closed in the same turn as another overlay (one handler closes both), the
+ * overlay that was opened first has the last word: its walk is done again
+ * once both have left, so focus ends where the one nearest the page says,
+ * whichever is torn down first.
  */
 export function restoreFocus(
     target?: ReturnFocusTarget,
     closing?: HTMLElement | null,
 ): void {
     if (target === undefined) {
-        returnFocus();
+        returnFocus(closing);
         return;
     }
     if (typeof document === 'undefined') {
         return;
     }
-    walkReturnChain(target, focusReturnStack.pop() ?? null, closing);
+    const entry = takeSavedFocus(closing);
+    walkReturnChain(target, entry?.saved ?? null, closing, entry?.order);
 }
 
 /**
@@ -291,14 +372,29 @@ export function restoreFocusFrom(
 
 function walkReturnChain(
     target: ReturnFocusTarget | undefined,
-    saved: { element: HTMLElement; id: string; ancestors: HTMLElement[] } | null,
+    saved: SavedFocus | null,
     closing?: HTMLElement | null,
+    order?: number,
 ): void {
+    // Resolved once: a function is called one time per close.
     const wanted = resolveReturnTarget(target);
-    if (wanted === false) return;
+    const walk = () => {
+        if (wanted !== false) walkSteps(wanted, saved, topOpenOverlay(closing)?.panel ?? null);
+    };
+    if (order !== undefined) closedThisTurn(order, walk);
+    walk();
+}
 
+/** The overlay on top of the ones still open, leaving out the one that is closing. */
+function topOpenOverlay(closing?: HTMLElement | null) {
     const open = overlayStack.filter((entry) => entry.panel !== closing && entry.panel.isConnected);
-    const within = open[open.length - 1]?.panel ?? null;
+    return open[open.length - 1] ?? null;
+}
+
+function walkSteps(wanted: HTMLElement | null, saved: SavedFocus | null, within: HTMLElement | null): void {
+    // The user is in the overlay that stays open on top: focus is theirs.
+    const active = document.activeElement;
+    if (within && active && active !== within && within.contains(active)) return;
 
     // The target may be off screen (a row just added): let it scroll into view.
     if (tryFocus(wanted, within)) return;

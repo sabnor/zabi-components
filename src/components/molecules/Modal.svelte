@@ -346,7 +346,7 @@
         // adds is there to be found.
         if (focusActive && returnFocusTo === undefined) {
             focusActive = false;
-            restoreFocus();
+            restoreFocus(undefined, modalContainer);
         }
         onclose?.({ reason });
     }
@@ -355,7 +355,7 @@
         const container = modalContainer;
         // In a sheet, the BottomSheet does all of this.
         if (open && container && !asSheet) {
-            saveFocus();
+            saveFocus(container);
             focusActive = true;
             const unlockScroll = lockBodyScroll();
             const overlay = joinOverlayStack(container);

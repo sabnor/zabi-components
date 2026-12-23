@@ -318,7 +318,7 @@
         // adds is there to be found.
         if (focusActive && returnFocusTo === undefined) {
             focusActive = false;
-            restoreFocus();
+            restoreFocus(undefined, panel);
         }
         onclose?.({ reason });
     }
@@ -416,7 +416,7 @@
     $effect(() => {
         const container = panel;
         if (open && container) {
-            saveFocus();
+            saveFocus(container);
             focusActive = true;
             const unlockScroll = lockBodyScroll();
             const overlay = joinOverlayStack(container);

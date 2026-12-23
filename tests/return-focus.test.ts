@@ -6,6 +6,7 @@ import { canTakeFocus } from "../src/components/util/focus-utils";
 import DropdownReturnFocusHarness from "./fixtures/DropdownReturnFocusHarness.svelte";
 import ReturnFocusHarness from "./fixtures/ReturnFocusHarness.svelte";
 import ReturnFocusNestedHarness from "./fixtures/ReturnFocusNestedHarness.svelte";
+import ReturnFocusStackedHarness from "./fixtures/ReturnFocusStackedHarness.svelte";
 
 /**
  * G6. `returnFocus`: where an overlay puts focus when it closes.
@@ -196,6 +197,24 @@ describe.each(KINDS)("%s returnFocus", (kind: Kind) => {
         expect(document.activeElement).toBe(screen.getByTestId("region"));
     });
 
+    it.each([
+        ["null", null],
+        ["a function that returns null", () => null],
+        ["a function that returns undefined", () => undefined],
+    ])("%s with the opener gone: the fallback chain, to the nearest ancestor that can hold focus", async (_name, returnFocus) => {
+        render(ReturnFocusHarness, { kind, returnFocus });
+        await open();
+        await press("do-remove-close");
+        expect(document.activeElement).toBe(screen.getByTestId("region"));
+    });
+
+    it("undefined passed as the prop is the prop left out: with the opener gone nothing is focused", async () => {
+        render(ReturnFocusHarness, { kind, returnFocus: undefined });
+        await open();
+        await press("do-remove-close");
+        expect(document.activeElement).toBe(document.body);
+    });
+
     it("target, opener and every ancestor gone: nothing is focused, and focus is not on a removed node", async () => {
         render(ReturnFocusHarness, { kind, returnFocus: "#not-there" });
         await open();
@@ -259,6 +278,108 @@ describe("returnFocus in a nested dialog", () => {
         await openBoth();
         await closeInner();
         expect(document.activeElement).toBe(screen.getByTestId("open-inner"));
+    });
+});
+
+/**
+ * Two dialogs closed by one handler. Each restores from the entry it saved
+ * itself as it opened, whichever is torn down first, and each follows its own
+ * `returnFocus`.
+ */
+describe.each([
+    ["siblings, the lower one torn down first", false],
+    ["the upper one inside the lower one", true],
+])("returnFocus with two dialogs closed together (%s)", (_name, nested) => {
+    async function openBoth(props: Record<string, unknown>) {
+        render(ReturnFocusStackedHarness, { ...props, nested } as never);
+        const openLower = screen.getByTestId("open-lower");
+        openLower.focus();
+        await fireEvent.click(openLower);
+        await screen.findByRole("dialog", { name: "Lower" });
+        await settle();
+        const openUpper = screen.getByTestId("open-upper");
+        openUpper.focus();
+        await fireEvent.click(openUpper);
+        await screen.findByRole("dialog", { name: "Upper" });
+        await settle();
+    }
+    async function closeBoth() {
+        await fireEvent.click(screen.getByTestId("do-close-both"));
+        await waitFor(() => expect(dialog()).toBeNull());
+        await settle();
+    }
+
+    it("the selector of the lower dialog takes focus", async () => {
+        await openBoth({ lowerReturnFocus: "[data-testid=mine]" });
+        await closeBoth();
+        expect(document.activeElement).toBe(screen.getByTestId("mine"));
+    });
+
+    it("false on the lower dialog leaves focus alone: it is not on the opener of the lower one", async () => {
+        await openBoth({ lowerReturnFocus: false });
+        await closeBoth();
+        expect(document.activeElement).toBe(document.body);
+    });
+
+    it("no prop on the lower dialog and false on the upper one: the opener of the lower one", async () => {
+        await openBoth({ upperReturnFocus: false });
+        await closeBoth();
+        expect(document.activeElement).toBe(screen.getByTestId("open-lower"));
+    });
+
+    it("no prop on either: the opener of the lower one, as before", async () => {
+        await openBoth({});
+        await closeBoth();
+        expect(document.activeElement).toBe(screen.getByTestId("open-lower"));
+    });
+
+    it("both name a target: the lower dialog, nearest the page, has the last word", async () => {
+        await openBoth({ lowerReturnFocus: "[data-testid=mine]", upperReturnFocus: "[data-testid=theirs]" });
+        await closeBoth();
+        expect(document.activeElement).toBe(screen.getByTestId("mine"));
+    });
+
+    it("a target on the upper dialog and no prop on the lower one: the opener of the lower one", async () => {
+        await openBoth({ upperReturnFocus: "[data-testid=theirs]" });
+        await closeBoth();
+        expect(document.activeElement).toBe(screen.getByTestId("open-lower"));
+    });
+
+    it("a function on the lower dialog is called once", async () => {
+        const target = vi.fn(() => screen.getByTestId("mine"));
+        await openBoth({ lowerReturnFocus: target });
+        await closeBoth();
+        expect(target).toHaveBeenCalledTimes(1);
+        expect(document.activeElement).toBe(screen.getByTestId("mine"));
+    });
+});
+
+describe("returnFocus of a dialog that closes under one that stays open", () => {
+    async function openBoth(props: Record<string, unknown>) {
+        render(ReturnFocusStackedHarness, props as never);
+        const openLower = screen.getByTestId("open-lower");
+        openLower.focus();
+        await fireEvent.click(openLower);
+        await screen.findByRole("dialog", { name: "Lower" });
+        await settle();
+        const openUpper = screen.getByTestId("open-upper");
+        openUpper.focus();
+        await fireEvent.click(openUpper);
+        await screen.findByRole("dialog", { name: "Upper" });
+        await settle();
+    }
+
+    it.each([
+        ["a selector", "[data-testid=mine]"],
+        ["null", null],
+    ])("%s: focus stays on the field the user is in", async (_name, lowerReturnFocus) => {
+        await openBoth({ lowerReturnFocus });
+        const field = screen.getByTestId("upper-field");
+        field.focus();
+        await fireEvent.click(screen.getByTestId("do-close-lower"));
+        await waitFor(() => expect(screen.queryByRole("dialog", { name: "Lower" })).toBeNull());
+        await settle();
+        expect(document.activeElement).toBe(field);
     });
 });
 
