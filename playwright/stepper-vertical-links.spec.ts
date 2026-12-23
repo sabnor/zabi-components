@@ -187,14 +187,22 @@ test.describe("Stepper, vertical, on a desktop", () => {
         expect(ring).not.toBe("nonenone");
     });
 
-    test("a link is at least 24px tall with a mouse, and its label is underlined under the pointer", async ({ page }) => {
+    test("a link is at least 24px tall with a mouse; its label is underlined at rest, and heavier under the pointer", async ({ page }) => {
         await goto(page);
         const host = linked(page);
         const first = host.getByRole("link").first();
         expect((await boxes(first))[0].height).toBeGreaterThanOrEqual(24);
-        expect(await first.locator(".stepper-label").evaluate((node) => getComputedStyle(node).textDecorationLine)).toBe("none");
+        const line = () =>
+            first.locator(".stepper-label").evaluate((node) => {
+                const style = getComputedStyle(node);
+                return { line: style.textDecorationLine, thickness: style.textDecorationThickness };
+            });
+        // A link says that it is one without a pointer over it (a touch screen has no hover).
+        expect(await line()).toEqual({ line: "underline", thickness: "1px" });
+        // The marker is not underlined: the cue is on the words.
+        expect(await first.locator(".stepper-marker").evaluate((node) => getComputedStyle(node).textDecorationLine)).toBe("none");
         await first.hover();
-        expect(await first.locator(".stepper-label").evaluate((node) => getComputedStyle(node).textDecorationLine)).toBe("underline");
+        expect(await line()).toEqual({ line: "underline", thickness: "2px" });
     });
 });
 
