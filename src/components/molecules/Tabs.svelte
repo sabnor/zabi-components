@@ -361,7 +361,7 @@
                 onclick={() => selectTab(tab.id)}
                 disabled={tab.disabled}
                 aria-selected={activeTab === tab.id}
-                aria-controls={getPanelId(tab.id)}
+                aria-controls={activeTab === tab.id ? getPanelId(tab.id) : undefined}
                 tabindex={activeTab === tab.id ? 0 : -1}
             >
                 {tab.label}

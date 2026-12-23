@@ -68,6 +68,19 @@ describe("Tabs structure", () => {
         expect(screen.getAllByRole("tab").map((tab) => tab.tabIndex)).toEqual([0, -1, -1]);
     });
 
+    it("only the selected tab says which panel it controls: the others have no panel in the page to point at", async () => {
+        render(Tabs, { props: { tabs, activeTab: "a" } });
+        const panel = screen.getByRole("tabpanel");
+        const controls = () => screen.getAllByRole("tab").map((tab) => tab.getAttribute("aria-controls"));
+        expect(controls()).toEqual([panel.id, null, null]);
+        // Every id a tab points at is an element of the page.
+        for (const id of controls().filter(Boolean)) expect(document.getElementById(id!)).not.toBeNull();
+        await fireEvent.click(screen.getAllByRole("tab")[1]);
+        const next = screen.getByRole("tabpanel");
+        expect(controls()).toEqual([null, next.id, null]);
+        expect(next.getAttribute("aria-labelledby")).toBe(screen.getAllByRole("tab")[1].id);
+    });
+
     it("lets a tab keep its width so the list scrolls instead of squeezing it", () => {
         render(Tabs, { props: { tabs, activeTab: "a" } });
         for (const tab of screen.getAllByRole("tab")) {
