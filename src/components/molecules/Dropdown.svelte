@@ -2,7 +2,7 @@
     import { withoutRemovedProps } from "../util/removed-props.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import { generateId } from "../util/ssr-safe.js";
-    import { onMount, setContext, type Snippet } from 'svelte';
+    import { onDestroy, onMount, setContext, type Snippet } from 'svelte';
     import { cn } from "../util/cn.js";
     import {
         DROPDOWN_CONTEXT_KEY,
@@ -21,7 +21,9 @@
         type PanelPlacement,
     } from "../util/fit-in-viewport.js";
     import {
+        DIALOG_SELECTOR,
         isInsideToastRegion,
+        rememberOpener,
         restoreFocusFrom,
         type ReturnFocusTarget,
     } from "../util/focus-utils.js";
@@ -462,9 +464,35 @@
      * scrolls the chosen item into view.
      */
     let closedFromSheet = false;
+    /** The dialog panel of the sheet, kept for the close: `sheetElement` is unbound by then. */
+    let sheetPanel: Element | null = null;
+    /** The sheet was told to leave focus alone at its last close. */
+    let sheetLeftFocusAlone = false;
+    /**
+     * What the sheet is given for `returnFocus`. The sheet restores whenever
+     * it closes; a menu does only when the handler of the item has not moved
+     * focus itself, so that is looked at first. A function is called here,
+     * once, and what it said is kept for the effect below.
+     */
+    const sheetReturnFocus = $derived.by((): ReturnFocusTarget | undefined => {
+        const target = returnFocusTo;
+        if (target === undefined) return undefined;
+        return () => {
+            const active = document.activeElement;
+            if (active && active !== document.body && !sheetPanel?.contains(active)) {
+                sheetLeftFocusAlone = true;
+                return false;
+            }
+            const wanted = typeof target === 'function' ? target() : target;
+            sheetLeftFocusAlone = wanted === false;
+            return wanted;
+        };
+    });
     $effect(() => {
         if (!asSheet || !sheetElement) return;
         closedFromSheet = true;
+        sheetLeftFocusAlone = false;
+        sheetPanel = sheetElement.closest(DIALOG_SELECTOR);
         queueMicrotask(() => {
             const items = getMenuItems();
             const chosen = items.find(
@@ -484,7 +512,7 @@
         closedFromSheet = false;
         const timer = setTimeout(() => {
             const active = document.activeElement;
-            if (returnFocusTo === false) return;
+            if (returnFocusTo === false || sheetLeftFocusAlone) return;
             if (!active || active === document.body) triggerElement()?.focus();
         }, 0);
         return () => clearTimeout(timer);
@@ -511,6 +539,50 @@
             if (returnFocusTo === undefined) triggerElement()?.focus();
             else restoreFocusFrom(returnFocusTo, triggerElement());
         }
+    });
+
+    /**
+     * Destroyed with focus in it: the item removed the row this menu is in
+     * ("Delete"), so there is no close for the effect above to act on.
+     * Whether focus was in the menu or on its trigger cannot be read as the
+     * component goes (its nodes have left the page by then), so it is
+     * followed while it is alive, with the trigger and the ancestors it had.
+     * With `returnFocus`, the same walk is done once the page has been
+     * updated, if focus was left nowhere. A sheet does this itself.
+     */
+    let focusInside = false;
+    let openerInside: ReturnType<typeof rememberOpener> = null;
+    $effect(() => {
+        const root = rootEl;
+        if (!root) return;
+        const entered = () => {
+            focusInside = true;
+            openerInside = rememberOpener(triggerElement());
+        };
+        const left = () => {
+            // A browser may report a blur as the focused node is removed:
+            // that is not the user leaving.
+            queueMicrotask(() => {
+                if (root.isConnected && !root.contains(document.activeElement)) focusInside = false;
+            });
+        };
+        if (root.contains(document.activeElement)) entered();
+        root.addEventListener('focusin', entered);
+        root.addEventListener('focusout', left);
+        return () => {
+            root.removeEventListener('focusin', entered);
+            root.removeEventListener('focusout', left);
+        };
+    });
+    onDestroy(() => {
+        const target = returnFocusTo;
+        if (target === undefined || !focusInside || closedFromSheet) return;
+        const opener = openerInside;
+        queueMicrotask(() => {
+            const active = document.activeElement;
+            if (active && active !== document.body) return;
+            restoreFocusFrom(target, opener);
+        });
     });
 
     $effect(() => {
@@ -654,7 +726,7 @@
         <BottomSheet
             bind:open
             onclose={({ reason }) => onclose?.({ reason })}
-            returnFocus={returnFocusTo}
+            returnFocus={sheetReturnFocus}
             snap={sheetSnap ?? (options.length > 6 ? 'full' : 'half')}
             fit={sheetFit}
             title={sheetTitle || ariaLabel}

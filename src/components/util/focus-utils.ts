@@ -100,7 +100,7 @@ export function cycleTrappedFocus(container: HTMLElement, event: KeyboardEvent):
 }
 
 /** What had focus when an overlay opened, and where to look when it is gone. */
-interface SavedFocus {
+export interface SavedFocus {
     element: HTMLElement;
     id: string;
     ancestors: HTMLElement[];
@@ -350,24 +350,30 @@ export function restoreFocus(
 }
 
 /**
- * The same walk for an overlay that keeps its own opener and never called
- * `saveFocus` (Dropdown, whose opener is its trigger): `opener` is step 2,
- * and its ancestors are read now.
+ * An opener and the ancestors it has now, for `restoreFocusFrom` to use
+ * later, when the opener may have left the document and its ancestors can
+ * no longer be read from it.
  */
-export function restoreFocusFrom(
-    target: ReturnFocusTarget | undefined,
-    opener: HTMLElement | null,
-): void {
-    if (typeof document === 'undefined') return;
-    if (!opener) {
-        walkReturnChain(target, null);
-        return;
-    }
+export function rememberOpener(opener: HTMLElement | null): SavedFocus | null {
+    if (!opener || typeof document === 'undefined') return null;
     const ancestors: HTMLElement[] = [];
     for (let up = opener.parentElement; up && up !== document.body; up = up.parentElement) {
         ancestors.push(up);
     }
-    walkReturnChain(target, { element: opener, id: opener.id, ancestors });
+    return { element: opener, id: opener.id, ancestors };
+}
+
+/**
+ * The same walk for an overlay that keeps its own opener and never called
+ * `saveFocus` (Dropdown, whose opener is its trigger): `opener` is step 2,
+ * and its ancestors are read now, unless it is what `rememberOpener` gave.
+ */
+export function restoreFocusFrom(
+    target: ReturnFocusTarget | undefined,
+    opener: HTMLElement | SavedFocus | null,
+): void {
+    if (typeof document === 'undefined') return;
+    walkReturnChain(target, opener instanceof HTMLElement ? rememberOpener(opener) : opener);
 }
 
 function walkReturnChain(

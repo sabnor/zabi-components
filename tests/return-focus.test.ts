@@ -468,4 +468,84 @@ describe("Dropdown returnFocus", () => {
         await chooseDelete(user);
         expect(document.activeElement).toBe(document.body);
     });
+
+    /**
+     * "Delete" in a row menu removes the row, and the Dropdown with it: there
+     * is no close for it to act on, so it restores as it is destroyed.
+     */
+    describe.each(["popover", "sheet"] as const)("the item removes the row the menu is in (%s)", (presentation) => {
+        async function chooseDeleteRow(user: ReturnType<typeof userEvent.setup>) {
+            const item = screen.getByRole("menuitem", { name: "Delete" });
+            item.focus();
+            await user.keyboard("{Enter}");
+            await waitFor(() => expect(screen.queryByTestId("row")).toBeNull());
+            await settle();
+        }
+
+        it("a selector takes focus", async () => {
+            const user = await openMenu({ presentation, removeRowOnChoose: true, returnFocus: '[data-testid="next-row"]' });
+            await chooseDeleteRow(user);
+            expect(document.activeElement).toBe(screen.getByTestId("next-row"));
+        });
+
+        it("a function is called once, after the row has left the page", async () => {
+            let rowWasThere: boolean | null = null;
+            const target = vi.fn(() => {
+                rowWasThere = !!document.querySelector('[data-testid="row"]');
+                return screen.getByTestId("next-row");
+            });
+            const user = await openMenu({ presentation, removeRowOnChoose: true, returnFocus: target });
+            await chooseDeleteRow(user);
+            expect(target).toHaveBeenCalledTimes(1);
+            expect(rowWasThere).toBe(false);
+            expect(document.activeElement).toBe(screen.getByTestId("next-row"));
+        });
+
+        it("false leaves focus alone", async () => {
+            const user = await openMenu({ presentation, removeRowOnChoose: true, returnFocus: false });
+            await chooseDeleteRow(user);
+            expect(document.activeElement).toBe(document.body);
+        });
+
+        it("focus the handler moved itself is left where it is", async () => {
+            const target = vi.fn(() => screen.getByTestId("next-row"));
+            const user = await openMenu({
+                presentation,
+                removeRowOnChoose: true,
+                focusElsewhereOnChoose: true,
+                returnFocus: target,
+            });
+            await chooseDeleteRow(user);
+            expect(document.activeElement).toBe(screen.getByRole("button", { name: "Elsewhere" }));
+        });
+
+        it("without the prop nothing is focused, as before", async () => {
+            const user = await openMenu({ presentation, removeRowOnChoose: true });
+            await chooseDeleteRow(user);
+            expect(document.activeElement).toBe(document.body);
+        });
+    });
+
+    it("in a sheet a function is called once, and one that returns false leaves focus alone", async () => {
+        const target = vi.fn(() => false as const);
+        const user = await openMenu({ presentation: "sheet", returnFocus: target });
+        await chooseDelete(user);
+        expect(target).toHaveBeenCalledTimes(1);
+        expect(document.activeElement).toBe(document.body);
+        cleanup();
+
+        const found = vi.fn(() => screen.getByTestId("next-row"));
+        const again = await openMenu({ presentation: "sheet", returnFocus: found });
+        await chooseDelete(again);
+        expect(found).toHaveBeenCalledTimes(1);
+        expect(document.activeElement).toBe(screen.getByTestId("next-row"));
+        cleanup();
+
+        // Nothing it can focus: the sheet falls back to the trigger, and asks once.
+        const nothing = vi.fn(() => null);
+        const third = await openMenu({ presentation: "sheet", returnFocus: nothing });
+        await chooseDelete(third);
+        expect(nothing).toHaveBeenCalledTimes(1);
+        expect(document.activeElement).toBe(trigger());
+    });
 });
