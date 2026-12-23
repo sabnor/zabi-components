@@ -634,6 +634,14 @@ component looks, so they are made in 10.0.
 
 ### Docs
 
+- **A guide to form validation**, `dist/docs/guides/form-validation.md` and `/docs/form-validation.md` on the site: one
+  sign-up form validated by a SvelteKit form action with `fail()`, by `sveltekit-superforms` with a Zod schema, and
+  in the browser with a Valibot schema. Each shows its messages through the fields' `error` props, moves focus to
+  the first field that has one and keeps the entered values; the first two also work without scripts. It has a
+  table of which prop carries what and the rules (validate on submit, the submit button stays enabled, the server
+  decides). Its code is the code of `examples/form-validation` in the repository, an app that was run on SvelteKit
+  2 and 3, and a test fails when the two differ. The Forms guide gains "In a form post": what each field posts
+  under its `name` and how to read it.
 - **npm page:** the description opens with "Svelte component library" and "Svelte UI components", `homepage` is the
   docs site and `bugs` is the issue list. The README's line for a project's `AGENTS.md` also tells an agent to prefer
   the docs in the package to what it remembers.
