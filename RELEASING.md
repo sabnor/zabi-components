@@ -501,8 +501,8 @@ Step 3. Publish 10.0.0.
    cd ..
    ```
 
-   `npm pack --dry-run` has to list `index.js`, `stylesheet.js`, `README.md`,
-   `LICENSE` and `package.json`, and nothing else. `npm view zabi-components-sv
+   `npm pack --dry-run` has to list `index.js`, `stylesheet.js`, `range.js`,
+   `README.md`, `LICENSE` and `package.json`, and nothing else. `npm view zabi-components-sv
    version` then prints `10.0.0`. Try it once in a new project:
 
    ```sh
