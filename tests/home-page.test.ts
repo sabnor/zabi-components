@@ -282,7 +282,7 @@ describe("claims the page backs", () => {
         expect(text).not.toContain("Added in 9.1");
         const section = body.slice(body.indexOf('aria-labelledby="new-title"'), body.indexOf('aria-labelledby="limits-title"'));
         expect(readable_(section)).not.toMatch(/\b(two|three|four|five|six|seven|eight|nine|ten|\d+) (new )?(components|additions|props)\b/i);
-        // Every addition links to the page of its component, and each of the four it shows working is there.
+        // Every addition links to the page of its component, and each one it shows working is there.
         for (const { entry } of content.newAdditions) {
             expect(section, entry.name).toContain(`href="/components/${entry.name}"`);
         }

@@ -416,6 +416,22 @@ test.describe("live components on the home page", () => {
         await expect(dialog).toHaveCount(0);
         await expect(page.getByText("Trip name: Porto")).toBeVisible();
         await expect(page.getByRole("button", { name: "Rename trip" })).toBeFocused();
+
+        // CommandPalette: loaded when its button is used, narrowed by typing, and a command run.
+        const commands = page.getByRole("button", { name: "Open commands" });
+        await commands.click();
+        const palette = page.getByRole("dialog", { name: "Command palette" });
+        const search = palette.getByRole("combobox", { name: "Search commands" });
+        await expect(search).toBeFocused();
+        await page.keyboard.type("share");
+        await expect(palette.getByRole("option")).toHaveCount(1);
+        await page.keyboard.press("Enter");
+        await expect(palette).toHaveCount(0);
+        await expect(page.getByText("Last command: Invite a traveller")).toBeVisible();
+        await expect(commands).toBeFocused();
+        // It was given no shortcut: the page keeps Control K.
+        await page.keyboard.press("Control+k");
+        await expect(palette).toHaveCount(0);
     });
 
     for (const width of [390, 1280]) {

@@ -6,6 +6,7 @@
     import MonthField from "../../../components/atoms/MonthField.svelte";
     import CheckboxGroup from "../../../components/molecules/CheckboxGroup.svelte";
     import Stepper from "../../../components/molecules/Stepper.svelte";
+    import type { CommandPaletteItem } from "../../../components/util/command-palette";
     import type { Addition } from "../content";
 
     interface Props {
@@ -16,11 +17,11 @@
     let { additions }: Props = $props();
 
     /*
-     * What the release added, working. Four additions are small enough to
+     * What the release added, working. These additions are small enough to
      * try in a tile; the rest are links to their pages. A name that is not
      * in the catalog has no entry in `additions`, and its tile is left out.
      */
-    const LIVE = ["CheckboxGroup", "Stepper", "Modal", "MonthField"] as const;
+    const LIVE = ["CheckboxGroup", "Stepper", "MonthField", "CommandPalette", "Modal"] as const;
     type LiveName = (typeof LIVE)[number];
 
     const live = $derived(
@@ -36,14 +37,16 @@
         Stepper: 'orientation="vertical" puts the steps under each other. A step with an href is a link once it is reached.',
         Modal: 'presentation="auto" shows the modal as a sheet on a touch screen narrower than 640px, and as a dialog elsewhere.',
         MonthField: "A month and a year, without a day. The value is YYYY-MM.",
+        CommandPalette: "A search field over a list of commands, in a dialog. Type to narrow the list, Enter runs a command.",
     };
 
     /** How wide each live tile is on the 12-column grid from `lg` up. */
     const span: Record<LiveName, string> = {
         CheckboxGroup: "lg:col-span-7",
         Stepper: "lg:col-span-5",
-        Modal: "lg:col-span-5",
-        MonthField: "lg:col-span-7",
+        MonthField: "lg:col-span-4",
+        CommandPalette: "lg:col-span-4",
+        Modal: "lg:col-span-4",
     };
 
     const toppings = [
@@ -81,6 +84,29 @@
     async function openModal() {
         await loadModal();
         modalOpen = true;
+    }
+
+    /* CommandPalette is fetched the same way. It has no shortcut here: the page keeps every key. */
+    let Palette = $state<Component<Record<string, unknown>> | null>(null);
+    let paletteOpen = $state(false);
+    let lastCommand = $state("none yet");
+    let loadingPalette: Promise<void> | undefined;
+    const commands: CommandPaletteItem[] = [
+        { id: "new-trip", label: "New trip", group: "Trips", keywords: ["create", "add"] },
+        { id: "invite", label: "Invite a traveller", group: "Trips", keywords: ["share"] },
+        { id: "rename", label: "Rename trip", group: "Trips" },
+        { id: "theme", label: "Change theme", group: "Settings", keywords: ["dark", "light"] },
+        { id: "sign-out", label: "Sign out" },
+    ];
+    function loadPalette() {
+        loadingPalette ??= import("../../../components/molecules/CommandPalette.svelte").then((module) => {
+            Palette = module.default as unknown as Component<Record<string, unknown>>;
+        });
+        return loadingPalette;
+    }
+    async function openPalette() {
+        await loadPalette();
+        paletteOpen = true;
     }
 </script>
 
@@ -139,6 +165,25 @@
                                 <Button onclick={() => (modalOpen = false)}>Done</Button>
                             {/snippet}
                         </Modal>
+                    {/if}
+                {:else if name === "CommandPalette"}
+                    <div>
+                        <Button
+                            variant="secondary"
+                            onclick={openPalette}
+                            onpointerenter={loadPalette}
+                            onfocus={loadPalette}
+                        >Open commands</Button>
+                    </div>
+                    <p class="mt-3 text-sm text-description">
+                        Last command: {lastCommand}
+                    </p>
+                    {#if Palette}
+                        <Palette
+                            bind:open={paletteOpen}
+                            items={commands}
+                            onselect={({ item }: { item: CommandPaletteItem }) => (lastCommand = item.label)}
+                        />
                     {/if}
                 {:else}
                     <div class="w-full max-w-xs">
