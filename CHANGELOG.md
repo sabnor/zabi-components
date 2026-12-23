@@ -755,7 +755,8 @@ component looks, so they are made in 10.0.
   shows none on a control that is not a text field (a Select, a date field, a tick box, a segment, a star, a
   chip, a FileUpload): focus is given with `focusVisible: true`, and where the browser does not take that the
   control has `data-zabi-focus-visible` until focus leaves it, for which the library's CSS draws an outline on
-  the control or on the `<label>` around it. Call it after a failed submit, after `tick()`. It
+  the control or on the `<label>` around it (one rule, in `zabi-components.css` and in the `theme`, `theme-only`
+  and `theme-core` files). Call it after a failed submit, after `tick()`. It
   finds a control with `aria-invalid="true"` or `data-invalid="true"`, and for a group that is marked on the
   element around its controls (RadioGroup, SegmentedControl, Rating, CheckboxGroup, ChipGroup) the chosen radio
   or else the first control that can take focus. A disabled field and one that is not shown are passed over.
