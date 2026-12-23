@@ -12,6 +12,7 @@ import Radio from "../src/components/atoms/Radio.svelte";
 import Rating from "../src/components/atoms/Rating.svelte";
 import Select from "../src/components/atoms/Select.svelte";
 import Combobox from "../src/components/molecules/Combobox.svelte";
+import CommandPalette from "../src/components/molecules/CommandPalette.svelte";
 import MultiSelect from "../src/components/molecules/MultiSelect.svelte";
 import AppNavigation from "../src/components/organisms/AppNavigation.svelte";
 import House from "@lucide/svelte/icons/house";
@@ -116,6 +117,8 @@ const cases: Case[] = [
     { name: "SegmentedControl", component: SegmentedControl, prop: "value", becomes: undefined, props: { label: "Size", options } },
     { name: "RadioGroup", component: RadioGroup, prop: "value", becomes: undefined, props: { legend: "Answer", options } },
     { name: "RadioGroup with defaultValue", component: RadioGroup, prop: "value", becomes: "b", props: { legend: "Answer", options, defaultValue: "b" } },
+    { name: "CommandPalette", component: CommandPalette, prop: "open", becomes: false, props: { items: [] } },
+    { name: "CommandPalette query", component: CommandPalette, prop: "query", becomes: "", props: { items: [] } },
     { name: "CheckboxGroup", component: CheckboxGroup, prop: "value", becomes: [], props: { legend: "Days", options } },
     { name: "CheckboxGroup with defaultValue", component: CheckboxGroup, prop: "value", becomes: ["b"], props: { legend: "Days", options, defaultValue: ["b"] } },
     {

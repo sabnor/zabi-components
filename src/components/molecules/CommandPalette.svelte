@@ -1,0 +1,400 @@
+<script lang="ts" generics="T extends CommandPaletteItem = CommandPaletteItem">
+    import Search from "@lucide/svelte/icons/search";
+    import X from "@lucide/svelte/icons/x";
+    import { tick, untrack } from "svelte";
+    import type { HTMLAttributes } from "svelte/elements";
+    import IconButton from "../atoms/IconButton.svelte";
+    import Input from "../atoms/Input.svelte";
+    import { cn } from "../util/cn.js";
+    import {
+        commandPaletteMatches,
+        DEFAULT_COMMAND_PALETTE_STRINGS,
+        groupCommands,
+        isApplePlatform,
+        isTextEntry,
+        shortcutHasModifier,
+        shortcutMatches,
+        type CommandPaletteCloseReason,
+        type CommandPaletteItem,
+        type CommandPaletteSelectDetail,
+        type CommandPaletteStrings,
+    } from "../util/command-palette.js";
+    import type { ReturnFocusTarget } from "../util/focus-utils.js";
+    import type { ModalPresentation } from "../util/modal.js";
+    import { generateId } from "../util/ssr-safe.js";
+    import { zabiCommonStrings, zabiStringsFor } from "../util/zabi-strings.js";
+    import Modal from "./Modal.svelte";
+
+    /**
+     * A dialog with a search field over a list of commands: the user types to
+     * narrow the list, moves through it with the arrow keys and runs a
+     * command with Enter or a press.
+     *
+     * ```svelte
+     * <CommandPalette bind:open {items} shortcut="mod+k" onselect={({ item }) => run(item)} />
+     * ```
+     *
+     * It is a Modal, and the overlay, the focus trap, the scroll lock, the
+     * portal and the return of focus are the Modal's. The field is a
+     * combobox that keeps focus; the list is a listbox, and the command the
+     * arrow keys are on is named to a screen reader through
+     * `aria-activedescendant`.
+     *
+     * Other attributes (`id`, `data-*`, ...) land on the `role="dialog"` panel.
+     */
+    type Props = Omit<
+        HTMLAttributes<HTMLDivElement>,
+        // `onselect` and `onclose` are also native events; ours replace them.
+        "class" | "title" | "role" | "children" | "onselect" | "onclose" | "onclick" | "onkeydown"
+    > & {
+        /** The commands, in the order they are listed. */
+        items: T[];
+        /** Whether it is open. Bindable. */
+        open?: boolean;
+        /**
+         * The text in the search field. Bindable: read it to load commands
+         * for what is typed. It is cleared when the palette closes.
+         */
+        query?: string;
+        /**
+         * Decides whether a command is listed for the text in the field,
+         * which it is given as typed. The default looks for the text in the
+         * label and the keywords, ignoring case and accents
+         * (`commandPaletteMatches`). Pass `() => true` when `items` is
+         * already the answer to `query`.
+         */
+        filter?: (item: T, query: string) => boolean;
+        /**
+         * Set while commands are being loaded: the palette says so under the
+         * list, and does not say that nothing was found.
+         */
+        loading?: boolean;
+        /**
+         * A key that opens the palette from anywhere on the page, and closes
+         * it again: modifiers and one key joined with `+`, as in `mod+k`,
+         * where `mod` is Command on an Apple device and Control elsewhere.
+         * Also `ctrl`, `meta`, `alt` and `shift`. A shortcut without
+         * Control, Command or Alt (`/`) is left alone while focus is in a
+         * text field. None by default; set it back to `undefined` to take
+         * it away.
+         */
+        shortcut?: string;
+        /**
+         * How it is shown, as on Modal: `auto` (the default) is a sheet on a
+         * phone and the dialog everywhere else; `dialog` and `sheet` are
+         * always that.
+         */
+        presentation?: ModalPresentation;
+        /** Render it in `document.body`, as on Modal. On by default. */
+        portal?: boolean;
+        /** Where focus goes when it closes, as on Modal. Without it, back to what had focus when it opened. */
+        returnFocus?: ReturnFocusTarget;
+        /** Every word the palette says by itself. */
+        strings?: Partial<CommandPaletteStrings>;
+        /** Called with the command the user ran, after the command's own `onselect`. The palette then closes. */
+        onselect?: (detail: CommandPaletteSelectDetail<T>) => void;
+        /**
+         * Called when the palette closes itself for another reason than a
+         * command: Escape, the backdrop, the close button, a swipe down on
+         * the sheet, or the shortcut.
+         */
+        onclose?: (detail: { reason: CommandPaletteCloseReason }) => void;
+        /** Extra classes for the dialog panel. */
+        class?: string;
+    };
+
+    let {
+        items,
+        open = $bindable<Exclude<Props["open"], undefined>>(),
+        query = $bindable<Exclude<Props["query"], undefined>>(),
+        filter,
+        loading = false,
+        shortcut,
+        presentation = "auto",
+        portal = true,
+        returnFocus,
+        strings,
+        onselect,
+        onclose,
+        class: className = "",
+        ...restProps
+    }: Props = $props();
+
+    // No fallback on a bindable prop (see Modal): applied here instead.
+    const applyDefaults = () => {
+        if (open === undefined) open = false;
+        if (query === undefined) query = "";
+    };
+    applyDefaults();
+    $effect.pre(applyDefaults);
+
+    const provided = zabiStringsFor("commandPalette");
+    const words = $derived({ ...DEFAULT_COMMAND_PALETTE_STRINGS, ...provided(), ...strings });
+    const common = zabiCommonStrings();
+
+    const baseId = generateId("command-palette");
+    const listId = `${baseId}-listbox`;
+    const optionId = (index: number) => `${baseId}-option-${index}`;
+    const groupId = (index: number) => `${baseId}-group-${index}`;
+
+    const matches = $derived(filter ?? commandPaletteMatches);
+    const sections = $derived(groupCommands(items.filter((item) => matches(item, query))));
+    /** The listed commands in the order they are drawn, which is the order the arrow keys take. */
+    const listed = $derived(sections.flatMap((section) => section.items));
+    const positions = $derived(new Map(listed.map((item, index) => [item.id, index])));
+    const runnable = $derived(listed.filter((item) => !item.disabled));
+
+    /**
+     * The command the user moved to. The active command is that one while it
+     * is listed and can be run, and the first that can be run otherwise: the
+     * top match after every key typed.
+     */
+    let chosenId = $state<string>();
+    const activeItem = $derived(runnable.find((item) => item.id === chosenId) ?? runnable[0]);
+    const activeIndex = $derived(activeItem ? (positions.get(activeItem.id) ?? -1) : -1);
+
+    const status = $derived(
+        loading ? words.loading : listed.length === 0 ? words.empty : words.results(listed.length),
+    );
+
+    // The text is the user's for one opening: closed, the palette forgets it.
+    let wasOpen = untrack(() => open);
+    $effect.pre(() => {
+        const isOpen = open;
+        untrack(() => {
+            if (wasOpen && !isOpen) {
+                if (query !== "") query = "";
+                chosenId = undefined;
+            }
+            wasOpen = isOpen;
+        });
+    });
+
+    $effect(() => {
+        const keys = shortcut;
+        if (!keys) return;
+        const apple = isApplePlatform();
+        const takenInText = shortcutHasModifier(keys);
+        const handle = (event: KeyboardEvent) => {
+            if (event.defaultPrevented || event.repeat || event.isComposing) return;
+            if (!shortcutMatches(event, keys, apple)) return;
+            if (!takenInText && isTextEntry(event.target)) return;
+            event.preventDefault();
+            if (open) {
+                open = false;
+                onclose?.({ reason: "shortcut" });
+            } else {
+                open = true;
+            }
+        };
+        window.addEventListener("keydown", handle);
+        return () => window.removeEventListener("keydown", handle);
+    });
+
+    function handleInput(event: Event) {
+        query = (event.target as HTMLInputElement).value;
+        chosenId = undefined;
+    }
+
+    async function moveTo(item: T | undefined) {
+        if (!item) return;
+        chosenId = item.id;
+        await tick();
+        const index = positions.get(item.id);
+        // jsdom has no scrollIntoView.
+        if (index !== undefined) document.getElementById(optionId(index))?.scrollIntoView?.({ block: "nearest" });
+    }
+
+    function step(by: 1 | -1) {
+        const count = runnable.length;
+        if (count === 0) return;
+        const from = activeItem ? runnable.indexOf(activeItem) : -1;
+        void moveTo(runnable[(from + by + count) % count]);
+    }
+
+    function handleFieldKeydown(event: KeyboardEvent) {
+        if (event.defaultPrevented || event.isComposing) return;
+        if (event.key === "ArrowDown") {
+            event.preventDefault();
+            step(1);
+        } else if (event.key === "ArrowUp") {
+            event.preventDefault();
+            step(-1);
+        } else if (event.key === "Home") {
+            if (runnable.length === 0) return;
+            event.preventDefault();
+            void moveTo(runnable[0]);
+        } else if (event.key === "End") {
+            if (runnable.length === 0) return;
+            event.preventDefault();
+            void moveTo(runnable[runnable.length - 1]);
+        } else if (event.key === "Enter") {
+            if (activeIndex < 0) return;
+            event.preventDefault();
+            // A press on the element itself, so a link is followed as a link.
+            document.getElementById(optionId(activeIndex))?.click();
+        }
+    }
+
+    /**
+     * Escape with a text in the field clears the text and keeps the palette
+     * open; the Modal sees the key as handled. With no text it is the
+     * Modal's, which closes.
+     */
+    function handleKeydown(event: KeyboardEvent) {
+        if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || query === "") return;
+        event.preventDefault();
+        query = "";
+        chosenId = undefined;
+    }
+
+    function run(item: T, event: Event) {
+        if (item.disabled) {
+            event.preventDefault();
+            return;
+        }
+        item.onselect?.({ item });
+        onselect?.({ item });
+        open = false;
+    }
+
+    function closeFromButton() {
+        open = false;
+        onclose?.({ reason: "close-button" });
+    }
+</script>
+
+{#snippet option(item: T)}
+    {@const index = positions.get(item.id) ?? 0}
+    {@const isActive = index === activeIndex}
+    {@const Icon = item.icon}
+    <!-- Focus stays in the field: the option is pressed, never focused, and the keys are the field's. -->
+    <!-- svelte-ignore a11y_click_events_have_key_events -->
+    <svelte:element
+        this={item.href ? "a" : "div"}
+        id={optionId(index)}
+        role="option"
+        href={item.href && !item.disabled ? item.href : undefined}
+        tabindex={item.href ? -1 : undefined}
+        aria-selected={isActive}
+        aria-disabled={item.disabled ? "true" : undefined}
+        class={cn(
+            "flex min-h-10 items-center gap-3 rounded-control px-3 py-2 text-start text-sm no-underline pointer-coarse:min-h-11",
+            item.disabled ? "cursor-not-allowed text-action-disabled-text" : "cursor-pointer text-body",
+            isActive && "bg-surface-active text-headline forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]",
+        )}
+        onclick={(event: MouseEvent) => run(item, event)}
+        onpointermove={() => {
+            if (!item.disabled && chosenId !== item.id) chosenId = item.id;
+        }}
+    >
+        {#if Icon}
+            <span class={cn("shrink-0", !item.disabled && "text-description")} aria-hidden="true">
+                <Icon size={16} />
+            </span>
+        {/if}
+        <span class="min-w-0 flex-1 break-words" data-command-label>{item.label}</span>
+        {#if item.hint}
+            <span class={cn("shrink-0 text-xs", !item.disabled && "text-description")} data-command-hint>{item.hint}</span>
+        {/if}
+    </svelte:element>
+{/snippet}
+
+<Modal
+    bind:open
+    title=""
+    showClose={false}
+    size="lg"
+    {presentation}
+    {portal}
+    {returnFocus}
+    initialFocus="[data-command-palette-input]"
+    aria-label={words.label}
+    class={className}
+    onclose={({ reason }) => onclose?.({ reason })}
+    {...restProps}
+>
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="flex flex-col gap-3" data-command-palette onkeydown={handleKeydown}>
+        <div class="flex items-center gap-2">
+            <div class="min-w-0 flex-1">
+                <Input
+                    value={query}
+                    size="lg"
+                    placeholder={words.placeholder}
+                    aria-label={words.searchLabel}
+                    autocomplete="off"
+                    autocapitalize="off"
+                    autocorrect="off"
+                    spellcheck={false}
+                    enterkeyhint="go"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded={listed.length > 0}
+                    aria-controls={listed.length > 0 ? listId : undefined}
+                    aria-activedescendant={activeIndex >= 0 ? optionId(activeIndex) : undefined}
+                    data-command-palette-input
+                    oninput={handleInput}
+                    onkeydown={handleFieldKeydown}
+                >
+                    {#snippet leading()}
+                        <Search size={18} class="text-description" aria-hidden="true" />
+                    {/snippet}
+                </Input>
+            </div>
+            <IconButton variant="ghost" label={common().close} onclick={closeFromButton}>
+                <X size={20} aria-hidden="true" />
+            </IconButton>
+        </div>
+        <!-- One height whatever is listed, so the field does not move as the list is narrowed.
+        A press in it does not take focus from the field. -->
+        <!-- svelte-ignore a11y_no_static_element_interactions -->
+        <div
+            class="flex h-[min(22rem,45dvh)] flex-col"
+            onmousedown={(event) => event.preventDefault()}
+        >
+            {#if listed.length > 0}
+                <div
+                    id={listId}
+                    role="listbox"
+                    aria-label={words.listLabel}
+                    aria-busy={loading ? "true" : undefined}
+                    class="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+                >
+                    {#each sections as section, sectionIndex (section.group ?? "")}
+                        {#if section.group}
+                            <div role="group" aria-labelledby={groupId(sectionIndex)} class="pt-2 first:pt-0">
+                                <div
+                                    id={groupId(sectionIndex)}
+                                    role="presentation"
+                                    class="px-3 py-1 text-xs font-medium text-description"
+                                >
+                                    {section.group}
+                                </div>
+                                {#each section.items as item (item.id)}
+                                    {@render option(item)}
+                                {/each}
+                            </div>
+                        {:else}
+                            {#each section.items as item (item.id)}
+                                {@render option(item)}
+                            {/each}
+                        {/if}
+                    {/each}
+                </div>
+            {/if}
+            {#if loading || listed.length === 0}
+                <div
+                    class={cn(
+                        "shrink-0 px-3 py-2 text-sm text-description",
+                        listed.length === 0 && "flex flex-1 items-center justify-center text-center",
+                    )}
+                    data-command-palette-status
+                >
+                    {loading ? words.loading : words.empty}
+                </div>
+            {/if}
+        </div>
+        <span class="sr-only" aria-live="polite" data-command-palette-live>{status}</span>
+    </div>
+</Modal>

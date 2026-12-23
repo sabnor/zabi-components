@@ -54,6 +54,7 @@ import {
     type ZabiStrings,
 } from "../src/components/util/zabi-strings";
 import { CHECKBOX_GROUP_STRINGS } from "../src/components/util/checkbox-group";
+import { DEFAULT_COMMAND_PALETTE_STRINGS } from "../src/components/util/command-palette";
 import StringsHarness from "./fixtures/StringsHarness.svelte";
 import ZabiStringsHarness from "./fixtures/ZabiStringsHarness.svelte";
 
@@ -488,6 +489,7 @@ const ENTRY_DEFAULTS: Record<keyof ZabiStrings, Words> = {
     calendar: DEFAULT_CALENDAR_STRINGS as unknown as Words,
     colorPicker: DEFAULT_COLOR_PICKER_STRINGS as unknown as Words,
     combobox: DEFAULT_COMBOBOX_STRINGS as unknown as Words,
+    commandPalette: DEFAULT_COMMAND_PALETTE_STRINGS as unknown as Words,
     componentDemo: DEFAULT_COMPONENT_DEMO_STRINGS as unknown as Words,
     contactForm: DEFAULT_CONTACT_FORM_STRINGS as unknown as Words,
     mediaGrid: MEDIA_GRID_STRINGS as unknown as Words,
@@ -598,6 +600,7 @@ const PROVIDED: {
     { kind: "TimeField", entries: ["timeField"] },
     { kind: "MonthField", entries: ["monthField"] },
     { kind: "CheckboxGroup", entries: ["checkboxGroup"] },
+    { kind: "CommandPalette", entries: ["commandPalette"], common: ["close"] },
     { kind: "AvatarGroup", entries: ["avatarGroup"] },
     { kind: "SwipeableListItem", entries: ["swipeableListItem"] },
     { kind: "PullToRefresh", entries: ["pullToRefresh"] },

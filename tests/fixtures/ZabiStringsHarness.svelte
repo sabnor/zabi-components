@@ -11,6 +11,7 @@
     import NumberField from "../../src/components/atoms/NumberField.svelte";
     import MultiSelect from "../../src/components/molecules/MultiSelect.svelte";
     import CheckboxGroup from "../../src/components/molecules/CheckboxGroup.svelte";
+    import CommandPalette from "../../src/components/molecules/CommandPalette.svelte";
     import Skeleton from "../../src/components/atoms/Skeleton.svelte";
     import CodeBlock from "../../src/components/atoms/CodeBlock.svelte";
     import Toast from "../../src/components/atoms/Toast.svelte";
@@ -182,6 +183,15 @@
             options={[
                 { value: "a", label: "Alfa" },
                 { value: "b", label: "Beta" },
+            ]}
+        />
+    {:else if kind === "CommandPalette"}
+        <!-- Open, with commands: the names of the dialog, the field and the list, the placeholder and the count. -->
+        <CommandPalette
+            open
+            items={[
+                { id: "a", label: "Alfa" },
+                { id: "b", label: "Beta" },
             ]}
         />
     {:else if kind === "Portals"}
