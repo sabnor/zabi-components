@@ -48,12 +48,13 @@ Whenever token or CSS import API surface changes, include:
 ## [10.0.0] - 2026-12-22
 
 10.0.0 removes what 9.2.0 and earlier versions marked deprecated: the older name of each prop that
-had two, the members of the exported types that were never props, and Textarea's `size`, which did nothing. It also
+had two, and the members of the exported types that were never props. It also
 removes seven props from SidebarFooter and SidebarNavigation that belonged to a sign-out row and a theme row the
 footer does not draw. And it changes the markup of a few components where an automated accessibility scan (axe-core,
 now part of the browser tests) or a reported gap showed it was wrong; those are under "Markup and accessible names"
 and "Things that take focus now" below. No token, string key or existing `exports` path changes, and the CSS files
-of the existing entries are the same bytes; four `exports` paths are added (see Added, G8). Every renamed prop has a replacement that already works in
+of the existing entries are built as before; four `exports` paths (see Added, G8), the common words `chartNote` and
+`chartCompare` (G4, G5) and the `monthField` strings (G13) are added. Every renamed prop has a replacement that already works in
 9.2.0, so an app can move to the new names on 9.2.0 first and upgrade afterwards.
 Two changes have no 9.2.0 step and were not deprecated first: SlideUp reports its own close through `onclose` in
 place of `onclick`, and Modal is rendered in `document.body` by default. Both are under Breaking, and both are
@@ -61,7 +62,7 @@ made now so that every overlay has one contract for the whole of 10.x.
 `svelte-check` reports each old name still passed to a component in typed code. From untyped code, a dev build
 warns once for each component and name, with the name to use:
 `[zabi-components] <Modal>: "isOpen" was removed in 10.0. Use "open".` It covers every row of the tables under
-Breaking except Textarea's `size`, in the browser and on the server. A production build says nothing. In both, the old name is kept off the
+Breaking, in the browser and on the server. A production build says nothing. In both, the old name is kept off the
 DOM: no `isopen`, `classname` or `arialabel` attribute, and no listener for an event named after a camelCase
 callback.
 
@@ -222,18 +223,13 @@ moments with `{ reason }`, which is `"escape"`, `"backdrop"`, `"close-button"` o
 build reports it with the sentence above, and `zabi-codemod v10` reports the line. One still passed from untyped
 code is not called and is not put on the panel as a click handler.
 
-#### Textarea `size` is removed
+#### Textarea `size` changes the field
 
-| Component | Was | Is |
-|---|---|---|
-| Textarea | `size="sm"`, `"md"`, `"lg"` | nothing: remove it |
-
-`size` was accepted and changed nothing: every value gave the same classes (`docs/GAPS.md` G12). It is out of
-Textarea's props and of `TextareaProps`, so `svelte-check` reports it. The field looks as it did. One still passed
-from untyped code becomes a `size` attribute on the `<textarea>`, which browsers ignore. It was not marked deprecated
-in 9.2.0; removing it there changes nothing either, so this too can be done before the upgrade. `zabi-codemod v10`
-reports each one and leaves the line to you. A `size` that works as on `Input` can be added in a 10.x minor without
-a break.
+`size` was accepted in 9 and changed nothing: every value gave the same classes (`docs/GAPS.md` G12). In 10.0 it
+works as on `Input` (see Added). A Textarea without `size`, or with `size="md"`, is the field it was, to the class
+(`tests/textarea-size.test.ts`). One that passes `size="sm"` or `size="lg"` was drawn as `md` in 9 and is now drawn
+smaller or larger: remove the prop to keep the field as it was. `zabi-codemod v10` lists each Textarea with a `size`
+as a line to look at (`?`), which does not hold `--check`.
 
 #### Modal renders in `document.body` by default
 
@@ -385,14 +381,20 @@ Found by the axe scan of every component page, or reported in `docs/GAPS.md`. Ea
   `interactive` as well, a completed step with an `href` is the link. The landmark, the one `<ol>` and what each step
   is read as are unchanged, and a Stepper given neither renders exactly the markup it did
   (`tests/stepper-unchanged-markup-ssr.test.ts`). New type: `StepperOrientation`.
+- **Textarea `size`: `sm`, `md` (default) and `lg`, as on Input (G12).** `sm` and `md` have Input's 12px at the
+  sides and 14px text, `lg` 16px of each; the padding above and below is 4, 8 and 12px, so a one-row field is 34,
+  42 and 50px tall beside an Input of 32, 40 and 48px. The height still comes from `rows` or `autogrow`, whose
+  limits count the padding of the size. `sm` is at least 44px tall on a touch screen, and below the `sm` breakpoint
+  the text is 16px at every size, both as on Input. The `size` 9 had did nothing; see Breaking for what an app
+  that passed one will notice.
 - **`zabi-codemod`**, a second bin next to `zabi-theme`. `npx -p zabi-components@10 zabi-codemod v10 src` rewrites every rename in the
   tables above in the `.svelte`, `.ts`, `.js`, `.mts` and `.mjs` files under `src`: on a tag (`isOpen={…}`, `{isOpen}`,
   `bind:isOpen`), and in a props object passed to `mount`, `hydrate` or `render`, typed as the component's props, or
   given as `args` in a Storybook file. It touches a component only when it can follow the name to an import from
   `zabi-components` (also aliased, as a namespace, or from `/atoms`, `/molecules`, `/organisms`), so a same-named
-  prop on another component or on an element stays. It reports and does not rewrite: the `onclick` of Modal and SlideUp, Textarea's
-  `size`, the seven sign-out and theme props of SidebarFooter and SidebarNavigation, the members of `zabi-components/types` that were never props, a tag with both the old and the new name,
-  and every spread on a component with a renamed prop. `--dry` prints the lines before and after; `--check` changes
+  prop on another component or on an element stays. It reports and does not rewrite: the `onclick` of Modal and SlideUp, the seven sign-out and theme props of SidebarFooter and SidebarNavigation, the members of `zabi-components/types` that were never props, a tag with both the old and the new name,
+  and, as lines to look at that do not hold `--check`, every spread on a component with a renamed prop and every
+  `size` on a Textarea. `--dry` prints the lines before and after; `--check` changes
   nothing and exits 1 while a rewrite or a change by hand is pending. It parses with `svelte/compiler`, which the app
   has, and adds no dependency.
 - **Documentation for coding agents, inside the package.** `dist/docs/` holds Markdown for the version that is
@@ -436,7 +438,7 @@ Found by the axe scan of every component page, or reported in `docs/GAPS.md`. Ea
   `onchange({ value })` is called when a person changes the value. Every box is a Tab stop and Space ticks it;
   there are no arrow keys. It has no words of its own and adds no token or string key.
 - **An app can leave out the classes of the components it does not use** (G8). `theme-only` makes Tailwind scan
-  the whole package, so a page with Heading and Text shipped the classes of all 124 components: 293.7 kB of CSS,
+  the whole package, so a page with Heading and Text shipped the classes of every component: 293.7 kB of CSS,
   34.9 kB gzipped. New `exports` paths, all additions:
   - `zabi-components/theme-core` (`dist/zabi-components-theme-core.css`): `theme-only` without the `@source` line
     and without the `.zabi-theme-scope` rules.

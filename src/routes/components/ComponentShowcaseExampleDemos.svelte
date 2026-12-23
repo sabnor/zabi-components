@@ -1681,13 +1681,21 @@
                     <Toggle label="Disabled" disabled />
                 </div>
             {:else if component.name === "Textarea"}
-                <div class="space-y-3">
-                    <Textarea
-                        label="Project notes"
-                        placeholder="Add context for your team…"
-                        rows={4}
-                    />
-                </div>
+                {#if exampleIndex === 2}
+                    <div class="w-full space-y-3">
+                        <Textarea label="Small" size="sm" rows={2} placeholder="Padding and text as on a small Input" />
+                        <Textarea label="Medium" rows={2} placeholder="The default" />
+                        <Textarea label="Large" size="lg" rows={2} placeholder="Padding and text as on a large Input" />
+                    </div>
+                {:else}
+                    <div class="space-y-3">
+                        <Textarea
+                            label="Project notes"
+                            placeholder="Add context for your team…"
+                            rows={4}
+                        />
+                    </div>
+                {/if}
             {:else if component.name === "Progress"}
                 <div class="space-y-4">
                     <Progress value={62} max={100} label="Storage used" />

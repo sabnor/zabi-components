@@ -567,6 +567,8 @@ export interface TextareaProps
     rows?: number;
     /** The resize grip: `auto` (default) is vertical with a mouse and none on a touch screen. */
     resize?: 'auto' | 'none' | 'vertical';
+    /** The padding and the text size, as on Input. Default `md`. The height comes from `rows` or `autogrow`. */
+    size?: SizeVariant;
     /** The field grows with its content, from `rows` up to `maxRows`. */
     autogrow?: boolean;
     /** The tallest an `autogrow` field gets, in rows. */

@@ -104,8 +104,19 @@ export const MANUAL = {
             'SlideUp does not call `onclick` in 10.0. Use `onclose`: it is called at the same moments with `{ reason }` ' +
             '("escape", "backdrop", "close-button" or "swipe") and no event. A handler that reads the event needs rewriting.',
     },
+};
+
+/**
+ * component → prop → what to look at. The prop is not removed and the line
+ * needs no change to build: it does something in 10.0 that it did not do in 9,
+ * so the line is listed with the spreads (`?`), which do not hold `--check`.
+ * @type {Record<string, Record<string, string>>}
+ */
+export const CHECK = {
     Textarea: {
-        size: 'Textarea has no `size` prop in 10.0. It never changed the field. Remove it.',
+        size:
+            'Textarea `size` works in 10.0, as on Input: `sm` and `lg` change the padding and the text size. ' +
+            'In 9 every value drew the `md` field. Remove it to keep the field as it was.',
     },
 };
 
@@ -238,7 +249,7 @@ export function transform(source, filename, options = {}) {
     /** @type {Report[]} */
     const notes = [];
     const line = (position) => lineAt(text, position);
-    const known = (component) => Boolean(RENAMES[component] || MANUAL[component]);
+    const known = (component) => Boolean(RENAMES[component] || MANUAL[component] || CHECK[component]);
     const oldNames = (component) => [...Object.keys(RENAMES[component] ?? {}), ...Object.keys(MANUAL[component] ?? {})];
     const spreadNote = (node, component, what) =>
         notes.push({
@@ -271,6 +282,10 @@ export function transform(source, filename, options = {}) {
             const from = attribute.name;
             if (Object.hasOwn(instructions, from)) {
                 manual.push({ line: line(attribute.start), component, message: instructions[from] });
+                continue;
+            }
+            if (attribute.type === 'Attribute' && Object.hasOwn(CHECK[component] ?? {}, from)) {
+                notes.push({ line: line(attribute.start), component, message: CHECK[component][from] });
                 continue;
             }
             if (!Object.hasOwn(renames, from)) continue;
@@ -341,6 +356,8 @@ export function transform(source, filename, options = {}) {
             if (from === null) continue;
             if (Object.hasOwn(instructions, from)) {
                 manual.push({ line: line(property.start), component, message: instructions[from] });
+            } else if (Object.hasOwn(CHECK[component] ?? {}, from)) {
+                notes.push({ line: line(property.start), component, message: CHECK[component][from] });
             } else if (Object.hasOwn(renames, from)) {
                 const to = renames[from];
                 if (passed.has(to)) {

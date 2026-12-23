@@ -3448,6 +3448,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "The resize grip. auto: the browser's vertical grip with a mouse or trackpad, none on a touch screen. vertical shows it everywhere, none never. An autogrow field has no grip.",
                     },
                     {
+                        name: "size",
+                        type: "'sm' | 'md' | 'lg'",
+                        required: false,
+                        defaultValue: "md",
+                        description:
+                            "The padding and the text size, as on Input: a one-row field is 34, 42 and 50px tall. The height comes from rows or autogrow. sm is at least 44px tall on a touch screen, and the text is 16px on a phone at every size.",
+                    },
+                    {
                         name: "autogrow",
                         type: "boolean",
                         required: false,
@@ -3534,6 +3542,12 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "Grows with its content",
                         description: "From two rows to six, then it scrolls; no resize grip",
                         code: '<Textarea label="Note" rows={2} maxRows={6} autogrow bind:value={note} />',
+                    },
+                    {
+                        title: "Sizes",
+                        description:
+                            "size sets the padding and the text size as on Input, so a Textarea beside an Input of the same size lines up. The height still comes from rows.",
+                        code: '<Textarea label="Small" size="sm" rows={2} />\n<Textarea label="Medium" rows={2} />\n<Textarea label="Large" size="lg" rows={2} />',
                     },
                 ],
             },

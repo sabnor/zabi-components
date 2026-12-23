@@ -1,11 +1,16 @@
 # Migrating from 9 to 10
 
 10.0 removes the older name of every prop that had two, the members of the exported types that were never props,
-Textarea's `size`, and seven props of SidebarFooter and SidebarNavigation that belonged to rows the footer does not
-draw. It also changes the markup of a few components where an accessibility scan showed it was wrong. No token, no
-`exports` path and no string key changes. A page that already uses the new names looks in 10.0 as it did in 9.2.0,
-with one exception: a sidebar with `showProfile={false}` no longer draws an empty footer (see
-[SidebarFooter and SidebarNavigation](#sidebarfooter-and-sidebarnavigation-have-no-sign-out-or-theme-props)).
+and seven props of SidebarFooter and SidebarNavigation that belonged to rows the footer does not
+draw. It also changes the markup of a few components where an accessibility scan showed it was wrong. No token,
+no string key and no existing `exports` path changes; `exports` paths and string keys are added. A page that already
+uses the new names looks in 10.0 as it did in 9.2.0, with two exceptions: a sidebar with `showProfile={false}` no
+longer draws an empty footer (see
+[SidebarFooter and SidebarNavigation](#sidebarfooter-and-sidebarnavigation-have-no-sign-out-or-theme-props)), and a
+Textarea that passes `size="sm"` or `size="lg"`, which did nothing in 9, is drawn smaller or larger (see
+[Textarea](#textarea-size-changes-the-field)). Two changes are not renames and have no 9.2.0 step: SlideUp's
+`onclick` is `onclose` ([SlideUp](#slideup-onclick-is-now-onclose)) and Modal is rendered in `document.body`
+([Modal](#modal-is-rendered-in-documentbody)).
 What can break without a prop being renamed is a test or a stylesheet of your own that finds a component by its
 role or its accessible name: see [Markup and accessible names](#markup-and-accessible-names). The codemod cannot
 see those, and they cannot be done on 9.2.0 first.
@@ -91,7 +96,6 @@ Lines marked `!`, with the file and line. `--check` exits 1 while there is one.
 
 - **Modal `onclick`.** Not a rename: see [Modal](#modal-onclick-is-now-onclose) below.
 - **SlideUp `onclick`.** Not a rename either: see [SlideUp](#slideup-onclick-is-now-onclose).
-- **Textarea `size`.** Remove it: see [Textarea](#textarea-has-no-size).
 - **The sign-out and theme props of SidebarFooter and SidebarNavigation**: `onlogout` and `onthemetoggle` (also
   written `onLogout` and `onThemeToggle`), `showLogout`, `logoutLabel`, `showThemeToggle`, `lightModeLabel` and
   `isLightMode`, bound or not. Not renames: see
@@ -100,9 +104,12 @@ Lines marked `!`, with the file and line. `--check` exits 1 while there is one.
 - **A member of an exported type that was never a prop**, in an object typed as that interface: see
   [Types](#types).
 
-Lines marked `?` are spreads on a component that has a renamed prop: `<Modal {...props} />`. The codemod cannot see
-what the object carries. Look at where it is built. These do not affect the exit code, because a spread that is
-fine stays in your code.
+Lines marked `?` are lines to look at. They do not affect the exit code, because a line that is fine stays in your
+code.
+
+- **A spread on a component that has a renamed prop**: `<Modal {...props} />`. The codemod cannot see what the
+  object carries. Look at where it is built.
+- **Textarea `size`.** It did nothing in 9 and works in 10: see [Textarea](#textarea-size-changes-the-field).
 
 ### What it cannot detect
 
@@ -332,19 +339,24 @@ through its parent. Check these three:
 The server renders an open modal in place and the browser moves it on mount, so server rendering needs nothing.
 `portal={false}` is not deprecated.
 
-### Textarea has no `size`
+### Textarea `size` changes the field
 
-By hand. `size` changed nothing: every value gave the same field. Remove it.
+By hand, and only where a Textarea passes `size`. In 9 the prop changed nothing: every value gave the same field.
+In 10 it works as on Input: `sm` and `lg` change the padding and the text size. A Textarea without `size`, or with
+`size="md"`, is the field it was.
 
 ```svelte
-<!-- 9 -->
+<!-- 9: drawn as the default field -->
 <Textarea label="Notes" size="lg" />
 
-<!-- 10 -->
+<!-- 10, to keep that field -->
 <Textarea label="Notes" />
+
+<!-- 10, if the larger field is what was meant -->
+<Textarea label="Notes" size="lg" />
 ```
 
-The height comes from `rows`, or from `autogrow` with `maxRows`.
+The height comes from `rows`, or from `autogrow` with `maxRows`, at every size.
 
 ### Types
 

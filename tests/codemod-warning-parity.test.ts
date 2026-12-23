@@ -18,12 +18,12 @@ import { REMOVED_PROPS } from "../src/components/util/removed-props";
  */
 
 /**
- * In the codemod and not in the warning map, on purpose. Textarea's `size`
- * did nothing and still reaches the `<textarea>` as an attribute browsers
- * ignore, so there is nothing to keep off the DOM and nothing to warn about
- * (CHANGELOG.md, "Textarea has no `size`").
+ * In the codemod and not in the warning map. None: Textarea's `size` was
+ * here while 10.0 had no such prop. It has one that works now, so it is not
+ * a removed name; the codemod lists it as a line to look at (`CHECK`), which
+ * is neither a rename nor a change by hand.
  */
-const CODEMOD_ONLY = ["Textarea.size"];
+const CODEMOD_ONLY: string[] = [];
 /** In the warning map and not in the codemod. None. */
 const WARNING_ONLY: string[] = [];
 

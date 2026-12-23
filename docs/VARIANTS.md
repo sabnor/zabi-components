@@ -222,7 +222,7 @@ export type SizeVariant = 'sm' | 'md' | 'lg';
 
 ### Textarea
 - Variants: `default`, `success`, `warning`, `error`
-- No `size`: the height comes from `rows`
+- Sizes: `sm`, `md`, `lg` (the padding and the text size, as on Input; the height comes from `rows`)
 
 ### Badge
 - Variants: `default`, `success`, `warning`, `error`, `info`, `neutral`, `energetic`, `accent`, `brand`

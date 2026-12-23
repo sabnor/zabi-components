@@ -6,25 +6,15 @@ This repository is public: name the component and the need, not the app, its cus
 
 ## To do
 
-Reported 2026-12-22 by an app on 9.1.0, checked against `main` at `292ed8b6`.
+Nothing is open. The tasks reported 2026-12-22 by an app on 9.1.0 are all under Done.
 
 ### First
 
-- [ ] **G4 LineChart:** add a reference line, a dashed series and one labelled point ([#7](https://github.com/sabnor/zabi-components/issues/7))
-- [ ] **G5 BarChart:** add horizontal bars that start at a value the app sets and go either way, and a mark for a second value per bar
-- [ ] **G6 Modal and the other overlays:** add a way to say where focus goes on close, for when the opener is gone or something new was added
-- [ ] **G8 Theme CSS:** let an app leave out the classes of components it does not use ([#5](https://github.com/sabnor/zabi-components/issues/5))
-- [ ] **G9 `zabi-theme`:** keep the pinned brand colour in light when a role is set for dark only, or print a warning ([#9](https://github.com/sabnor/zabi-components/issues/9))
-
 ### Then
-
-- [ ] **G11 Modal:** add a presentation that is a bottom sheet on a phone and a dialog on a desktop
-- [ ] **G12 Textarea:** add a `size` that works as on `Input`. The one that did nothing is removed in 10.0.0
-- [ ] **G13 DateField:** add a way to pick a month and a year, without a day
-- [ ] **G15 Stepper:** add a vertical layout with the description under each step, and steps that are links
 
 ## Done
 
+- [x] **G16 Checkbox:** CheckboxGroup, a group with a legend, hint and error (10.0.0)
 - [x] **G1 Button:** a flat theme keeps its focus ring (9.2.0)
 - [x] **G2 DateField and TimeField:** a form can find an invalid field (9.2.0, `data-invalid`)
 - [x] **G3 RadioGroup:** `error`, `hint` and `required` (9.2.0)
@@ -32,7 +22,15 @@ Reported 2026-12-22 by an app on 9.1.0, checked against `main` at `292ed8b6`.
 - [x] **G2 DateField and TimeField:** the control is a select-only `combobox` and carries `aria-invalid` and `aria-required` (10.0.0)
 - [x] **G7 ListItem:** `actions` beside a row that opens, never inside its link or button (10.0.0)
 - [x] **G10 Modal:** its header and footer are not page landmarks (10.0.0, [#8](https://github.com/sabnor/zabi-components/issues/8))
-- [x] **G12 Textarea:** the `size` that did nothing is removed, and `zabi-codemod v10` reports each one still passed (10.0.0)
+- [x] **G4 LineChart:** `references` for a level line, `dashed` on a series and `annotations` for a labelled point (10.0.0, [#7](https://github.com/sabnor/zabi-components/issues/7))
+- [x] **G5 BarChart:** `orientation="horizontal"`, a `baseline` the bars start at and go either way from, and `compare` for a mark at a second value (10.0.0)
+- [x] **G6 Modal and the other overlays:** `returnFocus` says where focus goes on close: an element, a selector, a function or `false` (10.0.0)
+- [x] **G8 Theme CSS:** `theme-core` and one `source/*` import for each component, so an app's build holds only the classes it uses; the hand-written class rules still ship whole in `theme-core` (10.0.0, [#5](https://github.com/sabnor/zabi-components/issues/5))
+- [x] **G9 `zabi-theme`:** a role set for one mode keeps the pinned colour in the other (10.0.0, [#9](https://github.com/sabnor/zabi-components/issues/9))
+- [x] **G11 Modal:** `presentation="auto"` is a bottom sheet on a phone and a dialog on a desktop (10.0.0)
+- [x] **G12 Textarea:** `size` works as on `Input`: `sm`, `md` and `lg` set the padding and the text size (10.0.0)
+- [x] **G13 DateField:** MonthField, a field of its own for a month and a year (10.0.0)
+- [x] **G15 Stepper:** `orientation="vertical"` with the description under each step, and steps with an `href` are links (10.0.0)
 
 ## Details
 

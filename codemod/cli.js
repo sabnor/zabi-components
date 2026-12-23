@@ -130,7 +130,7 @@ for (const result of results) {
 const verb = write ? 'rewritten' : 'to rewrite';
 out(
     `${count(rewrites, 'prop', 'props')} ${verb} in ${count(changed, 'file', 'files')}; ` +
-        `${count(manual, 'line', 'lines')} to change by hand (!); ${count(notes, 'spread', 'spreads')} to check (?)` +
+        `${count(manual, 'line', 'lines')} to change by hand (!); ${count(notes, 'line', 'lines')} to check (?)` +
         (unread > 0 ? `; ${count(unread, 'file', 'files')} not read` : '') +
         '.',
 );

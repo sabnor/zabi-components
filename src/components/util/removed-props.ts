@@ -14,8 +14,9 @@ import { isDevBuild } from "./app-shell.js";
  * callback is never called. `withoutRemovedProps` keeps such a name off the
  * DOM, and a dev build says which name to use, or what to do instead.
  *
- * Not here: Textarea `size`, and the members of `zabi-components/types` that
- * were never props of their component.
+ * Not here: the members of `zabi-components/types` that were never props of
+ * their component. (Textarea `size` is not a removed name: the one 9 had did
+ * nothing, and 10.0 has one that works.)
  */
 
 const OPEN = { isOpen: "open" } as const;

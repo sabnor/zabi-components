@@ -23,7 +23,7 @@ const cli = path.join(distDir, 'cli.js');
 const built = spawnSync(process.execPath, ['scripts/build-codemod.js'], { cwd: projectRoot, encoding: 'utf8' });
 assert.equal(built.status, 0, `build-codemod failed:\n${built.stdout}\n${built.stderr}`);
 
-const { transform, RENAMES, MANUAL, TYPE_ONLY } = await import(pathToFileURL(path.join(distDir, 'v10.js')).href);
+const { transform, RENAMES, MANUAL, CHECK, TYPE_ONLY } = await import(pathToFileURL(path.join(distDir, 'v10.js')).href);
 const { run, transforms } = await import(pathToFileURL(path.join(distDir, 'index.js')).href);
 
 const svelte = (source, options) => transform(source, 'Page.svelte', options);
@@ -94,7 +94,7 @@ test('every rename leads from a name the component no longer has to one it has',
 });
 
 test('every prop reported for a change by hand is one the component no longer has', () => {
-  assert.deepEqual(Object.keys(MANUAL).sort(), ['Modal', 'SidebarFooter', 'SidebarNavigation', 'SlideUp', 'Textarea']);
+  assert.deepEqual(Object.keys(MANUAL).sort(), ['Modal', 'SidebarFooter', 'SidebarNavigation', 'SlideUp']);
   for (const [name, entries] of Object.entries(MANUAL)) {
     const props = propsOf(name);
     for (const prop of Object.keys(entries)) assert.ok(!props.includes(prop), `${name} still has the prop ${prop}`);
@@ -409,15 +409,27 @@ test('the same two are reported in a props object, beside the renames that are s
   assert.deepEqual(result.manual.map((m) => [m.line, m.component]), [[3, 'SidebarNavigation'], [3, 'SidebarNavigation']]);
 });
 
-test('Textarea size is reported and not removed', () => {
+test('every prop listed to look at is one the component has, and is in neither other list', () => {
+  assert.deepEqual(Object.keys(CHECK), ['Textarea']);
+  for (const [name, entries] of Object.entries(CHECK)) {
+    const props = propsOf(name);
+    for (const prop of Object.keys(entries)) {
+      assert.ok(props.includes(prop), `${name} has no prop ${prop}`);
+      assert.ok(!Object.hasOwn(RENAMES[name] ?? {}, prop) && !Object.hasOwn(MANUAL[name] ?? {}, prop));
+    }
+  }
+});
+
+test('Textarea size is listed to look at, and neither removed nor counted as a change by hand', () => {
   const source = component(
     `import { Textarea, Input } from 'zabi-components';`,
     '<Textarea size="lg" rows={3} />\n<Input size="lg" />',
   );
   const result = svelte(source);
   assert.equal(result.code, source);
-  assert.deepEqual(result.manual.map((m) => [m.line, m.component]), [[5, 'Textarea']]);
-  assert.match(result.manual[0].message, /no `size` prop/);
+  assert.deepEqual(result.manual, []);
+  assert.deepEqual(result.notes.map((m) => [m.line, m.component]), [[5, 'Textarea']]);
+  assert.match(result.notes[0].message, /`size` works in 10\.0, as on Input/);
 });
 
 test('a spread is reported as something to check, with the names it could carry', () => {
@@ -560,8 +572,8 @@ test('Modal onclick, Textarea size, a spread and a clash in an object are report
   ].join('\n');
   const result = transform(source, 'page.test.ts');
   assert.equal(result.code, source);
-  assert.deepEqual(result.manual.map((m) => [m.line, m.component]), [[3, 'Modal'], [4, 'Textarea'], [6, 'Card']]);
-  assert.deepEqual(result.notes.map((n) => [n.line, n.component]), [[5, 'Modal']]);
+  assert.deepEqual(result.manual.map((m) => [m.line, m.component]), [[3, 'Modal'], [6, 'Card']]);
+  assert.deepEqual(result.notes.map((n) => [n.line, n.component]), [[4, 'Textarea'], [5, 'Modal']]);
 });
 
 test('a Storybook file: args and argTypes of the component named by the default export', () => {
@@ -638,8 +650,8 @@ test('running it on its own output changes nothing and reports the same lines fo
   assert.deepEqual(second.rewrites, []);
   assert.deepEqual(second.manual, first.manual);
   assert.deepEqual(second.notes, first.notes);
-  assert.equal(first.manual.length, 2);
-  assert.equal(first.notes.length, 1);
+  assert.equal(first.manual.length, 1);
+  assert.equal(first.notes.length, 2);
 });
 
 /* ------------------------------------------------------------------ */
@@ -659,19 +671,19 @@ test('the default writes the files, and a second run has nothing to do', (t) => 
   });
   const first = zabi('v10', path.join(app.dir, 'src'));
   assert.equal(first.status, 0, first.stderr);
-  assert.match(first.stdout, /13 props rewritten in 2 files; 2 lines to change by hand \(!\); 1 spread to check \(\?\)\./);
+  assert.match(first.stdout, /13 props rewritten in 2 files; 1 line to change by hand \(!\); 2 lines to check \(\?\)\./);
   assert.equal(app.read('src/routes/+page.svelte'), svelte(EVERYTHING).code);
   assert.match(app.read('src/lib/open.ts'), /props: \{ open: true \}/);
   assert.equal(app.read('src/lib/Own.svelte'), '<div className="x" isOpen></div>\n');
   // What needs a change by hand is named by file and line.
   assert.match(first.stdout, /! .*\+page\.svelte:7 {2}Modal: Modal does not call `onclick` in 10\.0\. Use `onclose`/);
-  assert.match(first.stdout, /! .*\+page\.svelte:11 {2}Textarea: Textarea has no `size` prop/);
+  assert.match(first.stdout, /\? .*\+page\.svelte:11 {2}Textarea: Textarea `size` works in 10\.0/);
   assert.match(first.stdout, /\? .*\+page\.svelte:8 {2}Card: `\{\.\.\.rest\}` may carry/);
 
   const after = app.read('src/routes/+page.svelte');
   const second = zabi('v10', path.join(app.dir, 'src'));
   assert.equal(second.status, 0);
-  assert.match(second.stdout, /0 props rewritten in 0 files; 2 lines to change by hand/);
+  assert.match(second.stdout, /0 props rewritten in 0 files; 1 line to change by hand \(!\); 2 lines to check/);
   assert.equal(app.read('src/routes/+page.svelte'), after);
 });
 
@@ -684,7 +696,7 @@ test('--dry writes nothing and prints each changed line before and after', (t) =
   assert.match(result.stdout, / 7 {2}Modal: bind:isOpen → bind:open=\{isOpen\}\n\s+- <Modal bind:isOpen onclick=\{close\} \/>\n\s+\+ <Modal bind:open=\{isOpen\} onclick=\{close\} \/>\n/);
   // Three renames on one line: the line is printed once, after the last of them.
   assert.equal(result.stdout.split('- <Dropdown {isOpen}').length - 1, 1);
-  assert.match(result.stdout, /12 props to rewrite in 1 file; 2 lines to change by hand \(!\); 1 spread to check \(\?\)\./);
+  assert.match(result.stdout, /12 props to rewrite in 1 file; 1 line to change by hand \(!\); 2 lines to check \(\?\)\./);
 });
 
 test('--check: 1 while a rewrite is pending or a line needs a hand, 0 when done, and it writes nothing', (t) => {
@@ -702,7 +714,7 @@ test('--check: 1 while a rewrite is pending or a line needs a hand, 0 when done,
   assert.equal(check('hand').status, 1);
   // A spread cannot be resolved by the app, so it does not hold a gate shut.
   assert.equal(check('spread').status, 0);
-  assert.match(check('spread').stdout, /1 spread to check/);
+  assert.match(check('spread').stdout, /1 line to check/);
   assert.equal(check('empty').status, 0);
 
   // After the codemod has run, the gate opens.

@@ -1,6 +1,6 @@
 <script lang="ts">
     import type { HTMLTextareaAttributes } from 'svelte/elements';
-    import type { SemanticVariant } from '../types/variants.js';
+    import type { SemanticVariant, SizeVariant } from '../types/variants.js';
     import { generateId } from "../util/ssr-safe.js";
     import { cn } from "../util/cn.js";
     import { fieldDescribedBy, fieldMessageState, type TextareaCount } from "../util/field.js";
@@ -40,6 +40,12 @@
          * shows it everywhere, `none` never. With `autogrow` there is no grip.
          */
         resize?: 'auto' | 'none' | 'vertical';
+        /**
+         * The padding and the text size, as on Input: `sm`, `md` (default) or `lg`.
+         * The height still comes from `rows`, or from `autogrow`; a one-row field is
+         * 34, 42 and 50px tall. Below the `sm` breakpoint the text is 16px at every size.
+         */
+        size?: SizeVariant;
         /** The field grows with its content, from `rows` up to `maxRows`, and scrolls after that. */
         autogrow?: boolean;
         /** The tallest an `autogrow` field gets, in rows. Without it the field has no limit. */
@@ -79,6 +85,7 @@
         loading = false,
         rows = 4,
         resize = 'auto',
+        size = 'md',
         autogrow = false,
         maxRows,
         variant = 'default',
@@ -148,11 +155,25 @@
               : 'resize-y pointer-coarse:resize-none',
     );
 
+    // The size, as on Input: `sm` and `md` share the side padding and the 14px
+    // text, `lg` has 16px of each. The padding above and below is what makes a
+    // row of text a field of about Input's height: 34, 42 and 50px for one row
+    // (Input: 32, 40 and 48px; a row here is a whole 24px line, and the two
+    // borders come on top, as they always have at `md`). `sm` is never under 44px
+    // tall on a touch screen, as Input's `sm` is not. `md` is the classes the
+    // field had before it had a size.
+    const SIZES = {
+        sm: { box: 'px-3 py-1 text-sm max-sm:text-base leading-6 pointer-coarse:min-h-11', pad: 0.5 },
+        md: { box: 'px-3 py-2 text-sm max-sm:text-base leading-6', pad: 1 },
+        lg: { box: 'px-4 py-3 text-base leading-6', pad: 1.5 },
+    } as const;
+    const sizing = $derived(SIZES[size] ?? SIZES.md);
+
     // Autogrow: `field-sizing: content` where the browser has it, held between
-    // `rows` and `maxRows` lines (`leading-6`, plus `py-2` and the two borders,
-    // since the box is border-box). Elsewhere the height is measured from the
-    // content after each change; the same two limits clamp it.
-    const linesHeight = (lines: number) => `calc(${lines * 1.5 + 1}rem + 2px)`;
+    // `rows` and `maxRows` lines (`leading-6`, plus the padding of the size and
+    // the two borders, since the box is border-box). Elsewhere the height is
+    // measured from the content after each change; the same two limits clamp it.
+    const linesHeight = (lines: number) => `calc(${lines * 1.5 + sizing.pad}rem + 2px)`;
     const minHeight = $derived(autogrow ? linesHeight(Math.max(1, rows)) : undefined);
     const maxHeight = $derived(
         autogrow && maxRows !== undefined ? linesHeight(Math.max(rows, maxRows)) : undefined,
@@ -175,9 +196,9 @@
     // 16px below `sm`: iOS Safari zooms the page when a focused field is smaller.
     const textareaClasses = $derived(() => {
         const baseClasses =
-            'focus-ring w-full border bg-input hover:bg-input-hover focus-visible:bg-input-focus disabled:bg-input-disabled rounded-control transition-colors duration-(--duration-base) placeholder:text-input-placeholder text-body focus:outline-none focus-visible:outline-none disabled:text-action-disabled-text disabled:cursor-not-allowed px-3 py-2 text-sm max-sm:text-base leading-6';
+            'focus-ring w-full border bg-input hover:bg-input-hover focus-visible:bg-input-focus disabled:bg-input-disabled rounded-control transition-colors duration-(--duration-base) placeholder:text-input-placeholder text-body focus:outline-none focus-visible:outline-none disabled:text-action-disabled-text disabled:cursor-not-allowed';
 
-        return cn(`${baseClasses} ${resizeClass} ${variantClass()} ${className}`);
+        return cn(`${baseClasses} ${sizing.box} ${resizeClass} ${variantClass()} ${className}`);
     });
 
     const labelClasses = $derived(
