@@ -54,3 +54,6 @@ dist-ssr
 # folder while publishing, out of a commit. Git still shows changes to the tracked one:
 # no token belongs in it.
 .npmrc
+
+# Editor assistant settings stay local
+/.cursor/
