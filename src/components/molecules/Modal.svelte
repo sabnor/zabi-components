@@ -592,7 +592,7 @@
                     past it: 4px of padding at an end that meets the header or the footer,
                     taken back by the margin, keeps the ring whole and moves nothing. -->
                     <CardContent
-                        data-modal-body
+                        {...{ "data-modal-body": "" }}
                         class={cn(
                             "min-h-0 flex-1 overflow-y-auto overscroll-contain px-[24px]",
                             hasTitle || description || showClose ? "-mt-[4px] pt-[4px]" : "pt-[24px]",

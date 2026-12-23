@@ -124,18 +124,6 @@
     const provided = zabiStringsFor("checkboxGroup");
     const text = $derived(mergeStrings(CHECKBOX_GROUP_STRINGS, provided(), strings));
 
-    const status = $derived(fieldMessageState({ hint: hintShown, error }));
-    const hasFieldText = $derived(status.showMessage || status.showHint);
-    // The caller's ids, then the hint and the error.
-    const describedBy = $derived(fieldDescribedBy(fieldId, status, restProps["aria-describedby"]));
-    /**
-     * A `<fieldset>` is a `group`, and that role takes neither `aria-invalid`
-     * nor `aria-required`. RadioGroup becomes a `radiogroup` to say them;
-     * there is no such role for boxes, but the `checkbox` role takes both,
-     * so here the boxes say them and the fieldset has the description.
-     */
-    const invalid = $derived(status.variant === "error");
-
     const chosen = $derived(value ?? []);
     const isChecked = (option: CheckboxGroupOption) => chosen.includes(option.value);
     /** Ticked boxes that are drawn: a value with no option is kept, and counts for nothing. */
@@ -178,6 +166,18 @@
     );
     const maxText = $derived(heldBack && most !== undefined ? text.maxHint(most) : "");
     const hintShown = $derived([hint, maxText].filter(Boolean).join(" "));
+
+    const status = $derived(fieldMessageState({ hint: hintShown, error }));
+    const hasFieldText = $derived(status.showMessage || status.showHint);
+    // The caller's ids, then the hint and the error.
+    const describedBy = $derived(fieldDescribedBy(fieldId, status, restProps["aria-describedby"]));
+    /**
+     * A `<fieldset>` is a `group`, and that role takes neither `aria-invalid`
+     * nor `aria-required`. RadioGroup becomes a `radiogroup` to say them;
+     * there is no such role for boxes, but the `checkbox` role takes both,
+     * so here the boxes say them and the fieldset has the description.
+     */
+    const invalid = $derived(status.variant === "error");
 
     function isOptionDisabled(option: CheckboxGroupOption): boolean {
         return disabled || !!option.disabled || (full && !isChecked(option));

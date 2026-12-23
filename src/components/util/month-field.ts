@@ -43,7 +43,9 @@ export const MONTH_GRID_COLUMNS = 3;
  * a day that does not exist (`2026-02-31`) among them.
  */
 export function monthBound(value: string | null | undefined): string | null {
-    if (isIsoMonth(value)) return value;
+    // Two guards on one variable would leave the second nothing to narrow.
+    const month = value;
+    if (isIsoMonth(month)) return month;
     return isIsoDate(value) ? value.slice(0, 7) : null;
 }
 
