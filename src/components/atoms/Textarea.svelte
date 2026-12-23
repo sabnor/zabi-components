@@ -3,7 +3,7 @@
     import type { SemanticVariant, SizeVariant } from '../types/variants.js';
     import { generateId } from "../util/ssr-safe.js";
     import { cn } from "../util/cn.js";
-    import { fieldDescribedBy, fieldMessageState, type TextareaCount } from "../util/field.js";
+    import { fieldDescribedBy, fieldMessageState, type TextareaCount, type FieldError, firstFieldError, type FieldRequired, fieldRequiredState } from "../util/field.js";
     import FieldMessages from "./FieldMessages.svelte";
 
     /**
@@ -30,7 +30,8 @@
         label?: string;
         hideLabel?: boolean;
         placeholder?: string;
-        required?: boolean;
+        /** The field has to be filled in: the native `required`. `"mark"` only says so, with `aria-required` and the asterisk where the field draws one: no native `required`, and the app does the checking. */
+        required?: FieldRequired;
         disabled?: boolean;
         loading?: boolean;
         rows?: number;
@@ -56,8 +57,8 @@
         message?: string;
         /** Help text under the field, read out with it. */
         hint?: string;
-        /** An error under the field. It marks the field invalid and is announced; it wins over `variant` and `message`. */
-        error?: string;
+        /** An error under the field. It marks the field invalid and is announced; it wins over `variant` and `message`. One message, or a list, of which the first is shown; an empty list is no error. */
+        error?: FieldError;
         /**
          * A character count under the field, at the end of the line the hint is on. It needs
          * `maxlength`; without one nothing is shown. It is part of the field's description
@@ -92,7 +93,7 @@
         variant = 'default',
         message = '',
         hint = '',
-        error = '',
+        error: errorGiven = "",
         count = false,
         countFrom = 0,
         countText,
@@ -100,6 +101,12 @@
         'aria-describedby': describedBy,
         ...restProps
     }: Props = $props();
+
+    /** `required` (true) is the native attribute; `"mark"` only says so. */
+    const requiredState = $derived(fieldRequiredState(required));
+
+    /** The one message shown: `error`, or the first of a list. */
+    const error = $derived(firstFieldError(errorGiven));
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws
@@ -240,7 +247,7 @@
             {name}
             bind:value
             {placeholder}
-            {required}
+            required={requiredState.enforced}
             disabled={isDisabled}
             {rows}
             class={textareaClasses()}

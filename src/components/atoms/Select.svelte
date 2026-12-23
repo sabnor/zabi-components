@@ -19,7 +19,7 @@
     import { isInsideToastRegion } from "../util/focus-utils.js";
     import { cn } from "../util/cn.js";
     import { FIELD_CONTROL_SURFACE, fieldControlEdge, fieldControlSize } from "../util/field-control.js";
-    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired, fieldRequiredState } from "../util/field.js";
     import FieldMessages from "./FieldMessages.svelte";
 
     /**
@@ -109,8 +109,9 @@
          * The form is not sent while nothing is chosen. Checked by the
          * browser on the native `<select>`; once mounted, the browser's own
          * message is shown under the field and focus goes to the trigger.
+         * `"mark"` only says so, with `aria-required` and the asterisk where the field draws one: no native `required`, and the app does the checking.
          */
-        required?: boolean;
+        required?: FieldRequired;
         disabled?: boolean;
         size?: "sm" | "md" | "lg";
         variant?: "default" | "success" | "warning" | "error";
@@ -118,8 +119,8 @@
         message?: string;
         /** Help text under the field, read out with it. */
         hint?: string;
-        /** An error under the field. It marks the field invalid and is announced; it wins over `variant` and `message`. */
-        error?: string;
+        /** An error under the field. It marks the field invalid and is announced; it wins over `variant` and `message`. One message, or a list, of which the first is shown; an empty list is no error. */
+        error?: FieldError;
         onchange?: (event: Event) => void;
         onemptystateaction?: () => void;
         /** Ids of other elements that describe the field. The hint and the message are added after them. */
@@ -154,12 +155,18 @@
         variant = "default",
         message = "",
         hint = "",
-        error = "",
+        error: errorGiven = "",
         onchange,
         onemptystateaction,
         "aria-describedby": describedBy,
         ...restProps
     }: Props = $props();
+
+    /** `required` (true) is the native attribute; `"mark"` only says so. */
+    const requiredState = $derived(fieldRequiredState(required));
+
+    /** The one message shown: `error`, or the first of a list. */
+    const error = $derived(firstFieldError(errorGiven));
 
     // Unknown props for the DOM, without the names 10.0 removed.
     const domProps = $derived(withoutRemovedProps("Select", restProps));
@@ -482,7 +489,8 @@
         id={nativeShown ? selectId : `${selectId}-native`}
         name={name || undefined}
         class={nativeClasses}
-        required={required && (nativeShown || !(disabled || isLoading))}
+        required={requiredState.enforced && (nativeShown || !(disabled || isLoading))}
+        aria-required={nativeShown && required === "mark" ? "true" : undefined}
         disabled={nativeShown && (disabled || isLoading)}
         tabindex={nativeShown ? undefined : -1}
         aria-hidden={nativeShown ? undefined : "true"}

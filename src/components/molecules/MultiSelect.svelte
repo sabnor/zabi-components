@@ -6,7 +6,7 @@
     import type { SemanticVariant } from "../types/variants.js";
     import FieldMessages from "../atoms/FieldMessages.svelte";
     import { cn } from "../util/cn.js";
-    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired } from "../util/field.js";
     import { fieldControlEdge, fieldControlSize } from "../util/field-control.js";
     import { fitBlock, liftLayer, type BlockFit } from "../util/float.js";
     import {
@@ -108,8 +108,8 @@
         hideLabel?: boolean;
         /** Shown in the text field while nothing is chosen. */
         placeholder?: string;
-        /** At least one choice is needed to send the form. */
-        required?: boolean;
+        /** At least one choice is needed to send the form. `"mark"` only says so, with `aria-required` and the asterisk where the field draws one: no native `required`, and the app does the checking. */
+        required?: FieldRequired;
         disabled?: boolean;
         /** Shows the choice without letting it be changed; it is still submitted. */
         readonly?: boolean;
@@ -119,7 +119,8 @@
         variant?: SemanticVariant;
         message?: string;
         hint?: string;
-        error?: string;
+        /** An error under the field. One message, or a list, of which the first is shown; an empty list is no error. */
+        error?: FieldError;
         "aria-label"?: string;
         "aria-describedby"?: string | null;
         /** The words the field says; replace any of them to translate. */
@@ -151,7 +152,7 @@
         variant = "default",
         message = "",
         hint = "",
-        error = "",
+        error: errorGiven = "",
         "aria-label": ariaLabel,
         "aria-describedby": describedBy,
         strings,
@@ -164,6 +165,9 @@
         oninvalid,
         ...restProps
     }: Props = $props();
+
+    /** The one message shown: `error`, or the first of a list. */
+    const error = $derived(firstFieldError(errorGiven));
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`). The default is applied
@@ -219,7 +223,7 @@
     const isOff = (index: number) => !!filtered[index]?.disabled;
 
     $effect(() => {
-        if (!required || disabled || readonly || chosen.length > 0) missing = false;
+        if (required !== true || disabled || readonly || chosen.length > 0) missing = false;
     });
     $effect(() => {
         if (!atMax) limitHit = false;
@@ -236,7 +240,7 @@
      * choice, because the text field itself is empty.
      */
     $effect(() => {
-        input?.setCustomValidity(required && editable && chosen.length === 0 ? text.required : "");
+        input?.setCustomValidity(required === true && editable && chosen.length === 0 ? text.required : "");
     });
 
     /**
@@ -444,7 +448,7 @@
 
     function handleInvalid(event: Event) {
         (oninvalid as ((event: Event) => void) | null | undefined)?.(event);
-        if (required && chosen.length === 0) missing = true;
+        if (required === true && chosen.length === 0) missing = true;
     }
 
     let leaveTimer: ReturnType<typeof setTimeout> | undefined;
@@ -626,7 +630,7 @@
                 autocapitalize="off"
                 spellcheck="false"
                 placeholder={chosen.length === 0 ? placeholder : ""}
-                required={required && chosen.length === 0}
+                required={required === true && chosen.length === 0}
                 {disabled}
                 {readonly}
                 {form}

@@ -407,6 +407,7 @@ are made in 10.0.
   a test that read `style.minHeight` reads the property instead.
 - **A required RadioGroup** has the asterisk of a required Input after its legend.
 - **A required Select** with a `label` has that asterisk after it as well.
+- **A required CodeField** has it after its label.
 - **A `readonly` DateField or TimeField** (with `locale` or `picker="library"`) no longer has the pointer cursor
   or the hover fill, and says `aria-readonly`.
 

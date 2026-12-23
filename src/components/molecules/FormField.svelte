@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { type FieldError, type FieldRequired, firstFieldError } from "../util/field.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import type { Snippet } from 'svelte';
     import { generateId } from "../util/ssr-safe.js";
@@ -10,14 +11,18 @@
         'aria-invalid'?: 'true';
         disabled?: boolean;
         required?: boolean;
+        /** For `required="mark"`: the control says it is required and has no native `required`. */
+        'aria-required'?: 'true';
     };
 
     interface Props {
         id?: string;
         label: string;
         description?: string;
-        error?: string;
-        required?: boolean;
+        /** An error under the field. One message, or a list, of which the first is shown; an empty list is no error. */
+        error?: FieldError;
+        /** The asterisk, and `required` for the control. `"mark"` gives the control `aria-required="true"` in its place, so the browser checks nothing. */
+        required?: FieldRequired;
         /** Read after the label of a required field, where the asterisk is only seen. */
         requiredLabel?: string;
         disabled?: boolean;
@@ -31,7 +36,7 @@
         id: idProp,
         label,
         description,
-        error,
+        error: errorGiven = "",
         required = false,
         requiredLabel: requiredLabelGiven,
         disabled = false,
@@ -40,6 +45,9 @@
         control,
         meta,
     }: Props = $props();
+
+    /** The one message shown: `error`, or the first of a list. */
+    const error = $derived(firstFieldError(errorGiven));
 
     /** Words many components share: a `ZabiStringsProvider` above this one may give them; else English. */
     const common = zabiCommonStrings();
@@ -85,7 +93,8 @@
         'aria-describedby': describedBy,
         'aria-invalid': error ? 'true' : undefined,
         disabled,
-        required,
+        required: required === true,
+        'aria-required': required === 'mark' ? 'true' : undefined,
     })}
 
     {#if description}

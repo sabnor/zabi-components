@@ -1,8 +1,7 @@
 <script lang="ts">
     import { enhance } from "$app/forms";
     import { tick } from "svelte";
-    import { Alert, Button, Checkbox, CheckboxGroup, DateField, FileUpload, Form, Input, Select, Textarea } from "zabi-components";
-    import { focusFirstInvalid } from "$lib/focus-first-invalid";
+    import { Alert, Button, Checkbox, CheckboxGroup, DateField, FileUpload, Form, Input, Select, Textarea, focusFirstInvalid } from "zabi-components";
     import { MAX_NOTES, MAX_TOPICS, SESSIONS, TOPICS } from "$lib/signup";
     import type { PageProps, SubmitFunction } from "./$types";
 
@@ -63,7 +62,7 @@
         value={form?.values?.notes ?? ""}
         error={form?.errors?.notes}
     />
-    <FileUpload label="Talk outline" name="outline" accept="application/pdf" hint="A PDF of 1 MB or less. Not required." error={form?.errors?.outline} />
+    <FileUpload label="Talk outline" name="outline" accept="application/pdf" hint="A PDF of 256 KB or less." error={form?.errors?.outline} />
     <Checkbox label="I accept the workshop terms" name="terms" checked={form?.values?.terms ?? false} error={form?.errors?.terms} />
     <Button type="submit" loading={sending}>Sign up</Button>
 </Form>

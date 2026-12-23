@@ -346,11 +346,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the field. It sets the error variant, marks the field invalid and is announced. It wins over variant and message.",
+                            "An error under the field. It sets the error variant, marks the field invalid and is announced. It wins over variant and message. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "leading",
@@ -474,10 +474,10 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: "''",
-                        description: "An error under the field. It marks the field invalid and is announced; it wins over variant and message.",
+                        description: "An error under the field. It marks the field invalid and is announced; it wins over variant and message. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "variant",
@@ -495,10 +495,10 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "required",
-                        type: "boolean",
+                        type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
-                        description: "Marks the input required.",
+                        description: "Marks the input required. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
                     },
                     {
                         name: "disabled",
@@ -639,10 +639,10 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: "''",
-                        description: "An error under the field. It marks the field invalid and is announced; it wins over variant, message and the field's own.",
+                        description: "An error under the field. It marks the field invalid and is announced; it wins over variant, message and the field's own. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "variant",
@@ -667,10 +667,10 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "required",
-                        type: "boolean",
+                        type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
-                        description: "Marks the input required. An empty field then stops a native submit, and says so once it has. Check on the server as well: without scripts the amount is not sent at all.",
+                        description: "Marks the input required. An empty field then stops a native submit, and says so once it has. Check on the server as well: without scripts the amount is not sent at all. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
                     },
                     {
                         name: "disabled",
@@ -1621,11 +1621,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the box: announced as an alert and tied to the input. On a checkbox it also sets aria-invalid. It wins over variant and message.",
+                            "An error under the box: announced as an alert and tied to the input. On a checkbox it also sets aria-invalid. It wins over variant and message. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "name",
@@ -1796,11 +1796,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the radio: announced as an alert and tied to the input. On a checkbox it also sets aria-invalid. It wins over variant and message.",
+                            "An error under the radio: announced as an alert and tied to the input. On a checkbox it also sets aria-invalid. It wins over variant and message. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "checked",
@@ -1952,11 +1952,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the field. It sets the error variant, marks the field invalid and is announced. It wins over variant and message.",
+                            "An error under the field. It sets the error variant, marks the field invalid and is announced. It wins over variant and message. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "aria-describedby",
@@ -2088,10 +2088,10 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         description:
-                            "An error under the field, announced. The control has aria-invalid and data-invalid, so a form can find it.",
+                            "An error under the field, announced. The control has aria-invalid and data-invalid, so a form can find it. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "haspopup",
@@ -2507,19 +2507,19 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the stars, announced as an alert. It marks the group aria-invalid and is tied to it with aria-describedby. Not shown when readonly or compact.",
+                            "An error under the stars, announced as an alert. It marks the group aria-invalid and is tied to it with aria-describedby. Not shown when readonly or compact. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "required",
-                        type: "boolean",
+                        type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
                         description:
-                            "A rating has to be given. The group says so (aria-required); with a name the radios are required too, so the form does not submit without one. Ignored when readonly or compact.",
+                            "A rating has to be given. The group says so (aria-required); with a name the radios are required too, so the form does not submit without one. Ignored when readonly or compact. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
                     },
                     {
                         name: "onchange",
@@ -3437,11 +3437,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the switch, announced as an alert. It marks the switch aria-invalid and is tied to it with aria-describedby.",
+                            "An error under the switch, announced as an alert. It marks the switch aria-invalid and is tied to it with aria-describedby. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                 ],
                 variants: [],
@@ -3528,11 +3528,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the field. It sets the error variant, marks the field invalid and is announced. It wins over variant and message.",
+                            "An error under the field. It sets the error variant, marks the field invalid and is announced. It wins over variant and message. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "aria-describedby",
@@ -4239,11 +4239,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the field. It marks the field invalid and is announced.",
+                            "An error under the field. It marks the field invalid and is announced. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "min",
@@ -4268,10 +4268,10 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "required",
-                        type: "boolean",
+                        type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
-                        description: "The field must be filled in.",
+                        description: "The field must be filled in. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
                     },
                     {
                         name: "disabled",
@@ -4480,11 +4480,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the field. It marks the field invalid and is announced.",
+                            "An error under the field. It marks the field invalid and is announced. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "min",
@@ -4509,10 +4509,10 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "required",
-                        type: "boolean",
+                        type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
-                        description: "The field must be filled in.",
+                        description: "The field must be filled in. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
                     },
                     {
                         name: "disabled",
@@ -4715,11 +4715,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the field. It marks the field invalid and is announced.",
+                            "An error under the field. It marks the field invalid and is announced. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "min",
@@ -4737,11 +4737,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "required",
-                        type: "boolean",
+                        type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
                         description:
-                            "The field must be filled in. The sheet then has no Clear, and the field says it is required.",
+                            "The field must be filled in. The sheet then has no Clear, and the field says it is required. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
                     },
                     {
                         name: "disabled",
@@ -5405,6 +5405,69 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         description: "novalidate turns the browser's messages off; show yours through each field's error",
                         code: '&lt;Form novalidate onsubmit={validate}&gt;\n  &lt;Input label="Email" name="email" type="email" error={emailError} /&gt;\n  &lt;Button type="submit"&gt;Send&lt;/Button&gt;\n&lt;/Form&gt;',
                     },
+                    {
+                        title: "Focus the first field with an error",
+                        description:
+                            "After a failed submit, focusFirstInvalid moves focus to the first field that shows an error and scrolls it into view. Call it after tick(), when the messages are in the page. A field's error takes the list of messages a validation library gives and shows the first.",
+                        code: `<script lang="ts">
+  import { tick } from "svelte";
+  import { Button, Form, Input, focusFirstInvalid } from "zabi-components";
+
+  let values = $state({ name: "", email: "" });
+  let errors = $state<{ name?: string[]; email?: string[] }>({});
+
+  async function submit(event: SubmitEvent) {
+    event.preventDefault();
+    // Read before the await: currentTarget is null after it.
+    const form = event.currentTarget as HTMLFormElement;
+    errors = {
+      name: values.name.trim() ? [] : ["Enter your name."],
+      email: values.email.includes("@") ? [] : ["Enter an email address, for example ada@example.com."],
+    };
+    await tick();
+    if (!focusFirstInvalid(form)) {
+      // No field shows an error: send the values.
+    }
+  }
+</script>
+
+<Form novalidate onsubmit={submit}>
+  <Input label="Name" name="name" required bind:value={values.name} error={errors.name} />
+  <Input label="Email" name="email" type="email" required bind:value={values.email} error={errors.email} />
+  <Button type="submit">Send</Button>
+</Form>`,
+                    },
+                    {
+                        title: "A SvelteKit form action, enhanced",
+                        description:
+                            "use:enhance cannot be put on a component. An attachment is passed on to the form element: this one runs SvelteKit's enhance action on it. The action's answer is the form prop of the page.",
+                        code: `<script lang="ts">
+  import { enhance } from "$app/forms";
+  import { tick } from "svelte";
+  import { Button, Form, Input, focusFirstInvalid } from "zabi-components";
+  import type { PageProps, SubmitFunction } from "./$types";
+
+  let { form }: PageProps = $props();
+  let sending = $state(false);
+
+  const submit: SubmitFunction = ({ formElement }) => {
+    sending = true;
+    return async ({ result, update }) => {
+      await update();
+      sending = false;
+      if (result.type === "failure") {
+        await tick();
+        focusFirstInvalid(formElement);
+      }
+    };
+  };
+</script>
+
+<Form novalidate {@attach (element) => enhance(element, submit).destroy}>
+  <Input label="Email" name="email" type="email" required value={form?.values?.email ?? ""} error={form?.errors?.email} />
+  <Button type="submit" loading={sending}>Send</Button>
+</Form>`,
+                    },
                 ],
             },
             {
@@ -5422,13 +5485,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     { name: "maxFiles", type: "number", required: false, description: "With multiple: how many files are taken from one choice, 1 or more (a fraction is dropped). Left out, below 1 or NaN means no limit (0 is a mistake, not a way to turn files away; development warns)" },
                     { name: "locale", type: "string", required: false, description: "Language of the sizes in the default messages, such as sv for 1,5 MB. English or none gives 1.5 MB" },
                     { name: "disabled", type: "boolean", required: false, defaultValue: "false", description: "Turns the control off" },
-                    { name: "required", type: "boolean", required: false, defaultValue: "false", description: "A file must be chosen before the form is submitted" },
+                    { name: "required", type: 'boolean | "mark"', required: false, defaultValue: "false", description: "A file must be chosen before the form is submitted. \"mark\" only says so, with the asterisk and the word in the input's name: no native required, and the app does the checking." },
                     { name: "hint", type: "string", required: false, description: "Help under the drop area" },
-                    { name: "error", type: "string", required: false, description: "Error under the drop area; marks the input invalid and shows instead of a rejection" },
+                    { name: "error", type: "string | string[]", required: false, description: "Error under the drop area; marks the input invalid and shows instead of a rejection. One message, or a list of them, of which the first is shown; an empty list is no error." },
                     { name: "showRejections", type: "boolean", required: false, defaultValue: "true", description: "Says under the drop area why files were turned away; false when the app says it" },
                     { name: "aria-describedby", type: "string | null", required: false, description: "Ids of other elements that describe the input" },
                     { name: "strings", type: "Partial<FileUploadStrings>", required: false, description: "Replaces the default texts" },
-                    { name: "onfiles", type: "(files: File[]) => void", required: false, description: "The files that passed" },
+                    { name: "files", type: "File[]", required: false, description: "The files the field holds: those of the last choice that passed, while it has a name or is required. Empty after clear() and a form reset. Bindable; set it to [] to empty the field" },
+                    { name: "onfiles", type: "(files: File[]) => void", required: false, description: "The files that passed. Called for a choice, never with an empty list" },
                     { name: "onfilereject", type: "(file, reason) => void", required: false, description: "Each file turned away, with type, size or count" },
                 ],
                 examples: [
@@ -6584,19 +6648,19 @@ pushToast({
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the options, announced as an alert and tied to the group with aria-describedby. The fieldset is a radiogroup while it has an error or is required, so it can carry aria-invalid.",
+                            "An error under the options, announced as an alert and tied to the group with aria-describedby. The fieldset is a radiogroup while it has an error or is required, so it can carry aria-invalid. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "required",
-                        type: "boolean",
+                        type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
                         description:
-                            "One of the options has to be chosen. The group says so (aria-required); with a name the radios are required too, so the form does not submit without a choice.",
+                            "One of the options has to be chosen. The group says so (aria-required); with a name the radios are required too, so the form does not submit without a choice. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
                     },
                     {
                         name: "optionVisual",
@@ -6691,19 +6755,19 @@ pushToast({
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            'An error under the options, announced as an alert and tied to the group with aria-describedby. Every box has aria-invalid and the fieldset data-invalid="true".',
+                            'An error under the options, announced as an alert and tied to the group with aria-describedby. Every box has aria-invalid and the fieldset data-invalid="true". One message, or a list of them, of which the first is shown; an empty list is no error.',
                     },
                     {
                         name: "required",
-                        type: "boolean",
+                        type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
                         description:
-                            "At least one option has to be ticked; the same as min 1. A group of boxes cannot say required, so while none is ticked each box that can be ticked does: required with a name (the form does not submit), aria-required without. In the markup of the server it is aria-required for both, since native required would ask for every box: a form posted before the page has run is not held, so the server that receives it checks the count.",
+                            "At least one option has to be ticked; the same as min 1. A group of boxes cannot say required, so while none is ticked each box that can be ticked does: required with a name (the form does not submit), aria-required without. In the markup of the server it is aria-required for both, since native required would ask for every box: a form posted before the page has run is not held, so the server that receives it checks the count. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
                     },
                     {
                         name: "min",
@@ -6861,19 +6925,19 @@ pushToast({
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the chips, announced as an alert and tied to the group with aria-describedby. A radio group is also marked aria-invalid; a checkbox group's role does not take it. Placed as hint is; not for a group inside a group.",
+                            "An error under the chips, announced as an alert and tied to the group with aria-describedby. A radio group is also marked aria-invalid; a checkbox group's role does not take it. Placed as hint is; not for a group inside a group. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "required",
-                        type: "boolean",
+                        type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
                         description:
-                            "For type radio: one chip has to be chosen. The group says so (aria-required); with a name the radios are required too. A checkbox group cannot say at least one and ignores it.",
+                            "For type radio: one chip has to be chosen. The group says so (aria-required); with a name the radios are required too. A checkbox group cannot say at least one and ignores it. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
                     },
                     {
                         name: "onchange",
@@ -6925,10 +6989,10 @@ pushToast({
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
-                        description: "Validation message",
+                        description: "Validation message. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "control",
@@ -7080,19 +7144,19 @@ pushToast({
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the control, announced as an alert. It marks the group aria-invalid and is tied to it with aria-describedby.",
+                            "An error under the control, announced as an alert. It marks the group aria-invalid and is tied to it with aria-describedby. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "required",
-                        type: "boolean",
+                        type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
                         description:
-                            "One of the segments has to be chosen. The group says so (aria-required); with a name the radios are required too, so the form does not submit without a choice.",
+                            "One of the segments has to be chosen. The group says so (aria-required); with a name the radios are required too, so the form does not submit without a choice. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
                     },
                     {
                         name: "onchange",
@@ -7302,10 +7366,10 @@ pushToast({
                     },
                     {
                         name: "required",
-                        type: "boolean",
+                        type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
-                        description: "Marks the field as required.",
+                        description: "Marks the field as required. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
                     },
                     {
                         name: "aria-label",
@@ -7351,11 +7415,11 @@ pushToast({
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "Error text under the field. Sets the error state.",
+                            "Error text under the field. Sets the error state. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "strings",
@@ -7477,11 +7541,11 @@ pushToast({
                     },
                     {
                         name: "required",
-                        type: "boolean",
+                        type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
                         description:
-                            "At least one choice is needed to send the form. The browser holds the form back and the field says so in strings.required.",
+                            "At least one choice is needed to send the form. The browser holds the form back and the field says so in strings.required. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
                     },
                     {
                         name: "disabled",
@@ -7540,11 +7604,11 @@ pushToast({
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: "\"\"",
                         description:
-                            "Error text under the field. Sets the error state.",
+                            "Error text under the field. Sets the error state. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "onchange",
@@ -9960,11 +10024,11 @@ pushToast({
                     },
                     {
                         name: "required",
-                        type: "boolean",
+                        type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
                         description:
-                            "Both dates are needed to send the form; there is no requiring just one. Without it, one date is a range with an open end.",
+                            "Both dates are needed to send the form; there is no requiring just one. Without it, one date is a range with an open end. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
                     },
                     {
                         name: "disabled",
@@ -9991,11 +10055,11 @@ pushToast({
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error for the range, from the app. It marks both fields invalid and is announced once; it wins over the end-before-start message.",
+                            "An error for the range, from the app. It marks both fields invalid and is announced once; it wins over the end-before-start message. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "hideLabel",

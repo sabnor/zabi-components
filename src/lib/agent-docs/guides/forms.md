@@ -128,7 +128,9 @@ A field without a `name` posts nothing.
 - While the request runs, set `loading` on the submit [Button](component:Button): it shows a spinner and ignores presses without losing focus.
 - Report the result with `pushToast({ message: "Saved.", type: "success" })` (one [Toaster](component:Toaster) mounted at the root), or an [Alert](component:Alert) above the form for an error that is not one field's.
 - For a settings page that saves on demand, [UnsavedChangesBar](component:UnsavedChangesBar) shows Save and Discard while `dirty` is true.
-- To find the first wrong field after a failed submit, look for `[aria-invalid="true"], [data-invalid="true"]`. For a group (RadioGroup, CheckboxGroup, SegmentedControl, Rating) that is the element around the inputs, which cannot take focus: scroll to it, and move focus to the chosen input in it, or else the first. [Form validation](guide:form-validation#shared-by-every-approach) has the function.
+- After a failed submit, `focusFirstInvalid(form)` from `zabi-components` moves focus to the first field that shows an error and scrolls it into view. Call it after `tick()`, when the messages are in the page. It finds a field by `[aria-invalid="true"], [data-invalid="true"]`; for a group (RadioGroup, CheckboxGroup, SegmentedControl, Rating, ChipGroup) that is the element around the options, and the chosen radio in it takes focus, or else the first option.
+- `error` takes one message or a list of them and shows the first, so what a validation library gives for a field can be passed as it is: `error={$errors.email}`.
+- `required` is the native attribute: on a form without `novalidate` the browser holds the form and shows a message of its own. `required="mark"` keeps the asterisk and `aria-required` and leaves the native attribute out, for a form whose checking is all your own.
 
 ## Ready-made
 

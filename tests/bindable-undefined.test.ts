@@ -31,6 +31,7 @@ import Collapsible from "../src/components/molecules/Collapsible.svelte";
 import ConfirmDialog from "../src/components/molecules/ConfirmDialog.svelte";
 import Drawer from "../src/components/molecules/Drawer.svelte";
 import Dropdown from "../src/components/molecules/Dropdown.svelte";
+import FileUpload from "../src/components/molecules/FileUpload.svelte";
 import ImageUpload from "../src/components/molecules/ImageUpload.svelte";
 import MapView from "../src/components/molecules/MapView.svelte";
 import MediaGrid from "../src/components/molecules/MediaGrid.svelte";
@@ -142,6 +143,7 @@ const cases: Case[] = [
     { name: "Pagination", component: Pagination, prop: "page", becomes: 1, props: { pageCount: 5 } },
     { name: "Calendar", component: Calendar, prop: "selected", becomes: null },
     { name: "ImageUpload", component: ImageUpload, prop: "value", becomes: null },
+    { name: "FileUpload", component: FileUpload, prop: "files", becomes: [], props: { label: "Outline", name: "outline" } },
     { name: "MediaGrid selected", component: MediaGrid, prop: "selected", becomes: null, props: { ...media } },
     { name: "MediaGrid selectedKeys", component: MediaGrid, prop: "selectedKeys", becomes: [], props: { ...media, multiple: true } },
     { name: "PhotoGrid selected", component: PhotoGrid, prop: "selected", becomes: null, props: { photos, selectable: "single" } },

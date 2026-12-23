@@ -3,7 +3,7 @@
     import type { HTMLAttributes } from "svelte/elements";
     import type { SizeVariant } from "../types/variants.js";
     import { cn } from "../util/cn.js";
-    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired } from "../util/field.js";
     import FieldMessages from "../atoms/FieldMessages.svelte";
     import { resetValueOf, groupBinding } from "../util/hydration.js";
     import { isRtl, radioKeyIndex } from "../util/radio-keys.js";
@@ -71,14 +71,16 @@
         /**
          * An error under the control, announced as an alert. It marks the
          * group invalid and is tied to it with `aria-describedby`.
+         * One message, or a list, of which the first is shown; an empty list is no error.
          */
-        error?: string;
+        error?: FieldError;
         /**
          * One of the segments has to be chosen. Said by the group
          * (`aria-required`); with a `name`, the radios are `required` too, so
          * the form around them does not submit without a choice.
+         * `"mark"` only says so, with `aria-required` and the asterisk where the field draws one: no native `required`, and the app does the checking.
          */
-        required?: boolean;
+        required?: FieldRequired;
         /** Called with the new value when the user picks another segment. */
         onchange?: (value: string) => void;
     };
@@ -96,11 +98,14 @@
         tone = "neutral",
         disabled = false,
         hint = "",
-        error = "",
+        error: errorGiven = "",
         required = false,
         onchange,
         ...restProps
     }: Props = $props();
+
+    /** The one message shown: `error`, or the first of a list. */
+    const error = $derived(firstFieldError(errorGiven));
 
     $effect(() => {
         if (import.meta.env?.DEV && (options.length < 2 || options.length > 6)) {
@@ -128,7 +133,7 @@
     const describedBy = $derived(fieldDescribedBy(fallbackName, status, restProps["aria-describedby"]));
     const invalid = $derived(status.variant === "error");
     // Without a name the radios belong to no form, and there is nothing to hold back.
-    const nativeRequired = $derived(required && !!name ? true : undefined);
+    const nativeRequired = $derived(required === true && !!name ? true : undefined);
 
     const enabled = $derived(
         options.filter((option) => !disabled && !option.disabled),

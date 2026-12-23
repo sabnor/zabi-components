@@ -3,7 +3,7 @@
     import type { SizeVariant } from "../types/variants.js";
     import { cn } from "../util/cn.js";
     import { isRangeReversed, DATE_RANGE_FIELD_STRINGS, type DateRange, type DateRangeFieldStrings } from "../util/date-range.js";
-    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired } from "../util/field.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { afterPress, watchPresses } from "../util/press-guard.js";
     import { generateId } from "../util/ssr-safe.js";
@@ -113,8 +113,8 @@
         hideLabel?: boolean;
         /** Help text under the fields, read out once with the group. */
         hint?: string;
-        /** An error for the range, from the app. It marks both fields invalid and is announced; it wins over the field's own words. */
-        error?: string;
+        /** An error for the range, from the app. It marks both fields invalid and is announced; it wins over the field's own words. One message, or a list, of which the first is shown; an empty list is no error. */
+        error?: FieldError;
         /** The first date as `YYYY-MM-DD`, or `""` while it is not chosen. Supports `bind:start`. */
         start?: string;
         /** The last date as `YYYY-MM-DD`, or `""` while it is not chosen. Supports `bind:end`. */
@@ -127,8 +127,8 @@
         min?: string;
         /** Latest date either can be, as `YYYY-MM-DD`. */
         max?: string;
-        /** Both dates are needed to send the form. There is no requiring just one. */
-        required?: boolean;
+        /** Both dates are needed to send the form. There is no requiring just one. `"mark"` only says so, with `aria-required` and the asterisk where the field draws one: no native `required`, and the app does the checking. */
+        required?: FieldRequired;
         disabled?: boolean;
         /** Shows the dates without letting them be changed; they are still submitted. */
         readonly?: boolean;
@@ -157,7 +157,7 @@
         label,
         hideLabel = false,
         hint = "",
-        error = "",
+        error: errorGiven = "",
         start = $bindable<Exclude<Props["start"], undefined>>(),
         end = $bindable<Exclude<Props["end"], undefined>>(),
         startName = "",
@@ -178,6 +178,9 @@
         "aria-describedby": describedBy,
         ...restProps
     }: Props = $props();
+
+    /** The one message shown: `error`, or the first of a list. */
+    const error = $derived(firstFieldError(errorGiven));
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws
@@ -263,7 +266,7 @@
     let missing = $state({ start: false, end: false });
 
     $effect(() => {
-        if (!required || disabled || readonly) {
+        if (required !== true || disabled || readonly) {
             missing.start = false;
             missing.end = false;
             return;

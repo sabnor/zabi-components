@@ -20,7 +20,7 @@
         type CodeFieldMode,
         type CodeFieldStrings,
     } from "../util/code-field.js";
-    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired, fieldRequiredState } from "../util/field.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { generateId } from "../util/ssr-safe.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
@@ -78,7 +78,8 @@
         label?: string;
         /** Keeps the label for assistive technology and takes it off the screen. */
         labelHidden?: boolean;
-        required?: boolean;
+        /** The field has to be filled in: the native `required`. `"mark"` only says so, with `aria-required` and the asterisk where the field draws one: no native `required`, and the app does the checking. */
+        required?: FieldRequired;
         disabled?: boolean;
         readonly?: boolean;
         variant?: SemanticVariant;
@@ -86,8 +87,8 @@
         message?: string;
         /** Help text under the field, read out with it. */
         hint?: string;
-        /** An error under the field. It marks the field invalid and is announced; it wins over `variant` and `message`. */
-        error?: string;
+        /** An error under the field. It marks the field invalid and is announced; it wins over `variant` and `message`. One message, or a list, of which the first is shown; an empty list is no error. */
+        error?: FieldError;
         /** Called with the code when the last place is filled by typing, pasting or autofill. It does not submit anything. */
         oncomplete?: (value: string) => void;
         /** Overrides for the built-in strings: label, description. */
@@ -119,7 +120,7 @@
         variant = "default",
         message = "",
         hint = "",
-        error = "",
+        error: errorGiven = "",
         oncomplete,
         strings,
         oninput,
@@ -128,6 +129,12 @@
         "aria-describedby": describedBy,
         ...restProps
     }: Props = $props();
+
+    /** `required` (true) is the native attribute; `"mark"` only says so. */
+    const requiredState = $derived(fieldRequiredState(required));
+
+    /** The one message shown: `error`, or the first of a list. */
+    const error = $derived(firstFieldError(errorGiven));
 
     // No fallback on a bindable prop (see Input): the default is applied here,
     // at once and whenever a parent hands back `undefined`.
@@ -309,7 +316,15 @@
 {/snippet}
 
 <div class={cn("w-full", className)}>
-    <label for={inputId} class={cn("mb-2 block text-sm font-medium text-label", labelHidden && "sr-only")}>
+    <!-- Required: the asterisk of Input, drawn by `::after` with an empty alternative text, so the name stays the words alone. -->
+    <label
+        for={inputId}
+        class={cn(
+            "mb-2 block text-sm font-medium text-label",
+            requiredState.marked && "after:ms-1 after:text-error after:content-['*'_/_'']",
+            labelHidden && "sr-only",
+        )}
+    >
         {shownLabel}
     </label>
     <div
@@ -351,7 +366,7 @@
             type="text"
             {name}
             bind:value
-            {required}
+            required={requiredState.enforced}
             {disabled}
             {readonly}
             inputmode={mode === "numeric" ? "numeric" : "text"}

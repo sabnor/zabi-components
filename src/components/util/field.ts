@@ -7,11 +7,50 @@
 
 import type { SemanticVariant } from "../types/variants.js";
 
+/**
+ * What a field's `error` prop takes: one message, or the list a validation
+ * library gives for a field (Superforms' `$errors.email`, Valibot's
+ * `flatten().nested.email`, Zod's `fieldErrors.email`).
+ *
+ * A field shows one message: the first of a list. A person corrects one
+ * thing at a time, and the rules after the first often follow from it (an
+ * empty email is also not a valid one). An empty list, an empty string and
+ * `undefined` are no error.
+ */
+export type FieldError = string | readonly string[];
+
+/** The one message a field shows for its `error`: the string, or the first message of a list that is not empty. `""` when there is none. */
+export function firstFieldError(error: FieldError | null | undefined): string {
+    if (typeof error === "string") return error;
+    if (!error) return "";
+    for (const message of error) if (message) return message;
+    return "";
+}
+
+/**
+ * What a field's `required` prop takes. `true` is the native attribute: the
+ * browser holds a form that is not `novalidate` and says so in its own
+ * words. `"mark"` only says that the field is required, with the asterisk
+ * and `aria-required="true"`, and leaves the checking to the app.
+ */
+export type FieldRequired = boolean | "mark";
+
+export interface FieldRequiredState {
+    /** The field says it is required: the asterisk and `aria-required`. */
+    marked: boolean;
+    /** The field is checked by the browser, and by the field's own messages: `required={true}` only. */
+    enforced: boolean;
+}
+
+export function fieldRequiredState(required: FieldRequired | null | undefined): FieldRequiredState {
+    return { marked: !!required, enforced: required === true };
+}
+
 export interface FieldMessageInput {
     variant?: SemanticVariant;
     message?: string;
     hint?: string;
-    error?: string;
+    error?: FieldError;
 }
 
 export interface FieldMessageState {
@@ -35,8 +74,9 @@ export function fieldMessageState({
     variant = "default",
     message = "",
     hint = "",
-    error = "",
+    error: errorGiven = "",
 }: FieldMessageInput): FieldMessageState {
+    const error = firstFieldError(errorGiven);
     const resolvedVariant: SemanticVariant = error ? "error" : variant;
     const resolvedMessage = error || message;
     return {

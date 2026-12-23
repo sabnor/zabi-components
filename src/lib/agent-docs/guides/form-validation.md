@@ -15,10 +15,10 @@ The fields themselves, their value props and which control to choose are in [For
 - **Validate on submit.** A message that appears while a person is still typing, or when they leave a field, reports a mistake they have not made yet. It also moves every field below it: a press that started on the next control can land beside it.
 - **The submit button stays enabled.** A disabled button cannot say what is missing. While the request runs, set `loading` on the [Button](component:Button): it ignores presses and keeps focus.
 - **Each message goes to its field**, through `error`. A message that belongs to no field goes in an [Alert](component:Alert) above the form.
-- **After a failed submit, the first field with a message takes focus.** Its message is read with it, since the field is described by it.
+- **After a failed submit, the first field with a message takes focus**, with `focusFirstInvalid`. Its message is tied to it with `aria-describedby`.
 - **A failed submit empties nothing.** Every value the person entered is still in its field, also after a round trip to the server.
 - **The server decides.** Rules checked in the browser are checked again by the action: a form posted without scripts, or by another client, has passed none of them.
-- **`novalidate` on the [Form](component:Form).** `required` on a field draws the asterisk and says required to a screen reader; it also makes the browser hold the form and show a message of its own. `novalidate` leaves the first and turns the second off, so an empty form reaches your validation and every message is yours.
+- **`novalidate` on the [Form](component:Form).** `required` on a field draws the asterisk and sets `aria-required`; it also makes the browser hold the form and show a message of its own. `novalidate` leaves the first and turns the second off, so an empty form reaches your validation and every message is yours.
 
 ## Which prop carries what
 
@@ -27,21 +27,22 @@ The fields themselves, their value props and which control to choose are in [For
 | `name` | A field | The key the value is posted under. A field without a `name` posts nothing. |
 | `value` | Text, choice, date and number fields | The value. One-way (`value={…}`) when the server's answer is the source; `bind:value` when a variable or a store of the page is. |
 | `checked` | Checkbox, Toggle | The same for an on or off field: `checked={…}` or `bind:checked`. |
-| `error` | A field | One message, a string. An empty string or `undefined` is no error. It sets `aria-invalid="true"`, draws the message as an alert and ties it to the control with `aria-describedby`. |
-| `hint` | A field | Help that is always shown. It stays next to an error and is read before it. |
-| `required` | A field | The asterisk and `aria-required`. It does not validate anything by itself once the Form has `novalidate`. |
+| `error` | A field | One message, or the list of messages a validation library gives for the field: the field shows the first. An empty string, an empty list and `undefined` are no error. It sets `aria-invalid="true"`, draws the message as an alert and ties it to the control with `aria-describedby`. |
+| `hint` | A field | Help that is always shown. It stays next to an error and comes before it in `aria-describedby`. |
+| `required` | A field | The asterisk and `aria-required`. It does not validate anything by itself once the Form has `novalidate`. `required="mark"` is the same without the native attribute, for a form that is not `novalidate`: see [Superforms](#superforms-with-a-zod-schema). |
+| `files` | FileUpload | The files the field holds, with `bind:files`. Set to `[]`, it empties the field. |
 | `novalidate` | Form | Turns the browser's own messages off. |
 | `enctype="multipart/form-data"` | Form | Needed for a FileUpload: without it the file's name is posted, not the file. |
 | `loading` | Button | The request is running. |
 | `onsubmit` | Form | Called with the submit event. Call `event.preventDefault()` to handle the submit in the page. |
 
-A library that gives a list of messages for each field (`string[]`) needs its first taken: `error={$errors.email?.[0]}`.
+`focusFirstInvalid(form)`, from `zabi-components`, moves focus to the first field of the form that shows an error and scrolls it into view; it returns `false` when no field shows one. A field marks its control with `aria-invalid="true"` or `data-invalid="true"`, and a group the element around its options: in a group, the chosen radio takes focus, or else its first option. Call it after `tick()`, when the messages are in the page.
 
 What a field posts is in [Forms: in a form post](guide:forms#in-a-form-post).
 
 ## Shared by every approach
 
-The options of the choice fields and the limits, used by the page and by the validation:
+The options of the choice fields, the limits and the checks, used by the page and by the validation:
 
 `src/lib/signup.ts`
 
@@ -61,35 +62,25 @@ export const TOPICS = [
     { value: "deploy", label: "Deploying" },
 ];
 
+export const MAX_NAME = 100;
+/** The longest address a mail server takes. Checked before the pattern, so a long text is turned away at once. */
+export const MAX_EMAIL = 254;
 export const MAX_TOPICS = 2;
 export const MAX_NOTES = 500;
-export const MAX_FILE_BYTES = 1024 * 1024;
-```
+/** Below the 512 KB that adapter-node takes for a whole request unless BODY_SIZE_LIMIT says otherwise. */
+export const MAX_FILE_BYTES = 256 * 1024;
 
-Moving focus to the first field with a message. A field marks its control with `aria-invalid="true"`; a group marks the element around its inputs, which cannot take focus itself:
+/** A date as a date field posts it, that is also a day of the calendar: 2025-02-30 is not. */
+export function isCalendarDate(value: string): boolean {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const date = new Date(`${value}T00:00:00Z`);
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
 
-`src/lib/focus-first-invalid.ts`
-
-```ts
-/**
- * Moves focus to the first field of the form that shows an error, and
- * scrolls it into view. Returns false when no field shows one.
- *
- * A field marks its control with aria-invalid="true". A group (RadioGroup,
- * CheckboxGroup, SegmentedControl, Rating) is marked on the element around
- * its inputs, a CheckboxGroup with data-invalid="true": that element cannot
- * take focus, so focus goes to the chosen input in it, or else the first.
- */
-export function focusFirstInvalid(form: HTMLElement): boolean {
-    const invalid = form.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid="true"]');
-    if (!invalid) return false;
-    const target = invalid.matches("input, select, textarea, button")
-        ? invalid
-        : (invalid.querySelector<HTMLElement>("input:checked:enabled") ?? invalid.querySelector<HTMLElement>("input:enabled, button:enabled"));
-    if (!target) return false;
-    target.focus({ preventScroll: true });
-    target.scrollIntoView({ block: "center" });
-    return true;
+/** Whether the file starts as a PDF does. The type a browser sends with a file is the sender's word for it. */
+export async function isPdf(file: File): Promise<boolean> {
+    const start = new Uint8Array(await file.slice(0, 5).arrayBuffer());
+    return String.fromCharCode(...start) === "%PDF-";
 }
 ```
 
@@ -101,7 +92,7 @@ Nothing to install. The action reads the posted form, and on a failure returns t
 
 ```ts
 import { fail } from "@sveltejs/kit";
-import { MAX_FILE_BYTES, MAX_NOTES, MAX_TOPICS, SESSIONS, TOPICS } from "$lib/signup";
+import { MAX_EMAIL, MAX_FILE_BYTES, MAX_NAME, MAX_NOTES, MAX_TOPICS, SESSIONS, TOPICS, isCalendarDate, isPdf } from "$lib/signup";
 import type { Actions } from "./$types";
 
 type Field = "name" | "email" | "session" | "topics" | "date" | "notes" | "outline" | "terms";
@@ -117,25 +108,30 @@ export const actions: Actions = {
             name: text("name"),
             email: text("email"),
             session: text("session"),
-            topics: data.getAll("topics").map(String),
+            // Each topic once, whatever was posted.
+            topics: [...new Set(data.getAll("topics").map(String))],
             date: text("date"),
-            notes: text("notes"),
+            // A browser posts a line break as CR LF; the field counts it as one character.
+            notes: text("notes").replace(/\r\n/g, "\n"),
             terms: data.get("terms") === "on",
         };
 
         const errors: Partial<Record<Field, string>> = {};
         if (!values.name) errors.name = "Enter your name.";
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) errors.email = "Enter an email address, for example ada@example.com.";
+        else if (values.name.length > MAX_NAME) errors.name = `Use ${MAX_NAME} characters or fewer.`;
+        // The length first: the pattern is slow on a text of many thousand characters.
+        if (values.email.length > MAX_EMAIL || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email))
+            errors.email = "Enter an email address, for example ada@example.com.";
         if (!SESSIONS.some((session) => session.value === values.session)) errors.session = "Choose a session.";
         if (values.topics.length < 1) errors.topics = "Choose at least one topic.";
         else if (values.topics.length > MAX_TOPICS || values.topics.some((topic) => !TOPICS.some((known) => known.value === topic)))
-            errors.topics = `Choose up to ${MAX_TOPICS} topics from the list.`;
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(values.date) || Number.isNaN(Date.parse(values.date))) errors.date = "Choose a date.";
+            errors.topics = `Choose up to ${MAX_TOPICS} topics.`;
+        if (!isCalendarDate(values.date)) errors.date = "Choose a date.";
         if (values.notes.length > MAX_NOTES) errors.notes = `Use ${MAX_NOTES} characters or fewer.`;
         // An empty file input posts a File with no name and no bytes.
         if (outline instanceof File && outline.size > 0) {
-            if (outline.type !== "application/pdf") errors.outline = "Attach a PDF file.";
-            else if (outline.size > MAX_FILE_BYTES) errors.outline = "Attach a file of 1 MB or less.";
+            if (outline.size > MAX_FILE_BYTES) errors.outline = "Attach a file of 256 KB or less.";
+            else if (!(await isPdf(outline))) errors.outline = "Attach a PDF file.";
         }
         if (!values.terms) errors.terms = "Accept the terms to sign up.";
 
@@ -153,8 +149,7 @@ export const actions: Actions = {
 <script lang="ts">
     import { enhance } from "$app/forms";
     import { tick } from "svelte";
-    import { Alert, Button, Checkbox, CheckboxGroup, DateField, FileUpload, Form, Input, Select, Textarea } from "zabi-components";
-    import { focusFirstInvalid } from "$lib/focus-first-invalid";
+    import { Alert, Button, Checkbox, CheckboxGroup, DateField, FileUpload, Form, Input, Select, Textarea, focusFirstInvalid } from "zabi-components";
     import { MAX_NOTES, MAX_TOPICS, SESSIONS, TOPICS } from "$lib/signup";
     import type { PageProps, SubmitFunction } from "./$types";
 
@@ -215,18 +210,23 @@ export const actions: Actions = {
         value={form?.values?.notes ?? ""}
         error={form?.errors?.notes}
     />
-    <FileUpload label="Talk outline" name="outline" accept="application/pdf" hint="A PDF of 1 MB or less. Not required." error={form?.errors?.outline} />
+    <FileUpload label="Talk outline" name="outline" accept="application/pdf" hint="A PDF of 256 KB or less." error={form?.errors?.outline} />
     <Checkbox label="I accept the workshop terms" name="terms" checked={form?.values?.terms ?? false} error={form?.errors?.terms} />
     <Button type="submit" loading={sending}>Sign up</Button>
 </Form>
 ```
 
 - **The values are passed one-way**, `value={form?.values?.name ?? ""}`. The action's answer is the source: the page rendered after a failed post, with scripts or without, has every value in it. Each field still keeps what is typed into it.
-- **`enhance` is attached, not written as `use:enhance`.** [Form](component:Form) is a component, and an action cannot be put on a component; an attachment is passed on to the `<form>` element. In SvelteKit 3 `enhance` is an attachment itself: `{@attach enhance(submit)}`.
+- **`enhance` is attached, not written as `use:enhance`.** [Form](component:Form) is a component, and an action cannot be put on a component; an attachment is passed on to the `<form>` element. On SvelteKit 3 the line above works as written; `enhance` can also be attached directly there, `{@attach enhance(submit)}`, which is the form SvelteKit 3 asks for in a development build.
 - **`update()` applies the result.** After a failure it leaves the fields alone; after a success it resets the form. Focus moves after `tick()`, when the messages are in the page.
 - **Without scripts** the browser posts the form and the server renders the page again, with the messages and the values. Focus is the browser's then: it starts at the top of the page.
 - **A file cannot be sent back.** With scripts the chosen file stays in the FileUpload after a failure. Without scripts the page is new, and the file is chosen again.
 - **A ticked Checkbox is posted as `on`**, and not at all when it is not ticked: `data.get("terms") === "on"`.
+- **The length is checked before the pattern.** The pattern for an address takes time that grows with the square of the length on a text with no `@` in the right place, and the field is as long as the sender makes it.
+- **A date is a day of the calendar.** `Date.parse` takes 2025-02-30 and moves it into March; `isCalendarDate` writes the date back out and compares.
+- **A PDF is told by its first bytes.** The type that comes with a file is what the sender says it is; `isPdf` reads the start of the file.
+- **What was posted is put in order first**: each topic once, and a line break in the notes as one character. A browser posts it as two (CR LF), so a text that fits the field's `maxlength` would be over the limit.
+- **A file of 256 KB or less.** The server that `adapter-node` builds takes a request of 512 KB at most. A larger one does not reach the checks of the action: this route answers it with 413 and an error page, and the Superforms route with 400 and the form, empty and with no message. To take larger files, raise `MAX_FILE_BYTES` and start the server with `BODY_SIZE_LIMIT` set above it, for example `BODY_SIZE_LIMIT=2M`.
 
 ## Superforms with a Zod schema
 
@@ -240,22 +240,34 @@ The schema holds the rules and the messages, and types the data:
 
 ```ts
 import { z } from "zod";
-import { MAX_FILE_BYTES, MAX_NOTES, MAX_TOPICS } from "./signup";
+import { MAX_EMAIL, MAX_FILE_BYTES, MAX_NAME, MAX_NOTES, MAX_TOPICS, TOPICS } from "./signup";
+
+const EMAIL = "Enter an email address, for example ada@example.com.";
+const UP_TO = `Choose up to ${MAX_TOPICS} topics.`;
 
 /** One schema for the server action and for the browser. The messages are what the fields show. */
 export const signupSchema = z.object({
-    name: z.string().trim().min(1, "Enter your name."),
-    email: z.email("Enter an email address, for example ada@example.com."),
+    name: z.string().trim().min(1, "Enter your name.").max(MAX_NAME, `Use ${MAX_NAME} characters or fewer.`),
+    email: z.email(EMAIL).max(MAX_EMAIL, EMAIL),
     // Superforms starts an enum at its first value. This default starts the Select empty; "" still fails the enum.
     session: z.enum(["morning", "afternoon", "evening"], "Choose a session.").default("" as "morning"),
     topics: z
-        .array(z.enum(["runes", "forms", "testing", "deploy"]))
+        .array(z.string())
+        // Each topic once, whatever was posted.
+        .overwrite((topics) => [...new Set(topics)])
         .min(1, "Choose at least one topic.")
-        .max(MAX_TOPICS, `Choose up to ${MAX_TOPICS} topics.`),
+        .max(MAX_TOPICS, UP_TO)
+        .refine((topics) => topics.every((topic) => TOPICS.some((known) => known.value === topic)), UP_TO),
     date: z.iso.date("Choose a date."),
-    notes: z.string().trim().max(MAX_NOTES, `Use ${MAX_NOTES} characters or fewer.`),
+    notes: z
+        .string()
+        .trim()
+        // A browser posts a line break as CR LF; the field counts it as one character.
+        .overwrite((notes) => notes.replace(/\r\n/g, "\n"))
+        .max(MAX_NOTES, `Use ${MAX_NOTES} characters or fewer.`),
     terms: z.boolean().refine((accepted) => accepted, "Accept the terms to sign up."),
-    outline: z.file().mime("application/pdf", "Attach a PDF file.").max(MAX_FILE_BYTES, "Attach a file of 1 MB or less.").optional(),
+    // The type is what the browser says the file is. The action reads the file's first bytes as well.
+    outline: z.file().max(MAX_FILE_BYTES, "Attach a file of 256 KB or less.").mime("application/pdf", "Attach a PDF file.").optional(),
 });
 
 export type Signup = z.infer<typeof signupSchema>;
@@ -264,8 +276,9 @@ export type Signup = z.infer<typeof signupSchema>;
 `src/routes/superforms/+page.server.ts`
 
 ```ts
-import { fail, message, superValidate } from "sveltekit-superforms";
+import { fail, message, setError, superValidate } from "sveltekit-superforms";
 import { zod4 } from "sveltekit-superforms/adapters";
+import { isPdf } from "$lib/signup";
 import { signupSchema } from "$lib/signup-schema";
 import type { Actions, PageServerLoad } from "./$types";
 
@@ -276,6 +289,8 @@ export const load: PageServerLoad = async () => {
 export const actions: Actions = {
     default: async ({ request }) => {
         const form = await superValidate(request, zod4(signupSchema));
+        // The schema goes by the type the browser sent with the file; the first bytes say what it is.
+        if (form.data.outline && !form.errors.outline && !(await isPdf(form.data.outline))) setError(form, "outline", "Attach a PDF file.");
         // `fail` from Superforms, not from SvelteKit: it leaves the File out of what goes back.
         if (!form.valid) return fail(400, { form });
 
@@ -307,7 +322,7 @@ export const actions: Actions = {
 {/if}
 
 <Form novalidate enctype="multipart/form-data" {@attach fromAction(enhance)}>
-    <Input label="Name" name="name" autocomplete="name" required bind:value={$form.name} error={$errors.name?.[0]} />
+    <Input label="Name" name="name" autocomplete="name" required bind:value={$form.name} error={$errors.name} />
     <Input
         label="Email"
         name="email"
@@ -316,9 +331,9 @@ export const actions: Actions = {
         required
         hint="The joining instructions are sent here."
         bind:value={$form.email}
-        error={$errors.email?.[0]}
+        error={$errors.email}
     />
-    <Select label="Session" name="session" required options={SESSIONS} bind:value={$form.session} error={$errors.session?.[0]} />
+    <Select label="Session" name="session" required options={SESSIONS} bind:value={$form.session} error={$errors.session} />
     <CheckboxGroup
         legend="Topics"
         name="topics"
@@ -327,23 +342,24 @@ export const actions: Actions = {
         max={MAX_TOPICS}
         hint="Choose one or two."
         bind:value={$form.topics}
-        error={$errors.topics?._errors?.[0]}
+        error={$errors.topics?._errors}
     />
-    <DateField label="Date" name="date" required bind:value={$form.date} error={$errors.date?.[0]} />
-    <Textarea label="Anything we should know" name="notes" rows={3} maxlength={MAX_NOTES} bind:value={$form.notes} error={$errors.notes?.[0]} />
-    <FileUpload label="Talk outline" name="outline" accept="application/pdf" hint="A PDF of 1 MB or less. Not required." error={$errors.outline?.[0]} />
-    <Checkbox label="I accept the workshop terms" name="terms" bind:checked={$form.terms} error={$errors.terms?.[0]} />
+    <DateField label="Date" name="date" required bind:value={$form.date} error={$errors.date} />
+    <Textarea label="Anything we should know" name="notes" rows={3} maxlength={MAX_NOTES} bind:value={$form.notes} error={$errors.notes} />
+    <FileUpload label="Talk outline" name="outline" accept="application/pdf" hint="A PDF of 256 KB or less." error={$errors.outline} />
+    <Checkbox label="I accept the workshop terms" name="terms" bind:checked={$form.terms} error={$errors.terms} />
     <Button type="submit" loading={$submitting}>Sign up</Button>
 </Form>
 ```
 
-- **`$errors` holds a list for each field**: take the first, `$errors.email?.[0]`. For a field whose value is an array, the messages about the array itself are in `_errors`: `$errors.topics?._errors?.[0]`.
+- **`$errors` holds a list for each field**, and `error` takes it: `error={$errors.email}`. The field shows the first. For a field whose value is an array, the messages about the array itself are in `_errors`: `$errors.topics?._errors`.
 - **Superforms moves focus itself.** After a failed submit it looks for `[aria-invalid="true"], [data-invalid]`, which is how the fields mark themselves, scrolls to the first and focuses it. On a phone it scrolls and does not focus, so the keyboard does not cover the message.
 - **Its `enhance` is an action**, so it goes through `fromAction` to reach the `<form>` inside Form.
 - **Keep `name` on every field.** Superforms posts the form as the browser would, with scripts and without; the bindings keep `$form` and the fields the same.
 - **A select starts empty by a default.** Superforms starts an enum at its first value, which would choose the first session for the person. The default `""` is not one of the values, so it shows the placeholder and fails the schema until a session is chosen.
 - **`fail` comes from Superforms when the form has a file.** A file cannot be sent back to the page, and its `fail` leaves it out.
-- **Its client-side `validators` do not run on a form with `novalidate`.** This form is validated by the action, as the one above is.
+- **Its client-side `validators` do not run on a form with `novalidate`.** This form is validated by the action, as the one above is. To validate in the browser as well, before the post, pass `validators: zod4Client(signupSchema)` and `validationMethod: "onsubmit"` to `superForm`, take `novalidate` off the Form and write `required="mark"` where the fields have `required`: the asterisk and `aria-required` stay, and with no native `required` the browser holds nothing. An Input with `type="email"` is still checked by the browser on such a form; `type="text"` with `inputmode="email"` is not. This page was run that way too: an empty form showed the same messages and posted nothing.
+- **The action reads the file's first bytes** after the schema has passed it, and adds its message with `setError`. The schema goes by the type sent with the file, which it can also do in the browser.
 - **A ticked Checkbox is `true`** in a `z.boolean()`: it is posted as `on`.
 
 ## In the browser, with a Valibot schema
@@ -358,23 +374,26 @@ For a form with no action behind it. It needs scripts: without them the browser 
 
 ```ts
 import * as v from "valibot";
-import { MAX_FILE_BYTES, MAX_NOTES, MAX_TOPICS } from "./signup";
+import { MAX_EMAIL, MAX_FILE_BYTES, MAX_NAME, MAX_NOTES, MAX_TOPICS, isCalendarDate } from "./signup";
+
+const EMAIL = "Enter an email address, for example ada@example.com.";
 
 /** The messages are what the fields show. */
 export const signupSchema = v.object({
-    name: v.pipe(v.string(), v.trim(), v.nonEmpty("Enter your name.")),
-    email: v.pipe(v.string(), v.trim(), v.email("Enter an email address, for example ada@example.com.")),
+    name: v.pipe(v.string(), v.trim(), v.nonEmpty("Enter your name."), v.maxLength(MAX_NAME, `Use ${MAX_NAME} characters or fewer.`)),
+    email: v.pipe(v.string(), v.trim(), v.maxLength(MAX_EMAIL, EMAIL), v.email(EMAIL)),
     session: v.picklist(["morning", "afternoon", "evening"], "Choose a session."),
     topics: v.pipe(
-        v.array(v.picklist(["runes", "forms", "testing", "deploy"])),
+        v.array(v.picklist(["runes", "forms", "testing", "deploy"], `Choose up to ${MAX_TOPICS} topics.`)),
         v.minLength(1, "Choose at least one topic."),
         v.maxLength(MAX_TOPICS, `Choose up to ${MAX_TOPICS} topics.`),
     ),
-    date: v.pipe(v.string(), v.isoDate("Choose a date.")),
+    // isoDate goes by the shape alone and takes 2025-02-30.
+    date: v.pipe(v.string(), v.check(isCalendarDate, "Choose a date.")),
     notes: v.pipe(v.string(), v.trim(), v.maxLength(MAX_NOTES, `Use ${MAX_NOTES} characters or fewer.`)),
     terms: v.literal(true, "Accept the terms to sign up."),
     outline: v.optional(
-        v.pipe(v.file(), v.mimeType(["application/pdf"], "Attach a PDF file."), v.maxSize(MAX_FILE_BYTES, "Attach a file of 1 MB or less.")),
+        v.pipe(v.file(), v.maxSize(MAX_FILE_BYTES, "Attach a file of 256 KB or less."), v.mimeType(["application/pdf"], "Attach a PDF file.")),
     ),
 });
 
@@ -387,28 +406,27 @@ export type Signup = v.InferOutput<typeof signupSchema>;
 <script lang="ts">
     import { tick } from "svelte";
     import * as v from "valibot";
-    import { Alert, Button, Checkbox, CheckboxGroup, DateField, FileUpload, Form, Input, Select, Textarea } from "zabi-components";
-    import { focusFirstInvalid } from "$lib/focus-first-invalid";
+    import { Alert, Button, Checkbox, CheckboxGroup, DateField, FileUpload, Form, Input, Select, Textarea, focusFirstInvalid } from "zabi-components";
     import { MAX_NOTES, MAX_TOPICS, SESSIONS, TOPICS } from "$lib/signup";
     import { signupSchema, type Signup } from "$lib/signup-valibot";
 
-    const empty = () => ({ name: "", email: "", session: "", topics: [] as string[], date: "", notes: "", terms: false, outline: undefined as File | undefined });
+    const empty = () => ({ name: "", email: "", session: "", topics: [] as string[], date: "", notes: "", terms: false });
 
     let values = $state(empty());
-    let errors = $state<Partial<Record<keyof Signup, string>>>({});
+    let files = $state<File[]>([]);
+    let errors = $state<Partial<Record<keyof Signup, string[]>>>({});
     let saved = $state<Signup>();
-    let upload = $state<FileUpload>();
 
     async function submit(event: SubmitEvent) {
         event.preventDefault();
+        // Read before the await: currentTarget is null after it.
         const form = event.currentTarget as HTMLFormElement;
-        const result = v.safeParse(signupSchema, values);
+        const result = v.safeParse(signupSchema, { ...values, outline: files[0] });
 
         if (!result.success) {
             saved = undefined;
-            // One message for each field: the first the schema gives.
-            const nested = v.flatten<typeof signupSchema>(result.issues).nested ?? {};
-            errors = Object.fromEntries(Object.entries(nested).map(([field, messages]) => [field.split(".")[0], messages?.[0]]));
+            // Every message of each field; the field shows the first.
+            errors = v.flatten<typeof signupSchema>(result.issues).nested ?? {};
             // The messages are in the page after the next update; then the first field that has one takes focus.
             await tick();
             focusFirstInvalid(form);
@@ -419,7 +437,7 @@ export type Signup = v.InferOutput<typeof signupSchema>;
         errors = {};
         saved = result.output;
         values = empty();
-        upload?.clear();
+        files = [];
     }
 </script>
 
@@ -455,25 +473,18 @@ export type Signup = v.InferOutput<typeof signupSchema>;
     />
     <DateField label="Date" name="date" required bind:value={values.date} error={errors.date} />
     <Textarea label="Anything we should know" name="notes" rows={3} maxlength={MAX_NOTES} bind:value={values.notes} error={errors.notes} />
-    <FileUpload
-        bind:this={upload}
-        label="Talk outline"
-        name="outline"
-        accept="application/pdf"
-        hint="A PDF of 1 MB or less. Not required."
-        error={errors.outline}
-        onfiles={(files) => (values.outline = files[0])}
-    />
+    <FileUpload label="Talk outline" name="outline" accept="application/pdf" hint="A PDF of 256 KB or less." bind:files error={errors.outline} />
     <Checkbox label="I accept the workshop terms" name="terms" bind:checked={values.terms} error={errors.terms} />
     <Button type="submit">Sign up</Button>
 </Form>
 ```
 
 - **The values are bound**, `bind:value` and `bind:checked`, to one object the schema reads on submit.
-- **`flatten` gives a list of messages for each path.** A path into an array (`topics.0`) is folded onto its field.
-- **FileUpload reports a choice through `onfiles`**; it has no value to bind. `clear()`, reached with `bind:this`, empties it when the form is reset from code.
+- **`flatten` gives a list of messages for each field**, which is what `error` takes.
+- **The file is bound**, `bind:files`, and set to `[]` with the other values after a success.
+- **`event.currentTarget` is read before the `await`.** It is `null` once the event has been handled.
 - **The endpoint that receives the data validates it again**, with the same schema if it is yours.
 
 ## What this was run with
 
-`zabi-components` 10.0.0, `svelte` 5.63.0, `@sveltejs/kit` 2.70.4 and 3.7.0, `tailwindcss` 4.3.5, `sveltekit-superforms` 3.1.0, `zod` 4.6.7, `valibot` 1.6.0. In an app created with SvelteKit 3 the alias `$lib` is `#lib`, and an import through it names the file with its extension: `#lib/signup.ts`.
+`zabi-components` 10.0.0, `svelte` 5.63.0, `@sveltejs/kit` 2.70.4 and 3.7.0, `tailwindcss` 4.3.5, `sveltekit-superforms` 3.1.0, `zod` 4.6.7, `valibot` 1.6.0. In an app created with SvelteKit 3 the alias `$lib` is `#lib`, and an import through it names the file with its extension: `#lib/signup.ts`. Nothing else was changed for it.

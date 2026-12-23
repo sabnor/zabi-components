@@ -65,6 +65,8 @@ const exported = [...new Set(["index.ts", "atoms/index.ts", "molecules/index.ts"
 
 /** Fenced code blocks of a Markdown text. */
 const fences = (markdown: string) => [...markdown.matchAll(/```[^\n]*\n([\s\S]*?)```/g)].map((match) => match[1]);
+/** The same, each with the language its fence names. */
+const fencedBlocks = (markdown: string) => [...markdown.matchAll(/```([^\n]*)\n([\s\S]*?)```/g)].map((match) => ({ language: match[1].trim(), code: match[2] }));
 const withoutFences = (markdown: string) => markdown.replace(/```[\s\S]*?```/g, "");
 
 /** The heading ids GitHub and npm give a Markdown file. */
@@ -87,6 +89,27 @@ const ATTRIBUTE = new RegExp(String.raw`(?:^|\s)(?:(bind:)?([A-Za-z][\w-]*)(?:=(
 /** What a component that passes the rest on takes besides its own props: the element's attributes. */
 const ELEMENT_ATTRIBUTE =
     /^(aria-[a-z]+|data-[a-z-]+|on[a-z]+|id|type|placeholder|disabled|name|autocomplete|style|role|title|href|tabindex|required|value|min|max|step|inputmode|rows|maxlength|lang|dir|for|target|rel|pattern|readonly|enctype)$/;
+
+/**
+ * The names written as a component tag in a block of code: `<Name …>`.
+ *
+ * A type argument reads the same (`$state<Signup>()`,
+ * `querySelector<HTMLElement>(…)`), and follows a word, `$` or `.`. Such a
+ * match is passed over only where it is script: inside `<script>` of a
+ * Svelte block, or anywhere in a TypeScript or JavaScript block. In markup
+ * it is a tag whatever comes before it, so `text<Inptu />` is still read.
+ */
+function componentTags(code: string, language: string): string[] {
+    const allScript = /^(ts|js|typescript|javascript)$/.test(language);
+    const scripts = [...code.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/g)].map((match) => [match.index, match.index + match[0].length] as const);
+    const inScript = (index: number) => allScript || scripts.some(([from, to]) => index >= from && index < to);
+    const names: string[] = [];
+    for (const tag of code.matchAll(TAG)) {
+        if (inScript(tag.index) && /[\w$.]/.test(code[tag.index - 1] ?? "")) continue;
+        names.push(tag[1]);
+    }
+    return names;
+}
 
 /** Each attribute on a known component in the code that is not a prop of it, or is bound and not bindable. */
 function wrongAttributes(code: string): string[] {
@@ -459,18 +482,36 @@ describe("the guides", () => {
         const wrong: string[] = [];
         let tags = 0;
         for (const guide of [...guides, { slug: ENTRY_FILE, body: files[ENTRY_FILE] }]) {
-            for (const block of fences(guide.body)) {
-                for (const tag of block.matchAll(TAG)) {
-                    // A type argument in a script (`$state<Signup>()`, `querySelector<HTMLElement>(…)`) follows a name; a tag does not.
-                    if (/[\w$.]/.test(block[tag.index - 1] ?? "")) continue;
+            for (const { language, code } of fencedBlocks(guide.body)) {
+                for (const name of componentTags(code, language)) {
                     tags += 1;
-                    if (!byName.has(tag[1])) wrong.push(`${guide.slug}: <${tag[1]}> is not a component`);
+                    if (!byName.has(name)) wrong.push(`${guide.slug}: <${name}> is not a component`);
                 }
-                for (const problem of wrongAttributes(block)) wrong.push(`${guide.slug}: ${problem}`);
+                for (const problem of wrongAttributes(code)) wrong.push(`${guide.slug}: ${problem}`);
             }
         }
         expect(tags).toBeGreaterThan(20);
         expect(wrong).toEqual([]);
+    });
+
+    it("a type argument is passed over in script only: a misspelt tag in markup is read whatever is before it", () => {
+        const svelte = [
+            '<script lang="ts">',
+            "    let saved = $state<Signup>();",
+            "    const first = form.querySelector<HTMLElement>('input');",
+            "</script>",
+            "",
+            "<p>Name<Inptu label=\"Name\" /></p>",
+            "{#if open}<Buton>Save</Buton>{/if}",
+            "<p>Total: $<Badg>3</Badg> items.<Chp>New</Chp></p>",
+        ].join("\n");
+        expect(componentTags(svelte, "svelte")).toEqual(["Inptu", "Buton", "Badg", "Chp"]);
+        // The same in a block with no script at all.
+        expect(componentTags("<p>Name<Inptu /></p>", "svelte")).toEqual(["Inptu"]);
+        // A TypeScript block is script throughout.
+        expect(componentTags("const first = form.querySelector<HTMLElement>('input');\nlet saved = $state<Signup>();", "ts")).toEqual([]);
+        // A tag at the start of a line of script is not a type argument: it is still read.
+        expect(componentTags('<script lang="ts">\n    const a = 1;\n</script>\n<Input label="Name" />', "svelte")).toEqual(["Input"]);
     });
 
     it("a component a guide links to exists, and so does a guide", () => {

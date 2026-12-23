@@ -1,4 +1,5 @@
 <script lang="ts">
+    import type { FieldError, FieldRequired } from "../util/field.js";
     import type { HTMLInputAttributes } from "svelte/elements";
     import type { SizeVariant } from "../types/variants.js";
     import type { DateFieldStrings } from "../util/temporal-field.js";
@@ -56,15 +57,16 @@
         hideLabel?: boolean;
         /** Help text under the field, read out with it. */
         hint?: string;
-        /** An error under the field. It marks the field invalid and is announced. */
-        error?: string;
+        /** An error under the field. It marks the field invalid and is announced. One message, or a list, of which the first is shown; an empty list is no error. */
+        error?: FieldError;
         /** Earliest date that can be picked, as `YYYY-MM-DD`. */
         min?: string;
         /** Latest date that can be picked, as `YYYY-MM-DD`. */
         max?: string;
         /** Steps between dates that can be picked, in days. */
         step?: number | "any";
-        required?: boolean;
+        /** The field has to be filled in: the native `required`. `"mark"` only says so, with `aria-required` and the asterisk where the field draws one: no native `required`, and the app does the checking. */
+        required?: FieldRequired;
         disabled?: boolean;
         /** Shows the value without letting it be changed; it is still submitted. */
         readonly?: boolean;

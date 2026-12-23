@@ -1,4 +1,5 @@
 <script lang="ts">
+    import type { FieldError } from "../util/field.js";
     import type { Snippet } from "svelte";
     import type { HTMLInputAttributes } from "svelte/elements";
     import type { SemanticVariant } from "../types/variants.js";
@@ -57,8 +58,8 @@
         message?: string;
         /** Help text under the control, read out with it. */
         hint?: string;
-        /** An error under the control. It marks the input invalid and is announced; it wins over `variant` and `message`. */
-        error?: string;
+        /** An error under the control. It marks the input invalid and is announced; it wins over `variant` and `message`. One message, or a list, of which the first is shown; an empty list is no error. */
+        error?: FieldError;
     };
 
     let {

@@ -1,4 +1,5 @@
 <script lang="ts" generics="T extends ComboboxItem">
+    import type { FieldError, FieldRequired } from "../util/field.js";
     import { onDestroy, type Snippet } from "svelte";
     import type { HTMLInputAttributes } from "svelte/elements";
     import type { SemanticVariant, SizeVariant } from "../types/variants.js";
@@ -43,14 +44,16 @@
         label?: string;
         placeholder?: string;
         disabled?: boolean;
-        required?: boolean;
+        /** The field has to be filled in: the native `required`. `"mark"` only says so, with `aria-required` and the asterisk where the field draws one: no native `required`, and the app does the checking. */
+        required?: FieldRequired;
         "aria-label"?: string;
         "aria-describedby"?: string | null;
         size?: SizeVariant;
         variant?: SemanticVariant;
         message?: string;
         hint?: string;
-        error?: string;
+        /** An error under the field. One message, or a list, of which the first is shown; an empty list is no error. */
+        error?: FieldError;
         strings?: Partial<ComboboxStrings>;
         /**
          * The list opens in the browser's top layer, so no transformed, animated

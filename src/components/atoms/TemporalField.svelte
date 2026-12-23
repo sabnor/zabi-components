@@ -7,6 +7,7 @@
 </script>
 
 <script lang="ts">
+    import type { FieldError, FieldRequired } from "../util/field.js";
     import CalendarIcon from "@lucide/svelte/icons/calendar";
     import Clock from "@lucide/svelte/icons/clock";
     import { onMount, tick } from "svelte";
@@ -88,11 +89,13 @@
         label?: string;
         hideLabel?: boolean;
         hint?: string;
-        error?: string;
+        /** An error under the field. One message, or a list, of which the first is shown; an empty list is no error. */
+        error?: FieldError;
         min?: string;
         max?: string;
         step?: number | "any";
-        required?: boolean;
+        /** The field has to be filled in: the native `required`. `"mark"` only says so, with `aria-required` and the asterisk where the field draws one: no native `required`, and the app does the checking. */
+        required?: FieldRequired;
         disabled?: boolean;
         readonly?: boolean;
         size?: SizeVariant;
