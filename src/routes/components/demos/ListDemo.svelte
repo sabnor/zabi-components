@@ -2,7 +2,10 @@
     import Bell from "@lucide/svelte/icons/bell";
     import CreditCard from "@lucide/svelte/icons/credit-card";
     import Shield from "@lucide/svelte/icons/shield";
+    import Trash2 from "@lucide/svelte/icons/trash-2";
     import Badge from "../../../components/atoms/Badge.svelte";
+    import IconButton from "../../../components/atoms/IconButton.svelte";
+    import Toggle from "../../../components/atoms/Toggle.svelte";
     import List from "../../../components/atoms/List.svelte";
     import { ListItem } from "../../../components/atoms/index.js";
     import type { ListItemData } from "../../../components/atoms/ListItem.svelte";
@@ -11,6 +14,16 @@
     let { exampleIndex }: DemoRendererProps = $props();
 
     let opened = $state("nothing yet");
+
+    const posts = [
+        { id: "rent", label: "Rent", description: "Due on the 1st", href: "/components/List", amount: "9 500 kr" },
+        { id: "power", label: "Electricity", description: "Due on the 15th", href: "/components/List", amount: "640 kr" },
+    ];
+    let paid = $state<string[]>(["rent"]);
+    let removed = $state("nothing yet");
+    function togglePaid(id: string) {
+        paid = paid.includes(id) ? paid.filter((item) => item !== id) : [...paid, id];
+    }
 
     const basicItems: ListItemData[] = [
         { id: "notifications", label: "Notifications" },
@@ -129,12 +142,48 @@
         </div>
     </div>
 {:else if exampleIndex === 3}
+    <!-- A row that opens something, with two controls of its own beside it.
+    They are next to the row's link, not inside it: a control inside a link
+    or a button is not valid, and a press on it would also open the row. -->
+    <div class="w-full space-y-2">
+        <ul class="list-group" role="list" aria-label="Budget posts">
+            {#each posts as post (post.id)}
+                <li>
+                    <ListItem item={post}>
+                        {#snippet trailing()}
+                            <span class="text-sm font-medium tabular-nums text-headline">{post.amount}</span>
+                        {/snippet}
+                        {#snippet actions()}
+                            <Toggle
+                                checked={paid.includes(post.id)}
+                                onchange={() => togglePaid(post.id)}
+                                aria-label={`${post.label} paid`}
+                            />
+                            <IconButton
+                                label={`Remove ${post.label}`}
+                                variant="ghost"
+                                size="sm"
+                                onclick={() => (removed = post.label)}
+                            >
+                                <Trash2 size={16} aria-hidden="true" />
+                            </IconButton>
+                        {/snippet}
+                    </ListItem>
+                </li>
+            {/each}
+        </ul>
+        <p class="text-sm text-description">
+            Paid: <span data-testid="list-demo-paid">{paid.length}</span> of {posts.length}. Last removed:
+            <span data-testid="list-demo-removed">{removed}</span>
+        </p>
+    </div>
+{:else if exampleIndex === 4}
     <div class="w-full">
         <div class="list-group">
             <List items={accountItems} aria-label="Account settings" />
         </div>
     </div>
-{:else if exampleIndex === 4}
+{:else if exampleIndex === 5}
     <ul class="list-group" role="list" aria-label="Plans">
         <li>
             <ListItem item={planItem}>
@@ -144,7 +193,7 @@
             </ListItem>
         </li>
     </ul>
-{:else if exampleIndex === 5}
+{:else if exampleIndex === 6}
     <ul class="list-group" role="list" aria-label="Recent invoices">
         <li>
             <ListItem item={invoiceItem}>
@@ -156,7 +205,7 @@
             </ListItem>
         </li>
     </ul>
-{:else if exampleIndex === 6}
+{:else if exampleIndex === 7}
     <div class="w-full">
         <div class="list-group">
             <List

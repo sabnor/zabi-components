@@ -1161,6 +1161,40 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
   aria-label="Options"
 />`,
                     },
+                    {
+                        title: "A row that opens, with actions beside it",
+                        description:
+                            "ListItem takes an actions snippet for controls of the row's own: a switch, a remove button. They sit beside the row's link or button, never inside it, so each is its own Tab stop after the row and a press on one does not open the row. Name each for its row.",
+                        code: `<script lang="ts">
+  import { IconButton, ListItem, Toggle } from "zabi-components";
+  import Trash2 from "@lucide/svelte/icons/trash-2";
+
+  let posts = $state([
+    { id: "rent", label: "Rent", description: "Due on the 1st", href: "/budget/rent", paid: true },
+    { id: "power", label: "Electricity", description: "Due on the 15th", href: "/budget/power", paid: false },
+  ]);
+</script>
+
+<ul class="list-group" role="list" aria-label="Budget posts">
+  {#each posts as post (post.id)}
+    <li>
+      <ListItem item={post}>
+        {#snippet actions()}
+          <Toggle bind:checked={post.paid} aria-label={\`\${post.label} paid\`} />
+          <IconButton
+            label={\`Remove \${post.label}\`}
+            variant="ghost"
+            size="sm"
+            onclick={() => (posts = posts.filter((item) => item.id !== post.id))}
+          >
+            <Trash2 size={16} aria-hidden="true" />
+          </IconButton>
+        {/snippet}
+      </ListItem>
+    </li>
+  {/each}
+</ul>`,
+                    },
                 ],
             },
             {
