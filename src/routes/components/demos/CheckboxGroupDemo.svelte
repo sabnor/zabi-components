@@ -66,7 +66,7 @@
             options={toppings}
             bind:value={chosenToppings}
             max={2}
-            hint="Up to two."
+            hint="Included in the price."
             data-testid="checkbox-group-demo-toppings"
         />
     </div>

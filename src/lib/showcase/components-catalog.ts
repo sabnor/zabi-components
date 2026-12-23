@@ -6769,7 +6769,7 @@ pushToast({
   options={toppings}
   bind:value
   max={2}
-  hint="Up to two."
+  hint="Included in the price."
 />`,
                     },
                 ],
