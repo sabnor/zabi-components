@@ -250,7 +250,12 @@ export function transform(source, filename, options = {}) {
     const notes = [];
     const line = (position) => lineAt(text, position);
     const known = (component) => Boolean(RENAMES[component] || MANUAL[component] || CHECK[component]);
-    const oldNames = (component) => [...Object.keys(RENAMES[component] ?? {}), ...Object.keys(MANUAL[component] ?? {})];
+    /** Every prop a spread could carry that 10.0 treats differently: renamed, removed, or changed in meaning. */
+    const oldNames = (component) => [
+        ...Object.keys(RENAMES[component] ?? {}),
+        ...Object.keys(MANUAL[component] ?? {}),
+        ...Object.keys(CHECK[component] ?? {}),
+    ];
     const spreadNote = (node, component, what) =>
         notes.push({
             line: line(node.start),

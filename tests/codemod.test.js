@@ -446,6 +446,14 @@ test('a spread is reported as something to check, with the names it could carry'
   assert.match(result.notes[1].message, /`isFullWidth`/);
 });
 
+test('a spread on a component whose prop only changed meaning names that prop', () => {
+  const source = component(`import { Textarea } from 'zabi-components';`, '<Textarea {...props} />');
+  const result = svelte(source);
+  assert.equal(result.code, source);
+  assert.deepEqual(result.notes.map((n) => [n.line, n.component]), [[5, 'Textarea']]);
+  assert.equal(result.notes[0].message, '`{...props}` may carry `size`: check the object it spreads.');
+});
+
 test('old and new name on one tag: reported, neither touched', () => {
   const source = component(
     `import { Card, Modal } from 'zabi-components';`,
