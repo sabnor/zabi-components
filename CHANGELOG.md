@@ -606,8 +606,8 @@ component looks, so they are made in 10.0.
   without Control, Command or Alt is left alone while focus is in a text field, and it is removed with the prop or
   the component. `items` are `{ id, label, group?, keywords?, hint?, icon?, href?, disabled?, onselect? }`: commands
   without a group are listed first, then each group under its label, and a command with an `href` is a real link.
-  Typing narrows the list with `filter`, which defaults to the exported `commandPaletteMatches`: the text as a part
-  of the label or of a keyword, case and accents ignored. For commands the app loads, bind `query`, set `loading`
+  Typing narrows the list with `filter`. The default looks for the text as a part
+  of the label or of a keyword, case and accents ignored, and a minor release may make it match more. For commands the app loads, bind `query`, set `loading`
   and pass `filter={() => true}`. The field is a `role="combobox"` that keeps focus, the list a `role="listbox"`
   with a `role="group"` per group, and the active command is named by `aria-activedescendant`: Arrow Up and Down
   (wrapping, passing a disabled command), Home and End, Enter to run. Escape clears the text first and closes the
@@ -617,7 +617,7 @@ component looks, so they are made in 10.0.
   and the overlay, focus trap, scroll lock, `portal` and `returnFocus` are the Modal's. The count of commands
   listed, the loading state and the empty state are read out in a polite live region. Its words are
   `CommandPaletteStrings` (`strings`, or `commandPalette` on ZabiStringsProvider); the close button says the common
-  word `close`. Exported with it: `commandPaletteMatches`, `DEFAULT_COMMAND_PALETTE_STRINGS` and the types
+  word `close`. Exported with it: `DEFAULT_COMMAND_PALETTE_STRINGS` and the types
   `CommandPaletteItem`, `CommandPaletteIcon`, `CommandPaletteSelectDetail`, `CommandPaletteCloseReason` and
   `CommandPaletteStrings`. The keys are in docs/KEYBOARD_NAVIGATION.md § CommandPalette. It adds no token and no
   documented data attribute.

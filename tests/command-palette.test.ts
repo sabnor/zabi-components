@@ -642,3 +642,13 @@ describe("CommandPalette: the words", () => {
         expect(document.querySelector("[data-command-palette-live]")?.textContent?.trim()).toMatch(/ st$/);
     });
 });
+
+describe("CommandPalette: what the package exports with it", () => {
+    it("the default filter is not exported: what it matches may grow in a minor", async () => {
+        const root = await import("../src/components/index");
+        const molecules = await import("../src/components/molecules/index");
+        expect(Object.keys(root)).not.toContain("commandPaletteMatches");
+        expect(Object.keys(molecules)).not.toContain("commandPaletteMatches");
+        expect(Object.keys(root)).toContain("DEFAULT_COMMAND_PALETTE_STRINGS");
+    });
+});

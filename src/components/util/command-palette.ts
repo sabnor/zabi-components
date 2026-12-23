@@ -86,6 +86,10 @@ function fold(text: string): string {
  * The default `filter` of CommandPalette: whether the text, without the
  * spaces around it, is a part of the command's label or of one of its
  * keywords. Case and accents are ignored. An empty text matches every command.
+ *
+ * Not exported from the package: what it matches may grow in a minor (words
+ * in any order, say), and an app that needs matching to stay as it is passes
+ * a `filter` of its own.
  */
 export function commandPaletteMatches(item: Pick<CommandPaletteItem, "label" | "keywords">, query: string): boolean {
     const wanted = fold(query.trim());

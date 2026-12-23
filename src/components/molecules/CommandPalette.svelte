@@ -58,10 +58,11 @@
         query?: string;
         /**
          * Decides whether a command is listed for the text in the field,
-         * which it is given as typed. The default looks for the text in the
-         * label and the keywords, ignoring case and accents
-         * (`commandPaletteMatches`). Pass `() => true` when `items` is
-         * already the answer to `query`.
+         * which it is given as typed. The default looks for the text, without
+         * the spaces around it, as a part of the label or of a keyword,
+         * ignoring case and accents; a minor release may make it match more.
+         * Pass a function of your own for matching that has to stay as it
+         * is, and `() => true` when `items` is already the answer to `query`.
          */
         filter?: (item: T, query: string) => boolean;
         /**

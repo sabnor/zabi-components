@@ -109,7 +109,7 @@ export type {
 export { default as Combobox } from './Combobox.svelte';
 export type { ComboboxItem, ComboboxStrings } from '../util/combobox.js';
 export { default as CommandPalette } from './CommandPalette.svelte';
-export { commandPaletteMatches, DEFAULT_COMMAND_PALETTE_STRINGS } from '../util/command-palette.js';
+export { DEFAULT_COMMAND_PALETTE_STRINGS } from '../util/command-palette.js';
 export type {
     CommandPaletteCloseReason,
     CommandPaletteIcon,
