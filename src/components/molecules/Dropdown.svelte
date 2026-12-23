@@ -355,7 +355,7 @@
     $effect(() => {
         const popup = sheetElement ?? menuElement;
         if (!open || !popup) return;
-        const rove = (current?: HTMLElement) => {
+        const rove = (current: HTMLElement | undefined = undefined) => {
             const items = getMenuItems();
             const stop =
                 (current && items.includes(current) ? current : undefined) ??

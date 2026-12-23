@@ -192,7 +192,7 @@
             ?.focus();
     }
 
-    async function move(from: number, to: number, focusTarget?: HTMLElement) {
+    async function move(from: number, to: number, focusTarget: HTMLElement | undefined = undefined) {
         const target = Math.max(0, Math.min(items.length - 1, to));
         const entry = items[from];
         if (entry === undefined || target === from) return;

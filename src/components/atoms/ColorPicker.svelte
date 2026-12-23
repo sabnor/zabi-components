@@ -262,7 +262,7 @@
         commitCurrentValue(event);
     }
 
-    async function togglePicker(event?: MouseEvent) {
+    async function togglePicker(event: MouseEvent | undefined = undefined) {
         if (!disabled) {
             if (isOpen) {
                 commitCurrentValue(new Event("change"));
