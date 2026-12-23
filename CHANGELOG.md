@@ -626,6 +626,9 @@ component looks, so they are made in 10.0.
 
 ### Docs
 
+- **npm page:** the description opens with "Svelte component library" and "Svelte UI components", `homepage` is the
+  docs site and `bugs` is the issue list. The README's line for a project's `AGENTS.md` also tells an agent to prefer
+  the docs in the package to what it remembers.
 - Seven examples on the component pages used props that do not exist: `onSubmit` on ContactForm and Form, `fields` and
   `validation` on Form, `onTabChange` and a `content` key on Tabs, `showLineNumbers` on CodeBlock, and the removed
   `onSearchClick` on SidebarNavigation. They show the real props now (`onsubmit`, children, `bind:activeTab`,
