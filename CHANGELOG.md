@@ -347,6 +347,11 @@ component looks, so they are made in 10.0.
 
 ### Fixed
 
+- **A ticked Checkbox with a `name` and no `value` is posted as `on`**, as a native checkbox and Toggle are. It
+  wrote `value=""`, so the box was posted as an empty string: a server that read `formData.get("terms") === "on"`,
+  or a form library that takes an empty string as false, saw a ticked box as not ticked. A Checkbox with a `value`
+  of its own posts that value as before, and so does every box of a CheckboxGroup. Code that read the empty
+  string (`=== ""`) needs `formData.has("terms")` or `=== "on"`.
 - **Focus after two overlays close at once.** When one handler closed two overlays in the same turn (a
   ConfirmDialog over a Drawer, say), the lower one took the saved focus of the upper one, and its own
   `returnFocus` (a selector, or `false`) was dropped. Each overlay takes back what it saved itself, and the one
