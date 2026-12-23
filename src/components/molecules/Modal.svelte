@@ -6,6 +6,7 @@
     import type { HTMLAttributes } from 'svelte/elements';
     import {
         DIALOG_SELECTOR,
+        isOpenOverlay,
         saveFocus,
         restoreFocus,
         type ReturnFocusTarget,
@@ -215,7 +216,14 @@
         }
         asSheet = presentation === 'sheet';
         if (presentation === 'auto' && typeof document !== 'undefined') {
-            renderedBefore = new Set(document.querySelectorAll(DIALOG_SELECTOR));
+            // A page that is being hydrated has the dialog the server sent
+            // for this modal in it, and it is not on the stack of open
+            // overlays yet. With no such dialog in the document there is no
+            // server markup to match: this is a mount in the browser, and
+            // `auto` is decided now, so the content mounts once.
+            const dialogs = Array.from(document.querySelectorAll(DIALOG_SELECTOR));
+            if (dialogs.every(isOpenOverlay)) asSheet = modalOpensAsSheet(presentation);
+            else renderedBefore = new Set(dialogs);
         }
     }
     choosePresentation(true);
@@ -223,8 +231,10 @@
         void open;
         untrack(() => choosePresentation(false));
     });
-    // Mounted open in the browser (inside an `{#if}`, say) there is no server
-    // markup to match: `auto` is looked up now, before anything is painted.
+    // Only when the first render could not tell (a dialog that is not an
+    // open overlay was in the document: server markup, or a dialog of the
+    // app). Mounted open in the browser after all, `auto` is looked up now,
+    // before anything is painted; the content is rendered a second time.
     // Hydrated, the panel is the one the server sent, and it stays a dialog:
     // swapping it would be a flash for the visitor who is reading it.
     onMount(() => {

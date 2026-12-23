@@ -278,6 +278,28 @@ describe("Modal presentation", () => {
         expect(document.body.style.overflow).toBe("");
     });
 
+    it.each([
+        ["on a phone", true, false],
+        ["on a phone, with another dialog already open", true, true],
+        ["on a desktop", false, false],
+    ])("mounted open in the browser %s, the content mounts once and is not destroyed", async (_name, phone, insideDialog) => {
+        device(phone);
+        const onchildmount = vi.fn();
+        const onchilddestroy = vi.fn();
+        render(ModalMountedOpenHarness, { presentation: "auto", onchildmount, onchilddestroy, insideDialog });
+        await settle();
+        const opener = screen.getByTestId("opener");
+        opener.focus();
+        await fireEvent.click(opener);
+        await screen.findByRole("dialog", { name: "Mounted open" });
+        await settle();
+        expect(screen.getByRole("dialog", { name: "Mounted open" }).getAttribute("data-modal-presentation")).toBe(
+            phone ? "sheet" : null,
+        );
+        expect(onchildmount).toHaveBeenCalledTimes(1);
+        expect(onchilddestroy).not.toHaveBeenCalled();
+    });
+
     it("mounted open in the browser on a desktop, auto is the dialog", async () => {
         device(false);
         render(ModalMountedOpenHarness, { presentation: "auto" });

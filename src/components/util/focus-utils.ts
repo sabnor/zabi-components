@@ -464,6 +464,11 @@ export function joinOverlayStack(panel: HTMLElement): {
     };
 }
 
+/** Whether `panel` is on the stack of open modal overlays: opened in this browser, not markup waiting to be hydrated. */
+export function isOpenOverlay(panel: Element): boolean {
+    return overlayStack.some((entry) => entry.panel === panel);
+}
+
 /** Whether `panel` is the overlay on top of the stack: the one opened last. */
 export function isTopOverlay(panel: HTMLElement): boolean {
     return overlayStack[overlayStack.length - 1]?.panel === panel;
