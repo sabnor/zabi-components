@@ -9,11 +9,25 @@ import Textarea from "../src/components/atoms/Textarea.svelte";
  * Textarea `size` (docs/GAPS.md G12). The one 9.x had did nothing, every
  * value gave the same classes; 10.0 has one that works as on Input.
  *
- * The fixture holds what the component rendered before it had a size, for
- * each case below, captured from the component as it was. A run never
- * rewrites it: the test only writes the file when it is missing, which is
- * how it was made. A difference in a case without `size`, or with
- * `size="md"`, means an app's existing Textarea changed.
+ * The fixture holds what a Textarea without `size` renders in 10.0, for each
+ * case below. A run never rewrites it: the test only writes the file when it
+ * is missing, which is how it was made. A difference in a case without
+ * `size`, or with `size="md"`, means an app's existing Textarea changed.
+ *
+ * It was first captured from the 9.x component, before it had a size. 10.0
+ * changed it in four places, each listed in CHANGELOG.md under "Looks
+ * different in 10.0", and the file was captured again:
+ *
+ *   - the label: `mb-1` became `mb-2`, the gap Input has;
+ *   - the hint, the message and the count: `mt-1` became `mt-2`, as on Input;
+ *   - the textarea gained `pointer-coarse:min-h-11`, so a one-row field is
+ *     44px tall on a touch screen and not 42px;
+ *   - with `autogrow` the inline `min-height` and `max-height` became the
+ *     custom properties `--zabi-textarea-min` and `--zabi-textarea-max`, read
+ *     by the classes `min-h-(--zabi-textarea-min)`,
+ *     `pointer-coarse:min-h-[max(var(--zabi-textarea-min),2.75rem)]` (in
+ *     place of `pointer-coarse:min-h-11`) and `max-h-(--zabi-textarea-max)`:
+ *     an inline minimum beat the 44px one of a touch screen.
  */
 afterEach(cleanup);
 
@@ -50,7 +64,7 @@ describe("Textarea without size, and with size md", () => {
         for (const html of Object.values(recorded)) expect(html).toContain("<textarea");
     });
 
-    it.each(Object.keys(CASES))("%s: renders what it did before there was a size", (title) => {
+    it.each(Object.keys(CASES))("%s: renders what the recorded 10.0 field does", (title) => {
         expect(markup(CASES[title])).toBe(recorded[title]);
     });
 
@@ -68,7 +82,49 @@ describe("Textarea size, as on Input", () => {
     it("md: 12px at the sides, 8px above and below, 14px text that is 16px on a phone", () => {
         render(Textarea, { props: { label: "Notes" } });
         expect(classesOf(field())).toEqual(expect.arrayContaining(["px-3", "py-2", "text-sm", "max-sm:text-base", "leading-6"]));
-        expect(classesOf(field())).not.toContain("pointer-coarse:min-h-11");
+    });
+
+    it("sm and md are never under 44px on a touch screen, with one row too; lg is 50px already", () => {
+        for (const [size, held] of [["sm", true], ["md", true], ["lg", false]] as const) {
+            render(Textarea, { props: { label: "Notes", size, rows: 1 } });
+            expect(classesOf(field()).includes("pointer-coarse:min-h-11"), size).toBe(held);
+            cleanup();
+        }
+    });
+
+    it("autogrow keeps that minimum: the least height is the greater of its rows and 44px on a touch screen", () => {
+        for (const size of ["sm", "md"] as const) {
+            render(Textarea, { props: { label: "Notes", size, autogrow: true, rows: 1 } });
+            const classes = classesOf(field());
+            expect(classes, size).toContain("min-h-(--zabi-textarea-min)");
+            expect(classes, size).toContain("pointer-coarse:min-h-[max(var(--zabi-textarea-min),2.75rem)]");
+            // Not the plain 44px class as well: two rules for one property, and the order would decide.
+            expect(classes, size).not.toContain("pointer-coarse:min-h-11");
+            // Nothing inline that would win over a class.
+            expect(field().style.minHeight, size).toBe("");
+            cleanup();
+        }
+        render(Textarea, { props: { label: "Notes", size: "lg", autogrow: true, rows: 1 } });
+        expect(classesOf(field())).toContain("min-h-(--zabi-textarea-min)");
+        expect(classesOf(field()).some((name) => name.startsWith("pointer-coarse:min-h"))).toBe(false);
+    });
+
+    it("the label and the text under the field are as far from it as on Input", async () => {
+        const { default: Input } = await import("../src/components/atoms/Input.svelte");
+        const gaps = (Component: typeof Textarea, name: string) => {
+            const { container } = render(Component as never, { props: { label: name, hint: "A hint", error: "An error" } });
+            const found = {
+                label: classesOf(container.querySelector("label")!).filter((item) => /^mb-/.test(item)),
+                hint: classesOf(container.querySelector('[id$="-hint"]')!).filter((item) => /^mt-/.test(item)),
+                message: classesOf(container.querySelector('[role="alert"]')!).filter((item) => /^mt-/.test(item)),
+            };
+            cleanup();
+            return found;
+        };
+        expect(gaps(Textarea, "Notes")).toEqual(gaps(Input as never, "Name"));
+        expect(gaps(Textarea, "Notes")).toEqual({ label: ["mb-2"], hint: ["mt-2"], message: ["mt-2"] });
+        const { container } = render(Textarea, { props: { label: "Notes", count: true, maxlength: 20 } });
+        expect(classesOf(container.querySelector("[data-textarea-count]")!)).toContain("mt-2");
     });
 
     it("sm: less padding above and below, the same text, and never under 44px on a touch screen", () => {
@@ -101,13 +157,18 @@ describe("Textarea size, as on Input", () => {
     it("autogrow: the least and the greatest height count the padding of the size", () => {
         const heights = (size?: "sm" | "md" | "lg") => {
             render(Textarea, { props: { label: "Notes", autogrow: true, rows: 2, maxRows: 6, ...(size ? { size } : {}) } });
-            const { minHeight, maxHeight } = field().style;
+            const found = [
+                field().style.getPropertyValue("--zabi-textarea-min"),
+                field().style.getPropertyValue("--zabi-textarea-max"),
+            ];
             cleanup();
-            return [minHeight, maxHeight];
+            return found;
         };
-        expect(heights()).toEqual(["calc(2px + 4rem)", "calc(2px + 10rem)"]);
-        expect(heights("sm")).toEqual(["calc(2px + 3.5rem)", "calc(2px + 9.5rem)"]);
-        expect(heights("lg")).toEqual(["calc(2px + 4.5rem)", "calc(2px + 10.5rem)"]);
+        const rems = (pair: string[]) => pair.map((value) => /([\d.]+)rem/.exec(value)?.[1]);
+        expect(rems(heights())).toEqual(["4", "10"]);
+        expect(rems(heights("sm"))).toEqual(["3.5", "9.5"]);
+        expect(rems(heights("lg"))).toEqual(["4.5", "10.5"]);
+        for (const value of heights()) expect(value).toContain("2px");
     });
 
     it("a value that is not a size is md, not a field without padding", () => {

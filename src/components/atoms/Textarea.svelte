@@ -43,7 +43,8 @@
         /**
          * The padding and the text size, as on Input: `sm`, `md` (default) or `lg`.
          * The height still comes from `rows`, or from `autogrow`; a one-row field is
-         * 34, 42 and 50px tall. Below the `sm` breakpoint the text is 16px at every size.
+         * 34, 42 and 50px tall, and at least 44px on a touch screen. Below the `sm`
+         * breakpoint the text is 16px at every size.
          */
         size?: SizeVariant;
         /** The field grows with its content, from `rows` up to `maxRows`, and scrolls after that. */
@@ -159,13 +160,12 @@
     // text, `lg` has 16px of each. The padding above and below is what makes a
     // row of text a field of about Input's height: 34, 42 and 50px for one row
     // (Input: 32, 40 and 48px; a row here is a whole 24px line, and the two
-    // borders come on top, as they always have at `md`). `sm` is never under 44px
-    // tall on a touch screen, as Input's `sm` is not. `md` is the classes the
-    // field had before it had a size.
+    // borders come on top, as they always have at `md`). `sm` and `md` are
+    // never under 44px tall on a touch screen, as Input's are not (`coarse`).
     const SIZES = {
-        sm: { box: 'px-3 py-1 text-sm max-sm:text-base leading-6 pointer-coarse:min-h-11', pad: 0.5 },
-        md: { box: 'px-3 py-2 text-sm max-sm:text-base leading-6', pad: 1 },
-        lg: { box: 'px-4 py-3 text-base leading-6', pad: 1.5 },
+        sm: { box: 'px-3 py-1 text-sm max-sm:text-base leading-6', pad: 0.5, coarse: true },
+        md: { box: 'px-3 py-2 text-sm max-sm:text-base leading-6', pad: 1, coarse: true },
+        lg: { box: 'px-4 py-3 text-base leading-6', pad: 1.5, coarse: false },
     } as const;
     const sizing = $derived(SIZES[size] ?? SIZES.md);
 
@@ -173,10 +173,24 @@
     // `rows` and `maxRows` lines (`leading-6`, plus the padding of the size and
     // the two borders, since the box is border-box). Elsewhere the height is
     // measured from the content after each change; the same two limits clamp it.
+    // The two heights are custom properties that classes read, not inline
+    // `min-height` and `max-height`: an inline minimum wins over every class,
+    // the 44px one of a touch screen among them.
     const linesHeight = (lines: number) => `calc(${lines * 1.5 + sizing.pad}rem + 2px)`;
     const minHeight = $derived(autogrow ? linesHeight(Math.max(1, rows)) : undefined);
     const maxHeight = $derived(
         autogrow && maxRows !== undefined ? linesHeight(Math.max(rows, maxRows)) : undefined,
+    );
+    const heightClasses = $derived(
+        cn(
+            // One rule for the minimum on a touch screen: 44px, or the rows when they are taller.
+            minHeight && 'min-h-(--zabi-textarea-min)',
+            sizing.coarse &&
+                (minHeight
+                    ? 'pointer-coarse:min-h-[max(var(--zabi-textarea-min),2.75rem)]'
+                    : 'pointer-coarse:min-h-11'),
+            maxHeight && 'max-h-(--zabi-textarea-max)',
+        ),
     );
 
     let element: HTMLTextAreaElement | undefined = $state();
@@ -198,14 +212,14 @@
         const baseClasses =
             'focus-ring w-full border bg-input hover:bg-input-hover focus-visible:bg-input-focus disabled:bg-input-disabled rounded-control transition-colors duration-(--duration-base) placeholder:text-input-placeholder text-body focus:outline-none focus-visible:outline-none disabled:text-action-disabled-text disabled:cursor-not-allowed';
 
-        return cn(`${baseClasses} ${sizing.box} ${resizeClass} ${variantClass()} ${className}`);
+        return cn(`${baseClasses} ${sizing.box} ${heightClasses} ${resizeClass} ${variantClass()} ${className}`);
     });
 
     const labelClasses = $derived(
         // A required field's asterisk is drawn by the label's ::after, with an empty
         // alternative text: the label's text and the field's name stay the words
         // alone, and the native `required` is what a screen reader says.
-        () => (required ? "mb-1 block text-sm font-medium text-label after:ms-1 after:text-error after:content-['*'_/_'']" : 'mb-1 block text-sm font-medium text-label'),
+        () => (required ? "mb-2 block text-sm font-medium text-label after:ms-1 after:text-error after:content-['*'_/_'']" : 'mb-2 block text-sm font-medium text-label'),
     );
 
     function handleInput(event: Event) {
@@ -231,8 +245,8 @@
             {rows}
             class={textareaClasses()}
             style:field-sizing={autogrow ? 'content' : undefined}
-            style:min-height={minHeight}
-            style:max-height={maxHeight}
+            style:--zabi-textarea-min={minHeight}
+            style:--zabi-textarea-max={maxHeight}
             style:overflow-y={maxHeight ? 'auto' : undefined}
             oninput={handleInput}
             aria-invalid={status.variant === 'error' ? 'true' : undefined}
@@ -256,13 +270,13 @@
         <!-- The count ends the line the hint starts. Not a live region: it is read with the field. -->
         <div class="flex items-start gap-3">
             <div class="min-w-0 flex-1">
-                <FieldMessages fieldId={textareaId} {status} {hint} gap="mt-1" />
+                <FieldMessages fieldId={textareaId} {status} {hint} />
             </div>
-            <p id={countId} class="mt-1 shrink-0 text-sm text-description tabular-nums" data-textarea-count>
+            <p id={countId} class="mt-2 shrink-0 text-sm text-description tabular-nums" data-textarea-count>
                 {countLabel}
             </p>
         </div>
     {:else}
-        <FieldMessages fieldId={textareaId} {status} {hint} gap="mt-1" />
+        <FieldMessages fieldId={textareaId} {status} {hint} />
     {/if}
 </div>
