@@ -92,6 +92,15 @@
          * leaves focus alone, for you to place. A target that is missing,
          * hidden, disabled or inert falls back to the trigger. Focus the
          * handler of an item has moved already is left where it is.
+         *
+         * All of this happens once, at the close. A row that is removed in
+         * a later turn (an item that awaits a delete, then removes its row)
+         * is still there when the menu closes, so focus goes to its trigger
+         * and is lost with the row. `null`, which sends focus up to the
+         * nearest ancestor that can hold it, does not help there either: it
+         * too applies at the close only. Pass a target that outlives the row
+         * (the list's heading, say), or move focus yourself when the row
+         * goes.
          */
         returnFocus?: ReturnFocusTarget;
         "aria-label"?: string;
