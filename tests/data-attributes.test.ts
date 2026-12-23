@@ -45,7 +45,12 @@ const WRITTEN_BY_A_COMPONENT: Record<string, string[]> = {
     "data-navigation-placement": ["src/components/organisms/AppShell.svelte"],
     "data-paused": ["src/components/molecules/ToasterToast.svelte"],
     "data-skeleton": ["src/components/atoms/Skeleton.svelte"],
-    "data-invalid": ["src/components/atoms/PickerField.svelte"],
+    "data-invalid": [
+        "src/components/atoms/PickerField.svelte",
+        "src/components/atoms/SelectionControl.svelte",
+        "src/components/molecules/CheckboxGroup.svelte",
+        "src/components/molecules/ChipGroup.svelte",
+    ],
 };
 
 /** The attributes named in the first column of the table that follows `intro` in the guide's section. */

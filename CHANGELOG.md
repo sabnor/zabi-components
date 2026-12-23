@@ -344,6 +344,8 @@ component looks, so they are made in 10.0.
 - **A required Select** with a `label` draws the asterisk of a required Input after it. Before, it was the one
   required field of a form whose label had none. The asterisk is hidden from assistive technology, which is told
   by `aria-required` as before.
+- **A required CodeField** draws the asterisk of a required Input after its label, as every other field with a
+  label does. The asterisk is hidden from assistive technology, which is told by `aria-required` as before.
 - **A `readonly` DateField or TimeField** drawn by the library (`locale` or `picker="library"`) has the default
   cursor and no hover fill. See "Markup and accessible names" for what it says.
 
@@ -678,6 +680,36 @@ component looks, so they are made in 10.0.
   the row is a line taller; the whole text is in the table. A bar's number is drawn clear of the mark, and a mark
   at the very end of the axis is drawn whole. A `yMax` below the baseline is raised to it, so the axis always
   holds the line the bars start at. A chart that gives none of these is drawn as it was.
+- **`error` takes a list of messages**, on every field: `error={$errors.email}` where it was
+  `error={$errors.email?.[0]}`. A validation library gives each field every rule that failed; a field shows one
+  message, the first, since the rules after it often follow from it (an empty address is also not a valid one).
+  An empty list is no error, as an empty string is. `aria-invalid`, `aria-describedby` and `data-invalid` are set
+  as for a string. The type is exported as `FieldError` (`string | readonly string[]`). On: Input, Textarea,
+  Select, Combobox, MultiSelect, NumberField, CodeField, DateField, TimeField, MonthField, DateRangeField,
+  PickerField, Checkbox, Radio, Toggle, CheckboxGroup, RadioGroup, SegmentedControl, Rating, ChipGroup, FileUpload
+  and FormField.
+- **`required="mark"`**, on every field that takes `required`: the field says it is required, with
+  `aria-required="true"` and the asterisk where it draws one, and has no native `required` attribute. The browser
+  then holds nothing and shows no message of its own, and the field shows none of its own for a missing value
+  either: the app's validation answers. `<Form novalidate>` with plain `required` already does this for a form
+  that is validated on the server; `"mark"` is for a form that cannot be `novalidate`, such as one whose
+  Superforms `validators` run in the browser, which a `novalidate` form skips. `required` (true) is unchanged. A
+  FileUpload says it in the name of its input, since a file input takes no `aria-required`. One value of the
+  existing prop and no second prop, so there are not two that can disagree. FormField hands its control
+  `aria-required="true"` in place of `required`.
+- **`focusFirstInvalid(root)`**, exported from `zabi-components`: moves focus to the first field inside `root`
+  that shows an error, in document order, scrolls it to the middle of its scrolling box (at once where less
+  motion is asked for) and returns whether a field took focus. Call it after a failed submit, after `tick()`. It
+  finds a control with `aria-invalid="true"` or `data-invalid="true"`, and for a group that is marked on the
+  element around its controls (RadioGroup, SegmentedControl, Rating, CheckboxGroup, ChipGroup) the chosen radio
+  or else the first control that can take focus. A disabled field and one that is not shown are passed over.
+  Form does not call it: Form sees the submit, not the moment the messages are in the page, which is after the
+  app's validation or the server's answer. So that every field can be found, a Radio with an `error`, a ChipGroup
+  with an `error` and a PickerField that is a link with an `error` now have `data-invalid="true"`.
+- **FileUpload `bind:files`**: the files the field holds, as a `File[]`. It follows a choice, `clear()` and a form
+  reset, and setting it to `[]` empties the field, so a page needs no `bind:this` to reset an upload. It is empty
+  for a FileUpload with neither `name` nor `required`, which holds no files. `onfiles` is unchanged: it is called
+  for a choice that passed and never with an empty list, since an app may call `clear()` from it.
 
 ### Docs
 

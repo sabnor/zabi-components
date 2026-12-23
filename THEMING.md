@@ -1406,7 +1406,7 @@ Written by a component:
 | `data-navigation-placement` | `auto`, `tabs`, `rail`, `sidebar` | The host of an `AppShell` with a `navigation` | The value of `navigationPlacement` |
 | `data-paused` | `true`, `false` | A toast in a `Toaster` | Whether its timer is held by the pointer, a finger or focus |
 | `data-skeleton` | The variant | Each piece a `Skeleton` draws | Which shape the piece is |
-| `data-invalid` | `true`, or absent | The button of `DateField` and `TimeField` | The field has an error. A button takes no `aria-invalid`, so `[aria-invalid="true"], [data-invalid="true"]` finds every field with one |
+| `data-invalid` | `true`, or absent | The button of `DateField` and `TimeField`, the control of a `PickerField`, the input of a `Radio`, the fieldset of a `CheckboxGroup` and the group of a `ChipGroup` | The field has an error. A button, a radio and a group take no `aria-invalid`, so `[aria-invalid="true"], [data-invalid="true"]` finds every field with one, which is what `focusFirstInvalid` looks for |
 
 `tests/data-attributes.test.ts` reads both tables and fails when the source
 no longer writes, or no longer reads, an attribute listed here.
