@@ -1,0 +1,43 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "zabi-components",
+  "description": "Svelte 5 component library for SvelteKit apps used on phones, styled with Tailwind CSS v4 design tokens: form fields, overlays, navigation, lists, tables and charts, with light and dark themes, built-in texts that can be replaced from one place, TypeScript types and server rendering.",
+  "excludeFolders": [
+    "tests",
+    "playwright",
+    "scripts",
+    "static",
+    ".storybook",
+    "src/routes",
+    "src/stories",
+    "src/components",
+    "src/lib/showcase",
+    "src/lib/marketing",
+    "src/lib/accessibility",
+    "codemod",
+    "create-theme",
+    "mcp",
+    "tokens"
+  ],
+  "excludeFiles": [
+    "CHANGELOG.md",
+    "RELEASING.md",
+    "GAPS.md",
+    "entry.md",
+    "LICENSE"
+  ],
+  "rules": [
+    "Svelte 5 only: runes, snippets and callback props. Write onclick={handler}, never on:click; pass content as children or a named snippet, never a slot.",
+    "Import from zabi-components or its /atoms, /molecules, /organisms, /map and /types entries, never from zabi-components/dist.",
+    "Style a component through its class prop, which is merged last with tailwind-merge. There is no className prop.",
+    "Every overlay (Modal, Drawer, BottomSheet, SlideUp, Dropdown) opens with the bindable open prop and reports closing through onclose. There is no isOpen prop.",
+    "Callback props are lowercase, as DOM handlers are: onclose, onchange, onselect. A camelCase name such as onClose is never called.",
+    "Use role tokens for colour (bg-surface-raised, text-body, border-border, bg-action-primary), not palette steps, hex values or --zabi-* ramp variables.",
+    "Use role names for radius and shadow: rounded-control, rounded-container, rounded-overlay, rounded-pill, shadow-sm, shadow-lg.",
+    "Give every field a label prop and every icon-only control an aria-label; use the hint and error props for the text under a field.",
+    "Replace the built-in English texts once with ZabiStringsProvider, not prop by prop.",
+    "Import icons one file each, as in @lucide/svelte/icons/house, not from the @lucide/svelte barrel.",
+    "Keep the focus ring: do not add outline-none to a component without an equivalent visible focus style.",
+    "Take prop names from node_modules/zabi-components/dist/docs/components/{Name}.md, which describes the installed version."
+  ]
+}
