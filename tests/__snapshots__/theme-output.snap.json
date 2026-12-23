@@ -2,5 +2,8 @@
   "dist/zabi-components-theme.css": "dd2b80f17278d9af8ea277a15fc1e999f596a35242610fe0b741867319e02522",
   "dist/zabi-components-theme-only.css": "237b5dbec2681ec036446aacf376a061f6b1a8c352ea2506ed59f3c61bede20f",
   "dist/zabi-components-theme-dark-only.css": "84bfa9cf6c3660ea495ba7579510e15c87cfda4d51e0f597b68eb21881eff7b2",
-  "dist/zabi-components-colors.css": "e9ecdf3e6c4d2c60e7e89301ac6aefd886ca7b73be69352d463fe62c01a50f0d"
+  "dist/zabi-components-colors.css": "e9ecdf3e6c4d2c60e7e89301ac6aefd886ca7b73be69352d463fe62c01a50f0d",
+  "dist/zabi-components-theme-core.css": "0f5fdea85afee392036b69854fe752350a0547121e7db2b77314da1859013bc7",
+  "dist/zabi-components-theme-dark-core.css": "9cea4c8a067f94799ea0d506e786e8a40bfe10e2c97bd396812ce8e0abef564f",
+  "dist/zabi-components-theme-scope.css": "075e8a68a493cf0460c03544c1f7716de95921d52d2b2b4a52c3a94460d9926b"
 }

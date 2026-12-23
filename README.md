@@ -39,6 +39,8 @@ Import each icon from its own file, `import House from "@lucide/svelte/icons/hou
 
 No Tailwind? Import the compiled stylesheet instead: `@import "zabi-components/css";`. See [docs/theme-imports.md](./docs/theme-imports.md).
 
+Using only a few components? `theme-only` gives your stylesheet the classes of all of them. [Only the components you use](./docs/theme-imports.md#only-the-components-you-use) shows the imports that leave the rest out.
+
 > **On 8.0.0 or earlier?** The theme files in those versions leave components unstyled. Upgrade to the latest release, or import `zabi-components/css`.
 >
 > **Coming from 9?** 10.0 removes the prop names 9.2.0 deprecated. `npx -p zabi-components@10 zabi-codemod v10 src` rewrites them; [docs/MIGRATING-10.md](./docs/MIGRATING-10.md) has the steps.

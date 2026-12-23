@@ -128,6 +128,15 @@ If the app has no Tailwind, `zabi-components/css` replaces steps 1 to 3 (see
 [docs/theme-imports.md](./docs/theme-imports.md)); the brand file still goes
 after it.
 
+An app that uses a few components can leave out the classes of the rest. Steps
+2 and 3 become `zabi-components/theme-core` and `zabi-components/theme-dark-core`,
+followed by one `zabi-components/source/<Name>` for each component the app
+imports; the brand file still goes last. The tokens and their values are the
+same, with one difference: Tailwind declares a token on `:root` only when
+something uses it, so a token none of your components or files names is left
+out unless you import `theme-core` with `theme(static)`. See
+[Only the components you use](./docs/theme-imports.md#only-the-components-you-use).
+
 Set the overrides on `:root`, not on an element further down. The roles are
 resolved on the root element, so `--zabi-brand-600` set on a `<section>`
 changes nothing inside it.
@@ -469,7 +478,9 @@ free of those around it.
 - The rules are generated from the same token maps as the theme, and ship in
   every file that carries the tokens: the light half with `theme`,
   `theme-only`, `colors` and `css`, the dark half with the dark files (and
-  `css`, `colors`). The dark half needs the dark file, as `.dark` does.
+  `css`, `colors`). The dark half needs the dark file, as `.dark` does. The
+  two exceptions are `theme-core` and `theme-dark-core`, which leave the rules
+  out: with those, import `zabi-components/theme-scope` after them.
 - Tokens `createTheme` writes on `:root` are not re-resolved. With `pin`, the
   roles that are the brand colour are plain values there, and inside a scope
   they are replaced by the roles resolving from `--zabi-brand-*` again. So a
@@ -1000,9 +1011,13 @@ alone would be one value in both modes. To force a dark value the generator
 declined, write the role in your own dark rule after the file (see
 [One role in dark only](#one-role-in-dark-only)).
 
-A role you pass with `--set` (or `--set-light`, `--set-dark`) is left to you:
-`--pin` does not write it in either mode. With `--set` it is your value in both
-modes; with `--set-light` or `--set-dark`, only in that mode.
+A role you pass with `--set` is left to you: `--pin` does not write it in either
+mode, and it is your value in both. A role you pass with `--set-light` or
+`--set-dark` is yours in that mode only. The other mode is still pinned: with
+`--pin --set-dark "--color-action-primary=#4263eb"` the light fill is the pinned
+colour, not the ramp step. Dark takes a pinned colour only where it passes, as
+above: when it does not, the line `dark keeps the ramp, because the colour fails
+there` on stderr and the file header say so.
 
 ### What it does
 

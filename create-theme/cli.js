@@ -56,6 +56,7 @@ Options
   --set-dark <t>=<v>
                     The same, for dark only. Repeatable. A token given to --set and to
                     --set-light or --set-dark: the mode-specific value wins in its mode.
+                    With --pin, a role set for one mode is still pinned in the other.
   --help            Show this text.
 
 Each ramp is built on the library's lightness curve. Your colour supplies hue

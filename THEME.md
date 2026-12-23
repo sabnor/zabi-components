@@ -65,6 +65,8 @@ import Tailwind itself. They still go through Tailwind's build.
 | `zabi-components/theme-dark` | `theme-dark-only` with `@import "tailwindcss"`. Needs the light theme. | The same, for dark mode |
 | `zabi-components/css` | The compiled stylesheet | Apps without Tailwind |
 | `zabi-components/colors` | The tokens as plain custom properties, light and dark | Apps that want only the variables |
+| `zabi-components/theme-core`, `zabi-components/theme-dark-core` | The two `-only` files without the scan of the whole package and without `.zabi-theme-scope` | Apps with Tailwind that use a few components: follow them with one `zabi-components/source/<Name>` for each (see [docs/theme-imports.md](./docs/theme-imports.md#only-the-components-you-use)) |
+| `zabi-components/theme-scope` | The `.zabi-theme-scope` rules, light and dark | With the two `-core` files, for a themed subtree |
 
 The full matrix, the legacy `dist/` paths and what each file contains are in
 [docs/theme-imports.md](./docs/theme-imports.md).

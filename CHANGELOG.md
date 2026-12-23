@@ -52,7 +52,8 @@ had two, the members of the exported types that were never props, and Textarea's
 removes seven props from SidebarFooter and SidebarNavigation that belonged to a sign-out row and a theme row the
 footer does not draw. And it changes the markup of a few components where an automated accessibility scan (axe-core,
 now part of the browser tests) or a reported gap showed it was wrong; those are under "Markup and accessible names"
-and "Things that take focus now" below. No token, `exports` path or string key changes. Every renamed prop has a replacement that already works in
+and "Things that take focus now" below. No token, string key or existing `exports` path changes, and the CSS files
+of the existing entries are the same bytes; four `exports` paths are added (see Added, G8). Every renamed prop has a replacement that already works in
 9.2.0, so an app can move to the new names on 9.2.0 first and upgrade afterwards.
 Two changes have no 9.2.0 step and were not deprecated first: SlideUp reports its own close through `onclose` in
 place of `onclick`, and Modal is rendered in `document.body` by default. Both are under Breaking, and both are
@@ -308,6 +309,14 @@ Found by the axe scan of every component page, or reported in `docs/GAPS.md`. Ea
   at the button now; scrolling the block still shows the rest.
 - **MultiSelect**: the open list could be scrolled with a mouse and not from the keyboard unless an option had
   focus; the listbox itself scrolls now, and it keeps its scroll position when the panel is placed again.
+- **`zabi-theme --pin`: a role set for one mode keeps the pin in the other** (G9). With `--pin`, a role given to
+  `--set-dark` only (`overrides.dark` in `createTheme()`) was left out of the light rule as well, so light fell back
+  to the ramp step with no message; `--set-light` only did the same to a dark that takes the pin, and left a dark
+  that cannot take it half pinned (the pinned hover and pressed states beside a ramp fill). Each mode now skips
+  only the roles set for that mode or for both. A dark that cannot take the colour keeps the ramp as before, and
+  stderr and the file header say so. The file changes only for `--pin` (or `--pin-accent`, `--pin-nearest-aa`)
+  together with a pinned role (`--color-action-primary*`, `--color-primary*`, `--color-focus*`, `--color-link*`,
+  `--color-accent*`) set for one mode only; every other input gives the same bytes. No token is added or renamed.
 
 ### Added
 
@@ -426,6 +435,36 @@ Found by the axe scan of every component page, or reported in `docs/GAPS.md`. Ea
   disables the boxes that are not ticked once that many are. `disabled` disables all of them.
   `onchange({ value })` is called when a person changes the value. Every box is a Tab stop and Space ticks it;
   there are no arrow keys. It has no words of its own and adds no token or string key.
+- **An app can leave out the classes of the components it does not use** (G8). `theme-only` makes Tailwind scan
+  the whole package, so a page with Heading and Text shipped the classes of all 124 components: 293.7 kB of CSS,
+  34.9 kB gzipped. New `exports` paths, all additions:
+  - `zabi-components/theme-core` (`dist/zabi-components-theme-core.css`): `theme-only` without the `@source` line
+    and without the `.zabi-theme-scope` rules.
+  - `zabi-components/theme-dark-core` (`dist/zabi-components-theme-dark-core.css`): `theme-dark-only` without the
+    `.zabi-theme-scope` rules.
+  - `zabi-components/theme-scope` (`dist/zabi-components-theme-scope.css`): those rules, light and dark, for an
+    app that has a themed subtree.
+  - `zabi-components/source/*` (`dist/source/*.css`): one file for each component (`source/Button`), each layer
+    (`source/atoms`, `source/molecules`, `source/organisms`) and `source/variant-utils`. A file holds `@source`
+    lines for the component's file and every file it imports, and no CSS rule.
+
+  ```css
+  @import "tailwindcss";
+  @import "zabi-components/theme-core";
+  @import "zabi-components/theme-dark-core";
+  @import "zabi-components/source/Heading";
+  @import "zabi-components/source/Text";
+  ```
+
+  That page is 100.8 kB, 14.0 kB gzipped; with 10 components 149.0 kB, 21.4 kB gzipped. An app without Tailwind
+  builds the same file once with Tailwind's command line and loads it in place of `zabi-components/css`
+  (378.1 kB, 42.7 kB gzipped). The app lists every component it imports: one with no source line is drawn without
+  its classes. Tailwind declares a token on `:root` only when something uses it, so with these imports more
+  tokens are left out than with `theme-only`; `@import "zabi-components/theme-core" theme(static);` declares them
+  all. Not split: the hand-written class rules (about 46 kB, 6 kB gzipped) are in `theme-core` whole. No token is
+  added, renamed or removed, no mapping changes, and `theme`, `theme-only`, `theme-dark`, `theme-dark-only`,
+  `colors` and `css` are byte for byte what they were: nothing to migrate.
+  See [docs/theme-imports.md](./docs/theme-imports.md#only-the-components-you-use).
 
 ### Docs
 

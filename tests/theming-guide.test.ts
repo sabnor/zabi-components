@@ -61,6 +61,9 @@ const NOT_TOKENS = new Set([
     "--tags",
     "--grep",
     "--quiet",
+    // npm and the Tailwind command line, in docs/theme-imports.md ("Without Tailwind in the app")
+    "--save-dev",
+    "--minify",
     // THEME.md's example of a token an app adds for itself
     "--color-quiz-gold",
     // a Tailwind default-theme name docs/theme-imports.md quotes, not one of ours
