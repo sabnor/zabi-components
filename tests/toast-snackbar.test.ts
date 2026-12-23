@@ -33,6 +33,7 @@ afterEach(() => {
     cleanup();
     vi.useRealTimers();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
 });
 
 const cards = () => [...document.querySelectorAll<HTMLElement>("[data-toast-id]")];
@@ -183,7 +184,8 @@ describe("how many show (Z-100)", () => {
     it("mode=auto is the stack from 640px up and the snackbar below", async () => {
         const listeners = new Set<() => void>();
         const query = { matches: true, addEventListener: (_: string, f: () => void) => listeners.add(f), removeEventListener: (_: string, f: () => void) => listeners.delete(f) };
-        vi.spyOn(window, "matchMedia").mockImplementation(() => query as unknown as MediaQueryList);
+        // jsdom has no matchMedia, so there is nothing to spy on: it is put there, and taken away after the test.
+        vi.stubGlobal("matchMedia", () => query as unknown as MediaQueryList);
         render(Toaster, { mode: "auto" });
         pushToast({ message: "A", duration: "short" });
         pushToast({ message: "B", duration: "short" });
