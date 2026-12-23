@@ -36,6 +36,7 @@ listed is implemented; there is no "planned" behaviour in this file.
 - [CheckboxGroup](#checkboxgroup)
 - [Collapsible and CollapsibleGroup](#collapsible-and-collapsiblegroup)
 - [Combobox](#combobox)
+- [CommandPalette](#commandpalette)
 - [ConfirmDialog](#confirmdialog)
 - [DateField and TimeField](#datefield-and-timefield)
 - [MonthField](#monthfield)
@@ -415,6 +416,43 @@ arrow key opens the list again, and typing searches again.
 - Keep `search` fast or cancel its work with the `signal`; an older answer is dropped either way
 - Free text is allowed. Read `selected` for the chosen suggestion, `value` for what is typed
 - The count of results, the searching state and the empty state are read out in a live region; translate them with `strings`
+
+---
+
+### CommandPalette
+
+**Keyboard support** (a Modal holding an `<input role="combobox">` over a `role="listbox"`; focus stays in the field and the active command is named by `aria-activedescendant`):
+- ✅ **The shortcut** (`shortcut`, none by default): Open the palette from anywhere on the page; pressed again, close it. A shortcut without Control, Command or Alt is left alone while focus is in a text field
+- ✅ **Typing**: Narrow the list to the commands whose label or keywords hold the text, whatever the case and the accents. The first command that can be run becomes the active one
+- ✅ **Arrow Down / Arrow Up**: The next or the previous command. Wraps
+- ✅ **Home / End**: The first or the last command
+- ✅ **Enter**: Run the active command and close the palette. A command with an `href` is followed as a link. With no command listed it does nothing
+- ✅ **Escape**: With a text in the field, clear the text and keep the palette open. With none, close the palette
+- ✅ **Tab / Shift + Tab**: Move between the field and the close button; focus stays in the palette
+
+The arrow keys, Home and End pass a disabled command. Home and End are the
+list's here, not the text caret's: the field is short, and the left and right
+arrows still move through it. When the palette opens, the first command that
+can be run is the active one, so Enter runs the top match without an arrow
+key. A key pressed while a text is being composed (an input method) is left
+to the composition. When the palette closes, focus goes back to what had it,
+or to `returnFocus`, as on Modal; see [Where focus goes on close](#where-focus-goes-on-close).
+
+**Usage:**
+```svelte
+<CommandPalette
+    bind:open
+    {items}
+    shortcut="mod+k"
+    onselect={({ item }) => run(item)}
+/>
+```
+
+**Best Practices:**
+- Give the palette a button that opens it as well: a shortcut is not shown anywhere, and a phone has no keys
+- `mod+k` is Command K on an Apple device and Control K elsewhere. A browser may use the same keys for something of its own; the palette takes the key first
+- Put what a user might type and the label does not say in `keywords`
+- The number of commands listed, the loading state and the empty state are read out in a live region; translate them with `strings`
 
 ---
 

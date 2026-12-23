@@ -8510,6 +8510,201 @@ pushToast({
                 ],
             },
             {
+                name: "CommandPalette",
+                category: "molecules",
+                description:
+                    "A dialog with a search field over a grouped list of commands: type to filter, move with the arrow keys, run with Enter. A sheet on a phone.",
+                props: [
+                    {
+                        name: "items",
+                        type: "CommandPaletteItem[]",
+                        required: true,
+                        description:
+                            "The commands, in the order they are listed. Each has an id and a label, and may have a group (the heading it is listed under), keywords (other words the default filter finds it by), a hint (a short text at the end of the row), an icon, an href (which makes it a link), disabled and an onselect of its own. Commands without a group come first.",
+                    },
+                    {
+                        name: "open",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description: "Whether the palette is open. Bindable.",
+                    },
+                    {
+                        name: "query",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "The text in the search field. Bindable: read it to load commands for what is typed. It is cleared when the palette closes.",
+                    },
+                    {
+                        name: "filter",
+                        type: "(item: T, query: string) => boolean",
+                        required: false,
+                        description:
+                            "Decides whether a command is listed for the text in the field, which it is given as typed. The default, exported as commandPaletteMatches, looks for the text in the label and the keywords and ignores case and accents. Pass () => true when items is already the answer to query.",
+                    },
+                    {
+                        name: "loading",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Set while commands are being loaded. The palette says so under the list and in its live region, and does not say that nothing was found.",
+                    },
+                    {
+                        name: "shortcut",
+                        type: "string",
+                        required: false,
+                        description:
+                            "A key that opens the palette from anywhere on the page and closes it again: modifiers and one key joined with +, as in mod+k. mod is Command on an Apple device and Control elsewhere; ctrl, meta, alt and shift are those keys. A shortcut without Control, Command or Alt, such as /, is left alone while focus is in a text field. None by default; undefined takes it away.",
+                    },
+                    {
+                        name: "presentation",
+                        type: "'auto' | 'dialog' | 'sheet'",
+                        required: false,
+                        defaultValue: "auto",
+                        description:
+                            "How it is shown, as on Modal. auto is a sheet on a touch screen narrower than 640px and the dialog everywhere else.",
+                    },
+                    {
+                        name: "portal",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "true",
+                        description: "Render it in document.body, as on Modal.",
+                    },
+                    {
+                        name: "returnFocus",
+                        type: "ReturnFocusTarget",
+                        required: false,
+                        description:
+                            "Where focus goes when it closes, as on Modal: an element, a CSS selector, a function returning either, or false to leave focus alone. Without it focus goes back to what had it when the palette opened.",
+                    },
+                    {
+                        name: "strings",
+                        type: "Partial<CommandPaletteStrings>",
+                        required: false,
+                        description:
+                            "Every word the palette says by itself: label (the dialog's name), searchLabel, placeholder, listLabel, empty, loading and results(count). Set once for the app with ZabiStringsProvider under the key commandPalette. The close button says the common word close.",
+                    },
+                    {
+                        name: "onselect",
+                        type: "(detail: { item: T }) => void",
+                        required: false,
+                        description:
+                            "Called with the command the user ran, after the command's own onselect. The palette then closes.",
+                    },
+                    {
+                        name: "onclose",
+                        type: "(detail: { reason: CommandPaletteCloseReason }) => void",
+                        required: false,
+                        description:
+                            "Called when the palette closes itself for another reason than a command: escape, backdrop, close-button, swipe (the sheet) or shortcut.",
+                    },
+                ],
+                variants: ["auto", "loading"],
+                examples: [
+                    {
+                        title: "Commands and pages",
+                        description:
+                            "Grouped commands with icons, hints and a disabled one, pages as links, and Ctrl K or Command K to open it",
+                        code: `<script lang="ts">
+    import { Button, CommandPalette, type CommandPaletteItem } from "zabi-components";
+    import FileDown from "@lucide/svelte/icons/file-down";
+    import Plus from "@lucide/svelte/icons/plus";
+    import UserPlus from "@lucide/svelte/icons/user-plus";
+
+    let open = $state(false);
+    let last = $state("Nothing yet.");
+
+    const items: CommandPaletteItem[] = [
+        { id: "new-trip", label: "New trip", group: "Trips", icon: Plus, keywords: ["create", "add"], hint: "N" },
+        { id: "invite", label: "Invite a traveller", group: "Trips", icon: UserPlus, keywords: ["share"] },
+        { id: "export", label: "Export as PDF", group: "Trips", icon: FileDown, disabled: true, hint: "No trips yet" },
+        { id: "theming", label: "Theming", group: "Go to", href: "/theming" },
+        { id: "accessibility", label: "Accessibility", group: "Go to", href: "/accessibility" },
+        { id: "sign-out", label: "Sign out" },
+    ];
+</script>
+
+<Button onclick={() => (open = true)}>Open command palette</Button>
+<p>Last command: {last}</p>
+
+<CommandPalette
+    bind:open
+    {items}
+    shortcut="mod+k"
+    onselect={({ item }) => (last = item.label)}
+/>`,
+                    },
+                    {
+                        title: "Commands that are loaded",
+                        description:
+                            "The app loads the list for the text typed: query is bound, loading is set while the request runs, and the filter keeps what came back",
+                        code: `<script lang="ts">
+    import { Button, CommandPalette, type CommandPaletteItem } from "zabi-components";
+
+    let open = $state(false);
+    let query = $state("");
+    let items = $state<CommandPaletteItem[]>([]);
+    let loading = $state(false);
+
+    $effect(() => {
+        if (!open) return;
+        const controller = new AbortController();
+        loading = true;
+        fetch(\`/api/places?q=\${encodeURIComponent(query)}\`, { signal: controller.signal })
+            .then((response) => response.json())
+            .then((found: CommandPaletteItem[]) => {
+                items = found;
+                loading = false;
+            })
+            .catch(() => {});
+        return () => controller.abort();
+    });
+</script>
+
+<Button onclick={() => (open = true)}>Find a place</Button>
+
+<CommandPalette
+    bind:open
+    bind:query
+    {items}
+    {loading}
+    filter={() => true}
+    strings={{
+        label: "Find a place",
+        searchLabel: "Search places",
+        placeholder: "Search places…",
+        listLabel: "Places",
+        empty: "No places found",
+        results: (count) => (count === 1 ? "1 place" : \`\${count} places\`),
+    }}
+    onselect={({ item }) => goToPlace(item.id)}
+/>`,
+                    },
+                    {
+                        title: "Swedish strings",
+                        description:
+                            "Every word the palette says, in another language; the close button takes the common word from ZabiStringsProvider",
+                        code: `<CommandPalette
+    bind:open
+    {items}
+    strings={{
+        label: "Kommandon",
+        searchLabel: "Sök kommando",
+        placeholder: "Sök kommando…",
+        listLabel: "Kommandon",
+        empty: "Inga kommandon hittades",
+        loading: "Hämtar…",
+        results: (count) => (count === 1 ? "1 kommando" : \`\${count} kommandon\`),
+    }}
+/>`,
+                    },
+                ],
+            },
+            {
                 name: "ConfirmDialog",
                 category: "molecules",
                 description:

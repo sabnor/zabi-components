@@ -10,6 +10,7 @@ import SliderDemo from "./SliderDemo.svelte";
 import RatingDemo from "./RatingDemo.svelte";
 import SegmentedControlDemo from "./SegmentedControlDemo.svelte";
 import ComboboxDemo from "./ComboboxDemo.svelte";
+import CommandPaletteDemo from "./CommandPaletteDemo.svelte";
 import MultiSelectDemo from "./MultiSelectDemo.svelte";
 import SidebarNavigationDemo from "./SidebarNavigationDemo.svelte";
 import SkeletonDemo from "./SkeletonDemo.svelte";
@@ -77,6 +78,7 @@ const registry: Record<string, Component<DemoRendererProps>> = {
     CollapsibleGroup: CollapsibleGroupDemo,
     SwipeableListItem: SwipeableListItemDemo,
     PullToRefresh: PullToRefreshDemo,
+    CommandPalette: CommandPaletteDemo,
     ConfirmDialog: ConfirmDialogDemo,
     Drawer: DrawerDemo,
     UnsavedChangesBar: UnsavedChangesBarDemo,
