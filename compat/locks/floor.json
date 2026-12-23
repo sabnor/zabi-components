@@ -2945,6 +2945,7 @@
       },
       "bin": {
         "zabi-codemod": "dist/codemod/cli.js",
+        "zabi-mcp": "dist/mcp/cli.js",
         "zabi-theme": "dist/create-theme/cli.js"
       },
       "peerDependencies": {
