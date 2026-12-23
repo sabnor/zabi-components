@@ -158,6 +158,7 @@
     "size:css": "node scripts/report-css-size.js",
     "test:themes": "node --test --test-concurrency=1 tests/theme-output.test.js tests/create-theme.test.js",
     "test:codemod": "node --test tests/codemod.test.js",
+    "test:compat": "node compat/run.js",
     "snapshot:surface": "UPDATE_SNAPSHOTS=1 vitest run tests/public-surface.test.ts",
     "fix:lucide-types": "node scripts/fix-lucide-svelte-icon-dts.js",
     "check:clean-tree": "node scripts/check-clean-tree.js",
