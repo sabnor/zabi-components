@@ -25,6 +25,7 @@
     import ThemeToggle from "../components/atoms/ThemeToggle.svelte";
     import Toggle from "../components/atoms/Toggle.svelte";
     import RadioGroup from "../components/molecules/RadioGroup.svelte";
+    import CheckboxGroup from "../components/molecules/CheckboxGroup.svelte";
     import SegmentedControl from "../components/molecules/SegmentedControl.svelte";
     import type {
         ButtonProps,
@@ -146,6 +147,14 @@
     aria-describedby="elsewhere"
     inputmode="none"
     enterkeyhint="done"
+    form="visit"
+/>
+<CheckboxGroup
+    aria-label="Dagar"
+    options={[{ value: "mon", label: "Måndag" }]}
+    id="days"
+    data-testid="days"
+    aria-describedby="elsewhere"
     form="visit"
 />
 

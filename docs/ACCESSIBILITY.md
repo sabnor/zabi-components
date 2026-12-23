@@ -292,6 +292,31 @@ Content must be robust enough that it can be interpreted by a wide variety of us
 
 ---
 
+### CheckboxGroup Component
+
+**Status:** ✅ Compliant
+
+**Current Features:**
+- ✅ A `<fieldset>` with a `<legend>`, so the group has a name that is read when focus enters it; `aria-label` or `aria-labelledby` names it when no legend is shown
+- ✅ One native `<input type="checkbox">` per option, each drawn by Checkbox: its own label, its `description` tied with `aria-describedby`, and the input itself as the 44px target on a coarse pointer
+- ✅ Every box is a Tab stop and Space ticks it. No arrow keys: see KEYBOARD_NAVIGATION.md
+- ✅ `hint` and `error` are under the options and the fieldset is described by them (`aria-describedby`, after the caller's own ids). The error is an alert
+- ✅ A fieldset's role is `group`, which takes neither `aria-invalid` nor `aria-required`, and unlike RadioGroup it has no other role to become. The `checkbox` role takes both, so with an `error` every box has `aria-invalid="true"`; the fieldset has `data-invalid="true"` for styles and for finding it
+- ✅ `required` means at least one ticked (`min` sets another number). While too few are ticked, each box that can still be ticked says it is required: `required` when the group has a `name`, so the form around it does not submit, and `aria-required="true"` when it has none. With enough ticked, no box is required. The browser's own message for a required box is about that one box, so say what is asked for in the `hint` or the `error`
+- ✅ With `max`, the boxes that are not ticked are disabled at the limit. The ticked ones stay, so one can always be unticked
+- ✅ A box ticked before the page hydrates is kept, and a form reset is followed
+- ✅ No text of its own: every word is the app's
+
+**Issues Found:**
+- ✅ No critical issues
+
+**Recommendations:**
+- Give `required`, `min` and `max` words in the `hint`: the attributes alone do not say how many
+
+**Priority:** Low
+
+---
+
 ### Select Component
 
 **Status:** ✅ Mostly Compliant
@@ -501,7 +526,7 @@ Rules every component follows, new ones included. Each names where it lives in t
 - **A layout that changes with width is one structure, drawn twice.** Stepper is one ordered list in both its layouts. The compact layout redraws the list's markers as a segmented bar and clips the labels instead of removing them; the visible line ("Step 2 of 3 — Ratings") is hidden from assistive technology, and is not in the layout at all when the full layout shows. The switch is a container query on the Stepper's own width, in rem, so the server's markup is right before any script runs and enlarged text goes compact sooner.
 - **Progress is never colour alone.** In Stepper a completed step has a check, the current one its number in a filled marker inside a ring and a heavier label, an upcoming one its number in an outline drawn in `--color-control-border`. The line between steps is solid up to the current step and dashed after it. The vertical layout draws the same line downwards. In forced colours the filled markers take the system's Highlight pair.
 - **A step change is announced, and focus is the app's.** Stepper reads the new step out once through a polite status and clears it after three seconds. It does not move focus: the app focuses the new step's heading.
-- **What is chosen before the page hydrates is kept.** A server-rendered page can be used before its scripts arrive. Checkbox, Radio, RadioGroup, Rating and SegmentedControl bind their native input, so a tick or a choice made in the server markup is still shown after hydration, becomes the bound value, and is reported once: Checkbox and Radio fire a `change` event on the input, Rating and SegmentedControl call `onchange`. Input, Textarea, Slider, DateField and TimeField keep what was typed the same way. The radios of a Rating or a SegmentedControl always share a name, so they are one group to the browser before any script has run. Toggle, Select and an interactive Stepper are buttons and need their scripts to do anything (`playwright/hydration-value.spec.ts`). A Stepper step with an `href` is a link, and goes to its page without them.
+- **What is chosen before the page hydrates is kept.** A server-rendered page can be used before its scripts arrive. Checkbox, CheckboxGroup, Radio, RadioGroup, Rating and SegmentedControl bind their native input, so a tick or a choice made in the server markup is still shown after hydration, becomes the bound value, and is reported once: Checkbox and Radio fire a `change` event on the input, Rating and SegmentedControl call `onchange`. Input, Textarea, Slider, DateField and TimeField keep what was typed the same way. The radios of a Rating or a SegmentedControl always share a name, so they are one group to the browser before any script has run. Toggle, Select and an interactive Stepper are buttons and need their scripts to do anything (`playwright/hydration-value.spec.ts`). A Stepper step with an `href` is a link, and goes to its page without them.
 - **No bindable prop has a fallback.** Svelte throws `props_invalid_value` for `bind:value={undefined}` on a prop declared with one, and a page that throws while it hydrates never becomes interactive. Every component applies its default itself and writes it back through the binding, so `let open = $state<boolean>()` can be bound to any of them (`tests/bindable-undefined.test.ts` reads the list from the source).
 - **A label that does not fit wraps.** Button and Badge have a minimum height, not a fixed one: at 200% text on a phone a long label takes a second line inside the control instead of painting outside it or widening the page. A one-line label is exactly as tall as before.
 - **A face is one image with one name.** Avatar is `role="img"` named by the person; the picture, the initials and the icon inside it are presentational, and `alt=""` hides it beside a printed name. AvatarGroup is a list of them, and its "+3" is named by `strings.more` ("and 3 more"). The initials sit on the subtle primary fill in the link colour, a pair `scripts/contrast-pairs.js` holds to 4.5:1 in both themes; the circle keeps a border in forced colours.

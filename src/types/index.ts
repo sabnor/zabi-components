@@ -426,6 +426,49 @@ export interface RadioGroupProps extends Omit<HTMLFieldsetAttributes, 'class' | 
     required?: boolean;
 }
 
+// CheckboxGroup component props
+export interface CheckboxGroupOption {
+    value: string;
+    label: string;
+    disabled?: boolean;
+    description?: string;
+    /** What a screen reader says for the description, in its place; it is not drawn. */
+    descriptionSpoken?: string;
+}
+
+/** What `CheckboxGroupProps.onchange` is called with. */
+export interface CheckboxGroupChangeDetail {
+    value: string[];
+}
+
+export interface CheckboxGroupProps extends Omit<HTMLFieldsetAttributes, 'class' | 'name' | 'disabled' | 'onchange'> {
+    class?: string;
+    options: CheckboxGroupOption[];
+    /** The values of the ticked options, in the order they were ticked; `bind:value`. `undefined` becomes an empty array. */
+    value?: string[] | undefined;
+    /** What is ticked while `value` is `undefined`. */
+    defaultValue?: string[] | undefined;
+    /** Name every box is submitted under: one field per ticked option. */
+    name?: string;
+    disabled?: boolean;
+    legend?: string;
+    label?: string;
+    /** The group name when no legend is shown. */
+    'aria-label'?: string;
+    /** Help text under the options, read out with the group (`aria-describedby`). */
+    hint?: string;
+    /** An error under the options: an alert, tied to the group with `aria-describedby`; every box has `aria-invalid` and the fieldset `data-invalid`. */
+    error?: string;
+    /** At least one option has to be ticked; the same as `min={1}`. */
+    required?: boolean;
+    /** The least number of ticked options. While fewer are ticked, each box that can still be ticked is required: `required` with a `name`, `aria-required` without. */
+    min?: number;
+    /** The most ticked options. At that number the boxes that are not ticked are disabled. */
+    max?: number;
+    /** Called with the new `value` when a person changes it. */
+    onchange?: (detail: CheckboxGroupChangeDetail) => void;
+}
+
 // PickerField component props
 export interface PickerFieldProps
     extends Omit<
@@ -1841,6 +1884,7 @@ export type Checkbox = ZabiComponent<CheckboxProps, CheckboxEvents>;
 export type Select = ZabiComponent<SelectProps, SelectEvents>;
 export type PickerField = ZabiComponent<PickerFieldProps>;
 export type RadioGroup = ZabiComponent<RadioGroupProps>;
+export type CheckboxGroup = ZabiComponent<CheckboxGroupProps>;
 export type Textarea = ZabiComponent<TextareaProps, TextareaEvents>;
 export type Modal = ZabiComponent<ModalProps, ModalEvents>;
 export type Alert = ZabiComponent<AlertProps>;

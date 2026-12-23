@@ -459,6 +459,7 @@ test.describe("Checkbox, Radio, RadioGroup and Toggle take the click themselves"
         ["Checkbox", "checkbox"],
         ["Radio", "radio"],
         ["RadioGroup", "radio"],
+        ["CheckboxGroup", "checkbox"],
         ["Toggle", "switch"],
     ] as const) {
         test(`${component}: getByRole("${role}").check() and getByLabel(...).check()`, async ({ page }) => {

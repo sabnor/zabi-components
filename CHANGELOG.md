@@ -412,6 +412,20 @@ Found by the axe scan of every component page, or reported in `docs/GAPS.md`. Ea
 - **Accessibility results page** on the docs site (`/accessibility`): the axe result for every component, which
   components have a keyboard test, and what has not been tested (screen readers, real phones, browsers other than
   Chromium). It is generated from the files the tests write.
+- **CheckboxGroup** (gap G16): a list of checkboxes with a legend, the sibling of RadioGroup, in place of a
+  `<fieldset>` of the app's own. `options` has RadioGroup's shape (`value`, `label`, `disabled`, `description`,
+  `descriptionSpoken`), and each one is drawn by Checkbox, with its 44px target on a coarse pointer. `bind:value`
+  is an array of the ticked options' values in the order they were ticked; `bind:value={undefined}` is taken and
+  becomes `[]`, or `defaultValue`. With a `name` it submits as native checkboxes that share a name do: one field
+  for each ticked option. `legend` (or `label`) names it, or `aria-label` when no legend is shown. `hint` and
+  `error` are the text the other fields have: the fieldset is described by both (`aria-describedby`), the error is
+  an alert, every box has `aria-invalid="true"` and the fieldset `data-invalid="true"`. `required` means at least
+  one ticked, and `min` that many. A fieldset's role, `group`, takes no `aria-required`, so the boxes say it:
+  while too few are ticked, each box that can still be ticked is `required` when the group has a `name` (the form
+  around it does not submit) and has `aria-required="true"` when it has none; with enough ticked, none is. `max`
+  disables the boxes that are not ticked once that many are. `disabled` disables all of them.
+  `onchange({ value })` is called when a person changes the value. Every box is a Tab stop and Space ticks it;
+  there are no arrow keys. It has no words of its own and adds no token or string key.
 
 ### Docs
 

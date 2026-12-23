@@ -42,7 +42,7 @@ Pass `label`, `hint` and `error` to the field. The component draws them and ties
 | Input, Textarea, CodeField | `bind:value` | `string` |
 | NumberField | `bind:value` | `number \| null` |
 | Select, Combobox, RadioGroup, SegmentedControl | `bind:value` | the chosen option's `value` |
-| MultiSelect | `bind:value` | an array of values |
+| MultiSelect, CheckboxGroup | `bind:value` | an array of values |
 | Checkbox, Toggle | `bind:checked` | `boolean` |
 | Slider | `bind:value` | `number` |
 | Rating | `bind:value` | `number \| null` |
@@ -58,14 +58,37 @@ Take the exact types from each component's file.
 |---|---|
 | One of two to five options, all visible | RadioGroup, or SegmentedControl for a compact switch between views |
 | One of many | Select; Combobox when the user types to filter or the options load as they type |
-| Several of many | MultiSelect; ChipGroup for a handful of visible choices |
+| Several of a few, all visible | CheckboxGroup: a list of boxes with a legend, a hint and an error; ChipGroup for a compact row of chips |
+| Several of many | MultiSelect |
 | On or off, applied at once | Toggle |
-| Agreeing, or picking items in a list | Checkbox |
+| Agreeing to one thing, or ticking rows of a list of your own | Checkbox |
 | A number with steps, a currency or a unit | NumberField, not `<Input type="number">` |
 | A one-time code | CodeField |
 | A date, a time, a period | DateField, TimeField, DateRangeField |
 | A month and a year, without a day | MonthField, not a Select with an option a month |
 | Files, a picture | FileUpload, ImageUpload |
+
+## A group of choices
+
+[RadioGroup](component:RadioGroup) and [CheckboxGroup](component:CheckboxGroup) are a `<fieldset>` with a `<legend>`, and take the same `options`, `hint` and `error`. Do not wrap a list of Checkboxes in a fieldset of your own.
+
+```svelte
+<CheckboxGroup
+    legend="Reach me by"
+    name="channels"
+    options={[
+        { value: "email", label: "Email" },
+        { value: "sms", label: "Text message" },
+    ]}
+    bind:value={channels}
+    required
+    error={channelsError}
+/>
+```
+
+- `channels` is a `string[]` of the ticked values. In a native form post the group arrives as one `channels` field for each ticked option: read it with `formData.getAll("channels")`.
+- `required` means at least one, `min` and `max` set other limits. The message is yours, in `error`.
+- `onchange` is called with one object, `{ value }`.
 
 ## A control of your own: `FormField`
 
@@ -85,7 +108,7 @@ Take the exact types from each component's file.
 - While the request runs, set `loading` on the submit [Button](component:Button): it shows a spinner and ignores presses without losing focus.
 - Report the result with `pushToast({ message: "Saved.", type: "success" })` (one [Toaster](component:Toaster) mounted at the root), or an [Alert](component:Alert) above the form for an error that is not one field's.
 - For a settings page that saves on demand, [UnsavedChangesBar](component:UnsavedChangesBar) shows Save and Discard while `dirty` is true.
-- To find the first wrong field after a failed submit, look for `[aria-invalid="true"], [data-invalid="true"]`.
+- To find the first wrong field after a failed submit, look for `[aria-invalid="true"], [data-invalid="true"]`. For a RadioGroup or a CheckboxGroup that is the `<fieldset>`: scroll to it, and move focus to the first input in it.
 
 ## Ready-made
 

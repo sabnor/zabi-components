@@ -106,6 +106,10 @@
     "Toaster": [
         "playwright/qf-overlays.spec.ts"
     ],
+    "CheckboxGroup": [
+        "playwright/checkbox-group.spec.ts",
+        "tests/checkbox-group.test.ts"
+    ],
     "ChipGroup": [
         "tests/chip-group.test.ts"
     ],
