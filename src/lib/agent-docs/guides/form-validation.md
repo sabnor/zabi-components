@@ -24,12 +24,12 @@ The fields themselves, their value props and which control to choose are in [For
 
 | Prop | On | Carries |
 |---|---|---|
-| `name` | Every field | The key the value is posted under. A field without a `name` posts nothing. |
+| `name` | A field | The key the value is posted under. A field without a `name` posts nothing. |
 | `value` | Text, choice, date and number fields | The value. One-way (`value={…}`) when the server's answer is the source; `bind:value` when a variable or a store of the page is. |
 | `checked` | Checkbox, Toggle | The same for an on or off field: `checked={…}` or `bind:checked`. |
-| `error` | Every field | One message, a string. An empty string or `undefined` is no error. It sets `aria-invalid="true"`, draws the message as an alert and ties it to the control with `aria-describedby`. |
-| `hint` | Every field | Help that is always shown. It stays next to an error and is read before it. |
-| `required` | Every field | The asterisk and `aria-required`. It does not validate anything by itself once the Form has `novalidate`. |
+| `error` | A field | One message, a string. An empty string or `undefined` is no error. It sets `aria-invalid="true"`, draws the message as an alert and ties it to the control with `aria-describedby`. |
+| `hint` | A field | Help that is always shown. It stays next to an error and is read before it. |
+| `required` | A field | The asterisk and `aria-required`. It does not validate anything by itself once the Form has `novalidate`. |
 | `novalidate` | Form | Turns the browser's own messages off. |
 | `enctype="multipart/form-data"` | Form | Needed for a FileUpload: without it the file's name is posted, not the file. |
 | `loading` | Button | The request is running. |
