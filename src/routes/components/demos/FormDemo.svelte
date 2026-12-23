@@ -94,7 +94,7 @@
     </div>
 {:else}
     <p class="w-full text-sm text-description" data-testid="form-demo-code-only">
-        Code only: this example posts to a form action of the page it is on, and the docs site has none. The
-        <a class="text-link underline" href="/docs/form-validation.md">form validation guide</a> has an app that runs it.
+        Code only: this example posts to a form action of the page it is on, and the docs site has none. The form
+        validation guide has an app that runs it.
     </p>
 {/if}
