@@ -536,6 +536,12 @@ component looks, so they are made in 10.0.
   `npx skills add sabnor/zabi-components`, or in Claude Code with `/plugin marketplace add sabnor/zabi-components`
   and `/plugin install zabi-components@zabi-components` (`.claude-plugin/`; `.cursor-plugin/` is the same for
   Cursor). It is not in the npm package. `README.md` § For coding agents has the commands.
+- **A Svelte CLI add-on: `npx sv add zabi-components-sv`.** In a project made with `sv`, it does the set-up of the
+  getting-started guide: adds `zabi-components` and `@lucide/svelte` to the dependencies and imports
+  `zabi-components/theme-only` and `zabi-components/theme-dark-only` after Tailwind in the global stylesheet. A
+  project without Tailwind gets the CLI's own `tailwindcss` add-on first; one that has it keeps its stylesheet. It
+  stops without a change on Tailwind CSS v3, or where `zabi-components/css` is already imported. It is a package of
+  its own, `zabi-components-sv`, from `sv-add/` in the repository, and is not in this package.
 - **ListItem `actions`** (G7): a snippet drawn beside the row's link or button, for a switch, a menu or a second
   button. With `actions`, the row is a `<div data-list-row>` holding the row's own `<a>`, `<button>` or `<div>` and
   then `<span data-list-row-actions>`; the selected style and `data-selected` are on the outer box. Without

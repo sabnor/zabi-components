@@ -39,6 +39,14 @@ Import each icon from its own file, `import House from "@lucide/svelte/icons/hou
 
 No Tailwind? Import the compiled stylesheet instead: `@import "zabi-components/css";`. See [docs/theme-imports.md](./docs/theme-imports.md).
 
+In a project made with the [Svelte CLI](https://svelte.dev/docs/cli), one command does steps 1 and 2, icons included. It adds Tailwind first if the project has none:
+
+```bash
+npx sv add zabi-components-sv
+```
+
+It is a community add-on with a package of its own, [zabi-components-sv](https://www.npmjs.com/package/zabi-components-sv). Its source is in [sv-add/](https://github.com/sabnor/zabi-components/tree/main/sv-add).
+
 Using only a few components? `theme-only` gives your stylesheet the classes of all of them. [Only the components you use](./docs/theme-imports.md#only-the-components-you-use) shows the imports that leave the rest out.
 
 > **On 8.0.0 or earlier?** The theme files in those versions leave components unstyled. Upgrade to the latest release, or import `zabi-components/css`.
