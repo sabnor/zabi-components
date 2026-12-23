@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { page } from "$app/stores";
+    import { page } from "$app/state";
     import Button from "../../../components/atoms/Button.svelte";
     import Dropdown from "../../../components/molecules/Dropdown.svelte";
     import TopNavbar, {
@@ -29,7 +29,7 @@
         { label: "Support", href: "#support" },
     ];
 
-    const params = $derived($page.url.searchParams);
+    const params = $derived(page.url.searchParams);
     const collapse = $derived.by((): TopNavbarCollapseAt | undefined => {
         const value = params.get("collapse");
         return value === "sm" || value === "md" || value === "lg" || value === "xl"

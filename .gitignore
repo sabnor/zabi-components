@@ -39,6 +39,10 @@ dist-ssr
 /static/storybook/
 /.lib-tmp/
 
+# The SvelteKit 2 compatibility gate (`npm run test:compat`): the packed tarball, the app of each
+# profile with its node_modules and generated pages, and the logs. Removed after a run that passes.
+/compat/.work/
+
 # Agent definitions, skills and worktrees (also keeps Tailwind from scanning them)
 /.claude/
 

@@ -24,7 +24,7 @@
 </script>
 
 <script lang="ts">
-    import { page } from "$app/stores";
+    import { page } from "$app/state";
     import {
         GITHUB_URL,
         NPM_URL,
@@ -55,7 +55,7 @@
      * deployment's own hostname never become a second canonical URL.
      */
     const canonical = $derived(
-        `${SITE_URL}${$page.url.pathname === "/" ? "/" : $page.url.pathname.replace(/\/$/, "")}`,
+        `${SITE_URL}${page.url.pathname === "/" ? "/" : page.url.pathname.replace(/\/$/, "")}`,
     );
     const image = `${SITE_URL}/og.png`;
     const imageAlt = `${SITE_NAME}: ${TAGLINE}`;

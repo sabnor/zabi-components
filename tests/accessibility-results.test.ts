@@ -21,11 +21,8 @@ vi.hoisted(() => {
     (globalThis as Record<string, unknown>).__PKG_VERSION__ = "0.0.0";
 });
 
-// Outside SvelteKit there is no page store; the header and the footer read the address from it.
-vi.mock("$app/stores", async () => {
-    const { readable } = await import("svelte/store");
-    return { page: readable({ url: new URL("https://zabi.dev/accessibility") }) };
-});
+// Outside SvelteKit there is no page state; the header and the footer read the address from it.
+vi.mock("$app/state", () => ({ page: { url: new URL("https://zabi.dev/accessibility") } }));
 
 /**
  * The accessibility page of the docs site says what was tested and what was

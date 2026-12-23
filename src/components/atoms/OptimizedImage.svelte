@@ -18,7 +18,7 @@
         class: className = "",
         children,
         ...restProps
-    } = $props<Props & { children?: any }>();
+    }: Props & { children?: any } = $props();
 
     // Unknown props for the DOM, without the names 10.0 removed.
     const domProps = $derived(withoutRemovedProps("OptimizedImage", restProps));

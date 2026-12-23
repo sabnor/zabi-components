@@ -1,0 +1,29 @@
+{
+  "name": "zabi-components-compat-sveltekit-2",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The app the compatibility gate builds (npm run test:compat at the repository root). The versions here are the floor profile: the lowest the package supports.",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
+  },
+  "dependencies": {
+    "@lucide/svelte": "0.544.0",
+    "maplibre-gl": "5.0.0",
+    "zabi-components": "file:./zabi-components.tgz"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-node": "2.0.0",
+    "@sveltejs/kit": "2.0.0",
+    "@sveltejs/vite-plugin-svelte": "3.1.2",
+    "@tailwindcss/vite": "4.1.13",
+    "svelte": "5.43.8",
+    "svelte-check": "4.3.4",
+    "tailwindcss": "4.1.13",
+    "typescript": "5.9.3",
+    "vite": "5.4.21"
+  }
+}

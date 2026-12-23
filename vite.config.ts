@@ -1,6 +1,7 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 import { readFileSync } from 'node:fs';
+import { kitOptions, libAlias } from './kit-options.js';
 import { brandThemes } from './vite-plugin-brand-themes.js';
 import { watchIgnored } from './watch-ignore.js';
 
@@ -10,7 +11,10 @@ import { watchIgnored } from './watch-ignore.js';
 const { version } = JSON.parse(readFileSync('./package.json', 'utf-8'));
 
 export default defineConfig({
-  plugins: [sveltekit(), brandThemes()],
+  plugins: [sveltekit(kitOptions), brandThemes()],
+  resolve: {
+    alias: libAlias
+  },
   server: {
     watch: {
       // Other checkouts of this repo live under .claude/worktrees. Vite

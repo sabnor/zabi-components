@@ -1,6 +1,6 @@
 <script lang="ts">
     import ExternalLink from "@lucide/svelte/icons/external-link";
-    import { page } from "$app/stores";
+    import { page } from "$app/state";
     import Badge from "../../components/atoms/Badge.svelte";
     import Heading from "../../components/atoms/Heading.svelte";
     import Text from "../../components/atoms/Text.svelte";
@@ -70,7 +70,7 @@
                                     <a
                                         class="focus-ring relative inline-flex items-center rounded-sm before:absolute before:-inset-x-2 before:-inset-y-3 hover:text-headline"
                                         href={link.href}
-                                        aria-current={!link.external && isCurrent(link.href, $page.url.pathname)
+                                        aria-current={!link.external && isCurrent(link.href, page.url.pathname)
                                             ? "page"
                                             : undefined}
                                         target={link.external ? "_blank" : undefined}

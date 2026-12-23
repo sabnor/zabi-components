@@ -153,6 +153,10 @@
 
     const insetX = $derived(isCollapsed ? "px-2" : "px-4");
 
+    // Above what reads it: on the server, Svelte before 5.52 works a derived
+    // out where it is declared (tests/derived-order.test.ts).
+    const asDrawer = $derived(mobile === "drawer");
+
     const containerClasses = $derived.by(() => {
         const widthClass = isCollapsed ? "w-[72px]" : "w-[266px]";
         const railSurface = "border-r border-border-weak bg-surface-chrome text-headline";
@@ -169,7 +173,6 @@
 
     const region = $derived({ collapsed: isCollapsed, insetX });
 
-    const asDrawer = $derived(mobile === "drawer");
     /** In the drawer the sidebar is always spelled out, and the drawer's own padding is the inset. */
     const drawerRegion: SidebarRegionContext = { collapsed: false, insetX: "px-0" };
 

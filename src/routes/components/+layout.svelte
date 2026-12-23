@@ -1,7 +1,7 @@
 <script lang="ts">
     import type { Snippet } from "svelte";
     import ArrowLeft from "@lucide/svelte/icons/arrow-left";
-    import { page } from "$app/stores";
+    import { page } from "$app/state";
     import SidebarNavigation from "../../components/organisms/SidebarNavigation.svelte";
     import type { SidebarNavigationItem } from "../../components/organisms/SidebarNavigation.svelte";
     import type { ComponentMetadata } from "../../types/page.types";
@@ -19,7 +19,7 @@
     let { children }: Props = $props();
 
     /** `/components` itself lists every component; the pages under it link back to it. */
-    const onOverview = $derived($page.url.pathname.replace(/\/$/, "") === "/components");
+    const onOverview = $derived(page.url.pathname.replace(/\/$/, "") === "/components");
 
     const backLink =
         "focus-ring relative inline-flex items-center gap-1 rounded-sm text-sm font-semibold text-link underline underline-offset-4 before:absolute before:-inset-x-2 before:-inset-y-3 hover:text-link-hover";
@@ -36,7 +36,7 @@
      * whole catalog, with All marked.
      */
     const selectedCategory = $derived.by((): ShowcaseCatalog => {
-        const named = $page.url.searchParams.get("catalog");
+        const named = page.url.searchParams.get("catalog");
         return named === "atoms" || named === "molecules" || named === "organisms"
             ? named
             : "all";
@@ -58,7 +58,7 @@
     });
 
     const docsSidebarCurrentPath = $derived(
-        `${$page.url.pathname}${$page.url.search}`,
+        `${page.url.pathname}${page.url.search}`,
     );
 
     /**

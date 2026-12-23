@@ -130,7 +130,7 @@
     let {
         class: className = "",
         id: idProp,
-        value = $bindable(undefined),
+        value = $bindable(),
         options = [],
         searchable = true,
         strings,
@@ -234,6 +234,12 @@
         );
     });
 
+    // Above what reads it: on the server, Svelte before 5.52 works a derived
+    // out where it is declared (tests/derived-order.test.ts).
+    const isEmpty = $derived(() => {
+        return value === undefined || value === null || value === "";
+    });
+
     const nativeClasses = $derived.by(() => {
         const sizeStyles = sizeClass();
         if (!nativeShown) {
@@ -260,10 +266,6 @@
 
     const fallbackId = generateId("select");
     const selectId = $derived(idProp ?? fallbackId);
-
-    const isEmpty = $derived(() => {
-        return value === undefined || value === null || value === "";
-    });
 
     /** String comparison so `"2"` and `2` match — same rule as Dropdown's `selectedValue`. */
     function isSameValue(

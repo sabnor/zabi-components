@@ -16,9 +16,17 @@ npm run test:codemod # the codemod, built into dist and run from there
 npm run test:mcp     # the MCP server, built into dist and spoken to over stdin
 npm run test:e2e     # Playwright, full suite
 npm run build:lib    # builds dist and runs verify-build.js on it
+npm run test:compat  # the packed tarball in a SvelteKit 2 app (see "The SvelteKit 2 gate")
 ```
 
 `npm pack --dry-run` is a useful last look at what will actually ship.
+
+The gates run on SvelteKit 3 (with Vite 8 and TypeScript 6), which needs Node 22.17 or newer. The package's peer
+range also allows SvelteKit 2: `npm run test:compat` is the one gate that runs on it, and "The SvelteKit 2 gate"
+below says what it checks there and what it does not. SvelteKit 3 stops with an
+error when a `svelte.config.js` exists; its options are in `kit-options.js`. `package-lock.json` is written with
+npm 11: npm 10.9 installs from it with `npm ci`, but fails on a dependency change ("Cannot read properties of null
+(reading 'edgesOut')"), so use `npx npm@11 install` for those.
 
 `build:lib` also writes the documentation for coding agents to `dist/docs`
 (`scripts/build-agent-docs.js`): one Markdown file per component, `AGENTS.md`,
@@ -48,6 +56,86 @@ has to run for the gates (see docs/lucide-icons.md). One consequence: `npm pack`
 now runs no script at all, so it packs whatever `dist/` holds; run
 `npm run build:lib` first. `npm publish` still builds through `prepublishOnly`,
 which also runs the gates above that need no browser (§ 3).
+
+### The SvelteKit 2 gate
+
+`npm run test:compat` builds the package, packs it, and installs the tarball in a SvelteKit 2 app
+(`compat/sveltekit-2`), once for each profile of `compat/profiles.json`:
+
+- `floor`: the lowest versions the package allows, pinned exactly in `compat/sveltekit-2/package.json`
+  (SvelteKit 2.0.0, Svelte 5.43.8, and the Vite, vite-plugin-svelte, Tailwind, `@lucide/svelte` and MapLibre that
+  go with them).
+- `kit2-latest`: the newest SvelteKit 2 and the newest Svelte 5, with the tools they take.
+
+There is no SvelteKit 3 profile: the gates above run on SvelteKit 3.
+
+For each profile it runs these steps, and stops at the first that fails:
+
+1. **install**, from the registry, without a lockfile. It then checks that the direct dependencies are the
+   versions asked for, that there is one copy of `svelte`, `@sveltejs/kit` and `@lucide/svelte`, and that
+   `zabi-components` is the tarball (no link, no `src`).
+2. **pages**: `compat/generate-pages.js` copies the docs site's live examples into the app and rewrites every
+   import of a component into an import of `zabi-components`. An example that imports something the package does
+   not export stops the run. So does an exported component that no page draws, unless `compat/coverage.json`
+   names a page written by hand for it, or lists it under `none`, with a reason.
+3. **check**: `svelte-check` on the app, with no error.
+4. **build**: `vite build` with `adapter-node`, prerendering every component page.
+5. **browser**: the built app, served by Node, in Chromium (the Playwright of this repository, with its own
+   config, on `PLAYWRIGHT_PORT` or 5199, and the port after it for step 6). Every page is opened: the server's
+   markup has the examples, the page hydrates, and a console error, a hydration warning, an uncaught exception or
+   a failed request fails it (`compat/sveltekit-2/tests/support.ts` lists the exceptions, each with its reason).
+   Then what depends on SvelteKit: Pagination with `href` (navigation, cancelled and refused navigation, focus),
+   an overlay that is open when the app navigates (scroll lock released, focus in the document), the fields in a
+   form with a form action (native, `use:enhance` through `Form`, and a plain `<form use:enhance>`), components
+   that draw a link navigating through the router, AppNavigation with the address from SvelteKit, and some pages
+   with JavaScript off.
+6. **dev**: `vite dev`, the pages that use SvelteKit opened once. Every warning the server writes and every
+   warning or error in the browser console has to be one the profile expects (`devOutput` in
+   `compat/profiles.json`, each with its reason); anything else fails. The summary prints them.
+
+It ends with one block per profile (versions installed, time per step, coverage, dev messages) and the wall time
+of each. Exit code 0 means every profile passed. On a pass it removes `compat/.work`; on a failure it leaves the
+app and the logs there (`compat/.work/logs/<profile>/`), and `--keep` leaves them after a pass too. The other
+flags are at the top of `compat/run.js`.
+
+**Why it is not in `prepublishOnly`.** It needs a browser and the registry, and `prepublishOnly` holds the gates
+that need neither. It also installs whatever the registry resolves that minute, so it can fail on a release of
+somebody else's package; that should stop a release when you have read why, not in the middle of `npm publish`.
+Both profiles together take about seven minutes on the machine this was written on. Run it before step 3, from the
+commit you publish.
+
+**Versions: pinned, resolved again every run, and recorded.** The app's direct dependencies are exact versions
+(`floor`) or ranges (`kit2-latest`). Nothing below them is locked: each run resolves again, as `npm install` in a
+new app does, because that is where a consumer meets a new release of a transitive dependency (a new `esrap`
+under an old `svelte`, for one). `compat/locks/<profile>.json` records what the last accepted run resolved. A
+run prints every package that now resolves to another version, so a failure that comes from outside can be told
+from one that comes from the package. `--locked` installs exactly what the record says; `--update-locks` writes
+the record again after a pass. Commit the records when they change.
+
+**What a pass shows.** On SvelteKit 2, with the published files and nothing else of this repository: every
+exported component compiles, renders on the server and hydrates without an error in the docs examples, the
+package's types pass `svelte-check` in a consumer, and the SvelteKit behaviour in step 5 works.
+
+**What it does not show.** The Playwright suite and the axe scan run on SvelteKit 3 only: keyboard handling,
+layout at each width, themes, contrast and accessibility rules are not checked on SvelteKit 2. The gate runs in
+Chromium, on Node 22, with npm. It opens each example and presses a control or two; it does not walk through
+every prop. Versions between the two profiles are not installed. The `floor` profile uses SvelteKit 2.0.0, which
+has published advisories: the app is private and exists for this test.
+
+**Adding a profile.** Add an entry to `profiles` in `compat/profiles.json` with a `description` and a `set` of
+`name: version` for the dependencies of `compat/sveltekit-2/package.json` that differ from the floor. Run
+`npm run test:compat -- --profile <name>`, add a `devOutput` entry with a reason for each dev message that is not
+the package's, then `--update-locks` and commit. `--set name=version` tries a version without editing a file.
+
+**Moving the floor.** The floor is the lowest version in each peer range of the root `package.json`. When a peer
+range changes, change the pins in `compat/sveltekit-2/package.json` to the new lowest versions (exact, no `^`),
+take the lowest versions of the tools that those accept, run `--profile floor --update-locks`, and remove the
+`devOutput` entries the summary says matched nothing. The app is written for SvelteKit 2.0 (`$app/stores`, no
+`$app/state`); it can use newer APIs once the floor has them.
+
+**When the docs examples change.** Nothing to do: the pages are made from them on every run. A new exported
+component needs a live example on the docs site or a page under `compat/sveltekit-2/src/routes/extra` with an
+entry in `compat/coverage.json`; `tests/compat-coverage.test.ts` fails in `npm test` until it has one.
 
 ### If a theme test fails on the frozen hashes
 
