@@ -81,7 +81,7 @@ export const formFields: FormFieldCase[] = [
     field("DateField", DateField, { label: "Date", name: "date" }),
     field("TimeField", TimeField, { label: "Time", name: "time" }),
     field("MonthField", MonthField, { label: "Month", name: "month" }),
-    field("DateRangeField", DateRangeField, { label: "Period", name: "period" }),
+    field("DateRangeField", DateRangeField, { label: "Period", startName: "from", endName: "to" }),
     field("PickerField", PickerField, { label: "Place", value: "" }, { nativeRequired: false }),
     field("Combobox", Combobox, { label: "City", name: "city", search: () => [] }),
     field("MultiSelect", MultiSelect, { label: "Cities", name: "cities", options }),
