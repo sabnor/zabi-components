@@ -204,6 +204,27 @@ describe("the page", () => {
         expect(whole).toContain("Chromium only");
     });
 
+    it("names the exported components it does not scan: the ones with no page on the site, and no other", async () => {
+        // @ts-expect-error a build script, in plain JavaScript
+        const { componentSources } = await import("../scripts/component-sources.js");
+        const exported = Object.keys((componentSources() as { components: Record<string, unknown> }).components);
+        const withoutPage = exported.filter((name) => !catalog.includes(name)).sort();
+        expect(withoutPage).toEqual(["ListItem", "MapView"]);
+        const said = page.querySelector("[data-not-scanned]")!;
+        expect([...said.querySelectorAll("code")].map(text).sort()).toEqual(withoutPage);
+        expect(text(said)).toContain(`${catalog.length} components that have a page on this site`);
+        // And nothing in the catalog is missing from the package.
+        expect(catalog.filter((name) => !exported.includes(name))).toEqual([]);
+    });
+
+    it("does not say the comparison runs by itself: it is run by hand, and is not part of publishing", () => {
+        const whole = text(page);
+        expect(whole).toContain("run by hand before a release");
+        expect(whole).toContain("not part of the command that publishes the package");
+        expect(whole).not.toContain("on every run");
+        expect(whole).not.toContain("unnoticed");
+    });
+
     it("claims nothing it cannot back: none of these words is on it", () => {
         const whole = text(page).toLowerCase();
         for (const word of ["compliant", "compliance", "certified", "audited", "audit", "eaa", "conforms", "guarantee"]) {

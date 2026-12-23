@@ -53,7 +53,7 @@
 
 <Seo
     title="Accessibility test results for Zabi Components"
-    description="What is tested for accessibility in Zabi Components and what is not: axe results for every component in light and dark, which components have keyboard tests, and the known failures."
+    description="What is tested for accessibility in Zabi Components and what is not: axe results for every component that has a page on this site, in light and dark, which components have keyboard tests, and the known failures."
 />
 
 <svelte:head>
@@ -115,6 +115,13 @@
                         Last scan: <time datetime={results.scanned}>{scannedOn}</time>, with axe-core
                         {results.axe} in {results.browser}.
                     </p>
+                    <p class="mt-4 max-w-3xl text-base leading-7 text-description" data-not-scanned>
+                        The scan covers the {totals.components} components that have a page on this site, not every
+                        component in the package. Two have no page and are not scanned by themselves:
+                        <code class={inlineCode}>MapView</code>, which needs a map library and map tiles the site does
+                        not load, and <code class={inlineCode}>ListItem</code>, which is scanned only inside the
+                        examples on the page of <a href="/components/List" class={textLink}>List</a>.
+                    </p>
                 </section>
 
                 <section id="method" aria-labelledby="method-title">
@@ -122,21 +129,22 @@
                     <div class="mt-4 max-w-3xl space-y-4 text-base leading-7 text-description">
                         <p>
                             <a href={fileUrl("playwright/axe.spec.ts")} class={textLink}>One browser test</a>
-                            opens the page of every component on this site and runs
+                            opens every component page on this site and runs
                             <a href="https://github.com/dequelabs/axe-core" class={textLink}>axe-core</a> on it
                             with the rules for WCAG 2.0, 2.1 and 2.2, levels A and AA (tags
                             {#each results.tags as tag, index (tag)}<code class={inlineCode}>{tag}</code>{index < results.tags.length - 1 ? ", " : ""}{/each}).
-                            Each page is scanned twice, in the light and in the dark colour scheme, at
+                            Each page is scanned twice, in the light and in the dark color scheme, at
                             {results.viewport.width} by {results.viewport.height} pixels.
                         </p>
                         <p>
                             {totals.openStates} components that open something (a dialog, a list, a calendar, a toast) are
-                            scanned again with it open, in both colour schemes. The table says which.
+                            scanned again with it open, in both color schemes. The table says which.
                         </p>
                         <p>
                             The results are a file in the repository. The same test compares a fresh scan with
-                            that file on every run and fails on any difference, so a new failure cannot arrive
-                            unnoticed and a fix has to be recorded.
+                            that file and fails when a scanned example differs from it, in either direction: a
+                            new failure, or a fix that has not been recorded. It is run by hand before a
+                            release. It is not part of the command that publishes the package.
                         </p>
                         <p>
                             A scan covers the examples on a component's page: the variants and states shown there.
@@ -155,7 +163,7 @@
                         </li>
                         <li>
                             <strong class="font-semibold text-headline">Real phones.</strong>
-                            Touch behaviour is tested in a desktop browser that imitates a phone, not on a device.
+                            Touch behavior is tested in a desktop browser that imitates a phone, not on a device.
                         </li>
                         <li>
                             <strong class="font-semibold text-headline">Safari and Firefox.</strong>
@@ -274,7 +282,7 @@
                 <section id="pages" aria-labelledby="pages-title">
                     <h2 id="pages-title" class="display text-3xl font-bold text-headline">This site</h2>
                     <p class="mt-4 max-w-3xl text-base leading-7 text-description">
-                        The site's own pages are scanned whole, header and footer included, in both colour schemes.
+                        The site's own pages are scanned whole, header and footer included, in both color schemes.
                     </p>
                     <Table class="mt-6 rounded-2xl border border-border bg-card" caption="axe results for the pages of this site" captionHidden stacked="sm" data-pages-table>
                         <thead class="border-b border-border bg-surface-elevated">
