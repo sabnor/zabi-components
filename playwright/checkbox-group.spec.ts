@@ -110,7 +110,7 @@ test.describe("CheckboxGroup: keyboard", () => {
         await expect(value(page, "plain")).toHaveText("mon,wed");
         // Thursday is disabled: the next stop is outside the group.
         await page.keyboard.press("Tab");
-        await expect(group.getByRole("checkbox")).not.toBeFocused();
+        await expect(group.locator(":focus")).toHaveCount(0);
         await expect(lab(page, "preset").getByRole("checkbox", { name: "Monday" })).toBeFocused();
     });
 

@@ -209,11 +209,15 @@ test.describe("MonthField on a desktop, 1280px", () => {
         await previous.click();
         await expect(sheet(page).locator("[data-year]")).toHaveAttribute("data-year", "2024");
         await expect(previous).toHaveAttribute("aria-disabled", "true");
-        await previous.click();
+        // `aria-disabled` and not `disabled`, so the button keeps focus: Playwright waits for a button to
+        // be enabled and counts this one as not, so the press is forced. It must do nothing.
+        await previous.click({ force: true });
         await expect(sheet(page).locator("[data-year]")).toHaveAttribute("data-year", "2024");
         await next.click();
         await next.click();
-        await next.click();
+        await expect(next).toHaveAttribute("aria-disabled", "true");
+        // The same at the other end: a third press, forced, stays in 2026.
+        await next.click({ force: true });
         await expect(sheet(page).locator("[data-year]")).toHaveAttribute("data-year", "2026");
     });
 
@@ -293,16 +297,23 @@ test.describe("MonthField on a desktop, 1280px", () => {
                     const [light, darker] = [luminance(one), luminance(other)].sort((a, b) => b - a);
                     return (light + 0.05) / (darker + 0.05);
                 };
-                // The surface the grid is on: the first ancestor with a fill.
-                let surface: Element | null = panel.querySelector("[data-year]");
-                let behind = [255, 255, 255];
-                while (surface) {
-                    const fill = getComputedStyle(surface).backgroundColor;
-                    if (fill && fill !== "rgba(0, 0, 0, 0)" && fill !== "transparent") {
-                        behind = rgb(fill, behind);
-                        break;
-                    }
-                    surface = surface.parentElement;
+                // The surface the grid is on. The sheet's panel is transparent: its fill is the thick
+                // material on a layer of its own (`::after`), translucent over the page under the backdrop
+                // (as playwright/bottom-sheet.spec.ts measures it). So: the page, then the backdrop, which
+                // is the panel's parent, then the material.
+                const clear = (fill: string) => !fill || fill === "rgba(0, 0, 0, 0)" || fill === "transparent";
+                const pageFill = [document.body, document.documentElement]
+                    .map((element) => getComputedStyle(element).backgroundColor)
+                    .find((fill) => !clear(fill))!;
+                let behind = rgb(pageFill);
+                behind = rgb(getComputedStyle(panel.parentElement!).backgroundColor, behind);
+                const material = getComputedStyle(panel, "::after").backgroundColor;
+                if (clear(material)) throw new Error("the sheet has no material layer to measure against");
+                behind = rgb(material, behind);
+                // Nothing between the panel and the grid has a fill of its own.
+                for (let up = panel.querySelector("[data-year]"); up && up !== panel; up = up.parentElement) {
+                    const fill = getComputedStyle(up).backgroundColor;
+                    if (!clear(fill)) behind = rgb(fill, behind);
                 }
                 const face = (selector: string) => panel.querySelector(`${selector} .face`)!;
                 const plain = face('[data-month]:not([data-selected]):not([aria-disabled="true"])');

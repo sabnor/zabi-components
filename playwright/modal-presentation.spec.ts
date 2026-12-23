@@ -145,6 +145,9 @@ test.describe("on a phone", () => {
         await expect(dialog).toBeVisible();
         expect(await isSheet(dialog)).toBe(false);
         await dialog.evaluate((element) => ((element as HTMLElement & { fromServer?: boolean }).fromServer = true));
+        // At this width the dialog slides up as it is first painted (a CSS animation, no script): measured
+        // at rest, or `before` is a point on the way.
+        await settled(page);
         const before = await rect(dialog);
 
         await release();
