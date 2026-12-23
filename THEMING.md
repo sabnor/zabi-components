@@ -1354,6 +1354,39 @@ breaking change gets noticed.
 The CSS export paths (`zabi-components/theme-only` and the rest) are public in
 the same way: removing one is breaking.
 
+### Data attributes
+
+These are the `data-*` attributes an app may write, select on in CSS or look
+for in a test. Renaming or removing one, or one of the values listed, is a
+breaking change. A component's markup carries other `data-*` attributes for
+its own styles; one that is not in these two tables may change in any release.
+
+Written by the app, read by the library:
+
+| Attribute | Values | Where the app puts it | What it does |
+|---|---|---|---|
+| `data-theme` | `light`, `dark`, `auto` | The `html` element, or the root of a [themed subtree](#a-themed-subtree) | Chooses the mode. See [Light, dark and auto](#light-dark-and-auto) |
+| `data-materials` | `opaque` | The root, or any ancestor of what it should apply to | Turns the frosted materials under it into opaque surfaces. See [Materials](#materials) |
+| `data-zabi-reveal` | `rise`, `fade`, `scale` | Any element | Shows it as it scrolls into view. See [Reveal and entrance](#reveal-and-entrance) |
+| `data-zabi-entrance` | `rise`, `fade`, `scale` | Any element | Shows it once, when it is first drawn |
+| `data-label` | The column's label | A cell of a `Table` with `stacked` | The label drawn next to the cell's value when rows are laid out as pairs |
+| `data-sheet-no-drag` | None | An element inside a `BottomSheet` or `SlideUp` | A swipe that starts on it does not drag the sheet |
+
+Written by a component:
+
+| Attribute | Values | Which element carries it | What it says |
+|---|---|---|---|
+| `data-scrolled-under` | `true`, `false` | The bar of `AppBar`, `TopNavbar`, `BottomTabBar` and `StickyActionBar` | Whether content is scrolled under the bar, which is when it shows the glass and the hairline |
+| `data-bar-edge` | `bottom` | `BottomTabBar` and `StickyActionBar` | The bar is docked at the bottom, so its hairline is on the top edge. `Toaster` places a snackbar above an element that carries it |
+| `data-scrolled-top`, `data-scrolled-bottom` | `true`, `false` | The host of `AppShell` | Whether content has scrolled under the header, and whether it passes under the footer |
+| `data-navigation-placement` | `auto`, `tabs`, `rail`, `sidebar` | The host of an `AppShell` with a `navigation` | The value of `navigationPlacement` |
+| `data-paused` | `true`, `false` | A toast in a `Toaster` | Whether its timer is held by the pointer, a finger or focus |
+| `data-skeleton` | The variant | Each piece a `Skeleton` draws | Which shape the piece is |
+| `data-invalid` | `true`, or absent | The button of `DateField` and `TimeField` | The field has an error. A button takes no `aria-invalid`, so `[aria-invalid="true"], [data-invalid="true"]` finds every field with one |
+
+`tests/data-attributes.test.ts` reads both tables and fails when the source
+no longer writes, or no longer reads, an attribute listed here.
+
 ---
 
 ## Upgrading from 8.x

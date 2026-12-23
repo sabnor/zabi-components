@@ -14,7 +14,7 @@ npm test             # unit tests (vitest)
 npm run test:themes  # theme output: determinism + frozen hashes
 npm run test:codemod # the codemod, built into dist and run from there
 npm run test:e2e     # Playwright, full suite
-npm run build:lib    # also runs prepublishOnly's work + verify-build.js
+npm run build:lib    # builds dist and runs verify-build.js on it
 ```
 
 `npm pack --dry-run` is a useful last look at what will actually ship.
@@ -39,7 +39,8 @@ typings in `node_modules`, and npm named it in an `install-scripts` notice for
 anyone installing a tarball; it is now `npm run fix:lucide-types`, which nobody
 has to run for the gates (see docs/lucide-icons.md). One consequence: `npm pack`
 now runs no script at all, so it packs whatever `dist/` holds; run
-`npm run build:lib` first. `npm publish` still builds through `prepublishOnly`.
+`npm run build:lib` first. `npm publish` still builds through `prepublishOnly`,
+which also runs the gates above that need no browser (§ 3).
 
 ### If a theme test fails on the frozen hashes
 
@@ -131,20 +132,66 @@ names is missing from the built CSS, and refreshing the snapshots only ever
 adds names, so the only way to remove one is to edit that file by hand. If a
 commit does, the release is a major.
 
+Props, exports and string keys have the same kind of list:
+`tests/__snapshots__/public-surface.snap.json`, read by
+`tests/public-surface.test.ts` in `npm test`. It records every component with
+its prop names (props, snippets and callbacks, from the data `catalog.json` is
+written from), the keys of `exports` and of `bin` in `package.json`, and every
+key of `ZabiStrings`, the object `ZabiStringsProvider` takes. A recorded name
+that is gone from the source fails the test. A new name fails it too, until it
+is recorded:
+
+```sh
+npm run snapshot:surface
+```
+
+That only ever adds names. Taking one off the list is a hand edit of the
+snapshot file, and a commit that does it makes the release a major. The list
+does not see a prop's type or default, or the members of a union: those are
+still judged by reading the diff.
+
+The baseline of a major is recorded at its release commit. Until `x.0.0` is
+published nothing on the list is promised yet, so a name removed while the
+major is being prepared is taken off by recording the file again from nothing:
+
+```sh
+rm tests/__snapshots__/public-surface.snap.json && npm run snapshot:surface
+```
+
+Do that once, in the commit that sets the version to `x.0.0`, and not again
+in that major.
+
 ### What a 10.x release may change
 
 `CHANGELOG.md` states this at its top, where consumers read it. A release has to keep it:
 
 - No breaking change to props, exports, tokens, string keys or documented data attributes in 10.x. If a change
-  needs one, it waits for 11.0, or the old form stays next to the new one as a deprecated alias.
+  needs one, it waits for 11.0, or the old form stays next to the new one as a deprecated alias. The documented
+  data attributes are the two tables under [Data attributes in THEMING.md](./THEMING.md#data-attributes), held to
+  the source by `tests/data-attributes.test.ts`; a `data-*` attribute that is not there may change.
 - No intentional change to how a component looks in 10.x.
 - A deprecated name stays for one full major. One deprecated in 10.x is not removed in 11.0; it is still there in
   every 11.x release.
+- An `onclose` reason may be added in a minor: the set of `reason` values can gain a member, and none is renamed
+  or removed. Say so in the changelog entry, since code that branches on `reason` meets a value it does not know.
+- A new callback takes one detail object, as `onclose({ reason })` does. The callbacks that take positional
+  arguments today stay as they are: do not convert one in 10.x.
+- The bins, `zabi-codemod` and `zabi-theme`: a flag or an exit code is not removed or given another meaning. The
+  text they print may change.
+- `catalog.json` (the `./catalog.json` export): its keys are only added to. Its values (type strings,
+  descriptions, examples, `related` lists) are documentation and may change in any release.
+- The docs in the package and on the site: `dist/docs/AGENTS.md` and `dist/docs/components/{Name}.md` keep their
+  paths, and `/llms.txt`, `/llms-full.txt` and `/components/{Name}.md` keep their URLs. A guide's file name may
+  change.
 
 For every major:
 
-- A codemod ships with it. A removal or rename goes into `codemod/` as a transform named after the major
-  (`v10` is the first), with its cases in `tests/codemod.test.js`, in the commit that makes the change.
+- A codemod ships for whatever can be rewritten mechanically, and it reports the rest. A removal or rename goes
+  into `codemod/` as a transform named after the major (`v10` is the first), with its cases in
+  `tests/codemod.test.js`, in the commit that makes the change. When nothing in a major can be rewritten, its
+  notes say so.
+- The warnings for removed names last one major. The dev-build warnings for the names major N removed
+  (`src/components/util/removed-props.ts` for 10.0) are deleted in N+1.0.
 
 An accessibility fix that needs a markup change may land in a minor. List it in the changelog entry of that
 release.
@@ -160,12 +207,140 @@ site's `/llms.txt` states the version too, from the same field.
 
 ## 3. Publish
 
+### Before publishing
+
+**Commit the release.** `prepublishOnly` refuses to publish from a working
+tree with a modified, staged or untracked file, so the version bump and the
+changelog have to be in a commit first. What is published is then what gets
+tagged.
+
+**Check what npm has.** `npm view zabi-components version dist-tags` shows the
+latest version and where each dist-tag points. On 2026-12-22 it showed
+`latest: 9.1.0` and `next: 9.1.0`.
+
+**Publish in order.** Three publishes, in this order:
+
+1. **9.2.0**, with `npm run publish:npm`. It becomes `latest`.
+2. **10.0.0-rc.0**, a release candidate, with a tag of its own:
+
+   ```sh
+   npm publish --access public --registry https://registry.npmjs.org/ --tag next
+   ```
+
+   Then try it in one real app that is on 9.2.0:
+
+   ```sh
+   npx -p zabi-components@next zabi-codemod v10 src --dry
+   npx -p zabi-components@next zabi-codemod v10 src
+   npm install zabi-components@next
+   ```
+
+   The docs give the codemod command with `@10`, which does not match a
+   prerelease; `@next` does, and only until 10.0.0 is out.
+
+3. **10.0.0**, with `npm run publish:npm`. It becomes `latest`.
+
+9.2.0 goes first because the way from 9 to 10 goes through it: every name
+10.0 removes is deprecated in 9.2.0 with its replacement next to it, and
+`docs/MIGRATING-10.md` starts with `npm install zabi-components@9.2.0`. While
+npm's latest 9.x is 9.1.0, that command fails and an app has no version on
+which both names work.
+
+The candidate comes before 10.0.0 because the promise about what a 10.x
+release may change starts at 10.0.0 and does not cover a prerelease. A fault
+found in a candidate costs another candidate (`10.0.0-rc.1`); the same fault
+found after 10.0.0 costs a deprecation that is carried through two majors.
+
+**What a candidate means for the gates.** `prepublishOnly` runs the same steps
+for a prerelease as for a release, and nothing in it looks at the tag:
+
+- The version is set with `npm version 10.0.0-rc.0 --no-git-tag-version` and
+  committed, since the publish refuses a tree with changes. `build:lib` then
+  writes that version into `dist/docs`, and `verify-build.js` checks it.
+- Publish the candidate from the release branch, not from `main`. The site
+  prints `package.json`'s version (§ 5), and `10.0.0-rc.0` next to the install
+  command would send `npm install zabi-components` readers to a version
+  `latest` does not give them.
+- `--tag next` has to be typed: `publish:npm` has none, and without a tag the
+  candidate would become `latest` (recent versions of npm refuse to publish a
+  prerelease with no tag at all).
+- The changelog keeps its `[Unreleased]` heading for a candidate. It becomes
+  `[10.0.0]` in the commit that sets the version to `10.0.0`.
+- The surface snapshot is checked as usual. Record it again from nothing
+  (§ 2) in the commit that sets `10.0.0`, not in the candidate's: a name
+  taken out between the candidate and the release is the point of having one.
+
+**An older line published after a newer one needs `--tag`.** `publish:npm` is
+`npm publish` with no `--tag`, and npm then moves `latest` to whatever was
+published last, whatever its number. Publishing 9.2.0 and later 10.0.0 with
+`npm run publish:npm` is right both times. Publishing a 9.x release once
+10.0.0 is out is not: `npm install zabi-components` would give 9.x again. For
+that case name a tag of the line:
+
+```sh
+npm publish --access public --registry https://registry.npmjs.org/ --tag v9
+```
+
+If `latest` has been moved back by mistake, point it at the newest version
+again:
+
+```sh
+npm dist-tag add zabi-components@10.0.0 latest --registry https://registry.npmjs.org/
+```
+
+**The `next` tag.** Today it points at 9.1.0, the same version as `latest`,
+left from the alphas of 9.1.0. Publishing the candidate with `--tag next`
+moves it to `10.0.0-rc.0`. Once 10.0.0 is out, `next` is behind `latest`
+again, and `npm install zabi-components@next` should not give an older
+version than `latest` does. Remove it then, and add it back with the next
+prerelease:
+
+```sh
+npm dist-tag rm zabi-components next --registry https://registry.npmjs.org/
+```
+
+**Register the names of the two bins.** `zabi-codemod` and `zabi-theme` are
+commands inside this package, and neither name is a package on npm (both
+answered 404 on 2026-12-22). `npx` followed by one of those names alone, in a
+project that does not have `zabi-components` installed, finds no local command
+and asks the registry for a package of that name. Whoever registers the name
+decides what runs on that machine. The docs give the form that names the
+package (`npx -p zabi-components@10 zabi-codemod v10 src`), and
+`tests/codemod-command.test.ts` keeps the bare codemod command out of them,
+but a reader can still type the short form. Publishing a placeholder package
+under each name from the account that owns `zabi-components` closes that: a
+`package.json` with the name, a version and a README that points at
+`zabi-components`, and no `bin`.
+
+### Publishing
+
 ```sh
 npm login --registry https://registry.npmjs.org/
 npm run publish:npm
 ```
 
-`prepublishOnly` runs `build:lib`, so the tarball is always rebuilt from source.
+`prepublishOnly` runs before the tarball is made, in this order:
+
+1. `check:clean-tree`: stops if `git status` shows any change that is not in
+   a commit.
+2. `check`
+3. `build:lib`, so the tarball is always rebuilt from source
+4. `test`
+5. `test:themes`
+6. `test:codemod`
+7. `check:clean-tree` again: a build or a test that rewrote a tracked file
+   stops the publish here.
+
+The tests come after the build because some of them read `dist`. It takes
+several minutes; a failure in any step stops the publish and nothing is sent.
+A unit test that times out because the machine is busy with something else
+stops it as well: publish from a machine that is otherwise idle.
+Playwright is not part of it: run `npm run test:e2e` by hand (§ 1).
+`npm run build:lib` alone still only builds.
+
+`npm publish --dry-run` runs all of the above and then lists the tarball
+without sending it.
+
 A local publish omits `--provenance`, which needs CI's OIDC — harmless, it only
 means no verified-build badge on npm.
 
@@ -176,24 +351,49 @@ git tag -a v<version> -m "Release <version>"
 git push origin main --tags
 ```
 
-Nothing is triggered by the tag; it is for the record.
+Nothing is triggered by the tag; it is for the record. A push to `main` does
+deploy the site (§ 5).
 
 ## 5. Deploy the site
 
-```sh
-vercel deploy --prod
-```
+The Vercel project is connected to the GitHub repository. Every merge to
+`main` makes a production deployment, and every pull request gets a preview
+deployment. Nothing has to be run by hand, and nothing can be held back by not
+running it.
+
+The consequence is for the order of a release. The landing page prints
+`package.json`'s version next to the install command, and `/llms.txt` states it
+too. As soon as a version bump is on `main`, the site shows that version,
+whether or not npm has it. So `main` must not carry a version that is not on
+npm for longer than the publish takes:
+
+1. Keep the version bump in the release pull request.
+2. Merge it only when you are ready to publish.
+3. Publish at once (§ 3), from the merge commit.
+
+Two ways to take that timing out of it, neither of which needs CI. Neither is
+set up; they are for the owner to choose between:
+
+- **A production branch other than `main`.** In the Vercel project's settings
+  (Git, Production Branch), name a branch such as `production`. A merge to
+  `main` then makes a preview only, and the site changes when that branch is
+  moved to the published commit: `git push origin "v<version>^{}:refs/heads/production"`.
+- **An `ignoreCommand` that waits for npm.** A `vercel.json` with an
+  `ignoreCommand` lets a build be skipped: Vercel runs the command, skips the
+  build when it exits 0 and builds when it exits 1. One that exits 0 while
+  `npm view zabi-components version` differs from `package.json`'s `version`
+  holds the site at the last published version. The production deployment for
+  the release then has to be started again after the publish (Redeploy in the
+  dashboard, or `vercel deploy --prod`), because nothing is pushed at that
+  moment. It also holds back every docs-only merge made between the bump and
+  the publish, and it has to let preview deployments through
+  (`VERCEL_ENV` is `preview` for those).
 
 The site build is `npm run build:site` (wired to Vercel through the
 `vercel-build` script). It builds Storybook first and copies it into
 `static/storybook`, which is what the Storybook links in the top bar, the footer
 and the docs open. If the project's Build Command is overridden in the Vercel
 dashboard, set it to `npm run build:site`, or those links will 404.
-
-The Vercel project is linked by id in `.vercel/`, with no git integration, so
-deploys are CLI-only and a push does not trigger one. Publish to npm **before**
-deploying: the landing page prints `package.json`'s version next to the install
-command, so deploying first advertises a version nobody can install.
 
 ## Registry note
 

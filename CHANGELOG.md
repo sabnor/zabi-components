@@ -6,14 +6,31 @@ All notable changes to this project will be documented in this file.
 
 From 10.0.0, for every 10.x release:
 
-- **No breaking change** to props, exports, tokens, string keys or documented data attributes.
+- **No breaking change** to props, exports, tokens, string keys or documented data attributes. The documented data
+  attributes are the ones listed under [Data attributes in THEMING.md](./THEMING.md#data-attributes); any other
+  `data-*` attribute in a component's markup may change.
 - **No intentional change to how a component looks.**
 - **A deprecated name stays for one full major.** A name deprecated in 10.x still works in every 11.x release.
+- **An `onclose` reason may be added in a minor.** The set of `reason` values a component passes to `onclose` can
+  gain a member; none is renamed or removed. Code that branches on `reason` needs a branch for a value it does not
+  know.
+- **A new callback takes one detail object**, as `onclose({ reason })` does. The callbacks that take positional
+  arguments today stay as they are.
+- **The bins**, `zabi-codemod` and `zabi-theme`: their flags and exit codes are covered by the first line. The text
+  they print is not.
+- **`catalog.json`** (`zabi-components/catalog.json`): its keys are only added to. Its values (type strings,
+  descriptions, examples, `related` lists) are documentation and may change in any release.
+- **The docs in the package and on the site.** The paths `dist/docs/AGENTS.md` and `dist/docs/components/{Name}.md`
+  stay, and so do the URLs `/llms.txt`, `/llms-full.txt` and `/components/{Name}.md`. The file names of the guides
+  may change.
 
 For every major:
 
-- **A codemod ships with it** that rewrites what can be rewritten and reports the rest. For 10.0 that is
-  `zabi-codemod v10`: see [docs/MIGRATING-10.md](./docs/MIGRATING-10.md).
+- **A codemod ships for whatever can be rewritten mechanically**, and it reports the rest. When nothing can be
+  rewritten, the notes of that major say so. For 10.0 it is `zabi-codemod v10`: see
+  [docs/MIGRATING-10.md](./docs/MIGRATING-10.md).
+- **The warnings for removed names last one major.** A dev build warns about each name major N removed; those
+  warnings are deleted in N+1.0. The ones for the names 10.0 removed are gone in 11.0.
 
 One exception: an accessibility fix that needs a markup change may land in a minor. Each one is listed in this
 file, in the entry of the release it lands in.
@@ -45,7 +62,7 @@ DOM: no `isopen`, `classname` or `arialabel` attribute, and no listener for an e
 callback.
 
 [docs/MIGRATING-10.md](./docs/MIGRATING-10.md) has the steps, with before and after for each change.
-`npx zabi-codemod v10 src` makes the renames (see Added).
+`npx -p zabi-components@10 zabi-codemod v10 src` makes the renames (see Added).
 
 ### Breaking
 
@@ -262,7 +279,7 @@ Found by the axe scan of every component page, or reported in `docs/GAPS.md`. Ea
 
 ### Added
 
-- **`zabi-codemod`**, a second bin next to `zabi-theme`. `npx zabi-codemod v10 src` rewrites every rename in the
+- **`zabi-codemod`**, a second bin next to `zabi-theme`. `npx -p zabi-components@10 zabi-codemod v10 src` rewrites every rename in the
   tables above in the `.svelte`, `.ts`, `.js`, `.mts` and `.mjs` files under `src`: on a tag (`isOpen={…}`, `{isOpen}`,
   `bind:isOpen`), and in a props object passed to `mount`, `hydrate` or `render`, typed as the component's props, or
   given as `args` in a Storybook file. It touches a component only when it can follow the name to an import from
@@ -316,6 +333,8 @@ Found by the axe scan of every component page, or reported in `docs/GAPS.md`. Ea
   rule is reported for the initials in the avatar of the SidebarFooter account button. Both are on the
   accessibility page as rules left out, with the reasons.
 - The axe scan ran in Chromium only, and no component has been tested with a screen reader or on a real phone.
+- The peer range for `@sveltejs/kit` is `^2.0.0 || ^3.0.0`. It is a declared range: the checks and tests of this
+  release run on SvelteKit 2 only (2.47 and later), and nothing has been run against SvelteKit 3.
 
 ### Removed (never reachable from the package)
 

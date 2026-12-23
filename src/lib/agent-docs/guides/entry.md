@@ -78,6 +78,8 @@ interface Catalog {
 
 A prop with an empty `description` is declared by the component but not yet described in the docs catalogue; its name, type and default are still the source's.
 
+Within a major the keys above are only added to: none is renamed or removed. The values (type strings, descriptions, examples, `related` lists) are documentation and may change in any release, so read them, and do not compare them between versions.
+
 ## On the web
 
 The docs site serves the same content for the latest release: <https://zabi-components.vercel.app/llms.txt> is the index, `/llms-full.txt` is everything in one file, and each component page has a Markdown twin at `/components/{Name}.md`.

@@ -315,9 +315,14 @@ export const stringsSnippet = `<script lang="ts">
   {@render children()}
 </ZabiStringsProvider>`;
 
-/** The theme generator with its contrast gate on, as THEMING.md gives it. */
+/**
+ * The theme generator with its contrast gate on, as THEMING.md gives it. The
+ * package is named because a reader of the home page may not have installed
+ * it: a bare `npx zabi-theme` would then ask the registry for a package of
+ * that name.
+ */
 export const THEME_COMMAND =
-    'npx zabi-theme --brand "#C17B00" --neutral "#78716c" --strict --out src/lib/brand.generated.css';
+    'npx -p zabi-components zabi-theme --brand "#C17B00" --neutral "#78716c" --strict --out src/lib/brand.generated.css';
 /** What the generator prints for a role pair below AA (THEMING.md, "Warnings"). */
 export const THEME_WARNING =
     "zabi-theme: warning: light · on-brand label on primary: #2f1b00 on #9b6200 is 3.24:1, needs 4.5:1 (--color-on-brand on --color-action-primary)";
