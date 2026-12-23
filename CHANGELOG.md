@@ -388,6 +388,22 @@ component looks, so they are made in 10.0.
   nothing changes. A direction set by a class or a style (`.rtl { direction: rtl }`) is followed when the class
   changes, as a `dir` attribute is.
 - **ComponentDemo**: a title as wide as the card ran under the Code button. The title keeps clear of it.
+- **Pagination with `href` keeps focus on SvelteKit 3 too.** The component relied on `data-sveltekit-keepfocus`,
+  which SvelteKit 3 no longer reads: after every press focus was on `<body>`, at the top of the page. Now, when a
+  router has moved focus to `<body>` after a press on a link of the row, the component puts it back on the control
+  that was pressed, or on the current page when that control is no longer available (Next, on the last page). It
+  does so without scrolling, so the router still decides where the page scrolls to; SvelteKit's own replacement,
+  `data-sveltekit-reset="false"`, would have kept the scroll position as well. Focus that went anywhere else is
+  left there, and so is focus that the person moved with a key or a press after the link.
+  `data-sveltekit-keepfocus="off"` on `Pagination` still means "do not keep focus", on both versions. On
+  SvelteKit 2 nothing changes: the attribute is still set, and focus never leaves the link.
+- **ColorPicker, Dropdown and SortableList did not compile on a fresh install of Svelte 5.43.8 to 5.56.3**, which
+  the peer range allows. Each had a function with an optional parameter (`event?: MouseEvent`); those versions of
+  Svelte, with the `esrap` 2.3 or newer that npm installs for them today, leave the question mark in the output,
+  and the app's build stopped at `Expected ',', got '?'`. An app whose lockfile holds an older `esrap` was not
+  affected. The three parameters are written `event: MouseEvent | undefined = undefined`; the published types are
+  the same. `tests/optional-parameters.test.ts` reads every component and fails on an optional parameter of a
+  function or a snippet.
 
 ### Added
 
@@ -632,8 +648,14 @@ component looks, so they are made in 10.0.
 - Four findings of the review in a browser are not changed in 10.0: Modal's close button is 32px with a mouse;
   the overlays do not set `inert` on the page behind them (focus is kept inside by the Tab cycle); the height of
   DateField's sheet on a laptop screen; and the contrast of a field's border in the dark theme, which is a token.
-- The peer range for `@sveltejs/kit` is `^2.0.0 || ^3.0.0`. It is a declared range: the checks and tests of this
-  release run on SvelteKit 2 only (2.47 and later), and nothing has been run against SvelteKit 3.
+- The peer range for `@sveltejs/kit` is `^2.0.0 || ^3.0.0`. The checks and tests of this release run on SvelteKit
+  2 (2.47 and later). On SvelteKit 3 (3.7) two things were run and nothing else: Pagination's browser tests
+  (`playwright/pagination.spec.ts`), and a new app that imports eight components from the packed tarball, which
+  type-checked, built and prerendered. The same app was built on SvelteKit 2.47.2 with Svelte 5.43.8.
+- While developing on SvelteKit 3, the console shows a `link_option_replaced` warning for `Pagination` with `href`:
+  the `<nav>` carries `data-sveltekit-keepfocus`, which SvelteKit 2 needs and SvelteKit 3 no longer reads. Nothing
+  is wrong, the component keeps focus itself there (see Fixed), and a production build says nothing. The
+  attribute SvelteKit 3 offers in its place would also keep the scroll position, so it is not set.
 
 ### Removed (never reachable from the package)
 
