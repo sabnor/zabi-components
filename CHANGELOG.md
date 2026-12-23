@@ -45,6 +45,24 @@ Whenever token or CSS import API surface changes, include:
 
 ## [Unreleased]
 
+### Development
+
+- The checks and tests now run on SvelteKit 3 only (3.7, with Vite 8 and TypeScript 6): the development tools
+  moved there to clear the SvelteKit advisories `npm audit` reported, and no patched 2.x exists. The package and
+  its peer range (`^2.0.0 || ^3.0.0`) are unchanged. On SvelteKit 2, from here on, only this is tried: the packed
+  tarball in a new app on 2.47.2 with Svelte 5.43.8, where a page with eight components type-checks, builds and
+  prerenders.
+- SvelteKit 3.7 (was 2.70), with what it requires: Vite 8, TypeScript 6, `@sveltejs/vite-plugin-svelte` 7,
+  `@sveltejs/adapter-auto` 10, and Node 22.17 or newer to build the site. `@sveltejs/package` 3 and `svelte-check`
+  4.8 come with them. This clears the four `@sveltejs/kit` advisories; `npm audit` now reports none. SvelteKit 3
+  takes its configuration from the Vite plugin and refuses to start beside a `svelte.config.js`, so that file is
+  gone and its content is in `kit-options.js`, which `vite.config.ts` and `vitest.config.ts` share. The docs site
+  reads the address from `$app/state` (`$app/stores` was removed) and keeps `$lib` as a Vite alias. The `cookie`
+  override is gone: it held SvelteKit 2's `cookie` at 0.7, and SvelteKit 3 needs 2.x.
+- `OptimizedImage` and `ComponentDemo` declared their props as `$props<…>()`, which newer `svelte2tsx` no longer
+  reads: their published types would have lost `Props`. They now use `let { … }: … = $props()` as every other
+  component does. The types in `dist` are the same as before, and `dist/docs` now shows their default values.
+
 ## [10.0.0] - 2026-12-22
 
 10.0.0 removes what 9.2.0 and earlier versions marked deprecated: the older name of each prop that

@@ -19,6 +19,12 @@ npm run build:lib    # builds dist and runs verify-build.js on it
 
 `npm pack --dry-run` is a useful last look at what will actually ship.
 
+The gates run on SvelteKit 3 (with Vite 8 and TypeScript 6), which needs Node 22.17 or newer, and on no other
+SvelteKit: the package's peer range also allows SvelteKit 2, and nothing here runs on it. SvelteKit 3 stops with an
+error when a `svelte.config.js` exists; its options are in `kit-options.js`. `package-lock.json` is written with
+npm 11: npm 10.9 installs from it with `npm ci`, but fails on a dependency change ("Cannot read properties of null
+(reading 'edgesOut')"), so use `npx npm@11 install` for those.
+
 `build:lib` also writes the documentation for coding agents to `dist/docs`
 (`scripts/build-agent-docs.js`): one Markdown file per component, `AGENTS.md`,
 `index.md`, the guides and `catalog.json`. In the `npm pack --dry-run` list,
