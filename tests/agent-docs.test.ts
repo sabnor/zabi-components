@@ -86,7 +86,7 @@ const TAG = new RegExp(String.raw`<([A-Z]\w+)\b((?:[^>"'{}]|"[^"]*"|'[^']*'|${BR
 const ATTRIBUTE = new RegExp(String.raw`(?:^|\s)(?:(bind:)?([A-Za-z][\w-]*)(?:=(?:"[^"]*"|'[^']*'|${BRACES}))?|\{(\w+)\}|${BRACES})`, "g");
 /** What a component that passes the rest on takes besides its own props: the element's attributes. */
 const ELEMENT_ATTRIBUTE =
-    /^(aria-[a-z]+|data-[a-z-]+|on[a-z]+|id|type|placeholder|disabled|name|autocomplete|style|role|title|href|tabindex|required|value|min|max|step|inputmode|rows|maxlength|lang|dir|for|target|rel|pattern|readonly)$/;
+    /^(aria-[a-z]+|data-[a-z-]+|on[a-z]+|id|type|placeholder|disabled|name|autocomplete|style|role|title|href|tabindex|required|value|min|max|step|inputmode|rows|maxlength|lang|dir|for|target|rel|pattern|readonly|enctype)$/;
 
 /** Each attribute on a known component in the code that is not a prop of it, or is bound and not bindable. */
 function wrongAttributes(code: string): string[] {
@@ -253,7 +253,7 @@ describe("what is read from the source", () => {
 describe("the files in the package", () => {
     it("has the entry file, the index, the JSON catalogue and the guides", () => {
         expect(paths).toEqual(expect.arrayContaining([ENTRY_FILE, "index.md", "catalog.json"]));
-        for (const slug of ["getting-started", "theming", "strings", "overlays", "forms"]) expect(paths).toContain(`guides/${slug}.md`);
+        for (const slug of ["getting-started", "theming", "strings", "overlays", "forms", "form-validation"]) expect(paths).toContain(`guides/${slug}.md`);
         expect(files[ENTRY_FILE]).toContain(`zabi-components ${manifest.version}`);
         expect(files[ENTRY_FILE]).not.toMatch(/\{\{\w+\}\}/);
     });
@@ -461,6 +461,8 @@ describe("the guides", () => {
         for (const guide of [...guides, { slug: ENTRY_FILE, body: files[ENTRY_FILE] }]) {
             for (const block of fences(guide.body)) {
                 for (const tag of block.matchAll(TAG)) {
+                    // A type argument in a script (`$state<Signup>()`, `querySelector<HTMLElement>(…)`) follows a name; a tag does not.
+                    if (/[\w$.]/.test(block[tag.index - 1] ?? "")) continue;
                     tags += 1;
                     if (!byName.has(tag[1])) wrong.push(`${guide.slug}: <${tag[1]}> is not a component`);
                 }
@@ -509,6 +511,21 @@ describe("the guides", () => {
                 expect(manifest.exports[match[1].replace("zabi-components", ".")], `${guide.slug}: ${match[1]}`).toBeTruthy();
             }
         }
+    });
+
+    it("the code of the form validation guide is the code of the example app that was run", () => {
+        // A block that follows a line holding only a path in backticks is that file of examples/form-validation.
+        const guide = guides.find((candidate) => candidate.slug === "form-validation")!;
+        const example = path.join(root, "examples/form-validation");
+        const blocks = [...guide.body.matchAll(/^`(src\/[^`\n]+)`\n\n```\w+\n([\s\S]*?)```/gm)];
+        const shown = blocks.map((block) => block[1]);
+        for (const [, file, code] of blocks) expect(code, file).toBe(fs.readFileSync(path.join(example, file), "utf-8"));
+        // Every page, action and module the pages import is shown: nothing the reader needs is left in the example alone.
+        const needed = fs
+            .readdirSync(example, { recursive: true, encoding: "utf-8" })
+            .map((file) => file.split(path.sep).join("/"))
+            .filter((file) => /^src\/(lib\/|routes\/[^/]+\/)[^/]+\.(ts|svelte)$/.test(file));
+        expect([...shown].sort()).toEqual(needed.sort());
     });
 
     it("the house rules name the conventions of 10.0", () => {

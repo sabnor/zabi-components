@@ -31,6 +31,7 @@ import theming from "./guides/theming.md?raw";
 import strings from "./guides/strings.md?raw";
 import overlays from "./guides/overlays.md?raw";
 import forms from "./guides/forms.md?raw";
+import formValidation from "./guides/form-validation.md?raw";
 
 export type { AgentComponent, AgentProp } from "./model";
 export type { CatalogJson, Guide } from "./render";
@@ -90,6 +91,12 @@ const GUIDES: Guide[] = [
     { slug: "strings", title: "Texts and other languages", summary: "Replacing the built-in English once for the app with ZabiStringsProvider.", body: strings },
     { slug: "overlays", title: "Overlays", summary: "Modal, Drawer, sheets and menus: the open prop, onclose and which one to use.", body: overlays },
     { slug: "forms", title: "Forms", summary: "Fields with their own label, hint and error, value props, and submitting.", body: forms },
+    {
+        slug: "form-validation",
+        title: "Form validation",
+        summary: "One form validated by a SvelteKit form action, by Superforms with Zod, and in the browser with Valibot.",
+        body: formValidation,
+    },
 ];
 
 export const MIGRATION_SLUG = "migrating-10";
