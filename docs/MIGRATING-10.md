@@ -90,6 +90,7 @@ library, `<div className>`.
 Lines marked `!`, with the file and line. `--check` exits 1 while there is one.
 
 - **Modal `onclick`.** Not a rename: see [Modal](#modal-onclick-is-now-onclose) below.
+- **SlideUp `onclick`.** Not a rename either: see [SlideUp](#slideup-onclick-is-now-onclose).
 - **Textarea `size`.** Remove it: see [Textarea](#textarea-has-no-size).
 - **The sign-out and theme props of SidebarFooter and SidebarNavigation**: `onlogout` and `onthemetoggle` (also
   written `onLogout` and `onThemeToggle`), `showLogout`, `logoutLabel`, `showThemeToggle`, `lightModeLabel` and
@@ -102,6 +103,12 @@ Lines marked `!`, with the file and line. `--check` exits 1 while there is one.
 Lines marked `?` are spreads on a component that has a renamed prop: `<Modal {...props} />`. The codemod cannot see
 what the object carries. Look at where it is built. These do not affect the exit code, because a spread that is
 fine stays in your code.
+
+### What it cannot detect
+
+- **Modal is rendered in `document.body` by default.** Nothing in the source says whether a modal depends on its
+  place in the document, so the codemod neither changes nor reports it: see
+  [Modal is rendered in document.body](#modal-is-rendered-in-documentbody).
 
 ### What it does not see
 
@@ -134,7 +141,9 @@ On Modal, Drawer, SlideUp, BottomSheet, Dropdown, PhotoViewer, SidebarShell and 
 ```
 
 Your own variable keeps its name. The `trigger` snippet of SidebarShell and SidebarNavigation still receives
-`{ isOpen, toggle, props }`: that `isOpen` is a value handed to the snippet, not a prop.
+`isOpen` beside `toggle` and `props`: that `isOpen` is a value handed to the snippet, not a prop, and it is not
+removed or deprecated. From 10.0 the snippet also gets the same value as `open`, which is the name to write in new
+code: `{#snippet trigger({ open, toggle, props })}`.
 
 ### Callbacks are lowercase
 
@@ -279,7 +288,49 @@ with the reason and no event.
 `reason` is `"escape"`, `"backdrop"` or `"close-button"`. A handler that took no argument needs only the new name.
 In 10.0 an `onclick` still passed to Modal is not called at all.
 
-SlideUp is not part of this: its `onclick` still reports its own close.
+### SlideUp `onclick` is now `onclose`
+
+By hand. SlideUp called `onclick` with the event when it closed itself: the click on the close button or the
+backdrop, the Escape keydown, or the end of a swipe. `onclose` is called at the same moments, with the reason and
+no event.
+
+```svelte
+<!-- 9 -->
+<SlideUp bind:isOpen title="Filters" onclick={(event) => track('filters closed', event.type)} />
+
+<!-- 10 -->
+<SlideUp bind:open={isOpen} title="Filters" onclose={({ reason }) => track('filters closed', reason)} />
+```
+
+`reason` is `"escape"`, `"backdrop"`, `"close-button"` or, with `swipeToClose`, `"swipe"`. A handler that took
+no argument needs only the new name. In 10.0 an `onclick` still passed to SlideUp is not called at all, and it is
+not put on the sheet as a click handler. `onclick` on SlideUp was not deprecated in 9.x, so this is the first you
+hear of it: `svelte-check`, a dev build and the codemod all report it.
+
+### Modal is rendered in `document.body`
+
+By hand, and only if it applies to you. The codemod cannot detect it. Modal's `portal` is `true` by default in
+10.0, as it already was on Drawer, BottomSheet, PhotoViewer and ConfirmDialog; in 9 it was `false` and the dialog
+was rendered where it was written.
+
+Nothing to do when the theme class or `data-theme` is on `<html>` or `<body>` and nothing reaches the dialog
+through its parent. Check these three:
+
+- **A theme set below `<html>`.** A `.dark` class, `data-theme` or `zabi-theme-scope` on a wrapper does not reach
+  a dialog in `<body>`. Move it to `<html>`, or keep the dialog inside the wrapper:
+
+  ```svelte
+  <!-- 10: rendered where it is written, as in 9 -->
+  <Modal bind:open={isOpen} title="Edit trip" portal={false}>…</Modal>
+  ```
+
+- **CSS that finds the dialog through an ancestor**, such as `.settings [role="dialog"]`. Pass `class` to the
+  Modal (it lands on the panel), or use `portal={false}`.
+- **Tests that look inside the render container**: `container.querySelector('[role="dialog"]')`,
+  `within(container).getByRole("dialog")`. The dialog is in `document.body` now: use `screen.getByRole("dialog")`.
+
+The server renders an open modal in place and the browser moves it on mount, so server rendering needs nothing.
+`portal={false}` is not deprecated.
 
 ### Textarea has no `size`
 

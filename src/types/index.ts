@@ -33,6 +33,8 @@ import type {
     PhotoViewerCloseReason,
     PhotoViewerStrings,
 } from '../components/util/photo.js';
+import type { ReturnFocusTarget } from '../components/util/focus-utils.js';
+import type { ModalCloseReason, ModalPresentation } from '../components/util/modal.js';
 import type {
     BottomSheetCloseReason,
     BottomSheetSnap,
@@ -568,14 +570,20 @@ export interface ModalProps
     closeLabel?: string;
     /** CSS selector, inside the panel, of the control that takes focus on open. */
     initialFocus?: string;
-    /** Render the overlay in `document.body`. */
+    /** Where focus goes on close: an element, a selector, a function returning either, or `false` to leave it alone. */
+    returnFocus?: ReturnFocusTarget;
+    /** Render the overlay in `document.body` (default `true`); `false` renders in place. */
     portal?: boolean;
     /** When false, Escape, a backdrop click and the close button do not close the modal. */
     dismissible?: boolean;
     /** Fills the screen: `true` at every width, `'mobile'` below 768px only. */
     fullScreen?: boolean | 'mobile';
-    onclose?: (detail: { reason: 'escape' | 'backdrop' | 'close-button' }) => void;
-    onkeydown?: (event: Event) => void;
+    /** `dialog` (default), `sheet` (in a BottomSheet), or `auto`: a sheet on a phone, the dialog elsewhere. */
+    presentation?: ModalPresentation;
+    /** Fired when the modal closes itself, with what the user did; `swipe` only from the sheet presentation. */
+    onclose?: (detail: { reason: ModalCloseReason }) => void;
+    /** Hears every keydown in the modal, after the modal has handled Escape. */
+    onkeydown?: (event: KeyboardEvent) => void;
     'data-testid'?: string;
     class?: string;
     children?: Snippet;
@@ -1217,6 +1225,8 @@ export interface BottomSheetProps
     open?: boolean;
     /** Heading of the sheet, and its accessible name. */
     title: string;
+    /** Drawn in place of the title text; still the name of the sheet. */
+    titleContent?: Snippet;
     /** A picture before the title, up to 40 × 40px, centred on its first line; `aria-hidden`. */
     titlePicture?: Snippet;
     /** Extra classes on the title heading (e.g. a mono face); merged after the defaults. */
@@ -1240,6 +1250,8 @@ export interface BottomSheetProps
     onclose?: (detail: { reason: BottomSheetCloseReason }) => void;
     /** Hears every keydown in the sheet, after the sheet has handled Escape. */
     onkeydown?: (event: KeyboardEvent) => void;
+    /** `false` leaves the close button out. */
+    showClose?: boolean;
     /** Accessible name of the close button. */
     closeLabel?: string;
     /** Accessible name of the grip while its button takes the sheet up a step. */
@@ -1248,6 +1260,8 @@ export interface BottomSheetProps
     collapseLabel?: string;
     /** CSS selector of the control that takes focus when the sheet opens. */
     initialFocus?: string;
+    /** Where focus goes on close: an element, a selector, a function returning either, or `false` to leave it alone. */
+    returnFocus?: ReturnFocusTarget;
     class?: string;
     children?: Snippet;
     /** Pinned to the bottom of the panel, below the scrolling content. */
@@ -1548,6 +1562,8 @@ export interface PhotoViewerProps extends Omit<HTMLAttributes<HTMLDivElement>, '
     onloaderror?: (photo: Photo, index: number) => void;
     /** Called when "Try again" is pressed, before the image is asked for again; a returned promise is waited for. */
     onretry?: (photo: Photo, index: number) => void | Promise<void>;
+    /** Where focus goes on close: an element, a selector, a function returning either, or `false` to leave it alone. */
+    returnFocus?: ReturnFocusTarget;
     /** Accessible name of the dialog. */
     label?: string;
     /** Overrides for the built-in strings. */

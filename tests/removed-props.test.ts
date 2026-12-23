@@ -85,6 +85,8 @@ afterEach(() => {
 });
 
 describe("the map and CHANGELOG.md", () => {
+    /** The overlays whose `onclick` reported a close: removed with a sentence, as `onclose` is not the same callback. */
+    const LOST_ONCLICK = ["Modal", "SlideUp"];
     const NO_REPLACEMENT = "#### SidebarFooter and SidebarNavigation lose the props of the sign-out row and the theme row";
 
     /**
@@ -146,15 +148,24 @@ describe("the map and CHANGELOG.md", () => {
         expect(fromMap).toEqual(fromChangelog);
     });
 
-    it("Modal's onclick is reported with what to write instead, since onclose is not the same callback", () => {
-        expect(advice(REMOVED_PROPS.Modal.onclick)).toBe(
+    it.each(["Modal", "SlideUp"])("%s's onclick is reported with what to write instead, since onclose is not the same callback", (component) => {
+        expect(advice(REMOVED_PROPS[component].onclick)).toBe(
             'It is not called; use "onclose", which gets { reason } and no event.',
         );
     });
 
+    it("the two overlays that lost onclick are the only rows with a sentence besides the footer's", () => {
+        const withSentence = rows.filter(([, , is]) => typeof is !== "string").map(([component]) => component);
+        expect([...new Set(withSentence)].sort()).toEqual(["Modal", "SidebarFooter", "SidebarNavigation", "SlideUp"]);
+        expect(rows.filter(([component, , is]) => typeof is !== "string" && LOST_ONCLICK.includes(component)).map(([c, was]) => `${c} ${was}`)).toEqual([
+            "Modal onclick",
+            "SlideUp onclick",
+        ]);
+    });
+
     it("the props removed with no replacement are the footer's sign-out and theme props, on both components", () => {
         const outright = rows
-            .filter(([component, , is]) => typeof is !== "string" && component !== "Modal")
+            .filter(([component, , is]) => typeof is !== "string" && !LOST_ONCLICK.includes(component))
             .map(([component, was, is]) => [component, was, advice(is)]);
         const called = (name: string) => `It was never called; use SidebarAccountPanel's "${name}".`;
         const drew = (name: string) => `It drew nothing; use SidebarAccountPanel's "${name}".`;
@@ -182,8 +193,8 @@ describe("the map and CHANGELOG.md", () => {
     });
 
     it("neither component declares or reads one of them any more", () => {
-        // Modal's `onclick` has a sentence too, and is a different removal: it is not one of these.
-        const names = [...new Set(rows.filter(([component, , is]) => typeof is !== "string" && component !== "Modal").map(([, was]) => was))];
+        // The `onclick` of Modal and SlideUp has a sentence too, and is a different removal: it is not one of these.
+        const names = [...new Set(rows.filter(([component, , is]) => typeof is !== "string" && !LOST_ONCLICK.includes(component)).map(([, was]) => was))];
         for (const file of ["molecules/SidebarFooter.svelte", "organisms/SidebarNavigation.svelte"]) {
             const source = read(`src/components/${file}`);
             for (const name of names) expect(source, `${file} ${name}`).not.toMatch(new RegExp(`\\b${name}\\b`));
@@ -292,7 +303,7 @@ describe("examples and docs", () => {
             .map((file) => `src/lib/showcase/${file}`),
     ];
 
-    // Removed from some components and still a prop of others: `onclick` (gone from Modal alone), and
+    // Removed from some components and still a prop of others: `onclick` (gone from Modal and SlideUp alone), and
     // the six that SidebarAccountPanel keeps. Those six, and the rest of what SidebarFooter and
     // SidebarNavigation lost, are searched for on those two components, below.
     const stillOnThePanel = ["onlogout", "onthemetoggle", "showLogout", "logoutLabel", "showThemeToggle", "isLightMode"];
@@ -335,7 +346,7 @@ describe("examples and docs", () => {
         expect(onTheTwo.test('<SidebarNavigation {items} showProfile={false} />\n<SidebarAccountPanel showLogout={false} bind:isLightMode />')).toBe(false);
     });
 
-    it("the names left out of the search are the ones SidebarAccountPanel still declares, and Modal's onclick", () => {
+    it("the names left out of the search are the ones SidebarAccountPanel still declares, and the onclick of Modal and SlideUp", () => {
         expect(lostByTheTwo.length).toBe(9);
         const panel = read("src/components/organisms/SidebarAccountPanel.svelte");
         const declared = lostByTheTwo.filter((name) => new RegExp(`^\\s+${name}\\?: `, "m").test(panel));

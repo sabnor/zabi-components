@@ -40,8 +40,8 @@
      *
      * ```svelte
      * <SidebarShell mobile="drawer" bind:open drawerTitle="Menu">
-     *     {#snippet trigger({ props, toggle })}
-     *         <IconButton label="Menu" onclick={toggle} {...props}><Menu /></IconButton>
+     *     {#snippet trigger({ open, props, toggle })}
+     *         <IconButton label={open ? "Close menu" : "Menu"} onclick={toggle} {...props}><Menu /></IconButton>
      *     {/snippet}
      *     …
      * </SidebarShell>
@@ -54,6 +54,9 @@
 
     /** What the `trigger` snippet gets. */
     export interface SidebarTriggerContext {
+        /** Whether the drawer is open: the name the `open` prop has. */
+        open: boolean;
+        /** The same value under its older name. It stays, and is not deprecated. */
         isOpen: boolean;
         toggle: () => void;
         /** Spread on the button: it says what the button opens, and whether it is open. */
@@ -195,6 +198,7 @@
     }
 
     const triggerContext = $derived<SidebarTriggerContext>({
+        open,
         isOpen: open,
         toggle: () => (open ? closeDrawer("close-button") : (open = true)),
         props: { "aria-haspopup": "dialog", "aria-expanded": open },

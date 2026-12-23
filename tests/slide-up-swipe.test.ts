@@ -114,28 +114,27 @@ describe("SlideUp with swipeToClose", () => {
         expect(sheet().style.transform).toBe("");
     });
 
-    it("closes after a long enough drag down, reports the event, and returns focus", async () => {
-        const onclick = vi.fn();
-        await openSheet({ swipeToClose: true, onclick });
+    it("closes after a long enough drag down, reports the reason, and returns focus", async () => {
+        const onclose = vi.fn();
+        await openSheet({ swipeToClose: true, onclose });
         layOut();
         await dragGrip(200);
         expect(maybeSheet()).toBeNull();
         expect(screen.getByTestId("state").textContent).toBe("closed");
-        expect(onclick).toHaveBeenCalledTimes(1);
-        expect(onclick.mock.calls[0][0].type).toBe("pointerup");
+        expect(onclose.mock.calls).toEqual([[{ reason: "swipe" }]]);
         expect(document.activeElement).toBe(opener());
         expect(document.body.style.overflow).toBe("");
     });
 
     it("springs back from a short, slow drag", async () => {
-        const onclick = vi.fn();
-        await openSheet({ swipeToClose: true, onclick });
+        const onclose = vi.fn();
+        await openSheet({ swipeToClose: true, onclose });
         layOut();
         await dragGrip(100);
         expect(maybeSheet()).not.toBeNull();
         expect(sheet().style.transform).toBe("");
         expect(sheet().hasAttribute("data-dragging")).toBe(false);
-        expect(onclick).not.toHaveBeenCalled();
+        expect(onclose).not.toHaveBeenCalled();
         expect(sheet().className).toContain("motion-reduce:transition-none");
     });
 

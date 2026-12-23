@@ -7,7 +7,8 @@
         focusFirstElement,
         joinOverlayStack,
         recoverStrayFocus,
-        returnFocus,
+        restoreFocus,
+        type ReturnFocusTarget,
         saveFocus,
     } from '../util/focus-utils.js';
     import {
@@ -29,6 +30,7 @@
         textIsEnlarged,
     } from "../util/overlay-chrome.js";
     import { attachSheetDrag, FLICK_VELOCITY } from "../util/sheet-drag.js";
+    import type { SlideUpCloseReason } from "../util/slide-up.js";
 
     interface Props {
         /** Extra classes for the host element. */
@@ -44,6 +46,15 @@
          */
         initialFocus?: string;
         /**
+         * Where focus goes when it closes, instead of back to what opened it:
+         * an element, a CSS selector, or a function returning either, called
+         * as it closes, once the page has been updated (so a row that was
+         * added can be found). `false` leaves focus alone, for you to place.
+         * A target that is missing, hidden, disabled or inert falls back to
+         * the opener, then to the nearest ancestor of it that can hold focus.
+         */
+        returnFocus?: ReturnFocusTarget;
+        /**
          * Adds a grip at the top and lets a swipe down close the sheet. The
          * grip drags from anywhere; a swipe on the content closes only when
          * the content is at its top, and scrolls it otherwise. The close
@@ -51,12 +62,13 @@
          * gesture.
          */
         swipeToClose?: boolean;
+        /** Fired when the sheet closes itself, with what the user did. */
+        onclose?: (detail: { reason: SlideUpCloseReason }) => void;
         /**
-         * Runs when the sheet closes itself, with the event that closed it:
-         * the click, the Escape keydown, or the end of a swipe.
+         * Hears every keydown in the sheet, after the sheet has handled
+         * Escape. The Tab cycle is kept either way.
          */
-        onclick?: (event: Event) => void;
-        onkeydown?: (event: Event) => void;
+        onkeydown?: (event: KeyboardEvent) => void;
         children?: Snippet;
         /**
          * Pinned to the bottom of the sheet, below the content, which then
@@ -73,15 +85,18 @@
         title = '',
         closeLabel: closeLabelGiven,
         initialFocus,
+        returnFocus: returnFocusTo,
         swipeToClose = false,
-        onclick,
+        onclose,
         onkeydown,
         children,
         footer,
         ...restProps
     }: Props = $props();
 
-    // Unknown props for the DOM, without the names 10.0 removed.
+    // Unknown props for the DOM, without the names 10.0 removed. `onclick`
+    // reported a close until then; it is kept off the panel, where a callback
+    // written for the close would run on every click inside the sheet.
     const domProps = $derived(withoutRemovedProps("SlideUp", restProps));
 
     /** Words many components share: a `ZabiStringsProvider` above this one may give them; else English. */
@@ -123,15 +138,16 @@
     /** Position among the open overlays; lifts a sheet opened later above the earlier ones. */
     let depth = $state(0);
 
-    function closeSlideUp(event?: Event) {
+    function closeSlideUp(reason: SlideUpCloseReason) {
         open = false;
-        if (focusActive) {
+        // With `returnFocus`, focus moves as the panel leaves (the effect
+        // below), once the page has been updated: what the close handler
+        // adds is there to be found.
+        if (focusActive && returnFocusTo === undefined) {
             focusActive = false;
-            returnFocus();
+            restoreFocus();
         }
-        if (onclick && event) {
-            onclick(event);
-        }
+        onclose?.({ reason });
     }
 
     $effect(() => {
@@ -154,7 +170,7 @@
             // If the focused control is disabled or removed, focus lands on
             // `<body>`; take Tab and Escape back from there.
             const stopRecovery = recoverStrayFocus(container, {
-                onEscape: (event) => closeSlideUp(event),
+                onEscape: () => closeSlideUp('escape'),
             });
             // Where the on-screen keyboard covers the page, the overlay
             // keeps to what is left above it.
@@ -169,7 +185,7 @@
                 unlockScroll();
                 if (focusActive) {
                     focusActive = false;
-                    returnFocus();
+                    restoreFocus(returnFocusTo, container);
                 }
             };
         }
@@ -205,10 +221,10 @@
                 onStart: () => (dragging = true),
                 // Down only: there is nowhere for it to go upwards.
                 onMove: (distance) => (dragOffset = Math.max(0, distance)),
-                onEnd(distance, velocity, event) {
+                onEnd(distance, velocity) {
                     const far = distance > container.getBoundingClientRect().height * 0.3;
                     settle();
-                    if (distance > 0 && (far || velocity >= FLICK_VELOCITY)) closeSlideUp(event);
+                    if (distance > 0 && (far || velocity >= FLICK_VELOCITY)) closeSlideUp('swipe');
                 },
                 onCancel: settle,
             },
@@ -221,15 +237,14 @@
 
     function handleBackdropClick(event: Event) {
         if (event.target === event.currentTarget) {
-            closeSlideUp(event);
+            closeSlideUp('backdrop');
         }
     }
 
-    function handleKeydown(event: Event) {
-        const keyboardEvent = event as KeyboardEvent;
-        if (keyboardEvent.key === 'Escape' && !keyboardEvent.defaultPrevented) {
-            keyboardEvent.preventDefault();
-            closeSlideUp(event);
+    function handleKeydown(event: KeyboardEvent) {
+        if (event.key === 'Escape' && !event.defaultPrevented) {
+            event.preventDefault();
+            closeSlideUp('escape');
         }
         onkeydown?.(event);
     }
@@ -303,7 +318,7 @@
                     </h2>
                     <button
                         type="button"
-                        onclick={closeSlideUp}
+                        onclick={() => closeSlideUp('close-button')}
                         class="focus-ring pointer-coarse:relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full {OVERLAY_CLOSE_GLYPH} text-description transition-colors hover:bg-surface-overlay-hover hover:text-headline active:bg-surface-active {TOUCH_HIT_AREA}"
                         aria-label={closeLabel}
                     >

@@ -90,9 +90,11 @@ export { default as ContactForm } from './molecules/ContactForm.svelte';
 export { default as Dropdown } from './molecules/Dropdown.svelte';
 export { default as DropdownItem } from './molecules/DropdownItem.svelte';
 export type {
+    DropdownCloseReason,
     DropdownItemIcon,
     DropdownItemTone,
     DropdownOption,
+    DropdownPresentation,
 } from './util/dropdown.js';
 export { default as Form } from './molecules/Form.svelte';
 export { default as FormField } from './molecules/FormField.svelte';
@@ -111,6 +113,9 @@ export type {
     MediaGridStrings,
 } from './util/media-grid.js';
 export { default as Modal } from './molecules/Modal.svelte';
+export type { ModalCloseReason, ModalPresentation } from './util/modal.js';
+export type { SlideUpCloseReason } from './util/slide-up.js';
+export type { ReturnFocusTarget } from './util/focus-utils.js';
 export { default as SlideUp } from './molecules/SlideUp.svelte';
 export { default as Tabs } from './molecules/Tabs.svelte';
 export { default as RadioGroup } from './molecules/RadioGroup.svelte';

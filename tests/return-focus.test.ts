@@ -1,0 +1,350 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/svelte";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { canTakeFocus } from "../src/components/util/focus-utils";
+import DropdownReturnFocusHarness from "./fixtures/DropdownReturnFocusHarness.svelte";
+import ReturnFocusHarness from "./fixtures/ReturnFocusHarness.svelte";
+import ReturnFocusNestedHarness from "./fixtures/ReturnFocusNestedHarness.svelte";
+
+/**
+ * G6. `returnFocus`: where an overlay puts focus when it closes.
+ *
+ * Without the prop focus goes back to what opened the overlay, as it always
+ * has. That is wrong when the dialog removed that row, or added one that
+ * should have focus next. The prop takes an element, a selector, a function
+ * (called as the overlay closes, once the page has been updated) or `false`.
+ *
+ * The fallbacks, in order: the target, the opener, the element with the
+ * opener's id, the nearest ancestor of the opener that can hold focus, the
+ * modal overlay still open on top, and then nothing (`<body>`).
+ */
+
+const KINDS = ["modal", "drawer", "slide-up", "bottom-sheet", "photo-viewer", "confirm-dialog"] as const;
+type Kind = (typeof KINDS)[number];
+
+/** Past the overlay's 0ms focus timer. */
+const settle = () => new Promise((resolve) => setTimeout(resolve, 30));
+
+const dialog = () => document.querySelector<HTMLElement>('[role="dialog"], [role="alertdialog"]');
+
+/** Opens the overlay as a keyboard user does: with focus on the opener. */
+async function open() {
+    const opener = screen.getByTestId("opener");
+    opener.focus();
+    await fireEvent.click(opener);
+    await waitFor(() => expect(dialog()).not.toBeNull());
+    await settle();
+    expect(dialog()!.contains(document.activeElement)).toBe(true);
+}
+
+/** Presses one of the harness controls without moving focus, then waits for the overlay to go. */
+async function press(testId: string) {
+    await fireEvent.click(screen.getByTestId(testId));
+    await waitFor(() => expect(dialog()).toBeNull());
+    await settle();
+}
+
+/** Escape, where the overlay is: the user closing it. */
+async function escape() {
+    await fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    await waitFor(() => expect(dialog()).toBeNull());
+    await settle();
+}
+
+afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    document.body.style.overflow = "";
+});
+
+describe("canTakeFocus", () => {
+    it("is false for what is missing, detached, disabled, inert or hidden", () => {
+        render(ReturnFocusHarness, { kind: "modal" });
+        expect(canTakeFocus(screen.getByTestId("elsewhere"))).toBe(true);
+        expect(canTakeFocus(null)).toBe(false);
+        expect(canTakeFocus("button")).toBe(false);
+        expect(canTakeFocus(document.createElement("button"))).toBe(false);
+        for (const id of ["disabled", "inert", "hidden", "invisible", "undisplayed"]) {
+            expect(canTakeFocus(screen.getByTestId(id)), id).toBe(false);
+        }
+    });
+});
+
+describe.each(KINDS)("%s returnFocus", (kind: Kind) => {
+    it("without the prop, focus goes back to the opener", async () => {
+        render(ReturnFocusHarness, { kind });
+        await open();
+        await press("do-close");
+        expect(document.activeElement).toBe(screen.getByTestId("opener"));
+    });
+
+    it("without the prop and with the opener gone, nothing is focused, as before", async () => {
+        render(ReturnFocusHarness, { kind });
+        await open();
+        await press("do-remove-close");
+        expect(document.activeElement).toBe(document.body);
+    });
+
+    it("an element takes focus", async () => {
+        const { rerender } = render(ReturnFocusHarness, { kind });
+        await rerender({ kind, returnFocus: screen.getByTestId("elsewhere") });
+        await open();
+        await press("do-close");
+        expect(document.activeElement).toBe(screen.getByTestId("elsewhere"));
+    });
+
+    it("a selector is looked up as the overlay closes", async () => {
+        render(ReturnFocusHarness, { kind, returnFocus: '[data-testid="row-added-1"]' });
+        await open();
+        expect(screen.queryByTestId("row-added-1")).toBeNull();
+        await press("do-add-close");
+        expect(document.activeElement).toBe(screen.getByTestId("row-added-1"));
+    });
+
+    it("a function is called as the overlay closes, when what was added is in the page", async () => {
+        const target = vi.fn(() => document.querySelector<HTMLElement>('[data-testid="row-added-1"]'));
+        render(ReturnFocusHarness, { kind, returnFocus: target });
+        await open();
+        expect(target).not.toHaveBeenCalled();
+        await press("do-add-close");
+        expect(target).toHaveBeenCalledTimes(1);
+        expect(document.activeElement).toBe(screen.getByTestId("row-added-1"));
+    });
+
+    it("a function may return a selector", async () => {
+        render(ReturnFocusHarness, { kind, returnFocus: () => '[data-testid="elsewhere"]' });
+        await open();
+        await press("do-close");
+        expect(document.activeElement).toBe(screen.getByTestId("elsewhere"));
+    });
+
+    it("closed by the user, the target is looked up after the close handler has run", async () => {
+        render(ReturnFocusHarness, {
+            kind,
+            addOnClose: true,
+            returnFocus: () => document.querySelector<HTMLElement>('[data-testid="row-added-1"]'),
+        });
+        await open();
+        await escape();
+        expect(document.activeElement).toBe(screen.getByTestId("row-added-1"));
+    });
+
+    it("false leaves focus alone", async () => {
+        render(ReturnFocusHarness, { kind, returnFocus: false });
+        await open();
+        await press("do-close");
+        // The panel is gone and nothing was focused in its place.
+        expect(document.activeElement).toBe(document.body);
+    });
+
+    it("a function may return false", async () => {
+        render(ReturnFocusHarness, { kind, returnFocus: () => false });
+        await open();
+        await press("do-close");
+        expect(document.activeElement).toBe(document.body);
+    });
+
+    it.each([
+        ["a selector that matches nothing", "#not-there"],
+        ["a selector that is not valid", "::::"],
+        ["a function that returns nothing", () => null],
+        ["a function that returns undefined", () => undefined],
+        ["null", null],
+        ["a disabled control", '[data-testid="disabled"]'],
+        ["a control in an inert subtree", '[data-testid="inert"]'],
+        ["a control in a hidden subtree", '[data-testid="hidden"]'],
+        ["a control with visibility: hidden", '[data-testid="invisible"]'],
+        ["a control under display: none", '[data-testid="undisplayed"]'],
+        ["an element that cannot take focus", '[data-testid="text"]'],
+        ["an element that is not in the document", () => document.createElement("button")],
+    ])("%s falls back to the opener", async (_name, returnFocus) => {
+        render(ReturnFocusHarness, { kind, returnFocus });
+        await open();
+        await press("do-close");
+        expect(document.activeElement).toBe(screen.getByTestId("opener"));
+    });
+
+    it("a function that throws falls back to the opener, and the error is reported", async () => {
+        const reported = vi.fn();
+        vi.stubGlobal("reportError", reported);
+        const failure = new Error("no target");
+        render(ReturnFocusHarness, {
+            kind,
+            returnFocus: () => {
+                throw failure;
+            },
+        });
+        await open();
+        await press("do-close");
+        expect(document.activeElement).toBe(screen.getByTestId("opener"));
+        expect(reported).toHaveBeenCalledWith(failure);
+    });
+
+    it("the target wins when the opener is gone", async () => {
+        render(ReturnFocusHarness, { kind, returnFocus: '[data-testid="row-one"]' });
+        await open();
+        await press("do-remove-close");
+        expect(document.activeElement).toBe(screen.getByTestId("row-one"));
+    });
+
+    it("target and opener gone: the nearest ancestor of the opener that can hold focus", async () => {
+        render(ReturnFocusHarness, { kind, returnFocus: "#not-there" });
+        await open();
+        await press("do-remove-close");
+        // Not the plain `<div>` between them, which cannot.
+        expect(document.activeElement).toBe(screen.getByTestId("region"));
+    });
+
+    it("target, opener and every ancestor gone: nothing is focused, and focus is not on a removed node", async () => {
+        render(ReturnFocusHarness, { kind, returnFocus: "#not-there" });
+        await open();
+        await press("do-remove-all-close");
+        expect(document.activeElement).toBe(document.body);
+        expect(document.activeElement!.isConnected).toBe(true);
+    });
+});
+
+describe("returnFocus in a nested dialog", () => {
+    async function openBoth(innerReturnFocus?: unknown) {
+        render(ReturnFocusNestedHarness, { innerReturnFocus } as never);
+        const openOuter = screen.getByTestId("open-outer");
+        openOuter.focus();
+        await fireEvent.click(openOuter);
+        await screen.findByRole("dialog", { name: "Outer" });
+        await settle();
+        const openInner = screen.getByTestId("open-inner");
+        openInner.focus();
+        await fireEvent.click(openInner);
+        await screen.findByRole("dialog", { name: "Inner" });
+        await settle();
+    }
+    async function closeInner(control = "do-close-inner") {
+        await fireEvent.click(screen.getByTestId(control));
+        await waitFor(() => expect(screen.queryByRole("dialog", { name: "Inner" })).toBeNull());
+        await settle();
+    }
+
+    it("a target inside the outer dialog takes focus", async () => {
+        await openBoth('[data-testid="outer-other"]');
+        await closeInner();
+        expect(document.activeElement).toBe(screen.getByTestId("outer-other"));
+    });
+
+    it("a target behind the outer dialog is not used: focus goes to the opener, inside it", async () => {
+        await openBoth('[data-testid="behind"]');
+        await closeInner();
+        expect(document.activeElement).toBe(screen.getByTestId("open-inner"));
+    });
+
+    it("a target behind the outer dialog, with the opener gone: the outer panel", async () => {
+        await openBoth('[data-testid="behind"]');
+        await closeInner("do-remove-close-inner");
+        const outer = screen.getByRole("dialog", { name: "Outer" });
+        expect(outer.contains(document.activeElement)).toBe(true);
+        expect(document.activeElement).not.toBe(screen.getByTestId("behind"));
+    });
+
+    it("false still leaves focus alone, and Tab then goes into the outer dialog", async () => {
+        await openBoth(false);
+        await closeInner();
+        expect(document.activeElement).toBe(document.body);
+        // The outer dialog takes the key back from `<body>`.
+        await fireEvent.keyDown(document, { key: "Tab" });
+        const outer = screen.getByRole("dialog", { name: "Outer" });
+        expect(outer.contains(document.activeElement)).toBe(true);
+    });
+
+    it("without the prop the inner dialog returns focus to its opener, as before", async () => {
+        await openBoth();
+        await closeInner();
+        expect(document.activeElement).toBe(screen.getByTestId("open-inner"));
+    });
+});
+
+describe("Dropdown returnFocus", () => {
+    const trigger = () => screen.getByRole("button", { name: "Actions" });
+
+    async function openMenu(props: Record<string, unknown> = {}) {
+        const user = userEvent.setup();
+        render(DropdownReturnFocusHarness, props as never);
+        await user.click(trigger());
+        await screen.findByRole(props.presentation === "sheet" ? "dialog" : "menu");
+        await settle();
+        return user;
+    }
+    async function chooseDelete(user: ReturnType<typeof userEvent.setup>) {
+        const item = screen.getByRole("menuitem", { name: "Delete" });
+        item.focus();
+        await user.keyboard("{Enter}");
+        await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+        await settle();
+    }
+
+    it("without the prop focus goes back to the trigger", async () => {
+        const user = await openMenu();
+        await chooseDelete(user);
+        expect(document.activeElement).toBe(trigger());
+    });
+
+    it("a target takes focus when the menu closes", async () => {
+        const user = await openMenu({ returnFocus: '[data-testid="next-row"]' });
+        await chooseDelete(user);
+        expect(document.activeElement).toBe(screen.getByTestId("next-row"));
+    });
+
+    it("a function is called once the menu has closed", async () => {
+        const target = vi.fn(() => screen.getByTestId("next-row"));
+        const user = await openMenu({ returnFocus: target });
+        expect(target).not.toHaveBeenCalled();
+        await chooseDelete(user);
+        expect(target).toHaveBeenCalledTimes(1);
+        expect(document.activeElement).toBe(screen.getByTestId("next-row"));
+    });
+
+    it("a target that cannot take focus falls back to the trigger", async () => {
+        const user = await openMenu({ returnFocus: "#not-there" });
+        await chooseDelete(user);
+        expect(document.activeElement).toBe(trigger());
+    });
+
+    it("false leaves focus alone", async () => {
+        const user = await openMenu({ returnFocus: false });
+        await chooseDelete(user);
+        expect(document.activeElement).toBe(document.body);
+    });
+
+    it("focus the item handler moved itself is left where it is", async () => {
+        const user = await openMenu({
+            returnFocus: '[data-testid="next-row"]',
+            focusElsewhereOnChoose: true,
+        });
+        await chooseDelete(user);
+        expect(document.activeElement).toBe(screen.getByRole("button", { name: "Elsewhere" }));
+    });
+
+    it("Escape goes to the target too", async () => {
+        const user = await openMenu({ returnFocus: '[data-testid="next-row"]' });
+        screen.getByRole("menuitem", { name: "Delete" }).focus();
+        await user.keyboard("{Escape}");
+        await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+        await settle();
+        expect(document.activeElement).toBe(screen.getByTestId("next-row"));
+    });
+
+    it("in a sheet: the target, then the trigger, and false leaves it alone", async () => {
+        let user = await openMenu({ presentation: "sheet", returnFocus: '[data-testid="next-row"]' });
+        await chooseDelete(user);
+        expect(document.activeElement).toBe(screen.getByTestId("next-row"));
+        cleanup();
+
+        user = await openMenu({ presentation: "sheet", returnFocus: "#not-there" });
+        await chooseDelete(user);
+        expect(document.activeElement).toBe(trigger());
+        cleanup();
+
+        user = await openMenu({ presentation: "sheet", returnFocus: false });
+        await chooseDelete(user);
+        expect(document.activeElement).toBe(document.body);
+    });
+});

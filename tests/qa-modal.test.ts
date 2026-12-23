@@ -102,7 +102,8 @@ describe("Modal (QA): stacking and focus", () => {
     // focus trap. The later modal must end up on top: by order, or by a
     // z-index that grows with the number of open overlays.
     it("puts a modal opened later on top of a portalled one", async () => {
-        const later = render(Modal, { props: { open: false, title: "Confirm" } });
+        // The later one is rendered in place, so that it is the earlier of the two in the document.
+        const later = render(Modal, { props: { open: false, title: "Confirm", portal: false } });
         render(Modal, { props: { open: true, portal: true, title: "Editor" } });
         await later.rerender({ open: true });
 
@@ -207,5 +208,37 @@ describe("Modal (QA): tooltip and motion", () => {
         expect(dialog("Sheet motion").className.split(/\s+/)).toContain(
             "motion-reduce:animate-none",
         );
+    });
+});
+
+describe("Modal: where it is rendered", () => {
+    afterEach(() => {
+        cleanup();
+        document.body.style.overflow = "";
+    });
+
+    it("is in document.body by default, as Drawer and BottomSheet are", async () => {
+        const { container } = render(Modal, { props: { open: true, title: "Editor" } });
+        const panel = await screen.findByRole("dialog", { name: "Editor" });
+        expect(container.contains(panel)).toBe(false);
+        expect(panel.parentElement!.parentElement).toBe(document.body);
+    });
+
+    it("portal={false} renders it in place", async () => {
+        const { container } = render(Modal, { props: { open: true, title: "Editor", portal: false } });
+        const panel = await screen.findByRole("dialog", { name: "Editor" });
+        expect(container.contains(panel)).toBe(true);
+    });
+
+    it("a portalled modal leaves nothing in document.body when it closes or is destroyed", async () => {
+        const view = render(Modal, { props: { open: true, title: "Editor" } });
+        await screen.findByRole("dialog", { name: "Editor" });
+        await view.rerender({ open: false });
+        await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull());
+        await view.rerender({ open: true });
+        await screen.findByRole("dialog", { name: "Editor" });
+        view.unmount();
+        expect(document.querySelector('[role="dialog"]')).toBeNull();
+        expect(document.querySelector('[role="presentation"]')).toBeNull();
     });
 });

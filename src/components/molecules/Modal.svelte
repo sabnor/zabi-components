@@ -2,11 +2,13 @@
     import { withoutRemovedProps } from "../util/removed-props.js";
     import { topLayerOverlay } from "../util/float.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
-    import type { Snippet } from 'svelte';
+    import { onMount, untrack, type Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
     import {
+        DIALOG_SELECTOR,
         saveFocus,
-        returnFocus,
+        restoreFocus,
+        type ReturnFocusTarget,
         focusFirstElement,
         joinOverlayStack,
         recoverStrayFocus,
@@ -22,6 +24,12 @@
     import { TOUCH_HIT_AREA } from '../util/touch-target.js';
     import { generateId } from "../util/ssr-safe.js";
     import { portal as portalTo } from "../util/portal.js";
+    import {
+        modalOpensAsSheet,
+        type ModalCloseReason,
+        type ModalPresentation,
+    } from "../util/modal.js";
+    import BottomSheet from './BottomSheet.svelte';
     import Card from '../atoms/Card.svelte';
     import CardHeader from '../atoms/CardHeader.svelte';
     import CardContent from '../atoms/CardContent.svelte';
@@ -37,7 +45,6 @@
         textIsEnlarged,
     } from "../util/overlay-chrome.js";
     type Size = 'sm' | 'md' | 'lg';
-    type CloseReason = 'escape' | 'backdrop' | 'close-button';
 
     /**
      * Anything else is an attribute of the dialog panel (`aria-describedby`,
@@ -74,10 +81,20 @@
          */
         initialFocus?: string;
         /**
-         * Render the overlay in `document.body` instead of in place, so an
-         * ancestor with a transform, filter or clipped overflow cannot trap it.
-         * The theme class belongs on `<html>` or `<body>`; set lower, it does
-         * not reach a portalled modal.
+         * Where focus goes when it closes, instead of back to what opened it:
+         * an element, a CSS selector, or a function returning either, called
+         * as it closes, once the page has been updated (so a row that was
+         * added can be found). `false` leaves focus alone, for you to place.
+         * A target that is missing, hidden, disabled or inert falls back to
+         * the opener, then to the nearest ancestor of it that can hold focus.
+         */
+        returnFocus?: ReturnFocusTarget;
+        /**
+         * Render the overlay in `document.body`, so an ancestor with a
+         * transform, filter or clipped overflow cannot trap it; pass `false`
+         * to render in place. On by default from 10.0, as on Drawer,
+         * BottomSheet and PhotoViewer. The theme class belongs on `<html>` or
+         * `<body>`; set lower, it does not reach a portalled modal.
          */
         portal?: boolean;
         /**
@@ -95,9 +112,28 @@
          * dialog: focus, Escape, `dismissible`, `portal`.
          */
         fullScreen?: boolean | 'mobile';
+        /**
+         * How it is shown. `dialog` (the default): the dialog. `sheet`: in a
+         * BottomSheet, as tall as its content, with the grip, the swipe down
+         * to close (when `dismissible`), the safe areas and the keyboard
+         * handling of one. `auto`: a sheet on a phone (a touch screen narrower
+         * than 640px), the dialog everywhere else; the rule Select uses.
+         * Decided each time it opens and kept while it is open, so turning
+         * the phone or resizing the window does not swap one for the other.
+         * On the server `auto` is the dialog, and a modal that was open in
+         * the markup of the server stays one until it is closed. In a sheet,
+         * `size` does nothing, `fullScreen` makes the sheet full height, and
+         * `onclose` may report `swipe`. `portal` is the same prop, with
+         * the same default, in both.
+         */
+        presentation?: ModalPresentation;
         /** Fired when the modal closes itself, with what the user did. */
-        onclose?: (detail: { reason: CloseReason }) => void;
-        onkeydown?: (event: Event) => void;
+        onclose?: (detail: { reason: ModalCloseReason }) => void;
+        /**
+         * Hears every keydown in the modal, after the modal has handled
+         * Escape. The Tab cycle is kept either way.
+         */
+        onkeydown?: (event: KeyboardEvent) => void;
         /** On the `role="dialog"` panel (testing, analytics). */
         "data-testid"?: string;
         /** Extra classes for the dialog panel. */
@@ -116,9 +152,11 @@
         showClose = true,
         closeLabel: closeLabelGiven,
         initialFocus,
-        portal = false,
+        returnFocus: returnFocusTo,
+        portal = true,
         dismissible = true,
         fullScreen = false,
+        presentation = 'dialog',
         class: className = "",
         onclose,
         onkeydown,
@@ -147,6 +185,55 @@
     };
     applyDefaults();
     $effect.pre(applyDefaults);
+
+    /**
+     * Whether this opening is in a sheet. Decided as `open` turns true and
+     * kept until it closes: a resize across the breakpoint changes nothing
+     * under the hands of the user, and focus stays where it is.
+     *
+     * The first render is the exception. The server cannot know the screen,
+     * and the browser has to render what the server sent, so `auto` is the
+     * dialog there and only `sheet` is a sheet.
+     */
+    let asSheet = $state(false);
+    let presentationChosen = false;
+    /**
+     * The dialogs in the document before this component rendered, when it
+     * starts open as `auto`: a panel found among them came from the server.
+     */
+    let renderedBefore: Set<Element> | null = null;
+    function choosePresentation(firstRender: boolean) {
+        if (!open) {
+            presentationChosen = false;
+            return;
+        }
+        if (presentationChosen) return;
+        presentationChosen = true;
+        if (!firstRender) {
+            asSheet = modalOpensAsSheet(presentation);
+            return;
+        }
+        asSheet = presentation === 'sheet';
+        if (presentation === 'auto' && typeof document !== 'undefined') {
+            renderedBefore = new Set(document.querySelectorAll(DIALOG_SELECTOR));
+        }
+    }
+    choosePresentation(true);
+    $effect.pre(() => {
+        void open;
+        untrack(() => choosePresentation(false));
+    });
+    // Mounted open in the browser (inside an `{#if}`, say) there is no server
+    // markup to match: `auto` is looked up now, before anything is painted.
+    // Hydrated, the panel is the one the server sent, and it stays a dialog:
+    // swapping it would be a flash for the visitor who is reading it.
+    onMount(() => {
+        const before = renderedBefore;
+        renderedBefore = null;
+        if (!before || !open || asSheet) return;
+        if (modalContainer && before.has(modalContainer)) return;
+        if (modalOpensAsSheet(presentation)) asSheet = true;
+    });
 
     const modalTitleId = generateId('modal-title');
     const hasTitle = $derived(!!title || !!titleContent);
@@ -251,19 +338,23 @@
         return watchScrollerNeedsFocus(box, (needsFocus) => (scrollerNeedsFocus = needsFocus));
     });
 
-    function closeModal(reason: CloseReason) {
+    function closeModal(reason: ModalCloseReason) {
         if (!dismissible) return;
         open = false;
-        if (focusActive) {
+        // With `returnFocus`, focus moves as the panel leaves (the effect
+        // below), once the page has been updated: what the close handler
+        // adds is there to be found.
+        if (focusActive && returnFocusTo === undefined) {
             focusActive = false;
-            returnFocus();
+            restoreFocus();
         }
         onclose?.({ reason });
     }
 
     $effect(() => {
         const container = modalContainer;
-        if (open && container) {
+        // In a sheet, the BottomSheet does all of this.
+        if (open && container && !asSheet) {
             saveFocus();
             focusActive = true;
             const unlockScroll = lockBodyScroll();
@@ -308,7 +399,7 @@
                 unlockScroll();
                 if (focusActive) {
                     focusActive = false;
-                    returnFocus();
+                    restoreFocus(returnFocusTo, container);
                 }
             };
         }
@@ -320,19 +411,51 @@
         }
     }
 
-    function handleKeydown(event: Event) {
-        const keyboardEvent = event as KeyboardEvent;
+    function handleKeydown(keyboardEvent: KeyboardEvent) {
         // `defaultPrevented` means a nested dialog already handled the key:
         // it closed itself, or it is not dismissible and must keep its parent open.
         if (keyboardEvent.key === 'Escape' && !keyboardEvent.defaultPrevented) {
             keyboardEvent.preventDefault();
             closeModal('escape');
         }
-        onkeydown?.(event);
+        onkeydown?.(keyboardEvent);
     }
 </script>
 
-{#if open}
+{#if asSheet}
+    <!-- The same modal in a BottomSheet: its title, description, content and
+    footer, the dialog role and name, `dismissible`, `initialFocus`,
+    `returnFocus` and `onclose`. The sheet brings the grip, the swipe, the
+    safe areas, the keyboard handling and the reduced motion. It is as tall
+    as its content, up to the status bar; `fullScreen` makes it that tall
+    whatever it holds. -->
+    <BottomSheet
+        bind:open
+        {title}
+        {titleContent}
+        {description}
+        {showClose}
+        closeLabel={closeLabelGiven}
+        {initialFocus}
+        returnFocus={returnFocusTo}
+        {portal}
+        {dismissible}
+        fit={!fullScreen}
+        fitMax="full"
+        snapPoints={["full"]}
+        snap="full"
+        {role}
+        class={className}
+        data-testid={dataTestId}
+        data-modal-presentation="sheet"
+        onclose={({ reason }) => onclose?.({ reason })}
+        onkeydown={(event) => onkeydown?.(event)}
+        {footer}
+        {...panelProps}
+    >
+        {@render children?.()}
+    </BottomSheet>
+{:else if open}
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <div
         class={cn(

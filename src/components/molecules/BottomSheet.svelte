@@ -24,7 +24,8 @@
         focusFirstElement,
         joinOverlayStack,
         recoverStrayFocus,
-        returnFocus,
+        restoreFocus,
+        type ReturnFocusTarget,
         saveFocus,
     } from "../util/focus-utils.js";
     import {
@@ -78,8 +79,18 @@
     > & {
         /** Whether it is open. Bindable. */
         open?: boolean;
-        /** Heading of the sheet, and its accessible name. */
+        /**
+         * Heading of the sheet, and its accessible name. With an empty one
+         * and no `titleContent` there is no heading: name the sheet with
+         * `aria-label` then.
+         */
         title: string;
+        /**
+         * Drawn in place of the title text, for markup of your own: a
+         * name in `<bdi translate=no>`, say. It is still the name of the
+         * sheet.
+         */
+        titleContent?: Snippet;
         /**
          * A picture before the title, in the header row: an inline drawing,
          * up to 40 × 40px, centred on the title's first line. It is
@@ -150,6 +161,11 @@
          * Escape. The Tab cycle is kept either way.
          */
         onkeydown?: (event: KeyboardEvent) => void;
+        /**
+         * `false` leaves the close button out, for a sheet whose own buttons
+         * close it. Escape, the backdrop and the swipe stay.
+         */
+        showClose?: boolean;
         /** Accessible name of the close button. */
         closeLabel?: string;
         /** Accessible name of the grip while its button takes the sheet up a step. */
@@ -162,6 +178,15 @@
          * with no match, the first control does: the grip, or the close button.
          */
         initialFocus?: string;
+        /**
+         * Where focus goes when it closes, instead of back to what opened it:
+         * an element, a CSS selector, or a function returning either, called
+         * as it closes, once the page has been updated (so a row that was
+         * added can be found). `false` leaves focus alone, for you to place.
+         * A target that is missing, hidden, disabled or inert falls back to
+         * the opener, then to the nearest ancestor of it that can hold focus.
+         */
+        returnFocus?: ReturnFocusTarget;
         /** Extra classes for the dialog panel. */
         class?: string;
         children?: Snippet;
@@ -172,6 +197,7 @@
     let {
         open = $bindable<Exclude<Props["open"], undefined>>(),
         title,
+        titleContent,
         titlePicture,
         titleClass = "",
         description = "",
@@ -185,10 +211,12 @@
         dismissible = true,
         onclose,
         onkeydown,
+        showClose = true,
         closeLabel: closeLabelGiven,
         expandLabel: expandLabelGiven,
         collapseLabel: collapseLabelGiven,
         initialFocus,
+        returnFocus: returnFocusTo,
         class: className = "",
         children,
         footer,
@@ -219,6 +247,7 @@
     const SLIDE_MS = 300;
 
     const titleId = generateId("bottom-sheet-title");
+    const hasTitle = $derived(!!title || !!titleContent);
     const descriptionId = generateId("bottom-sheet-description");
 
     let root = $state<HTMLDivElement>();
@@ -232,6 +261,12 @@
      * title is hyphenated before it is cut (util/overlay-chrome.ts).
      */
     let enlargedText = $state(false);
+    const titleClasses = $derived(
+        cn(
+            `min-w-0 flex-1 ${OVERLAY_TITLE_XL} font-semibold text-headline ${OVERLAY_TITLE_WRAP} ${enlargedText ? OVERLAY_TITLE_HYPHENS : ""}`,
+            titleClass,
+        ),
+    );
     $effect(() => {
         if (open) enlargedText = textIsEnlarged();
     });
@@ -278,9 +313,12 @@
     function close(reason: BottomSheetCloseReason) {
         if (!dismissible) return;
         open = false;
-        if (focusActive) {
+        // With `returnFocus`, focus moves as the panel leaves (the effect
+        // below), once the page has been updated: what the close handler
+        // adds is there to be found.
+        if (focusActive && returnFocusTo === undefined) {
             focusActive = false;
-            returnFocus();
+            restoreFocus();
         }
         onclose?.({ reason });
     }
@@ -415,7 +453,7 @@
                 dragOffset = 0;
                 if (focusActive) {
                     focusActive = false;
-                    returnFocus();
+                    restoreFocus(returnFocusTo, container);
                 }
             };
         }
@@ -575,7 +613,7 @@ a background is dropped there, and the grip would be gone. -->
             style:transition={dragging || !arrived ? "none" : undefined}
             role="dialog"
             aria-modal="true"
-            aria-labelledby={titleId}
+            aria-labelledby={hasTitle ? titleId : undefined}
             aria-describedby={description ? descriptionId : undefined}
             tabindex="-1"
             data-snap={currentSnap}
@@ -620,30 +658,34 @@ a background is dropped there, and the grip would be gone. -->
                                 </div>
                             </div>
                         {/if}
-                        <h2
-                            id={titleId}
-                            class={cn(
-                                `min-w-0 flex-1 ${OVERLAY_TITLE_XL} font-semibold text-headline ${OVERLAY_TITLE_WRAP} ${enlargedText ? OVERLAY_TITLE_HYPHENS : ""}`,
-                                titleClass,
-                            )}
-                        >
-                            {title}
-                        </h2>
+                        <!-- Two headings, not one with a branch inside: the
+                        title text stays the first thing in its heading. -->
+                        {#if titleContent}
+                            <h2 id={titleId} class={titleClasses}>
+                                {@render titleContent()}
+                            </h2>
+                        {:else if title}
+                            <h2 id={titleId} class={titleClasses}>
+                                {title}
+                            </h2>
+                        {/if}
                     </div>
                     <!-- `aria-disabled`, not `disabled` or removed: the button may hold focus when `dismissible` turns false, and a disabled or missing element would drop focus out of the trap. -->
                     <!-- 8px in from the end edge of the panel: its radius
                     (control) plus that is the panel's (overlay). -->
-                    <button
-                        type="button"
-                        onclick={() => close("close-button")}
-                        class="focus-ring -mt-2 -me-2 flex size-11 shrink-0 items-center justify-center rounded-control text-description transition-colors motion-reduce:transition-none {dismissible
-                            ? 'cursor-pointer hover:bg-surface-overlay-hover hover:text-headline'
-                            : 'cursor-not-allowed opacity-50'}"
-                        aria-label={closeLabel}
-                        aria-disabled={dismissible ? undefined : "true"}
-                    >
-                        <X size={20} aria-hidden="true" />
-                    </button>
+                    {#if showClose}
+                        <button
+                            type="button"
+                            onclick={() => close("close-button")}
+                            class="focus-ring -mt-2 -me-2 flex size-11 shrink-0 items-center justify-center rounded-control text-description transition-colors motion-reduce:transition-none {dismissible
+                                ? 'cursor-pointer hover:bg-surface-overlay-hover hover:text-headline'
+                                : 'cursor-not-allowed opacity-50'}"
+                            aria-label={closeLabel}
+                            aria-disabled={dismissible ? undefined : "true"}
+                        >
+                            <X size={20} aria-hidden="true" />
+                        </button>
+                    {/if}
                 </div>
                 {#if scrolledUnder}
                     <span class="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-border-overlay" aria-hidden="true" data-sheet-hairline></span>
@@ -663,8 +705,8 @@ a background is dropped there, and the grip would be gone. -->
                         "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring",
                 )}
                 tabindex={scrollerNeedsFocus ? 0 : undefined}
-                role={scrollerNeedsFocus ? "group" : undefined}
-                aria-labelledby={scrollerNeedsFocus ? titleId : undefined}
+                role={scrollerNeedsFocus && hasTitle ? "group" : undefined}
+                aria-labelledby={scrollerNeedsFocus && hasTitle ? titleId : undefined}
             >
                 <!-- With the content, not in the header: at half height on a
                 small screen every fixed line is taken from the content. -->

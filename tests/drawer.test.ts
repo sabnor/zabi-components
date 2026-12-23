@@ -481,7 +481,8 @@ describe("Drawer stacking with Modal", () => {
         0;
 
     it("lifts an in-place modal opened while a portalled drawer is open", async () => {
-        const modal = render(Modal, { props: { open: false, title: "Confirm" } });
+        // In place, which is no longer the default: the case is a modal that is earlier in the document.
+        const modal = render(Modal, { props: { open: false, title: "Confirm", portal: false } });
         render(Drawer, { props: { open: true, title: "Projects" } });
         await modal.rerender({ open: true });
 

@@ -4,9 +4,11 @@ export { default as ContactForm } from './ContactForm.svelte';
 export { default as Dropdown } from './Dropdown.svelte';
 export { default as DropdownItem } from './DropdownItem.svelte';
 export type {
+    DropdownCloseReason,
     DropdownItemIcon,
     DropdownItemTone,
     DropdownOption,
+    DropdownPresentation,
 } from '../util/dropdown.js';
 export { default as Form } from './Form.svelte';
 export { default as ImageUpload } from './ImageUpload.svelte';
@@ -21,6 +23,9 @@ export type {
     MediaGridStrings,
 } from '../util/media-grid.js';
 export { default as Modal } from './Modal.svelte';
+export type { ModalCloseReason, ModalPresentation } from '../util/modal.js';
+export type { SlideUpCloseReason } from '../util/slide-up.js';
+export type { ReturnFocusTarget } from '../util/focus-utils.js';
 export { default as NavigationMenu } from './NavigationMenu.svelte';
 export { default as NavigationMenuList } from './NavigationMenuList.svelte';
 export { default as NavigationMenuItem } from './NavigationMenuItem.svelte';

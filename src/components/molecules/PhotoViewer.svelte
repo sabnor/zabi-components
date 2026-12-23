@@ -22,8 +22,9 @@
         isTopOverlay,
         joinOverlayStack,
         recoverStrayFocus,
-        returnFocus,
+        restoreFocus,
         saveFocus,
+        type ReturnFocusTarget,
     } from "../util/focus-utils.js";
     import {
         lockBodyScroll,
@@ -134,6 +135,15 @@
          * for it, busy, so the page has time to fetch a fresh address.
          */
         onretry?: (photo: Photo, index: number) => void | Promise<void>;
+        /**
+         * Where focus goes when it closes, instead of back to the tile of the
+         * photo that was showing: an element, a CSS selector, or a function
+         * returning either, called as it closes, once the page has been
+         * updated. `false` leaves focus alone, for you to place. A target
+         * that is missing, hidden, disabled or inert falls back to the
+         * opener, then to the nearest ancestor of it that can hold focus.
+         */
+        returnFocus?: ReturnFocusTarget;
         /** Accessible name of the dialog. */
         label?: string;
         /** Overrides for the built-in strings. */
@@ -151,6 +161,7 @@
         onclose,
         onloaderror,
         onretry,
+        returnFocus: returnFocusTo,
         label = "Photo viewer",
         strings,
         class: className = "",
@@ -593,8 +604,13 @@
     function giveFocusBack() {
         if (!focusActive) return;
         focusActive = false;
+        // `returnFocus` says where: the tile is not looked for.
+        if (returnFocusTo !== undefined) {
+            restoreFocus(returnFocusTo, panel);
+            return;
+        }
         const tile = tileOfCurrent();
-        returnFocus();
+        restoreFocus();
         if (tile) {
             tile.focus();
             return;
@@ -627,7 +643,9 @@
 
     function close(reason: PhotoViewerCloseReason) {
         open = false;
-        giveFocusBack();
+        // With `returnFocus`, focus moves as the panel leaves (the effect
+        // below), once the page has been updated.
+        if (returnFocusTo === undefined) giveFocusBack();
         onclose?.({ reason });
     }
 

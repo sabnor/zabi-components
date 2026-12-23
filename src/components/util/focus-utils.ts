@@ -102,9 +102,12 @@ export function cycleTrappedFocus(container: HTMLElement, event: KeyboardEvent):
 /**
  * One entry per overlay open; `returnFocus` pops LIFO (nested modals). The id
  * is kept beside the element: the element may be gone by the time the overlay
- * closes, replaced by another that carries the same id.
+ * closes, replaced by another that carries the same id. So are its ancestors,
+ * nearest first: when the opener is gone and nothing has its id, the nearest
+ * of them that is still there and can take focus is where `restoreFocus`
+ * ends up.
  */
-const focusReturnStack: Array<{ element: HTMLElement; id: string } | null> = [];
+const focusReturnStack: Array<{ element: HTMLElement; id: string; ancestors: HTMLElement[] } | null> = [];
 
 export function saveFocus(): void {
     if (typeof document === 'undefined') {
@@ -112,7 +115,11 @@ export function saveFocus(): void {
     }
     const active = document.activeElement;
     if (active instanceof HTMLElement && active !== document.body) {
-        focusReturnStack.push({ element: active, id: active.id });
+        const ancestors: HTMLElement[] = [];
+        for (let up = active.parentElement; up && up !== document.body; up = up.parentElement) {
+            ancestors.push(up);
+        }
+        focusReturnStack.push({ element: active, id: active.id, ancestors });
     } else {
         focusReturnStack.push(null);
     }
@@ -144,6 +151,168 @@ export function returnFocus(): void {
     } catch {
         /* embeds / shadow roots may reject programmatic focus */
     }
+}
+
+/**
+ * Where an overlay puts focus when it closes: the `returnFocus` prop of
+ * Modal, Drawer, SlideUp, BottomSheet, PhotoViewer, ConfirmDialog and
+ * Dropdown.
+ *
+ * - an element;
+ * - a CSS selector, looked up in the document when the overlay closes;
+ * - a function that returns either, called when the overlay closes, after the
+ *   page has been updated: what the dialog added is there to be found;
+ * - `false`: the overlay does not move focus. It is yours to place.
+ *
+ * `null` or `undefined`, as a value or from the function, is "no target":
+ * focus goes back to what opened the overlay.
+ */
+export type ReturnFocusTarget =
+    | HTMLElement
+    | string
+    | false
+    | null
+    | (() => HTMLElement | string | false | null | undefined);
+
+/**
+ * Whether an element can be given focus now: it is in the document, not
+ * disabled, not inside an `inert` subtree, and not hidden (`hidden`,
+ * `display: none` on it or above it, `visibility: hidden`).
+ */
+export function canTakeFocus(el: unknown): el is HTMLElement {
+    if (typeof HTMLElement === 'undefined' || !(el instanceof HTMLElement)) return false;
+    if (!el.isConnected || typeof el.focus !== 'function') return false;
+    if (el.matches(':disabled') || el.closest('[inert]')) return false;
+    if (window.getComputedStyle(el).visibility === 'hidden') return false;
+    for (let up: HTMLElement | null = el; up; up = up.parentElement) {
+        if (up.hidden || window.getComputedStyle(up).display === 'none') return false;
+    }
+    return true;
+}
+
+/** Gives `el` focus and says whether it took it. */
+function tryFocus(el: unknown, within: HTMLElement | null, options?: FocusOptions): boolean {
+    if (!canTakeFocus(el)) return false;
+    // With another modal overlay still open, focus stays inside it.
+    if (within && !within.contains(el)) return false;
+    try {
+        el.focus(options);
+    } catch {
+        /* embeds / shadow roots may reject programmatic focus */
+    }
+    return document.activeElement === el;
+}
+
+function resolveReturnTarget(target: ReturnFocusTarget | undefined): HTMLElement | false | null {
+    let wanted = target;
+    if (typeof wanted === 'function') {
+        try {
+            wanted = wanted();
+        } catch (error) {
+            // A target that throws is no target; the close still finishes.
+            wanted = null;
+            if (typeof reportError === 'function') reportError(error);
+        }
+    }
+    if (wanted === false) return false;
+    if (typeof wanted === 'string') {
+        try {
+            return wanted ? document.querySelector<HTMLElement>(wanted) : null;
+        } catch {
+            return null;
+        }
+    }
+    return wanted instanceof HTMLElement ? wanted : null;
+}
+
+/** Attribute or kind that lets an ancestor hold focus: a region with `tabindex="-1"`, a dialog panel, a link. */
+const HOLDS_FOCUS = '[tabindex], a[href], button, input, select, textarea';
+
+/**
+ * Restores focus as an overlay closes, to where its `returnFocus` prop says.
+ * It pops the entry the overlay's `saveFocus` pushed, so call it exactly
+ * where `returnFocus()` was called.
+ *
+ * Without the prop (`undefined`) this is `returnFocus()` and nothing else.
+ * With `false` nothing is focused. Otherwise the first of these that takes
+ * focus has it:
+ *
+ * 1. the target: the element, the first match of the selector, or what the
+ *    function returns now;
+ * 2. the opener: what had focus when the overlay opened;
+ * 3. the element that now carries the opener's `id`;
+ * 4. the nearest ancestor the opener had that is still in the document and
+ *    can hold focus (a dialog panel, a region with `tabindex="-1"`);
+ * 5. the panel of the modal overlay that is still open on top, if any.
+ *
+ * A step is skipped when its element is missing, out of the document,
+ * disabled, hidden or inert, when it does not take the focus it is given,
+ * and, while another modal overlay is open, when it is outside that overlay.
+ * When every step is skipped nothing is focused: the browser has put focus on
+ * `<body>` when the overlay's panel left, and it is never on a removed node.
+ *
+ * `closing` is the panel of the overlay that is closing, if it may still be
+ * on the stack of open overlays.
+ */
+export function restoreFocus(
+    target?: ReturnFocusTarget,
+    closing?: HTMLElement | null,
+): void {
+    if (target === undefined) {
+        returnFocus();
+        return;
+    }
+    if (typeof document === 'undefined') {
+        return;
+    }
+    walkReturnChain(target, focusReturnStack.pop() ?? null, closing);
+}
+
+/**
+ * The same walk for an overlay that keeps its own opener and never called
+ * `saveFocus` (Dropdown, whose opener is its trigger): `opener` is step 2,
+ * and its ancestors are read now.
+ */
+export function restoreFocusFrom(
+    target: ReturnFocusTarget | undefined,
+    opener: HTMLElement | null,
+): void {
+    if (typeof document === 'undefined') return;
+    if (!opener) {
+        walkReturnChain(target, null);
+        return;
+    }
+    const ancestors: HTMLElement[] = [];
+    for (let up = opener.parentElement; up && up !== document.body; up = up.parentElement) {
+        ancestors.push(up);
+    }
+    walkReturnChain(target, { element: opener, id: opener.id, ancestors });
+}
+
+function walkReturnChain(
+    target: ReturnFocusTarget | undefined,
+    saved: { element: HTMLElement; id: string; ancestors: HTMLElement[] } | null,
+    closing?: HTMLElement | null,
+): void {
+    const wanted = resolveReturnTarget(target);
+    if (wanted === false) return;
+
+    const open = overlayStack.filter((entry) => entry.panel !== closing && entry.panel.isConnected);
+    const within = open[open.length - 1]?.panel ?? null;
+
+    // The target may be off screen (a row just added): let it scroll into view.
+    if (tryFocus(wanted, within)) return;
+    if (saved) {
+        if (tryFocus(saved.element, within, { preventScroll: true })) return;
+        if (saved.id && tryFocus(document.getElementById(saved.id), within, { preventScroll: true })) {
+            return;
+        }
+        for (const ancestor of saved.ancestors) {
+            if (!ancestor.matches(HOLDS_FOCUS)) continue;
+            if (tryFocus(ancestor, within, { preventScroll: true })) return;
+        }
+    }
+    if (within) tryFocus(within, null, { preventScroll: true });
 }
 
 /**

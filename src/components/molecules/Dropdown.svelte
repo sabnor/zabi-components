@@ -7,6 +7,7 @@
     import {
         DROPDOWN_CONTEXT_KEY,
         opensAsSheet,
+        type DropdownCloseReason,
         type DropdownContext,
         type DropdownOption,
         type DropdownPresentation,
@@ -19,7 +20,11 @@
         watchViewport,
         type PanelPlacement,
     } from "../util/fit-in-viewport.js";
-    import { isInsideToastRegion } from "../util/focus-utils.js";
+    import {
+        isInsideToastRegion,
+        restoreFocusFrom,
+        type ReturnFocusTarget,
+    } from "../util/focus-utils.js";
     import { liftLayer } from "../util/float.js";
     import BottomSheet from './BottomSheet.svelte';
     import DropdownItem from './DropdownItem.svelte';
@@ -77,6 +82,16 @@
         sheetExpandLabel?: string;
         /** The same, while it takes the sheet down a step. */
         sheetCollapseLabel?: string;
+        /**
+         * Where focus goes when the menu closes with focus in it, instead of
+         * back to the trigger: for an item that removes the row its trigger
+         * is in. An element, a CSS selector, or a function returning either,
+         * called as the menu closes, once the page has been updated. `false`
+         * leaves focus alone, for you to place. A target that is missing,
+         * hidden, disabled or inert falls back to the trigger. Focus the
+         * handler of an item has moved already is left where it is.
+         */
+        returnFocus?: ReturnFocusTarget;
         "aria-label"?: string;
         /** Id of an element that names the list; wins over `aria-label` for the pop-over list. */
         "aria-labelledby"?: string;
@@ -90,6 +105,14 @@
          */
         options?: DropdownOption[];
         onoptionclick?: (value: string | number) => void;
+        /**
+         * Fired when the menu closes itself, with what the user did: Escape,
+         * a press outside, Tab out of the list, or one of the ways a sheet
+         * closes. Not when you set `open` yourself, which is what the handler
+         * of an item does. With a one-way `open={value}`, write the close
+         * back here.
+         */
+        onclose?: (detail: { reason: DropdownCloseReason }) => void;
         trigger: Snippet<[DropdownTriggerProps]>;
         /** Rendered in the popup above the menu/listbox, outside its role (e.g. a search field). */
         header?: Snippet;
@@ -109,12 +132,14 @@
         sheetCloseLabel: sheetCloseLabelGiven,
         sheetExpandLabel: sheetExpandLabelGiven,
         sheetCollapseLabel: sheetCollapseLabelGiven,
+        returnFocus: returnFocusTo,
         "aria-label": ariaLabelAttr,
         "aria-labelledby": ariaLabelledby,
         menuRole = 'menu',
         selectedValue = null,
         options = [],
         onoptionclick,
+        onclose,
         trigger,
         header,
         children,
@@ -188,6 +213,12 @@
         );
     }
 
+    /** The menu closing itself: the bound `open` is written, then the parent is told why. */
+    function close(reason: DropdownCloseReason) {
+        open = false;
+        onclose?.({ reason });
+    }
+
     function handleKeydown(event: KeyboardEvent) {
         if (!open) {
             if (event.key === ' ' && isTextEntryTarget(event.target)) {
@@ -214,7 +245,7 @@
         switch (event.key) {
             case 'Escape':
                 event.preventDefault();
-                open = false;
+                close('escape');
                 break;
             case 'ArrowDown':
                 event.preventDefault();
@@ -248,7 +279,7 @@
                     event.preventDefault();
                     tabStop()?.focus();
                 } else {
-                    open = false;
+                    close('tab');
                 }
                 break;
             }
@@ -453,6 +484,7 @@
         closedFromSheet = false;
         const timer = setTimeout(() => {
             const active = document.activeElement;
+            if (returnFocusTo === false) return;
             if (!active || active === document.body) triggerElement()?.focus();
         }, 0);
         return () => clearTimeout(timer);
@@ -476,7 +508,8 @@
         // the menu moved focus itself (it opened a dialog, say), that wins.
         const active = document.activeElement;
         if (!active || active === document.body) {
-            triggerElement()?.focus();
+            if (returnFocusTo === undefined) triggerElement()?.focus();
+            else restoreFocusFrom(returnFocusTo, triggerElement());
         }
     });
 
@@ -487,7 +520,7 @@
             const t = e.target as Node;
             if (isInsideToastRegion(t)) return;
             if (rootEl && !rootEl.contains(t)) {
-                open = false;
+                close('outside');
             }
         }
         document.addEventListener('mousedown', onDocMouseDown);
@@ -620,6 +653,8 @@
         the keys are listened to here as well. -->
         <BottomSheet
             bind:open
+            onclose={({ reason }) => onclose?.({ reason })}
+            returnFocus={returnFocusTo}
             snap={sheetSnap ?? (options.length > 6 ? 'full' : 'half')}
             fit={sheetFit}
             title={sheetTitle || ariaLabel}

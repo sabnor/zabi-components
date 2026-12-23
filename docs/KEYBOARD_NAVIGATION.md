@@ -487,6 +487,10 @@ the first control (the close button) when it is not set. When the drawer
 closes, focus returns to the element that opened it. The page behind does not
 scroll while the drawer is open.
 
+`returnFocus` says where focus goes instead: an element, a CSS selector, a
+function that returns either, or `false`. See
+[Where focus goes on close](#where-focus-goes-on-close).
+
 With other overlays: a Drawer can open over a Modal and a Modal can open from a
 Drawer. Escape closes only the topmost one, Tab stays inside it, and focus goes
 back one step at a time. If the focused control is disabled or removed and focus
@@ -700,7 +704,69 @@ When the modal closes, focus returns to the element that had it before. The
 page behind does not scroll while the modal is open.
 
 A click on the backdrop closes it too. `onclose` reports what the user did:
-`escape`, `backdrop` or `close-button`.
+`escape`, `backdrop` or `close-button`, and `swipe` from the sheet
+presentation.
+
+#### Where focus goes on close
+
+Back to the opener is wrong when the dialog removed the row it was opened
+from, or added a row that should have focus next. `returnFocus` on Modal,
+Drawer, SlideUp, BottomSheet, PhotoViewer, ConfirmDialog and Dropdown says
+where it goes:
+
+```svelte
+<!-- The row that was added: looked up as the modal closes, once the page has been updated. -->
+<Modal bind:open title="New trip" returnFocus={() => document.querySelector("[data-trip]:last-child a")}>…</Modal>
+
+<!-- The opener is deleted: the heading of the list takes focus (it has tabindex="-1"). -->
+<ConfirmDialog bind:open title="Delete this trip?" onconfirm={removeTrip} returnFocus="#trips-heading" />
+
+<!-- You place focus yourself, after the close. -->
+<Drawer bind:open title="Filters" returnFocus={false}>…</Drawer>
+```
+
+It takes an element, a CSS selector (looked up in the document as the overlay
+closes), a function that returns either (called as the overlay closes, after
+the page has been updated), or `false`, which leaves focus alone. Without the
+prop nothing changes.
+
+With the prop, the first of these that takes focus has it:
+
+1. the target;
+2. the opener: what had focus when the overlay opened (for Dropdown, its trigger);
+3. the element that now carries the opener's `id`;
+4. the nearest ancestor the opener had that is still in the document and can
+   hold focus: a dialog panel, a region with `tabindex="-1"`;
+5. the panel of the modal overlay that is still open on top, if there is one.
+
+A step is skipped when its element is missing, out of the document,
+`disabled`, hidden (`hidden`, `display: none`, `visibility: hidden`) or
+`inert`, when it does not take the focus it is given (a `<p>` with no
+`tabindex`), and, while another modal overlay is open, when it is outside that
+overlay: closing a dialog opened from a dialog always lands in the outer one.
+When every step is skipped nothing is focused and focus is on `<body>`, never
+on a removed node; give the list a heading or a region with `tabindex="-1"`
+so that step 4 has somewhere to land. A target that is in the page only after
+something asynchronous (a save that adds the row later) is not there when the
+function is called: close the overlay after the row is in, or pass `false`
+and focus it yourself.
+
+Dropdown uses the chain only when the menu closes with focus in it and
+nothing else has taken focus since: an item whose handler opens a dialog
+keeps the focus it moved.
+
+#### A sheet on a phone
+
+`presentation="auto"` shows the same modal in a BottomSheet on a touch screen
+narrower than 640px, and as the dialog everywhere else (`"sheet"` and
+`"dialog"` are always the one or the other; `"dialog"` is the default). The
+keys do not change: Tab stays inside, Escape closes, focus goes in on open
+and back on close, `initialFocus`, `returnFocus` and `dismissible` mean the
+same. The sheet adds a grip to drag and a swipe down to close, neither of
+which is the only way: the close button, the backdrop and Escape stay, and a
+modal that is not `dismissible` cannot be swiped away either. Which one it is
+is decided as it opens and kept until it closes, so turning the phone or
+resizing the window never moves focus or closes it.
 
 With `dismissible={false}`, Escape, the backdrop and the close button do
 nothing. The close button stays in the Tab order, marked `aria-disabled`, so
@@ -820,7 +886,8 @@ focused field is scrolled into view.
 - Point `initialFocus` at the field the user came for, or at the safe choice in a confirmation; otherwise focus starts on the first control, usually the close button
 - With `dismissible={false}`, give the modal its own way out
 - Translate the close button through `closeLabel`
-- Use `portal` when an ancestor has a transform, a filter or clipped overflow; the theme class then has to be on `<html>` or `<body>`
+- The modal is rendered in `document.body` (`portal`, on by default from 10.0), so an ancestor with a transform, a filter or clipped overflow cannot trap it; the theme class has to be on `<html>` or `<body>` to reach it. `portal={false}` renders it in place
+- When closing leaves the opener gone or stale, say where focus goes with `returnFocus`
 
 ---
 
