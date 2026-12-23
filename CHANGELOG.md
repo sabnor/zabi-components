@@ -350,7 +350,10 @@ component looks, so they are made in 10.0.
   that was opened first has the last word: with `returnFocus={false}` on it, focus ends on nothing (`<body>`) even
   when the one above it names a target. Focus the app places itself straight after closing them is left where the
   app put it. An overlay that closes while another stays open on top leaves focus
-  in the one on top, with or without `returnFocus`: it is not sent to an opener behind the open overlay.
+  in the one on top, with or without `returnFocus`: it is not sent to an opener behind the open overlay, focus
+  that is inside the one on top stays where it is, and focus that is on `<body>` goes to its panel. The same
+  holds without `returnFocus` when the overlay on top closes and what opened it is not in the one underneath (the
+  action of a toast): focus goes to the panel of the one underneath, where `null` sends it, and not to `<body>`.
 - **CheckboxGroup `strings.maxHint` that is not a function.** A plain sentence, `""` or `null` (from a JSON locale
   file, or a JavaScript caller) threw as the limit was reached. A string is shown as it is, and an empty one or
   `null` shows no hint. The type is still a function of the limit, as every counted string in the library is.

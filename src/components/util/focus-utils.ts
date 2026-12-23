@@ -165,9 +165,11 @@ function takeSavedFocus(owner?: object | null) {
  * element that now has its id takes the focus instead (a dropzone swapped for
  * its Change button, say); with neither, nothing happens.
  *
- * While another modal overlay is open on top, focus is not sent behind it:
- * with focus inside that overlay, or with the saved element outside it,
- * nothing is focused.
+ * While another modal overlay is open on top, focus is not sent behind it.
+ * With focus inside that overlay nothing is focused. With the saved element
+ * outside it (this overlay was under it, or was opened from a control that
+ * is not in it), focus that is on `<body>` goes to the panel of that
+ * overlay, and focus that is anywhere else stays where it is.
  */
 export function returnFocus(owner?: object | null): void {
     if (typeof document === 'undefined') {
@@ -188,13 +190,19 @@ export function returnFocus(owner?: object | null): void {
             return;
         }
         // Another modal overlay is still open on top: the user is working
-        // there, and what opened this one is behind it. Focus that is in
-        // that overlay stays where it is, and none is sent out of it.
+        // there. Focus that is in that overlay stays where it is, and none
+        // is sent out of it. What opened this one may be behind it (this
+        // one was under it, or was opened from a toast): then focus that
+        // was left on `<body>` goes to the panel of the open overlay, where
+        // `null` sends it, and focus that is anywhere else is not moved.
         const within = topOpenOverlay(owner)?.panel ?? null;
         if (within) {
             const active = document.activeElement;
             if (active && active !== within && within.contains(active)) return;
-            if (!within.contains(el)) return;
+            if (!within.contains(el)) {
+                if (!active || active === document.body) tryFocus(within, null, { preventScroll: true });
+                return;
+            }
         }
         try {
             el.focus({ preventScroll: true });

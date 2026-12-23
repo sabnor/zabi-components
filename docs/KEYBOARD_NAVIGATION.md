@@ -844,10 +844,15 @@ ends the same way: the chain is walked once the row has left the page.
 Two overlays closed in the same turn (one handler sets both to closed) each
 take back their own entry, and the one that was opened first has the last
 word. An overlay that closes while another stays open on top with focus
-inside it leaves focus where it is.
+inside it leaves focus where it is. When focus is on `<body>` instead, it
+goes to the panel of the overlay that stays open, never behind it.
 
 `returnFocus={undefined}`, or no prop, is the default: back to the opener,
-with no chain. `null`, and a function that returns nothing, are a target that
+with no chain. One case has a second step: while another modal overlay is
+open on top and the opener is not inside it (the overlay that closes was
+under it, or was opened from the action of a toast), focus that is on
+`<body>` goes to the panel of that overlay, as in step 5, and focus that is
+anywhere else is not moved. `null`, and a function that returns nothing, are a target that
 is missing: the chain starts at step 2.
 
 #### A sheet on a phone

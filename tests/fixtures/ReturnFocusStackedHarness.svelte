@@ -13,6 +13,8 @@
      * puts the upper one before the lower one in the page. `lowerKind` makes
      * the lower one a Drawer, and `three` adds a third dialog, opened from the
      * upper one, that can stay open while the two under it close.
+     * "Open upper from outside" is a control that is not in the lower panel,
+     * as the action of a toast is.
      */
     interface Props {
         lowerReturnFocus?: ReturnFocusTarget;
@@ -38,6 +40,7 @@
 </script>
 
 <button type="button" data-testid="open-lower" onclick={() => (lowerOpen = true)}>Open lower</button>
+<button type="button" data-testid="open-upper-outside" onclick={() => (upperOpen = true)}>Open upper from outside</button>
 <button type="button" data-testid="mine">Where the lower dialog sends focus</button>
 <button type="button" data-testid="theirs">Where the upper dialog sends focus</button>
 <button type="button" data-testid="elsewhere" bind:this={elsewhere}>Where the app puts focus itself</button>
@@ -82,6 +85,7 @@
         upperOpen = false;
     }}>close both</button
 >
+<button type="button" data-testid="do-close-upper" onclick={() => (upperOpen = false)}>close upper</button>
 <button type="button" data-testid="do-close-lower" onclick={() => (lowerOpen = false)}>close lower</button>
 <button
     type="button"
