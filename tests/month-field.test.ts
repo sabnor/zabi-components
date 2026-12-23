@@ -625,6 +625,15 @@ describe("MonthField", () => {
         await userEvent.click(field);
         expect(dialog()).toBeNull();
         expect(native().readOnly).toBe(true);
+        // It says it cannot be changed, and does not look as if a press would do something.
+        expect(field.getAttribute("role")).toBe("combobox");
+        expect(field.getAttribute("aria-readonly")).toBe("true");
+        const classes = field.className.split(/\s+/);
+        expect(classes).toContain("cursor-default");
+        expect(classes).not.toContain("cursor-pointer");
+        expect(classes).not.toContain("hover:bg-input-hover");
+        expect(classes).not.toContain("active:bg-input-active");
+        expect(classes).not.toContain("enabled:hover:border-input-border-hover");
         await userEvent.click(screen.getByRole("button", { name: "Send" }));
         expect(onsubmitted).toHaveBeenLastCalledWith({ expires: "2026-10" });
         first.unmount();
@@ -779,5 +788,48 @@ describe("MonthField", () => {
         render(MonthHarness, { props: { locale: "en-GB", min: "2027-01", max: "nonsense" } });
         await control();
         expect(warn.mock.calls.filter((call) => String(call[0]).includes("MonthField"))).toHaveLength(0);
+    });
+
+    it("a field that is not readonly says nothing about it and keeps its pointer and hover", async () => {
+        render(MonthHarness, { props: { locale: "sv", initialValue: "2026-10" } });
+        const field = await control();
+        expect(field.hasAttribute("aria-readonly")).toBe(false);
+        expect(field.className.split(/\s+/)).toEqual(expect.arrayContaining(["cursor-pointer", "hover:bg-input-hover"]));
+    });
+
+    it("readonly without a label: a plain button cannot say aria-readonly, so it does not", async () => {
+        render(MonthHarness, { props: { locale: "sv", initialValue: "2026-10", readonly: true, label: "" } });
+        await waitFor(() => expect(document.querySelector("[data-readonly]")).not.toBeNull());
+        const field = document.querySelector<HTMLElement>("[data-readonly]")!;
+        expect(field.getAttribute("role")).toBeNull();
+        expect(field.hasAttribute("aria-readonly")).toBe(false);
+        expect(field.className.split(/\s+/)).toContain("cursor-default");
+    });
+
+    it("the month names say which language they are in: lang on each, the first tag of the locale", async () => {
+        render(MonthHarness, { props: { locale: ["fi", "sv"], initialValue: "2026-10" } });
+        const sheet = await open();
+        const names = [...sheet.querySelectorAll<HTMLElement>("[data-month] [lang]")];
+        expect(names).toHaveLength(12);
+        for (const name of names) expect(name.getAttribute("lang")).toBe("fi");
+        expect(names[9].textContent).toBe("lokakuu");
+    });
+
+    it("without a locale the names take the language the field found: the one of the page", async () => {
+        document.documentElement.lang = "de";
+        render(MonthHarness, { props: { initialValue: "2026-10" } });
+        const sheet = await open();
+        expect(cell(sheet, "2026-10").querySelector("[lang]")!.getAttribute("lang")).toBe("de");
+    });
+
+    it("the sheet has one height: its grip only drags, and is not a button or a Tab stop before the months", async () => {
+        render(MonthHarness, { props: { locale: "en-GB", initialValue: "2026-10" } });
+        const sheet = await open();
+        const grip = sheet.querySelector("[data-sheet-grip]")!;
+        expect(grip).not.toBeNull();
+        expect(grip.tagName).not.toBe("BUTTON");
+        expect(grip.hasAttribute("tabindex")).toBe(false);
+        expect(within(sheet).queryByRole("button", { name: "Expand" })).toBeNull();
+        expect(within(sheet).queryByRole("button", { name: "Collapse" })).toBeNull();
     });
 });

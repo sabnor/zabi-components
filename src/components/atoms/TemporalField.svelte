@@ -535,6 +535,7 @@
             bind:open={isOpen}
             title={sheetTitle}
             snap={sheetSnap}
+            snapPoints={[sheetSnap]}
             initialFocus="[data-month][tabindex='0']"
             data-temporal-sheet="month"
             {...canClear ? { footer: clearAction } : {}}

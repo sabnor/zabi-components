@@ -75,6 +75,8 @@
             : (parseIsoMonth(selectedMonth)?.year ?? fallbackYear),
     );
     const rows = $derived(yearGrid(viewYear));
+    /** The first tag of the locale: the language the names are written in. None: they are the runtime's own. */
+    const nameLang = $derived((Array.isArray(locale) ? locale[0] : locale) || undefined);
     const title = $derived(formatMonth(toIsoMonth(viewYear, 1), locale, { year: "numeric" }));
 
     const lower = $derived(monthBound(min));
@@ -205,7 +207,9 @@
                                 onclick={() => select(month)}
                                 onfocus={() => (focused = month)}
                             >
-                                <span class="face"><span>{names.name}</span></span>
+                                <!-- The name is in the language of the locale, which need not be the page's:
+                                     hyphenation and a screen reader's voice go by `lang`. -->
+                                <span class="face"><span lang={nameLang}>{names.name}</span></span>
                             </button>
                         </td>
                     {/each}
