@@ -124,6 +124,14 @@ heading with today's date.
 npm version <major|minor|patch> --no-git-tag-version
 ```
 
+`npm version` also writes the new version into `.claude-plugin/plugin.json` and
+`.cursor-plugin/plugin.json` (the `version` script,
+`scripts/sync-plugin-versions.js`). They describe the skill in
+`skills/zabi-components` to Claude Code and to Cursor, and
+`tests/agent-skill.test.ts` fails when one states another version than
+`package.json`. After editing the version by hand, run
+`node scripts/sync-plugin-versions.js`. Commit the two files with the bump.
+
 Judge the bump against **what is published on npm**, not against the previous
 commit — a version prepared but never published means consumers skip it
 entirely. Check with `npm view zabi-components version`. Removing an `exports`
@@ -247,7 +255,8 @@ repository on 2026-12-23:
 - `claude/release-10` is stacked on that branch. Its version is 10.0.0 and its
   changelog already has the `[10.0.0]` heading.
 
-Step 0. Sign in, and register the names of the three bins.
+Step 0. Sign in, and register the names of the three bins and of the Svelte
+CLI add-on.
 
 ```sh
 npm login --registry https://registry.npmjs.org/
@@ -301,6 +310,27 @@ cd ..
 
 `npm view zabi-codemod version`, `npm view zabi-theme version` and
 `npm view zabi-mcp version` then print `0.0.1`.
+
+`zabi-components-sv` is the fourth name. It is the package of the Svelte CLI
+add-on in `sv-add/`, and the README of 10.0.0 gives `npx sv add
+zabi-components-sv`, a command that downloads the package of that name and
+runs it. The name answered 404 on 2026-12-23. The add-on itself can only be
+published after 10.0.0, since it installs `zabi-components@^10.0.0` (Step 3,
+item 6), and the candidate of Step 2 already carries the README. So reserve
+the name now, with a placeholder that the Svelte CLI refuses to run: it has no
+`sv` peer dependency and no `sv-add` keyword, so `sv add` stops with an error
+and the CLI's list of add-ons does not show it.
+
+```sh
+mkdir zabi-components-sv && cd zabi-components-sv
+npm init -y
+npm pkg set version=0.0.1 description="Placeholder. The Svelte CLI add-on for zabi-components is published with zabi-components 10.0.0."
+printf '%s\n' '# zabi-components-sv' '' 'This name is reserved for the Svelte CLI add-on of [zabi-components](https://www.npmjs.com/package/zabi-components). It is published together with zabi-components 10.0.0.' > README.md
+npm publish --access public --registry https://registry.npmjs.org/
+cd ..
+```
+
+`npm view zabi-components-sv version` then prints `0.0.1`.
 
 Step 1. Publish 9.2.0.
 
@@ -434,6 +464,35 @@ Step 3. Publish 10.0.0.
 5. `npm view zabi-components version dist-tags` now shows `latest: 10.0.0`.
    Remove the `next` tag (below) and delete the `rc/` branches.
 
+6. Publish the Svelte CLI add-on, from the same commit. It comes after the
+   library because a project it sets up installs `zabi-components@^10.0.0`,
+   which npm cannot resolve before item 4:
+
+   ```sh
+   cd sv-add
+   npm ci
+   npm test
+   npm pack --dry-run
+   npm publish --access public --registry https://registry.npmjs.org/
+   cd ..
+   ```
+
+   `npm pack --dry-run` has to list `index.js`, `stylesheet.js`, `README.md`,
+   `LICENSE` and `package.json`, and nothing else. `npm view zabi-components-sv
+   version` then prints `10.0.0`. Try it once in a new project:
+
+   ```sh
+   npx sv create try-zabi --template minimal --types ts --add tailwindcss zabi-components-sv
+   ```
+
+   More under "The Svelte CLI add-on" below.
+
+7. The skill (`skills/zabi-components`) and the plugin manifests need no
+   publish. `npx skills add sabnor/zabi-components` and `/plugin marketplace add
+   sabnor/zabi-components` read the repository's default branch, so they work
+   from the merge in item 3. Check once that `npx skills add
+   sabnor/zabi-components --list` finds one skill.
+
 9.2.0 goes first because the way from 9 to 10 goes through it: every name
 10.0 removes is deprecated in 9.2.0 with its replacement next to it, and
 `docs/MIGRATING-10.md` starts with `npm install zabi-components@9.2.0`. While
@@ -482,6 +541,47 @@ prerelease:
 ```sh
 npm dist-tag rm zabi-components next --registry https://registry.npmjs.org/
 ```
+
+### The Svelte CLI add-on
+
+`sv-add/` is a second npm package, `zabi-components-sv`: the add-on that
+`npx sv add zabi-components-sv` runs. It is not in the tarball of
+`zabi-components` and has a `package.json`, a lockfile and a version of its
+own. The Svelte CLI downloads a community add-on from npm and imports it; an
+add-on has to have `sv` as a peer dependency and the `sv-add` keyword, and
+nothing in its `dependencies` is installed when it runs
+(<https://svelte.dev/docs/cli/community>). Ours imports only `sv` and has no
+build step.
+
+What it does is the "with Tailwind" set-up of
+`src/lib/agent-docs/guides/getting-started.md`. `tests/sv-add.test.ts`, in
+`npm test`, fails when the two differ: when the imports it writes are not the
+guide's, when its `@lucide/svelte` range is not the library's, or when its
+major is not the library's.
+
+Its own tests need `sv`, which the library does not depend on, so they run
+from its folder and are not part of `npm test`:
+
+```sh
+cd sv-add
+npm ci
+npm test
+```
+
+They scaffold SvelteKit and plain Vite projects with `sv/testing`, in the
+system's temporary folder, apply the add-on and read the files it wrote.
+
+Publish it again:
+
+- with every new major of the library, in the same sitting and after the
+  library: set its version to `x.0.0` (`npm version x.0.0 --no-git-tag-version`
+  in `sv-add/`), since the major of the add-on is the major it installs;
+- when the getting-started guide changes what an app has to set up;
+- when a new major of `sv` changes the add-on API. `peerDependencies.sv` names
+  the version it was tested with, and the CLI warns a user whose `sv` has
+  another major.
+
+A minor or patch of the library needs no new add-on: it installs `^x.0.0`.
 
 ### Publishing
 

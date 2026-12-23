@@ -1,0 +1,13 @@
+{
+  "name": "zabi-components",
+  "version": "10.0.0",
+  "description": "Skill for building UI with the zabi-components Svelte component library: reads the docs of the installed version from node_modules before using a component.",
+  "author": {
+    "name": "Zabi Components Team"
+  },
+  "homepage": "https://zabi-components.vercel.app",
+  "repository": "https://github.com/sabnor/zabi-components",
+  "license": "MIT",
+  "keywords": ["svelte", "sveltekit", "components", "ui", "tailwindcss", "design-tokens"],
+  "skills": "./skills/"
+}

@@ -39,6 +39,14 @@ Import each icon from its own file, `import House from "@lucide/svelte/icons/hou
 
 No Tailwind? Import the compiled stylesheet instead: `@import "zabi-components/css";`. See [docs/theme-imports.md](./docs/theme-imports.md).
 
+In a project made with the [Svelte CLI](https://svelte.dev/docs/cli), one command does steps 1 and 2, icons included. It adds Tailwind first if the project has none:
+
+```bash
+npx sv add zabi-components-sv
+```
+
+It is a community add-on with a package of its own, [zabi-components-sv](https://www.npmjs.com/package/zabi-components-sv). Its source is in [sv-add/](https://github.com/sabnor/zabi-components/tree/main/sv-add).
+
 Using only a few components? `theme-only` gives your stylesheet the classes of all of them. [Only the components you use](./docs/theme-imports.md#only-the-components-you-use) shows the imports that leave the rest out.
 
 > **On 8.0.0 or earlier?** The theme files in those versions leave components unstyled. Upgrade to the latest release, or import `zabi-components/css`.
@@ -786,6 +794,25 @@ VS Code, in `.mcp.json` at the workspace root:
 A `.vscode/mcp.json` from before that format takes the same entry under a top-level `servers` key instead of `mcpServers`.
 
 `zabi-mcp --help` lists the options: `--docs <dir>` serves another docs folder, `--version` prints the package version. It exits 0 when the client closes stdin, 1 when the docs folder cannot be read and 2 on bad usage. The tool names, their arguments, the options and the exit codes are kept through 10.x; the text the tools return is documentation and changes with it.
+
+### Skill
+
+The repository has a skill that tells an agent to do the above by itself: read `dist/docs/AGENTS.md` and the component's file before it writes any UI with the library, follow the rules listed there, and run `zabi-codemod` on an upgrade. It is one file, [skills/zabi-components/SKILL.md](https://github.com/sabnor/zabi-components/blob/main/skills/zabi-components/SKILL.md), and it is not part of the npm package: install it into the project, or into your own agent settings, from the repository.
+
+With the [skills](https://github.com/vercel-labs/skills) command, for any agent it knows:
+
+```bash
+npx skills add sabnor/zabi-components
+```
+
+In Claude Code, as a plugin:
+
+```text
+/plugin marketplace add sabnor/zabi-components
+/plugin install zabi-components@zabi-components
+```
+
+The skill holds no prop tables. It sends the agent to the files of the version that is installed, so a new release of the library does not make it wrong.
 
 The docs site serves the same content for the latest release: [llms.txt](https://zabi-components.vercel.app/llms.txt) is the index in the [llmstxt.org](https://llmstxt.org) format, [llms-full.txt](https://zabi-components.vercel.app/llms-full.txt) is everything in one file, and each component page has a Markdown twin, for example [/components/Button.md](https://zabi-components.vercel.app/components/Button.md).
 
