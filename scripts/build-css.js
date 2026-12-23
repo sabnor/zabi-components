@@ -9,6 +9,7 @@ import { darkThemeCss, darkThemeCssMinified, expandDarkRule, LIGHT_SCHEME_CSS_MI
 import { readThemeMaps } from './resolve-tokens.js';
 import { themeScopeCss } from './theme-scope.js';
 import { componentSources, sourceFileCss } from './component-sources.js';
+import { withUnscannedFolders } from './css-scan-folders.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -389,7 +390,7 @@ async function buildCSS() {
   const result = await postcss([
     tailwindcss(),
     autoprefixer()
-  ]).process(css, {
+  ]).process(withUnscannedFolders(css), {
     from: inputFile,
     to: outputFile
   });

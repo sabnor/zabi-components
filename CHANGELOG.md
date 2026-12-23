@@ -818,6 +818,15 @@ component looks, so they are made in 10.0.
 - `OptimizedImage` and `ComponentDemo` declared their props as `$props<…>()`, which newer `svelte2tsx` no longer
   reads: their published types would have lost `Props`. They now use `let { … }: … = $props()` as every other
   component does. The types in `dist` are the same as before, and `dist/docs` now shows their default values.
+- **`dist/zabi-components.css` (`zabi-components/css`) no longer takes classes from the folders added since
+  9.1.0.** Tailwind builds that file by scanning the repository from its root, so it holds the classes of the
+  components and also every class written in the site, the tests, the docs and the scripts; published versions
+  have carried those and an app may use one, so all of them are still in the file. The build now leaves out
+  `examples/`, `compat/`, `skills/`, `sv-add/`, `mcp/`, `codemod/`, `.claude-plugin/` and `.cursor-plugin/`
+  (`scripts/css-scan-folders.js`), which are neither the library nor the site. Two utility rules that only the
+  SvelteKit 2 app of the gate used are gone from the file by that; neither was in a published version, and no
+  component uses them. `npm run test:themes` fails when a class used only in `examples/` is in the built file,
+  and when the repository has a top-level folder that is on neither list. The theme files are unchanged.
 - `tests/open-prop.test.ts` replaces `tests/open-alias.test.ts`: `open` bound and one-way on the eight components,
   and a close that starts in the overlay inside reaching the app's variable before `onclose`.
 - `tests/aria-label.test.ts` (was `aria-label-alias.test.ts`) and `tests/sidebar-panel-callbacks.test.ts` (was

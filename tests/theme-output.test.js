@@ -1136,3 +1136,53 @@ test('G8: the sizes in docs/theme-imports.md are the sizes of these builds', asy
   near(size('the same with 10 components')[0], Number(sentence[3]), 'ten components, raw');
   near(size('the same with 10 components')[1], Number(sentence[4]), 'ten components, gzip');
 });
+
+/* ------------------------------------------------------------------
+ * What Tailwind reads for dist/zabi-components.css (scripts/css-scan-folders.js).
+ * ------------------------------------------------------------------ */
+
+test('every top-level folder is either scanned for dist/zabi-components.css or named as left out', async () => {
+  const { UNSCANNED_FOLDERS, SCANNED_FOLDERS } = await import('../scripts/css-scan-folders.js');
+  const listed = spawnSync('git', ['ls-tree', '-d', '--name-only', 'HEAD'], { cwd: projectRoot, encoding: 'utf8' });
+  // Outside a git checkout there is no list of tracked folders to hold the two lists to.
+  const tracked = listed.status === 0 ? listed.stdout.split('\n').filter(Boolean) : [...UNSCANNED_FOLDERS, ...SCANNED_FOLDERS];
+  const known = new Set([...UNSCANNED_FOLDERS, ...SCANNED_FOLDERS]);
+  assert.deepEqual(
+    tracked.filter((folder) => !known.has(folder)),
+    [],
+    'a new top-level folder: add it to UNSCANNED_FOLDERS in scripts/css-scan-folders.js unless it is library or site source',
+  );
+  assert.deepEqual(UNSCANNED_FOLDERS.filter((folder) => SCANNED_FOLDERS.includes(folder)), []);
+  for (const folder of UNSCANNED_FOLDERS) {
+    assert.ok(fs.existsSync(path.join(projectRoot, folder)), `${folder} is left out of the scan and does not exist: remove it from the list`);
+  }
+});
+
+test('a class that only the example app uses is not in dist/zabi-components.css', async () => {
+  const { SCANNED_FOLDERS } = await import('../scripts/css-scan-folders.js');
+  // The marker is read from the example and never written here: Tailwind scans this folder,
+  // and a class spelled out in this file would be in the built CSS because of it.
+  const layout = read('examples/form-validation/src/routes/+layout.svelte');
+  const marker = /<main class="([^"]*)"/.exec(layout)?.[1].split(/\s+/).find((name) => name.startsWith('max-w-['));
+  assert.ok(marker, 'the <main> of the example layout has an arbitrary max-w class, which is the marker of this test');
+
+  const holds = (directory) =>
+    fs.readdirSync(directory, { withFileTypes: true }).some((entry) => {
+      if (entry.name === 'node_modules' || entry.name === '.svelte-kit') return false;
+      const full = path.join(directory, entry.name);
+      if (entry.isDirectory()) return holds(full);
+      return entry.isFile() && fs.statSync(full).size < 2_000_000 && fs.readFileSync(full, 'utf8').includes(marker);
+    });
+  const rootFiles = fs.readdirSync(projectRoot, { withFileTypes: true }).filter((entry) => entry.isFile());
+  const elsewhere = [
+    ...SCANNED_FOLDERS.filter((folder) => fs.existsSync(path.join(projectRoot, folder)) && holds(path.join(projectRoot, folder))),
+    ...rootFiles.filter((entry) => fs.readFileSync(path.join(projectRoot, entry.name), 'utf8').includes(marker)).map((entry) => entry.name),
+  ];
+  assert.deepEqual(elsewhere, [], `${marker} has to be used in examples/ only for this test to say anything`);
+
+  const width = /\[(.+)\]/.exec(marker)[1];
+  const built = read('dist/zabi-components.css');
+  assert.ok(!built.includes(`max-width: ${width}`) && !built.includes(`max-width:${width}`), `dist/zabi-components.css has a rule for ${marker}, a class of examples/`);
+  // The check can fail: a class of the scanned folders that is written the same way is in the file.
+  assert.match(built, /\.max-w-\\\[[^{]*\{\s*max-width:/);
+});
