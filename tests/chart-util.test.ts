@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
     chartColor,
@@ -78,6 +78,42 @@ describe("chartFormatter", () => {
 
     it("does not throw on a locale that is not one", () => {
         expect(() => chartFormatter("number", "not a locale")(1)).not.toThrow();
+    });
+});
+
+describe("chartScale with numbers a step of one cannot move", () => {
+    // At 2^53 and above, `x + 1 === x`: the axis got no range, the step was 1 and the tick loop never ended.
+    it.each([
+        ["two equal values", [1e17, 1e17]],
+        ["one value", [1e17]],
+        ["the largest safe integer and beyond", [2 ** 53, 2 ** 53]],
+        ["a huge negative", [-1e20, -1e20]],
+        ["the largest number there is", [Number.MAX_VALUE]],
+    ])("%s: returns, with a range and a handful of ticks", (_name, values) => {
+        const scale = chartScale(values);
+        expect(scale.max).toBeGreaterThan(scale.min);
+        expect(scale.ticks.length).toBeGreaterThan(1);
+        expect(scale.ticks.length).toBeLessThanOrEqual(12);
+        for (const value of values) {
+            if (!Number.isFinite(value * 2)) continue;
+            expect(scale.min).toBeLessThanOrEqual(value);
+            expect(scale.max).toBeGreaterThanOrEqual(value);
+        }
+        expect(new Set(scale.ticks).size).toBe(scale.ticks.length);
+    });
+
+    it("a fixed min and max that are the same huge number return too", () => {
+        const scale = chartScale([1e17], { min: 1e17, max: 1e17 });
+        expect(scale.ticks.length).toBeLessThanOrEqual(12);
+    });
+
+    it("never more than a fixed number of ticks, whatever it is given", () => {
+        expect(chartScale([0, 1], { min: 0, max: 1e300 }).ticks.length).toBeLessThanOrEqual(12);
+        expect(chartScale([1e-300, 2e-300]).ticks.length).toBeLessThanOrEqual(12);
+    });
+
+    it("small equal values are as before: a range of one above", () => {
+        expect(chartScale([5, 5])).toEqual({ min: 5, max: 6, ticks: [5, 5.2, 5.4, 5.6, 5.8, 6] });
     });
 });
 
@@ -247,5 +283,59 @@ describe("a text kept inside the plot", () => {
     it("is in the middle when it is wider than the room", () => {
         expect(keepInside(60, 800, 50, 600)).toBe(325);
         expect(keepInside(60, 550, 50, 600)).toBe(325);
+    });
+});
+
+describe("readDirection", () => {
+    it("reads again when a class or a style changes on the element or above it, and when dir changes anywhere", async () => {
+        const { readDirection } = await import("../src/components/util/chart");
+        const wrapper = document.createElement("div");
+        const node = document.createElement("div");
+        wrapper.append(node);
+        document.body.append(wrapper);
+        // jsdom applies no style sheet: the direction a class would give is answered here.
+        const computed = vi
+            .spyOn(window, "getComputedStyle")
+            .mockImplementation(() => ({ direction: wrapper.classList.contains("arabic") || node.style.direction === "rtl" ? "rtl" : "ltr" }) as CSSStyleDeclaration);
+        const seen: boolean[] = [];
+        const action = readDirection(node, (rtl) => seen.push(rtl));
+        expect(seen).toEqual([false]);
+
+        wrapper.classList.add("arabic");
+        await Promise.resolve();
+        expect(seen[seen.length - 1]).toBe(true);
+
+        wrapper.classList.remove("arabic");
+        await Promise.resolve();
+        expect(seen[seen.length - 1]).toBe(false);
+
+        node.style.direction = "rtl";
+        await Promise.resolve();
+        expect(seen[seen.length - 1]).toBe(true);
+        node.style.direction = "";
+        await Promise.resolve();
+
+        document.documentElement.setAttribute("dir", "rtl");
+        await Promise.resolve();
+        expect(seen[seen.length - 1]).toBe(true);
+        document.documentElement.removeAttribute("dir");
+        await Promise.resolve();
+        expect(seen[seen.length - 1]).toBe(false);
+
+        // A class changing somewhere else in the page is not looked at.
+        const count = seen.length;
+        const elsewhere = document.createElement("p");
+        document.body.append(elsewhere);
+        elsewhere.className = "anything";
+        await Promise.resolve();
+        expect(seen.length).toBe(count);
+
+        action.destroy();
+        wrapper.classList.add("arabic");
+        await Promise.resolve();
+        expect(seen.length).toBe(count);
+        computed.mockRestore();
+        wrapper.remove();
+        elsewhere.remove();
     });
 });

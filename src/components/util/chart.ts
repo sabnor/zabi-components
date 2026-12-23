@@ -190,6 +190,9 @@ export function niceStep(range: number, target = 4): number {
     return (unit < 1.5 ? 1 : unit < 3.5 ? 2 : unit < 7.5 ? 5 : 10) * magnitude;
 }
 
+/** The most lines a value axis is given. `niceStep` aims at four intervals and never needs more than ten. */
+const MAX_TICKS = 12;
+
 export interface ChartScale {
     min: number;
     max: number;
@@ -219,12 +222,24 @@ export function chartScale(
         if (fixedMax && !fixedMin) low = high - 1;
         else high = low + 1;
     }
+    if (!(high > low)) {
+        // From 2^53 up a number plus one is the same number, so the lines
+        // above made no range. A millionth of the value is a range it has.
+        const span = Math.abs(low) * 1e-6 || 1;
+        if (Number.isFinite(high + span) && !(fixedMax && !fixedMin)) high = low + span;
+        else low = high - span;
+    }
     const step = niceStep(high - low);
     if (!fixedMin) low = Math.floor(low / step) * step;
     if (!fixedMax) high = Math.ceil(high / step) * step;
     const ticks: number[] = [];
     for (let tick = Math.ceil(low / step - 1e-9) * step; tick <= high + step * 1e-9; tick += step) {
-        ticks.push(Number(tick.toPrecision(12)));
+        const next = Number(tick.toPrecision(12));
+        // A step too small to move the number would never reach the end, and
+        // no axis has room for more lines than this.
+        if (ticks.length >= MAX_TICKS || next === ticks[ticks.length - 1]) break;
+        ticks.push(next);
+        if (tick + step === tick) break;
     }
     return { min: Number(low.toPrecision(12)), max: Number(high.toPrecision(12)), ticks };
 }
@@ -424,6 +439,11 @@ export function measureWidth(node: HTMLElement, onwidth: (width: number) => void
  * have changed: a `dir` on it or on something around it, or the `direction`
  * a style sheet gives it. A drawing is laid out in pixels, so a chart whose
  * bars lie along the reading direction has to be told.
+ *
+ * What is watched after the first read: a `dir` attribute anywhere in the
+ * document, a `class` or `style` attribute on the element or on anything
+ * around it (a class is how a style sheet's `direction` is usually switched),
+ * and the size of the element.
  */
 export function readDirection(node: HTMLElement, onrtl: (rtl: boolean) => void) {
     const read = () => {
@@ -436,10 +456,18 @@ export function readDirection(node: HTMLElement, onrtl: (rtl: boolean) => void) 
     resize?.observe(node);
     const attribute = typeof MutationObserver === "undefined" ? null : new MutationObserver(read);
     attribute?.observe(node.ownerDocument.documentElement, { attributes: true, attributeFilter: ["dir"], subtree: true });
+    // A class or a style up the tree may carry `direction`. Each ancestor is
+    // watched by itself, without `subtree`: a class changing somewhere else
+    // in the page costs nothing.
+    const styled = typeof MutationObserver === "undefined" ? null : new MutationObserver(read);
+    for (let up: Element | null = node; up; up = up.parentElement) {
+        styled?.observe(up, { attributes: true, attributeFilter: ["class", "style"] });
+    }
     return {
         destroy() {
             resize?.disconnect();
             attribute?.disconnect();
+            styled?.disconnect();
         },
     };
 }

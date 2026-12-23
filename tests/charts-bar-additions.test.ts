@@ -304,12 +304,50 @@ describe("BarChart: a baseline", () => {
         expect(low.container.querySelector("text.baseline")!.getAttribute("text-anchor")).toBe("start");
     });
 
-    it("starts the bars at the end of the axis when a yMax leaves the baseline off it, names no line it is not on, and still says it", () => {
+    /**
+     * A `yMax` under the baseline used to leave the baseline off the axis:
+     * every bar then started at the far end and ran backwards, with no line
+     * and no name to say why. The axis always holds the baseline now: such a
+     * `yMax` is raised to it.
+     */
+    it("a yMax below the baseline is raised to it: the bars hang from the baseline at the end of the axis, and the line is named", () => {
         const { container } = render(BarChart, { props: { ...props, orientation: "horizontal", yMax: 4000, baseline: { value: 5000, label: "Limit" }, data: plain } });
-        for (const bar of bars(container).map((item) => lying(item)!)) expect(bar.from).toBeCloseTo(WIDTH);
-        expect(container.querySelector("text.baseline")).toBeNull();
+        // The axis ends at the baseline, not at 4,000.
+        expect(texts(container, "text.tick")).toContain("5,000");
+        const line = container.querySelector("svg.plot line.grid.axis")!;
+        expect(number(line, "x1")).toBeCloseTo(WIDTH);
+        for (const bar of bars(container).map((item) => lying(item)!)) {
+            expect(bar.from).toBeCloseTo(WIDTH);
+            // Each is less than the limit: it runs back from the line, as far as it is short of it.
+            expect(bar.run).toBeLessThan(0);
+        }
+        const lengths = bars(container).map((item) => Math.abs(lying(item)!.run));
+        const values = plain.map((datum) => 5000 - datum.value);
+        for (let index = 1; index < values.length; index += 1) {
+            expect(lengths[index] > lengths[0]).toBe(values[index] > values[0]);
+        }
+        expect(container.querySelector("text.baseline")!.textContent).toContain("Limit");
+        expect(container.querySelector("text.baseline")!.textContent).toContain("5,000");
         expect(said(container)).toEqual(["Limit: 5,000"]);
         expect(container.innerHTML).not.toContain("NaN");
+    });
+
+    it("upright too: with a yMax below the baseline no bar is drawn upside down from the top of the plot without its line", () => {
+        const { container } = render(BarChart, { props: { ...props, yMax: 4000, baseline: { value: 5000, label: "Limit" }, data: plain } });
+        expect(texts(container, "text.tick")).toContain("5,000");
+        const base = number(container.querySelector("svg.plot line.grid.axis")!, "y1");
+        for (const bar of bars(container).map((item) => upright(item))) {
+            expect(bar.base).toBeCloseTo(base);
+            expect(bar.end).toBeGreaterThan(bar.base);
+        }
+        expect(container.querySelector(".key")!.textContent).toContain("Limit");
+        expect(said(container)).toEqual(["Limit: 5,000"]);
+    });
+
+    it("a yMax above the baseline is kept as it is", () => {
+        const { container } = render(BarChart, { props: { ...props, orientation: "horizontal", yMax: 8000, baseline: { value: 3000, label: "Limit" }, data: plain } });
+        expect(texts(container, "text.tick")).toContain("8,000");
+        expect(container.querySelector("text.baseline")!.textContent).toContain("3,000");
     });
 
     it("works below zero: a baseline under nothing, bars on both sides of it", () => {

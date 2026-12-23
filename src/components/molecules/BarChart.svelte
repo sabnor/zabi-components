@@ -56,7 +56,7 @@
         compareTitle?: string;
         /** The colour of the bars: a theme colour by name or any CSS colour. Without it, the first series colour. */
         color?: ChartColor;
-        /** The top of the value axis (its far end when the bars lie), and the ceiling each bar is measured against: with it every bar stands in a track that reaches it. Without it, the highest value rounded up to a tick, and no tracks. */
+        /** The top of the value axis (its far end when the bars lie), and the ceiling each bar is measured against: with it every bar stands in a track that reaches it. Without it, the highest value rounded up to a tick, and no tracks. With a `baseline` above it, the axis ends at the baseline instead. */
         yMax?: number;
         /** How a value is written: `number` (default), `percent` (72 is "72 %"), or a function. */
         yFormat?: ChartFormat;
@@ -138,13 +138,19 @@
     const origin = $derived(baseline && isValue(baseline.value) ? baseline.value : undefined);
     /** Whether any bar has a second value: then there is a key, and a column for it in the table. */
     const compared = $derived(data.some((datum) => isValue(datum.compare)));
+    /**
+     * The end of the axis the app asked for. One below the baseline is raised
+     * to it: the axis always holds the line the bars start at, or they would
+     * all start at the far end and run backwards with nothing to say why.
+     */
+    const ceiling = $derived(isValue(yMax) && origin !== undefined ? Math.max(yMax, origin) : yMax);
     /** The axis holds the baseline and the second values as it holds the bars; zero only when the bars start there. */
     const scale = $derived(
         chartScale(
             compared || origin !== undefined
                 ? [...data.map((datum) => datum.value), ...data.map((datum) => datum.compare), origin]
                 : data.map((datum) => datum.value),
-            { max: yMax, zero: origin === undefined },
+            { max: ceiling, zero: origin === undefined },
         ),
     );
     const tickLabels = $derived(scale.ticks.map((tick) => format(tick)));
@@ -161,7 +167,7 @@
     const valuesFit = $derived(showValues && band >= Math.max(...tickLabels.map((text) => text.length), 1) * 7 * rem);
     /** Where the bars stand: zero or the baseline, or the end of the axis nearest to it. */
     const zero = $derived(Math.min(Math.max(origin ?? 0, scale.min), scale.max));
-    /** The baseline is named in the drawing only where its line is at its own value: not when a `yMax` leaves it off the axis. */
+    /** The baseline is named in the drawing where its line is at its own value, which it always is: the axis holds it. */
     const named = $derived(
         baseline && origin !== undefined && origin === zero ? { label: baseline.label, text: format(origin) } : undefined,
     );
