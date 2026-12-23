@@ -73,6 +73,8 @@ const RULES: Record<string, { in: string; has: string[] }> = {
 
 /** What the skill says beyond AGENTS.md's rules, each with the shipped file that says it. */
 const ALSO_STATED: { says: string; in: string; has: string }[] = [
+    // Not a house rule of AGENTS.md by name: it is the first step of its "How to use these files".
+    { says: "Look in `index.md` before you write a control, a dialog, a list row or a layout shell by hand.", in: ENTRY_FILE, has: "pick components by description. Do not guess a component or a prop from another library." },
     { says: "A field's `onchange` is called with one object, `{ value }`.", in: "guides/forms.md", has: "`onchange` is called with one object, `{ value }`" },
     { says: "so no `@source` line is needed", in: "guides/getting-started.md", has: "so no `@source` line is needed" },
     { says: "Without these imports components render unstyled.", in: "guides/getting-started.md", has: "Without these imports components render unstyled." },
