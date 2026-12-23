@@ -273,3 +273,14 @@ describe("links on the home page", () => {
         }
     });
 });
+
+describe("links that stand alone are 44px tall on the site", () => {
+    const read = (file: string) => fs.readFileSync(path.join(root, file), "utf-8");
+    it.each([
+        ["the component links of the accessibility table", "src/routes/accessibility/+page.svelte", /<a href="\/components\/\{row\.name\}" class="([^"]+)"/],
+        ["the tile links of what is new on the home page", "src/lib/marketing/home/NewBento.svelte", /<a href=\{`\/components\/\$\{entry\.name\}`\} class="([^"]+)"/],
+    ])("%s", (_name, file, pattern) => {
+        const classes = pattern.exec(read(file))?.[1].split(/\s+/) ?? [];
+        expect(classes).toEqual(expect.arrayContaining(["inline-flex", "min-h-11", "items-center"]));
+    });
+});

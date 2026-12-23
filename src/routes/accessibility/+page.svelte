@@ -237,7 +237,8 @@
                             {#each componentRows as row (row.name)}
                                 <tr data-component={row.name}>
                                     <th scope="row" class="{cell} text-start font-semibold">
-                                        <a href="/components/{row.name}" class={textLink}>{row.name}</a>
+                                        <!-- A link by itself in a cell: 44px tall, so it can be pressed on a phone. -->
+                                        <a href="/components/{row.name}" class="{textLink} inline-flex min-h-11 items-center">{row.name}</a>
                                     </th>
                                     <!-- One box in each cell: a stacked row (narrow screens) lays the
                                     label and the cell's children out side by side, and a cell whose

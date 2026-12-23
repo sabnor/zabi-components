@@ -78,7 +78,8 @@
             style="--zabi-reveal-index: {index % 2}"
         >
             <h3 class="display text-2xl font-bold text-headline">
-                <a href={`/components/${entry.name}`} class="tile-link focus-ring rounded-sm">
+                <!-- 44px tall: the one link of the tile, pressed with a thumb. -->
+                <a href={`/components/${entry.name}`} class="tile-link focus-ring inline-flex min-h-11 items-center rounded-sm">
                     {entry.name}<ArrowRight size={18} class="arrow ml-2 inline-block shrink-0 align-[-0.1em]" aria-hidden="true" />
                 </a>
             </h3>
