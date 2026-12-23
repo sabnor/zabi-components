@@ -77,7 +77,9 @@
          * (`aria-required`); with a `name`, the radios are `required` too, so
          * the form around them does not submit without a choice. A
          * `checkbox` group has no way to say "at least one" and ignores it.
-         * `"mark"` only says so, with `aria-required` and the asterisk where the field draws one: no native `required`, and the app does the checking.
+         * `"mark"` only says so: no native `required`, and the app does the
+         * checking. Either way the group says `aria-required`, and the label,
+         * with `showLabel`, has the asterisk.
          */
         required?: FieldRequired;
         /** Called with the new `value` when a person changes it. */
@@ -340,7 +342,10 @@
 
 {#if !nested && showLabel && label}
     <div class="flex flex-col gap-2">
-        <span id={labelId} class="text-sm font-medium text-label">{label}</span>
+        <!-- Required: the asterisk of Input, drawn by `::after` with an empty alternative text, so the name stays the words alone. -->
+        <span id={labelId} class={cn("text-sm font-medium text-label", groupRequired && "after:ms-1 after:text-error after:content-['*'_/_'']")}>
+            {label}
+        </span>
         {@render group(labelId)}
         {#if hasFieldText}
             <!-- The column's 8px gap is the distance from the chips: the margin takes back the 4px the text adds. -->

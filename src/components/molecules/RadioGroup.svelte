@@ -83,7 +83,7 @@
          * One of the options has to be chosen. Said by the group
          * (`aria-required`); with a `name`, the radios are `required` too, so
          * the form around them does not submit without a choice.
-         * `"mark"` only says so, with `aria-required` and the asterisk where the field draws one: no native `required`, and the app does the checking.
+         * `"mark"` only says so, with `aria-required` and the asterisk on the label: no native `required`, and the app does the checking.
          */
         required?: FieldRequired;
     };

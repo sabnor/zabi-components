@@ -44,7 +44,7 @@
         label?: string;
         placeholder?: string;
         disabled?: boolean;
-        /** The field has to be filled in: the native `required`. `"mark"` only says so, with `aria-required` and the asterisk where the field draws one: no native `required`, and the app does the checking. */
+        /** The field has to be filled in: the native `required`. `"mark"` only says so, with `aria-required` and the asterisk on the label: no native `required`, and the app does the checking. */
         required?: FieldRequired;
         "aria-label"?: string;
         "aria-describedby"?: string | null;

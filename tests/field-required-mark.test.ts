@@ -3,7 +3,10 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { fieldRequiredState } from "../src/components/util/field";
 import CodeField from "../src/components/atoms/CodeField.svelte";
+import Rating from "../src/components/atoms/Rating.svelte";
 import FileUpload from "../src/components/molecules/FileUpload.svelte";
+import SegmentedControl from "../src/components/molecules/SegmentedControl.svelte";
+import ChipGroupProbe from "./fixtures/ChipGroupProbe.svelte";
 import { formFields } from "./fixtures/form-fields";
 
 /**
@@ -117,6 +120,41 @@ describe('FileUpload: required="mark"', () => {
         input.dispatchEvent(new Event("change", { bubbles: true }));
         flushSync();
         expect(form.querySelector("[data-file-upload-names]")?.textContent?.trim()).toBe("a.pdf");
+    });
+});
+
+describe("Rating and ChipGroup: the asterisk is on the label that is shown", () => {
+    it.each(["mark", true] as const)("Rating, required=%s: on its label, with an empty alternative text so the name stays the word", (required) => {
+        const form = show(Rating, { label: "Score", name: "score", required });
+        const label = [...form.querySelectorAll("span")].find((element) => element.textContent?.trim() === "Score")!;
+        expect(label.className).toContain(ASTERISK);
+        expect(label.className).toContain("after:text-error");
+        expect(label.textContent?.trim()).toBe("Score");
+        expect(form.querySelector('[role="radiogroup"]')!.getAttribute("aria-labelledby")).toBe(label.id);
+    });
+
+    it("Rating with its label hidden, or read-only, draws none", () => {
+        expect(drawsAsterisk(show(Rating, { label: "Score", name: "score", required: "mark", hideLabel: true }))).toBe(false);
+        expect(drawsAsterisk(show(Rating, { label: "Score", value: 3, required: "mark", readonly: true }))).toBe(false);
+    });
+
+    it.each(["mark", true] as const)("a radio ChipGroup, required=%s: on its shown label", (required) => {
+        const form = show(ChipGroupProbe, { type: "radio", name: "plan", required });
+        const label = [...form.querySelectorAll("span")].find((element) => element.textContent?.trim() === "Plan")!;
+        expect(label.className).toContain(ASTERISK);
+        expect(label.textContent?.trim()).toBe("Plan");
+        expect(form.querySelector('[role="radiogroup"]')!.getAttribute("aria-required")).toBe("true");
+    });
+
+    it("a ChipGroup whose label is not shown draws none, and neither does a checkbox ChipGroup, which cannot be required", () => {
+        expect(drawsAsterisk(show(ChipGroupProbe, { type: "radio", name: "plan", required: "mark", showLabel: false }))).toBe(false);
+        expect(drawsAsterisk(show(ChipGroupProbe, { type: "checkbox", name: "plan", required: "mark" }))).toBe(false);
+    });
+
+    it("SegmentedControl has no label that is shown: aria-required, and no asterisk", () => {
+        const form = show(SegmentedControl, { label: "Size", name: "size", options: [{ value: "a", label: "Alpha" }], required: "mark" });
+        expect(form.querySelector('[role="radiogroup"]')!.getAttribute("aria-required")).toBe("true");
+        expect(drawsAsterisk(form)).toBe(false);
     });
 });
 

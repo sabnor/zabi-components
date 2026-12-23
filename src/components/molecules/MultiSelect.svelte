@@ -108,7 +108,7 @@
         hideLabel?: boolean;
         /** Shown in the text field while nothing is chosen. */
         placeholder?: string;
-        /** At least one choice is needed to send the form. `"mark"` only says so, with `aria-required` and the asterisk where the field draws one: no native `required`, and the app does the checking. */
+        /** At least one choice is needed to send the form. `"mark"` only says so, with `aria-required` and the asterisk on the label: no native `required`, and the app does the checking. */
         required?: FieldRequired;
         disabled?: boolean;
         /** Shows the choice without letting it be changed; it is still submitted. */

@@ -498,7 +498,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
-                        description: "Marks the input required. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
+                        description: "Marks the input required. \"mark\" only says so, with aria-required and the asterisk on the label: no native required, and the app does the checking.",
                     },
                     {
                         name: "disabled",
@@ -670,7 +670,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
-                        description: "Marks the input required. An empty field then stops a native submit, and says so once it has. Check on the server as well: without scripts the amount is not sent at all. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
+                        description: "Marks the input required. An empty field then stops a native submit, and says so once it has. Check on the server as well: without scripts the amount is not sent at all. \"mark\" only says so, with aria-required and the asterisk on the label: no native required, and the app does the checking.",
                     },
                     {
                         name: "disabled",
@@ -2519,7 +2519,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "false",
                         description:
-                            "A rating has to be given. The group says so (aria-required); with a name the radios are required too, so the form does not submit without one. Ignored when readonly or compact. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
+                            "A rating has to be given. The group says so (aria-required); with a name the radios are required too, so the form does not submit without one. Ignored when readonly or compact. \"mark\" only says so: no native required, and the app does the checking. Either way the label, when it is shown, has the asterisk.",
                     },
                     {
                         name: "onchange",
@@ -4271,7 +4271,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
-                        description: "The field must be filled in. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
+                        description: "The field must be filled in. \"mark\" only says so, with aria-required and the asterisk on the label: no native required, and the app does the checking.",
                     },
                     {
                         name: "disabled",
@@ -4512,7 +4512,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
-                        description: "The field must be filled in. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
+                        description: "The field must be filled in. \"mark\" only says so, with aria-required and the asterisk on the label: no native required, and the app does the checking.",
                     },
                     {
                         name: "disabled",
@@ -4741,7 +4741,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "false",
                         description:
-                            "The field must be filled in. The sheet then has no Clear, and the field says it is required. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
+                            "The field must be filled in. The sheet then has no Clear, and the field says it is required. \"mark\" only says so, with aria-required and the asterisk on the label: no native required, and the app does the checking.",
                     },
                     {
                         name: "disabled",
@@ -6660,7 +6660,7 @@ pushToast({
                         required: false,
                         defaultValue: "false",
                         description:
-                            "One of the options has to be chosen. The group says so (aria-required); with a name the radios are required too, so the form does not submit without a choice. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
+                            "One of the options has to be chosen. The group says so (aria-required); with a name the radios are required too, so the form does not submit without a choice. \"mark\" only says so, with aria-required and the asterisk on the label: no native required, and the app does the checking.",
                     },
                     {
                         name: "optionVisual",
@@ -6767,7 +6767,7 @@ pushToast({
                         required: false,
                         defaultValue: "false",
                         description:
-                            "At least one option has to be ticked; the same as min 1. A group of boxes cannot say required, so while none is ticked each box that can be ticked does: required with a name (the form does not submit), aria-required without. In the markup of the server it is aria-required for both, since native required would ask for every box: a form posted before the page has run is not held, so the server that receives it checks the count. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
+                            "At least one option has to be ticked; the same as min 1. A group of boxes cannot say required, so while none is ticked each box that can be ticked does: required with a name (the form does not submit), aria-required without. In the markup of the server it is aria-required for both, since native required would ask for every box: a form posted before the page has run is not held, so the server that receives it checks the count. \"mark\" only says so, with aria-required and the asterisk on the label: no native required, and the app does the checking.",
                     },
                     {
                         name: "min",
@@ -6937,7 +6937,7 @@ pushToast({
                         required: false,
                         defaultValue: "false",
                         description:
-                            "For type radio: one chip has to be chosen. The group says so (aria-required); with a name the radios are required too. A checkbox group cannot say at least one and ignores it. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
+                            "For type radio: one chip has to be chosen. The group says so (aria-required); with a name the radios are required too. A checkbox group cannot say at least one and ignores it. \"mark\" only says so: no native required, and the app does the checking. Either way the label, with showLabel, has the asterisk.",
                     },
                     {
                         name: "onchange",
@@ -7156,7 +7156,7 @@ pushToast({
                         required: false,
                         defaultValue: "false",
                         description:
-                            "One of the segments has to be chosen. The group says so (aria-required); with a name the radios are required too, so the form does not submit without a choice. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
+                            "One of the segments has to be chosen. The group says so (aria-required); with a name the radios are required too, so the form does not submit without a choice. \"mark\" only says so: no native required, and the app does the checking. No asterisk is drawn either way: the control has no label that is shown, so mark the text you put beside it.",
                     },
                     {
                         name: "onchange",
@@ -7369,7 +7369,7 @@ pushToast({
                         type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
-                        description: "Marks the field as required. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
+                        description: "Marks the field as required. \"mark\" only says so, with aria-required and the asterisk on the label: no native required, and the app does the checking.",
                     },
                     {
                         name: "aria-label",
@@ -7545,7 +7545,7 @@ pushToast({
                         required: false,
                         defaultValue: "false",
                         description:
-                            "At least one choice is needed to send the form. The browser holds the form back and the field says so in strings.required. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
+                            "At least one choice is needed to send the form. The browser holds the form back and the field says so in strings.required. \"mark\" only says so, with aria-required and the asterisk on the label: no native required, and the app does the checking.",
                     },
                     {
                         name: "disabled",
@@ -10034,7 +10034,7 @@ pushToast({
                         required: false,
                         defaultValue: "false",
                         description:
-                            "Both dates are needed to send the form; there is no requiring just one. Without it, one date is a range with an open end. \"mark\" only says so, with aria-required and the asterisk where the field draws one: no native required, and the app does the checking.",
+                            "Both dates are needed to send the form; there is no requiring just one. Without it, one date is a range with an open end. \"mark\" only says so, with aria-required and the asterisk on the label: no native required, and the app does the checking.",
                     },
                     {
                         name: "disabled",

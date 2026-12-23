@@ -65,7 +65,7 @@
         max?: string;
         /** Steps between dates that can be picked, in days. */
         step?: number | "any";
-        /** The field has to be filled in: the native `required`. `"mark"` only says so, with `aria-required` and the asterisk where the field draws one: no native `required`, and the app does the checking. */
+        /** The field has to be filled in: the native `required`. `"mark"` only says so, with `aria-required` and the asterisk on the label: no native `required`, and the app does the checking. */
         required?: FieldRequired;
         disabled?: boolean;
         /** Shows the value without letting it be changed; it is still submitted. */

@@ -109,7 +109,7 @@
          * The form is not sent while nothing is chosen. Checked by the
          * browser on the native `<select>`; once mounted, the browser's own
          * message is shown under the field and focus goes to the trigger.
-         * `"mark"` only says so, with `aria-required` and the asterisk where the field draws one: no native `required`, and the app does the checking.
+         * `"mark"` only says so, with `aria-required` and the asterisk on the label: no native `required`, and the app does the checking.
          */
         required?: FieldRequired;
         disabled?: boolean;

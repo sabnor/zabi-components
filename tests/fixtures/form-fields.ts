@@ -90,9 +90,10 @@ export const formFields: FormFieldCase[] = [
     field("Toggle", Toggle, { label: "Notify", name: "notify" }, { required: false }),
     field("CheckboxGroup", CheckboxGroup, { legend: "Days", name: "days", options }),
     field("RadioGroup", RadioGroup, { legend: "Answer", name: "answer", options }),
+    // Its `label` is the group's name and is not drawn, so there is nowhere for an asterisk.
     field("SegmentedControl", SegmentedControl, { label: "Size", name: "size", options }, { asterisk: false }),
-    field("Rating", Rating, { label: "Score", name: "score" }, { asterisk: false }),
-    field("ChipGroup radio", ChipGroupProbe, { type: "radio", name: "plan" }, { source: "ChipGroup", asterisk: false }),
+    field("Rating", Rating, { label: "Score", name: "score" }),
+    field("ChipGroup radio", ChipGroupProbe, { type: "radio", name: "plan" }, { source: "ChipGroup" }),
     field("ChipGroup checkbox", ChipGroupProbe, { type: "checkbox", name: "plan" }, { source: "ChipGroup", required: false, asterisk: false }),
     // A file input takes no `aria-required`: the word is in its name (tests/field-required-mark.test.ts).
     field("FileUpload", FileUpload, { label: "Outline", name: "outline" }, { ariaRequired: false }),

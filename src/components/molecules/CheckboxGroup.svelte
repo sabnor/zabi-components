@@ -57,7 +57,7 @@
         /**
          * At least one option has to be ticked; the same as `min={1}`. See
          * `min` for how that is said and held.
-         * `"mark"` only says so, with `aria-required` and the asterisk where the field draws one: no native `required`, and the app does the checking.
+         * `"mark"` only says so, with `aria-required` and the asterisk on the label: no native `required`, and the app does the checking.
          */
         required?: FieldRequired;
         /**

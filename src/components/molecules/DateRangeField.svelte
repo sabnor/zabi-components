@@ -127,7 +127,7 @@
         min?: string;
         /** Latest date either can be, as `YYYY-MM-DD`. */
         max?: string;
-        /** Both dates are needed to send the form. There is no requiring just one. `"mark"` only says so, with `aria-required` and the asterisk where the field draws one: no native `required`, and the app does the checking. */
+        /** Both dates are needed to send the form. There is no requiring just one. `"mark"` only says so, with `aria-required` and the asterisk on the label: no native `required`, and the app does the checking. */
         required?: FieldRequired;
         disabled?: boolean;
         /** Shows the dates without letting them be changed; they are still submitted. */

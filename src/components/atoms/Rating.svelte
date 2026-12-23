@@ -110,7 +110,9 @@
          * A rating has to be given. Said by the group (`aria-required`); with
          * a `name`, the radios are `required` too, so the form around them
          * does not submit without one. Ignored when `readonly` or `compact`.
-         * `"mark"` only says so, with `aria-required` and the asterisk where the field draws one: no native `required`, and the app does the checking.
+         * `"mark"` only says so: no native `required`, and the app does the
+         * checking. Either way the group says `aria-required`, and the label,
+         * where it is shown, has the asterisk.
          */
         required?: FieldRequired;
         /** Called when the user changes the rating; `null` when it was cleared. */
@@ -373,7 +375,13 @@
         {...restProps}
     >
         {#if labelVisible}
-            <span id={labelId} class="mb-1 block text-sm font-medium text-label">{label}</span>
+            <!-- Required: the asterisk of Input, drawn by `::after` with an empty alternative text, so the name stays the words alone. -->
+            <span
+                id={labelId}
+                class={cn("mb-1 block text-sm font-medium text-label", required && "after:ms-1 after:text-error after:content-['*'_/_'']")}
+            >
+                {label}
+            </span>
         {/if}
         <div class="flex flex-wrap items-center gap-2">
             <!-- Native radio inputs: one Tab stop, Space selects, a press on

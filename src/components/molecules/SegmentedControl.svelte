@@ -78,7 +78,10 @@
          * One of the segments has to be chosen. Said by the group
          * (`aria-required`); with a `name`, the radios are `required` too, so
          * the form around them does not submit without a choice.
-         * `"mark"` only says so, with `aria-required` and the asterisk where the field draws one: no native `required`, and the app does the checking.
+         * `"mark"` only says so: no native `required`, and the app does the
+         * checking. Either way the group says `aria-required`. No asterisk is
+         * drawn: the control has no label that is shown (`label` is its name
+         * for a screen reader), so mark the text you put beside it.
          */
         required?: FieldRequired;
         /** Called with the new value when the user picks another segment. */

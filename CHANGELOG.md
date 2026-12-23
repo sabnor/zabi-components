@@ -328,6 +328,9 @@ Found by the axe scan of the component pages, by a review of the components in a
 No prop changed, and nothing to rewrite: these are to look at. 10.x promises no intentional change to how a
 component looks, so they are made in 10.0.
 
+- **Rating and ChipGroup draw the asterisk of a required field.** A Rating with `required` and a label that is
+  shown, and a radio ChipGroup with `required` and `showLabel`, said `aria-required` and drew nothing. Their
+  label has the asterisk the other fields have, for `required` and for `required="mark"`.
 - **Modal with more content than fits.** As a dialog, the content scrolls between the header and the footer, and
   the title, the close button and the footer stay where they are. In 9 the whole dialog scrolled and took them with
   it, while the same Modal as a sheet kept them. A Modal that fits is unchanged. The scrolling element is the
@@ -730,7 +733,11 @@ component looks, so they are made in 10.0.
   untyped code) is no error, and a dev build says what the prop takes; in a list,
   only the texts count. The field renders either way, in the browser and on the server.
 - **`required="mark"`**, on every field that takes `required`: the field says it is required, with
-  `aria-required="true"` and the asterisk where it draws one, and has no native `required` attribute. The browser
+  `aria-required="true"` and the asterisk on its label, and has no native `required` attribute. The asterisk is
+  drawn by Input, Textarea, Select, Combobox, MultiSelect, NumberField, CodeField, DateField, TimeField,
+  MonthField, DateRangeField, PickerField, CheckboxGroup, RadioGroup, FileUpload and FormField, by Rating when its
+  label is shown and by a radio ChipGroup with `showLabel`. SegmentedControl draws none: it has no label that is
+  shown. The type of the prop is exported as `FieldRequired` (`boolean | "mark"`), beside `FieldError`. The browser
   then holds nothing and shows no message of its own, and the field shows none of its own for a missing value
   either: the app's validation answers. `<Form novalidate>` with plain `required` already does this for a form
   that is validated on the server; `"mark"` is for a form that cannot be `novalidate`, such as one whose
