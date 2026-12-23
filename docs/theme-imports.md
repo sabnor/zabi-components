@@ -68,7 +68,7 @@ There is a file for each layer too: `zabi-components/source/atoms`, `zabi-compon
 
 ### What it saves
 
-A production build (minified) of the imports above, with Tailwind 4.1 and nothing of the app's own:
+A production build (minified) of each set of imports, with Tailwind 4.1 and nothing of the app's own:
 
 | Imports | CSS | gzip |
 |---|---|---|

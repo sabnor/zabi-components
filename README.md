@@ -19,7 +19,7 @@ Requires **Svelte ≥ 5.43.8**. Components are written with runes and take DOM-s
 npm install zabi-components
 ```
 
-Ensure `svelte@^5.43.8` is installed — SvelteKit apps usually already match; for Kit apps that need it, `npm install zabi-components '@sveltejs/kit@^2 || ^3'` installs a Kit version in the declared range. That range is what `peerDependencies` declares: the library's checks and tests run on SvelteKit 2 only, and nothing has been run against SvelteKit 3. The package is Svelte-only (the unmaintained `zabi-components/react` export was removed in 8.0.0).
+Svelte `^5.43.8` is required; a SvelteKit app usually has it already. If your app needs SvelteKit too: `npm install zabi-components '@sveltejs/kit@^2'`. The peer range also allows SvelteKit 3, but the checks and tests here run on SvelteKit 2 only. The package is Svelte-only (the unmaintained `zabi-components/react` export was removed in 8.0.0).
 
 **Icons.** The library uses [`@lucide/svelte`](https://lucide.dev) for its own icons and re-exports only the dozen it needs. For your own tab, navigation and action icons, install it in your app at a version inside the range the library depends on (any 0.x from 0.544), so both use one copy:
 
@@ -73,7 +73,7 @@ Without the theme CSS, components render unstyled — always import it.
 - **Theming by tokens.** Colours, surfaces, radius and shadows are Tailwind CSS v4 design tokens, so a rebrand is one generated file of token overrides rather than a change to each component: `npx -p zabi-components zabi-theme --brand "#C17B00" --out src/lib/brand.generated.css` (with the package installed, `npx zabi-theme` is enough). The [theming guide](./THEMING.md) lists the tokens an app may set; the same guide is on the docs site at [/theming](https://zabi-components.vercel.app/theming), with a brand switcher.
 - **Light and dark themes.** Every colour token has a dark value; put `data-theme="dark"` or the `dark` class on the `html` element to switch, or `data-theme="auto"` to follow the system.
 - **Server-side rendering.** Components render on the server in SvelteKit, and browser-only APIs are guarded.
-- **Accessibility work already done.** Labels, hints and errors are connected to their control. RadioGroup and Dropdown handle the arrow keys. Modal, Drawer and SlideUp keep focus inside while open and return it to the trigger. Focus rings are visible by default, in forced-colours mode too.
+- **Accessibility work in the components.** Labels, hints and errors are connected to their control. RadioGroup and Dropdown handle the arrow keys. Modal, Drawer and SlideUp keep focus inside while open and return it to the trigger. Focus rings are visible by default, in forced-colours mode too.
 - **Your classes win.** `class` is merged last through tailwind-merge, so a utility you pass replaces the component's own.
 - **MIT licensed.**
 

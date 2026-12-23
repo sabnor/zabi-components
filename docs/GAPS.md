@@ -8,29 +8,24 @@ This repository is public: name the component and the need, not the app, its cus
 
 Nothing is open. The tasks reported 2026-12-22 by an app on 9.1.0 are all under Done.
 
-### First
-
-### Then
-
 ## Done
 
-- [x] **G16 Checkbox:** CheckboxGroup, a group with a legend, hint and error (10.0.0)
 - [x] **G1 Button:** a flat theme keeps its focus ring (9.2.0)
-- [x] **G2 DateField and TimeField:** a form can find an invalid field (9.2.0, `data-invalid`)
+- [x] **G2 DateField and TimeField:** a form can find an invalid field (9.2.0, `data-invalid`); the control is a select-only `combobox` and carries `aria-invalid` and `aria-required` (10.0.0)
 - [x] **G3 RadioGroup:** `error`, `hint` and `required` (9.2.0)
-- [x] **G14 `THEMING.md`:** the dark gradient strengths are right (9.2.0, [#6](https://github.com/sabnor/zabi-components/issues/6))
-- [x] **G2 DateField and TimeField:** the control is a select-only `combobox` and carries `aria-invalid` and `aria-required` (10.0.0)
-- [x] **G7 ListItem:** `actions` beside a row that opens, never inside its link or button (10.0.0)
-- [x] **G10 Modal:** its header and footer are not page landmarks (10.0.0, [#8](https://github.com/sabnor/zabi-components/issues/8))
 - [x] **G4 LineChart:** `references` for a level line, `dashed` on a series and `annotations` for a labelled point (10.0.0, [#7](https://github.com/sabnor/zabi-components/issues/7))
 - [x] **G5 BarChart:** `orientation="horizontal"`, a `baseline` the bars start at and go either way from, and `compare` for a mark at a second value (10.0.0)
 - [x] **G6 Modal and the other overlays:** `returnFocus` says where focus goes on close: an element, a selector, a function or `false` (10.0.0)
-- [x] **G8 Theme CSS:** `theme-core` and one `source/*` import for each component, so an app's build holds only the classes it uses; the hand-written class rules still ship whole in `theme-core` (10.0.0, [#5](https://github.com/sabnor/zabi-components/issues/5))
+- [x] **G7 ListItem:** `actions` beside a row that opens, never inside its link or button (10.0.0)
+- [x] **G8 Theme CSS:** `theme-core` and one `source/*` import for each component, so an app's build holds the classes of the components it lists; the hand-written class rules still ship whole in `theme-core` (10.0.0, [#5](https://github.com/sabnor/zabi-components/issues/5))
 - [x] **G9 `zabi-theme`:** a role set for one mode keeps the pinned colour in the other (10.0.0, [#9](https://github.com/sabnor/zabi-components/issues/9))
-- [x] **G11 Modal:** `presentation="auto"` is a bottom sheet on a phone and a dialog on a desktop (10.0.0)
+- [x] **G10 Modal:** its header and footer are not page landmarks (10.0.0, [#8](https://github.com/sabnor/zabi-components/issues/8))
+- [x] **G11 Modal:** `presentation="auto"` is a bottom sheet on a touch screen narrower than 640px and a dialog everywhere else (10.0.0)
 - [x] **G12 Textarea:** `size` works as on `Input`: `sm`, `md` and `lg` set the padding and the text size (10.0.0)
-- [x] **G13 DateField:** MonthField, a field of its own for a month and a year (10.0.0)
+- [x] **G13 MonthField:** a field of its own for a month and a year (10.0.0)
+- [x] **G14 `THEMING.md`:** the dark gradient strengths are right (9.2.0, [#6](https://github.com/sabnor/zabi-components/issues/6))
 - [x] **G15 Stepper:** `orientation="vertical"` with the description under each step, and steps with an `href` are links (10.0.0)
+- [x] **G16 CheckboxGroup:** a group of checkboxes with a legend, hint and error (10.0.0)
 
 ## Details
 
