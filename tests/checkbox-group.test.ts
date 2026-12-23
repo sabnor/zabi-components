@@ -12,7 +12,10 @@ import CheckboxGroupHarness from "./fixtures/CheckboxGroupHarness.svelte";
  * tests/group-field-states.test.ts with the other groups'.
  */
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+});
 
 const options = [
     { value: "a", label: "Alpha" },
@@ -241,6 +244,16 @@ describe("CheckboxGroup: min and max", () => {
         expect(form().checkValidity()).toBe(false);
     });
 
+    it("mounted, a named group asks natively and no longer says aria-required; ticked enough, neither", async () => {
+        const user = userEvent.setup();
+        render(CheckboxGroupHarness, { props: { required: true } });
+        await tick();
+        expect(boxes().map((input) => input.required)).toEqual([true, true, true, false]);
+        expect(boxes().some((input) => input.hasAttribute("aria-required"))).toBe(false);
+        await user.click(box("Monday"));
+        expect(boxes().some((input) => input.required || input.hasAttribute("aria-required"))).toBe(false);
+    });
+
     it("min asks for that many", async () => {
         const user = userEvent.setup();
         render(CheckboxGroupHarness, { props: { min: 2 } });
@@ -275,5 +288,44 @@ describe("CheckboxGroup: min and max", () => {
         const { container } = render(CheckboxGroupHarness);
         expect(container.querySelector("[required]")).toBeNull();
         expect(container.querySelector("[aria-required]")).toBeNull();
+    });
+});
+
+describe("CheckboxGroup: two options with one value", () => {
+    const twice = [
+        { value: "a", label: "Alpha" },
+        { value: "a", label: "Alpha again" },
+        { value: "b", label: "Beta" },
+    ];
+
+    it("renders every option, says so once in a dev build, and does not throw when the options change", async () => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const { rerender } = render(CheckboxGroup, { props: { legend: "Letters", options: twice } });
+        expect(boxes()).toHaveLength(3);
+        const said = warn.mock.calls.map((call) => String(call[0])).filter((message) => message.includes("CheckboxGroup"));
+        expect(said).toHaveLength(1);
+        expect(said[0]).toContain('"a"');
+        await rerender({ legend: "Letters", options: [...twice].reverse() });
+        expect(boxes()).toHaveLength(3);
+        await rerender({ legend: "Letters", options: [...twice, { value: "b", label: "Beta again" }] });
+        expect(boxes()).toHaveLength(4);
+    });
+
+    it("says nothing when every value is its own", () => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        render(CheckboxGroup, { props: { legend: "Letters", options } });
+        expect(warn.mock.calls.filter((call) => String(call[0]).includes("CheckboxGroup"))).toHaveLength(0);
+    });
+});
+
+describe("the option types are exported with the component", () => {
+    it("from the package entry and from the molecules entry", async () => {
+        const read = async (file: string) => (await import("node:fs")).readFileSync(file, "utf-8");
+        for (const file of ["src/components/index.ts", "src/components/molecules/index.ts"]) {
+            const code = await read(file);
+            for (const name of ["CheckboxGroupOption", "CheckboxGroupChangeDetail", "RadioGroupOption", "RadioGroupOptionState"]) {
+                expect(code, `${file}: ${name}`).toMatch(new RegExp(`export type \\{[^}]*\\b${name}\\b[^}]*\\}`));
+            }
+        }
     });
 });

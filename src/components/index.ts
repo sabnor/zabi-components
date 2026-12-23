@@ -122,7 +122,9 @@ export type { ReturnFocusTarget } from './util/focus-utils.js';
 export { default as SlideUp } from './molecules/SlideUp.svelte';
 export { default as Tabs } from './molecules/Tabs.svelte';
 export { default as RadioGroup } from './molecules/RadioGroup.svelte';
+export type { RadioGroupOption, RadioGroupOptionState } from './util/radio-group.js';
 export { default as CheckboxGroup } from './molecules/CheckboxGroup.svelte';
+export type { CheckboxGroupOption, CheckboxGroupChangeDetail } from './util/checkbox-group.js';
 export { default as ChipGroup } from './molecules/ChipGroup.svelte';
 export { default as SegmentedControl } from './molecules/SegmentedControl.svelte';
 export type {

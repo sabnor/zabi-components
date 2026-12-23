@@ -6597,7 +6597,7 @@ pushToast({
                         required: true,
                         defaultValue: "[]",
                         description:
-                            "value, label, optional description/descriptionSpoken/disabled. A description is tied to the box with aria-describedby and is not part of its name.",
+                            "value, label, optional description/descriptionSpoken/disabled. A description is tied to the box with aria-describedby and is not part of its name. Each option needs a value of its own; a dev build warns about a repeated one. The types CheckboxGroupOption and CheckboxGroupChangeDetail are exported from the package.",
                     },
                     {
                         name: "value",
@@ -6669,7 +6669,7 @@ pushToast({
                         required: false,
                         defaultValue: "false",
                         description:
-                            "At least one option has to be ticked; the same as min 1. A group of boxes cannot say required, so while none is ticked each box that can be ticked does: required with a name (the form does not submit), aria-required without.",
+                            "At least one option has to be ticked; the same as min 1. A group of boxes cannot say required, so while none is ticked each box that can be ticked does: required with a name (the form does not submit), aria-required without. In the markup of the server it is aria-required for both, since native required would ask for every box: a form posted before the page has run is not held, so the server that receives it checks the count.",
                     },
                     {
                         name: "min",

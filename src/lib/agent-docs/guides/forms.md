@@ -87,7 +87,8 @@ Take the exact types from each component's file.
 ```
 
 - `channels` is a `string[]` of the ticked values. In a native form post the group arrives as one `channels` field for each ticked option: read it with `formData.getAll("channels")`.
-- `required` means at least one, `min` and `max` set other limits. The message is yours, in `error`.
+- `required` means at least one, `min` and `max` set other limits. The message is yours, in `error`. The browser holds the form only once the page has run: in the markup of the server no box is natively required (that would ask for every box), so a form posted before or without scripts arrives unchecked. Count the ticked values on the server, as for any other rule.
+- Each option needs a `value` of its own. A dev build warns about a repeated one.
 - `onchange` is called with one object, `{ value }`.
 
 ## A control of your own: `FormField`

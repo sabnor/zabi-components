@@ -14,18 +14,7 @@
     import { resetValueOf, groupBinding } from "../util/hydration.js";
     import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
     import FieldMessages from "../atoms/FieldMessages.svelte";
-
-    export type RadioGroupOption = {
-        value: string;
-        label: string;
-        disabled?: boolean;
-        description?: string;
-        /** What a screen reader says for the description, in its place; it is not drawn. */
-        descriptionSpoken?: string;
-    };
-
-    /** What `optionVisual` is told about its option. */
-    export type RadioGroupOptionState = { checked: boolean; disabled: boolean };
+    import type { RadioGroupOption, RadioGroupOptionState } from "../util/radio-group.js";
 
     /** Other attributes (`id`, `data-*`, `aria-*`, ...) land on the `<fieldset>`. */
     type Props = Omit<HTMLFieldsetAttributes, "class" | "name" | "disabled"> & {

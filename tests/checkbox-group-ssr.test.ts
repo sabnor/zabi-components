@@ -71,15 +71,37 @@ describe("CheckboxGroup on the server", () => {
         expect(markup).not.toContain("required");
     });
 
-    it("required is on the boxes that can be ticked, so a form holds before any script", () => {
+    /**
+     * Native `required` on a checkbox asks for that one box. In the markup
+     * of the server it would ask for every box at once, and a visitor without
+     * scripts (or one who submits before the page has run) could not send a
+     * "pick at least one" group until all were ticked. So the server only
+     * says it (`aria-required`), and the browser adds `required` when the
+     * component has mounted and can take it off again as boxes are ticked.
+     * The server that receives the form checks the count either way.
+     */
+    it("on the server no box is natively required, named or not: each one that can be ticked says aria-required", () => {
         const named = inputs(body({ legend: "Letters", name: "letters", required: true }));
-        expect(named.map((input) => has(input, "required"))).toEqual([true, true, false]);
-        expect(named.some((input) => has(input, "aria-required"))).toBe(false);
+        expect(named.some((input) => has(input, "required"))).toBe(false);
+        expect(named.map((input) => attribute(input, "aria-required"))).toEqual(["true", "true", undefined]);
         const met = inputs(body({ legend: "Letters", name: "letters", required: true, value: ["a"] }));
-        expect(met.some((input) => has(input, "required"))).toBe(false);
+        expect(met.some((input) => has(input, "required") || has(input, "aria-required"))).toBe(false);
         const unnamed = inputs(body({ legend: "Letters", required: true }));
         expect(unnamed.some((input) => has(input, "required"))).toBe(false);
         expect(unnamed.map((input) => attribute(input, "aria-required"))).toEqual(["true", "true", undefined]);
+        const two = inputs(body({ legend: "Letters", name: "letters", min: 2, value: ["a"] }));
+        expect(two.some((input) => has(input, "required"))).toBe(false);
+        expect(two.map((input) => attribute(input, "aria-required"))).toEqual([undefined, "true", undefined]);
+    });
+
+    it("two options with one value are rendered, both, without an error", () => {
+        const twice = [
+            { value: "a", label: "Alpha" },
+            { value: "a", label: "Alpha again" },
+            { value: "b", label: "Beta" },
+        ];
+        const markup = renderOnServer(CheckboxGroup as never, { props: { legend: "Letters", options: twice } as never }).body;
+        expect(inputs(markup)).toHaveLength(3);
     });
 
     it("max disables what is not ticked", () => {

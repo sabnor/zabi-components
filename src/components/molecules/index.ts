@@ -44,7 +44,9 @@ export { default as Header } from './Header.svelte';
 export { default as EmptyState } from './EmptyState.svelte';
 export { default as Toaster } from './Toaster.svelte';
 export { default as RadioGroup } from './RadioGroup.svelte';
+export type { RadioGroupOption, RadioGroupOptionState } from '../util/radio-group.js';
 export { default as CheckboxGroup } from './CheckboxGroup.svelte';
+export type { CheckboxGroupOption, CheckboxGroupChangeDetail } from '../util/checkbox-group.js';
 export { default as ChipGroup } from './ChipGroup.svelte';
 export { default as SegmentedControl } from './SegmentedControl.svelte';
 export type {

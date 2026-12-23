@@ -1,5 +1,12 @@
 <script lang="ts">
+    import { onMount } from "svelte";
     import type { HTMLFieldsetAttributes } from "svelte/elements";
+    import { isDevBuild } from "../util/app-shell.js";
+    import {
+        repeatedValues,
+        type CheckboxGroupChangeDetail,
+        type CheckboxGroupOption,
+    } from "../util/checkbox-group.js";
     import { generateId } from "../util/ssr-safe.js";
     import { cn } from "../util/cn.js";
     import { toggleValue } from "../util/chip.js";
@@ -7,22 +14,11 @@
     import Checkbox from "../atoms/Checkbox.svelte";
     import FieldMessages from "../atoms/FieldMessages.svelte";
 
-    export type CheckboxGroupOption = {
-        value: string;
-        label: string;
-        disabled?: boolean;
-        description?: string;
-        /** What a screen reader says for the description, in its place; it is not drawn. */
-        descriptionSpoken?: string;
-    };
-
-    /** What `onchange` is called with. */
-    export type CheckboxGroupChangeDetail = { value: string[] };
-
     /** Other attributes (`id`, `data-*`, `aria-*`, ...) land on the `<fieldset>`. */
     type Props = Omit<HTMLFieldsetAttributes, "class" | "name" | "disabled" | "onchange"> & {
         /** Extra classes for the host element. */
         class?: string;
+        /** The boxes. Each needs a `value` of its own: a dev build warns about one that two options share. */
         options: CheckboxGroupOption[];
         /**
          * The values of the ticked options, in the order they were ticked;
@@ -65,6 +61,10 @@
          * required (`required` with a `name`, so the form around them does
          * not submit; `aria-required` without one). Once enough are ticked,
          * no box is. The words that explain it are the `error` or `hint`.
+         * In the markup of the server every such box says `aria-required`
+         * and none is natively required, which would ask for all of them:
+         * the browser holds the form once the page has run, and the server
+         * that receives the form has to check the count itself.
          */
         min?: number;
         /**
@@ -131,6 +131,26 @@
     const most = $derived(limit(max));
     const full = $derived(most !== undefined && count >= Math.max(most, 0));
 
+    /**
+     * Native `required` asks for the one box it is on. The server cannot
+     * take it off again when another box is ticked, so its markup would ask
+     * for every box at once; it is added here, once the page has run.
+     */
+    let mounted = $state(false);
+    onMount(() => {
+        mounted = true;
+    });
+
+    // Two options with one value are ticked and unticked together. Said once per set of options.
+    $effect(() => {
+        if (!isDevBuild()) return;
+        const repeated = repeatedValues(options);
+        if (repeated.length === 0) return;
+        console.warn(
+            `[zabi-components] CheckboxGroup: more than one option has the value ${repeated.map((item) => JSON.stringify(item)).join(", ")}. Give each option its own \`value\`.`,
+        );
+    });
+
     function isOptionDisabled(option: CheckboxGroupOption): boolean {
         return disabled || !!option.disabled || (full && !isChecked(option));
     }
@@ -162,7 +182,8 @@
     <!-- A row reaches 8px past its box on every side for the press (see Checkbox), so 16px apart the rows meet
          and do not overlap. On a coarse pointer each row is 44px tall and has no such reach. -->
     <div class="flex flex-col gap-4 pointer-coarse:gap-2">
-        {#each options as option (option.value)}
+        <!-- Keyed by place and value: two options that share a value must not stop the list from rendering. -->
+        {#each options as option, index (`${index}:${option.value}`)}
             {@const checked = isChecked(option)}
             {@const optionDisabled = isOptionDisabled(option)}
             <!-- A box that cannot be ticked is not asked for. -->
@@ -176,8 +197,8 @@
                 disabled={optionDisabled}
                 bind:checked={() => checked, (next) => take(option, next)}
                 onchange={() => onchange?.({ value: value ?? [] })}
-                required={mustTick && name ? true : undefined}
-                aria-required={mustTick && !name ? "true" : undefined}
+                required={mustTick && name && mounted ? true : undefined}
+                aria-required={mustTick && !(name && mounted) ? "true" : undefined}
                 aria-invalid={invalid ? "true" : undefined}
             />
         {/each}
