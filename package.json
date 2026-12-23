@@ -1,7 +1,7 @@
 {
   "name": "zabi-components",
   "version": "10.0.0",
-  "description": "Svelte 5 component library for SvelteKit apps used on phones: safe areas and 44px touch targets handled inside the components, built-in words you can replace from one place, light and dark themes from design tokens with a contrast check, TypeScript types and server rendering.",
+  "description": "Svelte component library for SvelteKit apps used on phones. Svelte UI components written for Svelte 5: safe areas and 44px touch targets handled inside the components, built-in words you can replace from one place, light and dark themes from design tokens with a contrast check, TypeScript types and server rendering.",
   "type": "module",
   "main": "dist/index.js",
   "module": "dist/index.js",
@@ -98,6 +98,8 @@
     "svelte-5",
     "sveltekit",
     "svelte-components",
+    "svelte-ui",
+    "svelte-component-library",
     "components",
     "component-library",
     "ui",
@@ -119,9 +121,13 @@
   ],
   "author": "Zabi Components Team",
   "license": "MIT",
+  "homepage": "https://zabi-components.vercel.app",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/sabnor/zabi-components.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sabnor/zabi-components/issues"
   },
   "scripts": {
     "dev": "vite dev",

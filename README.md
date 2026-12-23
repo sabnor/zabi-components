@@ -724,6 +724,7 @@ To have an agent use them, add a line to the project's own instructions file (`A
 ```md
 Before using a zabi-components component, read node_modules/zabi-components/dist/docs/AGENTS.md
 and the file of that component in node_modules/zabi-components/dist/docs/components/.
+Those files describe the installed version; prefer them to what you remember of the library.
 ```
 
 These are files to read. App code still imports only from the package's `exports`.
