@@ -404,7 +404,7 @@
     {/if}
     <span class="min-w-0 flex-1 break-words" data-command-label>{item.label}</span>
     {#if item.hint}
-        <span class={cn("max-w-[40%] shrink-0 text-end text-xs [overflow-wrap:anywhere]", quiet)} data-command-hint>{item.hint}</span>
+        <span class={cn("[max-inline-size:40%] shrink-0 text-end text-xs [overflow-wrap:anywhere]", quiet)} data-command-hint>{item.hint}</span>
     {/if}
 {/snippet}
 
