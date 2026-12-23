@@ -33,6 +33,10 @@
         <MonthField label="Månad" name="month" locale="sv" bind:value={swedish} placeholder="Välj månad" data-testid="month-demo-swedish" />
         <MonthField label="Report for" locale="en-GB" min="2024-01" max="2026-12" bind:value={report} data-testid="month-demo-limits" />
         <MonthField label="Started" locale="en-GB" openAt="2019-06" max="2026-12" bind:value={started} data-testid="month-demo-open-at" />
+        <p class="text-sm text-description">
+            <code>locale</code> translates the month names; the library's own words (Clear, Next year) stay English until you pass
+            <code>strings</code> or set them once with a <code>ZabiStringsProvider</code>.
+        </p>
     </div>
 {:else if exampleIndex === 2}
     <div class="w-full max-w-xs space-y-4">
