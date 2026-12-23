@@ -3,14 +3,24 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import CommandPalette from "../src/components/molecules/CommandPalette.svelte";
 import {
+    COMMAND_PALETTE_ANNOUNCE_DELAY,
     commandPaletteMatches,
     groupCommands,
+    parseShortcut,
     shortcutMatches,
     type CommandPaletteItem,
 } from "../src/components/util/command-palette";
 import { SHEET_MEDIA_QUERY } from "../src/components/util/dropdown";
+import Modal from "../src/components/molecules/Modal.svelte";
 import Harness from "./fixtures/CommandPaletteHarness.svelte";
 import ProviderHarness from "./fixtures/ZabiStringsHarness.svelte";
+
+// The tests run as a dev build. `build.dev` lets one test be a production build.
+const build = vi.hoisted(() => ({ dev: true }));
+vi.mock("../src/components/util/app-shell", async (original) => ({
+    ...(await original<typeof import("../src/components/util/app-shell")>()),
+    isDevBuild: () => build.dev,
+}));
 
 /**
  * CommandPalette: a search field over a grouped list of commands, in a Modal.
@@ -39,6 +49,9 @@ const active = () => {
 };
 const activeLabel = () => active()?.querySelector("[data-command-label]")?.textContent?.trim();
 const state = () => screen.getByTestId("state").textContent;
+const live = () => document.querySelector("[data-command-palette-live]")?.textContent?.trim();
+/** Past the wait before the live region says what is listed. */
+const announced = () => new Promise((resolve) => setTimeout(resolve, COMMAND_PALETTE_ANNOUNCE_DELAY + 60));
 const key = (name: string, init: KeyboardEventInit = {}) => fireEvent.keyDown(field(), { key: name, ...init });
 const type = (text: string) => fireEvent.input(field(), { target: { value: text } });
 
@@ -67,6 +80,8 @@ function device(phone: boolean) {
 }
 
 afterEach(() => {
+    build.dev = true;
+    vi.useRealTimers();
     cleanup();
     document.body.innerHTML = "";
     vi.unstubAllGlobals();
@@ -142,6 +157,47 @@ describe("shortcutMatches", () => {
         expect(shortcutMatches(press({ key: "k", ctrlKey: true }), "", false)).toBe(false);
         expect(shortcutMatches(press({ key: "k", ctrlKey: true }), "mod+", false)).toBe(false);
         expect(shortcutMatches(press({ key: "k", ctrlKey: true }), "hyper+k", false)).toBe(false);
+        for (const unreadable of ["", "  ", "mod+", "hyper+k", "k+mod+"]) expect(parseShortcut(unreadable), unreadable).toBeNull();
+    });
+
+    it("the modifiers are mod, ctrl, meta, alt and shift, and no other name", () => {
+        expect(shortcutMatches(press({ key: "k", ctrlKey: true }), "ctrl+k", true)).toBe(true);
+        expect(shortcutMatches(press({ key: "k", metaKey: true }), "meta+k", false)).toBe(true);
+        expect(shortcutMatches(press({ key: "k", altKey: true }), "alt+k", false)).toBe(true);
+        expect(shortcutMatches(press({ key: "K", shiftKey: true }), "shift+k", false)).toBe(true);
+        expect(shortcutMatches(press({ key: "k", ctrlKey: true }), " Ctrl + K ", false)).toBe(true);
+        for (const alias of ["control+k", "cmd+k", "command+k", "option+k", "opt+k", "win+k"]) expect(parseShortcut(alias), alias).toBeNull();
+    });
+
+    it("a plus is the key when it stands alone or last, and space is the space bar", () => {
+        expect(shortcutMatches(press({ key: "+" }), "+", false)).toBe(true);
+        expect(shortcutMatches(press({ key: "+", shiftKey: true }), "+", false)).toBe(true);
+        expect(shortcutMatches(press({ key: "+", ctrlKey: true }), "ctrl++", false)).toBe(true);
+        expect(shortcutMatches(press({ key: "+", ctrlKey: true }), "+", false)).toBe(false);
+        expect(shortcutMatches(press({ key: " ", ctrlKey: true }), "ctrl+space", false)).toBe(true);
+    });
+
+    it("a letter or a digit the layout does not type is matched by where its key is", () => {
+        // A Cyrillic layout: Control and the key that is K on a Latin one.
+        expect(shortcutMatches(press({ key: "л", code: "KeyK", ctrlKey: true }), "mod+k", false)).toBe(true);
+        expect(shortcutMatches(press({ key: "л", code: "KeyK", metaKey: true }), "mod+k", true)).toBe(true);
+        // macOS: Option changes what a letter types.
+        expect(shortcutMatches(press({ key: "˚", code: "KeyK", altKey: true }), "alt+k", true)).toBe(true);
+        expect(shortcutMatches(press({ key: "Dead", code: "KeyN", altKey: true }), "alt+n", true)).toBe(true);
+        // AZERTY: the digits are typed with Shift, and the key says "&" without it.
+        expect(shortcutMatches(press({ key: "&", code: "Digit1", ctrlKey: true }), "mod+1", false)).toBe(true);
+        expect(shortcutMatches(press({ key: "л", code: "KeyK", ctrlKey: true, shiftKey: true }), "mod+k", false)).toBe(false);
+        expect(shortcutMatches(press({ key: "л", code: "KeyL", ctrlKey: true }), "mod+k", false)).toBe(false);
+    });
+
+    it("a key that types another Latin letter is that letter, wherever it is", () => {
+        // Dvorak: the key in K's place types T. Control T is not Control K.
+        expect(shortcutMatches(press({ key: "t", code: "KeyK", ctrlKey: true }), "mod+k", false)).toBe(false);
+        expect(shortcutMatches(press({ key: "k", code: "KeyV", ctrlKey: true }), "mod+k", false)).toBe(true);
+        // AZERTY: the key in Digit1's place with Shift types 1.
+        expect(shortcutMatches(press({ key: "2", code: "Digit1", ctrlKey: true }), "mod+1", false)).toBe(false);
+        // Only letters and digits fall back: "/" is matched as typed.
+        expect(shortcutMatches(press({ key: "-", code: "Slash" }), "/", false)).toBe(false);
     });
 });
 
@@ -204,6 +260,31 @@ describe("CommandPalette: the markup", () => {
         expect(first.querySelector('[aria-hidden="true"] svg')).not.toBeNull();
         expect(first.getAttribute("aria-disabled")).toBeNull();
         expect(second.getAttribute("aria-disabled")).toBe("true");
+    });
+
+    it("forced colours: the hint and the icon of the active row say HighlightText, a disabled row GrayText", async () => {
+        const Icon = (await import("@lucide/svelte/icons/plus")).default;
+        render(Harness, {
+            items: [
+                { id: "a", label: "Active", hint: "A", icon: Icon },
+                { id: "b", label: "Other", hint: "B", icon: Icon },
+                { id: "c", label: "Disabled", hint: "C", icon: Icon, disabled: true },
+            ],
+        });
+        await open();
+        const [activeRow, otherRow, disabledRow] = options();
+        const parts = (row: Element) => [row.querySelector("[data-command-icon]")!, row.querySelector("[data-command-hint]")!];
+        expect(activeRow.className).toContain("forced-colors:text-[color:HighlightText]!");
+        for (const part of parts(activeRow)) {
+            expect(part.className).toContain("forced-colors:text-[color:HighlightText]!");
+            expect(part.className).not.toContain("GrayText");
+        }
+        for (const part of parts(otherRow)) expect(part.className).not.toContain("forced-colors:");
+        expect(disabledRow.className).toContain("forced-colors:text-[color:GrayText]!");
+        for (const part of parts(disabledRow)) {
+            expect(part.className).toContain("forced-colors:text-[color:GrayText]!");
+            expect(part.className).not.toContain("HighlightText");
+        }
     });
 
     it("the first command that can be chosen is the active one", async () => {
@@ -290,9 +371,59 @@ describe("CommandPalette: the keyboard", () => {
         render(Harness, { items: ITEMS, onselect });
         await open();
         await key("Enter", { isComposing: true });
+        // What Chromium and Safari send for the Enter that ends a composition.
+        await key("Enter", { keyCode: 229 });
+        await key("Process", { keyCode: 229 });
+        await key("ArrowDown", { isComposing: true });
         expect(onselect).not.toHaveBeenCalled();
         expect(state()).toBe("open");
+        expect(activeLabel()).toBe("Sign out");
     });
+
+    it.each([
+        ["the dialog", false, { isComposing: true }],
+        ["the dialog", false, { keyCode: 229 }],
+        ["the sheet", true, { isComposing: true }],
+        ["the sheet", true, { keyCode: 229 }],
+    ] as const)("Escape during a composition is the composition's in %s: nothing closes and the text stays (%o)", async (_where, phone, init) => {
+        device(phone);
+        const onclose = vi.fn();
+        render(Harness, { items: ITEMS, onclose });
+        await open();
+        await type("trip");
+        await key("Escape", init);
+        await settle();
+        expect(state()).toBe("open");
+        expect(field().value).toBe("trip");
+        // And with no text, where Escape would close.
+        await type("");
+        await key("Escape", init);
+        await settle();
+        expect(state()).toBe("open");
+        expect(onclose).not.toHaveBeenCalled();
+        // The same key once the composition is over.
+        await key("Escape");
+        await waitFor(() => expect(state()).toBe("closed"));
+    });
+
+    it.each([{ shiftKey: true }, { ctrlKey: true }, { metaKey: true }, { altKey: true }])(
+        "the list's keys with a modifier held are the text field's (%o)",
+        async (modifier) => {
+            const onselect = vi.fn();
+            render(Harness, { items: ITEMS, onselect });
+            await open();
+            expect(activeLabel()).toBe("Sign out");
+            for (const name of ["ArrowDown", "ArrowUp", "Home", "End", "Enter"]) {
+                const event = new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true, ...modifier });
+                field().dispatchEvent(event);
+                await settle();
+                expect(event.defaultPrevented, name).toBe(false);
+                expect(activeLabel(), name).toBe("Sign out");
+            }
+            expect(onselect).not.toHaveBeenCalled();
+            expect(state()).toBe("open");
+        },
+    );
 
     it("Escape clears the text first, and closes the palette when there is none", async () => {
         const onclose = vi.fn();
@@ -375,11 +506,80 @@ describe("CommandPalette: the filter", () => {
     it("says how many commands are listed, politely", async () => {
         render(Harness, { items: ITEMS });
         await open();
-        const live = document.querySelector("[data-command-palette-live]")!;
-        expect(live.getAttribute("aria-live")).toBe("polite");
-        expect(live.textContent?.trim()).toBe("5 commands");
+        expect(document.querySelector("[data-command-palette-live]")!.getAttribute("aria-live")).toBe("polite");
+        await announced();
+        expect(live()).toBe("5 commands");
         await type("create");
-        expect(live.textContent?.trim()).toBe("1 command");
+        await announced();
+        expect(live()).toBe("1 command");
+    });
+
+    it("says it once the list has been still for half a second, not after every key", async () => {
+        vi.useFakeTimers();
+        render(Harness, { items: ITEMS, initialOpen: true });
+        await vi.advanceTimersByTimeAsync(COMMAND_PALETTE_ANNOUNCE_DELAY - 1);
+        expect(live()).toBe("");
+        await vi.advanceTimersByTimeAsync(1);
+        expect(live()).toBe("5 commands");
+
+        // Three keys, 200 ms apart, each leaving fewer commands: nothing is said between them.
+        const said: (string | undefined)[] = [];
+        for (const text of ["s", "se", "sez"]) {
+            await type(text);
+            await vi.advanceTimersByTimeAsync(200);
+            said.push(live());
+        }
+        expect(said).toEqual(["5 commands", "5 commands", "5 commands"]);
+        await vi.advanceTimersByTimeAsync(COMMAND_PALETTE_ANNOUNCE_DELAY - 201);
+        expect(live()).toBe("5 commands");
+        await vi.advanceTimersByTimeAsync(1);
+        expect(live()).toBe("No commands found");
+    });
+
+    it("does not say Loading and a count in turn while commands are loaded for each key", async () => {
+        vi.useFakeTimers();
+        const view = render(Harness, { items: ITEMS, initialOpen: true, filter: () => true });
+        await vi.advanceTimersByTimeAsync(COMMAND_PALETTE_ANNOUNCE_DELAY);
+        expect(live()).toBe("5 commands");
+        const heard = new Set<string | undefined>();
+        // Each key starts a load that takes 150 ms; the next key comes 100 ms after the answer.
+        for (const count of [4, 3, 2]) {
+            await view.rerender({ items: ITEMS, loading: true, filter: () => true });
+            await vi.advanceTimersByTimeAsync(150);
+            heard.add(live());
+            await view.rerender({ items: ITEMS.slice(0, count), loading: false, filter: () => true });
+            await vi.advanceTimersByTimeAsync(100);
+            heard.add(live());
+        }
+        expect([...heard]).toEqual(["5 commands"]);
+        await vi.advanceTimersByTimeAsync(COMMAND_PALETTE_ANNOUNCE_DELAY);
+        expect(live()).toBe("2 commands");
+    });
+
+    it("says that it is loading when that lasts, and the count once it has come", async () => {
+        vi.useFakeTimers();
+        const view = render(Harness, { items: [], initialOpen: true, loading: true });
+        await vi.advanceTimersByTimeAsync(COMMAND_PALETTE_ANNOUNCE_DELAY);
+        expect(live()).toBe("Loading commands…");
+        await view.rerender({ items: ITEMS, loading: false });
+        expect(live()).toBe("Loading commands…");
+        await vi.advanceTimersByTimeAsync(COMMAND_PALETTE_ANNOUNCE_DELAY);
+        expect(live()).toBe("5 commands");
+    });
+
+    it("says nothing after it has closed, and starts from nothing when it opens again", async () => {
+        vi.useFakeTimers();
+        render(Harness, { items: ITEMS, initialOpen: true });
+        await vi.advanceTimersByTimeAsync(100);
+        await key("Escape");
+        await vi.advanceTimersByTimeAsync(COMMAND_PALETTE_ANNOUNCE_DELAY * 2);
+        expect(state()).toBe("closed");
+        expect(document.querySelector("[data-command-palette-live]")).toBeNull();
+        await fireEvent.click(screen.getByTestId("opener"));
+        await vi.advanceTimersByTimeAsync(50);
+        expect(live()).toBe("");
+        await vi.advanceTimersByTimeAsync(COMMAND_PALETTE_ANNOUNCE_DELAY);
+        expect(live()).toBe("5 commands");
     });
 
     it("with no match it says so, in the list's place and in the live region, and the field is collapsed", async () => {
@@ -388,7 +588,8 @@ describe("CommandPalette: the filter", () => {
         await type("zzz");
         expect(options()).toHaveLength(0);
         expect(document.querySelector("[data-command-palette-status]")?.textContent?.trim()).toBe("No commands found");
-        expect(document.querySelector("[data-command-palette-live]")?.textContent?.trim()).toBe("No commands found");
+        await announced();
+        expect(live()).toBe("No commands found");
         expect(field().getAttribute("aria-expanded")).toBe("false");
         expect(field().getAttribute("aria-controls")).toBeNull();
         expect(field().getAttribute("aria-activedescendant")).toBeNull();
@@ -416,14 +617,16 @@ describe("CommandPalette: commands that are loaded", () => {
     it("says it is loading in the list's place and in the live region, and not that nothing was found", async () => {
         const view = render(Harness, { items: [], loading: true });
         await open();
-        expect(document.querySelector("[data-command-palette-status]")?.textContent?.trim()).toBe("Loading…");
-        expect(document.querySelector("[data-command-palette-live]")?.textContent?.trim()).toBe("Loading…");
+        expect(document.querySelector("[data-command-palette-status]")?.textContent?.trim()).toBe("Loading commands…");
+        await announced();
+        expect(live()).toBe("Loading commands…");
         expect(document.body.textContent).not.toContain("No commands found");
 
         await view.rerender({ items: ITEMS, loading: false });
         expect(labels()).toHaveLength(5);
         expect(document.querySelector("[data-command-palette-status]")).toBeNull();
-        expect(document.querySelector("[data-command-palette-live]")?.textContent?.trim()).toBe("5 commands");
+        await announced();
+        expect(live()).toBe("5 commands");
         expect(activeLabel()).toBe("Sign out");
     });
 
@@ -432,7 +635,7 @@ describe("CommandPalette: commands that are loaded", () => {
         await open();
         expect(labels()).toHaveLength(5);
         expect(screen.getByRole("listbox").getAttribute("aria-busy")).toBe("true");
-        expect(document.querySelector("[data-command-palette-status]")?.textContent?.trim()).toBe("Loading…");
+        expect(document.querySelector("[data-command-palette-status]")?.textContent?.trim()).toBe("Loading commands…");
     });
 
     it("the active command stays the same one when the list changes around it", async () => {
@@ -585,6 +788,108 @@ describe("CommandPalette: the shortcut", () => {
     });
 });
 
+describe("CommandPalette: the shortcut and other overlays", () => {
+    const press = (target: Element | Window, init: KeyboardEventInit) => {
+        const event = new KeyboardEvent("keydown", { bubbles: true, cancelable: true, ...init });
+        target.dispatchEvent(event);
+        return event;
+    };
+
+    it("does not open the palette over a modal that is open", async () => {
+        render(Harness, { items: ITEMS, shortcut: "mod+k" });
+        const modal = render(Modal, { open: true, title: "Read this first", dismissible: false });
+        await waitFor(() => expect(screen.queryByRole("dialog", { name: "Read this first" })).not.toBeNull());
+        await settle();
+        const event = press(document.body, { key: "k", ctrlKey: true });
+        await settle();
+        expect(event.defaultPrevented).toBe(false);
+        expect(state()).toBe("closed");
+        expect(screen.getAllByRole("dialog")).toHaveLength(1);
+
+        // Once the modal is gone the key is the palette's again.
+        modal.unmount();
+        await settle();
+        press(document.body, { key: "k", ctrlKey: true });
+        await waitFor(() => expect(state()).toBe("open"));
+    });
+
+    it("does not close the palette under a modal opened over it", async () => {
+        const onclose = vi.fn();
+        render(Harness, { items: ITEMS, shortcut: "mod+k", onclose });
+        press(document.body, { key: "k", ctrlKey: true });
+        await waitFor(() => expect(state()).toBe("open"));
+        await settle();
+        const modal = render(Modal, { open: true, title: "Are you sure?", dismissible: false });
+        await waitFor(() => expect(screen.queryByRole("dialog", { name: "Are you sure?" })).not.toBeNull());
+        await settle();
+        const event = press(document.body, { key: "k", ctrlKey: true });
+        await settle();
+        expect(event.defaultPrevented).toBe(false);
+        expect(state()).toBe("open");
+        expect(onclose).not.toHaveBeenCalled();
+
+        modal.unmount();
+        await settle();
+        press(field(), { key: "k", ctrlKey: true });
+        await waitFor(() => expect(state()).toBe("closed"));
+        expect(onclose).toHaveBeenCalledWith({ reason: "shortcut" });
+    });
+
+    it("closes itself as a sheet too: the sheet is its own overlay", async () => {
+        device(true);
+        render(Harness, { items: ITEMS, shortcut: "mod+k" });
+        press(document.body, { key: "k", ctrlKey: true });
+        await waitFor(() => expect(state()).toBe("open"));
+        await settle();
+        press(field(), { key: "k", ctrlKey: true });
+        await waitFor(() => expect(state()).toBe("closed"));
+    });
+});
+
+describe("CommandPalette: what a dev build warns about", () => {
+
+    it("a shortcut it cannot read, once, with the form it takes", async () => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const view = render(Harness, { items: ITEMS, shortcut: "cmd+k" });
+        await settle();
+        const about = () => warn.mock.calls.map(([message]) => String(message)).filter((message) => message.includes("shortcut"));
+        expect(about()).toHaveLength(1);
+        expect(about()[0]).toMatch(/^\[zabi-components\] CommandPalette: /);
+        expect(about()[0]).toContain('"cmd+k"');
+        expect(about()[0]).toContain("mod, ctrl, meta, alt");
+        await view.rerender({ items: ITEMS, shortcut: "mod+k" });
+        await view.rerender({ items: ITEMS, shortcut: "/" });
+        await view.rerender({ items: ITEMS, shortcut: undefined });
+        await settle();
+        expect(about()).toHaveLength(1);
+    });
+
+    it("two commands with one id, naming the id", async () => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        render(Harness, { items: [...ITEMS, { id: "new", label: "New place" }, { id: "home", label: "Home" }] });
+        await settle();
+        const about = warn.mock.calls.map(([message]) => String(message)).filter((message) => message.includes("id"));
+        expect(about).toHaveLength(1);
+        expect(about[0]).toMatch(/^\[zabi-components\] CommandPalette: /);
+        expect(about[0]).toContain('"new", "home"');
+    });
+
+    it("nothing about commands that each have their own id and a shortcut it can read", async () => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        render(Harness, { items: ITEMS, shortcut: "mod+k" });
+        await settle();
+        expect(warn.mock.calls.filter(([message]) => String(message).includes("CommandPalette"))).toEqual([]);
+    });
+
+    it("says nothing in a production build", async () => {
+        build.dev = false;
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        render(Harness, { items: [...ITEMS, { id: "new", label: "New place" }], shortcut: "cmd+k" });
+        await settle();
+        expect(warn.mock.calls.filter(([message]) => String(message).includes("CommandPalette"))).toEqual([]);
+    });
+});
+
 describe("CommandPalette: on a phone", () => {
     it("is a sheet by default, with the same field and list", async () => {
         device(true);
@@ -630,7 +935,8 @@ describe("CommandPalette: the words", () => {
         expect(field().getAttribute("aria-label")).toBe("Sök kommando");
         expect(field().getAttribute("placeholder")).toBe("Sök…");
         expect(screen.getByRole("listbox", { name: "Alla kommandon" })).toBeTruthy();
-        expect(document.querySelector("[data-command-palette-live]")?.textContent?.trim()).toBe("5 st");
+        await announced();
+        expect(live()).toBe("5 st");
         await type("zzz");
         expect(document.querySelector("[data-command-palette-status]")?.textContent?.trim()).toBe("Inga kommandon");
     });
@@ -639,7 +945,8 @@ describe("CommandPalette: the words", () => {
         render(ProviderHarness, { kind: "CommandPalette", strings: { commandPalette: sv, common: { close: "Stäng" } } });
         await waitFor(() => expect(screen.queryByRole("dialog", { name: "Kommandon" })).not.toBeNull());
         expect(screen.getByRole("button", { name: "Stäng" })).toBeTruthy();
-        expect(document.querySelector("[data-command-palette-live]")?.textContent?.trim()).toMatch(/ st$/);
+        await announced();
+        expect(live()).toMatch(/ st$/);
     });
 });
 

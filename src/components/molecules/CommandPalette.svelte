@@ -6,12 +6,17 @@
     import IconButton from "../atoms/IconButton.svelte";
     import Input from "../atoms/Input.svelte";
     import { cn } from "../util/cn.js";
+    import { isDevBuild } from "../util/app-shell.js";
     import {
+        COMMAND_PALETTE_ANNOUNCE_DELAY,
         commandPaletteMatches,
         DEFAULT_COMMAND_PALETTE_STRINGS,
         groupCommands,
         isApplePlatform,
+        isComposingKey,
         isTextEntry,
+        parseShortcut,
+        repeatedCommandIds,
         shortcutHasModifier,
         shortcutMatches,
         type CommandPaletteCloseReason,
@@ -19,7 +24,7 @@
         type CommandPaletteSelectDetail,
         type CommandPaletteStrings,
     } from "../util/command-palette.js";
-    import type { ReturnFocusTarget } from "../util/focus-utils.js";
+    import { topOverlayPanel, type ReturnFocusTarget } from "../util/focus-utils.js";
     import type { ModalPresentation } from "../util/modal.js";
     import { generateId } from "../util/ssr-safe.js";
     import { zabiCommonStrings, zabiStringsFor } from "../util/zabi-strings.js";
@@ -67,17 +72,23 @@
         filter?: (item: T, query: string) => boolean;
         /**
          * Set while commands are being loaded: the palette says so under the
-         * list, and does not say that nothing was found.
+         * list, and does not say that nothing was found. A screen reader
+         * hears it only when it lasts: the live region speaks once the list
+         * has been still for half a second.
          */
         loading?: boolean;
         /**
          * A key that opens the palette from anywhere on the page, and closes
-         * it again: modifiers and one key joined with `+`, as in `mod+k`,
-         * where `mod` is Command on an Apple device and Control elsewhere.
-         * Also `ctrl`, `meta`, `alt` and `shift`. A shortcut without
-         * Control, Command or Alt (`/`) is left alone while focus is in a
-         * text field. None by default; set it back to `undefined` to take
-         * it away.
+         * it again: modifiers and one key joined with `+`, as in `mod+k`.
+         * The modifiers are `mod` (Command on an Apple device, Control
+         * elsewhere), `ctrl`, `meta`, `alt` and `shift`, and no other name.
+         * The key is the character it types, or `space`; `+` alone or last
+         * (`ctrl++`) is the plus key. A letter or a digit is also matched by
+         * its place on the keyboard where the layout types something else
+         * there. A shortcut without Control, Command or Alt (`/`) is left
+         * alone while focus is in a text field, and none is taken while
+         * another modal overlay is open. None by default; set it back to
+         * `undefined` to take it away.
          */
         shortcut?: string;
         /**
@@ -158,6 +169,38 @@
         loading ? words.loading : listed.length === 0 ? words.empty : words.results(listed.length),
     );
 
+    /**
+     * What the live region holds: `status`, once it has stayed the same for
+     * `COMMAND_PALETTE_ANNOUNCE_DELAY`. Said after every key, a screen reader
+     * reads counts the user has typed past, and "Loading" and a count in
+     * turn while the app loads commands for each key.
+     */
+    let announcement = $state("");
+    $effect(() => {
+        if (!open) {
+            announcement = "";
+            return;
+        }
+        const settled = status;
+        const timer = setTimeout(() => {
+            announcement = settled;
+        }, COMMAND_PALETTE_ANNOUNCE_DELAY);
+        return () => clearTimeout(timer);
+    });
+
+    /** The palette's own content while it is open: how it knows its overlay from another. */
+    let content = $state<HTMLElement | null>();
+
+    // Two commands with one `id` are one row to the list. Said once per set of commands.
+    $effect(() => {
+        if (!isDevBuild()) return;
+        const repeated = repeatedCommandIds(items);
+        if (repeated.length === 0) return;
+        console.warn(
+            `[zabi-components] CommandPalette: more than one command has the id ${repeated.map((id) => JSON.stringify(id)).join(", ")}. Give each command its own \`id\`.`,
+        );
+    });
+
     // The text is the user's for one opening: closed, the palette forgets it.
     let wasOpen = untrack(() => open);
     $effect.pre(() => {
@@ -174,12 +217,23 @@
     $effect(() => {
         const keys = shortcut;
         if (!keys) return;
+        if (!parseShortcut(keys)) {
+            if (isDevBuild()) {
+                console.warn(
+                    `[zabi-components] CommandPalette: the shortcut ${JSON.stringify(keys)} cannot be read, so no key opens the palette. Write modifiers and one key joined with +, as in "mod+k": the modifiers are mod, ctrl, meta, alt and shift.`,
+                );
+            }
+            return;
+        }
         const apple = isApplePlatform();
         const takenInText = shortcutHasModifier(keys);
         const handle = (event: KeyboardEvent) => {
-            if (event.defaultPrevented || event.repeat || event.isComposing) return;
+            if (event.defaultPrevented || event.repeat || isComposingKey(event)) return;
             if (!shortcutMatches(event, keys, apple)) return;
             if (!takenInText && isTextEntry(event.target)) return;
+            // Another modal overlay is on top: of the page, or of the palette. The key is not ours.
+            const top = topOverlayPanel();
+            if (top && !(content && top.contains(content))) return;
             event.preventDefault();
             if (open) {
                 open = false;
@@ -214,7 +268,9 @@
     }
 
     function handleFieldKeydown(event: KeyboardEvent) {
-        if (event.defaultPrevented || event.isComposing) return;
+        if (event.defaultPrevented || isComposingKey(event)) return;
+        // With a modifier the key is the text field's: Shift+Home selects to the start of the text.
+        if (event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.key === "ArrowDown") {
             event.preventDefault();
             step(1);
@@ -240,10 +296,17 @@
     /**
      * Escape with a text in the field clears the text and keeps the palette
      * open; the Modal sees the key as handled. With no text it is the
-     * Modal's, which closes.
+     * Modal's, which closes. An Escape that belongs to an input method
+     * (it cancels the text being composed) does neither: it is marked as
+     * handled, so the Modal or the sheet around the palette leaves it too.
      */
     function handleKeydown(event: KeyboardEvent) {
-        if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || query === "") return;
+        if (event.key !== "Escape" || event.defaultPrevented) return;
+        if (isComposingKey(event)) {
+            event.preventDefault();
+            return;
+        }
+        if (query === "") return;
         event.preventDefault();
         query = "";
         chosenId = undefined;
@@ -270,16 +333,25 @@
     }
 </script>
 
-{#snippet optionContent(item: T)}
+{#snippet optionContent(item: T, isActive: boolean)}
     {@const Icon = item.icon}
+    <!-- With forced colours the active row is the system's Highlight, and what is on it has to be
+    HighlightText: the icon and the hint have a colour of their own, so they say it themselves.
+    A disabled row is GrayText, the system's colour for what cannot be used. Important, because the
+    role classes (`text-headline`, `text-description`) are outside the layers and would win. -->
+    {@const quiet = cn(
+        !item.disabled && "text-description",
+        item.disabled && "forced-colors:text-[color:GrayText]!",
+        isActive && "forced-colors:text-[color:HighlightText]!",
+    )}
     {#if Icon}
-        <span class={cn("shrink-0", !item.disabled && "text-description")} aria-hidden="true">
+        <span class={cn("shrink-0", quiet)} aria-hidden="true" data-command-icon>
             <Icon size={16} />
         </span>
     {/if}
     <span class="min-w-0 flex-1 break-words" data-command-label>{item.label}</span>
     {#if item.hint}
-        <span class={cn("shrink-0 text-xs", !item.disabled && "text-description")} data-command-hint>{item.hint}</span>
+        <span class={cn("shrink-0 text-xs", quiet)} data-command-hint>{item.hint}</span>
     {/if}
 {/snippet}
 
@@ -288,8 +360,10 @@
     {@const isActive = index === activeIndex}
     {@const classes = cn(
         "flex min-h-10 items-center gap-3 rounded-control px-3 py-2 text-start text-sm no-underline pointer-coarse:min-h-11",
-        item.disabled ? "cursor-not-allowed text-action-disabled-text" : "cursor-pointer text-body",
-        isActive && "bg-surface-active text-headline forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]",
+        item.disabled
+            ? "cursor-not-allowed text-action-disabled-text forced-colors:text-[color:GrayText]!"
+            : "cursor-pointer text-body",
+        isActive && "bg-surface-active text-headline forced-colors:bg-[Highlight] forced-colors:text-[color:HighlightText]!",
     )}
     <!-- Focus stays in the field: the option is pressed, never focused, and the keys are the field's.
     One branch per tag: a dynamic element is taken out and put back when the page hydrates. -->
@@ -306,7 +380,7 @@
             onclick={(event: MouseEvent) => run(item, event)}
             onpointermove={() => point(item)}
         >
-            {@render optionContent(item)}
+            {@render optionContent(item, isActive)}
         </a>
     {:else}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
@@ -319,7 +393,7 @@
             onclick={(event: MouseEvent) => run(item, event)}
             onpointermove={() => point(item)}
         >
-            {@render optionContent(item)}
+            {@render optionContent(item, isActive)}
         </div>
     {/if}
 {/snippet}
@@ -339,7 +413,7 @@
     {...restProps}
 >
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div class="flex flex-col gap-3" data-command-palette onkeydown={handleKeydown}>
+    <div class="flex flex-col gap-3" data-command-palette bind:this={content} onkeydown={handleKeydown}>
         <div class="flex items-center gap-2">
             <div class="min-w-0 flex-1">
                 <Input
@@ -419,6 +493,6 @@
                 </div>
             {/if}
         </div>
-        <span class="sr-only" aria-live="polite" data-command-palette-live>{status}</span>
+        <span class="sr-only" aria-live="polite" data-command-palette-live>{announcement}</span>
     </div>
 </Modal>

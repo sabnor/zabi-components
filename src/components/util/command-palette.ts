@@ -70,7 +70,7 @@ export const DEFAULT_COMMAND_PALETTE_STRINGS: CommandPaletteStrings = {
     placeholder: "Search commands…",
     listLabel: "Commands",
     empty: "No commands found",
-    loading: "Loading…",
+    loading: "Loading commands…",
     results: (count) => (count === 1 ? "1 command" : `${count} commands`),
 };
 
@@ -122,6 +122,25 @@ export function groupCommands<T extends CommandPaletteItem>(items: readonly T[])
     return sections;
 }
 
+/**
+ * How long the list has to be still before the live region says what it
+ * holds. A screen reader that is told after every key reads out counts the
+ * user has already typed past, and "Loading" and a count in turn while an
+ * app loads commands for each key.
+ */
+export const COMMAND_PALETTE_ANNOUNCE_DELAY = 500;
+
+/** The `id`s more than one command has, each once, in the order they are first repeated. */
+export function repeatedCommandIds(items: readonly Pick<CommandPaletteItem, "id">[]): string[] {
+    const seen = new Set<string>();
+    const repeated = new Set<string>();
+    for (const item of items) {
+        if (seen.has(item.id)) repeated.add(item.id);
+        else seen.add(item.id);
+    }
+    return [...repeated];
+}
+
 interface ParsedShortcut {
     key: string;
     ctrl: boolean;
@@ -131,22 +150,28 @@ interface ParsedShortcut {
     mod: boolean;
 }
 
-/** `"mod+k"` → its key and modifiers; null for one that cannot be read. */
-function parseShortcut(shortcut: string): ParsedShortcut | null {
-    // "ctrl++" is Control and the plus key.
-    const parts = shortcut.toLowerCase().replace(/\+\+$/, "+plus").split("+");
-    const last = parts.pop()?.trim() ?? "";
-    const key = last === "plus" ? "+" : last === "space" ? " " : last;
-    if (key === "") return null;
+/** The names a shortcut may have before its key. Public: they are what the `shortcut` prop takes. */
+const SHORTCUT_MODIFIERS = ["mod", "ctrl", "meta", "alt", "shift"] as const;
+
+/**
+ * `"mod+k"` → its key and modifiers; null for one that cannot be read: no
+ * key, or a name before the key that is not one of `mod`, `ctrl`, `meta`,
+ * `alt` and `shift`. The key is what `KeyboardEvent.key` says, in any case,
+ * or `space` for the space bar. A `+` that stands alone or last is the plus
+ * key: `+`, `ctrl++`.
+ */
+export function parseShortcut(shortcut: string): ParsedShortcut | null {
+    const text = shortcut.trim().toLowerCase();
+    const plusKey = text === "+" || text.endsWith("++");
+    const parts = (plusKey ? text.slice(0, -1) : text).split("+").map((part) => part.trim());
+    const last = parts.pop() ?? "";
+    // "ctrl++" leaves an empty part after "ctrl+", which is the place of the key.
+    const key = plusKey ? "+" : last === "space" ? " " : last;
+    if (key === "" || (plusKey && last !== "")) return null;
     const parsed: ParsedShortcut = { key, ctrl: false, meta: false, alt: false, shift: false, mod: false };
-    for (const part of parts) {
-        const name = part.trim();
-        if (name === "mod") parsed.mod = true;
-        else if (name === "ctrl" || name === "control") parsed.ctrl = true;
-        else if (name === "meta" || name === "cmd" || name === "command") parsed.meta = true;
-        else if (name === "alt" || name === "option") parsed.alt = true;
-        else if (name === "shift") parsed.shift = true;
-        else return null;
+    for (const name of parts) {
+        if (!(SHORTCUT_MODIFIERS as readonly string[]).includes(name)) return null;
+        parsed[name as (typeof SHORTCUT_MODIFIERS)[number]] = true;
     }
     return parsed;
 }
@@ -157,25 +182,55 @@ export function shortcutHasModifier(shortcut: string): boolean {
     return !!parsed && (parsed.mod || parsed.ctrl || parsed.meta || parsed.alt);
 }
 
+const isLatinLetterOrDigit = (key: string) => /^[a-z0-9]$/.test(key);
+
+/**
+ * Whether the key of a keydown is `wanted`. It is when `KeyboardEvent.key`
+ * says so. For a letter or a digit there is a second way: the key typed
+ * something that is not a Latin letter or digit at all (a Cyrillic or Greek
+ * layout, a letter with Option held on macOS, the digit row of AZERTY), and
+ * it sits where `wanted` is on a US keyboard (`KeyboardEvent.code`). A key
+ * that types another Latin letter is that letter: Control T on Dvorak, whose
+ * T is in K's place, is not `mod+k`.
+ */
+function keyMatches(event: KeyboardEvent, wanted: string): boolean {
+    const typed = (event.key ?? "").toLowerCase();
+    if (typed === wanted) return true;
+    if (!isLatinLetterOrDigit(wanted) || isLatinLetterOrDigit(typed)) return false;
+    return event.code === (/[a-z]/.test(wanted) ? `Key${wanted.toUpperCase()}` : `Digit${wanted}`);
+}
+
 /**
  * Whether a keydown is the shortcut. A shortcut is modifiers and one key,
  * joined with `+`: `mod+k`, `ctrl+shift+p`, `/`. `mod` is Command on an Apple
  * device (`apple`) and Control elsewhere; `ctrl`, `meta`, `alt` and `shift`
- * are those keys. The key is `KeyboardEvent.key`, whatever its case. Control,
- * Command and Alt have to be exactly the ones named. Shift has to be down
- * when it is named; when it is not, it has to be up for a letter or a digit,
- * and is not looked at for any other key, which some keyboards only reach
- * with Shift (`?`, and `/` on many).
+ * are those keys. The key is `KeyboardEvent.key`, whatever its case, and for
+ * a letter or a digit also the key in its place on a layout that types
+ * something else there (see `keyMatches`). Control, Command and Alt have to
+ * be exactly the ones named. Shift has to be down when it is named; when it
+ * is not, it has to be up for a letter or a digit, and is not looked at for
+ * any other key, which some keyboards only reach with Shift (`?`, and `/` on
+ * many).
  */
 export function shortcutMatches(event: KeyboardEvent, shortcut: string, apple: boolean): boolean {
     const parsed = parseShortcut(shortcut);
     if (!parsed) return false;
-    if ((event.key ?? "").toLowerCase() !== parsed.key) return false;
+    if (!keyMatches(event, parsed.key)) return false;
     const ctrl = parsed.ctrl || (parsed.mod && !apple);
     const meta = parsed.meta || (parsed.mod && apple);
     if (event.ctrlKey !== ctrl || event.metaKey !== meta || event.altKey !== parsed.alt) return false;
     if (parsed.shift) return event.shiftKey;
-    return /^[a-z0-9]$/.test(parsed.key) ? !event.shiftKey : true;
+    return isLatinLetterOrDigit(parsed.key) ? !event.shiftKey : true;
+}
+
+/**
+ * Whether a keydown belongs to an input method that is composing a text:
+ * `isComposing`, and key code 229, which is what Chromium and Safari send for
+ * the Enter or Escape that ends a composition, after `isComposing` is false
+ * again.
+ */
+export function isComposingKey(event: KeyboardEvent): boolean {
+    return event.isComposing || event.keyCode === 229;
 }
 
 /** Whether this is an Apple device, where `mod` is the Command key. False on the server. */

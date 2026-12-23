@@ -422,11 +422,12 @@ arrow key opens the list again, and typing searches again.
 ### CommandPalette
 
 **Keyboard support** (a Modal holding an `<input role="combobox">` over a `role="listbox"`; focus stays in the field and the active command is named by `aria-activedescendant`):
-- ✅ **The shortcut** (`shortcut`, none by default): Open the palette from anywhere on the page; pressed again, close it. A shortcut without Control, Command or Alt is left alone while focus is in a text field
+- ✅ **The shortcut** (`shortcut`, none by default): Open the palette from anywhere on the page; pressed again, close it. A shortcut without Control, Command or Alt is left alone while focus is in a text field, and none is taken while another modal overlay is open over the page or over the palette. A letter or a digit is matched by what the key types and, on a layout that types something else there (Cyrillic, Greek, a letter with Option on macOS), by the key's place
 - ✅ **Typing**: Narrow the list to the commands whose label or keywords hold the text, whatever the case and the accents. The first command that can be run becomes the active one
 - ✅ **Arrow Down / Arrow Up**: The next or the previous command. Wraps
 - ✅ **Home / End**: The first or the last command
 - ✅ **Enter**: Run the active command and close the palette. A command with an `href` is followed as a link. With no command listed it does nothing
+- ✅ **Shift, Control, Command or Alt with any of those five keys**: The text field's, not the list's. Shift + Home selects to the start of the text, and Control + Enter runs nothing
 - ✅ **Escape**: With a text in the field, clear the text and keep the palette open. With none, close the palette
 - ✅ **Tab / Shift + Tab**: Move between the field and the close button; focus stays in the palette
 
@@ -435,7 +436,8 @@ list's here, not the text caret's: the field is short, and the left and right
 arrows still move through it. When the palette opens, the first command that
 can be run is the active one, so Enter runs the top match without an arrow
 key. A key pressed while a text is being composed (an input method) is left
-to the composition. When the palette closes, focus goes back to what had it,
+to the composition: the Enter that takes a suggestion runs no command, and
+the Escape that cancels one neither clears the text nor closes the palette. When the palette closes, focus goes back to what had it,
 or to `returnFocus`, as on Modal; see [Where focus goes on close](#where-focus-goes-on-close).
 
 **Usage:**
