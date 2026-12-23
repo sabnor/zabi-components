@@ -3,7 +3,7 @@
     import type { HTMLAttributes } from "svelte/elements";
     import { cn } from "../util/cn.js";
     import { generateId } from "../util/ssr-safe.js";
-    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired } from "../util/field.js";
     import FieldMessages from "../atoms/FieldMessages.svelte";
     import {
         CHIP_GAP,
@@ -69,15 +69,17 @@
          * An error under the chips, announced as an alert and tied to the
          * group with `aria-describedby`. A `radio` group is also marked
          * invalid. Placed as `hint` is; not for a group inside a group.
+         * One message, or a list, of which the first is shown; an empty list is no error.
          */
-        error?: string;
+        error?: FieldError;
         /**
          * For `type="radio"`: one chip has to be chosen. Said by the group
          * (`aria-required`); with a `name`, the radios are `required` too, so
          * the form around them does not submit without a choice. A
          * `checkbox` group has no way to say "at least one" and ignores it.
+         * `"mark"` only says so, with `aria-required` and the asterisk where the field draws one: no native `required`, and the app does the checking.
          */
-        required?: boolean;
+        required?: FieldRequired;
         /** Called with the new `value` when a person changes it. */
         onchange?: (value: string | string[] | undefined) => void;
         children?: Snippet;
@@ -96,12 +98,15 @@
         edge = "fade",
         scrollSelectedIntoView = true,
         hint = "",
-        error = "",
+        error: errorGiven = "",
         required = false,
         onchange,
         children,
         ...restProps
     }: Props = $props();
+
+    /** The one message shown: `error`, or the first of a list. */
+    const error = $derived(firstFieldError(errorGiven));
 
     // No fallback on a bindable prop (see Rating): a checkbox group starts
     // empty, here, so the server renders it and `bind:value={undefined}` works.
@@ -136,7 +141,7 @@
             return disabled;
         },
         get required() {
-            return type === "radio" && required && !!name;
+            return type === "radio" && required === true && !!name;
         },
         get radioValue() {
             return type === "radio" && typeof value === "string" ? value : undefined;
@@ -175,7 +180,7 @@
      * the error is said by the description alone, as a radio's is.
      */
     const invalid = $derived(role === "radiogroup" && status.variant === "error");
-    const groupRequired = $derived(role === "radiogroup" && required);
+    const groupRequired = $derived(role === "radiogroup" && !!required);
     const isRow = $derived(effectiveLayout === "row");
     /** Only the outermost row scrolls; a sub-group is just inline. */
     const scrolls = $derived(isRow && !nested);
@@ -324,6 +329,7 @@
         {...restProps}
         aria-describedby={describedBy}
         aria-invalid={invalid ? "true" : restProps["aria-invalid"]}
+        data-invalid={status.variant === "error" ? "true" : undefined}
     >
         {#if nested && showLabel && label}
             <span id={labelId} class="shrink-0 text-sm font-medium whitespace-nowrap text-label">{label}</span>

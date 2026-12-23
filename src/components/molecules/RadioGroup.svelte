@@ -12,7 +12,7 @@
     import { SvelteMap } from "svelte/reactivity";
     import { cn } from "../util/cn.js";
     import { resetValueOf, groupBinding } from "../util/hydration.js";
-    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired } from "../util/field.js";
     import FieldMessages from "../atoms/FieldMessages.svelte";
     import type { RadioGroupOption, RadioGroupOptionState } from "../util/radio-group.js";
 
@@ -76,14 +76,16 @@
         /**
          * An error under the options, announced as an alert. It marks the
          * group invalid and is tied to it with `aria-describedby`.
+         * One message, or a list, of which the first is shown; an empty list is no error.
          */
-        error?: string;
+        error?: FieldError;
         /**
          * One of the options has to be chosen. Said by the group
          * (`aria-required`); with a `name`, the radios are `required` too, so
          * the form around them does not submit without a choice.
+         * `"mark"` only says so, with `aria-required` and the asterisk where the field draws one: no native `required`, and the app does the checking.
          */
-        required?: boolean;
+        required?: FieldRequired;
     };
 
     let {
@@ -102,10 +104,13 @@
         tileMinWidth,
         tileLayout = "column",
         hint = "",
-        error = "",
+        error: errorGiven = "",
         required = false,
         ...restProps
     }: Props = $props();
+
+    /** The one message shown: `error`, or the first of a list. */
+    const error = $derived(firstFieldError(errorGiven));
 
     // No fallback on the bindable prop: with one, `bind:value={undefined}`
     // (which the prop's own documentation names as "no selection") throws
@@ -139,7 +144,7 @@
     const invalid = $derived(status.variant === "error");
     const groupRole = $derived(invalid || required ? "radiogroup" : undefined);
     // Without a name the radios belong to no form (see `fallbackName`), and there is nothing to hold back.
-    const nativeRequired = $derived(required && !!nameProp ? true : undefined);
+    const nativeRequired = $derived(required === true && !!nameProp ? true : undefined);
 
     const enabledOptions = $derived.by(() =>
         options.filter((o: RadioGroupOption) => !disabled && !o.disabled),

@@ -3,7 +3,7 @@
     import type { Snippet } from "svelte";
     import type { HTMLAnchorAttributes, HTMLButtonAttributes } from "svelte/elements";
     import { cn } from "../util/cn.js";
-    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired } from "../util/field.js";
     import { FIELD_CONTROL_TRIGGER, fieldControlEdge, fieldControlSize } from "../util/field-control.js";
     import { generateId } from "../util/ssr-safe.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
@@ -96,8 +96,8 @@
         /** `"field"` is the boxed field; `"row"` has no edge, fill or shadow at rest and fills on hover and press, as a navigation row. Default `"field"`. */
         appearance?: "field" | "row";
         disabled?: boolean;
-        /** Sets `aria-required` on the combobox and draws the asterisk of the label. A plain button (see above) reads "(required)" in its name instead, which needs a `label`. */
-        required?: boolean;
+        /** Sets `aria-required` on the combobox and draws the asterisk of the label. A plain button (see above) reads "(required)" in its name instead, which needs a `label`. `"mark"` is the same here: the field has no native `required`. */
+        required?: FieldRequired;
         /** Status text under the field. Shown with a `success`, `warning` or `error` variant; for neutral help, use `hint`. */
         message?: string;
         variant?: "default" | "success" | "warning" | "error";
@@ -107,8 +107,9 @@
          * An error under the field, announced: the error edge colour, the
          * described-by message, `aria-invalid` on the combobox and
          * `data-invalid` on the control. It wins over `variant` and `message`.
+         * One message, or a list, of which the first is shown; an empty list is no error.
          */
-        error?: string;
+        error?: FieldError;
         /** What the control opens: `aria-haspopup`. Default `"dialog"`. A dialog or a listbox makes the control a combobox; a menu leaves it a button. Not put on a link. */
         haspopup?: "dialog" | "listbox" | "menu" | "true";
         /** Whether what it opens is open now: `aria-expanded`, and the chevron turns. Left out, a combobox says it is closed and a plain button says nothing. Not put on a link. */
@@ -149,7 +150,7 @@
         variant = "default",
         message = "",
         hint = "",
-        error = "",
+        error: errorGiven = "",
         haspopup = "dialog",
         expanded,
         controls,
@@ -163,6 +164,9 @@
         onclick,
         ...restProps
     }: Props = $props();
+
+    /** The one message shown: `error`, or the first of a list. */
+    const error = $derived(firstFieldError(errorGiven));
 
     const fallbackId = generateId("picker-field");
     const fieldId = $derived(idProp ?? fallbackId);
@@ -344,6 +348,7 @@
             aria-disabled={disabled ? "true" : undefined}
             aria-labelledby={labelledBy}
             aria-describedby={fieldDescribedBy(fieldId, status, describedBy)}
+            data-invalid={status.variant === "error" ? "true" : undefined}
             {...(restProps as unknown as HTMLAnchorAttributes)}
             aria-label={restProps["aria-label"] ?? requiredName}
             onclick={handleLinkClick}

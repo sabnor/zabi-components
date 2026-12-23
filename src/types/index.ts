@@ -34,6 +34,7 @@ import type {
     PhotoViewerStrings,
 } from '../components/util/photo.js';
 import type { ReturnFocusTarget } from '../components/util/focus-utils.js';
+import type { FieldError, FieldRequired } from '../components/util/field.js';
 import type { ModalCloseReason, ModalPresentation } from '../components/util/modal.js';
 import type {
     BottomSheetCloseReason,
@@ -247,7 +248,7 @@ export interface InputProps
     /** True when a FormField supplies the visible label. */
     hideLabel?: boolean;
     placeholder?: string;
-    required?: boolean;
+    required?: FieldRequired;
     disabled?: boolean;
     loading?: boolean;
     size?: SizeVariant;
@@ -257,7 +258,7 @@ export interface InputProps
     /** Help text under the field, read out with it. */
     hint?: string;
     /** An error under the field. It marks the field invalid and is announced; it wins over `variant` and `message`. */
-    error?: string;
+    error?: FieldError;
     /** Ids of other elements that describe the field. The hint and the message are added after them. */
     'aria-describedby'?: string | null;
     /** Drawn inside the field, before the text. */
@@ -314,7 +315,7 @@ export interface CheckboxProps
     /** Help text under the control, read out with it. */
     hint?: string;
     /** An error under the control: an alert, tied to the input; a checkbox also gets `aria-invalid`. It wins over `variant` and `message`. */
-    error?: string;
+    error?: FieldError;
     onchange?: (event: Event) => void;
     /** Same as `onchange`; both are called. */
     onChange?: (event: Event) => void;
@@ -366,7 +367,7 @@ export interface SelectProps
     label?: string;
     /** When set, a hidden input submits the selected value with native forms. */
     name?: string;
-    required?: boolean;
+    required?: FieldRequired;
     disabled?: boolean;
     size?: SizeVariant;
     variant?: 'default' | 'success' | 'warning' | 'error';
@@ -375,7 +376,7 @@ export interface SelectProps
     /** Help text under the field, read out with it. */
     hint?: string;
     /** An error under the field. It marks the field invalid and is announced; it wins over `variant` and `message`. */
-    error?: string;
+    error?: FieldError;
     /** Ids of other elements that describe the field. The hint and the message are added after them. */
     'aria-describedby'?: string | null;
     onchange?: (event: Event) => void;
@@ -422,9 +423,9 @@ export interface RadioGroupProps extends Omit<HTMLFieldsetAttributes, 'class' | 
     /** Help text under the options, read out with the group (`aria-describedby`). */
     hint?: string;
     /** An error under the options: an alert, tied to the group with `aria-describedby`; the fieldset is a `radiogroup` with `aria-invalid` while it has one. */
-    error?: string;
+    error?: FieldError;
     /** One of the options has to be chosen: `aria-required` on the group, and `required` radios when there is a `name`. */
-    required?: boolean;
+    required?: FieldRequired;
 }
 
 // CheckboxGroup component props
@@ -459,9 +460,9 @@ export interface CheckboxGroupProps extends Omit<HTMLFieldsetAttributes, 'class'
     /** Help text under the options, read out with the group (`aria-describedby`). */
     hint?: string;
     /** An error under the options: an alert, tied to the group with `aria-describedby`; every box has `aria-invalid` and the fieldset `data-invalid`. */
-    error?: string;
+    error?: FieldError;
     /** At least one option has to be ticked; the same as `min={1}`. */
-    required?: boolean;
+    required?: FieldRequired;
     /** The least number of ticked options. While fewer are ticked, each box that can still be ticked is required: `required` with a `name`, `aria-required` without. */
     min?: number;
     /** The most ticked options. At that number the boxes that are not ticked are disabled, and `strings.maxHint` says why. */
@@ -509,14 +510,14 @@ export interface PickerFieldProps
     size?: 'sm' | 'md' | 'lg';
     disabled?: boolean;
     /** Draws the label's asterisk and sets `aria-required` on the combobox. Where the control is a plain button, "(required)" (the shared word) is read in its name instead. Needs a `label`. */
-    required?: boolean;
+    required?: FieldRequired;
     /** Status text under the field. Shown with a `success`, `warning` or `error` variant; for neutral help, use `hint`. */
     message?: string;
     variant?: 'default' | 'success' | 'warning' | 'error';
     /** Help text under the field, read out with it. */
     hint?: string;
     /** An error under the field, announced. The combobox has `aria-invalid="true"` and `data-invalid="true"`; a plain button or a link has `data-invalid` only. It wins over `variant` and `message`. */
-    error?: string;
+    error?: FieldError;
     /** What the control opens: `aria-haspopup`. Default `"dialog"`. With `"dialog"` or `"listbox"` and a name, the button is a select-only combobox; with `"menu"` or `"true"` it stays a button. Not put on a link. */
     haspopup?: 'dialog' | 'listbox' | 'menu' | 'true';
     /** Whether what it opens is open now: `aria-expanded`, and the chevron turns. Left out, a combobox says `false` and a plain button says nothing. Not put on a link. */
@@ -566,7 +567,7 @@ export interface TextareaProps
     label?: string;
     hideLabel?: boolean;
     placeholder?: string;
-    required?: boolean;
+    required?: FieldRequired;
     rows?: number;
     /** The resize grip: `auto` (default) is vertical with a mouse and none on a touch screen. */
     resize?: 'auto' | 'none' | 'vertical';
@@ -584,7 +585,7 @@ export interface TextareaProps
     /** Help text under the field, read out with it. */
     hint?: string;
     /** An error under the field. It marks the field invalid and is announced; it wins over `variant` and `message`. */
-    error?: string;
+    error?: FieldError;
     /** A character count under the field. It needs `maxlength`, and is part of the field's description. */
     count?: boolean;
     /** The count is shown from this many characters on. `0` (default): always. */
@@ -766,9 +767,9 @@ export interface ChipGroupProps
     /** Help text under the chips, read out with the group. Not for a group inside a group. */
     hint?: string;
     /** An error under the chips: an alert, tied to the group with `aria-describedby`; a `radio` group is also `aria-invalid`. */
-    error?: string;
+    error?: FieldError;
     /** For `type="radio"`: one chip has to be chosen. A `checkbox` group ignores it. */
-    required?: boolean;
+    required?: FieldRequired;
     onchange?: (value: string | string[] | undefined) => void;
     children?: Snippet;
 }
@@ -863,7 +864,7 @@ export interface ToggleProps
     /** Help text under the switch, read out with it (`aria-describedby`). */
     hint?: string;
     /** An error under the switch: an alert, `aria-invalid` on the switch, and tied to it with `aria-describedby`. */
-    error?: string;
+    error?: FieldError;
     onclick?: (event: MouseEvent) => void;
     onchange?: (event: { checked: boolean }) => void;
     class?: string;
@@ -1066,7 +1067,7 @@ export interface CodeFieldProps
     label?: string;
     /** Keeps the label for assistive technology and takes it off the screen. */
     labelHidden?: boolean;
-    required?: boolean;
+    required?: FieldRequired;
     disabled?: boolean;
     readonly?: boolean;
     variant?: SemanticVariant;
@@ -1075,7 +1076,7 @@ export interface CodeFieldProps
     /** Help text under the field, read out with it. */
     hint?: string;
     /** An error under the field: marks it invalid and is announced; wins over `variant` and `message`. */
-    error?: string;
+    error?: FieldError;
     /** Called with the code when the last place is filled. It does not submit anything. */
     oncomplete?: (value: string) => void;
     /** Overrides for the built-in strings: label, description. */
@@ -1123,7 +1124,7 @@ export interface NumberFieldProps
     /** True when FormField supplies the visible `<label>`. */
     hideLabel?: boolean;
     placeholder?: string;
-    required?: boolean;
+    required?: FieldRequired;
     disabled?: boolean;
     /** Shows the number without letting it be changed; it is still submitted. */
     readonly?: boolean;
@@ -1134,7 +1135,7 @@ export interface NumberFieldProps
     /** Help text under the field, read out with it. */
     hint?: string;
     /** An error under the field. It marks the field invalid and is announced; it wins over `variant` and `message` and over the field's own. */
-    error?: string;
+    error?: FieldError;
     /** The least the number may be. Never applied to what is typed: a smaller one is an error. */
     min?: number;
     /** The most the number may be. */
@@ -1196,9 +1197,9 @@ export interface RatingProps
     /** Help text under the stars, read out with the group. Not shown when `readonly` or `compact`. */
     hint?: string;
     /** An error under the stars: an alert, `aria-invalid` on the group, and tied to it with `aria-describedby`. Not shown when `readonly` or `compact`. */
-    error?: string;
+    error?: FieldError;
     /** A rating has to be given: `aria-required` on the group, and `required` radios when there is a `name`. */
-    required?: boolean;
+    required?: FieldRequired;
     onchange?: (value: number | null) => void;
 }
 
@@ -1232,9 +1233,9 @@ export interface SegmentedControlProps
     /** Help text under the control, read out with the group (`aria-describedby`). */
     hint?: string;
     /** An error under the control: an alert, `aria-invalid` on the group, and tied to it with `aria-describedby`. */
-    error?: string;
+    error?: FieldError;
     /** One of the segments has to be chosen: `aria-required` on the group, and `required` radios when there is a `name`. */
-    required?: boolean;
+    required?: FieldRequired;
     onchange?: (value: string) => void;
 }
 
@@ -1334,14 +1335,14 @@ export interface DateFieldProps
     /** Help text under the field, read out with it. */
     hint?: string;
     /** An error under the field. It marks the field invalid and is announced. */
-    error?: string;
+    error?: FieldError;
     /** Earliest value that can be picked, in the format of `value`. */
     min?: string;
     /** Latest value that can be picked, in the format of `value`. */
     max?: string;
     /** Steps between dates that can be picked, in days. */
     step?: number | 'any';
-    required?: boolean;
+    required?: FieldRequired;
     disabled?: boolean;
     /** Shows the value without letting it be changed; it is still submitted. */
     readonly?: boolean;
@@ -1380,7 +1381,7 @@ export interface DateRangeFieldProps
     /** Help text under the fields, read out once, with the group. */
     hint?: string;
     /** An error for the range, from the app. It marks both fields invalid and is announced; it wins over the field's own words. */
-    error?: string;
+    error?: FieldError;
     /** The first date as `YYYY-MM-DD`, or `""` while it is not chosen. Supports `bind:start`. */
     start?: string;
     /** The last date as `YYYY-MM-DD`, or `""` while it is not chosen. Supports `bind:end`. */
@@ -1394,7 +1395,7 @@ export interface DateRangeFieldProps
     /** Latest date either can be, as `YYYY-MM-DD`. */
     max?: string;
     /** Both dates are needed to send the form. There is no requiring just one. */
-    required?: boolean;
+    required?: FieldRequired;
     disabled?: boolean;
     /** Shows the dates without letting them be changed; they are still submitted. */
     readonly?: boolean;
@@ -1458,7 +1459,7 @@ export interface MultiSelectProps
     /** Shown in the text field while nothing is chosen. */
     placeholder?: string;
     /** At least one choice is needed to send the form. */
-    required?: boolean;
+    required?: FieldRequired;
     disabled?: boolean;
     /** Shows the choice without letting it be changed; it is still submitted. */
     readonly?: boolean;
@@ -1468,7 +1469,7 @@ export interface MultiSelectProps
     variant?: SemanticVariant;
     message?: string;
     hint?: string;
-    error?: string;
+    error?: FieldError;
     'aria-label'?: string;
     'aria-describedby'?: string | null;
     /** The words the field says; replace any of them to translate. A `ZabiStringsProvider` above may give them as `multiSelect`. */
@@ -1497,14 +1498,14 @@ export interface TimeFieldProps
     /** Help text under the field, read out with it. */
     hint?: string;
     /** An error under the field. It marks the field invalid and is announced. */
-    error?: string;
+    error?: FieldError;
     /** Earliest value that can be picked, in the format of `value`. */
     min?: string;
     /** Latest value that can be picked, in the format of `value`. */
     max?: string;
     /** Steps between times that can be picked, in seconds. */
     step?: number | 'any';
-    required?: boolean;
+    required?: FieldRequired;
     disabled?: boolean;
     /** Shows the value without letting it be changed; it is still submitted. */
     readonly?: boolean;
@@ -1546,12 +1547,12 @@ export interface MonthFieldProps
     /** Help text under the field, read out with it. */
     hint?: string;
     /** An error under the field. It marks the field invalid and is announced. */
-    error?: string;
+    error?: FieldError;
     /** Earliest month that can be picked, as `YYYY-MM`. */
     min?: string;
     /** Latest month that can be picked, as `YYYY-MM`. */
     max?: string;
-    required?: boolean;
+    required?: FieldRequired;
     disabled?: boolean;
     /** Shows the value without letting it be changed; it is still submitted. */
     readonly?: boolean;

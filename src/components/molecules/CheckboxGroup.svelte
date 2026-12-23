@@ -14,7 +14,7 @@
     import { generateId } from "../util/ssr-safe.js";
     import { cn } from "../util/cn.js";
     import { toggleValue } from "../util/chip.js";
-    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired } from "../util/field.js";
     import Checkbox from "../atoms/Checkbox.svelte";
     import FieldMessages from "../atoms/FieldMessages.svelte";
 
@@ -51,13 +51,15 @@
          * An error under the options, announced as an alert and tied to the
          * group with `aria-describedby`. Every box is marked invalid
          * (`aria-invalid`), and the fieldset has `data-invalid="true"`.
+         * One message, or a list, of which the first is shown; an empty list is no error.
          */
-        error?: string;
+        error?: FieldError;
         /**
          * At least one option has to be ticked; the same as `min={1}`. See
          * `min` for how that is said and held.
+         * `"mark"` only says so, with `aria-required` and the asterisk where the field draws one: no native `required`, and the app does the checking.
          */
-        required?: boolean;
+        required?: FieldRequired;
         /**
          * The least number of options that have to be ticked. A group of
          * boxes has no role that can say "required", so the boxes say it:
@@ -98,7 +100,7 @@
         legend = "",
         label = "",
         hint = "",
-        error = "",
+        error: errorGiven = "",
         required = false,
         min,
         max,
@@ -106,6 +108,9 @@
         onchange,
         ...restProps
     }: Props = $props();
+
+    /** The one message shown: `error`, or the first of a list. */
+    const error = $derived(firstFieldError(errorGiven));
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws
@@ -229,6 +234,8 @@
             {@const optionDisabled = isOptionDisabled(option)}
             <!-- A box that cannot be ticked is not asked for. -->
             {@const mustTick = short && !checked && !optionDisabled}
+            <!-- `required="mark"`: said, and left to the app to check. -->
+            {@const held = !!name && mounted && required !== "mark"}
             <Checkbox
                 {name}
                 value={option.value}
@@ -238,8 +245,8 @@
                 disabled={optionDisabled}
                 bind:checked={() => checked, (next) => take(option, next)}
                 onchange={() => onchange?.({ value: value ?? [] })}
-                required={mustTick && name && mounted ? true : undefined}
-                aria-required={mustTick && !(name && mounted) ? "true" : undefined}
+                required={mustTick && held ? true : undefined}
+                aria-required={mustTick && !held ? "true" : undefined}
                 aria-invalid={invalid ? "true" : undefined}
             />
         {/each}

@@ -4,7 +4,7 @@
     import { generateId } from "../util/ssr-safe.js";
     import { cn } from "../util/cn.js";
     import { TOUCH_HIT_AREA } from "../util/touch-target.js";
-    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError } from "../util/field.js";
     import FieldMessages from "./FieldMessages.svelte";
 
     /** Other attributes (`data-*`, `aria-*`, ...) land on the switch, which is a `<button>`. */
@@ -59,8 +59,9 @@
         /**
          * An error under the switch, announced as an alert. It marks the
          * switch invalid and is tied to it with `aria-describedby`.
+         * One message, or a list, of which the first is shown; an empty list is no error.
          */
-        error?: string;
+        error?: FieldError;
         onclick?: (event: MouseEvent) => void;
         onchange?: (event: { checked: boolean }) => void;
     };
@@ -81,11 +82,14 @@
         "aria-label": ariaLabel,
         "aria-labelledby": ariaLabelledby,
         hint = "",
-        error = "",
+        error: errorGiven = "",
         onclick,
         onchange,
         ...restProps
     }: Props = $props();
+
+    /** The one message shown: `error`, or the first of a list. */
+    const error = $derived(firstFieldError(errorGiven));
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws

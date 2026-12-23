@@ -6,7 +6,7 @@
     import type { HTMLInputAttributes } from "svelte/elements";
     import type { SemanticVariant, SizeVariant } from "../types/variants.js";
     import { cn } from "../util/cn.js";
-    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired, fieldRequiredState } from "../util/field.js";
     import { generateId } from "../util/ssr-safe.js";
     import FieldMessages from "./FieldMessages.svelte";
     import IconButton from "./IconButton.svelte";
@@ -41,7 +41,8 @@
         /** True when FormField supplies the visible `<label>`. */
         hideLabel?: boolean;
         placeholder?: string;
-        required?: boolean;
+        /** The field has to be filled in: the native `required`. `"mark"` only says so, with `aria-required` and the asterisk where the field draws one: no native `required`, and the app does the checking. */
+        required?: FieldRequired;
         disabled?: boolean;
         loading?: boolean;
         size?: SizeVariant;
@@ -50,8 +51,8 @@
         message?: string;
         /** Help text under the field, read out with it. */
         hint?: string;
-        /** An error under the field. It marks the field invalid and is announced; it wins over `variant` and `message`. */
-        error?: string;
+        /** An error under the field. It marks the field invalid and is announced; it wins over `variant` and `message`. One message, or a list, of which the first is shown; an empty list is no error. */
+        error?: FieldError;
         /**
          * Drawn inside the field, before the text: an icon, a unit. Decoration
          * lets a press through to the field; a button or link in it is pressable.
@@ -93,7 +94,7 @@
         variant = "default",
         message = "",
         hint = "",
-        error = "",
+        error: errorGiven = "",
         leading,
         trailing,
         revealable = true,
@@ -103,6 +104,12 @@
         "aria-describedby": describedBy,
         ...restProps
     }: Props = $props();
+
+    /** `required` (true) is the native attribute; `"mark"` only says so. */
+    const requiredState = $derived(fieldRequiredState(required));
+
+    /** The one message shown: `error`, or the first of a list. */
+    const error = $derived(firstFieldError(errorGiven));
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws
@@ -299,7 +306,7 @@
             {name}
             bind:value
             {placeholder}
-            {required}
+            required={requiredState.enforced}
             disabled={isDisabled}
             class={inputClasses()}
             style:padding-inline-start={leadingPad}
