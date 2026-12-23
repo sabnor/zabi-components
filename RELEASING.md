@@ -13,6 +13,7 @@ npm run check        # svelte-check, import/layout checks, design checks
 npm test             # unit tests (vitest)
 npm run test:themes  # theme output: determinism + frozen hashes
 npm run test:codemod # the codemod, built into dist and run from there
+npm run test:mcp     # the MCP server, built into dist and spoken to over stdin
 npm run test:e2e     # Playwright, full suite
 npm run build:lib    # builds dist and runs verify-build.js on it
 ```
@@ -23,6 +24,11 @@ npm run build:lib    # builds dist and runs verify-build.js on it
 (`scripts/build-agent-docs.js`): one Markdown file per component, `AGENTS.md`,
 `index.md`, the guides and `catalog.json`. In the `npm pack --dry-run` list,
 look for `dist/docs/AGENTS.md` and about 120 files under `dist/docs/`.
+
+`build:lib` copies the MCP server from `mcp/` to `dist/mcp` as well
+(`scripts/build-mcp.js`): four files, with `dist/mcp/cli.js` as the bin
+`zabi-mcp`. `verify-build.js` starts it from `dist` and asks it for one
+component.
 
 The Playwright suite includes the accessibility scan (`playwright/axe.spec.ts`), which compares what axe-core finds
 on every component page with `src/lib/accessibility/axe-results.json`. When it fails after a change that was meant
@@ -178,8 +184,11 @@ in that major.
   or removed. Say so in the changelog entry, since code that branches on `reason` meets a value it does not know.
 - A new callback takes one detail object, as `onclose({ reason })` does. The callbacks that take positional
   arguments today stay as they are: do not convert one in 10.x.
-- The bins, `zabi-codemod` and `zabi-theme`: a flag or an exit code is not removed or given another meaning. The
-  text they print may change.
+- The bins, `zabi-codemod`, `zabi-theme` and `zabi-mcp`: a flag or an exit code is not removed or given another
+  meaning. The text they print may change. For `zabi-mcp` the same holds for the names of its tools (`TOOLS` in
+  `mcp/tools.js`) and of their arguments, and for the resource addresses of `AGENTS.md` and `components/{Name}.md`:
+  a tool or an optional argument may be added in a minor, none is renamed or removed. What a tool returns is
+  documentation and changes with it.
 - `catalog.json` (the `./catalog.json` export): its keys are only added to. Its values (type strings,
   descriptions, examples, `related` lists) are documentation and may change in any release.
 - The docs in the package and on the site: `dist/docs/AGENTS.md` and `dist/docs/components/{Name}.md` keep their
@@ -207,6 +216,14 @@ bump, not before: `verify-build.js` fails when `catalog.json` is for another
 version, and `npm publish` rebuilds through `prepublishOnly` in any case. The
 site's `/llms.txt` states the version too, from the same field.
 
+`server.json`, the entry for the MCP Registry (§ 3), states the version twice:
+`version` and `packages[0].version`. `npm version` sets both through the
+`version` script (`scripts/sync-server-json.js`), with or without
+`--no-git-tag-version`, so commit `server.json` with `package.json`. After a
+bump made by editing `package.json` by hand, run
+`node scripts/sync-server-json.js`. `verify-build.js` and `npm run test:mcp`
+fail when the three differ.
+
 ## 3. Publish
 
 ### Before publishing
@@ -230,7 +247,7 @@ repository on 2026-12-23:
 - `claude/release-10` is stacked on that branch. Its version is 10.0.0 and its
   changelog already has the `[10.0.0]` heading.
 
-Step 0. Sign in, and register the names of the two bins.
+Step 0. Sign in, and register the names of the three bins.
 
 ```sh
 npm login --registry https://registry.npmjs.org/
@@ -239,18 +256,21 @@ npm whoami --registry https://registry.npmjs.org/
 
 `npm whoami` has to print the account that owns `zabi-components`.
 
-`zabi-codemod` and `zabi-theme` are commands inside this package, and neither
-name is a package on npm (both answered 404 on 2026-12-22). `npx` followed by
+`zabi-codemod`, `zabi-theme` and `zabi-mcp` are commands inside this package,
+and none of the names is a package on npm (`zabi-codemod` and `zabi-theme`
+answered 404 on 2026-12-22, `zabi-mcp` on 2026-12-23). `npx` followed by
 one of those names alone, in a project that does not have `zabi-components`
 installed, finds no local command and asks the registry for a package of that
 name. Whoever registers the name decides what runs on that machine. The docs
 give the form that names the package
 (`npx -p zabi-components@10 zabi-codemod v10 src`), and
-`tests/codemod-command.test.ts` keeps the bare codemod command out of them,
-but a reader can still type the short form. A placeholder package under each
+`tests/codemod-command.test.ts` keeps the bare codemod command out of them
+(`tests/mcp.test.js` does the same for `zabi-mcp`), but a reader can still
+type the short form. For `zabi-mcp` it matters more: the command sits in an
+editor's MCP configuration and runs every time the editor starts. A placeholder package under each
 name, published from the account that owns `zabi-components`, closes that. It
 has a name, a version and a README, and no `bin`. Do this once, in an empty
-folder outside the repository, for each of the two names:
+folder outside the repository, for each of the three names:
 
 ```sh
 mkdir zabi-codemod && cd zabi-codemod
@@ -270,8 +290,17 @@ npm publish --access public --registry https://registry.npmjs.org/
 cd ..
 ```
 
-`npm view zabi-codemod version` and `npm view zabi-theme version` then print
-`0.0.1`.
+```sh
+mkdir zabi-mcp && cd zabi-mcp
+npm init -y
+npm pkg set version=0.0.1 description="Placeholder. The zabi-mcp command is part of the zabi-components package."
+printf '%s\n' '# zabi-mcp' '' 'This name is reserved. The command is part of [zabi-components](https://www.npmjs.com/package/zabi-components):' '' '    npx -y -p zabi-components zabi-mcp' > README.md
+npm publish --access public --registry https://registry.npmjs.org/
+cd ..
+```
+
+`npm view zabi-codemod version`, `npm view zabi-theme version` and
+`npm view zabi-mcp version` then print `0.0.1`.
 
 Step 1. Publish 9.2.0.
 
@@ -335,7 +364,7 @@ Step 2. Publish a candidate of 10.0.0 and try it in an app.
    prerelease with no tag at all). `prepublishOnly` runs first, the same steps
    as for a release (listed under Publishing below): it stops when the tree has
    a change that is not in a commit, then runs `check`, `build:lib`, `test`,
-   `test:themes` and `test:codemod`. `build:lib` writes `10.0.0-rc.0` into
+   `test:themes`, `test:codemod` and `test:mcp`. `build:lib` writes `10.0.0-rc.0` into
    `dist/docs`, and `verify-build.js` checks it.
 
 3. Tag the candidate and push the tag. The branch itself does not have to be
@@ -471,7 +500,8 @@ Sign in first (step 0 above).
 4. `test`
 5. `test:themes`
 6. `test:codemod`
-7. `check:clean-tree` again: a build or a test that rewrote a tracked file
+7. `test:mcp`
+8. `check:clean-tree` again: a build or a test that rewrote a tracked file
    stops the publish here.
 
 The tests come after the build because some of them read `dist`. It takes
@@ -486,6 +516,78 @@ without sending it.
 
 A local publish omits `--provenance`, which needs CI's OIDC — harmless, it only
 means no verified-build badge on npm.
+
+### After publishing: the MCP Registry (optional)
+
+The package carries an MCP server (`zabi-mcp`, README § For coding agents).
+The [MCP Registry](https://registry.modelcontextprotocol.io) is a public list
+of such servers that clients and other registries read. It holds an entry
+(`server.json`, at the root of this repository), not the package. Listing
+there is optional and is done by hand, after `npm publish`, because the
+registry fetches the published package to check who owns it. Nothing else in
+a release depends on it. The registry calls itself a preview and says its data
+may be reset.
+
+What the registry checks, as its docs stated on 2026-12-23
+(`modelcontextprotocol/registry`, `docs/modelcontextprotocol-io/quickstart.mdx`
+and `docs/reference/server-json/official-registry-requirements.md`):
+
+- `name` in `server.json` is `io.github.sabnor/zabi-components`, and the
+  GitHub account that signs in owns the `io.github.sabnor/` namespace.
+- `package.json` of the published version has `"mcpName"` with that same
+  name. It is there from 10.0.0; no earlier version on npm has it, so no
+  earlier version can be listed.
+- `version` in `server.json` is one the registry does not have yet, and
+  `packages[0].version` is a version npm has, not a dist-tag.
+- `description` is 100 characters or fewer (`tests/mcp.test.js` holds this).
+
+Do it for a release, not for a candidate: a published entry cannot be changed,
+only marked deprecated or deleted.
+
+1. Install the publisher (a binary from the registry's GitHub releases; the
+   Homebrew formula is `mcp-publisher`):
+
+   ```sh
+   curl -L "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher && sudo mv mcp-publisher /usr/local/bin/
+   ```
+
+2. From the published commit, at the root of the repository:
+
+   ```sh
+   node -p "require('./server.json').version"   # has to print the version just published
+   mcp-publisher validate
+   mcp-publisher login github
+   mcp-publisher publish
+   ```
+
+   `login github` prints an address and a code to enter in the browser. It
+   grants the namespace of the account that signs in (`io.github.<username>/`).
+   If `sabnor` is an organization and not that account, the interactive login
+   does not grant its namespace: sign in with a token that can read the
+   organization role, as an Owner of the organization
+   (`mcp-publisher login github --token <token>`; a classic token needs the
+   `read:org` scope).
+
+3. Check that it is listed:
+
+   ```sh
+   curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sabnor/zabi-components"
+   ```
+
+A client that installs from the entry runs `npx zabi-components@<version>`:
+the entry names the npm package, and `npx` then runs the bin that has the
+package's name. That is why `bin` in `package.json` has `zabi-components`
+next to `zabi-mcp`, both pointing at `dist/mcp/cli.js`.
+
+Not verified from this repository, because the registry cannot be reached
+from where it was written and the package was not yet on npm: that
+`mcp-publisher validate` accepts `server.json` (it was written from the schema
+and the examples in the registry's repository, and `tests/mcp.test.js` checks
+the fields against `package.json`), that the namespace check passes for the
+account that owns `sabnor`, and how each client turns the entry into a
+command. If `validate` reports a field, fix `server.json`, commit, and publish
+the entry from that commit; the npm package does not have to be published
+again unless `mcpName` or the bins change.
 
 ## 4. Tag and push
 
