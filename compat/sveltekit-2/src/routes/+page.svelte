@@ -6,11 +6,13 @@
     <title>zabi-components compatibility app</title>
 </svelte:head>
 
-<main class="mx-auto max-w-3xl space-y-6 p-6">
+<!-- compat/run.js reads `data-compat-app` from each server it starts: the package and the profile this app was built with. -->
+<main class="mx-auto max-w-3xl space-y-6 p-6" data-compat-app={manifest.identity}>
     <h1 class="text-2xl font-semibold text-headline">
         {manifest.package.name}
         {manifest.package.version}
     </h1>
+    <p class="text-sm text-description" data-testid="compat-profile">Profile: {manifest.profile ?? "none"}</p>
     <p class="text-description">
         The packed tarball in a SvelteKit 2 app. One page for each exported component, with the examples of the
         docs site, and the pages under /kit for what depends on SvelteKit.

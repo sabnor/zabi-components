@@ -16,18 +16,18 @@
  *   npm run test:compat -- --locked             install what compat/locks records
  *   npm run test:compat -- --update-locks       record what this run resolved, if it passed
  *   npm run test:compat -- --set svelte=5.50.0  try another version without editing a file
- *   npm run test:compat -- --skip-lib-build     pack the dist that is there
+ *   npm run test:compat -- --skip-lib-build     pack the dist that is there (not with --update-locks)
  *
  * Exit code 0 when every profile passed, 1 when one failed, 2 for a mistake
  * in the arguments or the profiles file.
  */
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
-import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { GenerateError, generate, summary as coverageSummary } from "./generate-pages.js";
+import { StepError, UsageError, chooseProfiles, parseArgs, serve, stop } from "./runner.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.join(here, "..");
@@ -48,46 +48,9 @@ const NAMED = ["@sveltejs/kit", "svelte", "vite", "@sveltejs/vite-plugin-svelte"
 /** One copy of each, or the app and the components do not share state (Svelte) or icons (the guide's promise). */
 const SINGLE = ["svelte", "@lucide/svelte", "@sveltejs/kit"];
 
-class StepError extends Error {
-    constructor(step, message, log) {
-        super(message);
-        this.step = step;
-        this.log = log;
-    }
-}
-
 function usage(message) {
     process.stderr.write(`test:compat: ${message}\nSee the top of compat/run.js for the flags.\n`);
     process.exit(2);
-}
-
-function parseArgs(argv) {
-    const options = { profiles: [], keep: false, locked: false, updateLocks: false, set: {}, skipLibBuild: false };
-    for (let index = 0; index < argv.length; index += 1) {
-        const arg = argv[index];
-        const next = () => {
-            index += 1;
-            if (argv[index] === undefined) usage(`${arg} needs a value.`);
-            return argv[index];
-        };
-        if (arg === "--profile") options.profiles.push(next());
-        else if (arg.startsWith("--profile=")) options.profiles.push(arg.slice(10));
-        else if (arg === "--keep") options.keep = true;
-        else if (arg === "--locked") options.locked = true;
-        else if (arg === "--update-locks") options.updateLocks = true;
-        else if (arg === "--skip-lib-build") options.skipLibBuild = true;
-        else if (arg === "--set") {
-            const pair = next();
-            const at = pair.lastIndexOf("=");
-            if (at < 1) usage(`--set takes name=version, got "${pair}".`);
-            options.set[pair.slice(0, at)] = pair.slice(at + 1);
-        } else usage(`unknown argument "${arg}".`);
-    }
-    if (options.locked && options.updateLocks) usage("--locked installs what is recorded; it has nothing new to record.");
-    if (Object.keys(options.set).length > 0 && (options.locked || options.updateLocks)) {
-        usage("--set tries a version for one run; it does not go with --locked or --update-locks.");
-    }
-    return options;
 }
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
@@ -119,43 +82,6 @@ function tail(file, lines = 40) {
     if (!file || !fs.existsSync(file)) return "";
     const all = fs.readFileSync(file, "utf8").replace(/\u001b\[[0-9;]*[A-Za-z]/g, "").trimEnd().split("\n");
     return all.slice(-lines).join("\n");
-}
-
-/** Starts a server and resolves once it answers. The caller stops it by the returned process, never by name. */
-async function serve(step, command, args, { cwd, env, log, url }) {
-    fs.mkdirSync(path.dirname(log), { recursive: true });
-    const out = fs.openSync(log, "w");
-    const child = spawn(command, args, { cwd, env: { ...process.env, ...env }, stdio: ["ignore", out, out] });
-    let ended = null;
-    child.on("close", (code) => {
-        ended = code ?? 1;
-        fs.closeSync(out);
-    });
-    const deadline = Date.now() + 120_000;
-    while (Date.now() < deadline) {
-        if (ended !== null) throw new StepError(step, `the server stopped with code ${ended} before it answered`, log);
-        const ok = await new Promise((resolve) => {
-            const request = http.get(url, (response) => {
-                response.resume();
-                resolve(response.statusCode !== undefined && response.statusCode < 500);
-            });
-            request.on("error", () => resolve(false));
-            request.setTimeout(2_000, () => request.destroy());
-        });
-        if (ok) return child;
-        await new Promise((resolve) => setTimeout(resolve, 250));
-    }
-    child.kill("SIGTERM");
-    throw new StepError(step, `the server did not answer at ${url} within two minutes`, log);
-}
-
-function stop(child) {
-    return new Promise((resolve) => {
-        if (!child || child.exitCode !== null) return resolve();
-        child.on("close", () => resolve());
-        child.kill("SIGTERM");
-        setTimeout(() => child.exitCode === null && child.kill("SIGKILL"), 5_000).unref();
-    });
 }
 
 /** `name → [versions]` of a package-lock.json, without the app itself and without the tarball under test. */
@@ -309,7 +235,10 @@ async function runProfile(name, profile, context) {
                 out: work,
                 catalogFile: bin("zabi-components", "dist/docs/catalog.json"),
                 appSource,
+                profile: name,
             });
+            // What the app's first page says it is: the server of each later step has to say the same.
+            result.identity = { marker: `data-compat-app="${pages.identity}"`, what: `the app of profile "${name}" with ${pages.package.name} ${pages.package.version}` };
             result.pages = pages.pages.length + pages.handWritten.length + 1;
             result.coverage = coverageSummary(pages);
             return `${result.pages} pages`;
@@ -369,6 +298,7 @@ async function runProfile(name, profile, context) {
                 env: { PORT: String(port), HOST: "127.0.0.1", ORIGIN: url },
                 log: log("browser-server"),
                 url,
+                expects: result.identity,
             });
             const detail = await playwright("browser", "build", url);
             await stop(server);
@@ -385,6 +315,7 @@ async function runProfile(name, profile, context) {
                     env: { FORCE_COLOR: "0" },
                     log: log(label),
                     url,
+                    expects: result.identity,
                 });
             // Two servers, one after the other. The first is there for Vite to find and bundle the app's
             // dependencies: while it does, it reloads pages and answers some requests with an error, all of
@@ -394,6 +325,8 @@ async function runProfile(name, profile, context) {
             server = await start("dev-warm-up-server");
             await playwright("dev-warm-up", "dev", url).catch(() => {});
             await stop(server);
+            // Cleared before the second is started: if that fails, there is no stopped process left to stop.
+            server = undefined;
             server = await start("dev-server");
             fs.rmSync(path.join(logs, "dev-console.log"), { force: true });
             let failure;
@@ -517,10 +450,17 @@ function report(result) {
 }
 
 async function main() {
-    const options = parseArgs(process.argv.slice(2));
-    const { profiles } = readJson(path.join(here, "profiles.json"));
-    const names = options.profiles.length > 0 ? options.profiles : Object.keys(profiles);
-    for (const name of names) if (!profiles[name]) usage(`there is no profile "${name}" in compat/profiles.json (${Object.keys(profiles).join(", ")}).`);
+    let options;
+    let profiles;
+    let names;
+    try {
+        options = parseArgs(process.argv.slice(2));
+        ({ profiles } = readJson(path.join(here, "profiles.json")));
+        names = chooseProfiles(profiles, options.profiles);
+    } catch (error) {
+        if (error instanceof UsageError) usage(error.message);
+        throw error;
+    }
 
     const port = Number(process.env.PLAYWRIGHT_PORT ?? "5199");
     const started = Date.now();
@@ -541,7 +481,11 @@ async function main() {
         if (packed.status !== 0) throw new StepError("pack", `npm pack failed:\n${packed.stderr}`, null);
         const [info] = JSON.parse(packed.stdout);
         tarball = path.join(workRoot, info.filename);
-        say(`  packed ${info.filename} (${info.entryCount} files)`);
+        say(
+            options.skipLibBuild
+                ? `  packed the existing dist as ${info.filename} (${info.entryCount} files): --skip-lib-build, npm run build:lib was not run`
+                : `  packed ${info.filename} (${info.entryCount} files)`,
+        );
     } catch (error) {
         if (!(error instanceof StepError)) throw error;
         say(`FAIL  ${error.step}: ${error.message}`);
@@ -569,6 +513,7 @@ async function main() {
     say();
     say(`test:compat: ${results.length - failed.length} of ${results.length} profiles passed in ${seconds(Date.now() - started)}`);
     for (const result of results) say(`  ${result.ok ? "pass" : "FAIL"}  ${result.name.padEnd(12)} ${seconds(result.ms)}`);
+    if (options.skipLibBuild) say("  packed the existing dist (--skip-lib-build): the package was not built from the sources for this run");
     if (failed.length > 0 || options.keep) say(`  kept: ${path.relative(repo, workRoot)} (the app of each profile kept, and logs/)`);
     process.exit(failed.length === 0 ? 0 : 1);
 }

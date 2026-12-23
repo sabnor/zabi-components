@@ -26,6 +26,11 @@ test("the home page lists every page", async ({ page }, info) => {
     await watched.hydrated();
     await expect(page.getByTestId("component-pages").getByRole("link")).toHaveCount(manifest.pages.length);
     await expect(page.getByTestId("other-pages").getByRole("link")).toHaveCount(manifest.handWritten.length);
+    // The app says which package and which profile it is: the one this run installed.
+    expect(manifest.profile).toBe(process.env.COMPAT_PROFILE);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(manifest.package.version);
+    await expect(page.getByTestId("compat-profile")).toHaveText(`Profile: ${manifest.profile}`);
+    await expect(page.locator("main")).toHaveAttribute("data-compat-app", manifest.identity);
     watched.expectClean(info);
 });
 

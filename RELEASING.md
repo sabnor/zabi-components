@@ -102,6 +102,13 @@ of each. Exit code 0 means every profile passed. On a pass it removes `compat/.w
 app and the logs there (`compat/.work/logs/<profile>/`), and `--keep` leaves them after a pass too. The other
 flags are at the top of `compat/run.js`.
 
+**The server it presses is its own.** Each server is started on `PLAYWRIGHT_PORT` (5199 when not set; the dev
+server on the next port). If something answers there before the server is started, the run stops and says so: it
+does not press an app left over from another run. Once its server answers, the run reads the app's first page,
+which says the version of the package and the profile it was installed with, and stops if that is not this run's.
+`--skip-lib-build` packs the `dist` that is there and the summary says so; it is refused with `--update-locks`,
+since a record is of the package as it is. `tests/compat-runner.test.ts` checks these parts in the main suite.
+
 **Why it is not in `prepublishOnly`.** It needs a browser and the registry, and `prepublishOnly` holds the gates
 that need neither. It also installs whatever the registry resolves that minute, so it can fail on a release of
 somebody else's package; that should stop a release when you have read why, not in the middle of `npm publish`.

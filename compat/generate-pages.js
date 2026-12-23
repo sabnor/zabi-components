@@ -357,7 +357,7 @@ function handWrittenPages(appSource) {
     return routes;
 }
 
-export function generate({ out, catalogFile, appSource = path.join(here, "sveltekit-2") }) {
+export function generate({ out, catalogFile, appSource = path.join(here, "sveltekit-2"), profile = null }) {
     const snapshot = readJson(path.join(repo, "tests/__snapshots__/public-surface.snap.json"));
     const surface = new Set(snapshot.entries);
     const coverage = readJson(path.join(here, "coverage.json"));
@@ -392,6 +392,10 @@ export function generate({ out, catalogFile, appSource = path.join(here, "svelte
 
     const manifest = {
         package: { name: catalog.name, version: catalog.version },
+        // The profile the app is installed with, and what its first page says it is (`data-compat-app`):
+        // compat/run.js reads that from each server it starts, to know the answer is this app's.
+        profile,
+        identity: `${catalog.name}@${catalog.version} ${profile ?? "no profile"}`,
         // One entry for each exported component: its page (none without an example) and the page that draws it.
         components: pages,
         pages: pages.filter((page) => page.route).map((page) => ({ name: page.name, route: page.route })),

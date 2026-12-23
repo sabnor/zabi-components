@@ -5,6 +5,8 @@ import path from "node:path";
 /** What compat/generate-pages.js wrote for the app under test. */
 export interface Manifest {
     package: { name: string; version: string };
+    profile: string | null;
+    identity: string;
     components: { name: string; route: string | null; examples: number; draws: string[]; covered: string | null }[];
     pages: { name: string; route: string }[];
     handWritten: string[];
