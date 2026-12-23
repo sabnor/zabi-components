@@ -164,6 +164,10 @@ function takeSavedFocus(owner?: object | null) {
  * `saveFocus` that had none). If that element has left the document, the
  * element that now has its id takes the focus instead (a dropzone swapped for
  * its Change button, say); with neither, nothing happens.
+ *
+ * While another modal overlay is open on top, focus is not sent behind it:
+ * with focus inside that overlay, or with the saved element outside it,
+ * nothing is focused.
  */
 export function returnFocus(owner?: object | null): void {
     if (typeof document === 'undefined') {
@@ -182,6 +186,15 @@ export function returnFocus(owner?: object | null): void {
               : null;
         if (!el || typeof el.focus !== 'function') {
             return;
+        }
+        // Another modal overlay is still open on top: the user is working
+        // there, and what opened this one is behind it. Focus that is in
+        // that overlay stays where it is, and none is sent out of it.
+        const within = topOpenOverlay(owner)?.panel ?? null;
+        if (within) {
+            const active = document.activeElement;
+            if (active && active !== within && within.contains(active)) return;
+            if (!within.contains(el)) return;
         }
         try {
             el.focus({ preventScroll: true });
@@ -392,7 +405,7 @@ function walkReturnChain(
 }
 
 /** The overlay on top of the ones still open, leaving out the one that is closing. */
-function topOpenOverlay(closing?: HTMLElement | null) {
+function topOpenOverlay(closing?: object | null) {
     const open = overlayStack.filter((entry) => entry.panel !== closing && entry.panel.isConnected);
     return open[open.length - 1] ?? null;
 }

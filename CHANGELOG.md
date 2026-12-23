@@ -347,8 +347,8 @@ component looks, so they are made in 10.0.
 - **Focus after two overlays close at once.** When one handler closed two overlays in the same turn (a
   ConfirmDialog over a Drawer, say), the lower one took the saved focus of the upper one, and its own
   `returnFocus` (a selector, or `false`) was dropped. Each overlay takes back what it saved itself, and the one
-  that was opened first has the last word. An overlay that closes while another stays open on top with focus
-  inside it leaves focus there.
+  that was opened first has the last word. An overlay that closes while another stays open on top leaves focus
+  in the one on top, with or without `returnFocus`: it is not sent to an opener behind the open overlay.
 - **Dropdown `returnFocus` when the chosen item removes the row the menu is in.** The Dropdown is destroyed with
   the row, so nothing restored focus and a `returnFocus` function was never called: focus fell to `<body>`. The
   chain is walked as the Dropdown is destroyed, once the row has left the page. In a sheet, a handler that moved

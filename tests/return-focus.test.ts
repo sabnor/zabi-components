@@ -354,9 +354,14 @@ describe.each([
     });
 });
 
-describe("returnFocus of a dialog that closes under one that stays open", () => {
+describe.each([
+    ["a Modal, before the one that stays", "modal", false],
+    ["a Modal, after the one that stays", "modal", true],
+    ["a Drawer, before the one that stays", "drawer", false],
+    ["a Drawer, after the one that stays", "drawer", true],
+] as const)("returnFocus of a dialog that closes under one that stays open (%s)", (_name, lowerKind, upperFirst) => {
     async function openBoth(props: Record<string, unknown>) {
-        render(ReturnFocusStackedHarness, props as never);
+        render(ReturnFocusStackedHarness, { ...props, lowerKind, upperFirst } as never);
         const openLower = screen.getByTestId("open-lower");
         openLower.focus();
         await fireEvent.click(openLower);
@@ -372,6 +377,7 @@ describe("returnFocus of a dialog that closes under one that stays open", () => 
     it.each([
         ["a selector", "[data-testid=mine]"],
         ["null", null],
+        ["no prop", undefined],
     ])("%s: focus stays on the field the user is in", async (_name, lowerReturnFocus) => {
         await openBoth({ lowerReturnFocus });
         const field = screen.getByTestId("upper-field");
@@ -379,6 +385,44 @@ describe("returnFocus of a dialog that closes under one that stays open", () => 
         await fireEvent.click(screen.getByTestId("do-close-lower"));
         await waitFor(() => expect(screen.queryByRole("dialog", { name: "Lower" })).toBeNull());
         await settle();
+        expect(document.activeElement).toBe(field);
+    });
+
+    it.each([
+        ["a selector", "[data-testid=mine]"],
+        ["null", null],
+        ["no prop", undefined],
+    ])("%s, with focus on nothing: it does not go behind the dialog that stays open", async (_name, lowerReturnFocus) => {
+        await openBoth({ lowerReturnFocus });
+        (document.activeElement as HTMLElement).blur();
+        expect(document.activeElement).toBe(document.body);
+        await fireEvent.click(screen.getByTestId("do-close-lower"));
+        await waitFor(() => expect(screen.queryByRole("dialog", { name: "Lower" })).toBeNull());
+        await settle();
+        const upper = screen.getByRole("dialog", { name: "Upper" });
+        expect(upper.contains(document.activeElement) || document.activeElement === document.body).toBe(true);
+        expect(document.activeElement).not.toBe(screen.getByTestId("open-lower"));
+    });
+
+    it.each([
+        ["a selector", "[data-testid=mine]"],
+        ["null", null],
+        ["no prop", undefined],
+        ["false", false],
+    ])("three stacked, the two under the third close together (%s): focus stays in the third", async (_name, lowerReturnFocus) => {
+        await openBoth({ lowerReturnFocus, three: true });
+        const openThird = screen.getByTestId("open-third");
+        openThird.focus();
+        await fireEvent.click(openThird);
+        await screen.findByRole("dialog", { name: "Third" });
+        await settle();
+        const field = screen.getByTestId("third-field");
+        field.focus();
+        await fireEvent.click(screen.getByTestId("do-close-both"));
+        await waitFor(() => expect(screen.queryByRole("dialog", { name: "Lower" })).toBeNull());
+        await waitFor(() => expect(screen.queryByRole("dialog", { name: "Upper" })).toBeNull());
+        await settle();
+        expect(screen.getByRole("dialog", { name: "Third" })).toBeTruthy();
         expect(document.activeElement).toBe(field);
     });
 });
