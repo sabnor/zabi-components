@@ -155,7 +155,7 @@ describe("the home page on the server", () => {
     it("says its claims in the markup: nothing waits for a script", () => {
         const text = readable_(body);
         for (const claim of [
-            "About 95 components in one npm package",
+            "One npm package.",
             "Three runtime dependencies",
             "declares SvelteKit 2 and 3 as peers",
             "--strict",
@@ -282,5 +282,34 @@ describe("links that stand alone are 44px tall on the site", () => {
     ])("%s", (_name, file, pattern) => {
         const classes = pattern.exec(read(file))?.[1].split(/\s+/) ?? [];
         expect(classes).toEqual(expect.arrayContaining(["inline-flex", "min-h-11", "items-center"]));
+    });
+});
+
+describe("claims the page backs", () => {
+    it("names SvelteKit 2 in the badge, and says of 3 only that the peer range declares it", () => {
+        const text = readable_(body);
+        // The badge row: SvelteKit 2 stands between the Svelte badge and the Tailwind one, with no "and 3".
+        expect(text.replace(/\s+/g, " ")).toMatch(/Svelte 5\.43\.8 or newer\s+SvelteKit 2\s+Tailwind CSS 4/);
+        expect(text).toContain("declares SvelteKit 2 and 3 as peers");
+    });
+
+    it("gives no count of components in the hero or the description", () => {
+        expect(readable_(head)).not.toMatch(/\b(about|over|more than)\s+\d+\b/i);
+        expect(readable_(body)).not.toContain("About 95");
+    });
+
+    it("counts the new components it shows, and the count is the list", () => {
+        expect(content.newComponents).toHaveLength(10);
+        expect(readable_(body)).toContain(`Ten components from the ${content.NEW_RELEASE} releases`);
+    });
+
+    it("says of right-to-left what the browser tests back, and of labels what the markup does", () => {
+        const limit = content.limits.find((item) => item.title.startsWith("Right-to-left"))!;
+        expect(limit.title).toBe("Right-to-left is partly checked");
+        for (const spec of ["playwright/stepper-vertical-links.spec.ts", "playwright/charts-additions.spec.ts"]) {
+            expect(fs.readFileSync(path.join(root, spec), "utf-8"), spec).toMatch(/rtl/);
+        }
+        const labels = content.guarantees.find((item) => item.title === "Labels and messages")!;
+        expect(labels.body).not.toMatch(/screen readers? read/i);
     });
 });

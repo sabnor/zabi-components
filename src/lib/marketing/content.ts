@@ -22,12 +22,6 @@ export const STORYBOOK_URL = "/storybook/index.html";
 
 /** The site's one line about the library: the home page headline, the footer and the sharing image. */
 export const TAGLINE = "Svelte components built for phone screens, with checks you can run.";
-/**
- * How many components there are, as the site says it. The export list and
- * the catalog count different things, so the figure is rounded on purpose.
- */
-export const ABOUT_COUNT = "about 95";
-
 /** A file in the repository, as a link to GitHub. */
 export const repoFile = (file: string) => `${GITHUB_URL}/blob/main/${file}`;
 /** A folder in the repository, as a link to GitHub. */
@@ -232,15 +226,15 @@ export const limits: Guarantee[] = [
         body: "The checks are automated. Nobody has gone through the components with a screen reader or on a physical phone, and nobody outside the project has reviewed them.",
     },
     {
-        title: "Right-to-left is not checked",
-        body: "Some styles use logical properties and others still use left and right. No component has been checked in a right-to-left layout.",
+        title: "Right-to-left is partly checked",
+        body: 'Browser tests run some components under dir="rtl", among them Stepper and the charts. Most have not been checked, and some styles still use left and right.',
     },
 ];
 
 export const guarantees: Guarantee[] = [
     {
         title: "Labels and messages",
-        body: "Input, Textarea and Select connect labels, hints and errors to the control, so screen readers read them together.",
+        body: "Input, Textarea and Select connect labels, hints and errors to the control in the markup (`for`, `aria-describedby`).",
     },
     {
         title: "Keyboard",

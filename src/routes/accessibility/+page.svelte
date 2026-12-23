@@ -73,7 +73,7 @@
                 Accessibility test results
             </h1>
             <p class="mt-6 text-lg leading-8 text-description sm:text-xl sm:leading-9" data-zabi-entrance="rise" style="--zabi-reveal-index: 1">
-                What is tested, what the tests found and what nobody has tested yet.
+                What is tested, what the tests found and what nobody has tested.
                 The tables are generated from the test results in the repository.
             </p>
         </header>

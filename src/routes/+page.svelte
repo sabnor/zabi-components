@@ -21,7 +21,6 @@
     import Heading from "../components/atoms/Heading.svelte";
     import Text from "../components/atoms/Text.svelte";
     import {
-        ABOUT_COUNT,
         CHANGELOG_URL,
         DEPENDENCIES_COMMAND,
         INSTALL_COMMAND,
@@ -51,9 +50,6 @@
         VERSIONING_POLICY_URL,
     } from "$lib/marketing/v10-links";
 
-    /** "About 95" where it opens a sentence. */
-    const aboutCount = ABOUT_COUNT.charAt(0).toUpperCase() + ABOUT_COUNT.slice(1);
-
     /** One gutter for every band of the page; Container gives the first two steps. */
     const gutter = "lg:px-8";
     const band = "py-16 lg:py-24";
@@ -62,7 +58,7 @@
 <Seo
     library
     title="Zabi Components: Svelte components built for phone screens"
-    description={`${aboutCount} Svelte components for SvelteKit apps used on phones: 44px touch targets, replaceable built-in words and a theme generator that checks contrast.`}
+    description="Svelte components for SvelteKit apps used on phones: 44px touch targets, replaceable built-in words and a theme generator that checks contrast."
 />
 
 <svelte:head>
@@ -137,7 +133,7 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                         data-zabi-entrance="rise"
                         style="--zabi-reveal-index: 1"
                     >
-                        {aboutCount} components in one npm package. Touch targets are at least 44px on
+                        One npm package. Touch targets are at least 44px on
                         touch screens, with the few exceptions listed in a test, the built-in words can
                         be replaced from one place, and the theme generator can fail your build when a
                         text and background pair is below WCAG AA.
@@ -162,7 +158,7 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                         <li><Badge variant="neutral">MIT license</Badge></li>
                         <li><Badge variant="neutral">3 runtime dependencies</Badge></li>
                         <li><Badge variant="neutral">Svelte 5.43.8 or newer</Badge></li>
-                        <li><Badge variant="neutral">SvelteKit 2 and 3</Badge></li>
+                        <li><Badge variant="neutral">SvelteKit 2</Badge></li>
                         <li><Badge variant="neutral">Tailwind CSS 4 or the built CSS file</Badge></li>
                     </ul>
                 </div>
@@ -343,10 +339,10 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                         The automated and keyboard results are one page with a row for each component:
                         what axe found on its examples in light and dark, and whether a test presses keys
                         on it. A rule that fails or is left out is listed, and a component with no keyboard
-                        test says "No test". Nobody has yet gone through the components with a screen reader
+                        test says "No test". Nobody has gone through the components with a screen reader
                         or on a physical phone, and every row says so.
                     {:else}
-                        The checks behind these are automated. Nobody has yet gone through the components
+                        The checks behind these are automated. Nobody has gone through the components
                         with a screen reader or on a physical phone.
                     {/if}
                 </Text>
@@ -433,7 +429,7 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                             {@render out(CHANGELOG_URL, "Changelog")}
                         </div>
                         <Text size="lg" tone="description" class="mt-4 max-w-lg">
-                            The newest components, from the {NEW_RELEASE} releases. Try four of them here;
+                            Ten components from the {NEW_RELEASE} releases. Try four of them here;
                             each one has a page with examples, the import line and its props.
                         </Text>
                     </div>
