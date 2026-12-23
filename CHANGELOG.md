@@ -607,6 +607,9 @@ component looks, so they are made in 10.0.
   `validation` on Form, `onTabChange` and a `content` key on Tabs, `showLineNumbers` on CodeBlock, and the removed
   `onSearchClick` on SidebarNavigation. They show the real props now (`onsubmit`, children, `bind:activeTab`,
   `showCopyButton`, `onsearchclick`). SidebarAccountPanel's `themeModes` names its callbacks as they are spelled.
+- The home page section on what is new is "Added in 10.0": MonthField, CheckboxGroup, the vertical Stepper with
+  link steps and Modal `presentation="auto"` work in its tiles, and the other additions link to their pages. On
+  `/components`, "New in 10.0" lists MonthField and CheckboxGroup, the two components this release adds.
 
 ### Known limits
 

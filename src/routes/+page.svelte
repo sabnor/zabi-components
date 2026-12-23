@@ -32,7 +32,7 @@
         guarantees,
         layers,
         limits,
-        newComponents,
+        newAdditions,
         phoneBehaviours,
         quickStart,
         repoFile,
@@ -419,8 +419,8 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
             </Container>
         </section>
 
-        <!-- Added in an earlier release line, still the newest components. Left out when the catalog holds none of them. -->
-        {#if newComponents.length > 0}
+        <!-- What the current release line added. Left out when the catalog holds none of it. -->
+        {#if newAdditions.length > 0}
             <section class="border-t border-border" aria-labelledby="new-title">
                 <Container class="{band} {gutter}">
                     <div data-zabi-reveal="rise">
@@ -429,12 +429,13 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                             {@render out(CHANGELOG_URL, "Changelog")}
                         </div>
                         <Text size="lg" tone="description" class="mt-4 max-w-lg">
-                            Ten components from the {NEW_RELEASE} releases. Try four of them here;
-                            each one has a page with examples, the import line and its props.
+                            MonthField and CheckboxGroup are new components. Stepper, Modal and
+                            others took new props. Try them here; each one has a page with
+                            examples, the import line and its props.
                         </Text>
                     </div>
                     <div class="mt-8 sm:mt-10">
-                        <NewBento components={newComponents} />
+                        <NewBento additions={newAdditions} />
                     </div>
                 </Container>
             </section>

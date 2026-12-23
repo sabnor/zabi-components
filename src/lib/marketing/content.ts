@@ -132,24 +132,31 @@ export const componentCount = layers.reduce(
 );
 
 /** The release line the "new" markers refer to, as it is written on the site. */
-export const NEW_RELEASE = "9.1";
+export const NEW_RELEASE = "10.0";
 
 /**
  * Components added in the NEW_RELEASE line, in the order the site lists them.
  * A name that is not in the catalog yet is left out everywhere, so one can be
  * written here before its page exists and shows up the day it does.
  */
-const NEW_COMPONENT_NAMES = [
-    "FileUpload",
-    "NumberField",
-    "DateRangeField",
-    "MultiSelect",
-    "Pagination",
-    "Breadcrumbs",
-    "TableSortHeader",
-    "TableSelectAll",
-    "TableRowSelect",
-    "TableBulkBar",
+const NEW_COMPONENT_NAMES = ["MonthField", "CheckboxGroup"];
+
+/**
+ * What the home page shows of NEW_RELEASE: the components above, and the
+ * components that were there before and took something new. Each `added` is
+ * what the changelog of that release says the component got.
+ */
+const ADDITIONS: { name: string; added: string }[] = [
+    { name: "MonthField", added: "A component for a month and a year" },
+    { name: "CheckboxGroup", added: "A component for checkboxes under one legend" },
+    { name: "Stepper", added: "A vertical layout, and steps that are links" },
+    { name: "Modal", added: "presentation: a sheet on a phone, a dialog elsewhere" },
+    { name: "LineChart", added: "A reference line, a dashed series, a text on a point" },
+    { name: "BarChart", added: "Lying bars, a baseline, a second value per bar" },
+    { name: "Textarea", added: "Sizes sm, md and lg, as on Input" },
+    { name: "Dropdown", added: "onclose with the reason, and returnFocus" },
+    { name: "SlideUp", added: "onclose with the reason, and portal" },
+    { name: "BottomSheet", added: "titleContent and showClose" },
 ];
 
 export interface CatalogEntry {
@@ -177,6 +184,18 @@ export const catalogEntries: CatalogEntry[] = layers.flatMap((layer) =>
 export const newComponents: CatalogEntry[] = NEW_COMPONENT_NAMES.flatMap(
     (name) => catalogEntries.find((entry) => entry.name === name) ?? [],
 );
+
+export interface Addition {
+    entry: CatalogEntry;
+    /** What the component got in NEW_RELEASE, in a few words. */
+    added: string;
+}
+
+/** The additions of NEW_RELEASE that have a page to link to, in the order the home page shows them. */
+export const newAdditions: Addition[] = ADDITIONS.flatMap(({ name, added }) => {
+    const entry = catalogEntries.find((candidate) => candidate.name === name);
+    return entry ? [{ entry, added }] : [];
+});
 
 export interface Guarantee {
     title: string;

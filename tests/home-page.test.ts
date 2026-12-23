@@ -298,9 +298,21 @@ describe("claims the page backs", () => {
         expect(readable_(body)).not.toContain("About 95");
     });
 
-    it("counts the new components it shows, and the count is the list", () => {
-        expect(content.newComponents).toHaveLength(10);
-        expect(readable_(body)).toContain(`Ten components from the ${content.NEW_RELEASE} releases`);
+    it("says what the current release added, under its number, and counts nothing", () => {
+        expect(content.NEW_RELEASE).toBe(pkg.version.split(".").slice(0, 2).join("."));
+        const text = readable_(body).replace(/\s+/g, " ");
+        expect(text).toContain(`Added in ${content.NEW_RELEASE}`);
+        expect(text).not.toContain("Added in 9.1");
+        const section = body.slice(body.indexOf('aria-labelledby="new-title"'), body.indexOf('aria-labelledby="limits-title"'));
+        expect(readable_(section)).not.toMatch(/\b(two|three|four|five|six|seven|eight|nine|ten|\d+) (new )?(components|additions|props)\b/i);
+        // Every addition links to the page of its component, and each of the four it shows working is there.
+        for (const { entry } of content.newAdditions) {
+            expect(section, entry.name).toContain(`href="/components/${entry.name}"`);
+        }
+        const names = content.newAdditions.map(({ entry }) => entry.name);
+        expect(names).toEqual(expect.arrayContaining(["MonthField", "CheckboxGroup", "Stepper", "Modal"]));
+        // What the catalog marks as new is what the changelog of this release calls a new component.
+        expect(content.newComponents.map((entry) => entry.name)).toEqual(["MonthField", "CheckboxGroup"]);
     });
 
     it("says of right-to-left what the browser tests back, and of labels what the markup does", () => {
