@@ -19,7 +19,7 @@ Requires **Svelte ≥ 5.43.8**. Components are written with runes and take DOM-s
 npm install zabi-components
 ```
 
-Svelte `^5.43.8` is required; a SvelteKit app usually has it already. If your app needs SvelteKit too: `npm install zabi-components @sveltejs/kit`. The peer range allows SvelteKit 2 and 3. The checks and tests here run on SvelteKit 3 only; the changelog says what was tried on SvelteKit 2 when the tools moved. The package is Svelte-only (the unmaintained `zabi-components/react` export was removed in 8.0.0).
+Svelte `^5.43.8` is required; a SvelteKit app usually has it already. If your app needs SvelteKit too: `npm install zabi-components @sveltejs/kit`. The peer range allows SvelteKit 2 and 3. The browser tests and the accessibility scan run on SvelteKit 3. On SvelteKit 2, before a release, the packed package is installed in a SvelteKit 2 app at the lowest versions the peer ranges allow (SvelteKit 2.0.0, Svelte 5.43.8) and at the newest SvelteKit 2: every component's docs examples are type-checked, rendered on the server and hydrated, and navigation, form actions and overlays are tried in a browser. The changelog and [RELEASING.md](https://github.com/sabnor/zabi-components/blob/main/RELEASING.md) in the repository list what that covers and what it does not. The package is Svelte-only (the unmaintained `zabi-components/react` export was removed in 8.0.0).
 
 **Icons.** The library uses [`@lucide/svelte`](https://lucide.dev) for its own icons and re-exports only the dozen it needs. For your own tab, navigation and action icons, install it in your app at a version inside the range the library depends on (any 0.x from 0.544), so both use one copy:
 
@@ -701,6 +701,7 @@ When the data arrives `Pagination` announces "Page 3 of 10" once, so the two rea
 | Design system | `npm run check:design` | Ramp lightness, WCAG AA on every rendered pair, the focus ring at 3:1, interaction fills and hover tints that read on their surface, control geometry, token violations (raw palette classes, off-scale shadows, half-step spacing), and state variants that cannot win |
 | Theme output | `npm run test:themes` | Built CSS is reproducible and matches the frozen hashes |
 | Codemod | `npm run test:codemod` | `zabi-codemod` as it ships: every rename, what it leaves alone, what it reports, exit codes |
+| SvelteKit 2 | `npm run test:compat` | The packed package in a SvelteKit 2 app, at the lowest allowed versions and at the newest SvelteKit 2: type check, server rendering and hydration of every component's examples, and navigation, forms and overlays in a browser |
 
 There is no CI: every gate runs locally, and releases are published by hand. See
 [RELEASING.md](https://github.com/sabnor/zabi-components/blob/main/RELEASING.md) in the repository for the order to run them in.

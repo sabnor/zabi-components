@@ -45,13 +45,41 @@ Whenever token or CSS import API surface changes, include:
 
 ## [Unreleased]
 
+### Fixed
+
+- **Select and SidebarShell render on the server on Svelte 5.43.8 to 5.51.** Both read a `$derived` that was
+  declared further down, and on the server those versions work a derived out where it is declared: the page
+  answered 500 with "Cannot access 'isEmpty' before initialization" (`asDrawer` for SidebarShell). Svelte 5.52 and
+  later were not affected. A test now reads every component for a derived that reads a later declaration.
+- **Select with `bind:value` and nothing chosen hydrates under `@sveltejs/vite-plugin-svelte` 3**, the version
+  SvelteKit 2.0 to 2.4 require. With `vitePreprocess()` there, the page threw `props_invalid_value` while it
+  hydrated and nothing on it answered. The prop was declared `$bindable(undefined)`; it is `$bindable()`.
+
+### Known limits
+
+- **What is checked on SvelteKit 2.** `npm run test:compat` installs the packed package in a SvelteKit 2 app, at
+  the lowest versions the peer ranges allow (SvelteKit 2.0.0, Svelte 5.43.8, Vite 5) and at the newest SvelteKit 2
+  with the newest Svelte. There, every exported component's docs examples are type-checked, rendered on the server
+  and hydrated, with no console error, hydration warning or failed request; and Pagination with `href`, overlays
+  across a navigation, form actions with and without `use:enhance`, links inside components and AppNavigation are
+  tried in Chromium. The Playwright suite and the axe scan run on SvelteKit 3 only, so keyboard handling, layout,
+  themes and accessibility rules are not checked on SvelteKit 2. RELEASING.md has the whole list.
+- **Compiler warnings in `vite dev` with `@sveltejs/vite-plugin-svelte` 3.** With `vitePreprocess()`, that version
+  runs the package's scripts through esbuild, which drops comments, and three `svelte-ignore` comments with them:
+  the dev server then prints `state_referenced_locally` for NumberField and `non_reactive_update` for Pagination
+  and Breadcrumbs. Nothing differs at run time, and vite-plugin-svelte 4 and later do not do this.
+
 ### Development
 
-- The checks and tests now run on SvelteKit 3 only (3.7, with Vite 8 and TypeScript 6): the development tools
-  moved there to clear the SvelteKit advisories `npm audit` reported, and no patched 2.x exists. The package and
-  its peer range (`^2.0.0 || ^3.0.0`) are unchanged. On SvelteKit 2 one thing was tried, once, for
-  this change: the packed tarball in a new app on 2.47.2, which type-checked, built and prerendered. Nothing in
-  the release steps repeats it.
+- **A SvelteKit 2 gate: `npm run test:compat`** (RELEASING.md § 1). It builds and packs the package, installs the
+  tarball in the app in `compat/sveltekit-2` once per profile of `compat/profiles.json` (`floor` and
+  `kit2-latest`), and runs `svelte-check`, a prerendering build, the built app in Chromium and `vite dev`. The
+  app's pages are the docs site's live examples, copied on every run with their imports rewritten to the package;
+  a component without a page fails the run, and `tests/compat-coverage.test.ts` says so earlier. The folder is
+  not in the published package.
+- The checks and tests run on SvelteKit 3 (3.7, with Vite 8 and TypeScript 6), except for that gate: the
+  development tools moved there to clear the SvelteKit advisories `npm audit` reported, and no patched 2.x
+  exists. The package and its peer range (`^2.0.0 || ^3.0.0`) are unchanged.
 - SvelteKit 3.7 (was 2.70), with what it requires: Vite 8, TypeScript 6, `@sveltejs/vite-plugin-svelte` 7,
   `@sveltejs/adapter-auto` 10, and Node 22.17 or newer to build the site. `@sveltejs/package` 3 and `svelte-check`
   4.8 come with them. This clears the four `@sveltejs/kit` advisories; `npm audit` now reports none. SvelteKit 3
@@ -676,10 +704,9 @@ component looks, so they are made in 10.0.
 - Four findings of the review in a browser are not changed in 10.0: Modal's close button is 32px with a mouse;
   the overlays do not set `inert` on the page behind them (focus is kept inside by the Tab cycle); the height of
   DateField's sheet on a laptop screen; and the contrast of a field's border in the dark theme, which is a token.
-- The peer range for `@sveltejs/kit` is `^2.0.0 || ^3.0.0`. The checks and tests of this release run on SvelteKit
-  2 (2.47 and later). On SvelteKit 3 (3.7) two things were run and nothing else: Pagination's browser tests
-  (`playwright/pagination.spec.ts`), and a new app that imports eight components from the packed tarball, which
-  type-checked, built and prerendered. The same app was built on SvelteKit 2.47.2 with Svelte 5.43.8.
+- The peer range for `@sveltejs/kit` is `^2.0.0 || ^3.0.0`. The checks, the browser tests and the axe scan run on
+  SvelteKit 3. On SvelteKit 2 the packed package is checked by `npm run test:compat`; "Known limits" under
+  Unreleased, above, says what that covers.
 - While developing on SvelteKit 3, the console shows a `link_option_replaced` warning for `Pagination` with `href`:
   the `<nav>` carries `data-sveltekit-keepfocus`, which SvelteKit 2 needs and SvelteKit 3 no longer reads. Nothing
   is wrong, the component keeps focus itself there (see Fixed), and a production build says nothing. The
