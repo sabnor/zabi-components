@@ -4,13 +4,19 @@
 and seven props of SidebarFooter and SidebarNavigation that belonged to rows the footer does not
 draw. It also changes the markup of a few components where an accessibility scan showed it was wrong. No token,
 no string key and no existing `exports` path changes; `exports` paths and string keys are added. A page that already
-uses the new names looks in 10.0 as it did in 9.2.0, with two exceptions: a sidebar with `showProfile={false}` no
+uses the new names looks in 10.0 as it did in 9.2.0, with these exceptions: a sidebar with `showProfile={false}` no
 longer draws an empty footer (see
-[SidebarFooter and SidebarNavigation](#sidebarfooter-and-sidebarnavigation-have-no-sign-out-or-theme-props)), and a
+[SidebarFooter and SidebarNavigation](#sidebarfooter-and-sidebarnavigation-have-no-sign-out-or-theme-props)), a
 Textarea that passes `size="sm"` or `size="lg"`, which did nothing in 9, is drawn smaller or larger (see
-[Textarea](#textarea-size-changes-the-field)). Two changes are not renames and have no 9.2.0 step: SlideUp's
-`onclick` is `onclose` ([SlideUp](#slideup-onclick-is-now-onclose)) and Modal is rendered in `document.body`
-([Modal](#modal-is-rendered-in-documentbody)).
+[Textarea](#textarea-size-changes-the-field)), and a few components look different with no prop changed (see
+[What looks different](#what-looks-different)).
+
+Four changes were not deprecated in 9.x first: SlideUp's `onclick` is `onclose`
+([SlideUp](#slideup-onclick-is-now-onclose)), Modal and SlideUp are rendered in `document.body`
+([Modal and SlideUp](#modal-and-slideup-are-rendered-in-documentbody)), the seven sign-out and theme props of the
+sidebar are gone, and Textarea `size` changes the field. The first two have no 9.2.0 step: 9.2.0 has no `onclose`
+on SlideUp and no `portal` on it, so they are done after the upgrade. The other two can be done on 9.2.0: remove
+the props.
 What can break without a prop being renamed is a test or a stylesheet of your own that finds a component by its
 role or its accessible name: see [Markup and accessible names](#markup-and-accessible-names). The codemod cannot
 see those, and they cannot be done on 9.2.0 first.
@@ -24,13 +30,21 @@ order to do it in.
 npm install zabi-components@9.2.0                      # 1. the last 9.x: both names work
 npx -p zabi-components@10 zabi-codemod v10 src --dry   # 2. see what would change
 npx -p zabi-components@10 zabi-codemod v10 src         # 3. change it
-# 4. fix the lines it marked `!`, and read the ones it marked `?`
+# 4. fix the lines it marked `!`, except SlideUp `onclick`, and read the ones it marked `?`
 npm run check && npm test                              # 5. your own checks, still on 9.2.0
 npm install zabi-components@10                         # 6. upgrade
 ```
 
-Then, on 10.0 and by hand: run your browser tests and fix the ones that looked for a role or a name that changed
-([Markup and accessible names](#markup-and-accessible-names)).
+Then, on 10.0 and by hand:
+
+7. Change each SlideUp `onclick` to `onclose` ([SlideUp](#slideup-onclick-is-now-onclose)). It could not be done
+   in step 4: 9.2.0 has no `onclose` on SlideUp.
+8. Go through the checks for a Modal or a SlideUp that is now rendered in `document.body`
+   ([Modal and SlideUp](#modal-and-slideup-are-rendered-in-documentbody)).
+9. Run your browser tests and fix the ones that looked for a role or a name that changed
+   ([Markup and accessible names](#markup-and-accessible-names)), and look at a long Modal and a Textarea
+   ([What looks different](#what-looks-different)).
+10. Run the checks again: `npx zabi-codemod v10 src --check && npm run check && npm test`.
 
 ## Do it on 9.2.0 first
 
@@ -39,9 +53,10 @@ changes:
 
 1. On 9.2.0, move to the new names. Your tests run against the version you already trust, and a failure can only
    come from the rename.
-2. Upgrade to 10.0. Nothing in your app's source changes in this step. A test that finds a date control, a tab
-   list or an ActionPanel by its role or name may need a change: see
-   [Markup and accessible names](#markup-and-accessible-names).
+2. Upgrade to 10.0. The renames are done, so what is left in your app's source is what 9.2.0 had no way to do:
+   SlideUp `onclick` becomes `onclose`, and a Modal or SlideUp that depends on its place in the document gets
+   `portal={false}` or the change it needs. A test that finds a date control, a tab list or an ActionPanel by its
+   role or name may need a change: see [Markup and accessible names](#markup-and-accessible-names).
 
 On 9.1.0 or earlier, upgrade to 9.2.0 before you run the codemod. Some of the new names (`aria-label` as a prop of
 its own, `open` on every overlay) came in 9.2.0 and do nothing in earlier versions. Read the
@@ -111,14 +126,11 @@ code.
   object carries. Look at where it is built.
 - **Textarea `size`.** It did nothing in 9 and works in 10: see [Textarea](#textarea-size-changes-the-field).
 
-### What it cannot detect
-
-- **Modal is rendered in `document.body` by default.** Nothing in the source says whether a modal depends on its
-  place in the document, so the codemod neither changes nor reports it: see
-  [Modal is rendered in document.body](#modal-is-rendered-in-documentbody).
-
 ### What it does not see
 
+- **Modal and SlideUp are rendered in `document.body` by default.** Nothing in the source says whether one depends
+  on its place in the document, so the codemod neither changes nor reports it: see
+  [Modal and SlideUp are rendered in document.body](#modal-and-slideup-are-rendered-in-documentbody).
 - A component it cannot follow to the import: one passed around in a variable, or re-exported from a file of your
   own (use `--from` for that).
 - A props object built somewhere else and passed on: `rerender({ isOpen: true })`, a function that returns props.
@@ -292,7 +304,8 @@ with the reason and no event.
 <Modal bind:open={isOpen} onclose={({ reason }) => track('modal closed', reason)} />
 ```
 
-`reason` is `"escape"`, `"backdrop"` or `"close-button"`. A handler that took no argument needs only the new name.
+`reason` is `"escape"`, `"backdrop"` or `"close-button"`, and `"swipe"` when the Modal is shown as a sheet
+(`presentation="sheet"`, or `"auto"` on a phone). A handler that took no argument needs only the new name.
 In 10.0 an `onclick` still passed to Modal is not called at all.
 
 ### SlideUp `onclick` is now `onclose`
@@ -314,14 +327,15 @@ no argument needs only the new name. In 10.0 an `onclick` still passed to SlideU
 not put on the sheet as a click handler. `onclick` on SlideUp was not deprecated in 9.x, so this is the first you
 hear of it: `svelte-check`, a dev build and the codemod all report it.
 
-### Modal is rendered in `document.body`
+### Modal and SlideUp are rendered in `document.body`
 
-By hand, and only if it applies to you. The codemod cannot detect it. Modal's `portal` is `true` by default in
-10.0, as it already was on Drawer, BottomSheet, PhotoViewer and ConfirmDialog; in 9 it was `false` and the dialog
-was rendered where it was written.
+By hand, and only if it applies to you. The codemod cannot detect it. `portal` is `true` by default on Modal and
+on SlideUp in 10.0, as it already was on Drawer, BottomSheet, PhotoViewer and ConfirmDialog. In 9 Modal's was
+`false`, and SlideUp had no `portal` at all: both were rendered where they were written. It cannot be tried on
+9.2.0 for SlideUp, which has no such prop there.
 
-Nothing to do when the theme class or `data-theme` is on `<html>` or `<body>` and nothing reaches the dialog
-through its parent. Check these three:
+Nothing to do when the theme class or `data-theme` is on `<html>` or `<body>` and nothing reaches the overlay
+through its parent. Check these six:
 
 - **A theme set below `<html>`.** A `.dark` class, `data-theme` or `zabi-theme-scope` on a wrapper does not reach
   a dialog in `<body>`. Move it to `<html>`, or keep the dialog inside the wrapper:
@@ -329,15 +343,35 @@ through its parent. Check these three:
   ```svelte
   <!-- 10: rendered where it is written, as in 9 -->
   <Modal bind:open={isOpen} title="Edit trip" portal={false}>…</Modal>
+  <SlideUp bind:open={isOpen} title="Filters" portal={false}>…</SlideUp>
   ```
 
+- **A `lang` or `dir` set below `<html>`.** It does not reach the overlay either. Put it on `<html>`, pass it to
+  the Modal (other attributes land on the panel), or use `portal={false}`.
+- **A `<form>` wrapped around the Modal or SlideUp.** The fields and the submit button inside the overlay are no
+  longer inside that form, so Enter and the button submit nothing and the fields are not in its data. Move the
+  `<form>` inside the overlay, or give the fields and the button the `form` attribute with the id of the form, or
+  use `portal={false}`:
+
+  ```svelte
+  <!-- 9: worked, because the dialog was inside the form -->
+  <form method="POST"><Modal bind:open={isOpen} title="Rename">…<button>Save</button></Modal></form>
+
+  <!-- 10: the form inside -->
+  <Modal bind:open={isOpen} title="Rename"><form method="POST">…<button>Save</button></form></Modal>
+  ```
+
+- **An event handler on an ancestor that relied on bubbling.** A `click`, `keydown`, `submit` or `change` from
+  inside the overlay no longer reaches a listener on a wrapper around it (a click-outside handler, a shortcut on
+  the page, a delegated handler on a list). Put the handler on something inside the overlay, or on `document`.
+  Svelte context, snippets and bindings are not affected: they follow the component tree.
 - **CSS that finds the dialog through an ancestor**, such as `.settings [role="dialog"]`. Pass `class` to the
-  Modal (it lands on the panel), or use `portal={false}`.
+  Modal or SlideUp (it lands on the panel), or use `portal={false}`.
 - **Tests that look inside the render container**: `container.querySelector('[role="dialog"]')`,
   `within(container).getByRole("dialog")`. The dialog is in `document.body` now: use `screen.getByRole("dialog")`.
 
-The server renders an open modal in place and the browser moves it on mount, so server rendering needs nothing.
-`portal={false}` is not deprecated.
+The server renders an open Modal or SlideUp in place and the browser moves it on mount, so server rendering needs
+nothing. `portal={false}` is not deprecated.
 
 ### Textarea `size` changes the field
 
@@ -357,6 +391,23 @@ In 10 it works as on Input: `sm` and `lg` change the padding and the text size. 
 ```
 
 The height comes from `rows`, or from `autogrow` with `maxRows`, at every size.
+
+### What looks different
+
+By hand, and only to look: no prop changed. 10.x promises no further change to how a component looks, so these
+are made in 10.0.
+
+- **A Modal with more content than fits.** As a dialog, the content now scrolls between the header and the footer,
+  which stay where they are. In 9 the whole dialog scrolled, and the title, the close button and the footer went
+  with it. A Modal that fits is unchanged. CSS of your own that set a height or `overflow` on the inside of the
+  dialog may need a look.
+- **Textarea.** On a touch screen a one-row field is at least 44px tall at `md` as well (it was 42px). The label is 8px above the field and the hint, the message and the count 8px below it, as on Input;
+  both were 4px. With `autogrow`, the least and greatest heights are no longer inline `min-height` and
+  `max-height` but the custom properties `--zabi-textarea-min` and `--zabi-textarea-max`, read by classes: CSS or
+  a test that read `style.minHeight` reads the property instead.
+- **A required RadioGroup** has the asterisk of a required Input after its legend.
+- **A `readonly` DateField or TimeField** (with `locale` or `picker="library"`) no longer has the pointer cursor
+  or the hover fill, and says `aria-readonly`.
 
 ### Types
 
@@ -413,7 +464,9 @@ also pass `controls` (the id of what it opened) while it is open.
 ```
 
 `getByRole("tablist")` still finds one element, the inner one, whose size is the tabs' own. The tabs, the keys and
-focus are unchanged.
+focus are unchanged. Only the selected tab has `aria-controls`: the panels of the other tabs are not in the
+page, so there is nothing for them to point at. A test that read `aria-controls` from a tab that is not selected
+finds none.
 
 **ActionPanel has no default `aria-label`.** It was "Open " and the title with `href`, and the title without. The
 link or button is now named by what it shows: title, description and badge.
