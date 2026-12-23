@@ -164,7 +164,18 @@
     const heldBack = $derived(
         full && !disabled && options.some((option) => !isChecked(option) && !option.disabled),
     );
-    const maxText = $derived(heldBack && most !== undefined ? text.maxHint(most) : "");
+    /**
+     * The sentence, whatever the caller passed: `maxHint` is typed as a
+     * function of the limit, but a JSON locale file or a JavaScript caller
+     * can pass a plain sentence, `""` or `null`. A string is shown as it is;
+     * anything else that is not a function says nothing.
+     */
+    function maxHintFor(limit: number): string {
+        const words: unknown = text.maxHint;
+        if (typeof words === "function") return words(limit) ?? "";
+        return typeof words === "string" ? words : "";
+    }
+    const maxText = $derived(heldBack && most !== undefined ? maxHintFor(most) : "");
     const hintShown = $derived([hint, maxText].filter(Boolean).join(" "));
 
     const status = $derived(fieldMessageState({ hint: hintShown, error }));

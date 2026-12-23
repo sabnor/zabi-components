@@ -396,4 +396,22 @@ describe("CheckboxGroup: why the rest are disabled at max", () => {
         render(CheckboxGroup, { props: { legend: "Letters", options, max: 1, value: ["a"], strings: { maxHint: () => "" } } });
         expect(screen.getByRole("group", { name: "Letters" }).hasAttribute("aria-describedby")).toBe(false);
     });
+
+    it("a sentence that is not a function (a JSON locale, a JavaScript caller) is shown as it is, and does not throw", () => {
+        const withHint = (maxHint: unknown) => {
+            cleanup();
+            render(CheckboxGroup, {
+                props: { legend: "Letters", options, max: 1, value: ["a"], strings: { maxHint } as never },
+            });
+            return screen.getByRole("group", { name: "Letters" });
+        };
+        expect(hintOf(withHint("Högst en."))).toEqual(["Högst en."]);
+        // Nothing to say: no hint, and nothing for the group to be described by.
+        expect(withHint("").hasAttribute("aria-describedby")).toBe(false);
+        // `null` is no sentence either. It never reaches the page as "null".
+        const withNull = withHint(null);
+        expect(withNull.textContent).not.toContain("null");
+        // The boxes still work: the limit holds, whatever the words are.
+        expect((screen.getByRole("checkbox", { name: "Beta" }) as HTMLInputElement).disabled).toBe(true);
+    });
 });
