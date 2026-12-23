@@ -53,7 +53,7 @@
     <title>Modal overlays lab</title>
 </svelte:head>
 
-<main class="mx-auto max-w-xl space-y-6 p-4">
+<main class="mx-auto max-w-lg space-y-6 p-4">
     <h1 id="trips-heading" tabindex="-1" class="text-xl font-semibold text-headline">Trips</h1>
 
     <ul class="m-0 list-none space-y-2 p-0" data-testid="trips">

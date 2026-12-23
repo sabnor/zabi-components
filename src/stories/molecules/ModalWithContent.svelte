@@ -1,4 +1,5 @@
 <script lang="ts">
+    import type { ReturnFocusTarget } from "../../components/util/focus-utils.js";
     import { untrack } from 'svelte';
     import Modal from '../../components/molecules/Modal.svelte';
     import Button from '../../components/atoms/Button.svelte';
@@ -12,7 +13,7 @@
         dismissible?: boolean;
         fullScreen?: boolean | 'mobile';
         presentation?: 'auto' | 'dialog' | 'sheet';
-        returnFocus?: string;
+        returnFocus?: ReturnFocusTarget;
     }
 
     let {
