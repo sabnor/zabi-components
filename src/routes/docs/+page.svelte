@@ -357,7 +357,8 @@ import { MapView } from "zabi-components/map";`;
                     </p>
                     <p class="mt-4 max-w-3xl text-base leading-7 text-description">
                         Coming from 9? Version 10 removes the prop names that 9.2.0 deprecated.
-                        <code class={inlineCode}>{CODEMOD_COMMAND}</code> rewrites them,
+                        <!-- Longer than a phone is wide: this one may break, the others stay on a line. -->
+                        <code class="rounded bg-card px-2 py-0.5 text-[0.9em] text-headline box-decoration-clone">{CODEMOD_COMMAND}</code> rewrites them,
                         and the
                         <a
                             href={MIGRATING_URL}
