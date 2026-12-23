@@ -66,7 +66,7 @@ const CACHE = { ttlMs: 300_000, cacheScope: 'public' };
  * @param {object} docs
  * @param {{ kind: 'project' | 'own' | 'flag', path?: string, cwd?: string, installedWithoutDocs?: string }} source
  */
-function whoseDocs(docs, source) {
+export function whoseDocs(docs, source) {
     const version = `${docs.name}${docs.version ? ` ${docs.version}` : ''}`;
     if (source.kind === 'project') return `Documentation of ${version}, the version installed in this project (${source.path}).`;
     if (source.kind === 'flag') return `Documentation of ${version}, from the folder given with --docs (${source.path}).`;
@@ -76,7 +76,7 @@ function whoseDocs(docs, source) {
             `This project has ${docs.name} ${source.installedWithoutDocs} installed, which carries no docs: props and names may differ from what is installed.`
         );
     }
-    return `Documentation of ${version}, the version this server is part of: no ${docs.name} with docs is installed in ${source.cwd ?? 'the folder it was started in'} or above it.`;
+    return `Documentation of ${version}, the version this server is part of: no ${docs.name} with docs is installed in ${source.cwd ?? 'the folder it was started in'}, or above it up to the first folder that has a package.json.`;
 }
 
 const instructionsFor = (docs, source) =>

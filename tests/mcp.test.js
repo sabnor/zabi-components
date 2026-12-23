@@ -254,6 +254,40 @@ test('the nearest installed copy is the one: a workspace package before the root
   assert.equal((await handshake(outer)).result.serverInfo.title, 'zabi-components 10.1.0 docs');
 });
 
+test('the search stops at the project: the first folder with a package.json, and no copy above it is taken', async (t) => {
+  // A copy above the project is somebody else's: a home folder's node_modules, another checkout around this one.
+  const around = projectFolder(t, {
+    ...installed('10.1.0'),
+    'project/package.json': JSON.stringify({ name: 'an-app', private: true }),
+    'project/src/routes/+page.svelte': '<h1>Hi</h1>\n',
+  });
+  for (const cwd of [path.join(around, 'project'), path.join(around, 'project', 'src', 'routes')]) {
+    const server = start(t, [], { cwd });
+    const { result } = await handshake(server);
+    assert.equal(result.serverInfo.title, `zabi-components ${manifest.version} docs`, `from ${cwd}`);
+    assert.match(result.instructions, /the version this server is part of: no zabi-components with docs is installed in /);
+    assert.doesNotMatch(result.instructions, /10\.1\.0/);
+  }
+  // Above the project, the copy is the nearest one and is served.
+  const outside = start(t, [], { cwd: around });
+  assert.equal((await handshake(outside)).result.serverInfo.title, 'zabi-components 10.1.0 docs');
+
+  // The folder with the package.json is still looked in: that is where an app's own copy is.
+  const own = projectFolder(t, {
+    ...installed('10.1.0'),
+    ...installed('10.6.0', 'project/'),
+    'project/package.json': JSON.stringify({ name: 'an-app', private: true }),
+    'project/src/x.ts': '',
+  });
+  const inside = start(t, [], { cwd: path.join(own, 'project', 'src') });
+  assert.equal((await handshake(inside)).result.serverInfo.title, 'zabi-components 10.6.0 docs');
+
+  // A package.json that cannot be read as one is still the edge of a project.
+  const odd = projectFolder(t, { ...installed('10.1.0'), 'project/package.json': 'not json', 'project/src/x.ts': '' });
+  const third = start(t, [], { cwd: path.join(odd, 'project', 'src') });
+  assert.equal((await handshake(third)).result.serverInfo.title, `zabi-components ${manifest.version} docs`);
+});
+
 test('outside any project with the package, it serves its own docs and says so', async (t) => {
   const empty = projectFolder(t, { 'README.md': 'nothing here\n' });
   const server = start(t, [], { cwd: empty });
@@ -299,9 +333,39 @@ test('--docs wins over an installed copy', async (t) => {
   assert.equal(server.textOf(await server.call('get_rules')), '# Other rules\n');
 });
 
-test('--help says whose docs are served', () => {
+test('--help says which docs it serves from the folder it is run in', (t) => {
+  const help = (cwd, ...args) => spawnSync(process.execPath, [cli, ...args, '--help'], { encoding: 'utf8', input: '', cwd });
+  const version = manifest.version.replaceAll('.', '\\.');
+
+  const project = projectFolder(t, { ...installed('10.4.2'), 'package.json': JSON.stringify({ name: 'an-app' }), 'src/x.ts': '' });
+  const inProject = help(path.join(project, 'src'));
+  assert.equal(inProject.status, 0);
+  assert.equal(inProject.stderr, '');
+  assert.match(inProject.stdout, /\nStarted here, it serves\n {2}zabi-components 10\.4\.2, the version installed in this project \(.*node_modules[\\/]zabi-components\)\.\n/);
+
+  const empty = projectFolder(t, { 'package.json': JSON.stringify({ name: 'an-app' }) });
+  assert.match(help(empty).stdout, new RegExp(`\\nStarted here, it serves\\n {2}zabi-components ${version}, the version this server is part of: no zabi-components with docs is installed in `));
+
+  const nine = projectFolder(t, { 'node_modules/zabi-components/package.json': JSON.stringify({ name: 'zabi-components', version: '9.2.0' }) });
+  assert.match(help(nine).stdout, /Started here, it serves\n {2}zabi-components .* This project has zabi-components 9\.2\.0 installed, which carries no docs/);
+
+  const dir = docsFolder(t, { 'AGENTS.md': '# Other rules\n', 'catalog.json': smallCatalog, 'components/Thing.md': '# Thing\n' });
+  assert.match(help(project, '--docs', dir).stdout, /Started here, it serves\n {2}zabi-components 0\.0\.1, from the folder given with --docs \(/);
+  // --help before --docs reads the folder too: the order of the flags does not change the answer.
+  const before = spawnSync(process.execPath, [cli, '--help', '--docs', dir], { encoding: 'utf8', input: '', cwd: project });
+  assert.match(before.stdout, /zabi-components 0\.0\.1, from the folder given with --docs \(/);
+
+  // A folder that cannot be served: help is still help, exit 0, and says what is wrong.
+  const broken = help(project, '--docs', path.join(project, 'nowhere'));
+  assert.equal(broken.status, 0);
+  assert.match(broken.stdout, /Started here, it serves\n {2}nothing: .*nowhere/);
+  assert.match(broken.stdout, /Usage\n {2}zabi-mcp \[--docs <dir>\]/);
+});
+
+test('--help says whose docs are served, and where the search for an installed copy stops', () => {
   const { stdout } = run('--help');
   assert.match(stdout, /node_modules\/zabi-components/);
+  assert.match(stdout, /the first folder that has a package\.json/);
   assert.match(stdout, /--docs <dir>/);
   assert.doesNotMatch(stdout, /npx -y zabi-components\b(?! zabi-mcp)/, '--help does not offer a bin named after the package');
 });

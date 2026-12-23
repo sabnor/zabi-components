@@ -7,10 +7,12 @@
  * It speaks MCP over stdin and stdout (the stdio transport) and answers from
  * the Markdown a zabi-components package carries in dist/docs. Which package:
  * the one installed in the project it is started in (the nearest
- * node_modules/zabi-components at or above the working directory), so what a
- * coding agent reads is for the version the app has; without one, the package
- * this file is part of. --docs names another folder and wins over both. The
- * server says which it is in its instructions and in the title of serverInfo.
+ * node_modules/zabi-components at or above the working directory, up to the
+ * first folder that has a package.json), so what a coding agent reads is for
+ * the version the app has; without one, the package this file is part of.
+ * --docs names another folder and wins over both. The server says which it is
+ * in its instructions and in the title of serverInfo, and --help says which
+ * it would be from the folder it is run in.
  *
  * It opens no connection and writes no file. Nothing but protocol messages
  * goes to stdout; anything said to a person goes to stderr.
@@ -23,12 +25,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DocsError, findInstalledPackage, loadDocs } from './docs.js';
-import { createServer, SUPPORTED_VERSIONS } from './server.js';
+import { createServer, SUPPORTED_VERSIONS, whoseDocs } from './server.js';
 import { TOOLS } from './tools.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-const HELP = `zabi-mcp: the docs of zabi-components as a Model Context Protocol server
+/** @param {string} serving What it serves from the folder it is run in, in a sentence. */
+const help = (serving) => `zabi-mcp: the docs of zabi-components as a Model Context Protocol server
 
 Usage
   zabi-mcp [--docs <dir>]
@@ -40,9 +43,14 @@ so that npx does not look for a package called zabi-mcp:
 Whose docs it serves
   1. The folder given with --docs.
   2. The zabi-components the project has installed: the nearest node_modules/zabi-components
-     at or above the folder it is started in. A version without docs (9.x and earlier) is passed over.
+     at or above the folder it is started in. The search stops at the first folder that has a
+     package.json, which is looked in and is the last: a copy above the project is not the
+     project's. A version without docs (9.x and earlier) is passed over.
   3. The package this command is part of.
 The server tells the client which, with the version, in its instructions.
+
+Started here, it serves
+  ${serving}
 
 Tools
 ${TOOLS.map((tool) => `  ${tool.name.padEnd(17)}${tool.title}`).join('\n')}
@@ -85,12 +93,12 @@ function packageInfo() {
 const args = process.argv.slice(2);
 /** @type {string | undefined} The folder given with --docs. */
 let docsDir;
+/** --help is answered once every argument is read: what it says depends on --docs, wherever that is written. */
+let wantsHelp = false;
 for (let i = 0; i < args.length; i += 1) {
     const arg = args[i];
-    if (arg === '--help' || arg === '-h') {
-        process.stdout.write(HELP);
-        process.exit(0);
-    } else if (arg === '--version' || arg === '-v') {
+    if (arg === '--help' || arg === '-h') wantsHelp = true;
+    else if (arg === '--version' || arg === '-v') {
         process.stdout.write(`${packageInfo().version}\n`);
         process.exit(0);
     } else if (arg === '--docs') {
@@ -142,8 +150,18 @@ try {
     ({ docs, source } = resolveDocs());
 } catch (error) {
     if (!(error instanceof DocsError)) throw error;
+    if (wantsHelp) {
+        // Help is still help when the folder cannot be served, and says that it cannot.
+        process.stdout.write(help(`nothing: ${error.message}`));
+        process.exit(0);
+    }
     log(error.message);
     process.exit(1);
+}
+
+if (wantsHelp) {
+    process.stdout.write(help(whoseDocs(docs, source).replace(/^Documentation of /, '')));
+    process.exit(0);
 }
 
 const server = createServer(docs, packageInfo(), source);

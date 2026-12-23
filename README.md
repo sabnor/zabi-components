@@ -742,7 +742,7 @@ These are files to read. App code still imports only from the package's `exports
 
 ### MCP server
 
-The package also carries a [Model Context Protocol](https://modelcontextprotocol.io) server, `zabi-mcp`, that serves those same files to an agent as tools. It runs on your machine over stdin and stdout, opens no network connection and writes no file. It reads `dist/docs` of the `zabi-components` the project has installed (the nearest `node_modules/zabi-components` at or above the folder it is started in), and of the package it is part of when there is none. Its instructions to the client, and the title in its `serverInfo`, say which version's docs it serves.
+The package also carries a [Model Context Protocol](https://modelcontextprotocol.io) server, `zabi-mcp`, that serves those same files to an agent as tools. It runs on your machine over stdin and stdout, opens no network connection and writes no file. It reads `dist/docs` of the `zabi-components` the project has installed (the nearest `node_modules/zabi-components` at or above the folder it is started in, up to the first folder that has a `package.json`: a copy above the project is not taken for the project's), and of the package it is part of when there is none. `zabi-mcp --help` says which it serves from the folder it is run in. Its instructions to the client, and the title in its `serverInfo`, say which version's docs it serves.
 
 | Tool | What it returns |
 |---|---|

@@ -105,6 +105,30 @@ describe("scripts/sync-versions.js", () => {
         expect(run(dir, process.execPath, ["scripts/sync-versions.js", "--check"]).status).toBe(0);
     });
 
+    it("--stage without a git to run says that git was not found, not that the folder is no repository", () => {
+        const dir = copy("10.0.0");
+        fs.writeFileSync(path.join(dir, "package.json"), fs.readFileSync(path.join(dir, "package.json"), "utf8").replace("10.0.0", "10.2.0"));
+        // A PATH with nothing on it: the folder is a repository, and there is no git to ask.
+        const nothing = fs.mkdtempSync(path.join(os.tmpdir(), "zabi-no-git-"));
+        made.push(nothing);
+        const result = spawnSync(process.execPath, ["scripts/sync-versions.js", "--stage"], { cwd: dir, env: { ...env, PATH: nothing, Path: nothing }, encoding: "utf8" });
+        expect(result.stderr).toContain("sync-versions: git was not found on the PATH, so the files are written and not staged.");
+        expect(result.stderr).not.toContain("not a git repository");
+        // As for a folder that is no repository: the files are written, and the script does not fail.
+        expect(result.status).toBe(0);
+        for (const file of SYNCED_FILES as string[]) expect(versionIn(dir, file)).toBe("10.2.0");
+        expect(git(dir, "diff", "--cached", "--name-only")).toBe("");
+    });
+
+    it("--stage in a folder that is no repository still says so", () => {
+        const dir = copy("10.0.0", false);
+        fs.writeFileSync(path.join(dir, "package.json"), fs.readFileSync(path.join(dir, "package.json"), "utf8").replace("10.0.0", "10.2.0"));
+        const result = spawnSync(process.execPath, ["scripts/sync-versions.js", "--stage"], { cwd: dir, env, encoding: "utf8" });
+        expect(result.stderr).toContain("sync-versions: this folder is not a git repository, so the files are written and not staged.");
+        expect(result.status).toBe(0);
+        for (const file of SYNCED_FILES as string[]) expect(versionIn(dir, file)).toBe("10.2.0");
+    });
+
     it("a file with no version to set stops it with exit 1", () => {
         const dir = copy("10.0.0");
         fs.writeFileSync(path.join(dir, ".cursor-plugin/plugin.json"), '{ "name": "zabi-components" }\n');

@@ -24,6 +24,14 @@ export const SEARCH_TERMS_MAX = 16;
  * that name. `docs` is its `dist/docs` when it carries an AGENTS.md there, and
  * undefined otherwise (9.x and earlier have no docs in the package).
  *
+ * The search goes up to the project and no further: the first folder that has
+ * a package.json is looked in and is the last. A copy above it belongs to
+ * something else (a home folder's node_modules, a checkout around this one),
+ * and its docs would be served as "the version installed in this project".
+ * A workspace package whose dependencies are hoisted to the repository's root
+ * has no copy within that reach: the server then serves its own docs, which
+ * under `npx -p zabi-components zabi-mcp` are those of the hoisted copy.
+ *
  * @param {string} start A folder inside the project, usually the working directory.
  * @returns {{ root: string, version: string, docs: string | undefined } | undefined}
  */
@@ -43,6 +51,8 @@ export function findInstalledPackage(start) {
         } catch {
             // No package of that name at this level: look one up.
         }
+        // The project's own folder: whatever is above it is not this project's. One that cannot be read counts too.
+        if (fs.existsSync(path.join(dir, 'package.json'))) return undefined;
         if (path.dirname(dir) === dir) return undefined;
     }
 }

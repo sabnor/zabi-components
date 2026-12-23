@@ -85,12 +85,16 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     }
     if (flags.includes('--stage')) {
         const inRepository = spawnSync('git', ['rev-parse', '--is-inside-work-tree'], { cwd: defaultRoot, encoding: 'utf8' });
-        if (inRepository.status !== 0) {
+        // `error` is set when the command could not be run at all: then there is no status and no answer to read.
+        if (inRepository.error) {
+            const why = inRepository.error.code === 'ENOENT' ? 'git was not found on the PATH' : `git could not be run (${inRepository.error.message})`;
+            process.stderr.write(`sync-versions: ${why}, so the files are written and not staged.\n`);
+        } else if (inRepository.status !== 0) {
             process.stderr.write('sync-versions: this folder is not a git repository, so the files are written and not staged.\n');
         } else {
             const added = spawnSync('git', ['add', '--', ...SYNCED_FILES], { cwd: defaultRoot, encoding: 'utf8' });
-            if (added.status !== 0) {
-                process.stderr.write(`sync-versions: git add failed:\n${added.stderr}`);
+            if (added.error || added.status !== 0) {
+                process.stderr.write(`sync-versions: git add failed:\n${added.error ? added.error.message : added.stderr}\n`);
                 process.exit(1);
             }
         }
