@@ -44,7 +44,7 @@ Then, on 10.0 and by hand:
 9. Run your browser tests and fix the ones that looked for a role or a name that changed
    ([Markup and accessible names](#markup-and-accessible-names)), and look at a long Modal and a Textarea
    ([What looks different](#what-looks-different)).
-10. Run the checks again: `npx zabi-codemod v10 src --check && npm run check && npm test`.
+10. Run the checks again ([Check the result](#check-the-result)).
 
 ## Do it on 9.2.0 first
 

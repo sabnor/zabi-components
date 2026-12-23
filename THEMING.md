@@ -466,10 +466,10 @@ The scope's own attribute wins over the page's mode. Each of them also sets
 subtree matches. A scope inside another scope declares on its own element and
 wins over the outer one.
 
-An overlay opened from inside a scope is not in it. Modal, ConfirmDialog,
-Drawer, BottomSheet and PhotoViewer render in `document.body` (`portal`, on by
-default; on Modal from 10.0), where only what is set on `<html>` or `<body>`
-reaches them. To keep one in the scope's mode and brand, pass
+An overlay opened from inside a scope is not in it. Modal, SlideUp,
+ConfirmDialog, Drawer, BottomSheet and PhotoViewer render in `document.body`
+(`portal`, on by default; on Modal and SlideUp from 10.0), where only what is
+set on `<html>` or `<body>` reaches them. To keep one in the scope's mode and brand, pass
 `portal={false}`: it is then rendered where it is written, inside the scope.
 An ancestor with a `transform`, a `filter` or clipped overflow can trap an
 overlay rendered in place, which is what the portal is for, so keep the scope

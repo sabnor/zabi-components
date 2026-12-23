@@ -838,7 +838,17 @@ and focus it yourself.
 
 Dropdown uses the chain only when the menu closes with focus in it and
 nothing else has taken focus since: an item whose handler opens a dialog
-keeps the focus it moved.
+keeps the focus it moved. An item that removes the row its own menu is in
+ends the same way: the chain is walked once the row has left the page.
+
+Two overlays closed in the same turn (one handler sets both to closed) each
+take back their own entry, and the one that was opened first has the last
+word. An overlay that closes while another stays open on top with focus
+inside it leaves focus where it is.
+
+`returnFocus={undefined}`, or no prop, is the default: back to the opener,
+with no chain. `null`, and a function that returns nothing, are a target that
+is missing: the chain starts at step 2.
 
 #### A sheet on a phone
 
@@ -1372,7 +1382,7 @@ The tablist is still one Tab stop: the box that scrolls is the tablist itself
 ```
 
 **Best Practices:**
-- The component sets the roles (`tablist`, `tab`, `tabpanel`), `aria-selected`, `aria-controls` and the roving `tabindex` itself
+- The component sets the roles (`tablist`, `tab`, `tabpanel`), `aria-selected`, `aria-controls` (on the selected tab, whose panel is the one in the page) and the roving `tabindex` itself
 - Selection follows focus: an arrow key selects the tab it lands on, and a disabled tab is skipped
 - Tabs are horizontal only; there is no vertical orientation
 
