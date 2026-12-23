@@ -416,7 +416,8 @@ component looks, so they are made in 10.0.
   opens. One mounted open in the browser is looked up at once and is the sheet from its first render, so its content
   is mounted once, also when the page has a dialog of its own (a cookie banner with `role="dialog"`, a
   ColorPicker panel) and when two such modals mount in one update. The dialog panel of a Modal carries
-  `data-zabi-modal` in the browser and in the server's markup: that, and not every `role="dialog"` in the page, is
+  `data-zabi-modal` in the browser and in the server's markup (an internal marker, not one of the documented
+  data attributes, and it may change): that, and not every `role="dialog"` in the page, is
   what tells server markup from a mount in the browser. `ModalPresentation` and `ModalCloseReason` are
   exported.
 - **BottomSheet `titleContent` and `showClose`**, which the sheet presentation of Modal needs: markup of your own in
