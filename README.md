@@ -646,7 +646,7 @@ pushToast({ message: "Utkastet är sparat.", type: "success" });
 
 ### Pagination: loading and focus (`href`)
 
-With `href` every control is a link and the `<nav>` carries `data-sveltekit-keepfocus`, so focus stays on the pressed link instead of going back to the top of the page after each navigation. Pass `data-sveltekit-keepfocus="off"` to `Pagination` to let SvelteKit reset focus instead.
+With `href` every control is a link, and focus stays on the pressed link instead of going back to the top of the page after each navigation. The `<nav>` carries `data-sveltekit-keepfocus`, which SvelteKit 2 reads; SvelteKit 3 does not read it and moves focus to `<body>`, so the component puts focus back itself, without scrolling. Pass `data-sveltekit-keepfocus="off"` to `Pagination` to let the router reset focus instead. SvelteKit 3 names the attribute in a console warning while developing (`link_option_replaced`); nothing is wrong, and its replacement would also keep the scroll position.
 
 The page changes only when the new data has arrived, so show and announce the wait yourself, but only once it has lasted about 300 ms, so a quick navigation does not announce a flash of "Loading…". While `navigating.to` (from `$app/state`) has been set that long, put `aria-busy="true"` and a skeleton on the list the pages belong to, and keep a status element in the page whose text you change:
 

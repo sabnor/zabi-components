@@ -553,3 +553,172 @@ describe("Pagination in link mode keeps focus after a navigation", () => {
         expect(status().textContent).toBe("");
     });
 });
+
+/**
+ * A router that does not read `data-sveltekit-keepfocus` (SvelteKit 3 reads
+ * `data-sveltekit-reset`, which would also keep the scroll position) takes
+ * focus off the pressed link before it draws the new page, and leaves it on
+ * `<body>`. The component puts it back itself. These tests are that router:
+ * a press, then `blur()`, then the new page.
+ */
+describe("Pagination in link mode puts focus back when a router took it to <body>", () => {
+    const href = (n: number) => `?page=${n}`;
+    const press = (target: HTMLElement) => fireEvent.click(target, { button: 0 });
+    /** What SvelteKit does to the focused element when a navigation resets focus. */
+    const routerTakesFocus = () => (document.activeElement as HTMLElement).blur();
+    const settled = () => new Promise((resolve) => setTimeout(resolve, 0));
+    const link = (name: "Previous" | "Next") => screen.getByRole("link", { name });
+
+    it("a pressed page link has focus again once it is the current page", async () => {
+        const view = render(Pagination, { page: 5, pageCount: 10, href });
+        page(6).focus();
+        await press(page(6));
+        routerTakesFocus();
+        expect(document.activeElement).toBe(document.body);
+        await view.rerender({ page: 6 });
+        await settled();
+        expect(page(6).getAttribute("aria-current")).toBe("page");
+        expect(document.activeElement).toBe(page(6));
+    });
+
+    it("it is put back before the page changes too, so a slow navigation does not leave it on <body>", async () => {
+        render(Pagination, { page: 5, pageCount: 10, href });
+        page(6).focus();
+        await press(page(6));
+        routerTakesFocus();
+        await settled();
+        expect(document.activeElement).toBe(page(6));
+    });
+
+    it("Next keeps focus while there is a next page", async () => {
+        const view = render(Pagination, { page: 5, pageCount: 10, href });
+        link("Next").focus();
+        await press(link("Next"));
+        routerTakesFocus();
+        await view.rerender({ page: 6 });
+        await settled();
+        expect(document.activeElement).toBe(link("Next"));
+    });
+
+    it("Next into the last page: focus goes to the current page, and the status says nothing", async () => {
+        const view = render(Pagination, { page: 9, pageCount: 10, href });
+        const next = link("Next");
+        next.focus();
+        await press(next);
+        routerTakesFocus();
+        await view.rerender({ page: 10 });
+        await settled();
+        expect(next.getAttribute("aria-disabled")).toBe("true");
+        expect(document.activeElement).toBe(page(10));
+        expect(status().textContent).toBe("");
+    });
+
+    it("focus is put back without scrolling: the router decides where the page scrolls to", async () => {
+        const view = render(Pagination, { page: 5, pageCount: 10, href });
+        page(6).focus();
+        await press(page(6));
+        const focus = vi.spyOn(HTMLElement.prototype, "focus");
+        routerTakesFocus();
+        await view.rerender({ page: 6 });
+        await settled();
+        expect(focus).toHaveBeenCalledTimes(1);
+        expect(focus.mock.contexts[0]).toBe(page(6));
+        expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+        focus.mockRestore();
+    });
+
+    it("focus that went anywhere else is left there", async () => {
+        const elsewhere = document.createElement("input");
+        document.body.append(elsewhere);
+        const view = render(Pagination, { page: 5, pageCount: 10, href });
+        page(6).focus();
+        await press(page(6));
+        elsewhere.focus();
+        await view.rerender({ page: 6 });
+        await settled();
+        expect(document.activeElement).toBe(elsewhere);
+        // And a later loss of focus is not this component's to mend.
+        elsewhere.blur();
+        await settled();
+        expect(document.activeElement).toBe(document.body);
+        elsewhere.remove();
+    });
+
+    it.each(["off", "false"])("data-sveltekit-keepfocus=%s opts out: focus stays where the router left it", async (value) => {
+        const view = render(Pagination, { page: 5, pageCount: 10, href, "data-sveltekit-keepfocus": value });
+        page(6).focus();
+        await press(page(6));
+        routerTakesFocus();
+        await view.rerender({ page: 6 });
+        await settled();
+        expect(document.activeElement).toBe(document.body);
+    });
+
+    it("the opt-out is read when focus is lost, so an app can set it after the row is drawn", async () => {
+        const view = render(Pagination, { page: 5, pageCount: 10, href });
+        nav().setAttribute("data-sveltekit-keepfocus", "off");
+        page(6).focus();
+        await press(page(6));
+        routerTakesFocus();
+        await view.rerender({ page: 6 });
+        await settled();
+        expect(document.activeElement).toBe(document.body);
+    });
+
+    it.each([
+        ["a press elsewhere", () => fireEvent.pointerDown(document.body)],
+        ["a key", () => fireEvent.keyDown(document.body, { key: "Tab" })],
+    ])("focus the person moved away after the press is not taken back: %s", async (_name, act) => {
+        render(Pagination, { page: 5, pageCount: 10, href });
+        page(6).focus();
+        await press(page(6));
+        await act();
+        (document.activeElement as HTMLElement).blur();
+        await settled();
+        expect(document.activeElement).toBe(document.body);
+    });
+
+    it("a link opened elsewhere (modifier key) is not a press: nothing is put back", async () => {
+        render(Pagination, { page: 5, pageCount: 10, href });
+        page(6).focus();
+        await fireEvent.click(page(6), { button: 0, metaKey: true });
+        (document.activeElement as HTMLElement).blur();
+        await settled();
+        expect(document.activeElement).toBe(document.body);
+    });
+
+    it("focus lost with no press before it is left alone", async () => {
+        render(Pagination, { page: 5, pageCount: 10, href });
+        page(6).focus();
+        page(6).blur();
+        await settled();
+        expect(document.activeElement).toBe(document.body);
+    });
+
+    it("as buttons nothing is put back: a press there never loses focus", async () => {
+        render(Pagination, { page: 5, pageCount: 10 });
+        page(6).focus();
+        await press(page(6));
+        (document.activeElement as HTMLElement).blur();
+        await settled();
+        expect(document.activeElement).toBe(document.body);
+    });
+
+    it("nothing is put back, and nothing throws, when the row is gone by then", async () => {
+        const view = render(Pagination, { page: 5, pageCount: 10, href });
+        page(6).focus();
+        await press(page(6));
+        routerTakesFocus();
+        view.unmount();
+        await settled();
+        expect(document.activeElement).toBe(document.body);
+    });
+
+    it("an onfocusout from the app is still called", async () => {
+        const onfocusout = vi.fn();
+        render(Pagination, { page: 5, pageCount: 10, href, onfocusout });
+        page(6).focus();
+        page(6).blur();
+        expect(onfocusout).toHaveBeenCalledTimes(1);
+    });
+});
