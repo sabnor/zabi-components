@@ -621,6 +621,24 @@ describe("Dropdown returnFocus", () => {
         expect(document.activeElement).toBe(screen.getByTestId("next-row"));
     });
 
+    it("opened, closed, and destroyed later with focus on its trigger: the chain is not walked again", async () => {
+        const target = vi.fn(() => screen.getByTestId("next-row"));
+        const user = await openMenu({ returnFocus: target });
+        screen.getByRole("menuitem", { name: "Delete" }).focus();
+        await user.keyboard("{Escape}");
+        await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+        await settle();
+        // The close walked it, once.
+        expect(target).toHaveBeenCalledTimes(1);
+        // Much later the row goes while focus rests on the trigger.
+        trigger().focus();
+        await fireEvent.click(screen.getByTestId("remove-row"));
+        await waitFor(() => expect(screen.queryByTestId("row")).toBeNull());
+        await settle();
+        expect(target).toHaveBeenCalledTimes(1);
+        expect(document.activeElement).toBe(document.body);
+    });
+
     /**
      * "Delete" in a row menu removes the row, and the Dropdown with it: there
      * is no close for it to act on, so it restores as it is destroyed.

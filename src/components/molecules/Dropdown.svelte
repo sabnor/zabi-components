@@ -550,13 +550,24 @@
      * With `returnFocus`, the same walk is done once the page has been
      * updated, if focus was left nowhere. A sheet does this itself.
      *
-     * Only for a menu that is open, or has been since the component mounted:
-     * a row that goes while focus is on a trigger nobody pressed is not this
-     * menu closing, and its `returnFocus` has nothing to say about it.
+     * Only for a menu that is open as the component goes, or was closed in
+     * the same turn (the item's handler closed it and removed the row): a
+     * row that goes while focus rests on a trigger whose menu is closed, never
+     * opened or closed long ago, is not this menu closing, and its
+     * `returnFocus` has nothing to say about it. An effect of a component
+     * that is being destroyed does not run, so `openSeen` is still true when
+     * the close and the removal come in one update.
      */
-    let openedInThisLifetime = false;
+    let openSeen = false;
+    let closedThisTurn = false;
     $effect.pre(() => {
-        if (open) openedInThisLifetime = true;
+        if (open) {
+            openSeen = true;
+        } else if (openSeen) {
+            openSeen = false;
+            closedThisTurn = true;
+            queueMicrotask(() => (closedThisTurn = false));
+        }
     });
     let focusInside = false;
     let openerInside: ReturnType<typeof rememberOpener> = null;
@@ -585,7 +596,7 @@
     onDestroy(() => {
         const target = returnFocusTo;
         if (target === undefined || !focusInside || closedFromSheet) return;
-        if (!openedInThisLifetime) return;
+        if (!openSeen && !closedThisTurn) return;
         const opener = openerInside;
         queueMicrotask(() => {
             const active = document.activeElement;
