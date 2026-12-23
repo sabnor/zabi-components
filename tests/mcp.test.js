@@ -126,9 +126,11 @@ test('the build puts every server file in dist, and the bin can be run', () => {
   assert.ok(fs.readFileSync(cli, 'utf8').startsWith('#!/usr/bin/env node'));
   assert.ok(fs.statSync(cli).mode & 0o111, 'cli.js is not executable');
   assert.equal(manifest.bin['zabi-mcp'], './dist/mcp/cli.js');
-  // `npx zabi-components` has to start the same server: it is what a client that
-  // reads server.json runs, and npx only finds a bin named after the package.
-  assert.equal(manifest.bin['zabi-components'], './dist/mcp/cli.js');
+  // One name for the server. A bin named after the package would make `npx zabi-components`
+  // start it, and that name is then promised for the whole of 10.x.
+  assert.deepEqual(Object.keys(manifest.bin).sort(), ['zabi-codemod', 'zabi-mcp', 'zabi-theme']);
+  assert.ok(!('mcpName' in manifest), 'package.json has no mcpName: there is no MCP Registry entry');
+  assert.ok(!fs.existsSync(path.join(projectRoot, 'server.json')), 'server.json is gone: no entry for the MCP Registry is kept');
 });
 
 test('the server imports nothing but node:fs, node:path, node:url and its own files, and has no call that writes or connects', () => {
@@ -141,24 +143,6 @@ test('the server imports nothing but node:fs, node:path, node:url and its own fi
     assert.doesNotMatch(source, /\bimport\s*\(|\brequire\s*\(/, `${file} loads a module at run time`);
     assert.doesNotMatch(source, /\b(writeFile|appendFile|createWriteStream|mkdir|rmSync|unlink|rename|copyFile|fetch|child_process)\b/, `${file} writes, deletes, connects or starts a process`);
   }
-});
-
-test('server.json names this package at this version, and package.json carries its name', () => {
-  const server = JSON.parse(fs.readFileSync(path.join(projectRoot, 'server.json'), 'utf8'));
-  assert.equal(server.$schema, 'https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json');
-  assert.equal(server.name, 'io.github.sabnor/zabi-components');
-  assert.equal(manifest.mcpName, server.name, 'the registry checks package.json "mcpName" against the name in server.json');
-  assert.match(server.name, /^[a-zA-Z0-9.-]+\/[a-zA-Z0-9._-]+$/);
-  assert.equal(server.version, manifest.version, 'server.json "version" is not the package version: run node scripts/sync-server-json.js');
-  assert.equal(server.packages.length, 1);
-  const [pkg] = server.packages;
-  assert.equal(pkg.registryType, 'npm');
-  assert.equal(pkg.identifier, manifest.name);
-  assert.equal(pkg.version, manifest.version, 'server.json packages[0].version is not the package version: run node scripts/sync-server-json.js');
-  assert.deepEqual(pkg.transport, { type: 'stdio' });
-  assert.ok(server.description.length >= 1 && server.description.length <= 100, `description is ${server.description.length} characters; the registry takes 100`);
-  assert.equal(server.repository.url, 'https://github.com/sabnor/zabi-components');
-  assert.equal(server.repository.source, 'github');
 });
 
 /* ------------------------------------------------------------------ */

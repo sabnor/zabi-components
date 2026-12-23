@@ -192,7 +192,8 @@ in that major.
   or removed. Say so in the changelog entry, since code that branches on `reason` meets a value it does not know.
 - A new callback takes one detail object, as `onclose({ reason })` does. The callbacks that take positional
   arguments today stay as they are: do not convert one in 10.x.
-- The bins, `zabi-codemod`, `zabi-theme` and `zabi-mcp`: a flag or an exit code is not removed or given another
+- The bins are exactly three, `zabi-codemod`, `zabi-theme` and `zabi-mcp`; the package has no bin under its own
+  name, so `npx zabi-components` starts nothing. A flag or an exit code is not removed or given another
   meaning. The text they print may change. For `zabi-mcp` the same holds for the names of its tools (`TOOLS` in
   `mcp/tools.js`) and of their arguments, and for the resource addresses of `AGENTS.md` and `components/{Name}.md`:
   a tool or an optional argument may be added in a minor, none is renamed or removed. What a tool returns is
@@ -223,14 +224,6 @@ the version, read from `package.json` when they are generated. Build after the
 bump, not before: `verify-build.js` fails when `catalog.json` is for another
 version, and `npm publish` rebuilds through `prepublishOnly` in any case. The
 site's `/llms.txt` states the version too, from the same field.
-
-`server.json`, the entry for the MCP Registry (§ 3), states the version twice:
-`version` and `packages[0].version`. `npm version` sets both through the
-`version` script (`scripts/sync-server-json.js`), with or without
-`--no-git-tag-version`, so commit `server.json` with `package.json`. After a
-bump made by editing `package.json` by hand, run
-`node scripts/sync-server-json.js`. `verify-build.js` and `npm run test:mcp`
-fail when the three differ.
 
 ## 3. Publish
 
@@ -616,78 +609,6 @@ without sending it.
 
 A local publish omits `--provenance`, which needs CI's OIDC — harmless, it only
 means no verified-build badge on npm.
-
-### After publishing: the MCP Registry (optional)
-
-The package carries an MCP server (`zabi-mcp`, README § For coding agents).
-The [MCP Registry](https://registry.modelcontextprotocol.io) is a public list
-of such servers that clients and other registries read. It holds an entry
-(`server.json`, at the root of this repository), not the package. Listing
-there is optional and is done by hand, after `npm publish`, because the
-registry fetches the published package to check who owns it. Nothing else in
-a release depends on it. The registry calls itself a preview and says its data
-may be reset.
-
-What the registry checks, as its docs stated on 2026-12-23
-(`modelcontextprotocol/registry`, `docs/modelcontextprotocol-io/quickstart.mdx`
-and `docs/reference/server-json/official-registry-requirements.md`):
-
-- `name` in `server.json` is `io.github.sabnor/zabi-components`, and the
-  GitHub account that signs in owns the `io.github.sabnor/` namespace.
-- `package.json` of the published version has `"mcpName"` with that same
-  name. It is there from 10.0.0; no earlier version on npm has it, so no
-  earlier version can be listed.
-- `version` in `server.json` is one the registry does not have yet, and
-  `packages[0].version` is a version npm has, not a dist-tag.
-- `description` is 100 characters or fewer (`tests/mcp.test.js` holds this).
-
-Do it for a release, not for a candidate: a published entry cannot be changed,
-only marked deprecated or deleted.
-
-1. Install the publisher (a binary from the registry's GitHub releases; the
-   Homebrew formula is `mcp-publisher`):
-
-   ```sh
-   curl -L "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher && sudo mv mcp-publisher /usr/local/bin/
-   ```
-
-2. From the published commit, at the root of the repository:
-
-   ```sh
-   node -p "require('./server.json').version"   # has to print the version just published
-   mcp-publisher validate
-   mcp-publisher login github
-   mcp-publisher publish
-   ```
-
-   `login github` prints an address and a code to enter in the browser. It
-   grants the namespace of the account that signs in (`io.github.<username>/`).
-   If `sabnor` is an organization and not that account, the interactive login
-   does not grant its namespace: sign in with a token that can read the
-   organization role, as an Owner of the organization
-   (`mcp-publisher login github --token <token>`; a classic token needs the
-   `read:org` scope).
-
-3. Check that it is listed:
-
-   ```sh
-   curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sabnor/zabi-components"
-   ```
-
-A client that installs from the entry runs `npx zabi-components@<version>`:
-the entry names the npm package, and `npx` then runs the bin that has the
-package's name. That is why `bin` in `package.json` has `zabi-components`
-next to `zabi-mcp`, both pointing at `dist/mcp/cli.js`.
-
-Not verified from this repository, because the registry cannot be reached
-from where it was written and the package was not yet on npm: that
-`mcp-publisher validate` accepts `server.json` (it was written from the schema
-and the examples in the registry's repository, and `tests/mcp.test.js` checks
-the fields against `package.json`), that the namespace check passes for the
-account that owns `sabnor`, and how each client turns the entry into a
-command. If `validate` reports a field, fix `server.json`, commit, and publish
-the entry from that commit; the npm package does not have to be published
-again unless `mcpName` or the bins change.
 
 ## 4. Tag and push
 

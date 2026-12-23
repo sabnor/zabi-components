@@ -78,10 +78,8 @@
   "bin": {
     "zabi-theme": "./dist/create-theme/cli.js",
     "zabi-codemod": "./dist/codemod/cli.js",
-    "zabi-mcp": "./dist/mcp/cli.js",
-    "zabi-components": "./dist/mcp/cli.js"
+    "zabi-mcp": "./dist/mcp/cli.js"
   },
-  "mcpName": "io.github.sabnor/zabi-components",
   "sideEffects": [
     "**/*.css"
   ],
@@ -163,7 +161,7 @@
     "test:themes": "node --test --test-concurrency=1 tests/theme-output.test.js tests/create-theme.test.js",
     "test:codemod": "node --test tests/codemod.test.js",
     "test:mcp": "node --test tests/mcp.test.js",
-    "version": "node scripts/sync-server-json.js && node scripts/sync-plugin-versions.js",
+    "version": "node scripts/sync-plugin-versions.js",
     "snapshot:surface": "UPDATE_SNAPSHOTS=1 vitest run tests/public-surface.test.ts",
     "fix:lucide-types": "node scripts/fix-lucide-svelte-icon-dts.js",
     "check:clean-tree": "node scripts/check-clean-tree.js",
