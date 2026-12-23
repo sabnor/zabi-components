@@ -224,18 +224,18 @@ heading with today's date.
 npm version <major|minor|patch> --no-git-tag-version
 ```
 
-`npm version` also writes the new version into `.claude-plugin/plugin.json` and
-`.cursor-plugin/plugin.json`. Its `version` script is
+`npm version` also writes the new version into `.claude-plugin/plugin.json`.
+Its `version` script is
 `node scripts/sync-versions.js --stage`: the script sets the version in every
 file on its list (`SYNCED_FILES`) and then runs `git add` on them. With
-`--no-git-tag-version`, as above, `npm version` commits nothing, so the two
-files are left staged and go into the release commit with `package.json`,
+`--no-git-tag-version`, as above, `npm version` commits nothing, so the
+file is left staged and goes into the release commit with `package.json`,
 `package-lock.json` and the changelog. Without that flag, the commit and the
-tag that `npm version` makes carry them.
+tag that `npm version` makes carry it.
 
-The two files describe the skill in `skills/zabi-components` to Claude Code
-and to Cursor, and `tests/agent-skill.test.ts` and
-`tests/sync-versions.test.ts` fail when either differs from the version in
+The file describes the skill in `skills/zabi-components` to Claude Code, and
+`tests/agent-skill.test.ts` and
+`tests/sync-versions.test.ts` fail when it differs from the version in
 `package.json`. After editing the version by hand, run
 `node scripts/sync-versions.js`; with `--check` it writes nothing and exits 1
 when a file is behind. A new file that states the version goes on that

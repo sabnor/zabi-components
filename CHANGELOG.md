@@ -590,9 +590,8 @@ component looks, so they are made in 10.0.
   library, repeats the rules most often broken, and gives the codemod command for an upgrade. It holds no prop
   tables: those are in the package, for the version that is installed. Install it with
   `npx skills add sabnor/zabi-components`, or in Claude Code with `/plugin marketplace add sabnor/zabi-components`
-  and `/plugin install zabi-components@zabi-components` (`.claude-plugin/`). `.cursor-plugin/plugin.json` is a
-  manifest of the same skill for Cursor; it was written from Cursor's documentation and has not been installed
-  there. It is not in the npm package. `README.md` § For coding agents has the commands.
+  and `/plugin install zabi-components@zabi-components` (`.claude-plugin/`). It is not in the npm package.
+  `README.md` § For coding agents has the commands.
 - **A Svelte CLI add-on: `npx sv add zabi-components-sv`.** In a project made with `sv`, it does the set-up of the
   getting-started guide: adds `zabi-components` and `@lucide/svelte` to the dependencies and imports
   `zabi-components/theme-only` and `zabi-components/theme-dark-only` after Tailwind in the global stylesheet. A
@@ -878,7 +877,7 @@ component looks, so they are made in 10.0.
   9.1.0.** Tailwind builds that file by scanning the repository from its root, so it holds the classes of the
   components and also every class written in the site, the tests, the docs and the scripts; published versions
   have carried those and an app may use one, so all of them are still in the file. The build now leaves out
-  `examples/`, `compat/`, `skills/`, `sv-add/`, `mcp/`, `codemod/`, `.claude-plugin/` and `.cursor-plugin/`
+  `examples/`, `compat/`, `skills/`, `sv-add/`, `mcp/`, `codemod/` and `.claude-plugin/`
   (`scripts/css-scan-folders.js`), which are neither the library nor the site. Two utility rules that only the
   SvelteKit 2 app of the gate used are gone from the file by that; neither was in a published version, and no
   component uses them. `npm run test:themes` fails when a class used only in `examples/` is in the built file,

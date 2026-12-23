@@ -69,8 +69,8 @@ function copy(version = "10.0.0", withGit = true) {
 const versionIn = (dir: string, file: string) => JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")).version;
 
 describe("scripts/sync-versions.js", () => {
-    it("lists the two plugin manifests, and the repository's own are in step", () => {
-        expect(SYNCED_FILES).toEqual([".claude-plugin/plugin.json", ".cursor-plugin/plugin.json"]);
+    it("lists the plugin manifest, and the repository's own is in step", () => {
+        expect(SYNCED_FILES).toEqual([".claude-plugin/plugin.json"]);
         expect(versionProblems(root)).toEqual([]);
         expect(run(root, process.execPath, [script, "--check"]).status).toBe(0);
     });
@@ -131,10 +131,10 @@ describe("scripts/sync-versions.js", () => {
 
     it("a file with no version to set stops it with exit 1", () => {
         const dir = copy("10.0.0");
-        fs.writeFileSync(path.join(dir, ".cursor-plugin/plugin.json"), '{ "name": "zabi-components" }\n');
+        fs.writeFileSync(path.join(dir, ".claude-plugin/plugin.json"), '{ "name": "zabi-components" }\n');
         const result = run(dir, process.execPath, ["scripts/sync-versions.js"]);
         expect(result.status).toBe(1);
-        expect(result.out).toContain('.cursor-plugin/plugin.json has no "version"');
+        expect(result.out).toContain('.claude-plugin/plugin.json has no "version"');
     });
 
     it("npm version: the commit and the tag carry the synced files, and the tree is clean", () => {

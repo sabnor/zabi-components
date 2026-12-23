@@ -2,10 +2,10 @@
 /**
  * Writes the version of package.json into the other files that state it.
  *
- * SYNCED_FILES is the list. Today it is the two plugin manifests,
- * .claude-plugin/plugin.json and .cursor-plugin/plugin.json, which describe
- * the skill in skills/zabi-components to Claude Code and to Cursor. A file
- * that states the version goes on the list, not into a script of its own.
+ * SYNCED_FILES is the list. Today it is one file, the plugin manifest
+ * .claude-plugin/plugin.json, which describes the skill in
+ * skills/zabi-components to Claude Code. A file that states the version goes
+ * on the list, not into a script of its own.
  * (sv-add/package.json is not one: the add-on has a version of its own, and
  * tests/sv-add.test.ts holds its major to the library's.)
  *
@@ -27,7 +27,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** Relative to the root of the repository. Each has one top-level `"version": "…"`. */
-export const SYNCED_FILES = ['.claude-plugin/plugin.json', '.cursor-plugin/plugin.json'];
+export const SYNCED_FILES = ['.claude-plugin/plugin.json'];
 
 const VERSION_RE = /("version":\s*")([^"]*)(")/;
 

@@ -14,8 +14,8 @@ import { violations } from "./claims";
 
 /**
  * The skill and the plugin manifests for people who use the library with a
- * coding agent: skills/zabi-components/SKILL.md, .claude-plugin/ and
- * .cursor-plugin/. They are installed from the repository
+ * coding agent: skills/zabi-components/SKILL.md and .claude-plugin/. They
+ * are installed from the repository
  * (`npx skills add sabnor/zabi-components`, `/plugin marketplace add`), not from
  * the npm package.
  *
@@ -214,11 +214,9 @@ describe("every file the skill names is in the package", () => {
 describe("the plugin manifests", () => {
     const marketplace = JSON.parse(read(".claude-plugin/marketplace.json"));
     const claude = JSON.parse(read(".claude-plugin/plugin.json"));
-    const cursor = JSON.parse(read(".cursor-plugin/plugin.json"));
 
     it("carry the version of package.json", () => {
         expect(claude.version).toBe(manifest.version);
-        expect(cursor.version).toBe(manifest.version);
     });
 
     it("the marketplace offers one plugin, the repository root, where skills/ is", () => {
@@ -242,28 +240,21 @@ describe("the plugin manifests", () => {
         }
     });
 
-    it("the Cursor manifest points at the skills folder", () => {
-        expect(cursor.name).toBe(claude.name);
-        expect(fs.existsSync(path.join(root, cursor.skills, "zabi-components", "SKILL.md"))).toBe(true);
-    });
-
     it("say nothing the home page may not say", () => {
-        const texts = [marketplace.description, marketplace.plugins[0].description, claude.description, cursor.description];
+        const texts = [marketplace.description, marketplace.plugins[0].description, claude.description];
         expect(texts.flatMap((text) => violations(text))).toEqual([]);
     });
 
     it("point at the repository and the site of package.json", () => {
-        for (const plugin of [claude, cursor]) {
-            expect(manifest.repository.url).toContain(plugin.repository.replace("https://", ""));
-            expect(plugin.homepage).toBe(manifest.homepage);
-            expect(plugin.license).toBe(manifest.license);
-        }
+        expect(manifest.repository.url).toContain(claude.repository.replace("https://", ""));
+        expect(claude.homepage).toBe(manifest.homepage);
+        expect(claude.license).toBe(manifest.license);
     });
 });
 
 describe("none of it is in the npm package", () => {
     it("files lists no skill, plugin or add-on folder", () => {
-        const outside = ["skills", ".claude-plugin", ".cursor-plugin", "sv-add"];
+        const outside = ["skills", ".claude-plugin", "sv-add"];
         expect(listed.filter((entry) => outside.some((folder) => entry === folder || entry.startsWith(`${folder}/`)))).toEqual([]);
     });
 });

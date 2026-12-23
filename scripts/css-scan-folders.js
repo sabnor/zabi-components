@@ -20,7 +20,6 @@ export const UNSCANNED_FOLDERS = [
   'codemod',
   'compat',
   '.claude-plugin',
-  '.cursor-plugin',
 ];
 
 /** The folders whose classes dist/zabi-components.css keeps, as 9.1.0 had them. */
