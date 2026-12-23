@@ -345,6 +345,38 @@ describe.each([
         expect(document.activeElement).toBe(screen.getByTestId("open-lower"));
     });
 
+    it("false on the lower dialog and a target on the upper one: the first opened decides, and focus is left alone", async () => {
+        await openBoth({ lowerReturnFocus: false, upperReturnFocus: "[data-testid=theirs]" });
+        await closeBoth();
+        expect(document.activeElement).toBe(document.body);
+    });
+
+    it("false on the lower dialog and null on the upper one: focus is left alone", async () => {
+        await openBoth({ lowerReturnFocus: false, upperReturnFocus: null });
+        await closeBoth();
+        expect(document.activeElement).toBe(document.body);
+    });
+
+    it.each([
+        ["no prop", undefined],
+        ["null", null],
+        ["a selector", "[data-testid=mine]"],
+        ["false", false],
+    ])("focus the app places itself right after closing both stays where it put it (%s on the lower dialog)", async (_name, lowerReturnFocus) => {
+        await openBoth({ lowerReturnFocus });
+        await fireEvent.click(screen.getByTestId("do-close-both-and-focus"));
+        await waitFor(() => expect(dialog()).toBeNull());
+        await settle();
+        expect(document.activeElement).toBe(screen.getByTestId("elsewhere"));
+    });
+
+    it("false on both, with focus the app placed before it closed them: it is not taken away", async () => {
+        await openBoth({ lowerReturnFocus: false, upperReturnFocus: false });
+        screen.getByTestId("elsewhere").focus();
+        await closeBoth();
+        expect(document.activeElement).toBe(screen.getByTestId("elsewhere"));
+    });
+
     it("a function on the lower dialog is called once", async () => {
         const target = vi.fn(() => screen.getByTestId("mine"));
         await openBoth({ lowerReturnFocus: target });

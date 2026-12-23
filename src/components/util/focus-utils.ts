@@ -202,8 +202,7 @@ export function returnFocus(owner?: object | null): void {
             /* embeds / shadow roots may reject programmatic focus */
         }
     };
-    closedThisTurn(entry.order, focusSaved);
-    focusSaved();
+    restoreInTurn(entry.order, focusSaved);
 }
 
 /**
@@ -211,19 +210,53 @@ export function returnFocus(owner?: object | null): void {
  * down in the order they are in the page, and the one torn down last would
  * decide where focus ends. It is the overlay opened first that is nearest
  * the page, so it has the last word: when more than one overlay restored in
- * a turn, the walk of the earliest is done again once all have left.
+ * a turn, the walk of the earliest is done again once all have left. An
+ * overlay with `returnFocus={false}` has no walk (`again` is `null`): when it
+ * is the earliest, focus a later one placed is taken off again.
  */
-const restoredThisTurn: Array<{ order: number; again: () => void }> = [];
+const restoredThisTurn: Array<{ order: number; again: (() => void) | null }> = [];
+/** Where the restores of this turn put focus last, if any of them moved it. */
+let restoredTo: Element | null = null;
 
-function closedThisTurn(order: number, again: () => void): void {
+/**
+ * Runs the restore of an overlay (`walk`, or nothing for `false`) and keeps
+ * it for the end of the turn. Without an `order` the overlay saved no entry
+ * of its own, and the walk is only run.
+ */
+function restoreInTurn(order: number | undefined, walk: (() => void) | null): void {
+    if (order === undefined) {
+        walk?.();
+        return;
+    }
     if (restoredThisTurn.length === 0) {
+        restoredTo = null;
         queueMicrotask(() => {
             const all = restoredThisTurn.splice(0);
+            const placed = restoredTo;
+            restoredTo = null;
             if (all.length < 2) return;
-            all.reduce((first, entry) => (entry.order < first.order ? entry : first)).again();
+            // Focus is somewhere none of the restores put it: the app has
+            // placed it itself since, and it stays there.
+            const active = document.activeElement;
+            if (active && active !== document.body && active !== placed) return;
+            const first = all.reduce((earliest, entry) => (entry.order < earliest.order ? entry : earliest));
+            if (first.again) {
+                first.again();
+                return;
+            }
+            // `false` on the overlay opened first: focus is the app's to
+            // place, so what a later overlay focused is let go. Not inside
+            // an overlay that is still open, where focus has to stay.
+            if (placed instanceof HTMLElement && active === placed && !topOpenOverlay()?.panel.contains(placed)) {
+                placed.blur();
+            }
         });
     }
-    restoredThisTurn.push({ order, again });
+    restoredThisTurn.push({ order, again: walk });
+    const before = document.activeElement;
+    walk?.();
+    const after = document.activeElement;
+    if (after && after !== before && after !== document.body) restoredTo = after;
 }
 
 /**
@@ -345,7 +378,9 @@ const HOLDS_FOCUS = '[tabindex], a[href], button, input, select, textarea';
  * Closed in the same turn as another overlay (one handler closes both), the
  * overlay that was opened first has the last word: its walk is done again
  * once both have left, so focus ends where the one nearest the page says,
- * whichever is torn down first.
+ * whichever is torn down first. With `false` on the one opened first, focus
+ * a later one placed is taken off again. Neither happens when the app has
+ * put focus somewhere itself in the meantime: it stays there.
  */
 export function restoreFocus(
     target?: ReturnFocusTarget,
@@ -397,11 +432,12 @@ function walkReturnChain(
 ): void {
     // Resolved once: a function is called one time per close.
     const wanted = resolveReturnTarget(target);
-    const walk = () => {
-        if (wanted !== false) walkSteps(wanted, saved, topOpenOverlay(closing)?.panel ?? null);
-    };
-    if (order !== undefined) closedThisTurn(order, walk);
-    walk();
+    // `false`: nothing is focused, now or at the end of the turn.
+    const walk =
+        wanted === false
+            ? null
+            : () => walkSteps(wanted, saved, topOpenOverlay(closing)?.panel ?? null);
+    restoreInTurn(order, walk);
 }
 
 /** The overlay on top of the ones still open, leaving out the one that is closing. */

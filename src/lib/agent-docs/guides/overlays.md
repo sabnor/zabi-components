@@ -108,7 +108,7 @@ By default, back to what opened the overlay. That is wrong when the overlay remo
 - Leaving the prop out (or passing `undefined`) is the behavior before 10.0: the opener, or the element that now has its `id`, and nothing else. `null`, or a function that returns `null` or `undefined`, names no target and still walks the whole chain above, so `returnFocus={null}` is how to get the ancestor step without a target.
 - With one overlay open over another, closing the top one always puts focus inside the one underneath, whatever the target.
 - Closing the one underneath while the top one stays open does not move focus out of the top one, with or without `returnFocus`.
-- When one handler closes both, each follows its own `returnFocus`, and the overlay that was opened first decides where focus ends.
+- When one handler closes both, each follows its own `returnFocus`, and the overlay that was opened first decides where focus ends: `false` on it leaves focus on nothing, whatever the other one names. Focus your code places itself right after closing them stays where you put it.
 - Dropdown uses it when the menu closes with focus in it and the item's handler has not moved focus itself.
 
 ## A sheet on a phone, a dialog on a desktop
