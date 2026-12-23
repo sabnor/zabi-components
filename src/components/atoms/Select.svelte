@@ -129,7 +129,7 @@
     let {
         class: className = "",
         id: idProp,
-        value = $bindable(undefined),
+        value = $bindable(),
         options = [],
         searchable = true,
         strings,
