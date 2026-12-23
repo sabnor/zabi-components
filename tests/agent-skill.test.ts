@@ -230,6 +230,18 @@ describe("the plugin manifests", () => {
         expect(fs.existsSync(path.join(root, "skills", claude.name, "SKILL.md"))).toBe(true);
     });
 
+    it("the plugin is the repository root: one skill, and no commands, agents or hooks beside it", () => {
+        // A plugin's source is a folder, and here it is the whole repository (`source: "./"`). Whatever sits
+        // in `commands/`, `agents/` or `hooks/` at the root would be installed with the skill, and a second
+        // folder under `skills/` would be a second skill.
+        const skills = fs.readdirSync(path.join(root, "skills"), { withFileTypes: true });
+        expect(skills.map((entry) => entry.name)).toEqual(["zabi-components"]);
+        expect(skills[0].isDirectory()).toBe(true);
+        for (const folder of ["commands", "agents", "hooks"]) {
+            expect(fs.existsSync(path.join(root, folder)), `${folder}/ at the root of the repository`).toBe(false);
+        }
+    });
+
     it("the Cursor manifest points at the skills folder", () => {
         expect(cursor.name).toBe(claude.name);
         expect(fs.existsSync(path.join(root, cursor.skills, "zabi-components", "SKILL.md"))).toBe(true);
