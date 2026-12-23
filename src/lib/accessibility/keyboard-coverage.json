@@ -135,6 +135,10 @@
         "playwright/collapsible.spec.ts",
         "tests/collapsible.test.ts"
     ],
+    "CommandPalette": [
+        "playwright/command-palette.spec.ts",
+        "tests/command-palette.test.ts"
+    ],
     "ConfirmDialog": [
         "playwright/confirm-dialog.spec.ts",
         "tests/confirm-dialog.test.ts"

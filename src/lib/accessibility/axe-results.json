@@ -1698,6 +1698,35 @@
                 }
             ]
         },
+        "CommandPalette": {
+            "category": "molecules",
+            "scans": [
+                {
+                    "state": "page",
+                    "scheme": "light",
+                    "violations": [],
+                    "excluded": []
+                },
+                {
+                    "state": "page",
+                    "scheme": "dark",
+                    "violations": [],
+                    "excluded": []
+                },
+                {
+                    "state": "palette open",
+                    "scheme": "light",
+                    "violations": [],
+                    "excluded": []
+                },
+                {
+                    "state": "palette open",
+                    "scheme": "dark",
+                    "violations": [],
+                    "excluded": []
+                }
+            ]
+        },
         "ConfirmDialog": {
             "category": "molecules",
             "scans": [

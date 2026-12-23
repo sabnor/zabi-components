@@ -46,6 +46,7 @@ export const AXE_OPEN_STATES: AxeOpenState[] = [
     { component: "SlideUp", label: "sheet open", control: { role: "button", name: "Open Slide Up" }, action: "press", expect: '[role="dialog"]' },
     { component: "Drawer", label: "drawer open", control: { role: "button", name: "Choose project" }, action: "press", expect: '[role="dialog"]' },
     { component: "BottomSheet", label: "sheet open", control: { role: "button", name: "Choose a team" }, action: "press", expect: '[role="dialog"]' },
+    { component: "CommandPalette", label: "palette open", control: { role: "button", name: "Open command palette" }, action: "press", expect: '[role="dialog"]' },
     { component: "ConfirmDialog", label: "dialog open", control: { role: "button", name: "Delete project" }, action: "press", expect: '[role="alertdialog"], [role="dialog"]' },
     { component: "Dropdown", label: "menu open", control: { role: "button", name: "Select an option" }, action: "press", expect: '[role="menu"]' },
     { component: "Select", label: "list open", control: { role: "combobox" }, action: "press", expect: '[role="listbox"]' },
