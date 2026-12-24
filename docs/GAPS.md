@@ -26,6 +26,13 @@ G33 to G39: found 2026-12-24 when an app on 9.1.0 was tried on the 10.0.0 branch
 - [ ] **G38 Alert:** add a way to have a message read out and not drawn. `live="always"` with `class="sr-only"` works, and still takes a gap in a flex column while it is open. As the last child in a `space-y-*` or `divide-y` box, an empty region adds the space or the line of one more item
 - [ ] **G39 Heading and Text:** keep a fixed line height with `fit`. It shrinks with the text, so a name in a tall row sits at the top of it. Refit as well when a loaded `FontFace` is added by script; a stylesheet's `@font-face` is followed already
 
+G42 to G45: reported 2026-12-24 by an app on 9.1.0 and read in the 10.0.0 branch at `0acb72d`. For a later release.
+
+- [ ] **G42 Button:** draw an edge on a button that cannot be used when the app sets a width for it, and give the disabled and the loading state an attribute to select on. `--color-action-disabled-border` has a value in both themes and no component reads it
+- [ ] **G43 Button:** let the app put an edge on the filled button inside `on-fill`, off by default. A button in one brand colour on a block in another can lack contrast to the block
+- [ ] **G44 Toggle:** check whether the switch is still wider inside than out. On 9.1.0 its `scrollWidth` was 42 and its `clientWidth` 40 at 360 and 390px, which trips a test for sideways overflow
+- [ ] **G45 Chip:** a way to show progress along the edge while something loads for that chip. A wrapper does it today
+
 G1 to G16 were reported 2026-12-22 and G17 to G25 2026-12-24, by two apps on 9.1.0. All are under Done.
 
 ## Done
