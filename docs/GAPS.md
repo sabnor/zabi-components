@@ -6,7 +6,17 @@ This repository is public: name the component and the need, not the app, its cus
 
 ## To do
 
-Nothing is open. G1 to G16 were reported 2026-12-22 and G17 to G25 2026-12-24, by two apps on 9.1.0. All are under Done.
+G26 to G32: found 2026-12-24 when an app on 9.1.0 was tried on the 10.0.0 branch at `1a44793`. None is a fault that has to be fixed before 10.0.0.
+
+- [ ] **G26 SortableList:** ignore a press on a move button for a moment after the order has changed. The rows change places at once, so a second tap in the same spot moves the neighbour and undoes the first move
+- [ ] **G27 SortableList:** let the app hold the whole list from outside and keep focus (`disabled` drops it), and choose the size of the handle and the move buttons, which are 32px with a mouse
+- [ ] **G28 StickyActionBar:** let the app say how short a screen has to be for `shortScreen="scroll"`, and include one held upright. On 320 by 480 upright the bar still covers what is above it. The orientation is there because a keyboard can shrink the page, so decide how to tell the two apart
+- [ ] **G29 Button and IconButton:** let `unavailable` keep the ordinary look for a wait shorter than about a second. A button held after every press now flashes grey each time
+- [ ] **G30 CopyButton:** tell the app how the copying went, so it can show a message that stays when it failed
+- [ ] **G31 Alert:** add a way to have a message read out and not drawn. `live="always"` with `class="sr-only"` works, and still takes a gap in a flex column while it is open. As the last child in a `space-y-*` or `divide-y` box, an empty region adds the space or the line of one more item
+- [ ] **G32 Heading and Text:** keep a fixed line height with `fit`. It shrinks with the text, so a name in a tall row sits at the top of it. Refit as well when a loaded `FontFace` is added by script; a stylesheet's `@font-face` is followed already
+
+G1 to G16 were reported 2026-12-22 and G17 to G25 2026-12-24, by two apps on 9.1.0. All are under Done.
 
 ## Done
 

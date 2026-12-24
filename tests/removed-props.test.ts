@@ -253,6 +253,11 @@ describe("the current names", () => {
     });
 });
 
+it("a Button that is a link does not put a removed name on the page either", async () => {
+    const { container } = draw(await load("Button"), "Button", { href: "/a", text: "A", isFullWidth: true });
+    expect(container.querySelector("a")!.getAttributeNames()).not.toContain("isfullwidth");
+});
+
 describe("a production build", () => {
     // A copy of the module that has reported nothing yet, so only the build decides.
     async function freshHelper(dev: boolean) {

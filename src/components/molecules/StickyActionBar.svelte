@@ -270,7 +270,11 @@
         // `mt-auto`: in a column taller than its fields, the bar goes to the bottom.
         "material-bar sticky bottom-0 z-sticky mt-auto flex flex-wrap items-center justify-end gap-[8px] pt-3",
         "pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]",
-        shortScreen === "scroll" && "[@media(max-height:30rem)_and_(orientation:landscape)]:static",
+        // `relative`, not `static`: the bar's fill is a `::before` placed in it,
+        // and would cover the page without it. A relative box moves by
+        // `bottom`, which is set inline over a shell's footer.
+        shortScreen === "scroll" &&
+            "[@media(max-height:30rem)_and_(orientation:landscape)]:relative [@media(max-height:30rem)_and_(orientation:landscape)]:bottom-auto!",
         // The home indicator is under the keyboard while that is up, and under
         // the footer, which already clears it, when there is one.
         keyboardOpen || underFooter ? "pb-3" : "pb-[max(0.75rem,env(safe-area-inset-bottom))]",

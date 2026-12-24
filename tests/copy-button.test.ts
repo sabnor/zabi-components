@@ -59,12 +59,13 @@ describe("CopyButton", () => {
         render(CopyButton, { value: "7F3K" });
         await fireEvent.click(button());
         await waitFor(() => expect(status().textContent).toBe("Could not copy"));
-        const said: string[] = [];
-        const watcher = new MutationObserver(() => said.push(status().textContent ?? ""));
-        watcher.observe(status(), { childList: true, characterData: true, subtree: true });
+        // Another text, though it reads the same: a region emptied and filled
+        // again before the browser has looked is not read again.
+        const nbsp = String.fromCharCode(160);
         await fireEvent.click(button());
-        await waitFor(() => expect(said).toEqual(["", "Could not copy"]));
-        watcher.disconnect();
+        await waitFor(() => expect(status().textContent).toBe(`Could not copy${nbsp}`));
+        await fireEvent.click(button());
+        await waitFor(() => expect(status().textContent).toBe("Could not copy"));
     });
 
     it("goes back to its own name: after two seconds, five when it failed", async () => {

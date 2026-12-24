@@ -143,6 +143,7 @@
                         size="sm"
                         variant="ghost"
                         disabled={row.index === 0}
+                        unavailable={row.held}
                         aria-label="Move {song.title} to first"
                         onclick={() => row.moveTo(0)}
                     >

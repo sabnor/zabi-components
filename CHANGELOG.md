@@ -678,12 +678,15 @@ component looks, so they are made in 10.0.
 - **SortableList: a move can be refused** (`docs/GAPS.md` G19). `onreorder` refuses it by returning `false`, or a
   promise that resolves to `false` or rejects: the previous order comes back and the new string `refused` is
   announced ("Alpha, move not saved, now at position 1 of 4"). While a promise is pending the row is busy, no other
-  move starts and "moved" is not announced yet. The row state has `busy`, and `moveTo(index)` for a button of the
-  row's own, such as "Move to first". A `SortableListStrings` object typed in full needs the new key.
+  move starts and "moved" is not announced yet. The row state has `busy`, `held` (true on every row while any move
+  waits, for the `unavailable` of a button of your own) and `moveTo(index)` for such a button, as in "Move to first".
+  A refused move gives focus back to the button that was pressed. A `SortableListStrings` object typed in full needs the new key.
 - **Heading and Text: `fit`** (`docs/GAPS.md` G22) steps the text down until it is on one line, for a name that should
   not wrap or be cut. It follows the container's width, new text and late fonts, and never makes the text larger. It
   goes no lower than 0.75rem; a text that does not fit there wraps. With `flex` or `grid`
-  on the element itself it may not grow back when its parent does; put the icon beside it instead.
+  on the element itself it may not grow back when its parent does; put the icon beside it instead. The line height
+  shrinks with the text, a fixed one too, so center the text in its parent where the room is taller. A custom
+  property that changes on something inside the text is not measured, so an animation can set one in every frame.
 - **Button and IconButton: `unavailable`** (`docs/GAPS.md` G20), for a button that cannot be used for a moment. It
   looks as `disabled` does and a press does nothing (no `onclick`, no submit, no link followed), and it keeps focus
   and its Tab stop, so a tooltip or a description on it can say why. `disabled` and `loading` win over it.

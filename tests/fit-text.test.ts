@@ -101,6 +101,31 @@ describe("fitText", () => {
         for (const stop of stops) stop();
     });
 
+    it("measures again for a new style inside the text, but not for a custom property", async () => {
+        const frames = vi.fn(() => 1);
+        vi.stubGlobal("requestAnimationFrame", frames);
+        vi.stubGlobal("cancelAnimationFrame", () => {});
+        const node = document.createElement("p");
+        const word = node.appendChild(document.createElement("span"));
+        word.style.setProperty("--sung", "0%");
+        const stop = fitText(node) as () => void;
+        // Every request to measure observes the element afresh.
+        const again = vi.spyOn(observed, "add");
+        const changed = () => new Promise((done) => setTimeout(done, 0));
+
+        word.style.setProperty("--sung", "40%");
+        await changed();
+        expect(again).not.toHaveBeenCalled();
+        word.style.letterSpacing = "2px";
+        await changed();
+        expect(again).toHaveBeenCalledTimes(1);
+        // On the element itself its own classes may read it.
+        node.style.setProperty("--size", "3rem");
+        await changed();
+        expect(again).toHaveBeenCalledTimes(2);
+        stop();
+    });
+
     it("does nothing without ResizeObserver", () => {
         vi.stubGlobal("ResizeObserver", undefined);
         expect(fitText(document.createElement("p"))).toBeUndefined();

@@ -16,6 +16,8 @@ test.describe('StickyActionBar shortScreen="scroll"', () => {
             position: getComputedStyle(bar).position,
             onScreen: bar.getBoundingClientRect().top < window.innerHeight,
             scrolledUnder: bar.dataset.scrolledUnder,
+            // The fill is as large as the bar, not the screen.
+            fill: Math.round(Number.parseFloat(getComputedStyle(bar, "::before").height)) - Math.round(bar.getBoundingClientRect().height),
             reserved: document.documentElement.style.scrollPaddingBottom,
         };
     };
@@ -28,7 +30,7 @@ test.describe('StickyActionBar shortScreen="scroll"', () => {
         await page.setViewportSize({ width: 844, height: 390 });
         await expect
             .poll(() => page.evaluate(state))
-            .toEqual({ position: "static", onScreen: false, scrolledUnder: "false", reserved: "" });
+            .toEqual({ position: "relative", onScreen: false, scrolledUnder: "false", fill: 0, reserved: "" });
 
         await page.setViewportSize({ width: 390, height: 844 });
         await expect.poll(() => page.evaluate(state)).toMatchObject({ position: "sticky", onScreen: true });

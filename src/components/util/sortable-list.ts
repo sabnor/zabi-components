@@ -29,6 +29,12 @@ export interface SortableListRow {
     /** True while this row's move waits for the promise `onreorder` returned. */
     busy: boolean;
     /**
+     * True on every row while any move waits for its answer, when `moveTo`
+     * does nothing. Give it to a button of your own as `unavailable`, which
+     * keeps focus where `disabled` drops it.
+     */
+    held: boolean;
+    /**
      * Moves this item to a zero-based index, for a button of your own such as
      * "Move to first". The same as any other move: animated, announced, with
      * focus kept in the row and `onreorder` called. An index outside the list

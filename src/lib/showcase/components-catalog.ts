@@ -8332,7 +8332,7 @@ pushToast({
                         type: "Snippet<[T, SortableListRow]>",
                         required: true,
                         description:
-                            "Content of one row. The second argument carries index, dragging, disabled, busy, moveTo(index), and the handle and moveButtons snippets.",
+                            "Content of one row. The second argument carries index, dragging, disabled, busy, held (true on every row while any move waits; pass it to a button of your own as unavailable), moveTo(index), and the handle and moveButtons snippets.",
                     },
                     {
                         name: "onreorder",
@@ -8497,7 +8497,7 @@ pushToast({
             <Button
                 size="sm"
                 variant="ghost"
-                disabled={row.index === 0}
+                disabled={row.index === 0} unavailable={row.held}
                 aria-label="Move {song.title} to first"
                 onclick={() => row.moveTo(0)}
             >

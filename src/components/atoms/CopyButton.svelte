@@ -1,5 +1,4 @@
 <script lang="ts">
-    import { tick } from "svelte";
     import type { HTMLButtonAttributes } from "svelte/elements";
     import type { ButtonVariant, SizeVariant } from "../types/variants.js";
     import { DEFAULT_COPY_BUTTON_TEXTS, zabiStringsFor } from "../util/zabi-strings.js";
@@ -54,6 +53,12 @@
     let outcome = $state<"idle" | "copied" | "failed">("idle");
     const label = $derived(outcome === "copied" ? copiedLabel : outcome === "failed" ? failedLabel : copyLabel);
 
+    /**
+     * A no-break space after the words, on every second answer: a live region
+     * whose text ends up the same as before is not read again.
+     */
+    let mark = $state(String.fromCharCode(160));
+
     /** Only the last press may change the button: an earlier one can be answered after it, or after the button is gone. */
     let press = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -65,7 +70,6 @@
     async function copy() {
         const mine = ++press;
         clearTimeout(timer);
-        // Emptied first, so the same words are read again after a second press.
         outcome = "idle";
         let copied = true;
         try {
@@ -73,11 +77,10 @@
             await navigator.clipboard.writeText(value);
         } catch {
             copied = false;
-            // With no clipboard the throw comes at once, before the region was emptied.
-            await tick();
         }
         if (mine !== press) return;
         outcome = copied ? "copied" : "failed";
+        mark = mark ? "" : String.fromCharCode(160);
         timer = setTimeout(() => (outcome = "idle"), copied ? 2000 : 5000);
     }
 </script>
@@ -104,4 +107,4 @@
 {/if}
 <!-- A button's new name is not read out while it keeps focus.
 This says it: always in the page, filled when there is something to say. -->
-<span class="sr-only" role="status" data-copy-status>{outcome === "idle" ? "" : label}</span>
+<span class="sr-only" role="status" data-copy-status>{outcome === "idle" ? "" : label + mark}</span>
