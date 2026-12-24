@@ -24,19 +24,21 @@ export const SEARCH_TERMS_MAX = 16;
  * that name. `docs` is its `dist/docs` when it carries an AGENTS.md there, and
  * undefined otherwise (9.x and earlier have no docs in the package).
  *
- * The search goes up to the project and no further: the first folder that has
- * a package.json is looked in and is the last. A copy above it belongs to
- * something else (a home folder's node_modules, a checkout around this one),
- * and its docs would be served as "the version installed in this project".
- * A workspace package whose dependencies are hoisted to the repository's root
- * has no copy within that reach: the server then serves its own docs, which
- * under `npx -p zabi-components zabi-mcp` are those of the hoisted copy.
+ * The search goes up to the project and no further. Inside a git checkout the
+ * project is the checkout: the folder that holds `.git` is looked in and is
+ * the last, so a workspace package finds the copy that is hoisted to the
+ * repository's root. Outside one, the first folder that has a package.json is
+ * the last. A copy above that belongs to something else (a home folder's
+ * node_modules, a checkout around this one), and its docs would be served as
+ * "the version installed in this project".
  *
  * @param {string} start A folder inside the project, usually the working directory.
  * @returns {{ root: string, version: string, docs: string | undefined } | undefined}
  */
 export function findInstalledPackage(start) {
-    for (let dir = path.resolve(start); ; dir = path.dirname(dir)) {
+    const from = path.resolve(start);
+    const checkout = checkoutRoot(from);
+    for (let dir = from; ; dir = path.dirname(dir)) {
         const root = path.join(dir, 'node_modules', PACKAGE_NAME);
         try {
             const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
@@ -51,8 +53,16 @@ export function findInstalledPackage(start) {
         } catch {
             // No package of that name at this level: look one up.
         }
-        // The project's own folder: whatever is above it is not this project's. One that cannot be read counts too.
-        if (fs.existsSync(path.join(dir, 'package.json'))) return undefined;
+        // The edge of the project: whatever is above it is not this project's.
+        if (checkout === undefined ? fs.existsSync(path.join(dir, 'package.json')) : dir === checkout) return undefined;
+        if (path.dirname(dir) === dir) return undefined;
+    }
+}
+
+/** The nearest folder at or above `start` that holds `.git`, or undefined outside a checkout. */
+function checkoutRoot(start) {
+    for (let dir = start; ; dir = path.dirname(dir)) {
+        if (fs.existsSync(path.join(dir, '.git'))) return dir;
         if (path.dirname(dir) === dir) return undefined;
     }
 }

@@ -568,7 +568,8 @@ component looks, so they are made in 10.0.
 - **`zabi-mcp`**, a Model Context Protocol server in the package, for coding agents that read tools and not files:
   `npx -y -p zabi-components zabi-mcp`. It speaks MCP over stdin and stdout and answers from `dist/docs` of the
   `zabi-components` installed in the project it is started in (the nearest `node_modules/zabi-components` at or
-  above the working directory, up to the first folder that has a `package.json`), or of the version it is part of
+  above the working directory, up to the root of the git checkout, or outside one the first folder that has a
+  `package.json`), or of the version it is part of
   when there is none; its instructions and the title of its `serverInfo` say which version that is, and
   `zabi-mcp --help` says which it serves from the folder it is run in. It has five tools: `get_rules` (`AGENTS.md`), `list_components`
   (optional `query` and

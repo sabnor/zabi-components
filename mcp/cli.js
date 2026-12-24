@@ -8,7 +8,8 @@
  * the Markdown a zabi-components package carries in dist/docs. Which package:
  * the one installed in the project it is started in (the nearest
  * node_modules/zabi-components at or above the working directory, up to the
- * first folder that has a package.json), so what a coding agent reads is for
+ * root of the git checkout, or outside one the first folder that has a
+ * package.json), so what a coding agent reads is for
  * the version the app has; without one, the package this file is part of.
  * --docs names another folder and wins over both. The server says which it is
  * in its instructions and in the title of serverInfo, and --help says which
@@ -43,9 +44,9 @@ so that npx does not look for a package called zabi-mcp:
 Whose docs it serves
   1. The folder given with --docs.
   2. The zabi-components the project has installed: the nearest node_modules/zabi-components
-     at or above the folder it is started in. The search stops at the first folder that has a
-     package.json, which is looked in and is the last: a copy above the project is not the
-     project's. A version without docs (9.x and earlier) is passed over.
+     at or above the folder it is started in. The search stops at the root of the git checkout,
+     or outside one at the first folder that has a package.json: a copy above the project is
+     not the project's. A version without docs (9.x and earlier) is passed over.
   3. The package this command is part of.
 The server tells the client which, with the version, in its instructions.
 

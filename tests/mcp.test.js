@@ -288,6 +288,29 @@ test('the search stops at the project: the first folder with a package.json, and
   assert.equal((await handshake(third)).result.serverInfo.title, `zabi-components ${manifest.version} docs`);
 });
 
+test('in a git checkout the search goes up to the checkout\'s root, so a workspace package finds the hoisted copy', async (t) => {
+  const repo = projectFolder(t, {
+    ...installed('10.1.0'),
+    'monorepo/.git/HEAD': 'ref: refs/heads/main\n',
+    ...installed('10.5.0', 'monorepo/'),
+    'monorepo/package.json': JSON.stringify({ name: 'root', private: true, workspaces: ['packages/*'] }),
+    'monorepo/packages/app/package.json': JSON.stringify({ name: 'an-app', private: true }),
+    'monorepo/packages/app/src/x.ts': '',
+  });
+  const inner = start(t, [], { cwd: path.join(repo, 'monorepo', 'packages', 'app', 'src') });
+  assert.equal((await handshake(inner)).result.serverInfo.title, 'zabi-components 10.5.0 docs');
+
+  // The checkout's root is the last folder looked in: the copy above it is not taken.
+  const bare = projectFolder(t, {
+    ...installed('10.1.0'),
+    'monorepo/.git/HEAD': 'ref: refs/heads/main\n',
+    'monorepo/packages/app/package.json': JSON.stringify({ name: 'an-app', private: true }),
+    'monorepo/packages/app/src/x.ts': '',
+  });
+  const none = start(t, [], { cwd: path.join(bare, 'monorepo', 'packages', 'app', 'src') });
+  assert.equal((await handshake(none)).result.serverInfo.title, `zabi-components ${manifest.version} docs`);
+});
+
 test('outside any project with the package, it serves its own docs and says so', async (t) => {
   const empty = projectFolder(t, { 'README.md': 'nothing here\n' });
   const server = start(t, [], { cwd: empty });
