@@ -9903,6 +9903,14 @@ pushToast({
     badgeLabel={(count) => (count === 1 ? "1 unread" : \`\${count} unread\`)}
 />`,
                     },
+                    {
+                        title: "Corners from the theme",
+                        description:
+                            "Two CSS properties, on :root or on any ancestor: one for the pill behind the active icon, one for the tab, which its focus ring and hover fill follow. The capsule of a floating bar follows the tab. A square corner is 0px, with the unit",
+                        code: `<div style="--zabi-tabbar-pill-radius: 4px; --zabi-tabbar-radius: 8px;">
+    <BottomTabBar {items} active={page.url.pathname} />
+</div>`,
+                    },
                 ],
             },
             {

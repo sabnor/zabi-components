@@ -41,6 +41,12 @@
      * With `floating` the bar is a glass capsule inset from the screen edges
      * instead: always glass, since content is always under it.
      *
+     * Two CSS properties change its corners, set on the bar or on any
+     * ancestor: `--zabi-tabbar-pill-radius` for the pill behind the active
+     * icon and `--zabi-tabbar-radius` for the tab itself, which its focus
+     * ring and hover fill follow, and from which the floating capsule takes
+     * its own corner. Give a square corner as `0px`.
+     *
      * ```svelte
      * <BottomTabBar
      *     items={[
@@ -197,8 +203,9 @@
         // inside this box on every side, so the box takes that radius plus
         // the 4px. No gap between pill and label: 32px and a 16px line in a
         // 56px box leave the same 4px above and below as at the sides.
+        // A theme sets both corners; these are what they are without one.
         const base =
-            "focus-ring focus-ring--nav flex min-h-14 w-full min-w-0 flex-col items-center justify-center gap-0 rounded-[20px] px-[2px] text-center no-underline transition-colors duration-(--duration-base) motion-reduce:transition-none";
+            "focus-ring focus-ring--nav flex min-h-14 w-full min-w-0 flex-col items-center justify-center gap-0 rounded-[var(--zabi-tabbar-radius,20px)] px-[2px] text-center no-underline transition-colors duration-(--duration-base) motion-reduce:transition-none";
         return isActive
             ? cn(base, "font-semibold text-nav-menu-item-active")
             : cn(
@@ -234,7 +241,7 @@
     wide; less as the bar narrows, down to none, so the tabs keep the width a
     label needs for as long as there is any. See the style block. -->
     {#if floating}
-        <!-- Radius: the tab's box is 20px and sits the list's gap (8px, less
+        <!-- Radius: the tab's box is 20px (unless a theme sets it) and sits the list's gap (8px, less
         in a narrow bar) inside the capsule on all four sides, so the capsule
         is 20px plus that gap: outer radius = inner radius + padding. See
         `.tabbar-capsule` in the style block. -->
@@ -281,7 +288,7 @@
                     <span
                         aria-hidden="true"
                         class={cn(
-                            "flex h-8 w-[min(56px,100%)] shrink-0 items-center justify-center rounded-pill transition-colors duration-(--duration-base) motion-reduce:transition-none",
+                            "flex h-8 w-[min(56px,100%)] shrink-0 items-center justify-center rounded-[var(--zabi-tabbar-pill-radius,var(--radius-pill))] transition-colors duration-(--duration-base) motion-reduce:transition-none",
                             isActive &&
                                 "bg-tabbar-active text-nav-menu-item-active forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[color:Highlight]",
                         )}
@@ -329,7 +336,7 @@
                     <span
                         aria-hidden="true"
                         class={cn(
-                            "flex h-8 w-[min(56px,100%)] shrink-0 items-center justify-center rounded-pill transition-colors duration-(--duration-base) motion-reduce:transition-none",
+                            "flex h-8 w-[min(56px,100%)] shrink-0 items-center justify-center rounded-[var(--zabi-tabbar-pill-radius,var(--radius-pill))] transition-colors duration-(--duration-base) motion-reduce:transition-none",
                             more.active &&
                                 "bg-tabbar-active text-nav-menu-item-active forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[color:Highlight]",
                         )}
@@ -394,9 +401,14 @@
      * capsule above and below as at its two ends (the gap, in place of the
      * edge-to-edge bar's 4px), and the capsule's radius is the tab's 20px
      * plus that distance. At 8px the capsule is 72px tall with a 28px corner.
+     * Around square tabs it is square too, not rounded by the distance: the
+     * first part of the `min()` is 0 then, and past any real corner otherwise.
      */
     .tabbar-capsule {
-        border-radius: calc(20px + var(--tabbar-gap));
+        border-radius: min(
+            calc(var(--zabi-tabbar-radius, 20px) * 999),
+            calc(var(--zabi-tabbar-radius, 20px) + var(--tabbar-gap))
+        );
     }
 
     .tabbar-capsule .tabbar-list {

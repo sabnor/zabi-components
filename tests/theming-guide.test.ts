@@ -113,6 +113,9 @@ const COMPONENT_PROPERTIES: Record<string, string> = {
     // Button reads these through `rounded-button` and `font-button`, which are in the stylesheet.
     "--zabi-button-radius": "src/app.css",
     "--zabi-button-font-weight": "src/app.css",
+    // The corners of BottomTabBar's active pill and of the tab around it.
+    "--zabi-tabbar-pill-radius": "src/components/molecules/BottomTabBar.svelte",
+    "--zabi-tabbar-radius": "src/components/molecules/BottomTabBar.svelte",
     // One bar's fill and hairline, read by `.material-bar`.
     "--zabi-bar-fill": "src/app.css",
     "--zabi-bar-edge": "src/app.css",
