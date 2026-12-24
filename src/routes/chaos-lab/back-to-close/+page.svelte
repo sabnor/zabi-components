@@ -5,6 +5,7 @@
     import Button from "../../../components/atoms/Button.svelte";
     import Input from "../../../components/atoms/Input.svelte";
     import BottomSheet from "../../../components/molecules/BottomSheet.svelte";
+    import ConfirmDialog from "../../../components/molecules/ConfirmDialog.svelte";
     import Modal from "../../../components/molecules/Modal.svelte";
     import { createBackToClose } from "../../../components/util/back-to-close.js";
 
@@ -33,6 +34,24 @@
     function mayClose() {
         asked += 1;
         return !refuse;
+    }
+
+    /** The order the guide gives: close, then read the data again. */
+    async function save() {
+        await sheet.close();
+        await invalidate("lab:back-to-close");
+    }
+
+    // The example of the guide: a sheet that asks before it closes, and Back for both.
+    const note = createBackToClose({ push });
+    const question = createBackToClose({ push, onback: () => answer(false) });
+    let text = $state("");
+    let answer: (leave: boolean) => void = () => {};
+
+    function mayLeave() {
+        if (!text) return true;
+        question.open = true;
+        return new Promise<boolean>((resolve) => (answer = resolve));
     }
 
     async function closeAndGo() {
@@ -76,6 +95,8 @@
                 }}>Open another in its place</Button
             >
             <Button data-testid="close-both" onclick={() => (sheet.open = false)}>Done</Button>
+            <Button data-testid="save" onclick={save}>Save</Button>
+            <Button data-testid="shallow-inside" onclick={() => pushState("", { step: 2 })}>Shallow entry</Button>
             <Button data-testid="close-and-go" onclick={closeAndGo}>Close, then go to the next page</Button>
             <Button data-testid="refuse" onclick={() => (refuse = true)}>Refuse to close</Button>
             <Button data-testid="invalidate" onclick={() => invalidate("lab:back-to-close")}>Read the data again</Button>
@@ -94,5 +115,32 @@
             }}>Close both</Button
         >
     </Modal>
+    <Button data-testid="open-note" onclick={() => (note.open = true)}>Write a note</Button>
+    <BottomSheet
+        bind:open={note.open}
+        title="Note"
+        initialFocus="input"
+        onbeforeclose={mayLeave}
+        onclose={async ({ reason }) => {
+            last = reason;
+            text = "";
+            await note.close();
+            await invalidate("lab:back-to-close");
+        }}
+        data-testid="note"
+    >
+        <Input label="Text" bind:value={text} />
+    </BottomSheet>
+    <ConfirmDialog
+        bind:open={question.open}
+        title="Leave without saving?"
+        message="What you typed is lost."
+        confirmLabel="Leave"
+        cancelLabel="Keep writing"
+        confirmVariant="ghost"
+        cancelVariant="primary"
+        onconfirm={() => answer(true)}
+        oncancel={() => answer(false)}
+    />
     <Modal bind:open={other.open} title="Other" data-testid="other">In place of the sheet.</Modal>
 </main>

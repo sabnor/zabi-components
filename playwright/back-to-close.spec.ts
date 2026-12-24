@@ -272,3 +272,74 @@ test("a refusal through onbeforeclose keeps the entry; Back is not asked and clo
     await expect(page.getByTestId("asked")).toHaveText("1");
     await expectNothingLeft(page);
 });
+
+test("the documented order for a save: close(), then invalidate(): the data is read again", async ({ page }) => {
+    await open(page);
+    const read = await page.getByTestId("read").textContent();
+    await page.getByTestId("save").click();
+    await expect(sheet(page)).toHaveCount(0);
+    await expect(page.getByTestId("read")).not.toHaveText(read!);
+    await expectNothingLeft(page);
+});
+
+test("the same from onclose, for a sheet the user closes", async ({ page }) => {
+    await page.getByTestId("open-note").click();
+    await expect(page.getByTestId("note")).toBeVisible();
+    await page.waitForTimeout(100);
+    const read = await page.getByTestId("read").textContent();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("note")).toHaveCount(0);
+    await expect(page.getByTestId("read")).not.toHaveText(read!);
+    await expectNothingLeft(page);
+});
+
+test("a question over the sheet, both with Back: Back answers it, and the sheet can be closed after", async ({ page }) => {
+    const note = page.getByTestId("note");
+    const question = page.getByRole("alertdialog", { name: "Leave without saving?" });
+    await page.getByTestId("open-note").click();
+    await note.getByLabel("Text").fill("Milk");
+    await page.keyboard.press("Escape");
+    await expect(question).toBeVisible();
+    await page.waitForTimeout(100);
+    await page.goBack();
+    await expect(question).toHaveCount(0);
+    await expect(note).toBeVisible();
+    await expect(note.getByLabel("Text")).toHaveValue("Milk");
+    // Asked again, so the first question was answered.
+    await page.keyboard.press("Escape");
+    await expect(question).toBeVisible();
+    await page.waitForTimeout(100);
+    await question.getByRole("button", { name: "Leave" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(question).toHaveCount(0);
+    await expect(page.getByTestId("last")).toHaveText("escape");
+    await page.waitForTimeout(300);
+    await expectNothingLeft(page);
+});
+
+for (const [entry, press] of [["a shallow entry", "shallow-inside"], ["a link to a place on the page", "link-hash"]] as const) {
+    test(`${entry} between the sheet and the dialog: one Back closes one; Forward leaves the sheet open`, async ({ page }) => {
+        await open(page);
+        await page.getByTestId(press).click();
+        await page.waitForTimeout(150);
+        await page.goBack();
+        await page.waitForTimeout(150);
+        await expect(sheet(page)).toBeVisible();
+        await page.goForward();
+        await page.waitForTimeout(150);
+        await expect(sheet(page)).toBeVisible();
+        await page.getByTestId("open-nested").click();
+        await expect(nested(page)).toBeVisible();
+        await page.waitForTimeout(150);
+        await page.goBack();
+        await expect(nested(page)).toHaveCount(0);
+        await page.waitForTimeout(150);
+        await expect(sheet(page)).toBeVisible();
+        await page.goBack();
+        await page.waitForTimeout(150);
+        await expect(sheet(page)).toBeVisible();
+        await page.goBack();
+        await expect(sheet(page)).toHaveCount(0);
+        await expectNothingLeft(page);
+    });
+}

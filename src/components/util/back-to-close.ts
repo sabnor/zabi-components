@@ -12,6 +12,12 @@ export interface BackToCloseOptions {
      * Return what the router returns: the entry is looked up once that is done.
      */
     push: () => void | Promise<void>;
+    /**
+     * Called when Back has closed the overlay, which its `onclose` does not
+     * hear: to answer the promise a question was opened for, or to clear what
+     * was typed.
+     */
+    onback?: () => void;
 }
 
 export interface BackToClose {
@@ -22,8 +28,16 @@ export interface BackToClose {
      */
     open: boolean;
     /**
-     * Closes the overlay. The promise resolves once the history entry is off:
-     * wait for it before `goto()`, which the step back would otherwise cancel.
+     * Closes the overlay. The promise resolves once the step back is done, or
+     * at once when the entry has to stay (the app has navigated from it). The
+     * router drops whatever it is loading when a step back comes, so wait for
+     * this before `invalidate()`, `goto()` or the `update()` of a form:
+     *
+     * ```ts
+     * await save();
+     * await sheet.close();
+     * await invalidate("app:notes");
+     * ```
      */
     close: () => Promise<void>;
 }
@@ -33,9 +47,12 @@ interface Layer {
     open: boolean;
     /** Tells its history entry from the others. Null until it has been made, and once it is gone. */
     key: string | null;
+    /** The entry the page was on when its own was made: arriving there, the user has gone back past it. */
+    from: string;
     push: BackToCloseOptions["push"];
     /** Closes it because the user went back. */
     shut: () => void;
+    onback: BackToCloseOptions["onback"];
 }
 
 /** The key of an overlay whose entry could not be made. No entry has it, so nothing goes back for it. */
@@ -57,8 +74,6 @@ function entryKey(): string {
 
 /** Overlays that are open, or whose entry is still in the history; the lowest entry first. */
 let layers: Layer[] = [];
-/** Entries of overlays that closed above one that is still open. Forward leads to them. */
-const ahead = new Set<string>();
 let listening = false;
 let steppedBack: (() => void) | null = null;
 let working: Promise<void> | null = null;
@@ -66,7 +81,6 @@ let working: Promise<void> | null = null;
 /** Drops the overlays that are closed and have no entry. */
 function prune() {
     layers = layers.filter((layer) => layer.open || layer.key !== null);
-    if (!layers.some((layer) => layer.key !== null)) ahead.clear();
 }
 
 /** The user went back or forward, or the step back asked for here has been made. */
@@ -75,24 +89,35 @@ function popped(event: PopStateEvent) {
         steppedBack();
         return;
     }
-    // A link to a place on this page: a new entry above the overlay's own,
-    // which the router has not marked yet.
-    if (event.state == null) return;
-    const key = entryKey();
-    const at = key === NONE ? -1 : layers.findIndex((layer) => layer.key === key);
-    if (at === -1 && ahead.has(key)) return;
-    for (const layer of layers.slice(at + 1)) {
-        // Its entry is still being made.
+    // Without a state it is a link to a place on this page, which the router has not marked yet.
+    const key = event.state == null ? NONE : entryKey();
+    if (key === NONE) return;
+    const at = layers.findIndex((layer) => layer.key === key);
+    const past = layers.findIndex((layer) => layer.key !== null && layer.from === key);
+    // An entry of the app's own, which may well be above the overlay's: nothing is known to be gone.
+    if (at === -1 && past === -1) return;
+
+    const shut: Layer[] = [];
+    // The top one first. One without a key has its entry still being made.
+    for (const layer of layers.slice(past === -1 ? at + 1 : past).reverse()) {
         if (layer.key === null) continue;
-        if (at !== -1) ahead.add(layer.key);
         layer.key = null;
-        if (layer.open) layer.shut();
+        if (!layer.open) continue;
+        layer.shut();
+        shut.push(layer);
     }
     // An overlay that closed under another one: its entry stays, and costs
     // one more Back. Going on from here by script could cut off a page the
     // router is loading for this same event.
     if (at !== -1 && !layers[at].open) layers[at].key = null;
     prune();
+    for (const layer of shut) {
+        try {
+            layer.onback?.();
+        } catch (error) {
+            reportUncaught(error);
+        }
+    }
 }
 
 /** Goes back `count` entries, and resolves once the browser has. */
@@ -131,15 +156,20 @@ async function bringInLine(): Promise<void> {
                     // The page is on another entry (the app has navigated), and
                     // a step back from there would leave it. The entry stays.
                     for (const layer of closed) layer.key = null;
-                } else if (next && closed.length === 1) {
+                    continue;
+                }
+                // Those whose entries follow one another. An entry of the
+                // app's in between is not taken back with them.
+                let first = closed.length - 1;
+                while (first > 0 && closed[first].from === closed[first - 1].key) first -= 1;
+                const gone = closed.slice(first);
+                if (next && gone.length === 1) {
                     next.key = top.key;
+                    next.from = top.from;
                     top.key = null;
                 } else {
-                    const gone = next ? closed.slice(1) : closed;
-                    for (const layer of gone) {
-                        ahead.add(layer.key!);
-                        layer.key = null;
-                    }
+                    if (next) gone.shift();
+                    for (const layer of gone) layer.key = null;
                     await stepBack(gone.length);
                 }
                 continue;
@@ -154,9 +184,8 @@ async function bringInLine(): Promise<void> {
             } catch (error) {
                 reportUncaught(error);
             }
+            next.from = before;
             next.key = after === before ? NONE : after;
-            // What was ahead is gone from the history.
-            ahead.clear();
         }
     } finally {
         working = null;
@@ -186,18 +215,28 @@ async function bringInLine(): Promise<void> {
  * component starts, once for each overlay. It works for every overlay with an
  * `open` prop, and for one opened over another.
  *
- * It only ever steps back while the page is on an entry of its own, so it
- * never leaves the page. After a navigation the entry is left in the history
- * instead, and costs one more Back. Back cannot be refused: `onbeforeclose`
- * is not asked and `onclose` is not called. The guide on overlays has the rest.
+ * A close is a step back in the history, and the router drops whatever it is
+ * loading when one comes: after a save, wait for `close()` and then read the
+ * data again, or the page keeps the old data without a word.
+ *
+ * ```ts
+ * await save();
+ * await sheet.close();
+ * await invalidate("app:notes");
+ * ```
+ *
+ * It steps back only when it finds the page on an entry of its own. After a
+ * navigation the entry is left in the history instead, and costs one more
+ * Back. Back cannot be refused: `onbeforeclose` is not asked and `onclose` is
+ * not called; `onback` is. The guide on overlays has the rest.
  */
-export function createBackToClose({ push }: BackToCloseOptions): BackToClose {
+export function createBackToClose({ push, onback }: BackToCloseOptions): BackToClose {
     let changed: (() => void) | undefined;
     const subscribe = createSubscriber((update) => {
         changed = update;
         return () => (changed = undefined);
     });
-    const layer: Layer = { open: false, key: null, push, shut: () => show(false) };
+    const layer: Layer = { open: false, key: null, from: NONE, push, onback, shut: () => show(false) };
 
     function show(open: boolean) {
         layer.open = open;

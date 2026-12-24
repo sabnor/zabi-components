@@ -226,6 +226,89 @@ describe.each(Object.entries(routers))("%s", (_name, router) => {
         expect(at()).toBe(base);
     });
 
+    it("an entry of the app's between two overlays: one Back closes one of them", async () => {
+        const { outer, inner } = start(router);
+        outer.open = true;
+        await settle();
+        pushEntry();
+        inner.open = true;
+        await settle();
+        await travel(-1);
+        expect(state()).toBe("outer -");
+        await travel(-1);
+        expect(state()).toBe("outer -");
+        await travel(-1);
+        expect(state()).toBe("- -");
+        expect(at()).toBe(base);
+    });
+
+    it("the entry's state changed under the overlay (replaceState): the one over it closes alone", async () => {
+        const { outer, inner } = start(router);
+        outer.open = true;
+        await settle();
+        history.replaceState({ entry: at(), changed: true }, "");
+        inner.open = true;
+        await settle();
+        await travel(-1);
+        expect(state()).toBe("outer -");
+        await travel(-1);
+        expect(state()).toBe("- -");
+        expect(at()).toBe(base);
+    });
+
+    it("Back from an entry of the app's to the overlay, and Forward to it again: the overlay stays", async () => {
+        const { outer } = start(router);
+        outer.open = true;
+        await settle();
+        pushEntry();
+        await travel(-1);
+        expect(state()).toBe("outer -");
+        await travel(1);
+        expect(state()).toBe("outer -");
+        await travel(-1);
+        await travel(-1);
+        expect(state()).toBe("- -");
+    });
+
+    it("both closed with an entry of the app's between them: that entry is not taken back", async () => {
+        const { outer, inner } = start(router);
+        outer.open = true;
+        await settle();
+        pushEntry();
+        const between = at();
+        inner.open = true;
+        await settle();
+        outer.open = false;
+        await inner.close();
+        expect(at()).toBe(between);
+    });
+
+    it("onback says that Back closed it, and nothing else does", async () => {
+        const onback = vi.fn();
+        const { outer, inner } = start(router, { onback });
+        outer.open = true;
+        await settle();
+        await fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+        await settle();
+        outer.open = true;
+        await settle();
+        await outer.close();
+        expect(onback).not.toHaveBeenCalled();
+
+        outer.open = true;
+        await settle();
+        inner.open = true;
+        await settle();
+        onback.mockImplementationOnce(() => expect(inner.open).toBe(false));
+        await travel(-1);
+        expect(onback.mock.calls).toEqual([["inner"]]);
+        inner.open = true;
+        await settle();
+        onback.mockClear();
+        await travel(-2);
+        expect(onback.mock.calls).toEqual([["inner"], ["outer"]]);
+    });
+
     it("the component leaving the page takes its entry with it", async () => {
         const { outer } = start(router);
         outer.open = true;
