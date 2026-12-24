@@ -122,3 +122,70 @@ test.describe("flush rows", () => {
         expect(arrow.x + arrow.width).toBeLessThanOrEqual(320);
     });
 });
+
+test.describe("AppBar with a back text", () => {
+    const parts = (page: Page, id: string) =>
+        page.getByTestId(`back-${id}`).evaluate((bar) => {
+            const side = (element: Element) => {
+                const { left, right, top, bottom, width, height } = element.getBoundingClientRect();
+                return { left, right, top, bottom, width, height };
+            };
+            const text = bar.querySelector<HTMLElement>("[data-appbar-back-text]");
+            return {
+                bar: side(bar),
+                back: side(bar.querySelector("[data-appbar-part='back']")!),
+                arrow: side(bar.querySelector("[data-appbar-part='back'] svg")!),
+                title: side(bar.querySelector("[data-appbar-part='title']")!),
+                actions: side(bar.querySelector("[data-appbar-part='actions']")!),
+                row: bar.querySelector(".appbar-row")!.getAttribute("data-title-row"),
+                text: text && {
+                    ...side(text),
+                    cut: text.scrollWidth > text.clientWidth,
+                    size: parseFloat(getComputedStyle(text).fontSize),
+                    lines: Math.round(text.offsetHeight / parseFloat(getComputedStyle(text).lineHeight)),
+                },
+            };
+        });
+
+    for (const dir of ["ltr", "rtl"] as const) {
+        for (const width of [320, 390]) {
+            test(`${dir}, ${width}px: one line, the arrow where it was, the title never under 72px`, async ({ page }) => {
+                await page.setViewportSize({ width, height: 740 });
+                await gotoHydrated(page, LAB);
+                await page.evaluate((value) => (document.documentElement.dir = value), dir);
+                for (const scale of ["100%", "200%"]) {
+                    await page.evaluate((value) => (document.documentElement.style.fontSize = value), scale);
+                    await expect
+                        .poll(async () => (await parts(page, "text")).text!.size)
+                        .toBeCloseTo(scale === "100%" ? 16 : 20.8, 1);
+                    const plain = await parts(page, "plain");
+                    expect(plain.back.width).toBe(48);
+                    expect(plain.back.height).toBe(48);
+                    for (const id of ["text", "long"]) {
+                        await expect.poll(async () => (await parts(page, id)).title.width).toBeGreaterThanOrEqual(72);
+                        const at = await parts(page, id);
+                        const where = `${id} at ${scale}`;
+                        expect(at.arrow.left, where).toBeCloseTo(plain.arrow.left, 1);
+                        expect(at.arrow.width, where).toBe(24);
+                        expect(at.back.height, where).toBe(48);
+                        expect(at.text!.lines, where).toBe(1);
+                        expect(at.text!.width, where).toBeLessThanOrEqual(120);
+                        // Back and the action stay on the first row, clear of each other.
+                        expect(at.back.top, where).toBeCloseTo(at.actions.top, 0);
+                        expect(
+                            dir === "rtl" ? at.actions.right <= at.back.left : at.back.right <= at.actions.left,
+                            where,
+                        ).toBe(true);
+                        if (at.row === "inline") expect(at.bar.height, where).toBe(56);
+                    }
+                    const long = await parts(page, "long");
+                    expect(long.text!.cut).toBe(true);
+                    expect(long.text!.width).toBeCloseTo(120, 0);
+                    expect(
+                        await page.getByTestId("back-long").evaluate((bar) => bar.scrollWidth <= bar.clientWidth),
+                    ).toBe(true);
+                }
+            });
+        }
+    }
+});

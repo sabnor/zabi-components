@@ -29,6 +29,7 @@
       "actions",
       "backHref",
       "backLabel",
+      "backText",
       "class",
       "collapseOnScroll",
       "headingLevel",

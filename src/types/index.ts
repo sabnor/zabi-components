@@ -940,6 +940,8 @@ export interface AppBarProps extends Omit<HTMLAttributes<HTMLElement>, 'class' |
     onback?: (event: MouseEvent) => void;
     /** Accessible name of the back control. */
     backLabel?: string;
+    /** Words drawn beside the back arrow, for where it leads. Only with `backHref` or `onback`. */
+    backText?: string;
     /**
      * Hides the bar while the page scrolls down and brings it back when it scrolls up.
      * Keyboard focus inside the bar holds it and brings it back; focus left by a tap does not.

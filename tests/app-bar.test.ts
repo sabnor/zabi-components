@@ -57,6 +57,31 @@ describe("AppBar semantics", () => {
 });
 
 describe("AppBar back control", () => {
+    describe.each([
+        ["link", { backHref: "/inbox" }],
+        ["button", { onback: () => {} }],
+    ] as const)("with backText, as a %s", (role, props) => {
+        it.each([
+            [{ backText: "Inbox" }, "Inbox, Back"],
+            [{ backText: "Inbox", backLabel: "Go back" }, "Inbox, Go back"],
+            [{ backText: "inbox", backLabel: "Back to Inbox" }, "Back to Inbox"],
+            [{ backText: "Back" }, "Back"],
+            [{ backText: "Inbox", backLabel: "" }, "Inbox"],
+        ])("%o is named %s", (words, name) => {
+            render(AppBarHarness, { props: { ...props, ...words } });
+            const back = within(bar()).getByRole(role);
+            expect(back.getAttribute("aria-label")).toBe(name);
+            expect(back.textContent?.trim()).toBe(words.backText);
+            expect(back.className).not.toContain("size-12");
+            expect(back.className).toContain("h-12");
+        });
+    });
+
+    it("draws no backText without a way back", () => {
+        render(AppBarHarness, { props: { backText: "Inbox" } });
+        expect(bar().textContent).not.toContain("Inbox");
+    });
+
     it("has none unless asked for", () => {
         render(AppBarHarness);
         expect(within(bar()).queryByRole("link")).toBeNull();

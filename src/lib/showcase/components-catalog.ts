@@ -9709,7 +9709,15 @@ pushToast({
                         required: false,
                         defaultValue: "Back",
                         description:
-                            "Accessible name of the back control.",
+                            "Accessible name of the back control. With backText it is the whole name when it holds that text (Back to Inbox), else it follows it (Inbox, Back).",
+                    },
+                    {
+                        name: "backText",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Words drawn beside the back arrow, for where it leads: Inbox. One line, cut with an ellipsis at 120px, so keep it to a word or two: what it takes, the title loses, and a title left with less than 72px moves to a row of its own. Shown only with backHref or onback.",
                     },
                     {
                         name: "collapseOnScroll",
@@ -9774,6 +9782,12 @@ pushToast({
                         description:
                             "Scroll down and the bar slides away; scroll up a little and it is back. Tab to the back control and it returns too",
                         code: `<AppBar title="Questions" backHref="/quiz" collapseOnScroll />`,
+                    },
+                    {
+                        title: "Says where back leads",
+                        description:
+                            "backText is drawn beside the arrow. The control is then named Quizzes, Back, or by backLabel alone when that holds the text",
+                        code: `<AppBar title="Round 3" backHref="/quizzes" backText="Quizzes" />`,
                     },
                 ],
             },

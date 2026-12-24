@@ -2,6 +2,7 @@
     import Bell from "@lucide/svelte/icons/bell";
     import House from "@lucide/svelte/icons/house";
     import Trophy from "@lucide/svelte/icons/trophy";
+    import AppBar from "../../../components/molecules/AppBar.svelte";
     import List from "../../../components/atoms/List.svelte";
     import ListItem from "../../../components/atoms/ListItem.svelte";
     import BottomTabBar from "../../../components/molecules/BottomTabBar.svelte";
@@ -25,6 +26,12 @@
         { id: "b", label: "Electricity", description: "Due on the 15th" },
     ];
     const links = rows.map((row) => ({ ...row, href: `#${row.id}` }));
+
+    const backs = [
+        { id: "plain", title: "Round 3", backText: undefined },
+        { id: "text", title: "Round 3", backText: "Quizzes" },
+        { id: "long", title: "Round 3 of the autumn league", backText: "Everything from yesterday" },
+    ];
 </script>
 
 <svelte:head>
@@ -60,3 +67,11 @@
         </section>
     {/each}
 </main>
+
+{#each backs as { id, title, backText } (id)}
+    <AppBar {title} headingLevel={2} position="static" backHref="#back" {backText} data-testid="back-{id}">
+        {#snippet actions()}
+            <button type="button" class="size-12" aria-label="Share {id}">S</button>
+        {/snippet}
+    </AppBar>
+{/each}
