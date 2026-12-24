@@ -6,7 +6,24 @@ This repository is public: name the component and the need, not the app, its cus
 
 ## To do
 
-Nothing is open. The tasks reported 2026-12-22 by an app on 9.1.0 are all under Done.
+G1 to G16, reported 2026-12-22 by an app on 9.1.0, are all under Done.
+
+G17 to G25: reported 2026-12-24 by another app on 9.1.0, checked against `main` at `c1714c8d` and the 10.0.0 branch at `1513aad2`. All nine are open in both.
+
+### First
+
+- [ ] **G17 Button:** let `--color-action-secondary-text` colour the label of `secondary`. `THEMING.md` lists it, but the button uses `text-headline`, so a light secondary fill in a dark theme gets a light label
+- [ ] **G18 FileUpload:** draw the edge of the drop area in `--color-input-border`, as ImageUpload does. It uses `--color-border`, which is 1.48:1 on white in the default light theme; `--color-input-border` is 4.83:1
+- [ ] **G19 SortableList:** let the app refuse a move or wait for a server's answer, and let a row's own button move it to any place, such as first
+- [ ] **G20 Button and IconButton:** add a way to be unavailable for a moment and keep focus, without the spinner. `disabled` drops focus, and with `aria-disabled` alone the button looks the same and a press still runs `onclick`
+- [ ] **G21 Alert:** add a way to keep its live region in the page while there is nothing to say. With `open={false}` the whole element is gone, and a region added with its text is often not read
+
+### Then
+
+- [ ] **G22 Heading and Text:** add a way to step the text down until it fits on one line, for a name that must not wrap or be cut. It has to follow the container's width, new text and late fonts
+- [ ] **G23 QR code:** add a component that draws one as an SVG with an accessible name, the empty margin scanners need, and dark on light in every theme and in forced colours. Decide whether the encoder is a dependency, an optional peer or passed in
+- [ ] **G24 Copy button:** make the one inside CodeBlock a component of its own, for a link or a code. It should also say when copying failed; CodeBlock only logs that to the console
+- [ ] **G25 StickyActionBar:** let it stop sticking when the screen is short. Two large buttons cover much of a phone held sideways
 
 ## Done
 
@@ -46,3 +63,11 @@ Measured in Chromium with the published 9.1.0 CSS on a filled button reached wit
 A common way to handle a failed save is to focus the first `[aria-invalid="true"]`. With `locale="sv"` and an `error`, the rendered field is a `<button aria-haspopup="dialog">` with `aria-describedby` and a hidden native input, and neither has the attribute. The search goes past the date to the next field, or finds nothing. ARIA does not support `aria-invalid` on the button role, so adding the attribute alone is not enough.
 
 In 10.0.0 the control is a select-only combobox, the pattern the ARIA Authoring Practices give for a control that shows a value and opens a popup to choose another from, and the one `Select`'s trigger already uses. `aria-haspopup="dialog"` is allowed on a combobox, so the calendar and the time picker stay dialogs. The role supports `aria-invalid` and `aria-required`, so both are now set, and a search for `[aria-invalid="true"]` finds the field. `data-invalid` stays. The control is named by its label alone and its value is the text it shows, where the button's name was the label and the value together. A `PickerField` that opens a menu, or that has no name of its own, stays a button.
+
+### G19: a SortableList whose order the server owns
+
+`move()` sets `items` to the new order, announces the move and then calls `onreorder`, whose return value is not used. When the server says no, because someone else changed the list first, the row has already moved and a screen reader has already heard that it did. The app has to put the old order back itself, and nothing says that the move failed.
+
+The `item` snippet gets `handle` and `moveButtons`, which move by dragging or one step at a time. A "Move to first" button in the row has to reorder `items` in the app, and so goes without the announcement, the animation and the focus that a move in the component has.
+
+One way: `onreorder` may return a promise or `false`, with the row marked busy until it settles, and the row state gets a `moveTo(index)`.
