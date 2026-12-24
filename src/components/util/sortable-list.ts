@@ -125,3 +125,26 @@ export function dropIndex(
     }
     return to;
 }
+
+/**
+ * Takes one refused move back in a list that may have changed since. `previous`
+ * and `moved` are the keys before and after the move, `current` those of the
+ * list now. Gives the keys in their new order, with the item after the
+ * neighbour it had, and what was added or removed meanwhile left as it is.
+ * `undefined` when there is nothing to take back: the item is gone, or the
+ * rest is no longer in the order the move gave it, which the app then set.
+ */
+export function undoMove<K>(current: readonly K[], previous: readonly K[], moved: readonly K[], key: K): K[] | undefined {
+    const now = new Set(current);
+    const then = new Set(moved);
+    const kept = current.filter((entry) => then.has(entry));
+    const expected = moved.filter((entry) => now.has(entry));
+    if (!now.has(key) || kept.length !== expected.length || kept.some((entry, index) => entry !== expected[index])) return undefined;
+    const rest = current.filter((entry) => entry !== key);
+    const place = previous.indexOf(key);
+    const before = previous.slice(0, place).filter((entry) => now.has(entry)).at(-1);
+    const after = previous.slice(place + 1).find((entry) => now.has(entry));
+    const index = before !== undefined ? rest.indexOf(before) + 1 : after !== undefined ? rest.indexOf(after) : 0;
+    rest.splice(index, 0, key);
+    return rest;
+}

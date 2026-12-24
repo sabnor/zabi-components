@@ -58,7 +58,7 @@ and "Things that take focus now" below. A few components look different with no 
 of the existing entries are built as before. Added: five `exports` paths (four for G8, and `./catalog.json`), the
 `zabi-codemod` and `zabi-mcp` bins, the common words `chartNote` and `chartCompare` (G4, G5), the `monthField`
 strings (G13), the
-`checkboxGroup` strings (G16) the `commandPalette` and `copyButton`
+`checkboxGroup` strings (G16), the `commandPalette` and `copyButton`
 strings, and `sortableList.refused`. Every renamed prop has a replacement that already works in
 9.2.0, so an app can move to the new names on 9.2.0 first and upgrade afterwards.
 Six changes were not deprecated in 9.x first: SlideUp reports its own close through `onclose` in place of
@@ -314,7 +314,8 @@ error thrown in the handler all undo the move. A handler that returned one of th
 Was: the token was listed and declared (`var(--color-headline)`), and nothing read it (`docs/GAPS.md` G17). Is: it
 colours what is written on the secondary fill in Button, IconButton, SegmentedControl, ImageUpload, ThemeToggle,
 SwipeableListItem and PullToRefresh. While it is not set, each keeps the colour it had. `zabi-theme` checks its
-contrast on the secondary fills.
+contrast on the secondary fills, six pairs in each mode: a theme with a secondary fill of its own can fail
+`--strict` on one of them for the first time.
 
 - A theme that sets it sees that colour for the first time.
 - CSS of your own that reads it needs a fallback: `var(--color-action-secondary-text, var(--color-headline))`.
@@ -678,7 +679,7 @@ component looks, so they are made in 10.0.
   promise that resolves to `false` or rejects: the previous order comes back and the new string `refused` is
   announced ("Alpha, move not saved, now at position 1 of 4"). While a promise is pending the row is busy, no other
   move starts and "moved" is not announced yet. The row state has `busy`, and `moveTo(index)` for a button of the
-  row's own, such as "Move to first".
+  row's own, such as "Move to first". A `SortableListStrings` object typed in full needs the new key.
 - **Heading and Text: `fit`** (`docs/GAPS.md` G22) steps the text down until it is on one line, for a name that should
   not wrap or be cut. It follows the container's width, new text and late fonts, and never makes the text larger. It
   goes no lower than 0.75rem; a text that does not fit there wraps.
@@ -686,8 +687,8 @@ component looks, so they are made in 10.0.
   looks as `disabled` does and a press does nothing (no `onclick`, no submit, no link followed), and it keeps focus
   and its Tab stop, so a tooltip or a description on it can say why. `disabled` and `loading` win over it.
 - **Alert `live="always"`** (`docs/GAPS.md` G21) keeps its live region in the page while `open` is `false`, empty and
-  taking no room, so the words are put into a region that was already there. The region is an element around the
-  alert, and takes the `role` and `aria-live` given to the component. `true` and `false` are as before.
+  out of the flow, so the words are put into a region that was already there. The region is an element around the
+  alert, and takes the `role`, `aria-live` and name given to the component; `class` stays on the alert. `true` and `false` are as before.
 - **StickyActionBar `shortScreen="scroll"`** (`docs/GAPS.md` G25) lets the bar go on a screen that is wider than it is
   tall and at most 30rem tall, such as a phone held sideways: it stays at the end of the form and scrolls with it.
   The default, `stick`, is as before.

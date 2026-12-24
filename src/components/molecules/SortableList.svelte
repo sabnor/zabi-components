@@ -2,7 +2,7 @@
     import { asksForReducedMotion } from "../util/motion.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
-    import { tick, untrack, type Snippet } from "svelte";
+    import { flushSync, tick, untrack, type Snippet } from "svelte";
     import type { HTMLAttributes } from "svelte/elements";
     import ChevronDown from "@lucide/svelte/icons/chevron-down";
     import ChevronUp from "@lucide/svelte/icons/chevron-up";
@@ -13,6 +13,7 @@
         SORTABLE_LIST_STRINGS,
         dropIndex,
         moveItem,
+        undoMove,
         type SortableListAnnouncement,
         type SortableListReorderDetail,
         type SortableListRow,
@@ -45,8 +46,9 @@
          * list takes no other move until it settles, and only then is the
          * move announced. A promise that resolves to `false` or rejects
          * refuses the move; any other value accepts it. An error goes to the
-         * global error handler. An order you have set yourself in the
-         * meantime is left as it is.
+         * global error handler. Items added or removed in the meantime
+         * stay so, and an order you have set yourself is left as it is. Only
+         * `false` refuses: map a result object with an error in it to `false`.
          */
         onreorder?: (detail: SortableListReorderDetail<T>) => unknown;
         /**
@@ -274,15 +276,15 @@
     }
 
     /**
-     * Undoes a refused move, but only while the list still has the order the
-     * move gave it: any other order was set by the parent and stands. The
-     * items themselves are the current ones, so an edit made while the
-     * answer was awaited is kept.
+     * Undoes a refused move. The items are the current ones, so an edit, an
+     * added or a removed item from while the answer was awaited is kept; an
+     * order the parent has set itself stands.
      */
-    function putBack(previous: (string | number)[], moved: (string | number)[]) {
-        if (!sameKeys(moved)) return;
+    function putBack(previous: (string | number)[], moved: (string | number)[], key: string | number) {
+        const order = undoMove(items.map(getKey), previous, moved, key);
+        if (!order) return;
         const byKey = new Map(items.map((entry) => [getKey(entry), entry]));
-        items = previous.map((key) => byKey.get(key) as T);
+        items = order.map((entry) => byKey.get(entry) as T);
     }
 
     async function move(from: number, to: number, focusTarget: HTMLElement | undefined = undefined) {
@@ -298,12 +300,17 @@
         const next = moveItem(items, from, target);
         const moved = next.map(getKey);
         items = next;
+        // The row is in its new place, with focus back on its control, before
+        // the app hears of it: a dialog it opens to ask about the move then
+        // knows where to give focus back to.
+        flushSync();
+        restoreFocus(remembered);
         pendingKey = key;
 
         /** Ends the move with the answer to it. */
         const conclude = (answer: unknown) => {
             pendingKey = null;
-            if (answer === false) putBack(previous, moved);
+            if (answer === false) putBack(previous, moved, key);
             announceItem(answer === false ? text.refused : text.moved, key, label);
         };
 
@@ -328,7 +335,8 @@
 
         await tick();
         settle(before);
-        restoreFocus(remembered);
+        // Lost again only when the row was put back at once.
+        if (!document.activeElement || document.activeElement === document.body) restoreFocus(remembered);
         if (!later) return;
 
         answer = await later;
@@ -338,7 +346,7 @@
             // that was refused.
             if (answer !== false) return;
             try {
-                putBack(previous, moved);
+                putBack(previous, moved, key);
             } catch {
                 // What `items` was bound to is gone as well.
             }

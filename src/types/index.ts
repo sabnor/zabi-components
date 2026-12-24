@@ -1904,7 +1904,7 @@ export interface SparklineProps extends Omit<SVGAttributes<SVGSVGElement>, 'clas
 
 // QrCode component props
 export interface QrCodeProps
-    extends Omit<SVGAttributes<SVGSVGElement>, 'class' | 'children' | 'role' | 'aria-label' | 'viewBox' | 'shape-rendering'> {
+    extends Omit<SVGAttributes<SVGSVGElement>, 'class' | 'children' | 'role' | 'aria-label' | 'viewBox' | 'shape-rendering' | 'width' | 'height'> {
     /** What the code says when it is scanned. Nothing is drawn when it is empty or longer than a code holds. */
     value: string;
     /** What the image is called. */

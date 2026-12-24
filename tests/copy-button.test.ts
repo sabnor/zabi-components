@@ -54,6 +54,19 @@ describe("CopyButton", () => {
         await waitFor(() => expect(status().textContent).toBe("Could not copy"));
     });
 
+    it("says it again after a second press, though the words are the same", async () => {
+        vi.stubGlobal("navigator", { ...navigator, clipboard: undefined });
+        render(CopyButton, { value: "7F3K" });
+        await fireEvent.click(button());
+        await waitFor(() => expect(status().textContent).toBe("Could not copy"));
+        const said: string[] = [];
+        const watcher = new MutationObserver(() => said.push(status().textContent ?? ""));
+        watcher.observe(status(), { childList: true, characterData: true, subtree: true });
+        await fireEvent.click(button());
+        await waitFor(() => expect(said).toEqual(["", "Could not copy"]));
+        watcher.disconnect();
+    });
+
     it("goes back to its own name: after two seconds, five when it failed", async () => {
         vi.useFakeTimers();
         works();

@@ -40,11 +40,12 @@
          * said twice. A `role` given here still wins. Default `true`.
          *
          * `"always"` keeps the region in the page while the alert is closed,
-         * empty and taking no room, so the words are put into a region that
+         * empty and out of the flow, so the words are put into a region that
          * is already there. Use it for an alert that opens in answer to
          * something, such as a failed save: leave the component in the page
          * and set `open`, not an `{#if}` around it. The region is an element
-         * around the alert, and has the `role` and `aria-live` given here.
+         * around the alert, and has the `role`, `aria-live` and name given
+         * here; `class` and the rest stay on the alert inside it.
          * Keep `variant` as it will be while the alert is closed, since it
          * decides the region's role.
          */
@@ -89,7 +90,7 @@
     const regionKept = $derived(live === "always");
     const boxProps = $derived.by(() => {
         if (!regionKept) return domProps;
-        const { role: _role, "aria-live": _live, "aria-atomic": _atomic, "aria-relevant": _relevant, ...rest } = domProps;
+        const { role: _role, "aria-live": _live, "aria-atomic": _atomic, "aria-relevant": _relevant, "aria-label": _label, "aria-labelledby": _labelledby, ...rest } = domProps;
         return rest;
     });
 
@@ -235,6 +236,8 @@
         aria-live={domProps["aria-live"]}
         aria-atomic={domProps["aria-atomic"] ?? "true"}
         aria-relevant={domProps["aria-relevant"]}
+        aria-label={domProps["aria-label"]}
+        aria-labelledby={domProps["aria-labelledby"]}
         data-alert-region
     >
         {#if open}{@render box()}{/if}

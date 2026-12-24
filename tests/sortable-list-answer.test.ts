@@ -40,6 +40,8 @@ function deferred() {
     };
 }
 
+const song = (id: string, title = id) => ({ id, title });
+
 async function press(name: string, key: string) {
     const grip = handle(name);
     grip.focus();
@@ -173,12 +175,11 @@ describe("SortableList: an answer later", () => {
 });
 
 describe("SortableList: the parent sets items while a move waits", () => {
-    const song = (id: string, title = id) => ({ id, title });
 
     it.each([
         ["a new order", [song("c"), song("b"), song("a", "Alpha"), song("d")], "c,b,a,d", 3],
-        ["an added item", [song("b"), song("a", "Alpha"), song("c"), song("d"), song("e")], "b,a,c,d,e", 2],
-        ["a removed item", [song("b"), song("a", "Alpha"), song("d")], "b,a,d", 2],
+        ["an added item", [song("b"), song("a", "Alpha"), song("c"), song("d"), song("e")], "a,b,c,d,e", 1],
+        ["a removed item", [song("b"), song("a", "Alpha"), song("d")], "a,b,d", 1],
     ])("keeps %s when the move is refused", async (_name, next, expected, position) => {
         const answer = deferred();
         const { component } = render(SortableListAnswerHarness, {
@@ -219,6 +220,48 @@ describe("SortableList: the parent sets items while a move waits", () => {
         await tick();
         await answer.resolve(false);
         expect(screen.getByTestId("titles").textContent).toBe("Alpha,Beta,Gamma two,Delta");
+    });
+});
+
+describe("SortableList: the list changed while a move waits", () => {
+    it.each([
+        ["an item added at the end", ["b", "c", "d", "a", "e"], "a,b,c,d,e"],
+        ["an item added at the start", ["e", "b", "c", "d", "a"], "e,a,b,c,d"],
+        ["another item removed", ["b", "d", "a"], "a,b,d"],
+        ["an order of the parent's own", ["d", "c", "b", "a"], "d,c,b,a"],
+    ])("%s", async (_what, now, after) => {
+        const answer = deferred();
+        const { component } = render(SortableListAnswerHarness, { props: { onreorder: () => answer.promise } });
+        await press("Alpha", "End");
+        expect(order()).toBe("b,c,d,a");
+        component.replace(now.map(song));
+        await tick();
+        await answer.resolve(false);
+        expect(order()).toBe(after);
+    });
+});
+
+describe("SortableList: focus when onreorder is called", () => {
+    it("is on the row's control in its new place, so a dialog opened there can give it back", async () => {
+        const seen: (Element | null)[] = [];
+        render(SortableListAnswerHarness, {
+            props: {
+                onreorder: () => {
+                    expect(order()).toBe("b,a,c,d");
+                    seen.push(document.activeElement);
+                },
+            },
+        });
+        const grip = await press("Alpha", "ArrowDown");
+        expect(seen).toEqual([grip]);
+    });
+
+    it("is left where onreorder put it", async () => {
+        const outside = () => screen.getByRole("button", { name: "Outside" });
+        render(SortableListAnswerHarness, { props: { onreorder: () => outside().focus() } });
+        await press("Alpha", "ArrowDown");
+        await tick();
+        expect(document.activeElement).toBe(outside());
     });
 });
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { tick } from "svelte";
     import type { HTMLButtonAttributes } from "svelte/elements";
     import type { ButtonVariant, SizeVariant } from "../types/variants.js";
     import { DEFAULT_COPY_BUTTON_TEXTS, zabiStringsFor } from "../util/zabi-strings.js";
@@ -72,6 +73,8 @@
             await navigator.clipboard.writeText(value);
         } catch {
             copied = false;
+            // With no clipboard the throw comes at once, before the region was emptied.
+            await tick();
         }
         if (mine !== press) return;
         outcome = copied ? "copied" : "failed";

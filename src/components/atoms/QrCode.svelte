@@ -16,7 +16,7 @@
      */
     type Props = Omit<
         SVGAttributes<SVGSVGElement>,
-        "class" | "children" | "role" | "aria-label" | "viewBox" | "shape-rendering"
+        "class" | "children" | "role" | "aria-label" | "viewBox" | "shape-rendering" | "width" | "height"
     > & {
         /**
          * What the code says when it is scanned: an address with its
@@ -83,7 +83,8 @@
 ground, and many do not read the reverse, so a dark theme, a brand block and
 forced colours must not change them. The ground is a shape in the drawing, not
 a CSS background, so that print keeps it. `only light` keeps a browser's own
-darkening off it. -->
+darkening off it. The fill is said twice: the style wins over an app's rule for
+every `svg path`, and the attribute is there where a page forbids inline styles. -->
 {#if code}
     <svg
         {...restProps}
@@ -98,7 +99,7 @@ darkening off it. -->
         aria-label={label || undefined}
         focusable="false"
     >
-        <rect width={side} height={side} fill="#fff" />
-        <path d={qrPath(code)} fill="#000" />
+        <rect width={side} height={side} fill="#fff" style="fill: #fff" />
+        <path d={qrPath(code)} fill="#000" style="fill: #000" />
     </svg>
 {/if}

@@ -81,7 +81,9 @@
         /**
          * What the bar does on a screen that is wider than it is tall and at
          * most 30rem (480px) tall. `stick` keeps it on screen, as everywhere
-         * else. `scroll` leaves it at the end of the form, to be scrolled to.
+         * else. `scroll` leaves it at the end of the form, to be scrolled to. On a
+         * phone whose keyboard shrinks the page itself, a small screen can
+         * be that shape while the user types; the bar lets go there too.
          */
         shortScreen?: "stick" | "scroll";
         class?: string;

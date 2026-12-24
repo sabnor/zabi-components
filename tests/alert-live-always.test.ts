@@ -45,6 +45,12 @@ describe('Alert live="always"', () => {
         for (const name of ["role", "aria-live", "aria-atomic"]) expect(box.hasAttribute(name), name).toBe(false);
     });
 
+    it("the name goes on the region too, which is what has the role", () => {
+        render(Alert, { live: "always", "aria-label": "Save", id: "saved", ...words });
+        expect(screen.getByRole("status", { name: "Save" })).toBeTruthy();
+        expect(document.getElementById("saved")!.hasAttribute("aria-label")).toBe(false);
+    });
+
     it("without it, a closed alert is not in the page, as before", () => {
         const { container } = render(Alert, { open: false, ...words });
         expect(container.querySelector("div div")).toBeNull();
