@@ -55,6 +55,8 @@
         message="What you typed is lost."
         confirmLabel="Leave"
         cancelLabel="Keep writing"
+        confirmVariant="ghost"
+        cancelVariant="primary"
         onconfirm={() => answer(true)}
         oncancel={() => answer(false)}
     />

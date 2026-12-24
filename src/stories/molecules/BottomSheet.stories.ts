@@ -121,3 +121,23 @@ export const NotDismissible: Story = {
         }
     }
 };
+
+export const AskBeforeClosing: Story = {
+    args: {
+        snapPoints: ['half'],
+        form: true,
+        title: 'Rename team',
+        askFirst: true,
+    },
+    render: (args) => ({
+        Component: BottomSheetStory,
+        props: args,
+    }),
+    parameters: {
+        docs: {
+            description: {
+                story: 'onbeforeclose may refuse a close. Type a name, then swipe down, press Escape, the backdrop or the close button: the handler opens a ConfirmDialog and returns a promise that the answer settles. The sheet stays where it was until then. With nothing typed it closes at once.'
+            }
+        }
+    }
+};

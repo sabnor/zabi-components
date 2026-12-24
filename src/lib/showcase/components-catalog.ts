@@ -9146,6 +9146,13 @@ pushToast({
                             "The cancel button's Button variant: tonal, secondary, ghost or text for an app that has no outline button. Cancel stays the first control and keeps the initial focus.",
                     },
                     {
+                        name: "confirmVariant",
+                        type: "ButtonVariant",
+                        required: false,
+                        description:
+                            "The confirm button's Button variant, for a question where staying is the prominent choice. Without it, danger when variant is danger, else primary.",
+                    },
+                    {
                         name: "onconfirm",
                         type: "() => void | boolean | Promise<void | boolean>",
                         required: false,
@@ -10177,6 +10184,36 @@ pushToast({
                         code: `<BottomSheet bind:open={open} title="Rules" fit fitMax={0.85} headerHairline focusOnOpen="panel">
     <ol>…</ol>
 </BottomSheet>`,
+                    },
+                    {
+                        title: "Ask before it closes",
+                        description:
+                            "onbeforeclose returns a promise once something is typed, and a ConfirmDialog answers it. Staying is the prominent choice: confirmVariant makes Leave the quieter button",
+                        code: `<script lang="ts">
+    let answer: (leave: boolean) => void = () => {};
+
+    function mayClose() {
+        if (!note) return true;
+        asking = true;
+        return new Promise<boolean>((resolve) => (answer = resolve));
+    }
+</script>
+
+<BottomSheet bind:open={open} title="Note" onbeforeclose={mayClose} onclose={() => (note = "")}>
+    <Textarea label="Note" bind:value={note} />
+</BottomSheet>
+
+<ConfirmDialog
+    bind:open={asking}
+    title="Leave without saving?"
+    message="What you typed is lost."
+    confirmLabel="Leave"
+    cancelLabel="Keep writing"
+    confirmVariant="ghost"
+    cancelVariant="primary"
+    onconfirm={() => answer(true)}
+    oncancel={() => answer(false)}
+/>`,
                     },
                 ],
             },

@@ -115,6 +115,8 @@ Use ConfirmDialog, not a hand-built Modal. `onconfirm` may return a promise: the
     message="What you typed is lost."
     confirmLabel="Leave"
     cancelLabel="Keep writing"
+    confirmVariant="ghost"
+    cancelVariant="primary"
     onconfirm={() => answer(true)}
     oncancel={() => answer(false)}
 />

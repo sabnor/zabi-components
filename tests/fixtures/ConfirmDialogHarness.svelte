@@ -13,6 +13,7 @@
         confirmLabel?: string;
         cancelLabel?: string;
         cancelVariant?: "outline" | "tonal" | "ghost";
+        confirmVariant?: "outline" | "tonal" | "ghost";
         loading?: boolean;
         loadingLabel?: string;
         portal?: boolean;
@@ -30,6 +31,7 @@
         confirmLabel,
         cancelLabel,
         cancelVariant,
+        confirmVariant,
         loading = false,
         loadingLabel,
         portal,
@@ -57,6 +59,7 @@
         {confirmLabel}
         {cancelLabel}
         {cancelVariant}
+        {confirmVariant}
         {loading}
         {loadingLabel}
         {portal}

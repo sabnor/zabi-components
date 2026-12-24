@@ -443,6 +443,7 @@
       "cancelVariant",
       "children",
       "confirmLabel",
+      "confirmVariant",
       "data-testid",
       "loading",
       "loadingLabel",

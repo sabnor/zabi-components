@@ -515,4 +515,23 @@ describe("ConfirmDialog loading announcement", () => {
         expect(cancelButton().className).toContain("bg-action-tonal");
         expect(cancelButton().className).not.toContain("border-action-outline");
     });
+
+    it("draws confirm by the variant of the dialog unless confirmVariant says otherwise", () => {
+        const classes = (props: Record<string, unknown>) => {
+            render(ConfirmDialogHarness, { props: { initialOpen: true, ...props } });
+            const found = confirmButton().className;
+            cleanup();
+            return found;
+        };
+        const primary = classes({});
+        const danger = classes({ variant: "danger" });
+        expect(danger).not.toBe(primary);
+        expect(classes({ confirmVariant: undefined })).toBe(primary);
+        expect(classes({ variant: "danger", confirmVariant: undefined })).toBe(danger);
+
+        const outline = classes({ confirmVariant: "outline" });
+        expect(outline).toContain("border-action-outline");
+        // It wins over `danger` too.
+        expect(classes({ variant: "danger", confirmVariant: "outline" })).toBe(outline);
+    });
 });
