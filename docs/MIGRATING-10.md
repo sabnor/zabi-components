@@ -410,6 +410,13 @@ by accident:
 An `async` handler that saves the order needs no change to work. While it waits the row is busy and no other move
 starts, and a save that throws puts the old order back: remove code of your own that did.
 
+### `--color-action-secondary-text` has no default value
+
+The token now colours the label on the secondary fill, and is unset until a theme sets it. If your own CSS reads it,
+give it a fallback: `var(--color-action-secondary-text, var(--color-headline))`. Tailwind no longer generates the
+class `text-action-secondary-text`; use `text-headline`, or `text-(color:--color-action-secondary-text,var(--color-headline))`
+to follow the token. If your theme sets it already, look at your secondary buttons: nothing read it before.
+
 ### What looks different
 
 By hand, and only to look: no prop changed. 10.x promises no further change to how a component looks, so these

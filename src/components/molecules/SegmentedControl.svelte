@@ -262,13 +262,16 @@ one changes nothing, and the value goes with a form. -->
 >
     {#if indicator}
         <!-- Under the segments (it comes first and they are positioned), and never in their way. -->
+        <!-- The text tone sizes and places its underline in the stylesheet, from the numbers alone: an inline size would win. -->
         <span
             class="segment-indicator"
             aria-hidden="true"
             data-disabled={disabled || options.find((option) => option.value === value)?.disabled
                 ? ""
                 : undefined}
-            style="transform: translate({indicator.x}px, {indicator.y}px); width: {indicator.width}px; height: {indicator.height}px; --ind-x: {indicator.x}; --ind-y: {indicator.y}; --ind-w: {indicator.width}; --ind-h: {indicator.height};"
+            style="{tone === 'text'
+                ? ''
+                : `transform: translate(${indicator.x}px, ${indicator.y}px); width: ${indicator.width}px; height: ${indicator.height}px; `}--ind-x: {indicator.x}; --ind-y: {indicator.y}; --ind-w: {indicator.width}; --ind-h: {indicator.height};"
         ></span>
     {/if}
     {#each options as option (option.value)}

@@ -53,17 +53,20 @@ removes seven props from SidebarFooter and SidebarNavigation that belonged to a 
 footer does not draw. And it changes the markup of a few components where an automated accessibility scan (axe-core,
 now part of the browser tests) or a reported gap showed it was wrong; those are under "Markup and accessible names"
 and "Things that take focus now" below. A few components look different with no prop changed; those are under
-"Looks different in 10.0". No token, string key or existing `exports` path changes, and the CSS files
+"Looks different in 10.0". No string key or existing `exports` path changes, one token loses its default value
+(`--color-action-secondary-text`, under Breaking), and the CSS files
 of the existing entries are built as before. Added: five `exports` paths (four for G8, and `./catalog.json`), the
 `zabi-codemod` and `zabi-mcp` bins, the common words `chartNote` and `chartCompare` (G4, G5), the `monthField`
 strings (G13), the
-`checkboxGroup` strings (G16) and the `commandPalette` strings. Every renamed prop has a replacement that already works in
+`checkboxGroup` strings (G16) the `commandPalette` and `copyButton`
+strings, and `sortableList.refused`. Every renamed prop has a replacement that already works in
 9.2.0, so an app can move to the new names on 9.2.0 first and upgrade afterwards.
-Five changes were not deprecated in 9.x first: SlideUp reports its own close through `onclose` in place of
+Six changes were not deprecated in 9.x first: SlideUp reports its own close through `onclose` in place of
 `onclick`, Modal and SlideUp are rendered in `document.body` by default, the seven sign-out and theme props of the
-sidebar are removed, Textarea `size` changes the field, and SortableList reads what `onreorder` returns. The first two have no 9.2.0 step: 9.2.0 has no
-`onclose` and no `portal` on SlideUp, so they are done after the upgrade. The other three can be done on 9.2.0, by
-removing the props and by checking what the handler returns. All five are under Breaking, and the two about overlays are made now so that every overlay has
+sidebar are removed, Textarea `size` changes the field, SortableList reads what `onreorder`
+returns, and `--color-action-secondary-text` has no default value. The first two have no 9.2.0 step: 9.2.0 has no
+`onclose` and no `portal` on SlideUp, so they are done after the upgrade. The others can be done on 9.2.0, by
+removing the props, by checking what the handler returns and by giving your own use of the token a fallback. All six are under Breaking, and the two about overlays are made now so that every overlay has
 one contract for the whole of 10.x.
 `svelte-check` reports each old name still passed to a component in typed code. From untyped code, a dev build
 warns once for each component and name, with the name to use:
@@ -306,6 +309,17 @@ Was: the return value was ignored. Is: `false`, a promise that resolves to `fals
 error thrown in the handler all undo the move. A handler that returned one of these without meaning it, such as
 `onreorder={() => (dirty = false)}`, needs braces around its body: `onreorder={() => { dirty = false; }}`.
 
+#### `--color-action-secondary-text` colours the label, and has no value until it is set
+
+Was: the token was listed and declared (`var(--color-headline)`), and nothing read it (`docs/GAPS.md` G17). Is: it
+colours what is written on the secondary fill in Button, IconButton, SegmentedControl, ImageUpload, ThemeToggle,
+SwipeableListItem and PullToRefresh. While it is not set, each keeps the colour it had. `zabi-theme` checks its
+contrast on the secondary fills.
+
+- A theme that sets it sees that colour for the first time.
+- CSS of your own that reads it needs a fallback: `var(--color-action-secondary-text, var(--color-headline))`.
+- The Tailwind utility `text-action-secondary-text` is no longer generated. Use the line above, or `text-headline`.
+
 #### Markup and accessible names
 
 Found by the axe scan of the component pages, by a review of the components in a browser, or reported in
@@ -334,6 +348,8 @@ Found by the axe scan of the component pages, by a review of the components in a
 No prop changed, and nothing to rewrite: these are to look at. 10.x promises no intentional change to how a
 component looks, so they are made in 10.0.
 
+- **SegmentedControl `tone="text"`** underlines the chosen segment. The line was drawn as tall as the segment and
+  covered its label.
 - **FileUpload's drop area has a visible edge** (`docs/GAPS.md` G18). It was drawn in `--color-border`, 1.48:1 on
   white in the default light theme; it is drawn in `--color-input-border`, 4.83:1, as the drop area of ImageUpload
   and the edge of a field are.
@@ -362,6 +378,8 @@ component looks, so they are made in 10.0.
 
 ### Fixed
 
+- **Dropdown**: a trigger that is loading or `aria-disabled` no longer opens the menu with Enter, Space or an arrow
+  key.
 - **A ticked Checkbox with a `name` and no `value` is posted as `on`**, as a native checkbox and Toggle are. It
   wrote `value=""`, so the box was posted as an empty string: a server that read `formData.get("terms") === "on"`,
   or a form library that takes an empty string as false, saw a ticked box as not ticked. A Checkbox with a `value`
@@ -664,6 +682,9 @@ component looks, so they are made in 10.0.
 - **Heading and Text: `fit`** (`docs/GAPS.md` G22) steps the text down until it is on one line, for a name that should
   not wrap or be cut. It follows the container's width, new text and late fonts, and never makes the text larger. It
   goes no lower than 0.75rem; a text that does not fit there wraps.
+- **Button and IconButton: `unavailable`** (`docs/GAPS.md` G20), for a button that cannot be used for a moment. It
+  looks as `disabled` does and a press does nothing (no `onclick`, no submit, no link followed), and it keeps focus
+  and its Tab stop, so a tooltip or a description on it can say why. `disabled` and `loading` win over it.
 - **Alert `live="always"`** (`docs/GAPS.md` G21) keeps its live region in the page while `open` is `false`, empty and
   taking no room, so the words are put into a region that was already there. The region is an element around the
   alert, and takes the `role` and `aria-live` given to the component. `true` and `false` are as before.

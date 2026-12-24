@@ -78,3 +78,14 @@ test("CopyButton copies, and says so when the browser refuses", async ({ page, c
     await group.getByRole("button", { name: "Copy", exact: true }).click();
     await expect(group.getByRole("button", { name: "Could not copy" })).toBeFocused();
 });
+
+test("SegmentedControl in the text tone underlines the chosen label, and does not cover it", async ({ page }) => {
+    const group = page.getByTestId("segments");
+    await expect(group.locator('[data-indicator="ready"]')).toBeAttached();
+    const line = await group.locator(".segment-indicator").boundingBox();
+    const face = await group.locator("input:checked + .segment-face").boundingBox();
+    expect(line!.height).toBeCloseTo(2, 0);
+    expect(line!.width).toBeCloseTo(face!.width, 0);
+    expect(line!.x).toBeCloseTo(face!.x, 0);
+    expect(line!.y + line!.height).toBeCloseTo(face!.y + face!.height, 0);
+});

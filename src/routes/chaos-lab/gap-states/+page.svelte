@@ -4,6 +4,7 @@
     import Input from "../../../components/atoms/Input.svelte";
     import Alert from "../../../components/molecules/Alert.svelte";
     import FileUpload from "../../../components/molecules/FileUpload.svelte";
+    import SegmentedControl from "../../../components/molecules/SegmentedControl.svelte";
     import StickyActionBar from "../../../components/molecules/StickyActionBar.svelte";
 
     /** Small states only a browser can show: a bar that lets go, a kept live region, an edge, a clipboard. */
@@ -24,6 +25,18 @@
         <span>7F3K</span>
         <CopyButton value="7F3K" copyLabel="Copy the code" copiedLabel="Code copied" />
         <CopyButton value="7F3K" copyLabel="Copy" showLabel variant="outline" />
+    </div>
+
+    <div class="mt-8" data-testid="segments">
+        <SegmentedControl
+            label="Period"
+            tone="text"
+            value="week"
+            options={[
+                { value: "day", label: "Day" },
+                { value: "week", label: "Week" },
+            ]}
+        />
     </div>
 
     <div class="mt-8"><FileUpload label="Result list" /></div>

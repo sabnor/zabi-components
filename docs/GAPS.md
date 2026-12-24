@@ -6,24 +6,7 @@ This repository is public: name the component and the need, not the app, its cus
 
 ## To do
 
-G1 to G16, reported 2026-12-22 by an app on 9.1.0, are all under Done.
-
-G17 to G25: reported 2026-12-24 by another app on 9.1.0, checked against `main` at `c1714c8d` and the 10.0.0 branch at `1513aad2`. All nine are open in both.
-
-### First
-
-- [ ] **G17 Button:** let `--color-action-secondary-text` colour the label of `secondary`. `THEMING.md` lists it, but the button uses `text-headline`, so a light secondary fill in a dark theme gets a light label
-- [ ] **G18 FileUpload:** draw the edge of the drop area in `--color-input-border`, as ImageUpload does. It uses `--color-border`, which is 1.48:1 on white in the default light theme; `--color-input-border` is 4.83:1
-- [ ] **G19 SortableList:** let the app refuse a move or wait for a server's answer, and let a row's own button move it to any place, such as first
-- [ ] **G20 Button and IconButton:** add a way to be unavailable for a moment and keep focus, without the spinner. `disabled` drops focus, and with `aria-disabled` alone the button looks the same and a press still runs `onclick`
-- [ ] **G21 Alert:** add a way to keep its live region in the page while there is nothing to say. With `open={false}` the whole element is gone, and a region added with its text is often not read
-
-### Then
-
-- [ ] **G22 Heading and Text:** add a way to step the text down until it fits on one line, for a name that must not wrap or be cut. It has to follow the container's width, new text and late fonts
-- [ ] **G23 QR code:** add a component that draws one as an SVG with an accessible name, the empty margin scanners need, and dark on light in every theme and in forced colours. Decide whether the encoder is a dependency, an optional peer or passed in
-- [ ] **G24 Copy button:** make the one inside CodeBlock a component of its own, for a link or a code. It should also say when copying failed; CodeBlock only logs that to the console
-- [ ] **G25 StickyActionBar:** let it stop sticking when the screen is short. Two large buttons cover much of a phone held sideways
+Nothing is open. G1 to G16 were reported 2026-12-22 and G17 to G25 2026-12-24, by two apps on 9.1.0. All are under Done.
 
 ## Done
 
@@ -43,6 +26,15 @@ G17 to G25: reported 2026-12-24 by another app on 9.1.0, checked against `main` 
 - [x] **G14 `THEMING.md`:** the dark gradient strengths are right (9.2.0, [#6](https://github.com/sabnor/zabi-components/issues/6))
 - [x] **G15 Stepper:** `orientation="vertical"` with the description under each step, and steps with an `href` are links (10.0.0)
 - [x] **G16 CheckboxGroup:** a group of checkboxes with a legend, hint and error (10.0.0)
+- [x] **G17 Button:** `--color-action-secondary-text` colours what is written on the secondary fill, in every component that draws one (10.0.0)
+- [x] **G18 FileUpload:** the drop area has the edge of a field, `--color-input-border` (10.0.0)
+- [x] **G19 SortableList:** `onreorder` refuses a move with `false` or a promise, and a row has `busy` and `moveTo(index)` (10.0.0)
+- [x] **G20 Button and IconButton:** `unavailable` keeps focus and ignores presses (10.0.0)
+- [x] **G21 Alert:** `live="always"` keeps the live region while the alert is closed (10.0.0)
+- [x] **G22 Heading and Text:** `fit` steps the text down until it is on one line (10.0.0)
+- [x] **G23 QrCode:** a component of its own, with the encoder in the package (10.0.0)
+- [x] **G24 CopyButton:** a component of its own, which also says when copying failed (10.0.0)
+- [x] **G25 StickyActionBar:** `shortScreen="scroll"` lets go on a short, wide screen (10.0.0)
 
 ## Details
 
