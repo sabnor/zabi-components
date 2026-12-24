@@ -1,7 +1,9 @@
 <script lang="ts">
     import Badge from "../../../components/atoms/Badge.svelte";
+    import Button from "../../../components/atoms/Button.svelte";
     import Card from "../../../components/atoms/Card.svelte";
     import SortableList from "../../../components/molecules/SortableList.svelte";
+    import Toggle from "../../../components/atoms/Toggle.svelte";
     import type { SortableListReorderDetail } from "../../../components/util/sortable-list.js";
     import type { DemoRendererProps } from "./types";
 
@@ -45,6 +47,20 @@
         },
     ]);
 
+    let songs = $state([
+        { id: "one", title: "Morning train" },
+        { id: "two", title: "Paper boats" },
+        { id: "three", title: "Long way home" },
+        { id: "four", title: "Second summer" },
+    ]);
+    let refuse = $state(false);
+
+    /** Stands in for a request: answers after a second. */
+    function saveOrder() {
+        const accepted = !refuse;
+        return new Promise<boolean>((resolve) => setTimeout(() => resolve(accepted), 1000));
+    }
+
     let lastMove = $state("Nothing moved yet.");
 
     function describeMove(detail: SortableListReorderDetail<Section>) {
@@ -73,7 +89,7 @@
             Order: {steps.map((step) => step.title).join(", ")}
         </p>
     </div>
-{:else}
+{:else if exampleIndex === 1}
     <div class="w-full space-y-3">
         <SortableList
             bind:items={sections}
@@ -104,5 +120,36 @@
             {/snippet}
         </SortableList>
         <p class="text-sm text-description">Last move: {lastMove}</p>
+    </div>
+{:else}
+    <div class="w-full space-y-3">
+        <Toggle bind:checked={refuse} label="Refuse the next moves" />
+        <SortableList
+            bind:items={songs}
+            getKey={(song) => song.id}
+            getLabel={(song) => song.title}
+            onreorder={saveOrder}
+            aria-label="Queue"
+        >
+            {#snippet item(song, row)}
+                <div
+                    class="flex flex-wrap items-center gap-x-2 rounded-control border border-border bg-surface-raised ps-3 text-sm text-body"
+                >
+                    <span class="grow py-1">{song.title}</span>
+                    {#if row.busy}
+                        <span class="text-description">Saving</span>
+                    {/if}
+                    <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={row.index === 0}
+                        aria-label="Move {song.title} to first"
+                        onclick={() => row.moveTo(0)}
+                    >
+                        To first
+                    </Button>
+                </div>
+            {/snippet}
+        </SortableList>
     </div>
 {/if}
