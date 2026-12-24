@@ -3,7 +3,7 @@
     import type { HTMLAttributes } from "svelte/elements";
     import { findScrollParent, getAppShell } from "../util/app-shell.js";
     import { cn } from "../util/cn.js";
-    import { watchKeyboardInset } from "../util/keyboard-inset.js";
+    import { watchKeyboardHeight } from "../util/keyboard-inset.js";
     import { reserveScrollPaddingBottom } from "../util/scroll-padding.js";
     import { resolveScrolledUnder, watchScrollEdge, type ScrollEdgeMode } from "../util/scroll-edge.js";
 
@@ -35,10 +35,11 @@
      * much of its own scrolling box as the keyboard covers: the keyboard's
      * full height in a box that ends at the bottom of the screen, less in
      * one that ends above a tab bar or inside a sheet. It never leaves its
-     * box. It takes a bottom margin of the same size, so the content gains
-     * that much room to scroll, which a short form needs to bring its last
-     * field above the keyboard. Where the page shrinks by itself, nothing is
-     * done.
+     * box. It also takes a bottom margin, so the content gains as much room
+     * to scroll as the keyboard takes, which a short form needs to bring its
+     * last field above the keyboard. That room stays the same while the page
+     * scrolls or the browser pans to show the caret; only the bar follows.
+     * Where the page shrinks by itself, nothing is done.
      *
      * While it is mounted the bar also sets `scroll-padding-bottom` on its
      * scrolling ancestor (or the page) to its own height plus that rise, so a
@@ -142,16 +143,23 @@
         !released && resolveScrolledUnder(scrollEdge, shell ? shell.scrolledBottom : ownScrolled),
     );
     /** Height of the keyboard over the page, in px. 0 on the server and where the page shrinks by itself. */
-    let keyboardInset = $state(0);
+    let keyboardHeight = $state(0);
     /**
      * How far the bar is raised from the bottom of its scrolling box, in px.
      * Not the keyboard's height: only the part of this box the keyboard covers.
      */
     let lift = $state(0);
+    /**
+     * The bar's bottom margin, in px: the most it is raised by here. Not
+     * `lift`: a margin is part of the page's height, and one that shrank as
+     * the browser panned to show the caret made the page shorter, which moved
+     * the caret away, so the browser panned again for the next character.
+     */
+    let extraRoom = $state(0);
 
     $effect(() =>
-        watchKeyboardInset((inset) => {
-            keyboardInset = inset;
+        watchKeyboardHeight((height) => {
+            keyboardHeight = height;
         }),
     );
 
@@ -165,12 +173,15 @@
      */
     $effect(() => {
         const bar = host;
-        if (!bar || keyboardInset === 0 || released) {
+        const height = keyboardHeight;
+        if (!bar || height === 0 || released) {
             lift = 0;
+            extraRoom = 0;
             return;
         }
         const container = findScrollParent(bar);
-        const measure = () => {
+        let largest = 0;
+        const measure = (event: Event | undefined) => {
             const viewport = window.visualViewport;
             if (!viewport) return;
             const keyboardTop = viewport.offsetTop + viewport.height;
@@ -189,9 +200,17 @@
                 (container ? container.clientHeight : document.documentElement.clientHeight) -
                 padding;
             const room = Math.max(0, boxHeight - bar.getBoundingClientRect().height);
-            lift = Math.round(Math.min(Math.max(boxBottom - keyboardTop, 0), room));
+            const covered = (from: number) => Math.round(Math.min(Math.max(boxBottom - from, 0), room));
+            const raise = covered(keyboardTop);
+            lift = raise;
+            // On the page: the keyboard's height, as if nothing were panned. A
+            // box may move with the keyboard, as a sheet does, so there it is
+            // what is covered now. A scroll or a pan only ever adds to it.
+            const needed = container ? raise : covered(document.documentElement.clientHeight - height);
+            largest = event?.type === "scroll" ? Math.max(largest, needed) : needed;
+            extraRoom = largest;
         };
-        measure();
+        measure(undefined);
         // The box moves on the screen when the page scrolls or is resized.
         // Captured, so a scroll of any ancestor is heard.
         window.addEventListener("scroll", measure, { capture: true, passive: true });
@@ -203,7 +222,7 @@
         // a second time. That move is heard here, whichever came first.
         const resized =
             container && typeof ResizeObserver === "function"
-                ? new ResizeObserver(measure)
+                ? new ResizeObserver(() => measure(undefined))
                 : undefined;
         if (container) resized?.observe(container);
         return () => {
@@ -240,7 +259,7 @@
         };
     });
 
-    const keyboardOpen = $derived(keyboardInset > 0);
+    const keyboardOpen = $derived(keyboardHeight > 0);
 
     /**
      * Where it sticks. On its own the box ends at the bottom and the bar is
@@ -250,11 +269,15 @@
      */
     const offsetStyle = $derived.by(() => {
         const overlay = "var(--app-shell-footer-overlay, 0px)";
-        if (!underFooter) return lift > 0 ? `bottom: ${lift}px; margin-bottom: ${lift}px;` : "";
-        if (lift > 0) {
-            return `bottom: max(${lift}px, ${overlay}); margin-bottom: max(0px, calc(${lift}px - ${overlay}));`;
+        if (!underFooter) {
+            return (
+                (lift > 0 ? `bottom: ${lift}px; ` : "") + (extraRoom > 0 ? `margin-bottom: ${extraRoom}px;` : "")
+            );
         }
-        return `bottom: ${overlay};`;
+        return (
+            (lift > 0 ? `bottom: max(${lift}px, ${overlay});` : `bottom: ${overlay};`) +
+            (extraRoom > 0 ? ` margin-bottom: max(0px, calc(${extraRoom}px - ${overlay}));` : "")
+        );
     });
 </script>
 
