@@ -349,7 +349,7 @@ describe("SegmentedControl option attrs (G3)", () => {
     });
 });
 
-describe("SegmentedControl text tone, option lang (music-bingo)", () => {
+describe("SegmentedControl text tone, option lang (from an app's gaps list)", () => {
     it("tone text marks the host, with a native radio group and 44px faces by CSS", () => {
         render(SegmentedControl, { props: { label: "Period", options: four, value: "day", tone: "text" } });
         expect(group().getAttribute("data-tone")).toBe("text");
