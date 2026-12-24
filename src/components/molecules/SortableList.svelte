@@ -49,6 +49,9 @@
          * global error handler. Items added or removed in the meantime
          * stay so, and an order you have set yourself is left as it is. Only
          * `false` refuses: map a result object with an error in it to `false`.
+         * If you have already set `items` to the order your server has, do
+         * not return `false`: that order can be the one the move gave, and
+         * would be taken back.
          */
         onreorder?: (detail: SortableListReorderDetail<T>) => unknown;
         /**
@@ -233,8 +236,11 @@
         return { target, row, opener };
     }
 
-    /** Reordering moves DOM nodes, and a moved node loses focus. */
-    function restoreFocus(remembered: ReturnType<typeof rememberFocus>) {
+    /**
+     * Reordering moves DOM nodes, and a moved node loses focus. Gives the
+     * control that took focus in place of the one that had it, if one did.
+     */
+    function restoreFocus(remembered: ReturnType<typeof rememberFocus>): HTMLElement | undefined {
         if (!remembered) return;
         const { target, row, opener } = remembered;
         const active = document.activeElement;
@@ -253,13 +259,29 @@
             : undefined;
         if (neighbour) {
             neighbour.focus();
-            return;
+            return neighbour;
         }
         // A button of the app's own that called `moveTo` may be disabled or
         // gone in the new place. The handle takes over.
         if (opener?.isConnected) opener.focus();
         if (opener && document.activeElement === opener) return;
-        row.querySelector<HTMLElement>("[data-sortable-handle]:not([disabled])")?.focus();
+        const handle = row.querySelector<HTMLElement>("[data-sortable-handle]:not([disabled])");
+        handle?.focus();
+        return handle ?? undefined;
+    }
+
+    /**
+     * A refused move is back where it was, and the control pressed can be used
+     * again. Left on the stand-in, a second press would move the item the
+     * other way. Focus that has gone anywhere else stays there.
+     */
+    function returnFromStandIn(
+        remembered: ReturnType<typeof rememberFocus>,
+        standIn: HTMLElement | undefined,
+    ) {
+        const target = remembered?.target;
+        if (!standIn || document.activeElement !== standIn) return;
+        if (target?.isConnected && !(target as HTMLButtonElement).disabled) target.focus();
     }
 
     /** Never swallowed: reported like any other uncaught error. */
@@ -304,7 +326,7 @@
         // the app hears of it: a dialog it opens to ask about the move then
         // knows where to give focus back to.
         flushSync();
-        restoreFocus(remembered);
+        const standIn = restoreFocus(remembered);
         pendingKey = key;
 
         /** Ends the move with the answer to it. */
@@ -337,7 +359,10 @@
         settle(before);
         // Lost again only when the row was put back at once.
         if (!document.activeElement || document.activeElement === document.body) restoreFocus(remembered);
-        if (!later) return;
+        if (!later) {
+            if (answer === false) returnFromStandIn(remembered, standIn);
+            return;
+        }
 
         answer = await later;
         if (destroyed) {
@@ -361,6 +386,7 @@
         await tick();
         settle(placed);
         restoreFocus(focused);
+        returnFromStandIn(remembered, standIn);
     }
 
     /** `row.moveTo`: a move asked for by the app's own control in the row. */
@@ -752,6 +778,7 @@
                         dragging,
                         disabled: rowDisabled,
                         busy,
+                        held,
                         moveTo: (to) => moveTo(entry, to),
                         handle,
                         moveButtons,
@@ -765,6 +792,7 @@
                             dragging,
                             disabled: rowDisabled,
                             busy,
+                            held,
                             moveTo: (to) => moveTo(entry, to),
                             handle,
                             moveButtons,

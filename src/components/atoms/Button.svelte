@@ -375,7 +375,7 @@
         role={isDisabled ? "link" : undefined}
         aria-disabled={isDisabled ? "true" : undefined}
         aria-busy={loading ? "true" : undefined}
-        {...(restProps as unknown as HTMLAnchorAttributes)}
+        {...(domProps as unknown as HTMLAnchorAttributes)}
         onclick={handleLinkClick}
     >
         {@render content()}

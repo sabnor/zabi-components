@@ -40,6 +40,11 @@
          * parent grows, until the window or the text changes. A box that
          * keeps changing by itself is followed a few times and then left.
          * Do not put one `fit` inside another.
+         *
+         * The line height shrinks with the text, a fixed one too: center the
+         * text in its parent where the room is taller. A custom property set
+         * on something inside the text is not measured, so an animation can
+         * set one in every frame; do not size the text by one there.
          */
         fit?: boolean;
         class?: string;

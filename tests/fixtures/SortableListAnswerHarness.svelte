@@ -42,7 +42,7 @@
         {disabled}
     >
         {#snippet item(song, row)}
-            <span data-testid="row-{song.id}" data-busy={row.busy}>{song.title}</span>
+            <span data-testid="row-{song.id}" data-busy={row.busy} data-held={row.held}>{song.title}</span>
             {#each targets as target, index (index)}
                 <button
                     type="button"

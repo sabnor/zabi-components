@@ -353,3 +353,43 @@ describe("SortableList: row.moveTo", () => {
         expect(onreorder).not.toHaveBeenCalled();
     });
 });
+
+describe("SortableList: focus after a refused move that disabled the button pressed", () => {
+    const wait = () => new Promise((done) => setTimeout(done, 0));
+    for (const name of ["Move Beta up", "Move Gamma down"]) {
+        it.each([
+            ["at once", () => false],
+            ["later", () => wait().then(() => false)],
+        ])(`${name}, refused %s: back on the same button`, async (_, onreorder) => {
+            render(SortableListAnswerHarness, { props: { onreorder } });
+            button(name).focus();
+            await fireEvent.click(button(name));
+            for (let i = 0; i < 4; i += 1) await wait();
+            expect(order()).toBe("a,b,c,d");
+            expect(document.activeElement).toBe(button(name));
+        });
+    }
+
+    it("leaves focus the user has moved in the meantime", async () => {
+        const answer = deferred();
+        render(SortableListAnswerHarness, { props: { onreorder: () => answer.promise } });
+        button("Move Gamma down").focus();
+        await fireEvent.click(button("Move Gamma down"));
+        await tick();
+        handle("Alpha").focus();
+        await answer.resolve(false);
+        await answer.promise.then(() => wait());
+        expect(document.activeElement).toBe(handle("Alpha"));
+    });
+});
+
+it("SortableList: `held` is true on every row while one move waits", async () => {
+    const answer = deferred();
+    render(SortableListAnswerHarness, { props: { onreorder: () => answer.promise } });
+    const held = () => [...document.querySelectorAll("[data-held]")].map((row) => row.getAttribute("data-held"));
+    expect(held()).toEqual(["false", "false", "false", "false"]);
+    await press("Alpha", "ArrowDown");
+    expect(held()).toEqual(["true", "true", "true", "true"]);
+    await answer.resolve(undefined);
+    expect(held()).toEqual(["false", "false", "false", "false"]);
+});

@@ -302,6 +302,20 @@ function onViewport(): void {
     refitAll();
 }
 
+/** A custom property in a style attribute. */
+const CUSTOM_PROPERTY = /(^|;)\s*--[^:;]+:[^;]*/g;
+const withoutCustom = (style: string | null) => (style ?? "").replace(CUSTOM_PROPERTY, "").replace(/[\s;]+/g, " ").trim();
+
+/**
+ * Whether a change can have given the text another width. A custom property
+ * set on something inside it does not count: an animation sets one in every
+ * frame, and each would be measured.
+ */
+function resizes({ type, target, attributeName, oldValue }: MutationRecord, node: HTMLElement): boolean {
+    if (type !== "attributes" || attributeName !== "style" || target === node) return true;
+    return withoutCustom(oldValue) !== withoutCustom((target as Element).getAttribute("style"));
+}
+
 /** The attachment. Nothing happens on the server or without `ResizeObserver`: the text keeps its full size. */
 export function fitText(node: HTMLElement): (() => void) | void {
     if (typeof ResizeObserver === "undefined") return;
@@ -313,7 +327,9 @@ export function fitText(node: HTMLElement): (() => void) | void {
     }
     const fit: Fit = {
         node,
-        words: new MutationObserver(() => refit([fit])),
+        words: new MutationObserver((records) => {
+            if (records.some((record) => resizes(record, node))) refit([fit]);
+        }),
         stale: true,
         width: 0,
         height: 0,
@@ -325,6 +341,7 @@ export function fitText(node: HTMLElement): (() => void) | void {
     fits.set(node, fit);
     fit.words.observe(node, {
         attributes: true,
+        attributeOldValue: true,
         attributeFilter: ["class", "style"],
         characterData: true,
         childList: true,
