@@ -58,6 +58,12 @@
          * 0.75rem: text that is still too wide there wraps, or is cut if you
          * pass `truncate` or `line-clamp-*` in `class`. The server renders
          * the full size.
+         *
+         * Put an icon beside it in a flex parent rather than making this the
+         * flex box: with `flex` or `grid` in `class`, or a `::before` of your
+         * own, a box that is as wide as its text may stay small when its
+         * parent grows, until the window or the text changes. A box that
+         * keeps changing by itself is followed a few times and then left.
          */
         fit?: boolean;
         class?: string;

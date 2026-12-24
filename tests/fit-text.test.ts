@@ -82,6 +82,25 @@ describe("fitText", () => {
         expect(heading.hasAttribute("data-fitted")).toBe(false);
     });
 
+    it("lets go of every element when one of them throws", () => {
+        let frame: () => void = () => {};
+        vi.stubGlobal("requestAnimationFrame", (run: () => void) => {
+            frame = run;
+            return 1;
+        });
+        vi.stubGlobal("cancelAnimationFrame", () => {});
+        const nodes = [document.createElement("p"), document.createElement("p")];
+        const stops = nodes.map((node) => fitText(node) as () => void);
+        const styles = vi.spyOn(window, "getComputedStyle").mockImplementation((node) => {
+            if (node === nodes[1]) throw new Error("gone");
+            return { fontSize: "16px" } as CSSStyleDeclaration;
+        });
+        expect(frame).toThrow("gone");
+        styles.mockRestore();
+        for (const node of nodes) expect(node.getAttributeNames().filter((name) => name.startsWith("data-"))).toEqual([]);
+        for (const stop of stops) stop();
+    });
+
     it("does nothing without ResizeObserver", () => {
         vi.stubGlobal("ResizeObserver", undefined);
         expect(fitText(document.createElement("p"))).toBeUndefined();

@@ -94,6 +94,7 @@ test("steps down to one line that fills the room, in every kind of parent", asyn
         expect(now.size, id).toBeGreaterThan(FLOOR);
         expect(now.fill, id).toBeGreaterThan(0.97);
     }
+    expect((await look(page, "rotated")).size).toBe((await look(page, "block")).size);
     // One line of the mixed one: no taller than its icon needs.
     expect(await page.getByTestId("mixed").evaluate((node) => node.clientHeight)).toBeLessThan(60);
     // What is beside it keeps its place inside the box.
@@ -265,7 +266,7 @@ test("keeps the text one node, and leaves nothing behind when it is turned off",
     await expect(block).toHaveCSS("font-size", "36px");
     expect(await block.getAttribute("style")).not.toContain("--zabi-fit");
     await page.getByRole("button", { name: "Fit on or off" }).click();
-    await expect(block).toHaveAttribute("data-fitted", "");
+    await expect(block).toHaveAttribute("data-fitted");
     await page.getByRole("button", { name: "Mount or not" }).click();
     await expect(block).toHaveCount(0);
 });
@@ -284,6 +285,80 @@ test("settles in a box whose scrollbar depends on the size", async ({ page }) =>
         expect(seen, String(width)).toHaveLength(1);
         expect((await look(page, "scroller")).lines).toBe(1);
     }
+});
+
+/** Size and height in each of 40 frames, and how often anything in it was written to. */
+const watch = (page: Page, id: string) =>
+    page.getByTestId(id).evaluate(async (node) => {
+        let writes = 0;
+        const observer = new MutationObserver((records) => (writes += records.length));
+        observer.observe(node, { subtree: true, attributes: true });
+        const seen = new Set<string>();
+        for (let i = 0; i < 40; i += 1) {
+            await new Promise((done) => requestAnimationFrame(done));
+            seen.add(`${getComputedStyle(node).fontSize} ${node.clientHeight}`);
+        }
+        observer.disconnect();
+        return { writes, seen: [...seen] };
+    });
+
+test("a transition on what is inside is not measured half-way", async ({ page }) => {
+    const { writes, seen } = await watch(page, "child-transition");
+    expect(writes).toBe(0);
+    expect(seen).toHaveLength(1);
+    // Nor does one with `fit` inside another keep it going.
+    expect((await watch(page, "nested")).writes).toBe(0);
+    expect(await look(page, "child-transition")).toMatchObject({ lines: 1, size: (await look(page, "block")).size });
+});
+
+test("stops on its own when something keeps changing the box", async ({ page }) => {
+    // A height that never rests, and a parent that answers every size with another width.
+    for (const id of ["restless", "feedback"]) {
+        await page.getByTestId(id).evaluate((node, which) => {
+            const box = node.parentElement!;
+            if (which === "restless") {
+                node.firstElementChild!.animate([{ paddingBlock: "0px" }, { paddingBlock: "20px" }], { duration: 300, iterations: Infinity });
+            } else {
+                new ResizeObserver(() => {
+                    box.style.inlineSize = node.clientHeight < 27 ? "320px" : "280px";
+                }).observe(node);
+            }
+        }, id);
+        await page.waitForTimeout(500);
+        expect((await watch(page, id)).writes, id).toBe(0);
+    }
+});
+
+test("never takes more room than without it", async ({ page }) => {
+    const height = (id: string) => page.getByTestId(id).evaluate((node) => node.clientHeight);
+    expect(await height("icon-flex")).toBeLessThan(await height("icon-flex-plain"));
+    expect(await look(page, "icon-flex")).toMatchObject({ inside: true });
+    expect(await height("own-before")).toBeLessThan(40);
+});
+
+test("counts what is drawn on the line, and only that", async ({ page }) => {
+    // Hidden text and a badge outside the flow take no room.
+    for (const id of ["sr-only", "badge"]) expect(await look(page, id), id).toMatchObject({ size: 36, fitted: false });
+    // The app's own `::before` and `::after` do.
+    for (const id of ["own-before", "own-after"]) {
+        const now = await page.getByTestId(id).evaluate((node) => {
+            const style = getComputedStyle(node);
+            return { lines: Math.round(node.clientHeight / Number.parseFloat(style.lineHeight)), over: node.scrollWidth - node.clientWidth, size: Number.parseFloat(style.fontSize) };
+        });
+        expect(now, id).toMatchObject({ lines: 1, over: 0 });
+        expect(now.size, id).toBeGreaterThan(FLOOR);
+    }
+});
+
+test("leaves the app's inline styles as they were", async ({ page }) => {
+    const styles = page.getByTestId("inline-styles");
+    await expect(styles).toHaveAttribute("data-fitted");
+    expect(
+        await styles.evaluate((node) => {
+            const { overflowX, transitionProperty, transitionDuration, whiteSpaceCollapse } = node.style as CSSStyleDeclaration & { whiteSpaceCollapse: string };
+            return [overflowX, transitionProperty, transitionDuration, whiteSpaceCollapse];
+        }),
+    ).toEqual(["clip", "opacity", "0.3s", "preserve"]);
 });
 
 test("measures many at once", async ({ page }) => {
