@@ -68,6 +68,9 @@
     {/each}
 </main>
 
+<!-- What clips a ring that is drawn outside a row that fills it. -->
+<div class="overflow-x-hidden" data-testid="clipped"><List items={links} aria-label="Clipped" flush /></div>
+
 {#each backs as { id, title, backText } (id)}
     <AppBar {title} headingLevel={2} position="static" backHref="#back" {backText} data-testid="back-{id}">
         {#snippet actions()}

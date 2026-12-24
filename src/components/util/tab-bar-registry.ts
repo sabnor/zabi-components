@@ -23,12 +23,18 @@ export function registerTabBar(nav: HTMLElement): () => void {
     };
 }
 
-/** An animation that ends is running on the element or on what it is in. */
+/**
+ * An animation that ends is running on the element or on what it is in. One
+ * that follows a scroll says `running` for as long as it is there, at rest
+ * too; what it moves is read on the scroll.
+ */
 function isMoving(element: HTMLElement): boolean {
     for (let node: HTMLElement | null = element; node; node = node.parentElement) {
         const running = node.getAnimations?.().some(
             (animation) =>
-                animation.playState === "running" && animation.effect?.getComputedTiming().endTime !== Infinity,
+                animation.playState === "running" &&
+                animation.timeline === document.timeline &&
+                Number.isFinite(animation.effect?.getComputedTiming().endTime),
         );
         if (running) return true;
     }

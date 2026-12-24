@@ -36,6 +36,8 @@ describe("flush rows", () => {
         expect(row.hasAttribute("data-flush")).toBe(true);
         expect(names(row)).not.toContain("pe-4");
         expect(names(row)).toContain("gap-2");
+        // The ring is drawn inside the row: at the sides there may be nothing outside it.
+        expect(screen.getByTestId("row").className).toContain("focus-visible:[--tw-ring-offset-shadow:inset_");
         expect(container.querySelectorAll("[data-flush]")).toHaveLength(1);
         expect(names(screen.getByTestId("row"))).not.toContain("px-4");
     });

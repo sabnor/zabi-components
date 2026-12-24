@@ -62,6 +62,37 @@ describe("StickyActionBar aboveTabBar", () => {
         await waitFor(() => expect(overlap()).toBe("0px"));
     });
 
+    it("counts one that is hidden with visibility as gone, and one that is only see-through as there", async () => {
+        render(MobileFormHarness, { props: { ...page, aboveTabBar: true, withTabs: true } });
+        await waitFor(() => expect(overlap()).toBe("64px"));
+        screen.getByTestId("tabs").style.visibility = "hidden";
+        await waitFor(() => expect(overlap()).toBe("0px"));
+        screen.getByTestId("tabs").style.visibility = "";
+        await waitFor(() => expect(overlap()).toBe("64px"));
+        screen.getByTestId("tabs").style.opacity = "0";
+        await new Promise((done) => setTimeout(done, 60));
+        expect(overlap()).toBe("64px");
+    });
+
+    it.each([
+        ["not one on the page behind", false, "0px"],
+        ["one in the same dialog", true, "64px"],
+    ])("a tab bar in a dialog holds up a bar: %s", async (_, shared, expected) => {
+        const dialog = document.body.appendChild(document.createElement("div"));
+        dialog.setAttribute("role", "dialog");
+        const nav = dialog.appendChild(document.createElement("nav"));
+        nav.dataset.testid = "tabs";
+        const leave = registerTabBar(nav);
+        const home = shared ? dialog : document.body;
+        const container = home.appendChild(document.createElement("div"));
+        render(MobileFormHarness, { target: container, props: { ...page, aboveTabBar: true } });
+        await waitFor(() => expect(overlap()).toBe(expected));
+        cleanup();
+        leave();
+        dialog.remove();
+        container.remove();
+    });
+
     it("leaves a tab bar that is in the page alone", async () => {
         render(MobileFormHarness, {
             props: { ...page, aboveTabBar: true, withTabs: true, tabsPosition: "static" },
@@ -71,6 +102,29 @@ describe("StickyActionBar aboveTabBar", () => {
 });
 
 describe("the tab bars on the page", () => {
+    it.each([
+        ["one that follows a scroll", { timeline: {}, effect: { getComputedTiming: () => ({ endTime: 1000 }) } }],
+        ["one without a timeline", { timeline: null, effect: { getComputedTiming: () => ({ endTime: 1000 }) } }],
+        ["one that never ends", { effect: { getComputedTiming: () => ({ endTime: Infinity }) } }],
+        ["one with no effect", { effect: null }],
+    ])("comes to rest beside an animation that is always running: %s", async (_, animation) => {
+        const timeline = {};
+        Object.defineProperty(document, "timeline", { configurable: true, value: timeline });
+        const nav = document.createElement("nav");
+        nav.getAnimations = () => [{ playState: "running", timeline, ...animation } as unknown as Animation];
+        let reads = 0;
+        const leave = registerTabBar(nav);
+        const stop = watchTabBars(() => (reads += 1));
+        await new Promise((done) => setTimeout(done, 200));
+        const settled = reads;
+        await new Promise((done) => setTimeout(done, 200));
+        stop();
+        leave();
+        Reflect.deleteProperty(document, "timeline");
+        expect(settled).toBeLessThan(6);
+        expect(reads).toBe(settled);
+    });
+
     it("tells a watcher of each that comes and goes, and nothing after it has stopped", () => {
         const seen: number[] = [];
         const first = document.createElement("nav");

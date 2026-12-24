@@ -1124,7 +1124,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     { name: "leadingShape", type: "'circle' | 'square' | 'rounded'", required: false, defaultValue: "circle", description: "Shape of every row's leading image or picture." },
                     { name: "pressedIds", type: "readonly string[]", required: false, description: "Ids of the pressed rows. Button rows get aria-pressed, a fill and a check." },
                     { name: "descriptionLive", type: "boolean", required: false, defaultValue: "false", description: "Makes every row's description a polite live region." },
-                    { name: "flush", type: "boolean", required: false, defaultValue: "false", description: "Rows without padding at the sides and with square corners, and dividers as wide as they are, so the list lines up with the text of the page. Height, focus ring and states stay. Not inside a list-group. ListItem has the same prop." },
+                    { name: "flush", type: "boolean", required: false, defaultValue: "false", description: "Rows without padding at the sides and with square corners, and dividers as wide as they are, so the list lines up with the text of the page. Height and states stay; the focus ring is drawn inside the row. Not inside a list-group. ListItem has the same prop." },
                     {
                         name: "class",
                         type: "string",
@@ -9745,7 +9745,7 @@ pushToast({
                         required: false,
                         defaultValue: "Back",
                         description:
-                            "Accessible name of the back control. With backText it is the whole name when it holds that text (Back to Inbox), else it follows it (Inbox, Back).",
+                            "Accessible name of the back control. With backText it is the whole name when it holds those words (Back to Inbox), else it follows it (Inbox, Back).",
                     },
                     {
                         name: "backText",
@@ -10314,7 +10314,7 @@ pushToast({
                         required: false,
                         defaultValue: '""',
                         description:
-                            "Added after the bottom offset and margin the bar sets while the keyboard is up. Where the keyboard covers the page (iOS Safari, Chrome on Android) the bar rises by the part of its scrolling box that the keyboard covers, read from window.visualViewport, never out of that box, and the content gains room to scroll, as much for as long as the keyboard is up.",
+                            "Added after the bottom offset and margin the bar sets while the keyboard is up. Where the keyboard covers the page (iOS Safari, Chrome on Android) the bar rises by the part of its scrolling box that the keyboard covers, read from window.visualViewport, never out of that box, and the content of a scrolling box gains room to scroll, as much for as long as the keyboard is up.",
                     },
                 ],
                 variants: [],

@@ -48,9 +48,10 @@
         /**
          * No padding at the sides and square corners, so the row's text starts
          * and ends where the text of the page does, and the divider next to it
-         * is as wide. Height, focus ring and states stay; the hover and
-         * selected fills end at the text too. For a list straight on the page,
-         * not inside a `list-group`, whose border the text would touch.
+         * is as wide. Height and states stay; the hover and selected fills end
+         * at the text too, and the row's focus ring is drawn inside it. For a
+         * list straight on the page, not inside a `list-group`, whose border
+         * the text would touch.
          */
         flush?: boolean;
         /**
@@ -117,6 +118,15 @@
     );
     /** What is inside the shell: the leading picture, the text, the trailing content. */
     const content = $derived(`group flex items-center gap-3 ${flush ? "py-3" : "px-4 py-3 pr-5"} text-left`);
+    /**
+     * The keyboard's ring. A flush row may fill a box that clips what is
+     * outside it, so its ring is drawn just inside, at every side alike.
+     */
+    const ring = $derived(
+        flush
+            ? "focus-ring focus-visible:[--tw-ring-offset-shadow:inset_0_0_0_2px_var(--zabi-focus-ring-color)] forced-colors:focus-visible:-outline-offset-2!"
+            : "focus-ring",
+    );
     const EDGE = "border-[color:var(--zabi-list-row-border-color,transparent)]";
     const CHOSEN = "bg-action-primary-subtle border-action-primary";
 
@@ -140,7 +150,7 @@
             : item.disabled
               ? EDGE
               : `${EDGE} hover:bg-surface-hover focus-visible:bg-surface-hover active:bg-surface-active`;
-        return `focus-ring ${baseClasses} ${cursorClasses} ${stateClasses}`.trim();
+        return `${ring} ${baseClasses} ${cursorClasses} ${stateClasses}`.trim();
     });
 
     /**
@@ -162,7 +172,7 @@
             : item.disabled
               ? ""
               : "hover:bg-surface-hover focus-visible:bg-surface-hover active:bg-surface-active";
-        return `focus-ring ${base} ${cursorClasses} ${stateClasses}`.trim();
+        return `${ring} ${base} ${cursorClasses} ${stateClasses}`.trim();
     });
 
     const ariaCurrent = $derived(item.href && selected ? "page" : undefined);
