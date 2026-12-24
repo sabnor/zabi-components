@@ -105,6 +105,12 @@
          */
         dismissible?: boolean;
         /**
+         * In a sheet (`presentation`): when false, a swipe down does not close
+         * it, as on BottomSheet. Escape, the backdrop and the close button
+         * still do. A dialog has no swipe. On by default.
+         */
+        swipeToClose?: boolean;
+        /**
          * Fills the screen instead of floating over it: for a long form on a
          * phone. `true` at every width; `"mobile"` below 768px only, with the
          * usual dialog from there up. The title and the close button stay at
@@ -167,6 +173,7 @@
         returnFocus: returnFocusTo,
         portal = true,
         dismissible = true,
+        swipeToClose = true,
         fullScreen = false,
         presentation = 'dialog',
         class: className = "",
@@ -480,6 +487,7 @@
         returnFocus={returnFocusTo}
         {portal}
         {dismissible}
+        {swipeToClose}
         fit={!fullScreen}
         fitMax="full"
         snapPoints={["full"]}

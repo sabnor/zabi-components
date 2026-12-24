@@ -5,7 +5,8 @@ import { touchDrag } from "./helpers/touch";
 
 /**
  * What may close an overlay, on /chaos-lab/overlay-close: `onbeforeclose`
- * (G26) under a finger and with the browser's own focus.
+ * (G26) under a finger and with the browser's own focus, and
+ * `swipeToClose={false}` (G30).
  */
 
 const LAB = "/chaos-lab/overlay-close";
@@ -58,6 +59,34 @@ test.describe("on a phone", () => {
         await touchDrag(page, from, { x: from.x, y: from.y + 300 });
         await expect(sheet(page)).toHaveCount(0);
         await expect(state(page)).toHaveText("Last close: swipe. Asked: 0.");
+    });
+
+    test("swipeToClose={false}: a swipe down stays, the grip still moves it, and the close button closes it", async ({ page }) => {
+        await gotoHydrated(page, LAB);
+        await page.getByTestId("open-form").click();
+        const form = page.getByTestId("form-sheet");
+        const rest = async () => {
+            await expect.poll(() => form.evaluate((element) => element.getAnimations().length)).toBe(0);
+            return Math.round((await form.boundingBox())!.y);
+        };
+        const drag = async (distance: number, options?: Parameters<typeof touchDrag>[3]) => {
+            const box = (await form.locator("[data-sheet-grip]").boundingBox())!;
+            const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+            await touchDrag(page, from, { x: from.x, y: from.y + distance }, options);
+        };
+        const half = await rest();
+        await drag(300);
+        expect(await rest()).toBe(half);
+        await drag(160, { duration: 0, hold: 0, steps: 3 });
+        expect(await rest()).toBe(half);
+        await drag(-320);
+        await expect(page.getByTestId("form-state")).toHaveText("Form: open, full.");
+        await rest();
+        await drag(320);
+        await expect(page.getByTestId("form-state")).toHaveText("Form: open, half.");
+        expect(await rest()).toBe(half);
+        await form.getByRole("button", { name: "Close" }).click();
+        await expect(form).toHaveCount(0);
     });
 });
 

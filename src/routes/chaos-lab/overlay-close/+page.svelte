@@ -3,17 +3,21 @@
     import Textarea from "../../../components/atoms/Textarea.svelte";
     import BottomSheet from "../../../components/molecules/BottomSheet.svelte";
     import ConfirmDialog from "../../../components/molecules/ConfirmDialog.svelte";
+    import type { BottomSheetSnap } from "../../../components/util/bottom-sheet.js";
 
     /**
      * For playwright/overlay-close.spec.ts: what may close an overlay.
      *
      * A sheet with a text field that asks before it closes once something is
-     * typed.
+     * typed, and a form that a swipe down does not close.
      */
     let open = $state(false);
     let note = $state("");
     let last = $state("none");
     let asked = $state(0);
+
+    let formOpen = $state(false);
+    let formSnap = $state<BottomSheetSnap>("half");
 
     let asking = $state(false);
     let answer: (leave: boolean) => void = () => {};
@@ -34,6 +38,15 @@
     <h1 class="text-xl font-semibold text-headline">Closing an overlay</h1>
     <Button data-testid="open-note" onclick={() => (open = true)}>Write a note</Button>
     <p class="text-sm text-description" data-testid="note-state">Last close: {last}. Asked: {asked}.</p>
+
+    <Button data-testid="open-form" onclick={() => (formOpen = true)}>Fill in the form</Button>
+    <p class="text-sm text-description" data-testid="form-state">Form: {formOpen ? "open" : "closed"}, {formSnap}.</p>
+
+    <BottomSheet bind:open={formOpen} bind:snap={formSnap} title="Form" swipeToClose={false} data-testid="form-sheet">
+        {#each { length: 12 }, index (index)}
+            <p class="py-3 text-body">Line {index + 1}</p>
+        {/each}
+    </BottomSheet>
 
     <BottomSheet
         bind:open

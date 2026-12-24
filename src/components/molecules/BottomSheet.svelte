@@ -156,6 +156,13 @@
          */
         dismissible?: boolean;
         /**
+         * When false, a swipe down does not close the sheet: for a long form,
+         * where a scroll that goes too far would. Escape, the backdrop and the
+         * close button still do, and the grip still moves the sheet between
+         * snap points. On by default.
+         */
+        swipeToClose?: boolean;
+        /**
          * Asked before the sheet closes itself, with what the user did. Return
          * `false` to keep it open, or a promise that resolves to `false`: ask
          * "Leave without saving?" and answer when the user has. Anything else,
@@ -221,6 +228,7 @@
         focusOnOpen = "first",
         portal = true,
         dismissible = true,
+        swipeToClose = true,
         onbeforeclose,
         onclose,
         onkeydown,
@@ -486,6 +494,9 @@
         }
     });
 
+    /** Whether a drag past the lowest snap point closes the sheet. */
+    const dragCloses = $derived(dismissible && swipeToClose);
+
     $effect(() => {
         const zone = header;
         const container = panel;
@@ -519,7 +530,7 @@
                     // Below the lowest snap point the sheet keeps its size and
                     // slides off; one that cannot be closed only gives a little.
                     dragHeight = lowest;
-                    dragOffset = (lowest - height) * (dismissible ? 1 : 0.2);
+                    dragOffset = (lowest - height) * (dragCloses ? 1 : 0.2);
                 },
                 onEnd(distance, velocity) {
                     const index = settleSnap({
@@ -528,7 +539,7 @@
                         height: shown(distance),
                         velocity,
                         flick: FLICK_VELOCITY,
-                        canClose: dismissible,
+                        canClose: dragCloses,
                     });
                     dragging = false;
                     dragHeight = null;

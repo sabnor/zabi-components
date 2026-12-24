@@ -6366,6 +6366,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "How it is shown. dialog: the dialog. sheet: in a BottomSheet as tall as its content, with its grip, swipe down to close (when dismissible), safe areas, keyboard handling and reduced motion. auto: a sheet on a phone (a touch screen narrower than 640px), the dialog everywhere else, the rule Select uses. Decided each time it opens and kept while it is open, so a resize does not swap one for the other. On the server auto is the dialog, and a modal that was open in the server's markup stays a dialog until it is closed. In a sheet size does nothing, fullScreen makes the sheet full height, and onclose may report swipe. The type is ModalPresentation.",
                     },
                     {
+                        name: "swipeToClose",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "true",
+                        description:
+                            "In the sheet presentation: when false, a swipe down does not close it. Escape, the backdrop and the close button still do.",
+                    },
+                    {
                         name: "onbeforeclose",
                         type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' | 'swipe' }) => unknown",
                         required: false,
@@ -10037,6 +10045,14 @@ pushToast({
                         defaultValue: "true",
                         description:
                             "When false, Escape, the backdrop, the close button and a swipe down do not close the sheet. The grip still moves it between snap points, and setting open yourself still closes it.",
+                    },
+                    {
+                        name: "swipeToClose",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "true",
+                        description:
+                            "When false, a swipe down does not close the sheet, for a long form. Escape, the backdrop and the close button still do, and the grip still moves it between snap points.",
                     },
                     {
                         name: "onbeforeclose",

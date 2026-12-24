@@ -83,6 +83,8 @@ Use ConfirmDialog, not a hand-built Modal. `onconfirm` may return a promise: the
 />
 ```
 
+On BottomSheet, and on a Modal shown as a sheet, `swipeToClose={false}` turns off only the swipe down. Use it for a long form, where a scroll that goes too far would close the sheet. The grip still moves it between snap points. SlideUp has the same prop, off by default there.
+
 ## Asking before it closes
 
 `onbeforeclose` on Modal, Drawer, BottomSheet and SlideUp is called before the overlay closes itself, with the same `reason` as `onclose`. Return `false` and it stays open: a swiped sheet goes back to where it was. Return a promise to ask first and answer later.

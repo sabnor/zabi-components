@@ -122,6 +122,25 @@ export const NotDismissible: Story = {
     }
 };
 
+export const NoSwipeToClose: Story = {
+    args: {
+        swipeToClose: false,
+        form: true,
+        title: 'Rename team',
+    },
+    render: (args) => ({
+        Component: BottomSheetStory,
+        props: args,
+    }),
+    parameters: {
+        docs: {
+            description: {
+                story: 'swipeToClose={false} turns off only the swipe down past the lowest height, for a long form. Drag the grip down: the sheet gives a little and goes back. Escape, the backdrop and the close button still close it, and the grip still moves it between half and full.'
+            }
+        }
+    }
+};
+
 export const AskBeforeClosing: Story = {
     args: {
         snapPoints: ['half'],

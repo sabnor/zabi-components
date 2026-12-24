@@ -14,6 +14,7 @@
         title?: string;
         description?: string;
         dismissible?: boolean;
+        swipeToClose?: boolean;
         /** A short form instead of the long list. */
         form?: boolean;
         withFooter?: boolean;
@@ -30,6 +31,7 @@
         title = 'Choose a team',
         description = '',
         dismissible = true,
+        swipeToClose = true,
         form = false,
         withFooter = true,
         fit = false,
@@ -74,6 +76,7 @@ width (the viewport toolbar) to see it as on a phone. -->
     {snapPoints}
     {fit}
     {dismissible}
+    {swipeToClose}
     initialFocus={form ? '#bottom-sheet-story-name' : undefined}
     onbeforeclose={mayClose}
     onclose={({ reason }) => (lastClose = reason)}

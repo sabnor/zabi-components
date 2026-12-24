@@ -150,6 +150,7 @@
       "showClose",
       "snap",
       "snapPoints",
+      "swipeToClose",
       "title",
       "titleClass",
       "titleContent",
@@ -865,6 +866,7 @@
       "role",
       "showClose",
       "size",
+      "swipeToClose",
       "title",
       "titleContent"
     ],
