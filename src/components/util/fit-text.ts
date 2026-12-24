@@ -87,6 +87,10 @@ interface Fit {
     /** The widths reported since the last pause or change from outside, and how often. */
     seen: Map<number, number>;
     seenAt: number;
+    /** One last fit once the box rests, for a quick resize that looked like a loop. */
+    settling: ReturnType<typeof setTimeout> | undefined;
+    /** That last fit has been made: a real loop must not start again from it. */
+    settled: boolean;
 }
 
 const MEASURING = ["data-fitting", "data-fit-line", "data-fit-static"];
@@ -205,12 +209,28 @@ function measure(batch: Fit[]): void {
  */
 function circling(fit: Fit, width: number): boolean {
     const now = performance.now();
-    if (now - fit.seenAt > PAUSE) fit.seen.clear();
+    if (now - fit.seenAt > PAUSE) forget(fit);
     fit.seenAt = now;
     const key = Math.round(width * 10);
     const times = (fit.seen.get(key) ?? 0) + 1;
     fit.seen.set(key, times);
-    return times > (width < fit.width - SAME ? 2 * REPEATS : REPEATS);
+    const stop = times > (width < fit.width - SAME ? 2 * REPEATS : REPEATS);
+    if (stop && !fit.settled) {
+        clearTimeout(fit.settling);
+        fit.settling = setTimeout(() => {
+            fit.settled = true;
+            fit.seenAt = performance.now();
+            fit.stale = true;
+            nextFrame();
+        }, PAUSE);
+    }
+    return stop;
+}
+
+function forget(fit: Fit): void {
+    clearTimeout(fit.settling);
+    fit.seen.clear();
+    fit.settled = false;
 }
 
 const same = (a: number, b: number) => Math.abs(a - b) <= SAME;
@@ -265,7 +285,7 @@ function onBoxes(entries: ResizeObserverEntry[]): void {
 function refit(which: Iterable<Fit>): void {
     for (const fit of which) {
         fit.stale = true;
-        fit.seen.clear();
+        forget(fit);
         boxes?.unobserve(fit.node);
         boxes?.observe(fit.node);
     }
@@ -299,6 +319,8 @@ export function fitText(node: HTMLElement): (() => void) | void {
         height: 0,
         seen: new Map(),
         seenAt: 0,
+        settling: undefined,
+        settled: false,
     };
     fits.set(node, fit);
     fit.words.observe(node, {
@@ -312,6 +334,7 @@ export function fitText(node: HTMLElement): (() => void) | void {
     refit([fit]);
     return () => {
         fit.words.disconnect();
+        clearTimeout(fit.settling);
         boxes?.unobserve(node);
         fits.delete(node);
         clear(node);
