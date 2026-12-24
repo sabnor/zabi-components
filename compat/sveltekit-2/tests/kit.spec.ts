@@ -288,7 +288,7 @@ test.describe("createBackToClose with SvelteKit's pushState", () => {
         await page.keyboard.press("Escape");
         await expect(sheet(page)).toHaveCount(0);
         await open(page);
-        await sheet(page).getByRole("button", { name: "Close" }).click();
+        await sheet(page).getByRole("button", { name: "Close", exact: true }).click();
         await expectNothingLeft(page);
     });
 
