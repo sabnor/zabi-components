@@ -25,6 +25,7 @@ export {
     resolveTokenValue,
     resolveTokenColor,
     resolveTokenPaint,
+    pairForeground,
     compositeOver,
     dimBackdrop,
     backdropBrightness,

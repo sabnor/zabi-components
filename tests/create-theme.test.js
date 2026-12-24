@@ -636,6 +636,21 @@ test('a pair with a second foreground passes on either, and fails when both fail
   assert.ok(contrastWarnings(both).some((w) => w.mode === 'light' && w.pair === 'focus ring or its offset gap on an accent button'));
 });
 
+test('the secondary label is checked on the secondary fill: the headline until a label is set', () => {
+  const label = (result) => contrastWarnings(result).filter((w) => w.pair.startsWith('secondary button label'));
+  assert.equal(buildThemeData().pairs.filter((pair) => pair.name.startsWith('secondary button label')).length, 6);
+  assert.deepEqual(label(createTheme({ brand: '#0026EA' })), []);
+  // A light fill in dark, and nothing said about its label: the dark headline is light too.
+  const fill = { '--color-action-secondary': '#ffe08a', '--color-action-secondary-hover': '#ffd766', '--color-action-secondary-active': '#ffcd42' };
+  const unlabelled = label(createTheme({ brand: '#0026EA', overrides: { dark: fill } }));
+  assert.equal(unlabelled.length, 6);
+  assert.ok(unlabelled.every((w) => w.mode === 'dark' && w.foreground.token === '--color-headline'));
+  assert.deepEqual(label(createTheme({ brand: '#0026EA', overrides: { dark: { ...fill, '--color-action-secondary-text': '#3b2a00' } } })), []);
+  // A label that does not read is named by its own token.
+  const pale = label(createTheme({ brand: '#0026EA', overrides: { light: { '--color-action-secondary-text': '#cccccc' } } }));
+  assert.ok(pale.length > 0 && pale.every((w) => w.mode === 'light' && w.foreground.token === '--color-action-secondary-text'));
+});
+
 /* ---------- neutralChroma ---------- */
 
 const { toOklch } = await import(pathToFileURL(path.join(distDir, 'lib', 'ramp-math.js')).href);
@@ -804,19 +819,20 @@ test('without light or dark overrides the bytes are what they were before the op
   // Then for Z-078: the dark field is a translucent step (and its placeholder moved), with its dark-only pairs over the page, a card and the overlay; light's bytes did not move.
   // Then for Z-121 (alpha.26): the toggle knob pairs (six per mode), so the header counts more pairs; nothing else in the output moved.
   // Then for 16c: the material alphas and the backdrop brightness reach the generator, so the default material pairs are checked (and can warn), and the dark filters are restated.
+  // Then for the label on the secondary fill (six pairs per mode), so the header counts 12 more; the `flat` case, whose card is light in dark too, also lists its three dark ones. No declaration moved.
   const before = {
-    plain: [{ brand: '#0026EA' }, 'ecb4055f52f9a5b461d137b6b3ee4762e68179446f34c20624b46dc98b888e48'],
+    plain: [{ brand: '#0026EA' }, 'b9640c323d76991fb0b83bfc9377aa2cee52b6c77c31dac6caff324c7af712b6'],
     flat: [
       { brand: '#0026EA', overrides: { '--color-surface-raised': '#f8faff', '--color-link': 'var(--color-brand-800)' } },
-      '0c61c98eab717665e6404571c35c2e789bd134342bdaf84a5318da4cceaee335',
+      '92dc0d9522c8091dde21f26b5b63d5b30c3849a3297289a4bf0791eaa86d6567',
     ],
     pinned: [
       { brand: '#C17B00', accent: '#ff3366', pin: true, overrides: { '--color-link': 'var(--color-brand-800)' } },
-      '880eb7ad6a6ad6882984090820ed088d11cdc77e65902822da0cde79919a2f1c',
+      '66333ba2d6ccd033a193f1d27f57182b74e00b6b6e08d8e134cf44c45e51d8e9',
     ],
     neutral: [
       { brand: '#0026EA', neutral: '#607296', neutralChroma: 0.05, pin: { brand: true }, overrides: { '--shadow-color': '1 2 3' } },
-      'e2da9848d53289cf8291759807531b3d99aa10ea04479aa610eeb0a24e9a2bc9',
+      '5be0f116e00538141325e1694b686e5026da4e9879f1a8b0276763e21ab1af82',
     ],
   };
   for (const [name, [options, hash]] of Object.entries(before)) {
@@ -1604,10 +1620,10 @@ test('the new options change nothing when they are not given: output is byte-ide
   // `labels` came after those hashes; everything else in the result is what they cover.
   const sha = ({ labels, ...value }) => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
   const cases = [
-    [{ brand: '#0026EA' }, 'ce23fc44c70f97be'],
-    [{ brand: '#C17B00', accent: '#0a8f6a', neutral: '#607296', neutralChroma: 0.05, pin: { brand: true, accent: true } }, '84c3146fa8685e0b'],
-    [{ brand: '#128978', pin: true }, '3fa1116b7dbd083c'],
-    [{ brand: '#0026EA', darkPrimary: 'mirror', overrides: { light: { '--color-link': '#123456' } } }, '572d71d65ad2cfa5'],
+    [{ brand: '#0026EA' }, '6dece87015cbcad0'],
+    [{ brand: '#C17B00', accent: '#0a8f6a', neutral: '#607296', neutralChroma: 0.05, pin: { brand: true, accent: true } }, '7b1289c5ac695a9f'],
+    [{ brand: '#128978', pin: true }, 'c258ac1a92435090'],
+    [{ brand: '#0026EA', darkPrimary: 'mirror', overrides: { light: { '--color-link': '#123456' } } }, '8228b75dc19740e3'],
   ];
   for (const [options, expected] of cases) assert.equal(sha(createTheme(options)), expected, JSON.stringify(options));
   // Spelling the defaults out is the same as leaving them out.
@@ -2206,19 +2222,19 @@ test('the bin says which mode is not pinned when a role is set for the other one
 });
 
 const G9_UNCHANGED = [
-  [{"brand":"#0026EA","pin":true}, '43a4dc0f5042a397'],
-  [{"brand":"#2563eb","pin":true}, '01ed9de8efbdee78'],
-  [{"brand":"#0026EA","pin":true,"overrides":{"--color-link":"var(--color-brand-800)"}}, 'fc04150cdbeb2fa6'],
-  [{"brand":"#0026EA","pin":true,"overrides":{"--color-action-primary":"#0033aa"}}, '892044c4d73071ac'],
-  [{"brand":"#2563eb","pin":true,"overrides":{"both":{"--color-action-primary-hover":"#1d4ed8"}}}, '91ea8ce8d371f964'],
-  [{"brand":"#2563eb","pin":true,"overrides":{"light":{"--color-action-primary":"#1d4ed8"},"dark":{"--color-action-primary":"#3b82f6"}}}, 'fc9132b9195d160b'],
-  [{"brand":"#2563eb","pin":true,"overrides":{"light":{"--color-surface-raised":"#f8faff"}}}, 'f035e6682073be8a'],
-  [{"brand":"#0026EA","pin":true,"overrides":{"dark":{"--color-surface-raised":"#101826"}}}, '8ec0920a5c784722'],
-  [{"brand":"#0026EA","overrides":{"dark":{"--color-action-primary":"#4f6dff"}}}, '3e15fd96bd5909eb'],
-  [{"brand":"#0026EA","overrides":{"light":{"--color-action-primary":"#0033aa"}}}, '3e9ff8555164bd5f'],
-  [{"brand":"#C17B00","accent":"#0a8f6a","pin":{"brand":true,"accent":true,"dark":"force"},"overrides":{"--color-accent":"#0a7a5b"}}, 'beec9f0287c5a6ea'],
-  [{"brand":"#2563eb","pin":{"brand":true,"dark":"fill"},"overrides":{"dark":{"--color-surface-raised":"#101826"},"both":{"--color-focus":"#1d4ed8"}}}, '6216f0d4b510e53c'],
-  [{"brand":"#0026EA","darkPrimary":"mirror","pin":{"brand":true,"dark":"ramp"},"neutral":"#607296","neutralChroma":0.05,"overrides":{"dark":{"--color-surface-hover":"rgba(255, 255, 255, 0.2)"}}}, '0234bece2275d168'],
+  [{"brand":"#0026EA","pin":true}, '6a5eb70a33bf52c4'],
+  [{"brand":"#2563eb","pin":true}, '3b58f138ebef2d2e'],
+  [{"brand":"#0026EA","pin":true,"overrides":{"--color-link":"var(--color-brand-800)"}}, '971953ab45a47f78'],
+  [{"brand":"#0026EA","pin":true,"overrides":{"--color-action-primary":"#0033aa"}}, '126650e231c011a5'],
+  [{"brand":"#2563eb","pin":true,"overrides":{"both":{"--color-action-primary-hover":"#1d4ed8"}}}, 'a7b37a483ebe73d2'],
+  [{"brand":"#2563eb","pin":true,"overrides":{"light":{"--color-action-primary":"#1d4ed8"},"dark":{"--color-action-primary":"#3b82f6"}}}, '8e3c64765c9a9a72'],
+  [{"brand":"#2563eb","pin":true,"overrides":{"light":{"--color-surface-raised":"#f8faff"}}}, 'c7073eec5751a435'],
+  [{"brand":"#0026EA","pin":true,"overrides":{"dark":{"--color-surface-raised":"#101826"}}}, 'aad566b8b8754839'],
+  [{"brand":"#0026EA","overrides":{"dark":{"--color-action-primary":"#4f6dff"}}}, 'a9beac38501c4aa0'],
+  [{"brand":"#0026EA","overrides":{"light":{"--color-action-primary":"#0033aa"}}}, '45d7845ef6ee2950'],
+  [{"brand":"#C17B00","accent":"#0a8f6a","pin":{"brand":true,"accent":true,"dark":"force"},"overrides":{"--color-accent":"#0a7a5b"}}, '10ad7958bb7776fa'],
+  [{"brand":"#2563eb","pin":{"brand":true,"dark":"fill"},"overrides":{"dark":{"--color-surface-raised":"#101826"},"both":{"--color-focus":"#1d4ed8"}}}, 'a6a7a72d8201816e'],
+  [{"brand":"#0026EA","darkPrimary":"mirror","pin":{"brand":true,"dark":"ramp"},"neutral":"#607296","neutralChroma":0.05,"overrides":{"dark":{"--color-surface-hover":"rgba(255, 255, 255, 0.2)"}}}, '2696ce694e892f73'],
 ];
 
 test('a role set for both modes, or not at all, gives the bytes it gave before G9', () => {

@@ -225,7 +225,7 @@
         <!-- Out of sight until keyboard focus reaches it: the list is what the region is for. -->
         <button
             type="button"
-            class="focus-ring sr-only cursor-pointer rounded-control bg-action-secondary text-sm font-medium text-headline hover:bg-action-secondary-hover active:bg-action-secondary-active focus-visible:not-sr-only focus-visible:absolute focus-visible:start-[8px] focus-visible:top-[8px] focus-visible:z-10 focus-visible:min-h-11 focus-visible:px-[16px]"
+            class="focus-ring sr-only cursor-pointer rounded-control bg-action-secondary text-sm font-medium text-(color:--color-action-secondary-text,var(--color-headline)) hover:bg-action-secondary-hover active:bg-action-secondary-active focus-visible:not-sr-only focus-visible:absolute focus-visible:start-[8px] focus-visible:top-[8px] focus-visible:z-10 focus-visible:min-h-11 focus-visible:px-[16px]"
             aria-disabled={refreshing ? "true" : undefined}
             data-pull-button
             onclick={() => void refresh()}

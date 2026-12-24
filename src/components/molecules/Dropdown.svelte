@@ -235,6 +235,8 @@
             if (event.key === ' ' && isTextEntryTarget(event.target)) {
                 return;
             }
+            // A trigger that is loading or unavailable has focus and gets the key, and opens nothing.
+            if ((event.target as Element).closest?.('[aria-disabled="true"]')) return;
             if (
                 event.key === 'Enter' ||
                 event.key === ' ' ||

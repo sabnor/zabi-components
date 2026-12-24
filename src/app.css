@@ -706,7 +706,11 @@
   --color-action-secondary-active: rgba(9, 9, 11, 0.2);
   --color-action-secondary-subtle: var(--color-base-100);
   --color-action-secondary-subtle-hover: var(--color-base-200);
-  --color-action-secondary-text: var(--color-headline);
+  /* What is written on the secondary fill: unset here and in .dark, so each component falls back to
+   * the role it writes with (the headline on a Button). The fallback resolves on the component, so it
+   * follows a scope that moves that role; `var(--color-headline)` here would be resolved once, on the
+   * root, and be the page's headline on a brand block. */
+  --color-action-secondary-text: initial;
 
   /* Tonal Actions - Used by bg-action-tonal utility class.
    * A brand-tinted fill with the brand as its label: the quieter action beside
@@ -1430,6 +1434,8 @@ body {
   --color-action-secondary: rgba(250, 250, 250, 0.09);
   --color-action-secondary-hover: rgba(250, 250, 250, 0.15);
   --color-action-secondary-active: rgba(250, 250, 250, 0.21);
+  /* With the fill above: a dark scope takes the theme's fill, so it takes the theme's label too. */
+  --color-action-secondary-text: initial;
 
   /* Tonal Actions - the deep brand tint (brand-100 in dark is the deep end of
    * the mirrored ramp) with a light brand label. Restated: the root values are
@@ -2908,6 +2914,7 @@ body {
     --zabi-inv-secondary: var(--color-action-secondary);
     --zabi-inv-secondary-hover: var(--color-action-secondary-hover);
     --zabi-inv-secondary-active: var(--color-action-secondary-active);
+    --zabi-inv-secondary-text: var(--color-action-secondary-text);
   }
   /* The secondary wash on a brand block is the dark one in dark mode too. The dark theme's
    * wash is white, and the brand block keeps its hue in dark under a white label: a white
@@ -2916,6 +2923,8 @@ body {
     --zabi-inv-secondary: rgba(9, 9, 11, 0.1);
     --zabi-inv-secondary-hover: rgba(9, 9, 11, 0.15);
     --zabi-inv-secondary-active: rgba(9, 9, 11, 0.2);
+    /* The fill is not the app's here, so the label is not either: it is the block's. */
+    --zabi-inv-secondary-text: initial;
   }
   :where(.on-brand) {
     --zabi-inv-primary: var(--color-on-brand);
@@ -2960,6 +2969,7 @@ body {
     --color-action-secondary: var(--zabi-inv-secondary);
     --color-action-secondary-hover: var(--zabi-inv-secondary-hover);
     --color-action-secondary-active: var(--zabi-inv-secondary-active);
+    --color-action-secondary-text: var(--zabi-inv-secondary-text);
   }
   :where(.bg-accent:not(.on-brand, .on-accent, .on-fill)):where(.on-brand *, .on-accent *, .on-fill *) {
     --color-accent: var(--zabi-inv-accent);
@@ -3008,6 +3018,7 @@ body {
     --zabi-inv-secondary: var(--color-action-secondary);
     --zabi-inv-secondary-hover: var(--color-action-secondary-hover);
     --zabi-inv-secondary-active: var(--color-action-secondary-active);
+    --zabi-inv-secondary-text: var(--color-action-secondary-text);
     --zabi-inv-star: initial;
   }
 

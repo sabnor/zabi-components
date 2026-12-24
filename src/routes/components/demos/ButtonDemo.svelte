@@ -2,9 +2,14 @@
     import Button from "../../../components/atoms/Button.svelte";
     import Input from "../../../components/atoms/Input.svelte";
     import Select from "../../../components/atoms/Select.svelte";
+    import Toggle from "../../../components/atoms/Toggle.svelte";
+    import Tooltip from "../../../components/atoms/Tooltip.svelte";
     import type { DemoRendererProps } from "./types";
 
     let { exampleIndex }: DemoRendererProps = $props();
+
+    let ready = $state(false);
+    let started = $state(0);
 </script>
 
 {#if exampleIndex === 0}
@@ -69,6 +74,16 @@
                 </div>
             </div>
         {/each}
+    </div>
+{:else if exampleIndex === 5}
+    <div class="w-full space-y-3" data-testid="button-demo-unavailable">
+        <Toggle label="Everyone is here" bind:checked={ready} />
+        <div class="flex flex-wrap items-center gap-3">
+            <Tooltip content={ready ? "" : "Waiting for the other players"}>
+                <Button unavailable={!ready} onclick={() => (started += 1)}>Start the game</Button>
+            </Tooltip>
+            <span class="text-sm text-description">Started {started} times</span>
+        </div>
     </div>
 {:else}
     <div class="flex flex-wrap items-center gap-2">

@@ -84,7 +84,7 @@ The 10 components are Button, Input, Text, Heading, Card, Modal, Select, Checkbo
 
 ### Tokens nothing uses are left out
 
-Tailwind writes a theme variable to `:root` only when something uses it: a class in a scanned file, a `var()` in the CSS it compiles, or the name in one of your own scanned files (`style="color: var(--color-citron-50)"`). That is true of `theme-only` as well, but there the scan of the whole package keeps nearly every token. With the imports above, a token that none of your components and none of your files names is not declared. To declare every token whatever uses it:
+Tailwind writes a theme variable to `:root` only when something uses it: a class in a scanned file, a `var()` in the CSS it compiles, or the name in one of your own scanned files (`style="color: var(--color-citron-50)"`). That is true of `theme-only` as well, but there the scan of the whole package finds a use for every token. With the imports above, a token that none of your components and none of your files names is not declared. To declare every token whatever uses it:
 
 ```css
 @import "zabi-components/theme-core" theme(static);

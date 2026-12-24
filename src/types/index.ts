@@ -85,12 +85,15 @@ export interface ButtonProps extends Omit<HTMLButtonAttributes, 'class'> {
     size?: ButtonSize;
     disabled?: boolean;
     loading?: boolean;
+    /** Looks as `disabled` does and ignores a press, but keeps focus and stays a Tab stop. */
+    unavailable?: boolean;
     /** Replaces the built-in spinner while `loading`; drawn `aria-hidden`. */
     loadingIcon?: Snippet;
     type?: 'button' | 'submit' | 'reset';
     /**
      * Where the link goes. Makes this an `<a>` that looks the same. While
-     * `disabled` or `loading` it has no `href` and is `aria-disabled`.
+     * `disabled`, `loading` or `unavailable` it has no `href` and is
+     * `aria-disabled`.
      */
     href?: string;
     /** With `href`: where the link opens. */
@@ -110,7 +113,7 @@ export interface ButtonProps extends Omit<HTMLButtonAttributes, 'class'> {
     /**
      * A layer drawn behind the label and inside the button's shape, such as
      * a texture or an image (`aria-hidden`, no pointer events). Hidden while
-     * the button is disabled or loading. The app checks the label's contrast
+     * the button is disabled, loading or unavailable. The app checks the label's contrast
      * over it.
      */
     background?: Snippet;

@@ -6,7 +6,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 name: "Button",
                 category: "atoms",
                 description:
-                    "Nine variants, from primary to link, including tonal and text for quieter actions; four sizes up to 56px, with loading and disabled states.",
+                    "Nine variants, from primary to link, including tonal and text for quieter actions; four sizes up to 56px, with loading, disabled and unavailable states.",
                 props: [
                     { name: "gradient", type: "boolean", required: false, defaultValue: "true", description: "The gradient and top highlight on a solid fill. false draws it flat." },
                     {
@@ -33,6 +33,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         description: "Disable the button",
                     },
                     {
+                        name: "unavailable",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Cannot be used for a moment, without the spinner: it looks as disabled does and a press does nothing, but it keeps focus and stays a Tab stop (aria-disabled). For a button that may have focus when it turns, or that has a tooltip saying why. disabled and loading win over it.",
+                    },
+                    {
                         name: "type",
                         type: "string",
                         required: false,
@@ -44,7 +52,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: "string",
                         required: false,
                         description:
-                            "Makes this a link: an a element with the same look. While disabled or loading it has no href, is aria-disabled and cannot be followed. With variant link it is a text link that flows with its sentence.",
+                            "Makes this a link: an a element with the same look. While disabled, loading or unavailable it has no href, is aria-disabled and cannot be followed. With variant link it is a text link that flows with its sentence.",
                     },
                     {
                         name: "target",
@@ -188,6 +196,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         description: "Disable the icon button",
                     },
                     {
+                        name: "unavailable",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Cannot be used for a moment, without the spinner: it looks as disabled does and a press does nothing, a toggle included, but it keeps focus and stays a Tab stop (aria-disabled). For a button that may have focus when it turns, or that has a tooltip saying why. disabled and loading win over it.",
+                    },
+                    {
                         name: "type",
                         type: "string",
                         required: false,
@@ -229,7 +245,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: "string",
                         required: false,
                         description:
-                            "Makes this a link: an a element with the same look. While disabled or loading it has no href, is aria-disabled and cannot be followed. A link is not a toggle: pressed is ignored.",
+                            "Makes this a link: an a element with the same look. While disabled, loading or unavailable it has no href, is aria-disabled and cannot be followed. A link is not a toggle: pressed is ignored.",
                     },
                     {
                         name: "target",

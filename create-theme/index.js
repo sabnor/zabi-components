@@ -47,7 +47,7 @@
 
 import data from './theme-data.js';
 import { RAMP_STEPS, hexAt, cieL, toOklch } from './lib/ramp-math.js';
-import { resolveTokenColor, resolveTokenPaint, compositeOver, dimBackdrop, backdropBrightness } from './lib/resolve.js';
+import { resolveTokenColor, resolveTokenPaint, pairForeground, compositeOver, dimBackdrop, backdropBrightness } from './lib/resolve.js';
 import { luminance, contrastExact, failingRatioLabel } from './lib/wcag.js';
 import { parseHex, describe, MIN_USEFUL_CHROMA } from './lib/brand-ramp.js';
 import { generateBrandRamp, closestStep, accessibleBrand } from './color.js';
@@ -291,7 +291,8 @@ function checkPairs(tokens, darkTokens = {}, extraPairs = [], { gradients = true
                 // `layers`: the same paint stacked, each laid over the last (nested translucent cards).
                 for (let layer = 0; layer < (pair.layers ?? 1) && bg; layer += 1) bg = compositeOver(paint, bg);
             }
-            let fg = colorIn(mode, pair.fg);
+            const fgToken = pairForeground(maps[mode], pair);
+            let fg = colorIn(mode, fgToken);
             if (behind && pair.fgPaint) {
                 // `fgPaint`: the foreground is a fill too (a pressed field against the resting one), laid over the same backdrop.
                 const fgPaint = paintIn(mode, pair.fg);
@@ -313,9 +314,9 @@ function checkPairs(tokens, darkTokens = {}, extraPairs = [], { gradients = true
                 mode,
                 ratio,
                 required: pair.min,
-                foreground: { token: pair.fg, value: fg },
+                foreground: { token: fgToken, value: fg },
                 background: { token: pair.bg, value: bg },
-                message: `${mode} · ${pair.name}: ${fg} on ${bg} is ${ratio}:1, needs ${pair.min}:1 (${pair.fg} on ${pair.bg}${behind ? ` over ${behind}` : ''})`,
+                message: `${mode} · ${pair.name}: ${fg} on ${bg} is ${ratio}:1, needs ${pair.min}:1 (${fgToken} on ${pair.bg}${behind ? ` over ${behind}` : ''})`,
             });
         }
     }

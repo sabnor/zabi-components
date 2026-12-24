@@ -10,7 +10,8 @@
  *
  * Each pair is token names only (`bg`, `fg`) and a minimum; resolving them is
  * the reader's job. A pair may name a second foreground, `orFg`: it passes when
- * either foreground reaches the minimum against `bg`.
+ * either foreground reaches the minimum against `bg`. `fgDefault` is what is
+ * painted while `fg` is unset, for a token the theme publishes without a value.
  *
  * A pair may also name `behind`: `bg` is then a translucent paint (a material's
  * `color-mix(… p%, transparent)`) and the pair is measured on what it makes
@@ -363,6 +364,19 @@ export function buildPairs() {
         // the page and over a card, the two surfaces it is placed on.
         { name: 'segment thumb edge on the track over the page', bg: '--color-action-secondary', fg: '--color-segment-thumb-border', min: AA_LARGE, behind: '--color-surface-base' },
         { name: 'segment thumb edge on the track over a card', bg: '--color-action-secondary', fg: '--color-segment-thumb-border', min: AA_LARGE, behind: '--color-surface-raised' },
+        // Button variant="secondary" and the others that write on the secondary fill:
+        // the label at rest, hovered and held, on the page and on a card. The label
+        // token is unset by default, and the label is the headline then (`fgDefault`).
+        ...['', '-hover', '-active'].flatMap((state) =>
+            [['page', 'base'], ['card', 'raised']].map(([where, surface]) => ({
+                name: `secondary button label${state ? ` :${state.slice(1)}` : ''} on ${where}`,
+                bg: `--color-action-secondary${state}`,
+                fg: '--color-action-secondary-text',
+                fgDefault: '--color-headline',
+                min: AA_NORMAL,
+                behind: `--color-surface-${surface}`,
+            })),
+        ),
         { name: 'segment thumb text on the thumb', bg: '--color-segment-thumb', fg: '--color-segment-thumb-text', min: AA_NORMAL },
         // Button variant="tonal": the brand as text on the brand tint, rest,
         // hovered and held. The label is the link role, the lightest brand step
