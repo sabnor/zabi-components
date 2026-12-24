@@ -1124,6 +1124,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     { name: "leadingShape", type: "'circle' | 'square' | 'rounded'", required: false, defaultValue: "circle", description: "Shape of every row's leading image or picture." },
                     { name: "pressedIds", type: "readonly string[]", required: false, description: "Ids of the pressed rows. Button rows get aria-pressed, a fill and a check." },
                     { name: "descriptionLive", type: "boolean", required: false, defaultValue: "false", description: "Makes every row's description a polite live region." },
+                    { name: "flush", type: "boolean", required: false, defaultValue: "false", description: "Rows without padding at the sides and with square corners, and dividers as wide as they are, so the list lines up with the text of the page. Height, focus ring and states stay. Not inside a list-group. ListItem has the same prop." },
                     {
                         name: "class",
                         type: "string",

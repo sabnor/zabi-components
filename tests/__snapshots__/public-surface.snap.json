@@ -777,6 +777,7 @@
       "aria-label",
       "class",
       "descriptionLive",
+      "flush",
       "items",
       "leadingShape",
       "onclick",
@@ -787,6 +788,7 @@
     "ListItem": [
       "actions",
       "descriptionLive",
+      "flush",
       "item",
       "leadingShape",
       "onclick",

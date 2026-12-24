@@ -203,6 +203,16 @@ export const doc: ComponentDoc = makeDoc({
   </li>
 </ul>`,
         },
+        {
+            title: "In line with the page's text",
+            description:
+                "flush takes away the padding at the sides and the rounded corners, so the rows start and end where the text around them does and the dividers are as wide. For a list straight on the page, not inside list-group. ListItem has the same prop.",
+            demoId: demoId("List", "flush"),
+            code: `<h2>Account</h2>
+<p>What we know about you, and who can see it.</p>
+
+<List items={items} flush aria-label="Account settings" />`,
+        },
     ],
     props,
     guidelines: {
@@ -211,6 +221,7 @@ export const doc: ComponentDoc = makeDoc({
             "Use ListItem inside your own `<ul>` when you need trailing snippets, bespoke markup, or controls that do not belong on the shared data type.",
             "Use `selectedId` with linked rows to reflect the current route or active section.",
             "Wrap lists in `list-group` (or `class` on List) when you want grouped chrome.",
+            "Use `flush` when the list stands straight on the page and its rows should line up with the text around it.",
         ],
         whenToAvoid: [
             "Avoid long paragraphs in `description`; keep helper lines short so rows stay scannable.",

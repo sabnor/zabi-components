@@ -7,11 +7,12 @@
         kind: "button" | "link" | "plain";
         selected?: boolean;
         disabled?: boolean;
+        flush?: boolean;
         onopen?: () => void;
         onremove?: () => void;
     }
 
-    let { kind, selected = false, disabled = false, onopen, onremove }: Props = $props();
+    let { kind, selected = false, disabled = false, flush = false, onopen, onremove }: Props = $props();
     let paid = $state(false);
 
     const item = $derived({
@@ -23,7 +24,7 @@
     });
 </script>
 
-<ListItem {item} {selected} onclick={kind === "button" ? () => onopen?.() : undefined} data-testid="row">
+<ListItem {item} {selected} {flush} onclick={kind === "button" ? () => onopen?.() : undefined} data-testid="row">
     {#snippet trailing()}
         <span data-testid="amount">9 500 kr</span>
     {/snippet}

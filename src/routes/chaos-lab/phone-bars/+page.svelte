@@ -2,6 +2,8 @@
     import Bell from "@lucide/svelte/icons/bell";
     import House from "@lucide/svelte/icons/house";
     import Trophy from "@lucide/svelte/icons/trophy";
+    import List from "../../../components/atoms/List.svelte";
+    import ListItem from "../../../components/atoms/ListItem.svelte";
     import BottomTabBar from "../../../components/molecules/BottomTabBar.svelte";
 
     /** Phone pieces with a look of their own, for playwright/phone-bars.spec.ts. */
@@ -17,6 +19,12 @@
         { id: "square", style: "--zabi-tabbar-pill-radius: 0px; --zabi-tabbar-radius: 0px;" },
         { id: "soft", style: "--zabi-tabbar-pill-radius: 6px; --zabi-tabbar-radius: 10px;" },
     ];
+
+    const rows = [
+        { id: "a", label: "Rent", description: "Due on the 1st" },
+        { id: "b", label: "Electricity", description: "Due on the 15th" },
+    ];
+    const links = rows.map((row) => ({ ...row, href: `#${row.id}` }));
 </script>
 
 <svelte:head>
@@ -30,5 +38,25 @@
             <BottomTabBar position="static" label="Docked {id}" active="/chaos-lab/phone-bars" items={tabs} {more} />
             <BottomTabBar position="static" floating label="Floating {id}" active="/chaos-lab/phone-bars" items={tabs} {more} />
         </div>
+    {/each}
+
+    {#each [true, false] as flush (flush)}
+        <section class="flex flex-col gap-4" data-testid={flush ? "rows-flush" : "rows-default"}>
+            <p class="text-sm text-body" data-testid="text">Text of the page.</p>
+            <div data-testid="links"><List items={links} aria-label="Links" {flush} /></div>
+            <div data-testid="buttons"><List items={rows} aria-label="Buttons" {flush} onclick={() => {}} /></div>
+            <div data-testid="plain"><List items={rows} aria-label="Plain" {flush} /></div>
+            <ul class="list-dividers m-0 list-none space-y-1 p-0" role="list" aria-label="Actions" data-testid="actions">
+                {#each links as item (item.id)}
+                    <li>
+                        <ListItem {item} {flush}>
+                            {#snippet actions()}
+                                <button type="button" aria-label="Remove {item.label}">Remove</button>
+                            {/snippet}
+                        </ListItem>
+                    </li>
+                {/each}
+            </ul>
+        </section>
     {/each}
 </main>
