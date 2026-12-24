@@ -1,0 +1,77 @@
+<script lang="ts">
+    import Bell from "@lucide/svelte/icons/bell";
+    import House from "@lucide/svelte/icons/house";
+    import Trophy from "@lucide/svelte/icons/trophy";
+    import AppBar from "../../../components/molecules/AppBar.svelte";
+    import List from "../../../components/atoms/List.svelte";
+    import ListItem from "../../../components/atoms/ListItem.svelte";
+    import BottomTabBar from "../../../components/molecules/BottomTabBar.svelte";
+
+    /** Phone pieces with a look of their own, for playwright/phone-bars.spec.ts. */
+    const tabs = [
+        { href: "/chaos-lab/phone-bars", label: "Home", icon: House },
+        { href: "/chaos-lab/phone-bars/quiz", label: "Quiz", icon: Trophy },
+        { href: "/chaos-lab/phone-bars/inbox", label: "Inbox", icon: Bell, badge: 3 },
+    ];
+    const more = { label: "More", icon: Trophy, active: true, onclick: () => {} };
+
+    const corners = [
+        { id: "default", style: "" },
+        { id: "square", style: "--zabi-tabbar-pill-radius: 0px; --zabi-tabbar-radius: 0px;" },
+        { id: "soft", style: "--zabi-tabbar-pill-radius: 6px; --zabi-tabbar-radius: 10px;" },
+    ];
+
+    const rows = [
+        { id: "a", label: "Rent", description: "Due on the 1st" },
+        { id: "b", label: "Electricity", description: "Due on the 15th" },
+    ];
+    const links = rows.map((row) => ({ ...row, href: `#${row.id}` }));
+
+    const backs = [
+        { id: "plain", title: "Round 3", backText: undefined },
+        { id: "text", title: "Round 3", backText: "Quizzes" },
+        { id: "long", title: "Round 3 of the autumn league", backText: "Everything from yesterday" },
+    ];
+</script>
+
+<svelte:head>
+    <title>Phone bars lab</title>
+    <meta name="robots" content="noindex" />
+</svelte:head>
+
+<main class="flex flex-col gap-4 p-4">
+    {#each corners as { id, style } (id)}
+        <div class="flex flex-col gap-4" {style} data-testid="corners-{id}">
+            <BottomTabBar position="static" label="Docked {id}" active="/chaos-lab/phone-bars" items={tabs} {more} />
+            <BottomTabBar position="static" floating label="Floating {id}" active="/chaos-lab/phone-bars" items={tabs} {more} />
+        </div>
+    {/each}
+
+    {#each [true, false] as flush (flush)}
+        <section class="flex flex-col gap-4" data-testid={flush ? "rows-flush" : "rows-default"}>
+            <p class="text-sm text-body" data-testid="text">Text of the page.</p>
+            <div data-testid="links"><List items={links} aria-label="Links" {flush} /></div>
+            <div data-testid="buttons"><List items={rows} aria-label="Buttons" {flush} onclick={() => {}} /></div>
+            <div data-testid="plain"><List items={rows} aria-label="Plain" {flush} /></div>
+            <ul class="list-dividers m-0 list-none space-y-1 p-0" role="list" aria-label="Actions" data-testid="actions">
+                {#each links as item (item.id)}
+                    <li>
+                        <ListItem {item} {flush}>
+                            {#snippet actions()}
+                                <button type="button" aria-label="Remove {item.label}">Remove</button>
+                            {/snippet}
+                        </ListItem>
+                    </li>
+                {/each}
+            </ul>
+        </section>
+    {/each}
+</main>
+
+{#each backs as { id, title, backText } (id)}
+    <AppBar {title} headingLevel={2} position="static" backHref="#back" {backText} data-testid="back-{id}">
+        {#snippet actions()}
+            <button type="button" class="size-12" aria-label="Share {id}">S</button>
+        {/snippet}
+    </AppBar>
+{/each}

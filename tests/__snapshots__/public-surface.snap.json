@@ -29,6 +29,7 @@
       "actions",
       "backHref",
       "backLabel",
+      "backText",
       "class",
       "collapseOnScroll",
       "headingLevel",
@@ -781,6 +782,7 @@
       "aria-label",
       "class",
       "descriptionLive",
+      "flush",
       "items",
       "leadingShape",
       "onclick",
@@ -791,6 +793,7 @@
     "ListItem": [
       "actions",
       "descriptionLive",
+      "flush",
       "item",
       "leadingShape",
       "onclick",
@@ -1447,6 +1450,7 @@
       "strings"
     ],
     "StickyActionBar": [
+      "aboveTabBar",
       "children",
       "class",
       "label",

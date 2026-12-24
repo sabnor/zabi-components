@@ -144,3 +144,20 @@ export const Pending: Story = {
         }
     }
 };
+
+export const SquareCorners: Story = {
+    args: {
+        squareCorners: true,
+    },
+    render: (args) => ({
+        Component: BottomTabBarStory,
+        props: args,
+    }),
+    parameters: {
+        docs: {
+            description: {
+                story: 'For a theme with square corners: --zabi-tabbar-pill-radius and --zabi-tabbar-radius at 0px, set on any ancestor of the bar. The first is the pill behind the active icon, the second the tab, which its focus ring and hover fill follow.'
+            }
+        }
+    }
+};

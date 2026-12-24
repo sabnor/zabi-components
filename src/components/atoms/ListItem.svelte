@@ -46,6 +46,14 @@
         /** The arrow at the end of a row that can be pressed. A row with nothing to do never has one. */
         showArrow?: boolean;
         /**
+         * No padding at the sides and square corners, so the row's text starts
+         * and ends where the text of the page does, and the divider next to it
+         * is as wide. Height, focus ring and states stay; the hover and
+         * selected fills end at the text too. For a list straight on the page,
+         * not inside a `list-group`, whose border the text would touch.
+         */
+        flush?: boolean;
+        /**
          * Shown before the chevron when `showArrow` is true. It is drawn inside
          * the link or button of a row that can be pressed, so it is for text,
          * a badge or an icon. A control goes in `actions`.
@@ -73,6 +81,7 @@
         pressed,
         descriptionLive = false,
         showArrow = true,
+        flush = false,
         trailing,
         actions,
         onclick,
@@ -93,21 +102,26 @@
     const imageFit = $derived(leadingShape === "square" ? "object-contain" : "object-cover");
 
     /** The shell of a row: its box, its corner and its edge. */
-    const SHELL =
+    const shell = $derived(
         // The container radius, or the one a `.list-group` shell around the list
         // hands down so the row is concentric with it (see app.css).
         // The 1px border is kept so the row's height and text do not move, but
         // it is transparent: rows are told apart by the divider between them
         // (app.css), and a bordered row inside a bordered shell was two
         // outlines. `--zabi-list-row-border-color` puts the 8.1 edge back.
-        "flex w-full items-center rounded-[var(--zabi-list-row-radius,var(--radius-container))] border transition-colors duration-(--duration-base)";
+        // A flush row has that border above and below only: at the sides it
+        // would move the text 1px in.
+        `flex w-full items-center ${
+            flush ? "rounded-none border-y" : "rounded-[var(--zabi-list-row-radius,var(--radius-container))] border"
+        } transition-colors duration-(--duration-base)`,
+    );
     /** What is inside the shell: the leading picture, the text, the trailing content. */
-    const CONTENT = "group flex items-center gap-3 px-4 py-3 pr-5 text-left";
+    const content = $derived(`group flex items-center gap-3 ${flush ? "py-3" : "px-4 py-3 pr-5"} text-left`);
     const EDGE = "border-[color:var(--zabi-list-row-border-color,transparent)]";
     const CHOSEN = "bg-action-primary-subtle border-action-primary";
 
     const itemClasses = $derived.by(() => {
-        const baseClasses = `${SHELL} ${CONTENT}`;
+        const baseClasses = `${shell} ${content}`;
         if (!interactive) {
             const tone = selected ? CHOSEN : EDGE;
             return `${baseClasses} ${tone} ${item.disabled ? "opacity-50" : ""}`.trim();
@@ -137,10 +151,10 @@
      * the row up as if a press there would open it.
      */
     const shellClasses = $derived(
-        `${SHELL} gap-2 pe-4 ${selected || isPressed ? CHOSEN : EDGE}`,
+        `${shell} ${flush ? "gap-2" : "gap-2 pe-4"} ${selected || isPressed ? CHOSEN : EDGE}`,
     );
     const pressableClasses = $derived.by(() => {
-        const base = `${CONTENT} min-w-0 flex-1 self-stretch rounded-[inherit] transition-colors duration-(--duration-base)`;
+        const base = `${content} min-w-0 flex-1 self-stretch rounded-[inherit] transition-colors duration-(--duration-base)`;
         if (!interactive) return `${base} ${item.disabled ? "opacity-50" : ""}`.trim();
         const cursorClasses = item.disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer";
         const stateClasses = selected || isPressed
@@ -221,9 +235,13 @@
         <Check size={16} class="shrink-0 text-headline" aria-hidden="true" data-pressed-mark />
     {/if}
     {#if showArrow && interactive}
+        <!-- On a flush row it stays where it is: a step to the side would take
+        it past the text of the page, and past a page with no margin. -->
         <ArrowRight
             size={16}
-            class="shrink-0 text-description transition-transform duration-(--duration-base) group-hover:translate-x-1 group-focus-visible:translate-x-1"
+            class={flush
+                ? "shrink-0 text-description"
+                : "shrink-0 text-description transition-transform duration-(--duration-base) group-hover:translate-x-1 group-focus-visible:translate-x-1"}
             aria-hidden="true"
         />
     {/if}
@@ -240,6 +258,7 @@
             tabindex={item.disabled ? -1 : undefined}
             class={classes}
             data-selected={mark && selected ? "true" : undefined}
+            data-flush={mark && flush ? "" : undefined}
             onclick={handleItemClick}
             {...restProps}
         >
@@ -250,6 +269,7 @@
             type="button"
             class={classes}
             data-selected={mark && selected ? "true" : undefined}
+            data-flush={mark && flush ? "" : undefined}
             disabled={item.disabled}
             aria-pressed={pressed === undefined ? undefined : pressed}
             data-pressed={isPressed ? "true" : undefined}
@@ -262,7 +282,12 @@
         <!-- A plain row has no role, so `aria-disabled` on it would say nothing
         to anyone: a disabled one is only drawn dimmed. There is nothing in it to
         press, enabled or not. -->
-        <div class={classes} data-selected={mark && selected ? "true" : undefined} {...restProps}>
+        <div
+            class={classes}
+            data-selected={mark && selected ? "true" : undefined}
+            data-flush={mark && flush ? "" : undefined}
+            {...restProps}
+        >
             {@render rowContent()}
         </div>
     {/if}
@@ -273,7 +298,12 @@
     in a button, or in a link, is invalid HTML, and a browser and a screen
     reader each make something different of it. In the document the row
     comes first and its actions after it, which is also the Tab order. -->
-    <div class={shellClasses} data-list-row data-selected={selected ? "true" : undefined}>
+    <div
+        class={shellClasses}
+        data-list-row
+        data-selected={selected ? "true" : undefined}
+        data-flush={flush ? "" : undefined}
+    >
         {@render row(pressableClasses, false)}
         <span class="flex shrink-0 items-center gap-2 text-sm text-description" data-list-row-actions>
             {@render actions()}

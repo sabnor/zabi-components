@@ -88,3 +88,20 @@ export const NarrowPhone: Story = {
         }
     }
 };
+
+export const AboveATabBar: Story = {
+    args: {
+        withTabs: true,
+    },
+    render: (args) => ({
+        Component: StickyActionBarStory,
+        props: args,
+    }),
+    parameters: {
+        docs: {
+            description: {
+                story: 'aboveTabBar, for a page with a BottomTabBar that is fixed over it without an AppShell: the bar sticks to the top edge of the tab bar and follows it when it hides or appears later. Without the prop it sticks to the bottom of the screen, under the tab bar.'
+            }
+        }
+    }
+};

@@ -2,6 +2,8 @@
     import Pencil from "@lucide/svelte/icons/pencil";
     import FloatingActionButton from "../../src/components/atoms/FloatingActionButton.svelte";
     import SlideUp from "../../src/components/molecules/SlideUp.svelte";
+    import House from "@lucide/svelte/icons/house";
+    import BottomTabBar from "../../src/components/molecules/BottomTabBar.svelte";
     import StickyActionBar from "../../src/components/molecules/StickyActionBar.svelte";
     import AppShell from "../../src/components/organisms/AppShell.svelte";
 
@@ -17,6 +19,10 @@
         inScroller?: boolean;
         barClass?: string;
         barStyle?: string;
+        aboveTabBar?: boolean;
+        /** A BottomTabBar after the form, with no shell around either. */
+        withTabs?: boolean;
+        tabsPosition?: "fixed" | "static";
         extended?: boolean;
         position?: "bottom-end" | "bottom-start" | "bottom-center";
         swipeToClose?: boolean;
@@ -33,6 +39,9 @@
         inScroller = true,
         barClass,
         barStyle,
+        aboveTabBar,
+        withTabs = false,
+        tabsPosition,
         extended,
         position,
         swipeToClose,
@@ -52,7 +61,7 @@
         Name
         <input type="text" data-testid="field" />
     </label>
-    <StickyActionBar {label} class={barClass} style={barStyle} data-testid="bar">
+    <StickyActionBar {label} {aboveTabBar} class={barClass} style={barStyle} data-testid="bar">
         <button type="button" onclick={onsave}>Save visit</button>
     </StickyActionBar>
 {/snippet}
@@ -64,6 +73,18 @@
         </div>
     {:else}
         {@render bar()}
+    {/if}
+    {#if withTabs}
+        <BottomTabBar
+            position={tabsPosition}
+            active="/"
+            data-testid="tabs"
+            items={[
+                { href: "/", label: "Home", icon: House },
+                { href: "/quiz", label: "Quiz", icon: House },
+                { href: "/me", label: "Me", icon: House },
+            ]}
+        />
     {/if}
 {:else if piece === "fab-in-shell"}
     <AppShell data-testid="shell">

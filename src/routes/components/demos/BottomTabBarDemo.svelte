@@ -58,6 +58,22 @@ app it is fixed to the bottom of the screen. -->
             data-testid="bottom-tab-bar-demo"
         />
     </div>
+{:else if exampleIndex === 2}
+    <!-- The two properties can be set on any ancestor, `:root` included. -->
+    <div
+        class="mx-auto overflow-hidden rounded-container border border-border sm:w-96"
+        style="--zabi-tabbar-pill-radius: 4px; --zabi-tabbar-radius: 8px;"
+    >
+        <p class="p-4 text-sm text-description">Active: {active}</p>
+        <BottomTabBar
+            items={appItems}
+            {active}
+            label="Quiz app with small corners"
+            position="static"
+            onclick={select}
+            data-testid="bottom-tab-bar-demo-corners"
+        />
+    </div>
 {:else}
     <div class="mx-auto overflow-hidden rounded-container border border-border sm:w-96">
         <p class="p-4 text-sm text-description" data-testid="bottom-tab-bar-demo-active">

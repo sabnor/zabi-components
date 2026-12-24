@@ -150,3 +150,23 @@ export const TitleOnItsOwnRow: Story = {
         }
     }
 };
+
+export const BackWithText: Story = {
+    args: {
+        frameWidth: 390,
+        title: 'Round 3',
+        backText: 'Quizzes',
+        actionCount: 1,
+    },
+    render: (args) => ({
+        Component: AppBarStory,
+        props: args,
+    }),
+    parameters: {
+        docs: {
+            description: {
+                story: 'backText is drawn beside the arrow and says where it leads. The control is named "Quizzes, Back", or by backLabel alone when that holds the text ("Back to Quizzes"). It is one line, cut at 120px.'
+            }
+        }
+    }
+};

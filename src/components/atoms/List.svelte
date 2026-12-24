@@ -21,6 +21,12 @@
         pressedIds?: readonly string[];
         /** Makes every row's description an `aria-live="polite"` region. */
         descriptionLive?: boolean;
+        /**
+         * Every row without padding at the sides and with square corners, so
+         * the list lines up with the text of the page. See `ListItem`. Not
+         * for a list inside a `list-group`.
+         */
+        flush?: boolean;
         class?: string;
         onclick?: (item: ListItem, event: MouseEvent) => void;
     }
@@ -33,6 +39,7 @@
         leadingShape,
         pressedIds,
         descriptionLive,
+        flush = false,
         class: className = "",
         onclick,
         ...restProps
@@ -49,7 +56,11 @@
         // the list edge to edge, so clipping here cut a row's focus ring off
         // on every side but the gap to the next row. `list-dividers` draws the
         // hairline in the gap between rows (app.css).
-        cn(`list-dividers space-y-1 rounded-[var(--zabi-list-row-radius,var(--radius-container))]`, className),
+        cn(
+            "list-dividers space-y-1",
+            flush ? "rounded-none" : "rounded-[var(--zabi-list-row-radius,var(--radius-container))]",
+            className,
+        ),
     );
 </script>
 
@@ -63,6 +74,7 @@
                 {leadingShape}
                 pressed={pressedIds ? pressedIds.includes(item.id) : undefined}
                 {descriptionLive}
+                {flush}
                 {onclick}
             />
         </li>

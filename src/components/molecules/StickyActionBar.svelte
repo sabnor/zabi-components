@@ -3,7 +3,8 @@
     import type { HTMLAttributes } from "svelte/elements";
     import { findScrollParent, getAppShell } from "../util/app-shell.js";
     import { cn } from "../util/cn.js";
-    import { watchKeyboardInset } from "../util/keyboard-inset.js";
+    import { watchKeyboardHeight } from "../util/keyboard-inset.js";
+    import { watchTabBars } from "../util/tab-bar-registry.js";
     import { reserveScrollPaddingBottom } from "../util/scroll-padding.js";
     import { resolveScrolledUnder, watchScrollEdge, type ScrollEdgeMode } from "../util/scroll-edge.js";
 
@@ -35,10 +36,11 @@
      * much of its own scrolling box as the keyboard covers: the keyboard's
      * full height in a box that ends at the bottom of the screen, less in
      * one that ends above a tab bar or inside a sheet. It never leaves its
-     * box. It takes a bottom margin of the same size, so the content gains
-     * that much room to scroll, which a short form needs to bring its last
-     * field above the keyboard. Where the page shrinks by itself, nothing is
-     * done.
+     * box. It also takes a bottom margin, so the content gains as much room
+     * to scroll as the keyboard takes, which a short form needs to bring its
+     * last field above the keyboard. That room stays the same while the page
+     * scrolls or the browser pans to show the caret; only the bar follows.
+     * Where the page shrinks by itself, nothing is done.
      *
      * While it is mounted the bar also sets `scroll-padding-bottom` on its
      * scrolling ancestor (or the page) to its own height plus that rise, so a
@@ -50,6 +52,12 @@
      * tab bar out (no `footer`) and let this bar be the bottom of the screen.
      * With a tab bar it sits directly above it: the shell's footer lies over
      * the scroller, and the bar sticks to the footer's top edge, not under it.
+     *
+     * Without an `AppShell`, a `BottomTabBar` is fixed over the page and this
+     * bar would stick to the bottom of the screen, under it. With
+     * `aboveTabBar` it sticks to the tab bar's top edge instead, and follows
+     * it when it hides, comes back or appears later. The page still needs
+     * the padding at its end that a fixed tab bar asks for.
      *
      * The bar is flush with the page and page-coloured while the form ends
      * where the bar is; once content is under it, it turns to frosted glass
@@ -86,6 +94,15 @@
          * be that shape while the user types; the bar lets go there too.
          */
         shortScreen?: "stick" | "scroll";
+        /**
+         * Stands on top of a `BottomTabBar` that is fixed over the page
+         * without an `AppShell`, wherever that is at the moment, and at the
+         * bottom of the screen while there is none. For a page that has such a
+         * tab bar: until the page runs in the browser the bar leaves room for
+         * one. In an `AppShell` the bar is above the footer without it, and in
+         * a sheet or dialog over the tab bar it does nothing.
+         */
+        aboveTabBar?: boolean;
         class?: string;
         /** Added after the offset and margin the bar sets while the keyboard is up. */
         style?: string;
@@ -97,6 +114,7 @@
         label,
         scrollEdge = "auto",
         shortScreen = "stick",
+        aboveTabBar = false,
         class: className = "",
         style = "",
         children,
@@ -131,6 +149,37 @@
     const underFooter = $derived(shell?.footerOverlays === true);
     const footerHeight = $derived(shell?.footerHeight ?? 0);
 
+    /**
+     * How much of the bottom of this bar's scrolling box a fixed tab bar lies
+     * over, in px. Null until measured: then the height a tab bar has.
+     */
+    let tabBarOverlap = $state<number | null>(null);
+    const besideTabBar = $derived(aboveTabBar && shell === undefined);
+    $effect(() => {
+        const bar = host;
+        if (!bar || !besideTabBar) {
+            tabBarOverlap = null;
+            return;
+        }
+        const container = findScrollParent(bar);
+        const dialog = bar.closest("dialog, [role='dialog'], [role='alertdialog']");
+        return watchTabBars((navs) => {
+            const { bottom, height } = stickingBox(container);
+            const room = Math.max(0, height - bar.getBoundingClientRect().height);
+            let overlap = 0;
+            for (const nav of navs) {
+                const rect = nav.getBoundingClientRect();
+                // Not drawn at this width, or under the dialog this bar is in.
+                if (rect.height === 0 || (dialog && !dialog.contains(nav))) continue;
+                overlap = Math.max(overlap, Math.min(bottom - rect.top, room));
+            }
+            tabBarOverlap = overlap;
+        });
+    });
+    const tabBarOffset = $derived(
+        tabBarOverlap === null ? "calc(64px + env(safe-area-inset-bottom, 0px))" : `${tabBarOverlap}px`,
+    );
+
     /** Content is under the bar: from the shell if there is one, else from its own scroller. */
     let ownScrolled = $state(false);
     $effect(() => {
@@ -142,18 +191,40 @@
         !released && resolveScrolledUnder(scrollEdge, shell ? shell.scrolledBottom : ownScrolled),
     );
     /** Height of the keyboard over the page, in px. 0 on the server and where the page shrinks by itself. */
-    let keyboardInset = $state(0);
+    let keyboardHeight = $state(0);
     /**
      * How far the bar is raised from the bottom of its scrolling box, in px.
      * Not the keyboard's height: only the part of this box the keyboard covers.
      */
     let lift = $state(0);
+    /**
+     * The bar's bottom margin, in px: the most it is raised by here. Not
+     * `lift`: a margin is part of the page's height, and one that shrank as
+     * the browser panned to show the caret made the page shorter, which moved
+     * the caret away, so the browser panned again for the next character.
+     */
+    let extraRoom = $state(0);
 
     $effect(() =>
-        watchKeyboardInset((inset) => {
-            keyboardInset = inset;
+        watchKeyboardHeight((height) => {
+            keyboardHeight = height;
         }),
     );
+
+    /**
+     * Where a bar in `container` (null: the page) can stick: the box's content
+     * edge, inside its border and its own bottom padding.
+     */
+    function stickingBox(container: HTMLElement | null): { bottom: number; height: number } {
+        const page = document.documentElement.clientHeight;
+        if (!container) return { bottom: page, height: page };
+        const padding = parseFloat(getComputedStyle(container).paddingBottom) || 0;
+        return {
+            bottom:
+                container.getBoundingClientRect().top + container.clientTop + container.clientHeight - padding,
+            height: container.clientHeight - padding,
+        };
+    }
 
     /**
      * The keyboard covers the screen from the bottom of the visual viewport
@@ -165,33 +236,31 @@
      */
     $effect(() => {
         const bar = host;
-        if (!bar || keyboardInset === 0 || released) {
+        const height = keyboardHeight;
+        if (!bar || height === 0 || released) {
             lift = 0;
+            extraRoom = 0;
             return;
         }
         const container = findScrollParent(bar);
-        const measure = () => {
+        let largest = 0;
+        const measure = (event: Event | undefined) => {
             const viewport = window.visualViewport;
             if (!viewport) return;
             const keyboardTop = viewport.offsetTop + viewport.height;
-            // Where the bar sticks: the box's content edge, inside its
-            // border and its own bottom padding.
-            const padding = container
-                ? parseFloat(getComputedStyle(container).paddingBottom) || 0
-                : 0;
-            const boxBottom = container
-                ? container.getBoundingClientRect().top +
-                  container.clientTop +
-                  container.clientHeight -
-                  padding
-                : document.documentElement.clientHeight;
-            const boxHeight =
-                (container ? container.clientHeight : document.documentElement.clientHeight) -
-                padding;
-            const room = Math.max(0, boxHeight - bar.getBoundingClientRect().height);
-            lift = Math.round(Math.min(Math.max(boxBottom - keyboardTop, 0), room));
+            const box = stickingBox(container);
+            const room = Math.max(0, box.height - bar.getBoundingClientRect().height);
+            const covered = (from: number) => Math.round(Math.min(Math.max(box.bottom - from, 0), room));
+            const raise = covered(keyboardTop);
+            lift = raise;
+            // On the page: the keyboard's height, as if nothing were panned. A
+            // box may move with the keyboard, as a sheet does, so there it is
+            // what is covered now. A scroll or a pan only ever adds to it.
+            const needed = container ? raise : covered(document.documentElement.clientHeight - height);
+            largest = event?.type === "scroll" ? Math.max(largest, needed) : needed;
+            extraRoom = largest;
         };
-        measure();
+        measure(undefined);
         // The box moves on the screen when the page scrolls or is resized.
         // Captured, so a scroll of any ancestor is heard.
         window.addEventListener("scroll", measure, { capture: true, passive: true });
@@ -203,7 +272,7 @@
         // a second time. That move is heard here, whichever came first.
         const resized =
             container && typeof ResizeObserver === "function"
-                ? new ResizeObserver(measure)
+                ? new ResizeObserver(() => measure(undefined))
                 : undefined;
         if (container) resized?.observe(container);
         return () => {
@@ -223,8 +292,8 @@
         const bar = host;
         if (!bar || released) return;
         // The bar's own offset from the bottom of the box: what the keyboard
-        // lifts it by, or the footer it sits above, whichever is more.
-        const raised = Math.max(lift, footerHeight);
+        // lifts it by, or the footer or tab bar it sits above, whichever is more.
+        const raised = Math.max(lift, footerHeight, Math.ceil(tabBarOverlap ?? 0));
         const container = findScrollParent(bar) ?? document.documentElement;
         const reservation = reserveScrollPaddingBottom(container);
         const reserve = () => {
@@ -240,21 +309,27 @@
         };
     });
 
-    const keyboardOpen = $derived(keyboardInset > 0);
+    const keyboardOpen = $derived(keyboardHeight > 0);
 
     /**
      * Where it sticks. On its own the box ends at the bottom and the bar is
-     * lifted by `lift`. Over a footer it sticks above the footer, and the
-     * keyboard lifts it only as far as it reaches past the footer: the box
-     * extends under the footer, so `lift` counts from the box's bottom.
+     * lifted by `lift`. Over a footer, or a tab bar fixed over the page, it
+     * sticks above that, and the keyboard lifts it only as far as it reaches
+     * past it: the box extends under it, so `lift` counts from the box's
+     * bottom.
      */
     const offsetStyle = $derived.by(() => {
-        const overlay = "var(--app-shell-footer-overlay, 0px)";
-        if (!underFooter) return lift > 0 ? `bottom: ${lift}px; margin-bottom: ${lift}px;` : "";
-        if (lift > 0) {
-            return `bottom: max(${lift}px, ${overlay}); margin-bottom: max(0px, calc(${lift}px - ${overlay}));`;
+        const overlay = besideTabBar ? "var(--actionbar-overlay)" : "var(--app-shell-footer-overlay, 0px)";
+        if (!underFooter && !besideTabBar) {
+            return (
+                (lift > 0 ? `bottom: ${lift}px; ` : "") + (extraRoom > 0 ? `margin-bottom: ${extraRoom}px;` : "")
+            );
         }
-        return `bottom: ${overlay};`;
+        return (
+            (besideTabBar ? `--actionbar-overlay: ${tabBarOffset}; ` : "") +
+            (lift > 0 ? `bottom: max(${lift}px, ${overlay});` : `bottom: ${overlay};`) +
+            (extraRoom > 0 ? ` margin-bottom: max(0px, calc(${extraRoom}px - ${overlay}));` : "")
+        );
     });
 </script>
 
@@ -276,8 +351,14 @@
         shortScreen === "scroll" &&
             "[@media(max-height:30rem)_and_(orientation:landscape)]:relative [@media(max-height:30rem)_and_(orientation:landscape)]:bottom-auto!",
         // The home indicator is under the keyboard while that is up, and under
-        // the footer, which already clears it, when there is one.
-        keyboardOpen || underFooter ? "pb-3" : "pb-[max(0.75rem,env(safe-area-inset-bottom))]",
+        // the footer, which already clears it, when there is one. Above a tab
+        // bar of the page only what that leaves of it counts: all of it once
+        // the tab bar has gone.
+        keyboardOpen || underFooter
+            ? "pb-3"
+            : besideTabBar
+              ? "pb-[max(0.75rem,calc(env(safe-area-inset-bottom)-var(--actionbar-overlay)))]"
+              : "pb-[max(0.75rem,env(safe-area-inset-bottom))]",
         className,
     )}
     style="{offsetStyle} {style}"
