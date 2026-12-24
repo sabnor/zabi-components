@@ -6366,6 +6366,13 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "How it is shown. dialog: the dialog. sheet: in a BottomSheet as tall as its content, with its grip, swipe down to close (when dismissible), safe areas, keyboard handling and reduced motion. auto: a sheet on a phone (a touch screen narrower than 640px), the dialog everywhere else, the rule Select uses. Decided each time it opens and kept while it is open, so a resize does not swap one for the other. On the server auto is the dialog, and a modal that was open in the server's markup stays a dialog until it is closed. In a sheet size does nothing, fullScreen makes the sheet full height, and onclose may report swipe. The type is ModalPresentation.",
                     },
                     {
+                        name: "onbeforeclose",
+                        type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' | 'swipe' }) => unknown",
+                        required: false,
+                        description:
+                            "Asked before the modal closes itself. Return false, or a promise that resolves to false, to keep it open; anything else closes it. Not asked when you set open yourself.",
+                    },
+                    {
                         name: "onclose",
                         type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' | 'swipe' }) => void",
                         required: false,
@@ -6479,6 +6486,13 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         defaultValue: "false",
                         description:
                             "Adds a grip at the top and lets a swipe down close the sheet. A swipe on the content closes only when the content is at its top. Never from a box inside it that scrolls by itself, or from something marked data-sheet-no-drag. The close button, the backdrop and Escape stay.",
+                    },
+                    {
+                        name: "onbeforeclose",
+                        type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' | 'swipe' }) => unknown",
+                        required: false,
+                        description:
+                            "Asked before the sheet closes itself. Return false, or a promise that resolves to false, to keep it open; anything else closes it. Not asked when you set open yourself.",
                     },
                     {
                         name: "onclose",
@@ -9323,6 +9337,13 @@ pushToast({
                             "When false, Escape, a backdrop click and the close button do not close the drawer. Setting open yourself still does.",
                     },
                     {
+                        name: "onbeforeclose",
+                        type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' }) => unknown",
+                        required: false,
+                        description:
+                            "Asked before the drawer closes itself. Return false, or a promise that resolves to false, to keep it open; anything else closes it. Not asked when you set open yourself.",
+                    },
+                    {
                         name: "onclose",
                         type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' }) => void",
                         required: false,
@@ -10009,6 +10030,13 @@ pushToast({
                         defaultValue: "true",
                         description:
                             "When false, Escape, the backdrop, the close button and a swipe down do not close the sheet. The grip still moves it between snap points, and setting open yourself still closes it.",
+                    },
+                    {
+                        name: "onbeforeclose",
+                        type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' | 'swipe' }) => unknown",
+                        required: false,
+                        description:
+                            "Asked before the sheet closes itself. Return false, or a promise that resolves to false, to keep it open; anything else closes it. Not asked when you set open yourself.",
                     },
                     {
                         name: "onclose",

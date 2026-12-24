@@ -469,6 +469,7 @@
     class={className}
     onclose={({ reason }) => onclose?.({ reason })}
     {...restProps}
+    onbeforeclose={undefined}
 >
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="flex flex-col gap-3" data-command-palette bind:this={content} onkeydown={handleKeydown}>

@@ -83,6 +83,49 @@ Use ConfirmDialog, not a hand-built Modal. `onconfirm` may return a promise: the
 />
 ```
 
+## Asking before it closes
+
+`onbeforeclose` on Modal, Drawer, BottomSheet and SlideUp is called before the overlay closes itself, with the same `reason` as `onclose`. Return `false` and it stays open: a swiped sheet goes back to where it was. Return a promise to ask first and answer later.
+
+```svelte
+<script lang="ts">
+    import { BottomSheet, Button, ConfirmDialog, Textarea } from "zabi-components";
+
+    let open = $state(false);
+    let note = $state("");
+    let asking = $state(false);
+    let answer: (leave: boolean) => void = () => {};
+
+    function mayClose() {
+        if (!note) return true;
+        asking = true;
+        return new Promise<boolean>((resolve) => (answer = resolve));
+    }
+</script>
+
+<Button onclick={() => (open = true)}>Write a note</Button>
+
+<BottomSheet bind:open title="Note" onbeforeclose={mayClose} onclose={() => (note = "")}>
+    <Textarea label="Note" bind:value={note} />
+</BottomSheet>
+
+<ConfirmDialog
+    bind:open={asking}
+    title="Leave without saving?"
+    message="What you typed is lost."
+    confirmLabel="Leave"
+    cancelLabel="Keep writing"
+    onconfirm={() => answer(true)}
+    oncancel={() => answer(false)}
+/>
+```
+
+- Only `false` keeps it open. An `async` handler that forgets to return `false` closes it.
+- A handler that throws, or whose promise rejects, keeps it open, and the error goes to the page's error handling.
+- While a promise is pending, the overlay stays open and other ways to close it do nothing.
+- It is not asked when the app sets `open` to `false`: a Cancel button of yours calls your own check first. Nor is it asked when the user leaves the page; use SvelteKit's `beforeNavigate` for that.
+- `dismissible={false}` comes first: the overlay does not close, and nothing is asked.
+
 ## What the library already does
 
 - Focus moves into the overlay when it opens, stays inside while it is open and returns to the control that opened it. `initialFocus` takes a CSS selector for the control that should take focus first, and `returnFocus` says where focus goes on close when the opener is the wrong place (see below).

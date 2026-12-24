@@ -1,5 +1,6 @@
 <script lang="ts">
     import { withoutRemovedProps } from "../util/removed-props.js";
+    import { createCloseGate } from "../util/before-close.js";
     import { topLayerOverlay } from "../util/float.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import type { Snippet } from 'svelte';
@@ -71,6 +72,17 @@
          * gesture.
          */
         swipeToClose?: boolean;
+        /**
+         * Asked before the sheet closes itself, with what the user did. Return
+         * `false` to keep it open, or a promise that resolves to `false`: ask
+         * "Leave without saving?" and answer when the user has. Anything else,
+         * nothing at all included, closes it. While a promise is pending the
+         * sheet stays open and other ways to close it do nothing; one that
+         * rejects, or a handler that throws, keeps it open and is reported.
+         * Not asked when you set `open` yourself: a Cancel button of your own
+         * does its own asking.
+         */
+        onbeforeclose?: (detail: { reason: SlideUpCloseReason }) => unknown;
         /** Fired when the sheet closes itself, with what the user did. */
         onclose?: (detail: { reason: SlideUpCloseReason }) => void;
         /**
@@ -97,6 +109,7 @@
         returnFocus: returnFocusTo,
         portal = true,
         swipeToClose = false,
+        onbeforeclose,
         onclose,
         onkeydown,
         children,
@@ -148,7 +161,20 @@
     /** Position among the open overlays; lifts a sheet opened later above the earlier ones. */
     let depth = $state(0);
 
+    const gate = createCloseGate();
+
+    /** A way out the user took. The app is asked first, when it wants to be. */
     function closeSlideUp(reason: SlideUpCloseReason) {
+        gate.request({
+            handler: onbeforeclose,
+            detail: { reason },
+            panel: slideUpContainer,
+            isOpen: () => !!open,
+            close: () => finishClose(reason),
+        });
+    }
+
+    function finishClose(reason: SlideUpCloseReason) {
         open = false;
         // With `returnFocus`, focus moves as the panel leaves (the effect
         // below), once the page has been updated: what the close handler
@@ -192,6 +218,7 @@
                 stopRecovery();
                 stopKeyboard?.();
                 overlay.leave();
+                gate.forget();
                 unlockScroll();
                 if (focusActive) {
                     focusActive = false;
