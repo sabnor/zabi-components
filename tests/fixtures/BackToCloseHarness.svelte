@@ -5,15 +5,16 @@
 
     interface Props {
         push: () => void | Promise<void>;
+        onback?: (which: "outer" | "inner") => void;
         onbeforeclose?: () => unknown;
         onclose?: (detail: { reason: string }) => void;
     }
-    let { push, onbeforeclose, onclose }: Props = $props();
+    let { push, onback, onbeforeclose, onclose }: Props = $props();
 
     // svelte-ignore state_referenced_locally
-    const outer = createBackToClose({ push });
+    const outer = createBackToClose({ push, onback: () => onback?.("outer") });
     // svelte-ignore state_referenced_locally
-    const inner = createBackToClose({ push });
+    const inner = createBackToClose({ push, onback: () => onback?.("inner") });
 
     /** What a test does to the two from outside. */
     export const sheets = { outer, inner };

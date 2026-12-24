@@ -304,6 +304,48 @@ test.describe("createBackToClose with SvelteKit's pushState", () => {
         await expectNothingLeft(page);
     });
 
+    test("an entry of the app's between the sheet and the dialog: one Back closes one of them", async ({ page }) => {
+        await open(page);
+        await page.getByTestId("back-shallow").click();
+        await page.waitForTimeout(100);
+        await page.goBack();
+        await page.waitForTimeout(100);
+        await page.goForward();
+        await page.waitForTimeout(100);
+        await expect(sheet(page)).toBeVisible();
+        await page.getByTestId("open-back-nested").click();
+        await expect(page.getByTestId("back-nested")).toBeVisible();
+        await page.waitForTimeout(100);
+        await page.goBack();
+        await expect(page.getByTestId("back-nested")).toHaveCount(0);
+        await expect(sheet(page)).toBeVisible();
+        await page.goBack();
+        await page.waitForTimeout(100);
+        await expect(sheet(page)).toBeVisible();
+        await page.goBack();
+        await expectNothingLeft(page);
+    });
+
+    test("a question over the sheet: Back answers it, and the sheet can be closed after", async ({ page }) => {
+        const question = page.getByRole("alertdialog");
+        await page.getByTestId("open-back-note").click();
+        await page.getByTestId("back-note").getByLabel("Text").fill("Milk");
+        await page.keyboard.press("Escape");
+        await expect(question).toBeVisible();
+        await page.waitForTimeout(100);
+        await page.goBack();
+        await expect(question).toHaveCount(0);
+        await expect(page.getByTestId("back-note")).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(question).toBeVisible();
+        await page.waitForTimeout(100);
+        await question.getByRole("button", { name: "Leave" }).click();
+        await expect(question).toHaveCount(0);
+        await expect(page.getByTestId("back-note")).toHaveCount(0);
+        await page.waitForTimeout(200);
+        await expectNothingLeft(page);
+    });
+
     test("invalidateAll() while it is open leaves it open, and Back closes it", async ({ page }) => {
         await open(page);
         await page.getByTestId("back-invalidate").click();
