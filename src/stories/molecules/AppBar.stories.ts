@@ -42,7 +42,7 @@ export const TitleOnly: Story = {
     args: {
         withBack: false,
         actionCount: 0,
-        title: 'Quizrundan',
+        title: 'Quiz Night',
     },
     render: (args) => ({
         Component: AppBarStory,
@@ -62,7 +62,7 @@ export const WithLeading: Story = {
         withBack: false,
         withLeading: true,
         actionCount: 1,
-        title: 'Quizrundan',
+        title: 'Quiz Night',
     },
     render: (args) => ({
         Component: AppBarStory,

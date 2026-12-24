@@ -483,7 +483,7 @@ wins over the outer one.
 
   A scope without `data-theme` that follows the page needs both sets, so give
   it `data-theme`. Without `pin`, the `--zabi-brand-*` steps alone are enough
-  (cms-admin 34).
+  (gap 34).
 - Only declarations with a `var()` are restated, plus the tokens the dark theme
   replaces. A plain value nobody replaces inherits correctly.
 - The scope does not change anything else about the element; give it a

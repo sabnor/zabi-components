@@ -31,7 +31,7 @@
 {/snippet}
 
 {#snippet avatar()}
-    <Avatar name="Quizrundan" size="sm" />
+    <Avatar name="Quiz Night" size="sm" />
 {/snippet}
 
 <div class="flex w-80 flex-col gap-4">
@@ -51,7 +51,7 @@
         <PickerField label="Medium" value="The Bishops Arms" size="md" />
         <PickerField label="Large" value="The Bishops Arms" size="lg" />
     {:else if scenario === 'row'}
-        <PickerField appearance="row" aria-label="Project" value="Quizrundan" leading={avatar} {size} />
+        <PickerField appearance="row" aria-label="Project" value="Quiz Night" leading={avatar} {size} />
     {:else if scenario === 'link'}
         <PickerField label="Pub" placeholder="Choose a pub" href="#choose-a-pub" {size} />
     {:else}

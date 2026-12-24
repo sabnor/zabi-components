@@ -1359,7 +1359,7 @@ test('createTheme writes a transparent progress track edge where the app\'s own 
   const dark = createTheme({ brand: '#0026EA', overrides: { dark: { [track]: '#d4d4d8' } } });
   assert.equal(declarationOf(rootOf(dark.css), edge), undefined);
   assert.equal(declarationOf(darkRule(dark.css), edge), 'transparent');
-  // A track that does not reach 3:1 keeps the edge: Quizrundan's base-250 is 1.3:1.
+  // A track that does not reach 3:1 keeps the edge: one app's base-250 is 1.3:1.
   const faint = createTheme({ brand: '#0026EA', overrides: { [track]: 'var(--color-base-250)' } });
   assert.equal(declarationOf(faint.css, edge), undefined);
   // Reaching it on the page and not on the card is not enough: both are needed.
@@ -1718,7 +1718,7 @@ test('the bin takes --pin-dark', () => {
   assert.equal(run('--brand', '#128978', '--pin', '--pin-dark', 'sometimes').status, 2);
 });
 
-/* ---------- brandContrast, accessibleBrand and pin.brand: 'nearest-aa' (cms-admin 32) ---------- */
+/* ---------- brandContrast, accessibleBrand and pin.brand: 'nearest-aa' (gap 32) ---------- */
 
 const { DEFAULT_SURFACES, PINNED_FILL_PAIRS } = await import(pathToFileURL(path.join(distDir, 'lib', 'default-surfaces.js')).href);
 const themeData = buildThemeData();
@@ -1927,7 +1927,7 @@ test('the bin takes --pin-nearest-aa, which implies --pin and keeps every other 
   assert.equal(run('--brand', '#128978', '--pin').stdout, createTheme({ brand: '#128978', pin: true }).css);
 });
 
-/* ---------- thresholds compare exact ratios (cms-admin report row 37) ---------- */
+/* ---------- thresholds compare exact ratios (gap 37) ---------- */
 
 test('getContrastRatio is rounded by default and unrounded with { exact: true }', () => {
   // 2.996:1, which the rounded figure reads as 3.
@@ -1988,7 +1988,7 @@ test('accessibleBrand never returns a found fill whose exact ratios fall short',
   assert.equal(color.accessibleBrand('#1f6feb').changed, false);
 });
 
-/* ---------- resolved labels and pin.dark: 'fill' (cms-admin 33, 35) ---------- */
+/* ---------- resolved labels and pin.dark: 'fill' (gap 33, 35) ---------- */
 
 test('labels: the resolved label of each mode, next to the tokens that point at the ramp', () => {
   const pinned = createTheme({ brand: '#f5c400', pin: true });
