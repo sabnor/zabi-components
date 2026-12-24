@@ -12,7 +12,7 @@
         <QrCode value="https://example.com/join" label="QR code: join the quiz" />
         <p>
             Or go to
-            <a class="text-link underline" href="https://example.com/join">example.com/join</a>
+            <a class="focus-ring relative rounded-sm text-link underline before:absolute before:inset-x-0 before:-inset-y-3" href="https://example.com/join">example.com/join</a>
         </p>
     </div>
 {:else}
