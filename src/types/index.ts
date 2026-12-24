@@ -655,8 +655,8 @@ export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'
     open?: boolean;
     /** Shrink to content instead of filling the container. */
     inline?: boolean;
-    /** `false` leaves `role` and `aria-atomic` off, for a page that speaks the words from a region of its own. Default `true`. */
-    live?: boolean;
+    /** `false` leaves `role` and `aria-atomic` off, for a page that speaks the words from a region of its own; `'always'` keeps the region in the page while the alert is closed. Default `true`. */
+    live?: boolean | 'always';
     /** Draws the tinted edge (default `true`). `false` keeps the 1px and makes it transparent; `--zabi-alert-border-width: 0px` on any ancestor removes it for every alert under it. */
     bordered?: boolean;
     onclick?: (event: Event) => void;
@@ -1024,6 +1024,8 @@ export interface CodeBlockProps {
     copyLabel?: string;
     /** Its name for the two seconds after the code was copied. */
     copiedLabel?: string;
+    /** Its name for five seconds after the browser refused to copy. */
+    failedLabel?: string;
     /** If true, `{@html code}`; only trusted, sanitized input. */
     trustHtml?: boolean;
     /** No title bar and less padding, for a one-line snippet. The copy button stays, in the corner. */
@@ -1260,6 +1262,8 @@ export interface StickyActionBarProps extends Omit<HTMLAttributes<HTMLDivElement
     label?: string;
     /** When the bar shows the glass and the hairline: `auto` follows the scroll position, `always`, `never`. Default `auto`. */
     scrollEdge?: 'auto' | 'always' | 'never';
+    /** On a screen wider than tall and at most 30rem tall: `stick`, or `scroll` to stay at the end of the form. Default `stick`. */
+    shortScreen?: 'stick' | 'scroll';
     class?: string;
     /** Added after the offset and margin the bar sets while the keyboard is up. */
     style?: string;

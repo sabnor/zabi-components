@@ -2755,7 +2755,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Extra classes for the button.",
                     },
                 ],
-                variants: ["icon", "with label"],
+                variants: [],
                 examples: [
                     {
                         title: "Beside a link or a code",

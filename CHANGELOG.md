@@ -328,6 +328,9 @@ Found by the axe scan of the component pages, by a review of the components in a
 No prop changed, and nothing to rewrite: these are to look at. 10.x promises no intentional change to how a
 component looks, so they are made in 10.0.
 
+- **FileUpload's drop area has a visible edge** (`docs/GAPS.md` G18). It was drawn in `--color-border`, 1.48:1 on
+  white in the default light theme; it is drawn in `--color-input-border`, 4.83:1, as the drop area of ImageUpload
+  and the edge of a field are.
 - **Rating and ChipGroup draw the asterisk of a required field.** A Rating with `required` and a label that is
   shown, and a radio ChipGroup with `required` and `showLabel`, said `aria-required` and drew nothing. Their
   label has the asterisk the other fields have, for `required` and for `required="mark"`.
@@ -636,6 +639,18 @@ component looks, so they are made in 10.0.
   it; there are no arrow keys. Two options with the same `value` are drawn, and a dev build warns: they would tick
   together. The types `CheckboxGroupOption` and `CheckboxGroupChangeDetail` are exported, and so are RadioGroup's
   `RadioGroupOption` and `RadioGroupOptionState`. It adds no token.
+- **CopyButton** (`docs/GAPS.md` G24): a button that copies a text to the clipboard and says how it went, on the
+  button and in a status region: "Copied" for two seconds, "Could not copy" for five. Props `value`, `copyLabel`,
+  `copiedLabel`, `failedLabel`, `showLabel`, `variant` and `size`; its words are the `copyButton` strings on
+  ZabiStringsProvider (`CopyButtonTexts`). CodeBlock uses it, so a refused copy is now said there too, in
+  `failedLabel` ("Could not copy the code", or `codeBlock.failedLabel`); it was only logged to the console. A
+  `CodeBlockTexts` object typed in full needs the new key.
+- **Alert `live="always"`** (`docs/GAPS.md` G21) keeps its live region in the page while `open` is `false`, empty and
+  taking no room, so the words are put into a region that was already there. The region is an element around the
+  alert, and takes the `role` and `aria-live` given to the component. `true` and `false` are as before.
+- **StickyActionBar `shortScreen="scroll"`** (`docs/GAPS.md` G25) lets the bar go on a screen that is wider than it is
+  tall and at most 30rem tall, such as a phone held sideways: it stays at the end of the form and scrolls with it.
+  The default, `stick`, is as before.
 - **CommandPalette**: a dialog with a search field over a grouped list of commands, opened by the app
   (`bind:open`) and, when `shortcut` is set, by a key (`shortcut="mod+k"`: Command K on an Apple device, Control K
   elsewhere). It has no shortcut by default, so it takes no key from a page that did not ask for one; a shortcut

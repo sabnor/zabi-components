@@ -139,7 +139,7 @@ export const NEW_RELEASE = "10.0";
  * A name that is not in the catalog yet is left out everywhere, so one can be
  * written here before its page exists and shows up the day it does.
  */
-const NEW_COMPONENT_NAMES = ["MonthField", "CheckboxGroup", "CommandPalette"];
+const NEW_COMPONENT_NAMES = ["MonthField", "CheckboxGroup", "CommandPalette", "CopyButton", "QrCode"];
 
 /**
  * What the home page shows of NEW_RELEASE: the components above, and the
@@ -150,6 +150,8 @@ const ADDITIONS: { name: string; added: string }[] = [
     { name: "MonthField", added: "A component for a month and a year" },
     { name: "CheckboxGroup", added: "A component for checkboxes under one legend" },
     { name: "CommandPalette", added: "A component for a searchable list of commands in a dialog" },
+    { name: "CopyButton", added: "A component that copies a text and says whether it worked" },
+    { name: "QrCode", added: "A component that draws a QR code as an SVG" },
     { name: "Stepper", added: "A vertical layout, and steps that are links" },
     { name: "Modal", added: "presentation: a sheet on a phone, a dialog elsewhere" },
     { name: "LineChart", added: "A reference line, a dashed series, a text on a point" },
@@ -160,6 +162,11 @@ const ADDITIONS: { name: string; added: string }[] = [
     { name: "BottomSheet", added: "titleContent and showClose" },
     { name: "Input", added: 'error takes a list, and required="mark" marks the field and leaves the check to the app' },
     { name: "FileUpload", added: "bind:files" },
+    { name: "Alert", added: 'live="always": the live region stays while the alert is closed' },
+    { name: "StickyActionBar", added: 'shortScreen="scroll": let go of a phone held sideways' },
+    { name: "SortableList", added: "onreorder can refuse a move, and moveTo in a row" },
+    { name: "Button", added: "unavailable: aria-disabled, and focus stays" },
+    { name: "Heading", added: "fit: one line, in a smaller size where it has to be" },
     { name: "List", added: "ListItem actions: controls beside a row" },
 ];
 
