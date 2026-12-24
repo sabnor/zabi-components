@@ -6,6 +6,16 @@ This repository is public: name the component and the need, not the app, its cus
 
 ## To do
 
+G26 to G32: reported 2026-12-24 by an app on 9.1.0 that is used mostly on a phone, read in `main` at `85b512e5` and the held 10.0.0 branch at `1a44793e`. All seven are open in both.
+
+- [ ] **G26 BottomSheet and Modal:** let the app stop a close, such as `onbeforeclose` that may return `false`. `onclose` runs when it has closed, so what was typed in a form is lost before the app can ask or keep it
+- [ ] **G27 BottomSheet and Modal:** add a way for the browser's Back to close the overlay. On a phone Back is the usual way out, and now it leaves the page with the sheet still open
+- [ ] **G28 StickyActionBar:** let it stand above a `BottomTabBar` that is fixed without an `AppShell`. It sticks to the bottom of the screen, under the tab bar
+- [ ] **G29 BottomTabBar:** let the theme's radius reach the pill of the active tab and the tab itself (`rounded-pill`, `rounded-[20px]`). A theme with square corners gets two round shapes in the bar
+- [ ] **G30 BottomSheet:** add a way to turn off only the swipe down, for a long form. `dismissible={false}` turns off Escape, the backdrop and the close button too
+- [ ] **G31 AppBar:** add a visible label for the back control. `backLabel` is only its accessible name, so the arrow does not show where it leads
+- [ ] **G32 ListItem:** add a flush variant with no side padding, for a list that lines up with the text of the page
+
 G33 to G39: found 2026-12-24 when an app on 9.1.0 was tried on the 10.0.0 branch at `1a44793`. None is a fault that has to be fixed before 10.0.0.
 
 - [ ] **G33 SortableList:** ignore a press on a move button for a moment after the order has changed. The rows change places at once, so a second tap in the same spot moves the neighbour and undoes the first move
