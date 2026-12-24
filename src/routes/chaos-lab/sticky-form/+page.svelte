@@ -5,6 +5,7 @@
     import Trophy from "@lucide/svelte/icons/trophy";
     import Button from "../../../components/atoms/Button.svelte";
     import Input from "../../../components/atoms/Input.svelte";
+    import AppShell from "../../../components/organisms/AppShell.svelte";
     import BottomSheet from "../../../components/molecules/BottomSheet.svelte";
     import BottomTabBar from "../../../components/molecules/BottomTabBar.svelte";
     import StickyActionBar from "../../../components/molecules/StickyActionBar.svelte";
@@ -12,12 +13,15 @@
     /**
      * A form that scrolls with the page, and its StickyActionBar, for
      * playwright/sticky-form.spec.ts. `?box` puts the form in a scrolling box
-     * of its own, on a page that scrolls too. `?tabs` puts a fixed
+     * of its own, on a page that scrolls too, `?shell` in an AppShell, and
+     * `?short` makes it shorter than the screen. `?tabs` puts a fixed
      * BottomTabBar over the page with no AppShell: `floating`, `phone` (not
      * rendered from 768px), `late` (it comes when asked for) or anything else;
      * `?tabs&off` leaves `aboveTabBar` out.
      */
     const inBox = $derived(page.url.searchParams.has("box"));
+    const inShell = $derived(page.url.searchParams.has("shell"));
+    const short = $derived(page.url.searchParams.has("short"));
     const tabs = $derived(page.url.searchParams.get("tabs"));
     const aboveTabBar = $derived(tabs !== null && !page.url.searchParams.has("off"));
     let away = $state(false);
@@ -28,7 +32,7 @@
         { href: "/chaos-lab/sticky-form/quiz", label: "Quiz", icon: Trophy },
         { href: "/chaos-lab/sticky-form/inbox", label: "Inbox", icon: Bell },
     ];
-    const fields = Array.from({ length: 14 }, (_, index) => index + 1);
+    const fields = $derived(Array.from({ length: short ? 5 : 14 }, (_, index) => index + 1));
 </script>
 
 <svelte:head>
@@ -37,7 +41,7 @@
 </svelte:head>
 
 {#snippet form()}
-    <form class="flex flex-col" data-testid="form">
+    <form class={["flex flex-col", short && "min-h-[calc(100dvh-4rem)]"]} data-testid="form">
         <div class="space-y-4 p-4">
             {#each fields as field (field)}
                 <Input id="field-{field}" label="Field {field}" />
@@ -54,6 +58,8 @@
         {@render form()}
     </div>
     <div class="h-[1200px]"></div>
+{:else if inShell}
+    <div class="fixed inset-0 z-modal"><AppShell contentElement="div">{@render form()}</AppShell></div>
 {:else if tabs !== null}
     <div class="flex flex-wrap gap-2 p-4">
         <Button variant="secondary" text="Hide or show the tabs" onclick={() => (away = !away)} />

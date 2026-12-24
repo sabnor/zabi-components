@@ -66,6 +66,14 @@ describe("AppBar back control", () => {
             [{ backText: "Inbox", backLabel: "Go back" }, "Inbox, Go back"],
             [{ backText: "inbox", backLabel: "Back to Inbox" }, "Back to Inbox"],
             [{ backText: "Back" }, "Back"],
+            [{ backText: "In", backLabel: "Back to Main" }, "In, Back to Main"],
+            [{ backText: "In", backLabel: "Main, back to in" }, "Main, back to in"],
+            [{ backText: "Meny", backLabel: "Till menyn" }, "Meny, Till menyn"],
+            [{ backText: "Öl", backLabel: "Till mjöl" }, "Öl, Till mjöl"],
+            [{ backText: "Öl", backLabel: "Tillbaka till öl" }, "Tillbaka till öl"],
+            [{ backText: "1", backLabel: "Back to round 10" }, "1, Back to round 10"],
+            [{ backText: "Дом", backLabel: "Назад к домам" }, "Дом, Назад к домам"],
+            [{ backText: "受信箱", backLabel: "受信箱に戻る" }, "受信箱に戻る"],
             [{ backText: "Inbox", backLabel: "" }, "Inbox"],
         ])("%o is named %s", (words, name) => {
             render(AppBarHarness, { props: { ...props, ...words } });

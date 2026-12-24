@@ -5,6 +5,7 @@
     import ArrowLeft from "@lucide/svelte/icons/arrow-left";
     import { findScrollParent, getAppShell, isDevBuild } from "../util/app-shell.js";
     import { cn } from "../util/cn.js";
+    import { holdsWords } from "../util/holds-words.js";
     import { cutTitle } from "../util/cut-title.js";
     import { resolveScrolledUnder, watchScrollEdge, type ScrollEdgeMode } from "../util/scroll-edge.js";
 
@@ -57,7 +58,7 @@
         onback?: (event: MouseEvent) => void;
         /**
          * Accessible name of the back control. With `backText` it is the whole
-         * name when it holds that text ("Back to Inbox"), else it follows it
+         * name when it holds those words ("Back to Inbox"), else it follows it
          * ("Inbox, Back").
          */
         backLabel?: string;
@@ -179,7 +180,7 @@
      */
     const backLabel = $derived.by(() => {
         const label = backLabelGiven ?? common().back;
-        if (!backText || label.toLowerCase().includes(backText.toLowerCase())) return label;
+        if (!backText || holdsWords(label, backText)) return label;
         return label ? `${backText}, ${label}` : backText;
     });
 

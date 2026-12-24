@@ -36,10 +36,12 @@
      * much of its own scrolling box as the keyboard covers: the keyboard's
      * full height in a box that ends at the bottom of the screen, less in
      * one that ends above a tab bar or inside a sheet. It never leaves its
-     * box. It also takes a bottom margin, so the content gains as much room
-     * to scroll as the keyboard takes, which a short form needs to bring its
-     * last field above the keyboard. That room stays the same while the page
-     * scrolls or the browser pans to show the caret; only the bar follows.
+     * box. In a scrolling box of its own it also takes a bottom margin, so
+     * the content gains as much room to scroll as the keyboard takes, which a
+     * short form needs to bring its last field above the keyboard. That room
+     * stays the same while the page scrolls or the browser pans to show the
+     * caret; only the bar follows. On the page itself there is no margin: the
+     * browser pans to the end of the page, last field and bar included.
      * Where the page shrinks by itself, nothing is done.
      *
      * While it is mounted the bar also sets `scroll-padding-bottom` on its
@@ -99,8 +101,11 @@
          * without an `AppShell`, wherever that is at the moment, and at the
          * bottom of the screen while there is none. For a page that has such a
          * tab bar: until the page runs in the browser the bar leaves room for
-         * one. In an `AppShell` the bar is above the footer without it, and in
-         * a sheet or dialog over the tab bar it does nothing.
+         * one. A tab bar that is moved away, not rendered or hidden with
+         * `visibility` counts as gone; one that is only transparent can still
+         * be pressed, so it counts as there. In an `AppShell` the bar is above
+         * the footer without it, and in a sheet or dialog over the tab bar it
+         * does nothing.
          */
         aboveTabBar?: boolean;
         class?: string;
@@ -162,15 +167,17 @@
             return;
         }
         const container = findScrollParent(bar);
-        const dialog = bar.closest("dialog, [role='dialog'], [role='alertdialog']");
+        const DIALOG = "dialog, [role='dialog'], [role='alertdialog']";
+        const dialog = bar.closest(DIALOG);
         return watchTabBars((navs) => {
             const { bottom, height } = stickingBox(container);
             const room = Math.max(0, height - bar.getBoundingClientRect().height);
             let overlap = 0;
             for (const nav of navs) {
                 const rect = nav.getBoundingClientRect();
-                // Not drawn at this width, or under the dialog this bar is in.
-                if (rect.height === 0 || (dialog && !dialog.contains(nav))) continue;
+                // Not drawn, or one of the two is in a dialog over the other.
+                if (rect.height === 0 || getComputedStyle(nav).visibility !== "visible") continue;
+                if (nav.closest(DIALOG) !== dialog) continue;
                 overlap = Math.max(overlap, Math.min(bottom - rect.top, room));
             }
             tabBarOverlap = overlap;
@@ -198,10 +205,12 @@
      */
     let lift = $state(0);
     /**
-     * The bar's bottom margin, in px: the most it is raised by here. Not
-     * `lift`: a margin is part of the page's height, and one that shrank as
-     * the browser panned to show the caret made the page shorter, which moved
-     * the caret away, so the browser panned again for the next character.
+     * The bar's bottom margin in a scrolling box, in px: the most it is
+     * raised by there. Not `lift`: a margin is part of what scrolls, and one
+     * that shrank as the browser panned to show the caret made that shorter,
+     * which moved the caret away, so the browser panned again for the next
+     * character. None on the page: the browser can pan to the end of it, and
+     * the room would be a blank strip under the bar there.
      */
     let extraRoom = $state(0);
 
@@ -253,11 +262,13 @@
             const covered = (from: number) => Math.round(Math.min(Math.max(box.bottom - from, 0), room));
             const raise = covered(keyboardTop);
             lift = raise;
-            // On the page: the keyboard's height, as if nothing were panned. A
-            // box may move with the keyboard, as a sheet does, so there it is
-            // what is covered now. A scroll or a pan only ever adds to it.
-            const needed = container ? raise : covered(document.documentElement.clientHeight - height);
-            largest = event?.type === "scroll" ? Math.max(largest, needed) : needed;
+            if (!container) return;
+            // A scroll or a pan only ever adds room. Anything else sets it, by
+            // the keyboard's height as if nothing were panned; but an overlay
+            // that follows the keyboard has moved the box with the pan already.
+            if (event?.type === "scroll") largest = Math.max(largest, raise);
+            else if (container.closest("[data-keyboard-open]")) largest = raise;
+            else largest = covered(document.documentElement.clientHeight - height);
             extraRoom = largest;
         };
         measure(undefined);

@@ -189,6 +189,8 @@ describe("StickyActionBar and the keyboard", () => {
         render(MobileFormHarness, { props: { piece: "bar", inScroller: false } });
         keyboard.set({ height: 500 });
         await waitFor(() => expect(bar().style.bottom).toBe("300px"));
+        // No room of its own: the browser can pan to the end of the page.
+        expect(bar().style.marginBottom).toBe("");
         await waitFor(() =>
             expect(document.documentElement.style.scrollPaddingBottom).toBe("360px"),
         );
@@ -269,6 +271,18 @@ describe("StickyActionBar and the keyboard", () => {
         await waitFor(() => expect(bar().style.marginBottom).toBe(""));
     });
 
+    it("a keyboard that changes while the browser has panned leaves the room by its own height", async () => {
+        barHeight(72);
+        const keyboard = installVisualViewport({ height: 800 });
+        render(MobileFormHarness, { props: { piece: "bar" } });
+        keyboard.set({ height: 480 });
+        keyboard.set({ offsetTop: 60 }, "scroll");
+        await waitFor(() => expect(bar().style.bottom).toBe("260px"));
+        keyboard.set({ height: 470 });
+        await waitFor(() => expect(bar().style.bottom).toBe("270px"));
+        expect(bar().style.marginBottom).toBe("330px");
+    });
+
     it("in a sheet that stands on the keyboard: a pan moves both, and makes no room", async () => {
         const box = { top: 100, bottom: 480 };
         barHeight(72, box);
@@ -280,6 +294,14 @@ describe("StickyActionBar and the keyboard", () => {
         keyboard.set({ offsetTop: 120 }, "scroll");
         await new Promise((done) => setTimeout(done, 20));
         expect(bar().style.bottom).toBe("");
+        expect(bar().style.marginBottom).toBe("");
+        // Nor does a keyboard that changes meanwhile: the overlay says that it follows it.
+        const overlay = scroller().parentElement!;
+        overlay.dataset.keyboardOpen = "true";
+        box.bottom = 590;
+        keyboard.set({ height: 470 });
+        await new Promise((done) => setTimeout(done, 20));
+        delete overlay.dataset.keyboardOpen;
         expect(bar().style.marginBottom).toBe("");
     });
 

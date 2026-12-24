@@ -82,21 +82,80 @@ test.describe("StickyActionBar while the keyboard is up", () => {
         expect(pans).toBe(1);
     });
 
-    test("the last field can be brought above the keyboard and the bar, and the room goes with the keyboard", async ({
-        page,
-    }) => {
+    for (const [name, query, last] of [
+        ["a long form", "", "Field 14"],
+        ["a form shorter than the screen", "?short", "Field 5"],
+    ]) {
+        test(`${name}: the page is as tall as without the keyboard, and at its end nothing is blank under the bar`, async ({
+            page,
+        }) => {
+            await gotoHydrated(page, `${LAB}${query}`);
+            const rest = await pageState(page);
+            await visualViewport(page, ABOVE_KEYBOARD, 0);
+            await expect.poll(() => bottomOf(page)).toBe(ABOVE_KEYBOARD);
+            await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+            for (const offsetTop of [0, 100, KEYBOARD]) {
+                await visualViewport(page, ABOVE_KEYBOARD, offsetTop);
+                expect((await pageState(page)).height).toBe(rest.height);
+                // On the keyboard's edge at every pan, the end of the page included.
+                await expect.poll(() => bottomOf(page)).toBe(ABOVE_KEYBOARD + offsetTop);
+            }
+            const field = await page
+                .getByLabel(last, { exact: true })
+                .evaluate((el) => ({ top: el.getBoundingClientRect().top, bottom: el.getBoundingClientRect().bottom }));
+            expect(field.top, "In the part that shows").toBeGreaterThanOrEqual(KEYBOARD);
+            expect(field.bottom).toBeLessThanOrEqual(await bar(page).evaluate((el) => el.getBoundingClientRect().top));
+        });
+    }
+
+    test("every field but the last screenful is reached by scrolling alone, and the rest by panning", async ({ page }) => {
         await gotoHydrated(page, LAB);
-        const rest = await pageState(page);
         await visualViewport(page, ABOVE_KEYBOARD, 0);
-        await expect.poll(async () => (await pageState(page)).height).toBeGreaterThan(rest.height);
-        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-        const field = await page.getByLabel("Field 14").evaluate((el) => el.getBoundingClientRect().bottom);
-        const top = await bar(page).evaluate((el) => el.getBoundingClientRect().top);
-        expect(await bottomOf(page)).toBe(ABOVE_KEYBOARD);
-        expect(field).toBeLessThanOrEqual(top);
-        await visualViewport(page, PHONE.height, 0);
-        await expect.poll(async () => (await pageState(page)).height).toBe(rest.height);
+        await expect.poll(() => bottomOf(page)).toBe(ABOVE_KEYBOARD);
+        const reached = await page.evaluate(async (keyboard) => {
+            const viewport = window.visualViewport!;
+            const own = document.querySelector("[role='group'][aria-label='Form']")!;
+            const result: { field: string; pan: number; clear: boolean }[] = [];
+            for (const input of document.querySelectorAll<HTMLElement>("input")) {
+                // As a browser does: scroll the page as far as it goes, then pan the rest.
+                window.scrollTo(0, 0);
+                const wanted = input.getBoundingClientRect().bottom - (viewport.height - own.getBoundingClientRect().height);
+                window.scrollTo(0, Math.max(0, wanted));
+                const pan = Math.min(keyboard, Math.max(0, Math.ceil(wanted - window.scrollY)));
+                Object.defineProperty(viewport, "offsetTop", { configurable: true, get: () => pan });
+                viewport.dispatchEvent(new Event("scroll"));
+                await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+                const rect = input.getBoundingClientRect();
+                const clear = rect.top >= pan && rect.bottom <= own.getBoundingClientRect().top + 1;
+                result.push({ field: input.id, pan, clear });
+            }
+            return result;
+        }, KEYBOARD);
+        expect(reached).toHaveLength(14);
+        expect(reached.filter((field) => !field.clear)).toEqual([]);
+        expect(reached[0].pan).toBe(0);
     });
+
+    for (const [name, query, scroller] of [
+        ["a box of its own", "?box", "[data-testid='box']"],
+        ["an AppShell", "?shell", "[data-app-shell-scroller]"],
+    ]) {
+        test(`in ${name}: a keyboard that grows or shrinks while the page is panned moves nothing`, async ({ page }) => {
+            await gotoHydrated(page, `${LAB}${query}`);
+            const inner = () =>
+                page.locator(scroller).evaluate((el) => ({ room: el.scrollHeight, top: Math.round(el.scrollTop) }));
+            await visualViewport(page, ABOVE_KEYBOARD, 0);
+            await expect(bar(page)).toHaveAttribute("data-keyboard-open", "true");
+            await page.locator(scroller).evaluate((el) => (el.scrollTop = el.scrollHeight));
+            await visualViewport(page, ABOVE_KEYBOARD, 60);
+            const before = await inner();
+            // A row of suggestions comes over the keyboard, and goes.
+            await visualViewport(page, ABOVE_KEYBOARD - 10, 60);
+            expect(await inner()).toEqual({ room: before.room + 10, top: before.top });
+            await visualViewport(page, ABOVE_KEYBOARD, 60);
+            expect(await inner()).toEqual(before);
+        });
+    }
 
     test("in a box of its own: scrolling the page takes no room from the box", async ({ page }) => {
         await gotoHydrated(page, `${LAB}?box`);
@@ -214,6 +273,47 @@ test.describe("StickyActionBar above a tab bar that is fixed without an AppShell
         await expect.poll(() => bottomOf(page)).toBe(PHONE.height - 64);
     });
 
+    test("at rest nothing runs on every frame, whatever is animated without an end", async ({ page }) => {
+        await page.addInitScript(() => {
+            const real = window.requestAnimationFrame.bind(window);
+            (window as unknown as { frames: number }).frames = 0;
+            window.requestAnimationFrame = (callback) => {
+                (window as unknown as { frames: number }).frames += 1;
+                return real(callback);
+            };
+        });
+        await gotoHydrated(page, `${LAB}?tabs`);
+        await settled(page);
+        await page.addStyleTag({
+            content: `@keyframes lab-tint { to { outline-color: red } }
+                nav[data-position="fixed"] { animation: lab-tint linear both; animation-timeline: scroll(root); }
+                body { animation: lab-tint 1s linear infinite; }`,
+        });
+        await page.getByRole("button", { name: "Hide or show the tabs" }).click();
+        await expect.poll(() => bottomOf(page)).toBe(PHONE.height);
+        expect(
+            await page.evaluate(() => document.getAnimations().filter((animation) => animation.playState === "running").length),
+            "Both animations are there",
+        ).toBeGreaterThanOrEqual(2);
+        await page.waitForTimeout(500);
+        const frames = await page.evaluate(async () => {
+            const at = window as unknown as { frames: number };
+            const before = at.frames;
+            await new Promise((done) => setTimeout(done, 500));
+            return at.frames - before;
+        });
+        expect(frames).toBeLessThan(5);
+    });
+
+    test("one that is hidden with visibility leaves the bar at the bottom", async ({ page }) => {
+        await gotoHydrated(page, `${LAB}?tabs`);
+        await settled(page);
+        await page.locator("nav[data-position='fixed']").evaluate((nav: HTMLElement) => (nav.style.visibility = "hidden"));
+        await expect.poll(() => bottomOf(page)).toBe(PHONE.height);
+        await page.locator("nav[data-position='fixed']").evaluate((nav: HTMLElement) => (nav.style.visibility = ""));
+        await expect.poll(() => bottomOf(page)).toBe(PHONE.height - 64);
+    });
+
     test("one that appears later, and goes again", async ({ page }) => {
         await gotoHydrated(page, `${LAB}?tabs=late`);
         await expect.poll(() => bottomOf(page)).toBe(PHONE.height);
@@ -231,21 +331,23 @@ test.describe("StickyActionBar above a tab bar that is fixed without an AppShell
         expect(await bottomOf(page)).toBe(PHONE.height - 84);
     });
 
-    test("the keyboard: on its edge, with the room it takes past the tab bar, and back", async ({ page }) => {
+    test("the keyboard: on its edge, on the tab bar once panned to the end, and back", async ({ page }) => {
         await gotoHydrated(page, `${LAB}?tabs`);
         await settled(page);
         const rest = await pageState(page);
         await visualViewport(page, ABOVE_KEYBOARD, 0);
         await expect.poll(() => bottomOf(page)).toBe(ABOVE_KEYBOARD);
-        expect((await pageState(page)).height).toBe(rest.height + KEYBOARD - 64);
+        expect((await pageState(page)).height).toBe(rest.height);
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-        const last = await page.getByLabel("Field 14").evaluate((el) => el.getBoundingClientRect().bottom);
-        expect(last).toBeLessThanOrEqual(await bar(page).evaluate((el) => el.getBoundingClientRect().top));
         const before = await pageState(page);
         for (const offsetTop of [100, KEYBOARD - 20, 0]) {
             await visualViewport(page, ABOVE_KEYBOARD, offsetTop);
             expect(await pageState(page), `panned ${offsetTop}px`).toEqual(before);
         }
+        await visualViewport(page, ABOVE_KEYBOARD, KEYBOARD);
+        await expect.poll(() => bottomOf(page)).toBe(PHONE.height - 64);
+        const last = await page.getByLabel("Field 14").evaluate((el) => el.getBoundingClientRect().bottom);
+        expect(last).toBeLessThanOrEqual(await bar(page).evaluate((el) => el.getBoundingClientRect().top));
         await visualViewport(page, PHONE.height, 0);
         await expect.poll(() => bottomOf(page)).toBe(PHONE.height - 64);
     });

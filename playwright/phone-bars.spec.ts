@@ -110,6 +110,31 @@ test.describe("flush rows", () => {
         });
     }
 
+    test("the focus ring is whole in a box that clips what is outside it", async ({ page }) => {
+        await page.setViewportSize({ width: 375, height: 740 });
+        await gotoHydrated(page, LAB);
+        const row = page.getByTestId("clipped").getByRole("link").last();
+        await page.addStyleTag({ content: "* { transition: none !important; }" });
+        await page.getByTestId("clipped").getByRole("link").first().focus();
+        await page.keyboard.press("Tab");
+        await expect(row).toBeFocused();
+        const { shadow, ring } = await row.evaluate((el) => {
+            const probe = el.ownerDocument.body.appendChild(document.createElement("i"));
+            probe.style.color = getComputedStyle(el).getPropertyValue("--zabi-focus-ring-color");
+            const ring = getComputedStyle(probe).color;
+            probe.remove();
+            return { ring, shadow: getComputedStyle(el).boxShadow };
+        });
+        expect(shadow).toContain(`${ring} 0px 0px 0px 2px inset`);
+        expect(shadow, "Nothing is left to be cut off").not.toMatch(/0px 0px 0px [24]px(?! inset)/);
+
+        await page.emulateMedia({ forcedColors: "active" });
+        expect(await row.evaluate((el) => [getComputedStyle(el).outlineStyle, getComputedStyle(el).outlineOffset])).toEqual([
+            "solid",
+            "-2px",
+        ]);
+    });
+
     test("a hovered or focused row never widens the page", async ({ page }) => {
         await page.setViewportSize({ width: 320, height: 740 });
         await gotoHydrated(page, LAB);
