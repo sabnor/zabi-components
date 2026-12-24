@@ -52,8 +52,9 @@ export interface CreateThemeBaseOptions {
      * black. Dark values are written under the dark selectors, as with `pin`.
      * Omitted: the output is exactly what it is without the option.
      *
-     * The contrast check does not evaluate these translucent roles, with or
-     * without the option.
+     * The contrast check holds the label of a secondary button to 4.5:1 on its
+     * fill, with or without the option. It does not check that these faint
+     * fills can be seen.
      */
     neutralChroma?: number;
     /**

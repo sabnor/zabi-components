@@ -559,7 +559,7 @@
                         <span
                             class="w-12 h-12 mx-auto bg-action-secondary rounded-control flex items-center justify-center"
                         >
-                            <Image size={24} class="text-description" aria-hidden="true" />
+                            <Image size={24} class="text-(color:--color-action-secondary-text,var(--color-description))" aria-hidden="true" />
                         </span>
                         <span id={hintId} class="block">
                             <span class="block font-medium text-headline">{placeholder}</span>

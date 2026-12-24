@@ -271,6 +271,11 @@
         }
     });
 
+    /** The icon is on the secondary fill, except on a ghost toggle, which has none. */
+    const inkClass = $derived(
+        variant === "ghost" ? "text-label" : "text-(color:--color-action-secondary-text,var(--color-label))",
+    );
+
     const buttonClasses = $derived(() => {
         const sizeStyles = sizeClass();
         return cn(`
@@ -280,7 +285,7 @@
             flex
             items-center
             justify-center
-            text-label
+            ${inkClass}
             cursor-pointer
             transition-colors
             duration-(--duration-moderate)
@@ -306,16 +311,16 @@
         {...restProps}
     >
         {#if modes === "three" && pageMode === "auto"}
-            <Monitor size={sizeClass().icon} class="text-label" />
+            <Monitor size={sizeClass().icon} class={inkClass} />
         {:else if modes === "three" ? pageMode === "dark" : isDark}
-            <Moon size={sizeClass().icon} class="text-label" />
+            <Moon size={sizeClass().icon} class={inkClass} />
         {:else}
-            <Sun size={sizeClass().icon} class="text-label" />
+            <Sun size={sizeClass().icon} class={inkClass} />
         {/if}
     </button>
 {:else}
     <button
-        class="{sizeClass().button} {variantClass()} rounded-control flex items-center justify-center text-label cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        class="{sizeClass().button} {variantClass()} rounded-control flex items-center justify-center {inkClass} cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         aria-label={text.beforeMount}
         type="button"
         {disabled}
@@ -328,12 +333,12 @@
         (the moon on a dark system with two modes, the monitor with three).
         The icon matches the mounted button. -->
         {#if modes === "three"}
-            <Sun size={sizeClass().icon} class="text-label {SUN_BEFORE_MOUNT_THREE}" />
-            <Moon size={sizeClass().icon} class="text-label {MOON_BEFORE_MOUNT_THREE}" />
-            <Monitor size={sizeClass().icon} class="text-label {SYSTEM_BEFORE_MOUNT_THREE}" />
+            <Sun size={sizeClass().icon} class="{inkClass} {SUN_BEFORE_MOUNT_THREE}" />
+            <Moon size={sizeClass().icon} class="{inkClass} {MOON_BEFORE_MOUNT_THREE}" />
+            <Monitor size={sizeClass().icon} class="{inkClass} {SYSTEM_BEFORE_MOUNT_THREE}" />
         {:else}
-            <Sun size={sizeClass().icon} class="text-label {SUN_BEFORE_MOUNT}" />
-            <Moon size={sizeClass().icon} class="text-label {MOON_BEFORE_MOUNT}" />
+            <Sun size={sizeClass().icon} class="{inkClass} {SUN_BEFORE_MOUNT}" />
+            <Moon size={sizeClass().icon} class="{inkClass} {MOON_BEFORE_MOUNT}" />
         {/if}
     </button>
 {/if}

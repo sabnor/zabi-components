@@ -61,6 +61,17 @@ function closingParen(text, open) {
 }
 
 /**
+ * What `token` is declared as, or undefined. `initial` is how the stylesheet
+ * publishes a token it leaves unset (`--color-action-secondary-text`): to the
+ * browser a custom property that is `initial` has no value, and `var()` takes
+ * its fallback.
+ */
+function declared(map, token) {
+    const value = map[token];
+    return typeof value === 'string' && value.trim() === 'initial' ? undefined : value;
+}
+
+/**
  * Replace every `var()` in `value` with what it refers to in `map`.
  * Returns null when a reference has neither a declaration nor a fallback,
  * which is what makes a declaration invalid at computed-value time.
@@ -76,8 +87,9 @@ export function substituteVars(map, value, seen = new Set()) {
         if (end === -1) return null;
         const [name, ...fallback] = splitTopLevel(out.slice(start + 4, end));
         let replacement;
-        if (map[name] !== undefined && !seen.has(name)) {
-            replacement = substituteVars(map, map[name], new Set([...seen, name]));
+        const value = declared(map, name);
+        if (value !== undefined && !seen.has(name)) {
+            replacement = substituteVars(map, value, new Set([...seen, name]));
         }
         if (replacement === null || replacement === undefined) {
             replacement = fallback.length
@@ -129,8 +141,9 @@ export function evaluateColorMix(value) {
  * `color-mix()` evaluated to hex. Null when the token is not declared.
  */
 export function resolveTokenValue(map, token) {
-    if (map[token] === undefined) return null;
-    const substituted = substituteVars(map, map[token], new Set([token]));
+    const value = declared(map, token);
+    if (value === undefined) return null;
+    const substituted = substituteVars(map, value, new Set([token]));
     if (substituted === null) return null;
     if (substituted.startsWith('color-mix(')) return evaluateColorMix(substituted) ?? substituted;
     return substituted;
@@ -140,6 +153,15 @@ export function resolveTokenValue(map, token) {
 export function resolveTokenColor(map, token) {
     const value = resolveTokenValue(map, token);
     return value && HEX.test(value) ? value.toLowerCase() : null;
+}
+
+/**
+ * The token a contrast pair's foreground is read from: `pair.fg`, or
+ * `pair.fgDefault` while `pair.fg` is unset. A component writes the second as
+ * the fallback of the first: `var(--fg, var(--fg-default))`.
+ */
+export function pairForeground(map, pair) {
+    return pair.fgDefault && resolveTokenValue(map, pair.fg) === null ? pair.fgDefault : pair.fg;
 }
 
 /* ---------- colours with an alpha ---------- */
@@ -207,8 +229,9 @@ function mixPaint(value) {
  * is not declared or is not one of those.
  */
 export function resolveTokenPaint(map, token) {
-    if (map[token] === undefined) return null;
-    const substituted = substituteVars(map, map[token], new Set([token]));
+    const value = declared(map, token);
+    if (value === undefined) return null;
+    const substituted = substituteVars(map, value, new Set([token]));
     return substituted === null ? null : parsePaint(substituted);
 }
 

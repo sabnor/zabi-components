@@ -740,6 +740,18 @@ test('no published token has been removed or renamed', () => {
   assert.deepEqual(unrecorded, [], 'new tokens not recorded yet: run UPDATE_SNAPSHOTS=1 npm run test:themes');
 });
 
+test('--color-action-secondary-text is published without a value, in both modes and in a scope', () => {
+  // With a value it would be resolved on the root, and be the page's headline on a brand block.
+  const { light, darkOnly } = readThemeMaps(read('dist/zabi-components-colors.css'));
+  assert.equal(light['--color-action-secondary-text'], 'initial');
+  assert.equal(darkOnly['--color-action-secondary-text'], 'initial');
+  assert.equal(read('dist/zabi-components-theme-scope.css').match(/--color-action-secondary-text: initial;/g)?.length, 3);
+  // The app's own value is never replaced by the prebuilt file's light half.
+  postcss.parse(read('dist/zabi-components.css')).walkAtRules('layer', (layer) => {
+    if (layer.params === 'theme') layer.walkDecls('--color-action-secondary-text', () => assert.fail('declared in the theme layer'));
+  });
+});
+
 /* ------------------------------------------------------------------
  * The prebuilt `zabi-components/css` next to an app's own Tailwind.
  *
@@ -920,9 +932,12 @@ function declaredTokens(css) {
   return names;
 }
 
+/** Not the ones published without a value (`initial`): Tailwind declares nothing for those. */
 const themeTokens = () => {
   const names = new Set();
-  postcss.parse(read('dist/zabi-components-theme-core.css')).walkAtRules('theme', (theme) => theme.walkDecls((decl) => names.add(decl.prop)));
+  postcss.parse(read('dist/zabi-components-theme-core.css')).walkAtRules('theme', (theme) =>
+    theme.walkDecls((decl) => decl.value.trim() !== 'initial' && names.add(decl.prop)),
+  );
   return names;
 };
 
@@ -1067,9 +1082,9 @@ test('G8: Tailwind declares the tokens something uses; theme(static) declares th
   // The app's own page names them: scanned, they are declared.
   const withPage = declaredTokens(await appBuild([TAILWIND, '@source "./page.svelte";', ...CORE, ...sourceImports(['Heading', 'Text'])]));
   assert.ok(withPage.has('--color-citron-50') && withPage.has('--color-pine-300'));
-  // theme-only leaves tokens out as well: it is Tailwind's rule, not the core file's.
+  // The scan of the whole package finds a use for every token of theme-only.
   const full = declaredTokens(await appBuild([TAILWIND, ...ONLY]));
-  assert.ok([...tokens].some((name) => !full.has(name)), 'theme-only declares every token: the docs say it does not');
+  assert.deepEqual([...tokens].filter((name) => !full.has(name)), [], 'the docs say theme-only declares every token that has a value');
   assert.ok([...tokens].filter((name) => !full.has(name)).length < [...tokens].filter((name) => !two.has(name)).length);
   // theme(static): every token of the @theme block.
   const fixed = declaredTokens(

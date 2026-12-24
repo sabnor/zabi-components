@@ -349,6 +349,8 @@ one changes nothing, and the value goes with a form. -->
         border: 1px solid var(--color-border);
         border-radius: var(--radius-control);
         background: var(--color-action-secondary);
+        /* What the unselected labels are written in on that fill. */
+        --zabi-segment-text: var(--color-action-secondary-text, var(--color-body));
         /* The sliding indicator is placed against the padding box. */
         position: relative;
     }
@@ -415,7 +417,7 @@ one changes nothing, and the value goes with a form. -->
         /* Nested corners: the track's radius less what lies between its edge and
            the segment, which is the track's padding and its 1px border. */
         border-radius: calc(var(--radius-control) - var(--zabi-segment-inset) - 1px);
-        color: var(--color-body);
+        color: var(--zabi-segment-text);
         line-height: 1.25;
         text-align: center;
         transition:
@@ -505,6 +507,7 @@ one changes nothing, and the value goes with a form. -->
     .segmented[data-tone="text"] {
         --zabi-segment-inset: 0px;
         --zabi-segment-pad: 8px;
+        --zabi-segment-text: var(--color-body);
         border: 0;
         background: transparent;
     }

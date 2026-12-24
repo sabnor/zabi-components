@@ -37,6 +37,19 @@ describe("Button looks (9.0)", () => {
         }
     });
 
+    it("secondary writes with its own label token, and the headline where that is unset", () => {
+        const label = "text-(color:--color-action-secondary-text,var(--color-headline))";
+        render(Button, { text: "Go", variant: "secondary" });
+        expect(classesOf(button())).toContain(label);
+        cleanup();
+        render(IconButton, { label: "Go", variant: "secondary" });
+        expect(classesOf(button())).toContain(label);
+        cleanup();
+        // A colour from the call site still replaces it.
+        render(Button, { text: "Go", variant: "secondary", class: "text-error" });
+        expect(classesOf(button())).not.toContain(label);
+    });
+
     it("tonal is the tonal fill and label, flat", () => {
         render(Button, { text: "Go", variant: "tonal" });
         const classes = classesOf(button());

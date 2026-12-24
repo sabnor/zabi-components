@@ -344,6 +344,7 @@ should too: `var(--color-action-primary)` or the `bg-action-primary` class, not
 | Roles | For |
 |---|---|
 | `--color-action-primary`, `-hover`, `-active`, `-text`, `-subtle`, `-subtle-hover` | Primary buttons and controls. The same set exists for `secondary` and `danger`; `--color-action-disabled`, `-disabled-text`, `-disabled-border` for disabled ones. |
+| `--color-action-secondary-text` | What is written on the secondary fill. It has no value until you set it: the label is then the text role the component writes with (`--color-headline` on a Button), and it follows a colour block or a scope of your own that moves that role. Set it, in both modes, when you set `--color-action-secondary` to a fill of its own. In your own CSS give it a fallback: `var(--color-action-secondary-text, var(--color-headline))` |
 | `--color-on-brand`, `--color-on-accent` | Text on a primary fill and on a solid accent fill |
 | `--color-accent`, `-hover`, `-active`, `-subtle`, `-border`, `-text` | The second brand colour |
 | `--color-focus-ring`, `--color-focus-ring-offset`, `--color-focus` | The focus ring and the gap around it |
@@ -749,7 +750,10 @@ On an accent block (`bg-accent`):
 | `accent` | inverted: label 5.02, fill 5.02 | label 7.11, fill 7.11 | label 11.66, fill 11.66 | label 11.66, fill 11.66 |
 
 So the quiet variants (`outline`, `ghost`, `link`, `secondary`) are legible on
-either block in any theme. The block's own family (`primary` on a brand block,
+either block in any theme. A theme that sets a secondary fill and label of its
+own (`--color-action-secondary` and `--color-action-secondary-text`) keeps the
+pair on an accent block and in `on-fill`; on a brand block `secondary` is always
+the dark tint with the block's label. The block's own family (`primary` on a brand block,
 `accent` on an accent block) is inverted, so it is a button in the label
 colour (its hover and pressed fills are mixes of the two and are not
 measured). Another solid one keeps its own label; whether it also
@@ -942,9 +946,10 @@ in dark. The modal scrim `--color-overlay` stays black. Because a role on
 `:root` is one value in both modes, the file restates the dark values under the
 dark selectors, as `--pin` does. A role you set with `--set`, `--set-light` or
 `--set-dark` keeps your value.
-The contrast check does not evaluate these translucent roles, with or without
-the option; the library's own guard (`npm run check:design`) does for the
-defaults.
+The contrast check lays the secondary fill over the page and a card and holds
+the button's label to 4.5:1 on it, at rest, hovered and held. It does not check
+that these faint fills can be seen; the library's own guard
+(`npm run check:design`) does for the defaults.
 
 ### `--pin`: the exact brand colour on buttons
 
