@@ -1473,6 +1473,13 @@
                     <Heading level={2} text="Section Heading" />
                     <Heading level={3} text="Subtitle Heading" />
                     <Heading level={4} text="Subsection" />
+                    <!-- `fit`: the same size in both, stepped down in the narrow one. -->
+                    <div class="w-64 rounded-container border border-border p-4">
+                        <Heading level={3} size={1} text="Alexandra Lindqvist" fit />
+                    </div>
+                    <div class="w-44 rounded-container border border-border p-4">
+                        <Heading level={3} size={1} text="Alexandra Lindqvist" fit />
+                    </div>
                 </div>
             {:else if component.name === "OptimizedImage"}
                 <div class="w-full space-y-4">
@@ -1759,6 +1766,9 @@
                 <Text tone="description">
                     Supporting body copy uses the description tone.
                 </Text>
+                <div class="mt-4 w-44 rounded-container border border-border p-4">
+                    <Text size="lg" fit>Alexandra Lindqvist</Text>
+                </div>
             {:else if component.name === "ActionPanel"}
                 <ActionPanel
                     title="Webhooks"

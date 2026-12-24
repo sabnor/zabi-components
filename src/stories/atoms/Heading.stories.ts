@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import Heading from '../../components/atoms/Heading.svelte';
+import FitTextStory from './FitTextStory.svelte';
 import HeadingDisplayStory from './HeadingDisplayStory.svelte';
 
 const meta = {
@@ -81,6 +82,17 @@ export const FluidDisplay: Story = {
         fluid: true,
         text: 'Built for the web'
     }
+};
+
+export const Fit: Story = {
+    parameters: {
+        docs: {
+            description: {
+                story: 'With `fit`, the text steps down until it fits on one line. In the last box it is still too wide at the smallest size, 0.75rem, and wraps.'
+            }
+        }
+    },
+    render: () => ({ Component: FitTextStory, props: { of: 'heading' } }) as any
 };
 
 export const AllLevels: Story = {
