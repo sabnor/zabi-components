@@ -107,22 +107,27 @@ describe("fitText", () => {
         vi.stubGlobal("cancelAnimationFrame", () => {});
         const node = document.createElement("p");
         const word = node.appendChild(document.createElement("span"));
-        word.style.setProperty("--sung", "0%");
+        word.style.setProperty("--progress", "0%");
         const stop = fitText(node) as () => void;
         // Every request to measure observes the element afresh.
         const again = vi.spyOn(observed, "add");
         const changed = () => new Promise((done) => setTimeout(done, 0));
 
-        word.style.setProperty("--sung", "40%");
+        word.style.setProperty("--progress", "40%");
         await changed();
         expect(again).not.toHaveBeenCalled();
         word.style.letterSpacing = "2px";
         await changed();
         expect(again).toHaveBeenCalledTimes(1);
+        word.style.flex = "1 11 0px";
+        await changed();
+        word.style.flex = "11 1 0px";
+        await changed();
+        expect(again).toHaveBeenCalledTimes(3);
         // On the element itself its own classes may read it.
         node.style.setProperty("--size", "3rem");
         await changed();
-        expect(again).toHaveBeenCalledTimes(2);
+        expect(again).toHaveBeenCalledTimes(4);
         stop();
     });
 

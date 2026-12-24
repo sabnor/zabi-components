@@ -304,7 +304,7 @@ function onViewport(): void {
 
 /** A custom property in a style attribute. */
 const CUSTOM_PROPERTY = /(^|;)\s*--[^:;]+:[^;]*/g;
-const withoutCustom = (style: string | null) => (style ?? "").replace(CUSTOM_PROPERTY, "").replace(/[\s;]+/g, "");
+const withoutCustom = (style: string | null) => (style ?? "").replace(CUSTOM_PROPERTY, "").replace(/[\s;]+/g, " ").trim();
 
 /**
  * Whether a change can have given the text another width. A custom property
