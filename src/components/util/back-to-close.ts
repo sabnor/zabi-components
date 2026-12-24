@@ -49,6 +49,8 @@ interface Layer {
     key: string | null;
     /** The entry the page was on when its own was made: arriving there, the user has gone back past it. */
     from: string;
+    /** The browser's own name for its entry, or "" where it gives none. */
+    entry: string;
     push: BackToCloseOptions["push"];
     /** Closes it because the user went back. */
     shut: () => void;
@@ -72,6 +74,11 @@ function entryKey(): string {
     }
 }
 
+/** The browser's name for the entry the page is on. Older browsers have no Navigation API. */
+function entryName(): string {
+    return window.navigation?.currentEntry?.key ?? "";
+}
+
 /** Overlays that are open, or whose entry is still in the history; the lowest entry first. */
 let layers: Layer[] = [];
 let listening = false;
@@ -89,17 +96,28 @@ function popped(event: PopStateEvent) {
         steppedBack();
         return;
     }
-    // Without a state it is a link to a place on this page, which the router has not marked yet.
-    const key = event.state == null ? NONE : entryKey();
-    if (key === NONE) return;
-    const at = layers.findIndex((layer) => layer.key === key);
-    const past = layers.findIndex((layer) => layer.key !== null && layer.from === key);
-    // An entry of the app's own, which may well be above the overlay's: nothing is known to be gone.
-    if (at === -1 && past === -1) return;
+    const name = entryName();
+    let at: number;
+    let gone: Layer[];
+    if (name) {
+        // Looked up each time: a full history drops its first entry, and the others move down.
+        const names = window.navigation.entries().map((entry) => entry.key);
+        at = layers.findIndex((layer) => layer.key !== null && layer.entry === name);
+        gone = layers.filter((layer) => names.indexOf(layer.entry) > names.indexOf(name));
+    } else {
+        // Without a state it is a link to a place on this page, which the router has not marked yet.
+        const key = event.state == null ? NONE : entryKey();
+        if (key === NONE) return;
+        at = layers.findIndex((layer) => layer.key === key);
+        const past = layers.findIndex((layer) => layer.key !== null && layer.from === key);
+        // An entry of the app's own, which may well be above the overlay's: nothing is known to be gone.
+        if (at === -1 && past === -1) return;
+        gone = layers.slice(past === -1 ? at + 1 : past);
+    }
 
     const shut: Layer[] = [];
     // The top one first. One without a key has its entry still being made.
-    for (const layer of layers.slice(past === -1 ? at + 1 : past).reverse()) {
+    for (const layer of gone.reverse()) {
         if (layer.key === null) continue;
         layer.key = null;
         if (!layer.open) continue;
@@ -166,6 +184,7 @@ async function bringInLine(): Promise<void> {
                 if (next && gone.length === 1) {
                     next.key = top.key;
                     next.from = top.from;
+                    next.entry = top.entry;
                     top.key = null;
                 } else {
                     if (next) gone.shift();
@@ -185,6 +204,7 @@ async function bringInLine(): Promise<void> {
                 reportUncaught(error);
             }
             next.from = before;
+            next.entry = entryName();
             next.key = after === before ? NONE : after;
         }
     } finally {
@@ -236,7 +256,7 @@ export function createBackToClose({ push, onback }: BackToCloseOptions): BackToC
         changed = update;
         return () => (changed = undefined);
     });
-    const layer: Layer = { open: false, key: null, from: NONE, push, onback, shut: () => show(false) };
+    const layer: Layer = { open: false, key: null, from: NONE, entry: "", push, onback, shut: () => show(false) };
 
     function show(open: boolean) {
         layer.open = open;

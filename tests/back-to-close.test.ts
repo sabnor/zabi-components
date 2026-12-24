@@ -36,8 +36,40 @@ const routers = {
     },
 };
 
+/**
+ * jsdom has no Navigation API, so this keeps what the helper reads of it: the
+ * names of the entries, and which one the page is on. The listener is there
+ * before the helper's, as the browser moves on before it tells the page.
+ */
+let names: { key: string }[] = [];
+let named = 0;
+let place = 0;
+let steps: number[] = [];
+function added() {
+    names = [...names.slice(0, place + 1), { key: `entry-${++named}` }];
+    place = names.length - 1;
+}
+window.addEventListener("popstate", () => {
+    const step = steps.shift();
+    if (step === undefined) added();
+    else place += step;
+});
+const { go, pushState } = history;
+history.go = (delta = 0) => {
+    steps.push(delta);
+    go.call(history, delta);
+};
+history.pushState = (...args) => {
+    pushState.apply(history, args);
+    added();
+};
+const withNavigation = () => vi.stubGlobal("navigation", { get currentEntry() { return names[place]; }, entries: () => names });
+
 let base = 0;
 beforeEach(() => {
+    names = [];
+    place = -1;
+    steps = [];
     // An entry of the page itself, and one before it that nothing here may reach.
     pushEntry();
     pushEntry();
@@ -57,7 +89,51 @@ function start(push: () => void | Promise<void>, props: Record<string, unknown> 
     return { push: spy, ...(component as unknown as { sheets: Record<"outer" | "inner", { open: boolean; close: () => Promise<void> }> }).sheets };
 }
 
-describe.each(Object.entries(routers))("%s", (_name, router) => {
+const cases = Object.entries(routers).flatMap(([name, router]) => [
+    { name: `${name}, with the Navigation API`, router, navigation: true },
+    { name: `${name}, without it`, router, navigation: false },
+]);
+
+describe.each(cases)("$name", ({ router, navigation }) => {
+    beforeEach(() => {
+        if (navigation) withNavigation();
+    });
+
+    it.runIf(navigation)("a step to an entry nobody knows, below the one it was opened on: it closes", async () => {
+        const onback = vi.fn();
+        const { outer, inner } = start(router, { onback });
+        outer.open = true;
+        await settle();
+        inner.open = true;
+        await settle();
+        await travel(-3);
+        expect(at()).toBe(base - 1);
+        expect(state()).toBe("- -");
+        expect(onback.mock.calls).toEqual([["inner"], ["outer"]]);
+        outer.open = true;
+        await settle();
+        await travel(-1);
+        expect(state()).toBe("- -");
+        expect(at()).toBe(base - 1);
+    });
+
+    it.runIf(navigation)("opened on an entry without a state: Back closes it, a link to a place above it does not", async () => {
+        const { outer } = start(router);
+        location.hash = `#x${++count}`;
+        await settle();
+        expect(at()).toBeUndefined();
+        outer.open = true;
+        await settle();
+        location.hash = `#y${count}`;
+        await settle();
+        expect(state()).toBe("outer -");
+        await travel(-1);
+        expect(state()).toBe("outer -");
+        await travel(-1);
+        expect(state()).toBe("- -");
+        expect(at()).toBeUndefined();
+    });
+
     it("Back closes it and stays on the page, without onclose", async () => {
         const onclose = vi.fn();
         const { outer, push } = start(router, { onclose });

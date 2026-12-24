@@ -17,7 +17,8 @@
     let { data } = $props();
 
     const push = () => pushState("", { ...page.state });
-    const sheet = createBackToClose({ push });
+    let backs = $state(0);
+    const sheet = createBackToClose({ push, onback: () => (backs += 1) });
     const nested = createBackToClose({ push });
     const other = createBackToClose({ push });
 
@@ -70,7 +71,13 @@
         Read: <output data-testid="read">{data.read}</output>. Last close: <output data-testid="last">{last}</output>. Asked:
         <output data-testid="asked">{asked}</output>. Navigations: <output data-testid="navigations">{navigations}</output>. State:
         <output data-testid="page-state">{JSON.stringify(page.state)}</output>
+        Closed by Back: <output data-testid="backs">{backs}</output>
     </p>
+    <nav class="flex gap-4" aria-label="Lab">
+        <a class="underline" href="?p=1" data-testid="to-p1">Page 1</a>
+        <a class="underline" href="?p=2" data-testid="to-p2">Page 2</a>
+        <a class="underline" href="/chaos-lab/back-to-close/form" data-testid="to-form">The form</a>
+    </nav>
     <div class="h-[900px] rounded-card border border-border p-4 text-body">A long page.</div>
     <Button data-testid="open-sheet" onclick={() => (sheet.open = true)}>Open the sheet</Button>
     <Button data-testid="push-state" variant="secondary" onclick={() => pushState("", { tab: "two" })}>Shallow entry</Button>
