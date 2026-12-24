@@ -59,11 +59,11 @@ of the existing entries are built as before. Added: five `exports` paths (four f
 strings (G13), the
 `checkboxGroup` strings (G16) and the `commandPalette` strings. Every renamed prop has a replacement that already works in
 9.2.0, so an app can move to the new names on 9.2.0 first and upgrade afterwards.
-Four changes were not deprecated in 9.x first: SlideUp reports its own close through `onclose` in place of
+Five changes were not deprecated in 9.x first: SlideUp reports its own close through `onclose` in place of
 `onclick`, Modal and SlideUp are rendered in `document.body` by default, the seven sign-out and theme props of the
-sidebar are removed, and Textarea `size` changes the field. The first two have no 9.2.0 step: 9.2.0 has no
-`onclose` and no `portal` on SlideUp, so they are done after the upgrade. The other two can be done on 9.2.0, by
-removing the props. All four are under Breaking, and the two about overlays are made now so that every overlay has
+sidebar are removed, Textarea `size` changes the field, and SortableList reads what `onreorder` returns. The first two have no 9.2.0 step: 9.2.0 has no
+`onclose` and no `portal` on SlideUp, so they are done after the upgrade. The other three can be done on 9.2.0, by
+removing the props and by checking what the handler returns. All five are under Breaking, and the two about overlays are made now so that every overlay has
 one contract for the whole of 10.x.
 `svelte-check` reports each old name still passed to a component in typed code. From untyped code, a dev build
 warns once for each component and name, with the name to use:
@@ -299,6 +299,12 @@ that sets one on an object typed as the interface no longer compiles:
 
 The four `variant` values were described as deprecated in a comment on `ButtonProps` and not tagged; they are
 removed with the rest, and `ButtonProps.variant` is `ButtonVariant`, as on the component.
+
+#### SortableList reads what `onreorder` returns
+
+Was: the return value was ignored. Is: `false`, a promise that resolves to `false`, a promise that rejects and an
+error thrown in the handler all undo the move. A handler that returned one of these without meaning it, such as
+`onreorder={() => (dirty = false)}`, needs braces around its body: `onreorder={() => { dirty = false; }}`.
 
 #### Markup and accessible names
 
@@ -650,6 +656,11 @@ component looks, so they are made in 10.0.
   ZabiStringsProvider (`CopyButtonTexts`). CodeBlock uses it, so a refused copy is now said there too, in
   `failedLabel` ("Could not copy the code", or `codeBlock.failedLabel`); it was only logged to the console. A
   `CodeBlockTexts` object typed in full needs the new key.
+- **SortableList: a move can be refused** (`docs/GAPS.md` G19). `onreorder` refuses it by returning `false`, or a
+  promise that resolves to `false` or rejects: the previous order comes back and the new string `refused` is
+  announced ("Alpha, move not saved, now at position 1 of 4"). While a promise is pending the row is busy, no other
+  move starts and "moved" is not announced yet. The row state has `busy`, and `moveTo(index)` for a button of the
+  row's own, such as "Move to first".
 - **Alert `live="always"`** (`docs/GAPS.md` G21) keeps its live region in the page while `open` is `false`, empty and
   taking no room, so the words are put into a region that was already there. The region is an element around the
   alert, and takes the `role` and `aria-live` given to the component. `true` and `false` are as before.

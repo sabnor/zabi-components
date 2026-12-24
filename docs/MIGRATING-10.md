@@ -30,7 +30,8 @@ order to do it in.
 npm install zabi-components@9.2.0                      # 1. the last 9.x: both names work
 npx -p zabi-components@10 zabi-codemod v10 src --dry   # 2. see what would change
 npx -p zabi-components@10 zabi-codemod v10 src         # 3. change it
-# 4. fix the lines it marked `!`, except SlideUp `onclick`, and read the ones it marked `?`
+# 4. fix the lines it marked `!`, except SlideUp `onclick`, and read the ones it marked `?`;
+#    look at each SortableList `onreorder` that has no braces around its body
 npm run check && npm test                              # 5. your own checks, still on 9.2.0
 npm install zabi-components@10                         # 6. upgrade
 ```
@@ -392,6 +393,23 @@ In 10 it works as on Input: `sm` and `lg` change the padding and the text size. 
 
 The height comes from `rows`, or from `autogrow` with `maxRows`, at every size.
 
+### SortableList reads what `onreorder` returns
+
+In 9 the return value was ignored. Now `false`, a promise that resolves to `false`, a promise that rejects and an
+error thrown in the handler all undo the move. The case to look for is a handler without braces that returns `false`
+by accident:
+
+```svelte
+<!-- 9: fine. 10: every move is undone -->
+<SortableList {items} onreorder={() => (saved = false)} />
+
+<!-- 10 -->
+<SortableList {items} onreorder={() => { saved = false; }} />
+```
+
+An `async` handler that saves the order needs no change to work. While it waits the row is busy and no other move
+starts, and a save that throws puts the old order back: remove code of your own that did.
+
 ### What looks different
 
 By hand, and only to look: no prop changed. 10.x promises no further change to how a component looks, so these
@@ -405,6 +423,7 @@ are made in 10.0.
   both were 4px. With `autogrow`, the least and greatest heights are no longer inline `min-height` and
   `max-height` but the custom properties `--zabi-textarea-min` and `--zabi-textarea-max`, read by classes: CSS or
   a test that read `style.minHeight` reads the property instead.
+- **FileUpload's drop area** has the edge colour of a field, darker than before on a light page.
 - **A required RadioGroup** has the asterisk of a required Input after its legend.
 - **A required Select** with a `label` has that asterisk after it as well.
 - **A required CodeField** has it after its label.
