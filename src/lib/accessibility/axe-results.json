@@ -434,6 +434,23 @@
                 }
             ]
         },
+        "CopyButton": {
+            "category": "atoms",
+            "scans": [
+                {
+                    "state": "page",
+                    "scheme": "light",
+                    "violations": [],
+                    "excluded": []
+                },
+                {
+                    "state": "page",
+                    "scheme": "dark",
+                    "violations": [],
+                    "excluded": []
+                }
+            ]
+        },
         "FeatureCard": {
             "category": "atoms",
             "scans": [
@@ -2370,7 +2387,7 @@
                     "excluded": [
                         {
                             "rule": "label-content-name-mismatch",
-                            "nodes": 122
+                            "nodes": 124
                         }
                     ]
                 },
@@ -2381,7 +2398,7 @@
                     "excluded": [
                         {
                             "rule": "label-content-name-mismatch",
-                            "nodes": 122
+                            "nodes": 124
                         }
                     ]
                 }
