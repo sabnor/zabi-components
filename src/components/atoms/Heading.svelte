@@ -64,6 +64,7 @@
          * own, a box that is as wide as its text may stay small when its
          * parent grows, until the window or the text changes. A box that
          * keeps changing by itself is followed a few times and then left.
+         * Do not put one `fit` inside another.
          */
         fit?: boolean;
         class?: string;

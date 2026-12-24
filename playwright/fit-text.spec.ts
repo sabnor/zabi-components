@@ -324,8 +324,27 @@ test("stops on its own when something keeps changing the box", async ({ page }) 
                 }).observe(node);
             }
         }, id);
-        await page.waitForTimeout(500);
+        // Longer than the last fit that follows a rest: that must not start it again.
+        await page.waitForTimeout(1200);
         expect((await watch(page, id)).writes, id).toBe(0);
+    }
+});
+
+test("ends at the right size after a quick resize back and forth", async ({ page }) => {
+    for (const box of ["block", "flex"]) {
+        for (const width of [500, 380]) {
+            await setBox(page, box, width);
+            const right = (await look(page, box)).size;
+            await page.getByTestId(box).evaluate(async (node, end) => {
+                const parent = node.parentElement!;
+                for (let i = 0; i < 16; i += 1) {
+                    parent.style.width = `${i % 2 ? end : 300}px`;
+                    await new Promise((done) => setTimeout(done, 40));
+                }
+            }, width);
+            await expect.poll(async () => (await look(page, box)).size, { message: `${box} ${width}` }).toBe(right);
+            expect((await watch(page, box)).writes, `${box} ${width}`).toBe(0);
+        }
     }
 });
 

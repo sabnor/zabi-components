@@ -682,7 +682,8 @@ component looks, so they are made in 10.0.
   row's own, such as "Move to first". A `SortableListStrings` object typed in full needs the new key.
 - **Heading and Text: `fit`** (`docs/GAPS.md` G22) steps the text down until it is on one line, for a name that should
   not wrap or be cut. It follows the container's width, new text and late fonts, and never makes the text larger. It
-  goes no lower than 0.75rem; a text that does not fit there wraps.
+  goes no lower than 0.75rem; a text that does not fit there wraps. With `flex` or `grid`
+  on the element itself it may not grow back when its parent does; put the icon beside it instead.
 - **Button and IconButton: `unavailable`** (`docs/GAPS.md` G20), for a button that cannot be used for a moment. It
   looks as `disabled` does and a press does nothing (no `onclick`, no submit, no link followed), and it keeps focus
   and its Tab stop, so a tooltip or a description on it can say why. `disabled` and `loading` win over it.
