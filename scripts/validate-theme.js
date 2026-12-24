@@ -262,7 +262,8 @@ function validateLightScheme(filePath, fileName) {
     errors.push(`no ${LIGHT_SCHEME_SELECTORS.join(', ')} { color-scheme: light } rule`);
   } else {
     if (schemes.filter(isLightRule).length > 1) errors.push('more than one light color-scheme rule');
-    const before = schemes.slice(0, at).filter(([, value]) => value !== 'light');
+    // `only light` is light too: QrCode has it, so that no browser darkens the code.
+    const before = schemes.slice(0, at).filter(([, value]) => value !== 'light' && value !== 'only light');
     if (before.length > 0) {
       errors.push(
         `the light color-scheme rule comes after ${before.map(([selectors]) => selectors.join(', ')).join(' and ')}, which it would then override`,
