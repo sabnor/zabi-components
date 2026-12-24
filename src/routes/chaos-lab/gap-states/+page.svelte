@@ -1,0 +1,40 @@
+<script lang="ts">
+    import Button from "../../../components/atoms/Button.svelte";
+    import CopyButton from "../../../components/atoms/CopyButton.svelte";
+    import Input from "../../../components/atoms/Input.svelte";
+    import Alert from "../../../components/molecules/Alert.svelte";
+    import FileUpload from "../../../components/molecules/FileUpload.svelte";
+    import StickyActionBar from "../../../components/molecules/StickyActionBar.svelte";
+
+    /** Small states only a browser can show: a bar that lets go, a kept live region, an edge, a clipboard. */
+    let failed = $state(false);
+    const fields = Array.from({ length: 12 }, (_, index) => index + 1);
+</script>
+
+<svelte:head><title>Gap states</title></svelte:head>
+
+<main class="p-4">
+    <div class="flex flex-col gap-4" data-testid="stack">
+        <Button text="Save" onclick={() => (failed = !failed)} />
+        <Alert variant="error" live="always" bind:open={failed} title="Not saved" message="Try again." />
+        <p data-testid="after">After the alert</p>
+    </div>
+
+    <div class="mt-8 flex items-center gap-2" data-testid="copy">
+        <span>7F3K</span>
+        <CopyButton value="7F3K" copyLabel="Copy the code" copiedLabel="Code copied" />
+        <CopyButton value="7F3K" copyLabel="Copy" showLabel variant="outline" />
+    </div>
+
+    <div class="mt-8"><FileUpload label="Result list" /></div>
+
+    <form class="mt-8 flex flex-col gap-4">
+        {#each fields as field (field)}
+            <Input id="field-{field}" label="Field {field}" />
+        {/each}
+        <StickyActionBar label="Form" shortScreen="scroll">
+            <Button size="lg">Save draft</Button>
+            <Button size="lg">Save</Button>
+        </StickyActionBar>
+    </form>
+</main>

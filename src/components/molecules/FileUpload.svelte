@@ -340,7 +340,7 @@
             "relative flex min-h-24 min-w-0 flex-col items-center justify-center gap-2 rounded-control border border-dashed p-4 text-center text-sm text-description transition-colors motion-reduce:transition-none",
             "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus-ring",
             disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-surface-hover",
-            error ? "border-error" : "border-border",
+            error ? "border-error" : "border-input-border",
             dragDepth > 0 && "border-solid border-action-primary bg-surface-hover",
         )}
         data-dragging={dragDepth > 0 ? "true" : undefined}

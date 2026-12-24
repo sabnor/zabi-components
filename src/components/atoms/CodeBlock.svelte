@@ -1,9 +1,7 @@
 <script lang="ts">
     import { withoutRemovedProps } from "../util/removed-props.js";
     import { DEFAULT_CODE_BLOCK_TEXTS, zabiStringsFor } from "../util/zabi-strings.js";
-    import Check from "@lucide/svelte/icons/check";
-    import Copy from "@lucide/svelte/icons/copy";
-    import IconButton from "./IconButton.svelte";
+    import CopyButton from "./CopyButton.svelte";
     import { cn } from "../util/cn.js";
     import { scrollFocus } from "../util/scroll-focus.js";
 
@@ -17,6 +15,8 @@
         copyLabel?: string;
         /** Its name for the two seconds after the code was copied. */
         copiedLabel?: string;
+        /** Its name for five seconds after the browser refused to copy. */
+        failedLabel?: string;
         /** If true, `{@html code}` — only trusted, sanitized input. */
         trustHtml?: boolean;
         /** No title bar and less padding, for a one-line snippet. The copy button stays, in the corner. */
@@ -30,6 +30,7 @@
         showCopyButton = true,
         copyLabel: copyLabelGiven,
         copiedLabel: copiedLabelGiven,
+        failedLabel: failedLabelGiven,
         trustHtml = false,
         compact = false,
         ...restProps
@@ -42,38 +43,11 @@
     const provided = zabiStringsFor("codeBlock");
     const copyLabel = $derived(copyLabelGiven ?? provided()?.copyLabel ?? DEFAULT_CODE_BLOCK_TEXTS.copyLabel);
     const copiedLabel = $derived(copiedLabelGiven ?? provided()?.copiedLabel ?? DEFAULT_CODE_BLOCK_TEXTS.copiedLabel);
-
-    let copied = $state(false);
-
-    async function copyToClipboard() {
-        try {
-            await navigator.clipboard.writeText(code);
-            copied = true;
-            setTimeout(() => {
-                copied = false;
-            }, 2000);
-        } catch (err) {
-            console.error("Failed to copy code:", err);
-        }
-    }
+    const failedLabel = $derived(failedLabelGiven ?? provided()?.failedLabel ?? DEFAULT_CODE_BLOCK_TEXTS.failedLabel);
 </script>
 
 {#snippet copyControl()}
-    <IconButton
-        variant="ghost"
-        size="sm"
-        label={copied ? copiedLabel : copyLabel}
-        onclick={copyToClipboard}
-    >
-        {#if copied}
-            <Check size={16} class="shrink-0" aria-hidden="true" />
-        {:else}
-            <Copy size={16} class="shrink-0" aria-hidden="true" />
-        {/if}
-    </IconButton>
-    <!-- A button's new name is not read out while it keeps focus.
-    This says it: always in the page, filled when the code is copied. -->
-    <span class="sr-only" role="status" data-code-block-status>{copied ? copiedLabel : ""}</span>
+    <CopyButton value={code} size="sm" {copyLabel} {copiedLabel} {failedLabel} />
 {/snippet}
 
 <div

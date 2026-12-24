@@ -47,6 +47,7 @@ import { DEFAULT_SWIPEABLE_LIST_ITEM_STRINGS } from "../src/components/util/swip
 import {
     DEFAULT_ALERT_TEXTS,
     DEFAULT_CODE_BLOCK_TEXTS,
+    DEFAULT_COPY_BUTTON_TEXTS,
     DEFAULT_IMAGE_UPLOAD_TEXTS,
     DEFAULT_TOAST_TEXTS,
     DEFAULT_UNSAVED_CHANGES_BAR_TEXTS,
@@ -185,7 +186,11 @@ const CASES: { kind: string; defaults: Words; extra?: Record<string, unknown>; a
     { kind: "FormField", defaults: { requiredLabel: "(required)" } },
     {
         kind: "CodeBlock",
-        defaults: { copyLabel: "Copy code to clipboard", copiedLabel: "Code copied to clipboard" },
+        defaults: {
+            copyLabel: "Copy code to clipboard",
+            copiedLabel: "Code copied to clipboard",
+            failedLabel: "Could not copy the code",
+        },
     },
     { kind: "ColorPicker", defaults: DEFAULT_COLOR_PICKER_STRINGS as unknown as Words },
     { kind: "Select", defaults: DEFAULT_SELECT_STRINGS as unknown as Words },
@@ -477,6 +482,7 @@ const ENTRY_DEFAULTS: Record<keyof ZabiStrings, Words> = {
     appNavigation: APP_NAVIGATION_STRINGS as unknown as Words,
     avatarGroup: DEFAULT_AVATAR_GROUP_STRINGS as unknown as Words,
     codeBlock: DEFAULT_CODE_BLOCK_TEXTS as unknown as Words,
+    copyButton: DEFAULT_COPY_BUTTON_TEXTS as unknown as Words,
     codeField: DEFAULT_CODE_FIELD_STRINGS as unknown as Words,
     skeleton: DEFAULT_SKELETON_STRINGS as unknown as Words,
     fileUpload: FILE_UPLOAD_STRINGS as unknown as Words,
@@ -607,6 +613,7 @@ const PROVIDED: {
     { kind: "Toast", entries: ["toast"] },
     { kind: "Alert", entries: ["alert"] },
     { kind: "CodeBlock", entries: ["codeBlock"] },
+    { kind: "CopyButton", entries: ["copyButton"] },
     { kind: "CodeField", entries: ["codeField"] },
     { kind: "MultiSelect", entries: ["multiSelect"] },
     { kind: "NumberField", entries: ["numberField"] },

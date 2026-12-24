@@ -334,6 +334,7 @@
       "compact",
       "copiedLabel",
       "copyLabel",
+      "failedLabel",
       "language",
       "showCopyButton",
       "trustHtml"
@@ -465,6 +466,16 @@
       "children",
       "maxWidth",
       "padded"
+    ],
+    "CopyButton": [
+      "class",
+      "copiedLabel",
+      "copyLabel",
+      "failedLabel",
+      "showLabel",
+      "size",
+      "value",
+      "variant"
     ],
     "DateField": [
       "class",
@@ -1424,6 +1435,7 @@
       "class",
       "label",
       "scrollEdge",
+      "shortScreen",
       "style"
     ],
     "SwipeableListItem": [
@@ -1764,6 +1776,8 @@
     ". ContactForm",
     ". ContactFormStrings",
     ". Container",
+    ". CopyButton",
+    ". CopyButtonTexts",
     ". DEFAULT_AVATAR_GROUP_STRINGS",
     ". DEFAULT_CODE_FIELD_STRINGS",
     ". DEFAULT_COLOR_PICKER_STRINGS",
@@ -2028,6 +2042,8 @@
     "./atoms ColorPicker",
     "./atoms ColorPickerStrings",
     "./atoms Container",
+    "./atoms CopyButton",
+    "./atoms CopyButtonTexts",
     "./atoms DEFAULT_CODE_FIELD_STRINGS",
     "./atoms DEFAULT_COLOR_PICKER_STRINGS",
     "./atoms DEFAULT_SELECT_STRINGS",
@@ -2583,6 +2599,7 @@
     "ConfirmDialog",
     "ContactForm",
     "Container",
+    "CopyButton",
     "DateField",
     "DateRangeField",
     "Divider",
@@ -2692,6 +2709,7 @@
     "checkboxGroup.maxHint",
     "codeBlock.copiedLabel",
     "codeBlock.copyLabel",
+    "codeBlock.failedLabel",
     "codeField.description",
     "codeField.label",
     "colorPicker.area",
@@ -2748,6 +2766,9 @@
     "contactForm.nameRequired",
     "contactForm.submit",
     "contactForm.subscribeLabel",
+    "copyButton.copiedLabel",
+    "copyButton.copyLabel",
+    "copyButton.failedLabel",
     "dateField.chooseDate",
     "dateField.clear",
     "dateRangeField.bothRequired",

@@ -20,6 +20,7 @@
     import Tabs from "../../components/molecules/Tabs.svelte";
     import ColorPicker from "../../components/atoms/ColorPicker.svelte";
     import CodeBlock from "../../components/atoms/CodeBlock.svelte";
+    import CopyButton from "../../components/atoms/CopyButton.svelte";
     import FeatureCard from "../../components/atoms/FeatureCard.svelte";
     import OptimizedImage from "../../components/atoms/OptimizedImage.svelte";
     import Skeleton from "../../components/atoms/Skeleton.svelte";
@@ -125,6 +126,7 @@
     let iconButtonBold = $state(true);
     let iconButtonItalic = $state(false);
 
+    let alertDemoFailed = $state(false);
     let dropdownDemoAOpen = $state(false);
     let dropdownDemoBOpen = $state(false);
     let dropdownDemoCOpen = $state(false);
@@ -505,6 +507,18 @@
                             </p>
                         </CardContent>
                     </Card>
+                </div>
+            {:else if component.name === "Alert" && exampleIndex === 1}
+                <div class="w-full space-y-4">
+                    <Button text="Save" onclick={() => (alertDemoFailed = true)} />
+                    <Alert
+                        variant="error"
+                        live="always"
+                        bind:open={alertDemoFailed}
+                        title="Not saved"
+                        message="Check your connection and try again."
+                        closable
+                    />
                 </div>
             {:else if component.name === "Alert"}
                 <div class="space-y-4">
@@ -1422,6 +1436,19 @@
                         showLineNumbers={true}
                     />
                 </div>
+            {:else if component.name === "CopyButton"}
+                {#if exampleIndex === 0}
+                    <p class="flex flex-wrap items-center gap-2">
+                        <span class="font-mono text-sm [overflow-wrap:anywhere]">https://example.com/join/7F3K</span>
+                        <CopyButton
+                            value="https://example.com/join/7F3K"
+                            copyLabel="Copy the invite link"
+                            copiedLabel="Link copied"
+                        />
+                    </p>
+                {:else}
+                    <CopyButton value="7F3K" showLabel variant="outline" copyLabel="Copy the code" />
+                {/if}
             {:else if component.name === "FeatureCard"}
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FeatureCard

@@ -2612,6 +2612,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Its name for the two seconds after the code was copied.",
                     },
                     {
+                        name: "failedLabel",
+                        type: "string",
+                        required: false,
+                        defaultValue: "Could not copy the code",
+                        description:
+                            "Its name for the five seconds after the browser refused to copy.",
+                    },
+                    {
                         name: "code",
                         type: "string",
                         required: true,
@@ -2675,6 +2683,99 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         description:
                             "Pass trustHtml when code contains markup from your highlighter",
                         code: '&lt;CodeBlock trustHtml code={highlightedHtml} language="typescript" /&gt;',
+                    },
+                ],
+            },
+            {
+                name: "CopyButton",
+                category: "atoms",
+                description:
+                    "Button that copies a text to the clipboard, and says whether it worked.",
+                props: [
+                    {
+                        name: "value",
+                        type: "string",
+                        required: true,
+                        description:
+                            "The text put on the clipboard.",
+                    },
+                    {
+                        name: "copyLabel",
+                        type: "string",
+                        required: false,
+                        defaultValue: "Copy",
+                        description:
+                            "The button's name. Say what is copied when a page has more than one, such as Copy the link.",
+                    },
+                    {
+                        name: "copiedLabel",
+                        type: "string",
+                        required: false,
+                        defaultValue: "Copied",
+                        description:
+                            "Its name for the two seconds after the text was copied. It is also read out from a status region.",
+                    },
+                    {
+                        name: "failedLabel",
+                        type: "string",
+                        required: false,
+                        defaultValue: "Could not copy",
+                        description:
+                            "Its name for the five seconds after the browser refused, read out in the same way. A browser has no clipboard on a page served without HTTPS, and a user can deny it.",
+                    },
+                    {
+                        name: "showLabel",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Draw the label beside the icon. Without it the button is the icon alone, with the label as its name.",
+                    },
+                    {
+                        name: "variant",
+                        type: "ButtonVariant",
+                        required: false,
+                        defaultValue: "ghost",
+                        description:
+                            "As on Button.",
+                    },
+                    {
+                        name: "size",
+                        type: "'sm' | 'md' | 'lg'",
+                        required: false,
+                        defaultValue: "md",
+                        description:
+                            "As on Button. Without showLabel, the sizes of IconButton.",
+                    },
+                    {
+                        name: "class",
+                        type: "string",
+                        required: false,
+                        description:
+                            "Extra classes for the button.",
+                    },
+                ],
+                variants: ["icon", "with label"],
+                examples: [
+                    {
+                        title: "Beside a link or a code",
+                        description:
+                            "The text stays in view next to the button, so it can be selected by hand where the browser refuses",
+                        code: `<script lang="ts">
+    import { CopyButton } from "zabi-components";
+
+    const invite = "https://example.com/join/7F3K";
+</script>
+
+<p>
+    {invite}
+    <CopyButton value={invite} copyLabel="Copy the invite link" copiedLabel="Link copied" />
+</p>`,
+                    },
+                    {
+                        title: "With its label",
+                        description: "The words on the button say what happened, as the icon does",
+                        code: '<CopyButton value="7F3K" showLabel variant="outline" copyLabel="Copy the code" />',
                     },
                 ],
             },
@@ -5058,11 +5159,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "live",
-                        type: "boolean",
+                        type: "boolean | 'always'",
                         required: false,
                         defaultValue: "true",
                         description:
-                            "Whether the alert is a live region of its own (role and aria-atomic). false leaves both off, for a page that speaks the same words from a region it already has.",
+                            "Whether the alert is a live region of its own (role and aria-atomic). false leaves both off, for a page that speaks the same words from a region it already has. always keeps the region in the page, empty, while open is false: use it with open for an alert that answers something the user did, since a region added together with its text is often not read.",
                     },
                     {
                         name: "bordered",
@@ -5078,6 +5179,12 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "Basic Alert",
                         description: "Simple alert with message",
                         code: '&lt;Alert variant="info" message="This is an info alert" /&gt;',
+                    },
+                    {
+                        title: "In answer to something",
+                        description:
+                            "live=\"always\" with open: the live region is in the page before there is anything to say",
+                        code: '&lt;Alert variant="error" live="always" bind:open={failed} title="Not saved" message="Check your connection and try again." closable /&gt;',
                     },
                 ],
             },
@@ -9915,6 +10022,14 @@ pushToast({
                         defaultValue: "auto",
                         description:
                             "When the bar shows the glass and the hairline. auto follows the scroll position (flush at the end of the content, glass while content is under it; inside an AppShell the shell says when); always is glass all the time, never is flush all the time. The bar writes the result as data-scrolled-under on itself.",
+                    },
+                    {
+                        name: "shortScreen",
+                        type: "'stick' | 'scroll'",
+                        required: false,
+                        defaultValue: "stick",
+                        description:
+                            "What the bar does on a screen that is wider than it is tall and at most 30rem (480px) tall, such as a phone held sideways. stick keeps it on screen. scroll leaves it at the end of the form, where two large buttons do not cover what is left of the screen.",
                     },
                     {
                         name: "children",

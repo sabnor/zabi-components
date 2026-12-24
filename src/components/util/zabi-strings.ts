@@ -141,14 +141,28 @@ export interface AlertTexts {
 }
 export const DEFAULT_ALERT_TEXTS: AlertTexts = { closeLabel: "Close alert" };
 
-/** CodeBlock's own texts: the copy button's name, and what is announced once copied. */
+/** CopyButton's own texts: its name, and what it says once the text is copied or the browser refused. */
+export interface CopyButtonTexts {
+    copyLabel: string;
+    copiedLabel: string;
+    failedLabel: string;
+}
+export const DEFAULT_COPY_BUTTON_TEXTS: CopyButtonTexts = {
+    copyLabel: "Copy",
+    copiedLabel: "Copied",
+    failedLabel: "Could not copy",
+};
+
+/** CodeBlock's own texts: the copy button's name, and what is announced once copied or refused. */
 export interface CodeBlockTexts {
     copyLabel: string;
     copiedLabel: string;
+    failedLabel: string;
 }
 export const DEFAULT_CODE_BLOCK_TEXTS: CodeBlockTexts = {
     copyLabel: "Copy code to clipboard",
     copiedLabel: "Code copied to clipboard",
+    failedLabel: "Could not copy the code",
 };
 
 /** ImageUpload's own texts, by the name of the prop each one is. */
@@ -205,6 +219,7 @@ export interface ZabiStrings {
     dateRangeField?: Partial<DateRangeFieldStrings>;
     componentDemo?: Partial<ComponentDemoStrings>;
     contactForm?: Partial<ContactFormStrings>;
+    copyButton?: Partial<CopyButtonTexts>;
     fileUpload?: Partial<FileUploadStrings>;
     imageUpload?: Partial<ImageUploadTexts>;
     mapView?: Partial<MapViewStrings>;

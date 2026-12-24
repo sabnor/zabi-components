@@ -14,6 +14,7 @@
     import CommandPalette from "../../src/components/molecules/CommandPalette.svelte";
     import Skeleton from "../../src/components/atoms/Skeleton.svelte";
     import CodeBlock from "../../src/components/atoms/CodeBlock.svelte";
+    import CopyButton from "../../src/components/atoms/CopyButton.svelte";
     import Toast from "../../src/components/atoms/Toast.svelte";
     import Alert from "../../src/components/molecules/Alert.svelte";
     import AvatarGroup from "../../src/components/molecules/AvatarGroup.svelte";
@@ -146,6 +147,8 @@
         <Alert variant="info" title="Obs" message="Läs detta" closable />
     {:else if kind === "CodeBlock"}
         <CodeBlock code="let a = 1;" />
+    {:else if kind === "CopyButton"}
+        <CopyButton value="7F3K" />
     {:else if kind === "CodeField"}
         <CodeField name="code" />
     {:else if kind === "MultiSelect"}

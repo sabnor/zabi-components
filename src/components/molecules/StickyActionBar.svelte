@@ -55,6 +55,11 @@
      * where the bar is; once content is under it, it turns to frosted glass
      * with a hairline above it.
      *
+     * On a phone held sideways, or at a high zoom, a bar with two large
+     * buttons can cover much of what is left of the screen. With
+     * `shortScreen="scroll"` it then stays at the end of the form and
+     * scrolls with it.
+     *
      * `UnsavedChangesBar` is the other bar at the bottom of a form. That one
      * appears only while there is something to save, announces itself, and
      * brings its own Save and Discard. This one is always there, holds the
@@ -73,6 +78,12 @@
          * all the time.
          */
         scrollEdge?: ScrollEdgeMode;
+        /**
+         * What the bar does on a screen that is wider than it is tall and at
+         * most 30rem (480px) tall. `stick` keeps it on screen, as everywhere
+         * else. `scroll` leaves it at the end of the form, to be scrolled to.
+         */
+        shortScreen?: "stick" | "scroll";
         class?: string;
         /** Added after the offset and margin the bar sets while the keyboard is up. */
         style?: string;
@@ -83,6 +94,7 @@
     let {
         label,
         scrollEdge = "auto",
+        shortScreen = "stick",
         class: className = "",
         style = "",
         children,
@@ -90,6 +102,23 @@
     }: Props = $props();
 
     let host: HTMLDivElement | undefined = $state();
+
+    /**
+     * The bar is not sticking: `shortScreen="scroll"` on a short screen. The
+     * class in the markup says the same to the browser before this has run.
+     */
+    let released = $state(false);
+    $effect(() => {
+        if (shortScreen !== "scroll" || typeof window.matchMedia !== "function") {
+            released = false;
+            return;
+        }
+        const query = window.matchMedia("(max-height: 30rem) and (orientation: landscape)");
+        const read = () => (released = query.matches);
+        read();
+        query.addEventListener("change", read);
+        return () => query.removeEventListener("change", read);
+    });
 
     /**
      * In a shell with a footer the footer lies over the bottom of the scroller
@@ -107,7 +136,8 @@
         return watchScrollEdge(findScrollParent(host), (edge) => (ownScrolled = edge.bottom));
     });
     const scrolledUnder = $derived(
-        resolveScrolledUnder(scrollEdge, shell ? shell.scrolledBottom : ownScrolled),
+        // Nothing passes under a bar that is part of the content.
+        !released && resolveScrolledUnder(scrollEdge, shell ? shell.scrolledBottom : ownScrolled),
     );
     /** Height of the keyboard over the page, in px. 0 on the server and where the page shrinks by itself. */
     let keyboardInset = $state(0);
@@ -133,7 +163,7 @@
      */
     $effect(() => {
         const bar = host;
-        if (!bar || keyboardInset === 0) {
+        if (!bar || keyboardInset === 0 || released) {
             lift = 0;
             return;
         }
@@ -189,7 +219,7 @@
      */
     $effect(() => {
         const bar = host;
-        if (!bar) return;
+        if (!bar || released) return;
         // The bar's own offset from the bottom of the box: what the keyboard
         // lifts it by, or the footer it sits above, whichever is more.
         const raised = Math.max(lift, footerHeight);
@@ -238,6 +268,7 @@
         // `mt-auto`: in a column taller than its fields, the bar goes to the bottom.
         "material-bar sticky bottom-0 z-sticky mt-auto flex flex-wrap items-center justify-end gap-[8px] pt-3",
         "pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]",
+        shortScreen === "scroll" && "[@media(max-height:30rem)_and_(orientation:landscape)]:static",
         // The home indicator is under the keyboard while that is up, and under
         // the footer, which already clears it, when there is one.
         keyboardOpen || underFooter ? "pb-3" : "pb-[max(0.75rem,env(safe-area-inset-bottom))]",
