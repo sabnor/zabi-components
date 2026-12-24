@@ -96,7 +96,7 @@ export const Disabled: Story = {
     parameters: {
         docs: {
             description: {
-                story: 'Disable the whole list while a save is in flight, or for a reader who may not reorder.'
+                story: 'Disable the whole list for a reader who may not reorder. For a save in flight, return its promise from onreorder instead: the list then waits without dropping focus.'
             }
         }
     }
@@ -113,7 +113,41 @@ export const Translated: Story = {
     parameters: {
         docs: {
             description: {
-                story: 'Every built-in string comes from the strings prop: the handle name and its description, the move button names, and the announcements for a move, a cancelled drag and a key pressed at either end. Pass only the ones you translate.'
+                story: 'Every built-in string comes from the strings prop: the handle name and its description, the move button names, and the announcements for a move, a refused move, a cancelled drag and a key pressed at either end. Pass only the ones you translate.'
+            }
+        }
+    }
+};
+
+export const WaitsForAnswer: Story = {
+    args: {
+        answer: 'accept',
+    },
+    render: (args) => ({
+        Component: SortableListStory,
+        props: args,
+    }),
+    parameters: {
+        docs: {
+            description: {
+                story: 'onreorder returns a promise. The row moves at once and is busy until the promise settles, and the list takes no other move meanwhile. The move is announced when it is accepted. The button in each row calls row.moveTo(0).'
+            }
+        }
+    }
+};
+
+export const RefusedMove: Story = {
+    args: {
+        answer: 'refuse',
+    },
+    render: (args) => ({
+        Component: SortableListStory,
+        props: args,
+    }),
+    parameters: {
+        docs: {
+            description: {
+                story: 'The promise resolves to false, so the previous order comes back, focus stays in the row and the live region says that the move was not saved. A rejected promise does the same.'
             }
         }
     }

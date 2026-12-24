@@ -1,5 +1,6 @@
 <script lang="ts">
     import SortableList from '../../components/molecules/SortableList.svelte';
+    import Button from '../../components/atoms/Button.svelte';
     import Card from '../../components/atoms/Card.svelte';
     import type { SortableListReorderDetail } from '../../components/util/sortable-list.js';
 
@@ -14,6 +15,8 @@
         lockLast?: boolean;
         /** Swedish strings, to show the translation hook. */
         translated?: boolean;
+        /** Answer each move after a second, as a server would: accept it or refuse it. */
+        answer?: 'accept' | 'refuse';
     }
 
     let {
@@ -22,6 +25,7 @@
         disabled = false,
         lockLast = false,
         translated = false,
+        answer,
     }: Props = $props();
 
     let sections = $state<Section[]>([
@@ -42,6 +46,8 @@
         moveDown: (label: string) => `Flytta ned ${label}`,
         moved: ({ label, position, total }: { label: string; position: number; total: number }) =>
             `${label}, flyttad till plats ${position} av ${total}`,
+        refused: ({ label, position, total }: { label: string; position: number; total: number }) =>
+            `${label}, flytten sparades inte, nu på plats ${position} av ${total}`,
         cancelled: ({ label, position, total }: { label: string; position: number; total: number }) =>
             `${label}, flytten avbröts, kvar på plats ${position} av ${total}`,
         atStart: ({ label }: { label: string }) => `${label}, redan först`,
@@ -50,6 +56,9 @@
 
     function describeMove({ item, from, to }: SortableListReorderDetail<Section>) {
         lastMove = `${item.title}: ${from + 1} → ${to + 1}`;
+        if (!answer) return undefined;
+        const accepted = answer === 'accept';
+        return new Promise<boolean>((resolve) => setTimeout(() => resolve(accepted), 1000));
     }
 </script>
 
@@ -81,6 +90,24 @@
                     </div>
                     <p class="mt-2 text-sm text-description">{section.summary}</p>
                 </Card>
+            {:else if answer}
+                <div
+                    class="flex flex-wrap items-center gap-x-2 rounded-control border border-border bg-surface-raised ps-3 text-sm text-body"
+                >
+                    <span class="grow py-1">{section.title}</span>
+                    {#if row.busy}
+                        <span class="text-description">Saving</span>
+                    {/if}
+                    <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={row.index === 0}
+                        aria-label="Move {section.title} to first"
+                        onclick={() => row.moveTo(0)}
+                    >
+                        To first
+                    </Button>
+                </div>
             {:else}
                 <div
                     class="flex h-8 items-center rounded-control border border-border bg-surface-raised px-3 text-sm text-body"

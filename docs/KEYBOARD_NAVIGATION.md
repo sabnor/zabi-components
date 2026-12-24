@@ -1275,6 +1275,14 @@ move down, Home and End; a screen reader may then read the handle's name and
 description again before the announcement. The description is one short
 sentence for that reason; keep a translated one short too.
 
+`onreorder` can refuse a move by returning `false`, or answer later with a
+promise. While a promise is pending the row has `aria-busy`, and every handle
+and move button in the list has `aria-disabled` instead of `disabled`, so focus
+stays where it is and a press does nothing. The move is announced when it is
+accepted. When it is refused the previous order comes back, focus stays on the
+same control and the live region says so ("Hero section, move not saved, now at
+position 1 of 5").
+
 **Usage:**
 ```svelte
 <SortableList
@@ -1297,6 +1305,7 @@ sentence for that reason; keep a translated one short too.
 - Translate the button names, the handle description and the announcements through `strings`
 - With `controls="manual"`, put `row.handle` and `row.moveButtons` beside a header toggle, never inside another `<button>` or link: a button inside a button is invalid markup and cannot be reached by keyboard
 - A click on the handle or a move button does not bubble (Enter and Space produce a click too), so a card header with its own click handler is not toggled by them; use `onreorder` to observe a move
+- For a button such as "Move to first" in the row, call `row.moveTo(0)` instead of changing `items`: the move is then announced and focus is kept. If the button is disabled in its new place, focus goes to the row's handle
 
 ---
 

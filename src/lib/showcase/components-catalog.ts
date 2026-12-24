@@ -8290,14 +8290,14 @@ pushToast({
                         type: "Snippet<[T, SortableListRow]>",
                         required: true,
                         description:
-                            "Content of one row. The second argument carries index, dragging, disabled, and the handle and moveButtons snippets.",
+                            "Content of one row. The second argument carries index, dragging, disabled, busy, moveTo(index), and the handle and moveButtons snippets.",
                     },
                     {
                         name: "onreorder",
-                        type: "(detail: { item: T; from: number; to: number; items: T[] }) => void",
+                        type: "(detail: { item: T; from: number; to: number; items: T[] }) => unknown",
                         required: false,
                         description:
-                            "Runs once per move, after items has the new order.",
+                            "Runs once per move, after items has the new order. Return false, or a promise that resolves to false or rejects, to refuse the move: the previous order comes back and the refusal is announced. While a promise is pending the row is busy and the list takes no other move.",
                     },
                     {
                         name: "controls",
@@ -8335,7 +8335,7 @@ pushToast({
                         type: "Partial<SortableListStrings>",
                         required: false,
                         description:
-                            "Overrides for the built-in strings: handleLabel, handleDescription, moveUp, moveDown, moved, cancelled, atStart and atEnd.",
+                            "Overrides for the built-in strings: handleLabel, handleDescription, moveUp, moveDown, moved, refused, cancelled, atStart and atEnd.",
                     },
                     {
                         name: "listClass",
@@ -8416,6 +8416,52 @@ pushToast({
             </div>
             <p class="mt-2 text-sm text-description">{section.summary}</p>
         </Card>
+    {/snippet}
+</SortableList>`,
+                    },
+                    {
+                        title: "An order the server decides",
+                        description:
+                            "The move waits for an answer and goes back when it is refused. A button in the row moves it to the first place",
+                        code: `<script lang="ts">
+    import { Button, SortableList } from "zabi-components";
+
+    let songs = $state([
+        { id: "one", title: "Morning train" },
+        { id: "two", title: "Paper boats" },
+        { id: "three", title: "Long way home" },
+    ]);
+
+    async function saveOrder(ids: string[]) {
+        const response = await fetch("/api/queue", {
+            method: "PUT",
+            body: JSON.stringify(ids),
+        });
+        return response.ok;
+    }
+</script>
+
+<SortableList
+    bind:items={songs}
+    getKey={(song) => song.id}
+    getLabel={(song) => song.title}
+    onreorder={({ items }) => saveOrder(items.map((song) => song.id))}
+    aria-label="Queue"
+>
+    {#snippet item(song, row)}
+        <div class="flex flex-wrap items-center gap-x-2">
+            <span class="grow py-1 text-sm">{song.title}</span>
+            {#if row.busy}<span class="text-sm text-description">Saving</span>{/if}
+            <Button
+                size="sm"
+                variant="ghost"
+                disabled={row.index === 0}
+                aria-label="Move {song.title} to first"
+                onclick={() => row.moveTo(0)}
+            >
+                To first
+            </Button>
+        </div>
     {/snippet}
 </SortableList>`,
                     },

@@ -2921,6 +2921,7 @@
     "sortableList.moveDown",
     "sortableList.moveUp",
     "sortableList.moved",
+    "sortableList.refused",
     "stepper.announcement",
     "stepper.position",
     "stepper.stepLabel",

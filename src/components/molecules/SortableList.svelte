@@ -13,6 +13,7 @@
         SORTABLE_LIST_STRINGS,
         dropIndex,
         moveItem,
+        type SortableListAnnouncement,
         type SortableListReorderDetail,
         type SortableListRow,
         type SortableListStrings,
@@ -36,8 +37,18 @@
         getLabel: (item: T) => string;
         /** Content of one row. The second argument carries the row state and its controls. */
         item: Snippet<[T, SortableListRow]>;
-        /** Called once per move (each arrow-key step is a move), after `items` has the new order. */
-        onreorder?: (detail: SortableListReorderDetail<T>) => void;
+        /**
+         * Called once per move (each arrow-key step is a move), after `items`
+         * has the new order. Return `false` to refuse the move: the previous
+         * order comes back and a screen reader is told that the move was not
+         * saved. Return a promise to answer later: the row is busy and the
+         * list takes no other move until it settles, and only then is the
+         * move announced. A promise that resolves to `false` or rejects
+         * refuses the move; any other value accepts it. An error goes to the
+         * global error handler. An order you have set yourself in the
+         * meantime is left as it is.
+         */
+        onreorder?: (detail: SortableListReorderDetail<T>) => unknown;
         /**
          * `auto` lays out handle, content and move buttons in a row. `manual`
          * renders only your snippet, which places `row.handle` (and
@@ -100,6 +111,10 @@
 
     let listElement: HTMLUListElement | undefined = $state();
     let announcement = $state("");
+    /** Key of the row whose move waits for an answer from `onreorder`. No other move starts until then. */
+    let pendingKey = $state<string | number | null>(null);
+    const held = $derived(pendingKey !== null);
+    let destroyed = false;
 
     /**
      * A pointer drag in progress. The DOM order does not change until the
@@ -154,6 +169,16 @@
         announcement = message === announcement ? message + NBSP : message;
     }
 
+    /** Says where an item is now. Nothing is said about an item the parent has taken out. */
+    function announceItem(
+        say: (detail: SortableListAnnouncement) => string,
+        key: string | number,
+        label: string,
+    ) {
+        const index = items.findIndex((entry) => getKey(entry) === key);
+        if (index === -1) return;
+        announce(say({ label, position: index + 1, total: items.length }));
+    }
 
     function rowTops(): Map<HTMLElement, number> {
         return new Map(
@@ -178,40 +203,162 @@
         }
     }
 
+    function rowOf(target: Element | null | undefined): HTMLElement | undefined {
+        return target ? rowElements().find((row) => row.contains(target)) : undefined;
+    }
+
+    /** The control inside a row that has focus, if any. */
+    function focusedControl(): HTMLElement | undefined {
+        const active = document.activeElement;
+        return rowOf(active) ? (active as HTMLElement) : undefined;
+    }
+
+    /**
+     * Where focus belongs after a move. Read before the DOM changes: the
+     * control may be gone afterwards, and with it the way to its row.
+     */
+    function rememberFocus(target: HTMLElement | undefined) {
+        const row = rowOf(target);
+        if (!target || !row) return undefined;
+        // An item of a menu in the row leaves as its menu closes; focus then
+        // belongs to what opened the menu.
+        const opener = Array.from(row.querySelectorAll<HTMLElement>("[aria-controls]")).find(
+            (control) =>
+                document
+                    .getElementById(control.getAttribute("aria-controls") ?? "")
+                    ?.contains(target),
+        );
+        return { target, row, opener };
+    }
+
     /** Reordering moves DOM nodes, and a moved node loses focus. */
-    function restoreFocus(target: HTMLElement | undefined) {
-        if (!target?.isConnected) return;
-        if (!(target as HTMLButtonElement).disabled) {
-            if (document.activeElement !== target) target.focus();
+    function restoreFocus(remembered: ReturnType<typeof rememberFocus>) {
+        if (!remembered) return;
+        const { target, row, opener } = remembered;
+        const active = document.activeElement;
+        const lost = !active || active === document.body || active === target;
+        // The app's own control: when it has moved focus itself (a menu that
+        // closes gives it back to its button), that stands.
+        if (!lost && !target.matches("[data-sortable-handle], [data-sortable-move]")) return;
+        if (target.isConnected && !(target as HTMLButtonElement).disabled) {
+            if (active !== target) target.focus();
             return;
         }
         // A move button that has reached an end is now disabled; its
         // neighbour keeps focus on the same row.
-        target.parentElement
-            ?.querySelector<HTMLElement>("button:not([disabled])")
-            ?.focus();
+        const neighbour = target.hasAttribute("data-sortable-move")
+            ? target.parentElement?.querySelector<HTMLElement>("button:not([disabled])")
+            : undefined;
+        if (neighbour) {
+            neighbour.focus();
+            return;
+        }
+        // A button of the app's own that called `moveTo` may be disabled or
+        // gone in the new place. The handle takes over.
+        if (opener?.isConnected) opener.focus();
+        if (opener && document.activeElement === opener) return;
+        row.querySelector<HTMLElement>("[data-sortable-handle]:not([disabled])")?.focus();
+    }
+
+    /** Never swallowed: reported like any other uncaught error. */
+    function report(error: unknown) {
+        if (typeof reportError === "function") reportError(error);
+        else console.error(error);
+    }
+
+    function sameKeys(keys: (string | number)[]): boolean {
+        return (
+            keys.length === items.length &&
+            items.every((entry, index) => getKey(entry) === keys[index])
+        );
+    }
+
+    /**
+     * Undoes a refused move, but only while the list still has the order the
+     * move gave it: any other order was set by the parent and stands. The
+     * items themselves are the current ones, so an edit made while the
+     * answer was awaited is kept.
+     */
+    function putBack(previous: (string | number)[], moved: (string | number)[]) {
+        if (!sameKeys(moved)) return;
+        const byKey = new Map(items.map((entry) => [getKey(entry), entry]));
+        items = previous.map((key) => byKey.get(key) as T);
     }
 
     async function move(from: number, to: number, focusTarget: HTMLElement | undefined = undefined) {
         const target = Math.max(0, Math.min(items.length - 1, to));
         const entry = items[from];
-        if (entry === undefined || target === from) return;
+        if (held || entry === undefined || target === from) return;
 
+        const key = getKey(entry);
+        const label = getLabel(entry);
+        const previous = items.map(getKey);
         const before = rowTops();
+        const remembered = rememberFocus(focusTarget);
         const next = moveItem(items, from, target);
+        const moved = next.map(getKey);
         items = next;
-        announce(
-            text.moved({
-                label: getLabel(entry),
-                position: target + 1,
-                total: next.length,
-            }),
-        );
-        onreorder?.({ item: entry, from, to: target, items: next });
+        pendingKey = key;
+
+        /** Ends the move with the answer to it. */
+        const conclude = (answer: unknown) => {
+            pendingKey = null;
+            if (answer === false) putBack(previous, moved);
+            announceItem(answer === false ? text.refused : text.moved, key, label);
+        };
+
+        let answer: unknown;
+        try {
+            answer = onreorder?.({ item: entry, from, to: target, items: next });
+        } catch (error) {
+            report(error);
+            answer = false;
+        }
+        // Any thenable: a query builder that is not a real Promise counts too.
+        const waits =
+            typeof (answer as PromiseLike<unknown> | null | undefined)?.then === "function";
+        // The rejection is handled from the start, not after the tick below.
+        const later = waits
+            ? Promise.resolve(answer).catch((error: unknown) => {
+                  report(error);
+                  return false;
+              })
+            : undefined;
+        if (!later) conclude(answer);
 
         await tick();
         settle(before);
-        restoreFocus(focusTarget);
+        restoreFocus(remembered);
+        if (!later) return;
+
+        answer = await later;
+        if (destroyed) {
+            // The list has left the page (its dialog closed, say), but a
+            // bound order lives on in the parent and must not keep a move
+            // that was refused.
+            if (answer !== false) return;
+            try {
+                putBack(previous, moved);
+            } catch {
+                // What `items` was bound to is gone as well.
+            }
+            return;
+        }
+        // Focus may be anywhere by now. Only a control in the list can lose
+        // it to the move back; focus outside the list is left alone.
+        const focused = rememberFocus(focusedControl());
+        const placed = rowTops();
+        conclude(answer);
+        if (answer !== false) return;
+        await tick();
+        settle(placed);
+        restoreFocus(focused);
+    }
+
+    /** `row.moveTo`: a move asked for by the app's own control in the row. */
+    function moveTo(entry: T, to: number) {
+        if (drag || isDisabled(entry) || Number.isNaN(to)) return;
+        void move(indexOf(entry), Math.trunc(to), focusedControl());
     }
 
     function handleKeydown(event: KeyboardEvent, entry: T) {
@@ -226,7 +373,7 @@
 
         // Also keeps the arrow keys from scrolling the page under the handle.
         event.preventDefault();
-        if (isDisabled(entry) || index === -1 || items.length < 2) return;
+        if (held || isDisabled(entry) || index === -1 || items.length < 2) return;
 
         const last = items.length - 1;
         if (Math.max(0, Math.min(last, to)) === index) {
@@ -275,7 +422,7 @@
     }
 
     function handlePointerDown(event: PointerEvent, entry: T) {
-        if (drag || !listElement || isDisabled(entry)) return;
+        if (drag || held || !listElement || isDisabled(entry)) return;
         // One item has nowhere to go; do not mark it as dragging.
         if (items.length < 2) return;
         if (event.pointerType === "mouse" && event.button !== 0) return;
@@ -439,12 +586,7 @@
 
     /** False once the parent has reordered, added or removed items since the drag started. */
     function orderUnchanged(): boolean {
-        if (!session) return true;
-        const { keys } = session;
-        return (
-            keys.length === items.length &&
-            items.every((entry, index) => getKey(entry) === keys[index])
-        );
+        return !session || sameKeys(session.keys);
     }
 
     /**
@@ -461,16 +603,7 @@
         drag = null;
         if (!before) return;
 
-        const index = items.findIndex((entry) => getKey(entry) === key);
-        if (index !== -1) {
-            announce(
-                text.cancelled({
-                    label,
-                    position: index + 1,
-                    total: items.length,
-                }),
-            );
-        }
+        announceItem(text.cancelled, key, label);
         await tick();
         settle(before);
     }
@@ -501,10 +634,18 @@
     }
 
     // Unmounting mid-drag must not leave listeners on `window`.
-    $effect(() => stopSession);
+    $effect(() => () => {
+        destroyed = true;
+        stopSession();
+    });
 
     const controlClasses =
-        "focus-ring focus-ring--muted flex size-8 pointer-coarse:min-h-11 pointer-coarse:min-w-11 shrink-0 items-center justify-center rounded-control text-description transition-colors duration-(--duration-base) hover:bg-surface-hover hover:text-body active:bg-surface-active motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-description disabled:active:bg-transparent";
+        "focus-ring focus-ring--muted flex size-8 pointer-coarse:min-h-11 pointer-coarse:min-w-11 shrink-0 items-center justify-center rounded-control text-description transition-[color,background-color,opacity] duration-(--duration-base) motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-description disabled:active:bg-transparent";
+    const readyClasses = "hover:bg-surface-hover hover:text-body active:bg-surface-active";
+    // While a move waits the controls are `aria-disabled`, not `disabled`,
+    // which would drop focus. The delay keeps a quick answer from flashing
+    // every control in the list.
+    const heldClasses = "cursor-progress opacity-50 delay-200";
 </script>
 
 <div
@@ -529,6 +670,7 @@
         {#each items as entry, index (getKey(entry))}
             {@const label = getLabel(entry)}
             {@const rowDisabled = isDisabled(entry)}
+            {@const busy = pendingKey === getKey(entry)}
             {@const dragging = !!drag?.active && drag.key === getKey(entry)}
 
             {#snippet handle()}
@@ -539,11 +681,13 @@
                     class={cn(
                         controlClasses,
                         "touch-none select-none",
-                        dragging ? "cursor-grabbing" : "cursor-grab",
+                        held ? heldClasses : readyClasses,
+                        !held && (dragging ? "cursor-grabbing" : "cursor-grab"),
                     )}
                     aria-label={text.handleLabel(label)}
                     aria-describedby={descriptionId}
                     disabled={rowDisabled}
+                    aria-disabled={held ? "true" : undefined}
                     data-sheet-no-drag
                     data-sortable-handle
                     onpointerdown={(event) => handlePointerDown(event, entry)}
@@ -559,9 +703,10 @@
                 <span class="flex shrink-0 items-center pointer-coarse:gap-2">
                     <button
                         type="button"
-                        class={cn(controlClasses, "cursor-pointer")}
+                        class={cn(controlClasses, held ? heldClasses : readyClasses, !held && "cursor-pointer")}
                         aria-label={text.moveUp(label)}
                         disabled={rowDisabled || index === 0}
+                        aria-disabled={held ? "true" : undefined}
                         data-sortable-move="up"
                         onclick={(event) => handleMoveClick(event, entry, -1)}
                     >
@@ -569,9 +714,10 @@
                     </button>
                     <button
                         type="button"
-                        class={cn(controlClasses, "cursor-pointer")}
+                        class={cn(controlClasses, held ? heldClasses : readyClasses, !held && "cursor-pointer")}
                         aria-label={text.moveDown(label)}
                         disabled={rowDisabled || index === items.length - 1}
+                        aria-disabled={held ? "true" : undefined}
                         data-sortable-move="down"
                         onclick={(event) => handleMoveClick(event, entry, 1)}
                     >
@@ -590,12 +736,15 @@
                 )}
                 style:transform={rowTransform(index)}
                 data-dragging={dragging ? "" : undefined}
+                aria-busy={busy ? "true" : undefined}
             >
                 {#if controls === "manual"}
                     {@render item(entry, {
                         index,
                         dragging,
                         disabled: rowDisabled,
+                        busy,
+                        moveTo: (to) => moveTo(entry, to),
                         handle,
                         moveButtons,
                     })}
@@ -607,6 +756,8 @@
                             index,
                             dragging,
                             disabled: rowDisabled,
+                            busy,
+                            moveTo: (to) => moveTo(entry, to),
                             handle,
                             moveButtons,
                         })}

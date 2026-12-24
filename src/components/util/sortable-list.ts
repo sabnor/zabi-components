@@ -26,6 +26,16 @@ export interface SortableListRow {
     dragging: boolean;
     /** True when the list or this item is disabled. */
     disabled: boolean;
+    /** True while this row's move waits for the promise `onreorder` returned. */
+    busy: boolean;
+    /**
+     * Moves this item to a zero-based index, for a button of your own such as
+     * "Move to first". The same as any other move: animated, announced, with
+     * focus kept in the row and `onreorder` called. An index outside the list
+     * is clamped. Does nothing when the item is already there, when `disabled`
+     * is true, or while a move waits for its answer.
+     */
+    moveTo: (index: number) => void;
     /** The drag handle. Render it yourself when `controls="manual"`. */
     handle: Snippet;
     /** The move up / move down buttons. Render them yourself when `controls="manual"`. */
@@ -40,8 +50,10 @@ export interface SortableListStrings {
     handleDescription: string;
     moveUp: (label: string) => string;
     moveDown: (label: string) => string;
-    /** Announced after every move. */
+    /** Announced after every move, once `onreorder` has accepted it. */
     moved: (detail: SortableListAnnouncement) => string;
+    /** Announced when `onreorder` refuses a move. `position` is where the item is after that. */
+    refused: (detail: SortableListAnnouncement) => string;
     /** Announced when Escape (or a cancelled pointer) abandons a drag. */
     cancelled: (detail: SortableListAnnouncement) => string;
     /** Announced when Arrow Up or Home is pressed on the first item. */
@@ -60,6 +72,8 @@ export const SORTABLE_LIST_STRINGS: SortableListStrings = {
     moveDown: (label) => `Move ${label} down`,
     moved: ({ label, position, total }) =>
         `${label}, moved to position ${position} of ${total}`,
+    refused: ({ label, position, total }) =>
+        `${label}, move not saved, now at position ${position} of ${total}`,
     cancelled: ({ label, position, total }) =>
         `${label}, move cancelled, still at position ${position} of ${total}`,
     atStart: ({ label }) => `${label}, already first`,
