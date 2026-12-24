@@ -10,6 +10,7 @@
     import { cn } from "../util/cn.js";
     import type { OnFillTone } from "../types/variants.js";
     import { displayVoice } from "../util/display-voice.js";
+    import { fitText, fitTextClasses } from "../util/fit-text.js";
 
     /** Semantic heading level — also the default visual size. */
     type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
@@ -49,6 +50,16 @@
          * `variant="heading"`.
          */
         fluid?: boolean;
+        /**
+         * Steps the text down until it fits on one line, for a name that
+         * should not wrap or be cut. The size it has without `fit` (`level`,
+         * `size`, `variant`, `fluid`) is the largest, and it follows the
+         * width it has, new text and late fonts. It goes no lower than
+         * 0.75rem: text that is still too wide there wraps, or is cut if you
+         * pass `truncate` or `line-clamp-*` in `class`. The server renders
+         * the full size.
+         */
+        fit?: boolean;
         class?: string;
         children?: Snippet;
     };
@@ -60,6 +71,7 @@
         tone = "headline",
         variant = "heading",
         fluid = false,
+        fit = false,
         class: className = "",
         children,
         ...restProps
@@ -117,12 +129,14 @@
         (fluid ? fluidDisplaySizeClasses[visualSize] : undefined) ?? displaySizeClasses[visualSize] ?? displaySizeClasses[6],
     );
 
+    const fitClasses = $derived(fit ? `${fitTextClasses} ` : "");
+
     const headingClasses = $derived(
         variant === "display"
             ? cn(
-                  `${toneClasses[tone] ?? toneClasses.headline} font-display text-balance ${displayVoice} ${displaySize} ${className}`,
+                  `${toneClasses[tone] ?? toneClasses.headline} font-display text-balance ${displayVoice} ${displaySize} ${fitClasses}${className}`,
               )
-            : cn(`${toneClasses[tone] ?? toneClasses.headline} ${sizeClasses[visualSize] ?? sizeClasses[6]} ${className}`),
+            : cn(`${toneClasses[tone] ?? toneClasses.headline} ${sizeClasses[visualSize] ?? sizeClasses[6]} ${fitClasses}${className}`),
     );
 </script>
 
@@ -145,15 +159,15 @@
 element out and puts it back, which blurs a control inside it that the user
 had already tabbed to. -->
 {#if level === 1}
-    <h1 class={headingClasses} {...restProps}>{@render content()}</h1>
+    <h1 class={headingClasses} {...restProps} {@attach fit ? fitText : undefined}>{@render content()}</h1>
 {:else if level === 2}
-    <h2 class={headingClasses} {...restProps}>{@render content()}</h2>
+    <h2 class={headingClasses} {...restProps} {@attach fit ? fitText : undefined}>{@render content()}</h2>
 {:else if level === 3}
-    <h3 class={headingClasses} {...restProps}>{@render content()}</h3>
+    <h3 class={headingClasses} {...restProps} {@attach fit ? fitText : undefined}>{@render content()}</h3>
 {:else if level === 4}
-    <h4 class={headingClasses} {...restProps}>{@render content()}</h4>
+    <h4 class={headingClasses} {...restProps} {@attach fit ? fitText : undefined}>{@render content()}</h4>
 {:else if level === 5}
-    <h5 class={headingClasses} {...restProps}>{@render content()}</h5>
+    <h5 class={headingClasses} {...restProps} {@attach fit ? fitText : undefined}>{@render content()}</h5>
 {:else}
-    <h6 class={headingClasses} {...restProps}>{@render content()}</h6>
+    <h6 class={headingClasses} {...restProps} {@attach fit ? fitText : undefined}>{@render content()}</h6>
 {/if}

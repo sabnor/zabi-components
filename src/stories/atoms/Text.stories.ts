@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import Text from '../../components/atoms/Text.svelte';
+import FitTextStory from './FitTextStory.svelte';
 
 const meta = {
     title: 'Design System/Atoms/Text',
@@ -155,6 +156,17 @@ export const WeightOverride: Story = {
         docs: {
             description: {
                 story: 'weight overrides the weight the tone implies.'
+            }
+        }
+    }
+};
+
+export const Fit: Story = {
+    render: () => ({ Component: FitTextStory, props: { of: 'text' } }) as any,
+    parameters: {
+        docs: {
+            description: {
+                story: 'With `fit`, the text steps down until it fits on one line. In the last box it is still too wide at the smallest size, 0.75rem, and wraps.'
             }
         }
     }

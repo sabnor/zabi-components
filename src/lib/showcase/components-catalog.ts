@@ -2790,6 +2790,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         description:
                             "With variant display: levels 1-3 grow smoothly with the viewport between the phone step and the desktop step (24rem to 64rem wide) instead of jumping at sm. Levels 4-6 have one step and stay as they are. Ignored with variant heading.",
                     },
+                    {
+                        name: "fit",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Steps the text down until it fits on one line, and follows the width it has, new text and late fonts. The size it has without fit (fluid included) is the largest. It goes no lower than 0.75rem: text that is still too wide there wraps, or is cut with truncate or line-clamp-* in class. The server renders the full size.",
+                    },
                 ],
 
                 examples: [
@@ -2807,6 +2815,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "Fluid display",
                         description: "A hero that scales with the viewport",
                         code: '&lt;Heading level={1} variant="display" fluid&gt;Built for the web&lt;/Heading&gt;',
+                    },
+                    {
+                        title: "Fit on one line",
+                        description: "A name that should not wrap or be cut steps down to the width it has",
+                        code: "&lt;Heading level={2} size={1} text={name} fit /&gt;",
                     },
                     {
                         title: "Motion attachment",
@@ -4000,6 +4013,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         defaultValue: "normal (medium for tone=\"label\")",
                         description: "Font weight; overrides the weight the tone implies",
                     },
+                    {
+                        name: "fit",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Steps the text down until it fits on one line, and follows the width it has, new text and late fonts. size is the largest. It goes no lower than 0.75rem, so xs never changes: text that is still too wide there wraps, or is cut with truncate or line-clamp-* in class. A span becomes an inline block. The server renders the full size.",
+                    },
                 ],
                 variants: [],
                 examples: [
@@ -4007,6 +4028,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "Text",
                         description: "Semantic body copy",
                         code: '<Text tone="description">Supporting copy.</Text>',
+                    },
+                    {
+                        title: "Fit on one line",
+                        description: "A name that should not wrap or be cut steps down to the width it has",
+                        code: '<Text size="lg" fit>{name}</Text>',
                     },
                 ],
             },

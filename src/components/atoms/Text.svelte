@@ -10,6 +10,7 @@
 
     import { cn } from "../util/cn.js";
     import type { OnFillTone } from "../types/variants.js";
+    import { fitInlineClasses, fitText, fitTextClasses } from "../util/fit-text.js";
     type Tone = 'body' | 'description' | 'caption' | 'headline' | 'label' | 'error' | OnFillTone;
     type Size = 'xs' | 'sm' | 'md' | 'lg';
     type Weight = 'normal' | 'medium' | 'semibold' | 'bold';
@@ -24,6 +25,16 @@
          * every other tone sets `normal`.
          */
         weight?: Weight;
+        /**
+         * Steps the text down until it fits on one line, for a name that
+         * should not wrap or be cut. `size` is the largest, and it follows
+         * the width it has, new text and late fonts. It goes no lower than
+         * 0.75rem (so `xs` never changes): text that is still too wide there
+         * wraps, or is cut if you pass `truncate` or `line-clamp-*` in
+         * `class`. A `span` becomes an inline block. The server renders the
+         * full size.
+         */
+        fit?: boolean;
         class?: string;
         children?: Snippet;
     };
@@ -33,6 +44,7 @@
         tone = 'body',
         size = 'md',
         weight,
+        fit = false,
         class: className = '',
         children,
         ...restProps
@@ -77,7 +89,7 @@
     const defaultWeight: Weight = $derived(tone === 'label' ? 'medium' : 'normal');
     const resolvedWeight = $derived(weight ?? defaultWeight);
     const classes = $derived(
-        cn(toneClass[tone], sizeClass[size], weightClass[resolvedWeight], className),
+        cn(toneClass[tone], sizeClass[size], weightClass[resolvedWeight], fit && fitTextClasses, fit && Tag === 'span' && fitInlineClasses, className),
     );
 </script>
 
@@ -85,9 +97,9 @@
 element out and puts it back, which blurs a link or a field inside it that the
 user had already tabbed to. -->
 {#if Tag === 'span'}
-    <span class={classes} {...restProps}>{@render children?.()}</span>
+    <span class={classes} {...restProps} {@attach fit ? fitText : undefined}>{@render children?.()}</span>
 {:else if Tag === 'div'}
-    <div class={classes} {...restProps}>{@render children?.()}</div>
+    <div class={classes} {...restProps} {@attach fit ? fitText : undefined}>{@render children?.()}</div>
 {:else}
-    <p class={classes} {...restProps}>{@render children?.()}</p>
+    <p class={classes} {...restProps} {@attach fit ? fitText : undefined}>{@render children?.()}</p>
 {/if}

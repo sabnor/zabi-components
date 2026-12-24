@@ -142,6 +142,11 @@ export interface HeadingProps extends Omit<HTMLAttributes<HTMLHeadingElement>, '
      * between the phone step and the desktop step, instead of jumping at `sm`.
      */
     fluid?: boolean;
+    /**
+     * Steps the text down until it fits on one line, no lower than 0.75rem,
+     * where it wraps. The size it has without `fit` is the largest.
+     */
+    fit?: boolean;
     class?: string;
     children?: Snippet;
 }
