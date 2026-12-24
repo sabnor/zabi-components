@@ -6366,6 +6366,21 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "How it is shown. dialog: the dialog. sheet: in a BottomSheet as tall as its content, with its grip, swipe down to close (when dismissible), safe areas, keyboard handling and reduced motion. auto: a sheet on a phone (a touch screen narrower than 640px), the dialog everywhere else, the rule Select uses. Decided each time it opens and kept while it is open, so a resize does not swap one for the other. On the server auto is the dialog, and a modal that was open in the server's markup stays a dialog until it is closed. In a sheet size does nothing, fullScreen makes the sheet full height, and onclose may report swipe. The type is ModalPresentation.",
                     },
                     {
+                        name: "swipeToClose",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "true",
+                        description:
+                            "In the sheet presentation: when false, a swipe down does not close it. Escape, the backdrop and the close button still do.",
+                    },
+                    {
+                        name: "onbeforeclose",
+                        type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' | 'swipe' }) => unknown",
+                        required: false,
+                        description:
+                            "Asked before the modal closes itself. Return false, or a promise that resolves to false, to keep it open; anything else closes it. Not asked when you set open yourself.",
+                    },
+                    {
                         name: "onclose",
                         type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' | 'swipe' }) => void",
                         required: false,
@@ -6479,6 +6494,13 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         defaultValue: "false",
                         description:
                             "Adds a grip at the top and lets a swipe down close the sheet. A swipe on the content closes only when the content is at its top. Never from a box inside it that scrolls by itself, or from something marked data-sheet-no-drag. The close button, the backdrop and Escape stay.",
+                    },
+                    {
+                        name: "onbeforeclose",
+                        type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' | 'swipe' }) => unknown",
+                        required: false,
+                        description:
+                            "Asked before the sheet closes itself. Return false, or a promise that resolves to false, to keep it open; anything else closes it. Not asked when you set open yourself.",
                     },
                     {
                         name: "onclose",
@@ -9132,6 +9154,13 @@ pushToast({
                             "The cancel button's Button variant: tonal, secondary, ghost or text for an app that has no outline button. Cancel stays the first control and keeps the initial focus.",
                     },
                     {
+                        name: "confirmVariant",
+                        type: "ButtonVariant",
+                        required: false,
+                        description:
+                            "The confirm button's Button variant, for a question where staying is the prominent choice. Without it, danger when variant is danger, else primary.",
+                    },
+                    {
                         name: "onconfirm",
                         type: "() => void | boolean | Promise<void | boolean>",
                         required: false,
@@ -9321,6 +9350,13 @@ pushToast({
                         defaultValue: "true",
                         description:
                             "When false, Escape, a backdrop click and the close button do not close the drawer. Setting open yourself still does.",
+                    },
+                    {
+                        name: "onbeforeclose",
+                        type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' }) => unknown",
+                        required: false,
+                        description:
+                            "Asked before the drawer closes itself. Return false, or a promise that resolves to false, to keep it open; anything else closes it. Not asked when you set open yourself.",
                     },
                     {
                         name: "onclose",
@@ -10011,6 +10047,21 @@ pushToast({
                             "When false, Escape, the backdrop, the close button and a swipe down do not close the sheet. The grip still moves it between snap points, and setting open yourself still closes it.",
                     },
                     {
+                        name: "swipeToClose",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "true",
+                        description:
+                            "When false, a swipe down does not close the sheet, for a long form. Escape, the backdrop and the close button still do, and the grip still moves it between snap points.",
+                    },
+                    {
+                        name: "onbeforeclose",
+                        type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' | 'swipe' }) => unknown",
+                        required: false,
+                        description:
+                            "Asked before the sheet closes itself. Return false, or a promise that resolves to false, to keep it open; anything else closes it. Not asked when you set open yourself.",
+                    },
+                    {
                         name: "onclose",
                         type: "({ reason }) => void",
                         required: false,
@@ -10149,6 +10200,36 @@ pushToast({
                         code: `<BottomSheet bind:open={open} title="Rules" fit fitMax={0.85} headerHairline focusOnOpen="panel">
     <ol>…</ol>
 </BottomSheet>`,
+                    },
+                    {
+                        title: "Ask before it closes",
+                        description:
+                            "onbeforeclose returns a promise once something is typed, and a ConfirmDialog answers it. Staying is the prominent choice: confirmVariant makes Leave the quieter button",
+                        code: `<script lang="ts">
+    let answer: (leave: boolean) => void = () => {};
+
+    function mayClose() {
+        if (!note) return true;
+        asking = true;
+        return new Promise<boolean>((resolve) => (answer = resolve));
+    }
+</script>
+
+<BottomSheet bind:open={open} title="Note" onbeforeclose={mayClose} onclose={() => (note = "")}>
+    <Textarea label="Note" bind:value={note} />
+</BottomSheet>
+
+<ConfirmDialog
+    bind:open={asking}
+    title="Leave without saving?"
+    message="What you typed is lost."
+    confirmLabel="Leave"
+    cancelLabel="Keep writing"
+    confirmVariant="ghost"
+    cancelVariant="primary"
+    onconfirm={() => answer(true)}
+    oncancel={() => answer(false)}
+/>`,
                     },
                 ],
             },

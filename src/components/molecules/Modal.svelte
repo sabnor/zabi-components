@@ -1,5 +1,6 @@
 <script lang="ts">
     import { withoutRemovedProps } from "../util/removed-props.js";
+    import { createCloseGate } from "../util/before-close.js";
     import { topLayerOverlay } from "../util/float.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import { onMount, untrack, type Snippet } from 'svelte';
@@ -54,7 +55,10 @@
         HTMLAttributes<HTMLDivElement>,
         'class' | 'title' | 'role' | 'onclick' | 'onkeydown' | 'onclose' | 'children'
     > & {
-        /** Whether it is open. Bindable. */
+        /**
+         * Whether it is open. Bindable. The browser's Back leaves the page
+         * with the modal open; `createBackToClose` makes it close the modal.
+         */
         open?: boolean;
         title?: string;
         /**
@@ -104,6 +108,12 @@
          */
         dismissible?: boolean;
         /**
+         * In a sheet (`presentation`): when false, a swipe down does not close
+         * it, as on BottomSheet. Escape, the backdrop and the close button
+         * still do. A dialog has no swipe. On by default.
+         */
+        swipeToClose?: boolean;
+        /**
          * Fills the screen instead of floating over it: for a long form on a
          * phone. `true` at every width; `"mobile"` below 768px only, with the
          * usual dialog from there up. The title and the close button stay at
@@ -127,6 +137,17 @@
          * the same default, in both.
          */
         presentation?: ModalPresentation;
+        /**
+         * Asked before the modal closes itself, with what the user did. Return
+         * `false` to keep it open, or a promise that resolves to `false`: ask
+         * "Leave without saving?" and answer when the user has. Anything else,
+         * nothing at all included, closes it. While a promise is pending the
+         * modal stays open and other ways to close it do nothing; one that
+         * rejects, or a handler that throws, keeps it open and is reported.
+         * Not asked with `dismissible={false}`, which closes nothing, or when
+         * you set `open` yourself: a Cancel button of your own does its own asking.
+         */
+        onbeforeclose?: (detail: { reason: ModalCloseReason }) => unknown;
         /** Fired when the modal closes itself, with what the user did. */
         onclose?: (detail: { reason: ModalCloseReason }) => void;
         /**
@@ -155,9 +176,11 @@
         returnFocus: returnFocusTo,
         portal = true,
         dismissible = true,
+        swipeToClose = true,
         fullScreen = false,
         presentation = 'dialog',
         class: className = "",
+        onbeforeclose,
         onclose,
         onkeydown,
         "data-testid": dataTestId = undefined,
@@ -351,8 +374,21 @@
         return watchScrollerNeedsFocus(box, (needsFocus) => (scrollerNeedsFocus = needsFocus));
     });
 
+    const gate = createCloseGate();
+
+    /** A way out the user took. The app is asked first, when it wants to be. */
     function closeModal(reason: ModalCloseReason) {
         if (!dismissible) return;
+        gate.request({
+            handler: onbeforeclose,
+            detail: { reason },
+            panel: modalContainer,
+            isOpen: () => !!open,
+            close: () => finishClose(reason),
+        });
+    }
+
+    function finishClose(reason: ModalCloseReason) {
         open = false;
         // With `returnFocus`, focus moves as the panel leaves (the effect
         // below), once the page has been updated: what the close handler
@@ -409,6 +445,7 @@
                 forgetFooter?.();
                 forgetHeader?.();
                 overlay.leave();
+                gate.forget();
                 unlockScroll();
                 if (focusActive) {
                     focusActive = false;
@@ -453,6 +490,7 @@
         returnFocus={returnFocusTo}
         {portal}
         {dismissible}
+        {swipeToClose}
         fit={!fullScreen}
         fitMax="full"
         snapPoints={["full"]}
@@ -461,6 +499,7 @@
         class={className}
         data-testid={dataTestId}
         data-modal-presentation="sheet"
+        {onbeforeclose}
         onclose={({ reason }) => onclose?.({ reason })}
         onkeydown={(event) => onkeydown?.(event)}
         {footer}

@@ -121,3 +121,42 @@ export const NotDismissible: Story = {
         }
     }
 };
+
+export const NoSwipeToClose: Story = {
+    args: {
+        swipeToClose: false,
+        form: true,
+        title: 'Rename team',
+    },
+    render: (args) => ({
+        Component: BottomSheetStory,
+        props: args,
+    }),
+    parameters: {
+        docs: {
+            description: {
+                story: 'swipeToClose={false} turns off only the swipe down past the lowest height, for a long form. Drag the grip down: the sheet gives a little and goes back. Escape, the backdrop and the close button still close it, and the grip still moves it between half and full.'
+            }
+        }
+    }
+};
+
+export const AskBeforeClosing: Story = {
+    args: {
+        snapPoints: ['half'],
+        form: true,
+        title: 'Rename team',
+        askFirst: true,
+    },
+    render: (args) => ({
+        Component: BottomSheetStory,
+        props: args,
+    }),
+    parameters: {
+        docs: {
+            description: {
+                story: 'onbeforeclose may refuse a close. Type a name, then swipe down, press Escape, the backdrop or the close button: the handler opens a ConfirmDialog and returns a promise that the answer settles. The sheet stays where it was until then. With nothing typed it closes at once.'
+            }
+        }
+    }
+};

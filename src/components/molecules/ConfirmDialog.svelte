@@ -31,12 +31,19 @@
         message?: string;
         /** Drawn in place of the message text, as `titleContent` is for the title. */
         messageContent?: Snippet;
-        /** `danger` makes the confirm button the danger button. Each variant has its own icon. */
+        /** `danger` makes the confirm button the danger button, unless `confirmVariant` is set. Each variant has its own icon. */
         variant?: ConfirmDialogVariant;
         confirmLabel?: string;
         cancelLabel?: string;
         /** The `Button` variant of the cancel button: `tonal` or `ghost` for an app that has no outline button. */
         cancelVariant?: ButtonVariant;
+        /**
+         * The `Button` variant of the confirm button, for a question where
+         * staying is the prominent choice: "Leave without saving?" with
+         * `confirmVariant="ghost"` and `cancelVariant="primary"`. Without it,
+         * `danger` when `variant` is `danger`, else `primary`.
+         */
+        confirmVariant?: ButtonVariant;
         /**
          * The confirm button shows its loading state, cancel is disabled and
          * the dialog cannot be dismissed. Set by the dialog itself while a
@@ -95,6 +102,7 @@
         confirmLabel: confirmLabelGiven,
         cancelLabel: cancelLabelGiven,
         cancelVariant = "outline",
+        confirmVariant,
         loading = false,
         loadingLabel: loadingLabelGiven,
         onconfirm,
@@ -276,7 +284,7 @@
             {cancelLabel}
         </Button>
         <Button
-            variant={variant === "danger" ? "danger" : "primary"}
+            variant={confirmVariant ?? (variant === "danger" ? "danger" : "primary")}
             loading={busy}
             onclick={confirm}
             data-confirm-dialog-confirm=""

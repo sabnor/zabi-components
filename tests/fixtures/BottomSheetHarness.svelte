@@ -12,6 +12,7 @@
         snapPoints?: BottomSheetSnap[];
         description?: string;
         dismissible?: boolean;
+        swipeToClose?: boolean;
         portal?: boolean;
         closeLabel?: string;
         expandLabel?: string;
@@ -30,6 +31,7 @@
         snapPoints,
         description,
         dismissible,
+        swipeToClose,
         portal,
         closeLabel,
         expandLabel,
@@ -57,6 +59,7 @@
         {description}
         {snapPoints}
         {dismissible}
+        {swipeToClose}
         {portal}
         {closeLabel}
         {expandLabel}

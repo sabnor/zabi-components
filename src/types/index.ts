@@ -635,10 +635,14 @@ export interface ModalProps
     portal?: boolean;
     /** When false, Escape, a backdrop click and the close button do not close the modal. */
     dismissible?: boolean;
+    /** In a sheet: `false` turns off only the swipe down. */
+    swipeToClose?: boolean;
     /** Fills the screen: `true` at every width, `'mobile'` below 768px only. */
     fullScreen?: boolean | 'mobile';
     /** `dialog` (default), `sheet` (in a BottomSheet), or `auto`: a sheet on a phone, the dialog elsewhere. */
     presentation?: ModalPresentation;
+    /** Asked before it closes itself. `false`, or a promise of `false`, keeps it open. */
+    onbeforeclose?: (detail: { reason: ModalCloseReason }) => unknown;
     /** Fired when the modal closes itself, with what the user did; `swipe` only from the sheet presentation. */
     onclose?: (detail: { reason: ModalCloseReason }) => void;
     /** Hears every keydown in the modal, after the modal has handled Escape. */
@@ -1307,6 +1311,10 @@ export interface BottomSheetProps
     portal?: boolean;
     /** When false, Escape, the backdrop, the close button and a swipe down do not close it. */
     dismissible?: boolean;
+    /** `false` turns off only the swipe down. */
+    swipeToClose?: boolean;
+    /** Asked before it closes itself. `false`, or a promise of `false`, keeps it open. */
+    onbeforeclose?: (detail: { reason: BottomSheetCloseReason }) => unknown;
     /** Fired when the sheet closes itself, with what the user did. */
     onclose?: (detail: { reason: BottomSheetCloseReason }) => void;
     /** Hears every keydown in the sheet, after the sheet has handled Escape. */
