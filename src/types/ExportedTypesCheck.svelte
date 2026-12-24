@@ -56,6 +56,7 @@
     import BarChart from "../components/molecules/BarChart.svelte";
     import PieChart from "../components/molecules/PieChart.svelte";
     import Sparkline from "../components/atoms/Sparkline.svelte";
+    import QrCode from "../components/atoms/QrCode.svelte";
     import type {
         AlertProps,
         BadgeProps,
@@ -108,6 +109,7 @@
         BarChartProps,
         PieChartProps,
         SparklineProps,
+        QrCodeProps,
     } from "./index";
 
     interface Props {
@@ -162,6 +164,7 @@
         barChart?: BarChartProps;
         pieChart?: PieChartProps;
         sparkline?: SparklineProps;
+        qrCode?: QrCodeProps;
     }
 
     let {
@@ -216,6 +219,7 @@
         barChart,
         pieChart,
         sparkline,
+        qrCode,
     }: Props = $props();
 </script>
 
@@ -270,3 +274,4 @@
 {#if barChart}<BarChart {...barChart} />{/if}
 {#if pieChart}<PieChart {...pieChart} />{/if}
 {#if sparkline}<Sparkline {...sparkline} />{/if}
+{#if qrCode}<QrCode {...qrCode} />{/if}

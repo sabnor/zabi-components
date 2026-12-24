@@ -639,6 +639,11 @@ component looks, so they are made in 10.0.
   it; there are no arrow keys. Two options with the same `value` are drawn, and a dev build warns: they would tick
   together. The types `CheckboxGroupOption` and `CheckboxGroupChangeDetail` are exported, and so are RadioGroup's
   `RadioGroupOption` and `RadioGroupOptionState`. It adds no token.
+- **QrCode** (`docs/GAPS.md` G23): draws a QR code as an SVG, with the four-module margin a scanner needs, black on
+  white in every theme, in forced colours and in print. `value` is what it holds and `label` its accessible name;
+  `errorCorrection` is `L`, `M` (the default), `Q` or `H`, and `size` is `sm`, `md` or `lg`. The code is made in the
+  package, on the server too, and adds no dependency. An empty `value`, or one longer than a QR code can hold, draws
+  nothing and warns in a dev build. Give the address as text or a link beside it as well.
 - **CopyButton** (`docs/GAPS.md` G24): a button that copies a text to the clipboard and says how it went, on the
   button and in a status region: "Copied" for two seconds, "Could not copy" for five. Props `value`, `copyLabel`,
   `copiedLabel`, `failedLabel`, `showLabel`, `variant` and `size`; its words are the `copyButton` strings on

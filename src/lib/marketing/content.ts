@@ -151,7 +151,7 @@ const ADDITIONS: { name: string; added: string }[] = [
     { name: "CheckboxGroup", added: "A component for checkboxes under one legend" },
     { name: "CommandPalette", added: "A component for a searchable list of commands in a dialog" },
     { name: "CopyButton", added: "A component that copies a text and says whether it worked" },
-    { name: "QrCode", added: "A component that draws a QR code as an SVG" },
+    { name: "QrCode", added: "A component that draws a QR code, dark on light in every theme" },
     { name: "Stepper", added: "A vertical layout, and steps that are links" },
     { name: "Modal", added: "presentation: a sheet on a phone, a dialog elsewhere" },
     { name: "LineChart", added: "A reference line, a dashed series, a text on a point" },

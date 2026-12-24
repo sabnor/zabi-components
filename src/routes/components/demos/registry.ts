@@ -47,6 +47,7 @@ import AvatarDemo from "./AvatarDemo.svelte";
 import AvatarGroupDemo from "./AvatarGroupDemo.svelte";
 import SpeechBubbleDemo from "./SpeechBubbleDemo.svelte";
 import SparklineDemo from "./SparklineDemo.svelte";
+import QrCodeDemo from "./QrCodeDemo.svelte";
 import LineChartDemo from "./LineChartDemo.svelte";
 import BarChartDemo from "./BarChartDemo.svelte";
 import PieChartDemo from "./PieChartDemo.svelte";
@@ -106,6 +107,7 @@ const registry: Record<string, Component<DemoRendererProps>> = {
     AvatarGroup: AvatarGroupDemo,
     SpeechBubble: SpeechBubbleDemo,
     Sparkline: SparklineDemo,
+    QrCode: QrCodeDemo,
     LineChart: LineChartDemo,
     BarChart: BarChartDemo,
     PieChart: PieChartDemo,
