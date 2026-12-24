@@ -3,6 +3,7 @@ export { default as Badge } from './atoms/Badge.svelte';
 export { default as Stat } from './atoms/Stat.svelte';
 export { default as SpeechBubble } from './atoms/SpeechBubble.svelte';
 export { default as Sparkline } from './atoms/Sparkline.svelte';
+export { default as QrCode } from './atoms/QrCode.svelte';
 export { default as Chip } from './atoms/Chip.svelte';
 export { default as Button } from './atoms/Button.svelte';
 export { default as Icon } from './atoms/Icon.svelte';

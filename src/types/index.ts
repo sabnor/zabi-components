@@ -1890,6 +1890,20 @@ export interface SparklineProps extends Omit<SVGAttributes<SVGSVGElement>, 'clas
     class?: string;
 }
 
+// QrCode component props
+export interface QrCodeProps
+    extends Omit<SVGAttributes<SVGSVGElement>, 'class' | 'children' | 'role' | 'aria-label' | 'viewBox' | 'shape-rendering'> {
+    /** What the code says when it is scanned. Nothing is drawn when it is empty or longer than a code holds. */
+    value: string;
+    /** What the image is called. */
+    label: string;
+    /** How much of the code can be covered and still scan. Default `M`. */
+    errorCorrection?: 'L' | 'M' | 'Q' | 'H';
+    /** Side of the square, margin included: 8, 12 and 16rem. */
+    size?: 'sm' | 'md' | 'lg';
+    class?: string;
+}
+
 // Component type definitions
 export type Button = ZabiComponent<ButtonProps, ButtonEvents>;
 export type Heading = ZabiComponent<HeadingProps>;
@@ -1940,6 +1954,7 @@ export type LineChart = ZabiComponent<LineChartProps>;
 export type BarChart = ZabiComponent<BarChartProps>;
 export type PieChart = ZabiComponent<PieChartProps>;
 export type Sparkline = ZabiComponent<SparklineProps>;
+export type QrCode = ZabiComponent<QrCodeProps>;
 export type Stepper = ZabiComponent<StepperProps>;
 export type Pagination = ZabiComponent<PaginationProps>;
 export type Breadcrumbs = ZabiComponent<BreadcrumbsProps>;

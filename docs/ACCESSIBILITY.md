@@ -530,6 +530,7 @@ Rules every component follows, new ones included. Each names where it lives in t
 - **No bindable prop has a fallback.** Svelte throws `props_invalid_value` for `bind:value={undefined}` on a prop declared with one, and a page that throws while it hydrates never becomes interactive. Every component applies its default itself and writes it back through the binding, so `let open = $state<boolean>()` can be bound to any of them (`tests/bindable-undefined.test.ts` reads the list from the source).
 - **A label that does not fit wraps.** Button and Badge have a minimum height, not a fixed one: at 200% text on a phone a long label takes a second line inside the control instead of painting outside it or widening the page. A one-line label is exactly as tall as before.
 - **A face is one image with one name.** Avatar is `role="img"` named by the person; the picture, the initials and the icon inside it are presentational, and `alt=""` hides it beside a printed name. AvatarGroup is a list of them, and its "+3" is named by `strings.more` ("and 3 more"). The initials sit on the subtle primary fill in the link colour, a pair `scripts/contrast-pairs.js` holds to 4.5:1 in both themes; the circle keeps a border in forced colours.
+- **A QR code is one image, and never the only way.** QrCode is `role="img"` named by its required `label`. Give the address as text or a link beside it: a phone cannot scan its own screen, and not everyone can see or aim at a code. It stays black on white, margin included, in every theme, in forced colours and in print.
 
 ## Summary
 

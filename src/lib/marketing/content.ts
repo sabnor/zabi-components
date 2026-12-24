@@ -139,7 +139,7 @@ export const NEW_RELEASE = "10.0";
  * A name that is not in the catalog yet is left out everywhere, so one can be
  * written here before its page exists and shows up the day it does.
  */
-const NEW_COMPONENT_NAMES = ["MonthField", "CheckboxGroup", "CommandPalette"];
+const NEW_COMPONENT_NAMES = ["MonthField", "CheckboxGroup", "CommandPalette", "QrCode"];
 
 /**
  * What the home page shows of NEW_RELEASE: the components above, and the
@@ -150,6 +150,7 @@ const ADDITIONS: { name: string; added: string }[] = [
     { name: "MonthField", added: "A component for a month and a year" },
     { name: "CheckboxGroup", added: "A component for checkboxes under one legend" },
     { name: "CommandPalette", added: "A component for a searchable list of commands in a dialog" },
+    { name: "QrCode", added: "A component that draws a QR code, dark on light in every theme" },
     { name: "Stepper", added: "A vertical layout, and steps that are links" },
     { name: "Modal", added: "presentation: a sheet on a phone, a dialog elsewhere" },
     { name: "LineChart", added: "A reference line, a dashed series, a text on a point" },

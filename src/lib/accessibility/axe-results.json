@@ -1,5 +1,5 @@
 {
-    "scanned": "2026-12-23",
+    "scanned": "2026-12-24",
     "axe": "4.14.1",
     "browser": "Chromium 159",
     "tags": [
@@ -248,6 +248,23 @@
             ]
         },
         "Sparkline": {
+            "category": "atoms",
+            "scans": [
+                {
+                    "state": "page",
+                    "scheme": "light",
+                    "violations": [],
+                    "excluded": []
+                },
+                {
+                    "state": "page",
+                    "scheme": "dark",
+                    "violations": [],
+                    "excluded": []
+                }
+            ]
+        },
+        "QrCode": {
             "category": "atoms",
             "scans": [
                 {
@@ -2353,7 +2370,7 @@
                     "excluded": [
                         {
                             "rule": "label-content-name-mismatch",
-                            "nodes": 120
+                            "nodes": 122
                         }
                     ]
                 },
@@ -2364,7 +2381,7 @@
                     "excluded": [
                         {
                             "rule": "label-content-name-mismatch",
-                            "nodes": 120
+                            "nodes": 122
                         }
                     ]
                 }

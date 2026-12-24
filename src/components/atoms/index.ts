@@ -3,6 +3,7 @@ export { default as Badge } from './Badge.svelte';
 export { default as Stat } from './Stat.svelte';
 export { default as SpeechBubble } from './SpeechBubble.svelte';
 export { default as Sparkline } from './Sparkline.svelte';
+export { default as QrCode } from './QrCode.svelte';
 export { default as Chip } from './Chip.svelte';
 export { default as Button } from './Button.svelte';
 export { default as Icon } from './Icon.svelte';

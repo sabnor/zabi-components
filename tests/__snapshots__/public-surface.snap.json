@@ -1074,6 +1074,12 @@
       "strings",
       "threshold"
     ],
+    "QrCode": [
+      "errorCorrection",
+      "label",
+      "size",
+      "value"
+    ],
     "Radio": [
       "checked",
       "controlPosition",
@@ -1872,6 +1878,7 @@
     ". PropsTableStrings",
     ". PullToRefresh",
     ". PullToRefreshStrings",
+    ". QrCode",
     ". REVEAL_EFFECTS",
     ". Radio",
     ". RadioGroup",
@@ -2056,6 +2063,7 @@
     "./atoms PickerField",
     "./atoms Progress",
     "./atoms ProgressStrings",
+    "./atoms QrCode",
     "./atoms Radio",
     "./atoms Rating",
     "./atoms RatingStrings",
@@ -2498,6 +2506,8 @@
     "./types PieChartProps",
     "./types Progress",
     "./types ProgressProps",
+    "./types QrCode",
+    "./types QrCodeProps",
     "./types RadioGroup",
     "./types RadioGroupOption",
     "./types RadioGroupOptionState",
@@ -2625,6 +2635,7 @@
     "PieChart",
     "Progress",
     "PullToRefresh",
+    "QrCode",
     "Radio",
     "RadioGroup",
     "Rating",

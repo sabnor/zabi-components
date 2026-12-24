@@ -1431,6 +1431,61 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 ],
             },
             {
+                name: "QrCode",
+                category: "atoms",
+                description:
+                    "A QR code as an SVG, dark on light in every theme. Give the address as text or a link beside it too, for whoever cannot scan the code.",
+                props: [
+                    {
+                        name: "value",
+                        type: "string",
+                        required: true,
+                        description:
+                            "What the code says when it is scanned: an address with its https://, or any text. Nothing is drawn when it is empty, or longer than a code holds (2331 bytes at the default level).",
+                    },
+                    {
+                        name: "label",
+                        type: "string",
+                        required: true,
+                        description:
+                            "What the image is called. Say what scanning it does.",
+                    },
+                    {
+                        name: "errorCorrection",
+                        type: "'L' | 'M' | 'Q' | 'H'",
+                        required: false,
+                        defaultValue: "M",
+                        description:
+                            "How much of the code can be dirty or covered and still scan: about 7, 15, 25 and 30 %. More takes more modules, so each one is smaller.",
+                    },
+                    {
+                        name: "size",
+                        type: "'sm' | 'md' | 'lg'",
+                        required: false,
+                        defaultValue: "md",
+                        description:
+                            "Side of the square, margin included: 8, 12 and 16rem. For another size pass a width through class.",
+                    },
+                ],
+                variants: [],
+                examples: [
+                    {
+                        title: "With the address beside it",
+                        description:
+                            "The link is for whoever has the page open on their only phone, and for whoever cannot see or scan the code",
+                        code: `<QrCode value="https://example.com/join" label="QR code: join the quiz" />
+<p>Or go to <a href="https://example.com/join">example.com/join</a></p>`,
+                    },
+                    {
+                        title: "Sizes and error correction",
+                        description:
+                            "A higher level still scans with more of the code covered, and has smaller modules",
+                        code: `<QrCode size="sm" value={url} label="QR code: menu, small" />
+<QrCode size="sm" errorCorrection="H" value={url} label="QR code: menu, for a printed table sign" />`,
+                    },
+                ],
+            },
+            {
                 name: "Chip",
                 category: "atoms",
                 description:
