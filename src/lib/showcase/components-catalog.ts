@@ -10198,6 +10198,14 @@ pushToast({
                             "What the bar does on a screen that is wider than it is tall and at most 30rem (480px) tall, such as a phone held sideways. stick keeps it on screen. scroll leaves it at the end of the form, where two large buttons do not cover what is left of the screen.",
                     },
                     {
+                        name: "aboveTabBar",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Stands on top of a BottomTabBar that is fixed over the page without an AppShell, and follows it when it hides, comes back or appears later; at the bottom of the screen while there is none. For a page that has such a tab bar: until the page runs in the browser the bar leaves 64px and the safe area for it. The page still needs padding at its end for the tab bar. In an AppShell the bar is above the footer without it, and in a sheet or dialog over the tab bar it does nothing.",
+                    },
+                    {
                         name: "children",
                         type: "Snippet",
                         required: false,
@@ -10282,6 +10290,21 @@ pushToast({
         </StickyActionBar>
     </form>
 </BottomSheet>`,
+                    },
+                    {
+                        title: "Above a tab bar without AppShell",
+                        description:
+                            "A BottomTabBar on its own is fixed over the page. With aboveTabBar the bar sticks to its top edge and follows it when it hides. The page keeps the padding a fixed tab bar asks for",
+                        code: `<main class="pb-[calc(64px+env(safe-area-inset-bottom))]">
+    <form onsubmit={save}>
+        <div class="space-y-4 p-4">…</div>
+        <StickyActionBar aboveTabBar>
+            <Button type="submit" size="lg" fullWidth>Save visit</Button>
+        </StickyActionBar>
+    </form>
+</main>
+
+<BottomTabBar {items} active={page.url.pathname} />`,
                     },
                 ],
             },

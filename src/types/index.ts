@@ -1274,6 +1274,8 @@ export interface StickyActionBarProps extends Omit<HTMLAttributes<HTMLDivElement
     scrollEdge?: 'auto' | 'always' | 'never';
     /** On a screen wider than tall and at most 30rem tall: `stick`, or `scroll` to stay at the end of the form. Default `stick`. */
     shortScreen?: 'stick' | 'scroll';
+    /** Stands on top of a `BottomTabBar` that is fixed over the page without an `AppShell`. */
+    aboveTabBar?: boolean;
     class?: string;
     /** Added after the offset and margin the bar sets while the keyboard is up. */
     style?: string;

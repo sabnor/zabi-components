@@ -116,3 +116,158 @@ test.describe("StickyActionBar while the keyboard is up", () => {
         }
     });
 });
+
+test.describe("StickyActionBar above a tab bar that is fixed without an AppShell", () => {
+    const tabs = (page: Page) => page.getByRole("navigation", { name: "Main", exact: true });
+    /** Read in one go, so that a bar on its way is compared with itself. */
+    const gap = (page: Page) =>
+        page.evaluate(() => {
+            const nav = document.querySelector("nav[data-position='fixed']");
+            const box = nav?.getBoundingClientRect();
+            const top = box && box.height > 0 ? Math.min(box.top, innerHeight) : innerHeight;
+            const own = document.querySelector("[role='group'][aria-label='Form']")!.getBoundingClientRect();
+            return Math.round((top - own.bottom) * 10) / 10;
+        });
+    const settled = (page: Page) => expect.poll(() => gap(page)).toBe(0);
+    const safeArea = async (page: Page, bottom: number) => {
+        const cdp = await page.context().newCDPSession(page);
+        await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { bottom } });
+    };
+    const paddingBottom = (page: Page) => bar(page).evaluate((el) => parseFloat(getComputedStyle(el).paddingBottom));
+
+    test("stays under it unless asked: nothing changes without aboveTabBar", async ({ page }) => {
+        await gotoHydrated(page, `${LAB}?tabs&off`);
+        expect(await bottomOf(page)).toBe(PHONE.height);
+        expect(await bar(page).getAttribute("style")).not.toContain("bottom");
+    });
+
+    test("sticks to the tab bar's top edge from the server's markup on, and a focused field clears both", async ({
+        page,
+    }) => {
+        const response = await page.request.get(`${LAB}?tabs`);
+        expect(await response.text()).toContain("--actionbar-overlay: calc(64px + env(safe-area-inset-bottom, 0px))");
+        await gotoHydrated(page, `${LAB}?tabs`);
+        await settled(page);
+        expect(await bottomOf(page)).toBe(PHONE.height - 64);
+        for (const y of [100, 100_000]) {
+            await page.evaluate((top) => window.scrollTo(0, top), y);
+            await settled(page);
+        }
+        const last = await page.getByLabel("Field 14").evaluate((el) => el.getBoundingClientRect().bottom);
+        expect(last).toBeLessThanOrEqual(await bar(page).evaluate((el) => el.getBoundingClientRect().top));
+
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.getByLabel("Field 9", { exact: true }).focus();
+        const field = await page.getByLabel("Field 9", { exact: true }).evaluate((el) => el.getBoundingClientRect().bottom);
+        expect(field).toBeLessThanOrEqual(await bar(page).evaluate((el) => el.getBoundingClientRect().top));
+    });
+
+    test("is clear of the home indicator with the tab bar there, and once it has gone", async ({ page }) => {
+        await safeArea(page, 34);
+        await gotoHydrated(page, `${LAB}?tabs`);
+        await settled(page);
+        expect(await bottomOf(page)).toBe(PHONE.height - 98);
+        expect(await paddingBottom(page)).toBe(12);
+        await page.getByRole("button", { name: "Hide or show the tabs" }).click();
+        await expect.poll(() => bottomOf(page)).toBe(PHONE.height);
+        await expect.poll(() => paddingBottom(page)).toBe(34);
+    });
+
+    test("follows a tab bar that slides away and back, on every frame", async ({ page }) => {
+        await gotoHydrated(page, `${LAB}?tabs`);
+        await settled(page);
+        for (const end of [PHONE.height, PHONE.height - 64]) {
+            const seen = await page.evaluate(async () => {
+                const own = document.querySelector("[role='group'][aria-label='Form']")!;
+                const nav = document.querySelector("nav[data-position='fixed']")!;
+                const button = [...document.querySelectorAll("button")].find((el) => el.textContent?.includes("Hide or show"))!;
+                button.click();
+                const frames: { at: number; gap: number }[] = [];
+                const start = performance.now();
+                while (performance.now() - start < 500) {
+                    await new Promise((done) => requestAnimationFrame(done));
+                    const at = own.getBoundingClientRect().bottom;
+                    frames.push({ at, gap: Math.abs(Math.min(nav.getBoundingClientRect().top, innerHeight) - at) });
+                }
+                return frames;
+            });
+            expect(new Set(seen.map(({ at }) => Math.round(at))).size, "It moved in steps").toBeGreaterThan(3);
+            // At most one frame behind the tab bar: 64px in 300ms is under 12px in a slow frame.
+            expect(Math.max(...seen.slice(2).map((frame) => frame.gap))).toBeLessThan(24);
+            expect(Math.round(seen.at(-1)!.at)).toBe(end);
+        }
+    });
+
+    test("without motion, and at a width where the tab bar is not rendered", async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await gotoHydrated(page, `${LAB}?tabs=phone`);
+        await settled(page);
+        await page.getByRole("button", { name: "Hide or show the tabs" }).click();
+        await expect.poll(() => bottomOf(page)).toBe(PHONE.height);
+        await page.getByRole("button", { name: "Hide or show the tabs" }).click();
+        await expect.poll(() => bottomOf(page)).toBe(PHONE.height - 64);
+
+        await page.setViewportSize({ width: 800, height: PHONE.height });
+        await expect(tabs(page)).toBeHidden();
+        await expect.poll(() => bottomOf(page)).toBe(PHONE.height);
+        await page.setViewportSize(PHONE);
+        await expect.poll(() => bottomOf(page)).toBe(PHONE.height - 64);
+    });
+
+    test("one that appears later, and goes again", async ({ page }) => {
+        await gotoHydrated(page, `${LAB}?tabs=late`);
+        await expect.poll(() => bottomOf(page)).toBe(PHONE.height);
+        const toggle = page.getByRole("button", { name: "Add or remove the tabs" });
+        await toggle.click();
+        await expect(tabs(page)).toBeVisible();
+        await expect.poll(() => bottomOf(page)).toBe(PHONE.height - 64);
+        await toggle.click();
+        await expect.poll(() => bottomOf(page)).toBe(PHONE.height);
+    });
+
+    test("a floating one: on top of the capsule", async ({ page }) => {
+        await gotoHydrated(page, `${LAB}?tabs=floating`);
+        await settled(page);
+        expect(await bottomOf(page)).toBe(PHONE.height - 84);
+    });
+
+    test("the keyboard: on its edge, with the room it takes past the tab bar, and back", async ({ page }) => {
+        await gotoHydrated(page, `${LAB}?tabs`);
+        await settled(page);
+        const rest = await pageState(page);
+        await visualViewport(page, ABOVE_KEYBOARD, 0);
+        await expect.poll(() => bottomOf(page)).toBe(ABOVE_KEYBOARD);
+        expect((await pageState(page)).height).toBe(rest.height + KEYBOARD - 64);
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        const last = await page.getByLabel("Field 14").evaluate((el) => el.getBoundingClientRect().bottom);
+        expect(last).toBeLessThanOrEqual(await bar(page).evaluate((el) => el.getBoundingClientRect().top));
+        const before = await pageState(page);
+        for (const offsetTop of [100, KEYBOARD - 20, 0]) {
+            await visualViewport(page, ABOVE_KEYBOARD, offsetTop);
+            expect(await pageState(page), `panned ${offsetTop}px`).toEqual(before);
+        }
+        await visualViewport(page, PHONE.height, 0);
+        await expect.poll(() => bottomOf(page)).toBe(PHONE.height - 64);
+    });
+
+    test("in a sheet over the tab bar it does nothing", async ({ page }) => {
+        await gotoHydrated(page, `${LAB}?tabs`);
+        await page.getByRole("button", { name: "Open the sheet" }).click();
+        const inSheet = page.getByRole("group", { name: "Sheet form" });
+        await expect(inSheet).toBeVisible();
+        await expect.poll(() => inSheet.evaluate((el) => el.style.getPropertyValue("--actionbar-overlay"))).toBe("0px");
+        const sheet = page.getByRole("dialog", { name: "A sheet over the tabs" });
+        await expect
+            .poll(() =>
+                inSheet.evaluate(
+                    (el) =>
+                        Math.round(
+                            el.closest("[data-bottom-sheet-content]")!.getBoundingClientRect().bottom -
+                                el.getBoundingClientRect().bottom,
+                        ),
+                ),
+            )
+            .toBe(16);
+        await expect(sheet).toBeVisible();
+    });
+});

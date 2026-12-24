@@ -10,6 +10,7 @@
         type BottomTabBarMore,
     } from "../util/bottom-tab-bar.js";
     import { cn } from "../util/cn.js";
+    import { registerTabBar } from "../util/tab-bar-registry.js";
     import { resolveScrolledUnder, watchScrollEdge, type ScrollEdgeMode } from "../util/scroll-edge.js";
 
     /**
@@ -23,7 +24,7 @@
      * page `padding-bottom` and `scroll-padding-bottom` of the bar's height
      * (`calc(64px + env(safe-area-inset-bottom))`), or the end of the
      * content, and a focused control there, sits under it. `AppShell` does
-     * this for you.
+     * this for you. A `StickyActionBar` on such a page needs `aboveTabBar`.
      *
      * The bar is one row, 64px tall, at every width and text size. It is
      * chrome: when the reader enlarges text, the room belongs to the page.
@@ -137,6 +138,12 @@
     const resolvedPosition = $derived(position ?? (inShell ? "static" : "fixed"));
 
     let host: HTMLElement | undefined = $state();
+    // Fixed over the page with no shell to say so: a `StickyActionBar` may have to stand above it.
+    $effect(() => {
+        if (inShell || resolvedPosition !== "fixed" || !host) return;
+        return registerTabBar(host);
+    });
+
     /** Content is under the bar: from the shell if there is one, else from the window. */
     let ownScrolled = $state(false);
     $effect(() => {

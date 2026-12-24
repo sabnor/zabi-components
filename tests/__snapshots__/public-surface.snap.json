@@ -1443,6 +1443,7 @@
       "strings"
     ],
     "StickyActionBar": [
+      "aboveTabBar",
       "children",
       "class",
       "label",
