@@ -55,7 +55,10 @@
         HTMLAttributes<HTMLDivElement>,
         'class' | 'title' | 'role' | 'onclick' | 'onkeydown' | 'onclose' | 'children'
     > & {
-        /** Whether it is open. Bindable. */
+        /**
+         * Whether it is open. Bindable. The browser's Back leaves the page
+         * with the modal open; `createBackToClose` makes it close the modal.
+         */
         open?: boolean;
         title?: string;
         /**

@@ -1,0 +1,241 @@
+/** `createBackToClose`: the browser's Back closes an overlay instead of leaving the page. */
+
+import { onDestroy } from "svelte";
+import { createSubscriber } from "svelte/reactivity";
+
+import { reportUncaught } from "./before-close.js";
+
+export interface BackToCloseOptions {
+    /**
+     * Makes a history entry with the app's router, for the address the page
+     * already has. In SvelteKit: `() => pushState("", { ...page.state })`.
+     * Return what the router returns: the entry is looked up once that is done.
+     */
+    push: () => void | Promise<void>;
+}
+
+export interface BackToClose {
+    /**
+     * Whether the overlay is open. Bind it: `bind:open={sheet.open}`. Setting
+     * it to `true` makes the history entry, setting it to `false` takes the
+     * entry off again, and Back sets it to `false`.
+     */
+    open: boolean;
+    /**
+     * Closes the overlay. The promise resolves once the history entry is off:
+     * wait for it before `goto()`, which the step back would otherwise cancel.
+     */
+    close: () => Promise<void>;
+}
+
+/** One overlay. */
+interface Layer {
+    open: boolean;
+    /** Tells its history entry from the others. Null until it has been made, and once it is gone. */
+    key: string | null;
+    push: BackToCloseOptions["push"];
+    /** Closes it because the user went back. */
+    shut: () => void;
+}
+
+/** The key of an overlay whose entry could not be made. No entry has it, so nothing goes back for it. */
+const NONE = "";
+/** If the browser never reports a step back, what waits for it goes on. */
+const STEP_TIMEOUT = 1000;
+
+/**
+ * What the router wrote on the entry the page is on: SvelteKit numbers its
+ * entries there. Only read. The entries are the router's.
+ */
+function entryKey(): string {
+    try {
+        return JSON.stringify(history.state) ?? NONE;
+    } catch {
+        return NONE;
+    }
+}
+
+/** Overlays that are open, or whose entry is still in the history; the lowest entry first. */
+let layers: Layer[] = [];
+/** Entries of overlays that closed above one that is still open. Forward leads to them. */
+const ahead = new Set<string>();
+let listening = false;
+let steppedBack: (() => void) | null = null;
+let working: Promise<void> | null = null;
+
+/** Drops the overlays that are closed and have no entry. */
+function prune() {
+    layers = layers.filter((layer) => layer.open || layer.key !== null);
+    if (!layers.some((layer) => layer.key !== null)) ahead.clear();
+}
+
+/** The user went back or forward, or the step back asked for here has been made. */
+function popped(event: PopStateEvent) {
+    if (steppedBack) {
+        steppedBack();
+        return;
+    }
+    // A link to a place on this page: a new entry above the overlay's own,
+    // which the router has not marked yet.
+    if (event.state == null) return;
+    const key = entryKey();
+    const at = key === NONE ? -1 : layers.findIndex((layer) => layer.key === key);
+    if (at === -1 && ahead.has(key)) return;
+    for (const layer of layers.slice(at + 1)) {
+        // Its entry is still being made.
+        if (layer.key === null) continue;
+        if (at !== -1) ahead.add(layer.key);
+        layer.key = null;
+        if (layer.open) layer.shut();
+    }
+    // An overlay that closed under another one: its entry stays, and costs
+    // one more Back. Going on from here by script could cut off a page the
+    // router is loading for this same event.
+    if (at !== -1 && !layers[at].open) layers[at].key = null;
+    prune();
+}
+
+/** Goes back `count` entries, and resolves once the browser has. */
+function stepBack(count: number): Promise<void> {
+    return new Promise((resolve) => {
+        const done = () => {
+            clearTimeout(timer);
+            steppedBack = null;
+            resolve();
+        };
+        const timer = setTimeout(done, STEP_TIMEOUT);
+        steppedBack = done;
+        history.go(-count);
+    });
+}
+
+/**
+ * Brings the history in line with what is open. One thing at a time: an entry
+ * is made, or a step back taken, only when the one before it is done.
+ */
+async function bringInLine(): Promise<void> {
+    try {
+        // Once the handler that called has run: with one overlay closed and
+        // another opened in it, the second takes over the entry of the first.
+        await null;
+        for (;;) {
+            prune();
+            const next = layers.find((layer) => layer.key === null);
+            // The closed ones at the top. One that is under an open overlay waits for it.
+            const made = layers.filter((layer) => layer.key !== null);
+            const closed = made.slice(made.findLastIndex((layer) => layer.open) + 1);
+
+            if (closed.length > 0) {
+                const top = closed[closed.length - 1];
+                if (top.key === NONE || top.key !== entryKey()) {
+                    // The page is on another entry (the app has navigated), and
+                    // a step back from there would leave it. The entry stays.
+                    for (const layer of closed) layer.key = null;
+                } else if (next && closed.length === 1) {
+                    next.key = top.key;
+                    top.key = null;
+                } else {
+                    const gone = next ? closed.slice(1) : closed;
+                    for (const layer of gone) {
+                        ahead.add(layer.key!);
+                        layer.key = null;
+                    }
+                    await stepBack(gone.length);
+                }
+                continue;
+            }
+
+            if (!next) return;
+            const before = entryKey();
+            let after = before;
+            try {
+                await next.push();
+                after = entryKey();
+            } catch (error) {
+                reportUncaught(error);
+            }
+            next.key = after === before ? NONE : after;
+            // What was ahead is gone from the history.
+            ahead.clear();
+        }
+    } finally {
+        working = null;
+    }
+}
+
+/**
+ * Lets the browser's Back, which on a phone is the usual way out, close an
+ * overlay. While it is open there is one more entry in the history; Back
+ * takes that one, and any other way to close the overlay takes it off.
+ *
+ * ```svelte
+ * <script lang="ts">
+ *     import { pushState } from "$app/navigation";
+ *     import { page } from "$app/state";
+ *     import { BottomSheet, Button, createBackToClose } from "zabi-components";
+ *
+ *     const sheet = createBackToClose({ push: () => pushState("", { ...page.state }) });
+ * </script>
+ *
+ * <Button onclick={() => (sheet.open = true)}>Filters</Button>
+ * <BottomSheet bind:open={sheet.open} title="Filters">…</BottomSheet>
+ * ```
+ *
+ * The entry is made by the app's router, handed in as `push`: one made behind
+ * its back leaves the router on the wrong page after Back. Call it while the
+ * component starts, once for each overlay. It works for every overlay with an
+ * `open` prop, and for one opened over another.
+ *
+ * It only ever steps back while the page is on an entry of its own, so it
+ * never leaves the page. After a navigation the entry is left in the history
+ * instead, and costs one more Back. Back cannot be refused: `onbeforeclose`
+ * is not asked and `onclose` is not called. The guide on overlays has the rest.
+ */
+export function createBackToClose({ push }: BackToCloseOptions): BackToClose {
+    let changed: (() => void) | undefined;
+    const subscribe = createSubscriber((update) => {
+        changed = update;
+        return () => (changed = undefined);
+    });
+    const layer: Layer = { open: false, key: null, push, shut: () => show(false) };
+
+    function show(open: boolean) {
+        layer.open = open;
+        changed?.();
+    }
+
+    function set(open: boolean) {
+        if (open === layer.open) return;
+        show(open);
+        if (typeof window === "undefined") return;
+        if (!listening) {
+            // After the router's own listener, which is there from the start.
+            window.addEventListener("popstate", popped);
+            listening = true;
+        }
+        if (open && layer.key === null) layers = [...layers.filter((other) => other !== layer), layer];
+        void bring();
+    }
+
+    function bring(): Promise<void> {
+        working ??= bringInLine();
+        return working;
+    }
+
+    // Gone with the page or the block it was in, and nobody to close it.
+    onDestroy(() => set(false));
+
+    return {
+        get open() {
+            subscribe();
+            return layer.open;
+        },
+        set open(open) {
+            set(!!open);
+        },
+        close() {
+            set(false);
+            return bring();
+        },
+    };
+}

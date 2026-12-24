@@ -87,14 +87,11 @@
      * on plates in the theme's own surface colour, so they read over any
      * photo in either theme.
      *
-     * It does not take the browser's Back. A history entry made by a
-     * component conflicts with the app's router (SvelteKit warns against
-     * `history.pushState` outside `$app/navigation`), so make the history
-     * entry with the router's `pushState` on open, keep `open` in the
-     * page's own state, clear it on `popstate`, and go back to close
-     * (Z-131). Do not read `open` from the router's state: SvelteKit's
-     * `invalidate()` empties `page.state` while the entry stays, and the
-     * viewer would close when the page's data is read again.
+     * It does not take the browser's Back by itself. A history entry made by
+     * a component conflicts with the app's router (SvelteKit warns against
+     * `history.pushState` outside `$app/navigation`), so the entry is made
+     * with the router's `pushState`: `createBackToClose` does the rest
+     * (Z-131).
      *
      * Other attributes (`id`, `data-*`, ...) land on the `role="dialog"` panel.
      */

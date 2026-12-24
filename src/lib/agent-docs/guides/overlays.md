@@ -130,6 +130,38 @@ On BottomSheet, and on a Modal shown as a sheet, `swipeToClose={false}` turns of
 - It is not asked when the app sets `open` to `false`: a Cancel button of yours calls your own check first. Nor is it asked when the user leaves the page; use SvelteKit's `beforeNavigate` for that.
 - `dismissible={false}` comes first: the overlay does not close, and nothing is asked.
 
+## The browser's Back
+
+On a phone Back is the usual way out, and by itself it leaves the page with the overlay still open. `createBackToClose` makes it close the overlay instead. It works for everything with an `open` prop. Hand it your router's `pushState`:
+
+```svelte
+<script lang="ts">
+    import { pushState } from "$app/navigation";
+    import { page } from "$app/state";
+    import { BottomSheet, Button, createBackToClose } from "zabi-components";
+
+    const sheet = createBackToClose({ push: () => pushState("", { ...page.state }) });
+</script>
+
+<Button onclick={() => (sheet.open = true)}>Filters</Button>
+
+<BottomSheet bind:open={sheet.open} title="Filters">
+    <Button onclick={() => (sheet.open = false)}>Done</Button>
+</BottomSheet>
+```
+
+Opening makes one more entry in the history. Back takes that entry, and any other way to close the overlay takes it off again.
+
+- Call it once for each overlay, while the component starts. An overlay opened over another needs one of its own: Back then closes the top one first. That goes for a ConfirmDialog too.
+- Open the overlay from a press. A browser may pass over an entry that was made without one, and Back then leaves the page.
+- Back cannot be refused: a browser lets the next Back leave the page when an entry is put back without a press. So `onbeforeclose` is not asked, and `onclose` is not called; `sheet.open` is `false`. Keep what was typed in the page's own state, and clear it in `onclose` or when it is saved, not whenever the overlay is closed.
+- To go to another page from the overlay, `await sheet.close()` and then `goto()`. Without the wait, the step back stops the navigation.
+- A plain link in the overlay works too, and its entry stays behind: one Back more on the way back. Do not set `open` to `false` in the click handler of the link, for the same reason. An overlay in a layout, which stays through a navigation, is closed in `afterNavigate`.
+- Do not put `data-sveltekit-replacestate` on a link in the overlay, and do not call `goto()` with its replace option while it is open. SvelteKit takes the new page for a part of the one before it, and Back then changes the address and not the page.
+- Forward, or a reload while the overlay is open, shows the page with the overlay closed, and Back is needed once more there.
+- Do not read `open` from `page.state`. `invalidate()` empties it, and the overlay would close when the page's data is read again. Do not call `history.pushState` yourself: SvelteKit then shows the wrong page after Back.
+- SvelteKit 3 writes once in development that `pushState` has a newer form. It works all the same. Before SvelteKit 2.12, take the state from `$app/stores`: `get(page).state`.
+
 ## What the library already does
 
 - Focus moves into the overlay when it opens, stays inside while it is open and returns to the control that opened it. `initialFocus` takes a CSS selector for the control that should take focus first, and `returnFocus` says where focus goes on close when the opener is the wrong place (see below).

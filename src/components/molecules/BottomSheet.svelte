@@ -78,7 +78,10 @@
         // `onclose` is also a DOM event handler; ours carries a reason instead.
         "class" | "title" | "onclose" | "onkeydown"
     > & {
-        /** Whether it is open. Bindable. */
+        /**
+         * Whether it is open. Bindable. The browser's Back leaves the page
+         * with the sheet open; `createBackToClose` makes it close the sheet.
+         */
         open?: boolean;
         /**
          * Heading of the sheet, and its accessible name. With an empty one

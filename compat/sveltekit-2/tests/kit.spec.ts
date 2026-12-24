@@ -8,6 +8,7 @@ import { gotoHydrated, markDocument, sameDocument, scrollLock, waitForHydration,
  *   Pagination with `href` on SvelteKit's navigation, the cases of playwright/pagination.spec.ts in the main
  *   repository that are about navigation and focus (they run there on SvelteKit 3);
  *   an overlay that is open when the app navigates;
+ *   createBackToClose with the router's pushState: Back, every other way to close, and links;
  *   the fields in a form with a form action, with and without `use:enhance`, and `focusFirstInvalid` after
  *   an action that fails;
  *   CommandPalette opened by its button and by its shortcut, narrowed by typing, and a command run;
@@ -237,6 +238,98 @@ test.describe("an overlay that is open when the app navigates", () => {
         await expect(page.getByTestId("overlay-next")).toBeVisible();
         await expect(page.getByRole("dialog")).toHaveCount(0);
         await expect.poll(() => scrollLock(page)).toEqual({ attribute: null, overflow: "", computed: "visible" });
+    });
+});
+
+test.describe("createBackToClose with SvelteKit's pushState", () => {
+    const sheet = (page: Page) => page.getByTestId("back-sheet");
+    const from = (page: Page) => page.getByTestId("back-from");
+
+    // The page before the one with the overlay: where a Back too many ends.
+    test.beforeEach(async ({ page }) => {
+        await gotoHydrated(page, "/kit/back/next?from=start");
+        await page.getByTestId("back-to-page").click();
+        await expect(page.getByTestId("back-page")).toBeVisible();
+        await markDocument(page);
+    });
+
+    async function open(page: Page) {
+        await page.getByTestId("open-back-sheet").click();
+        await expect(sheet(page)).toBeVisible();
+        await page.waitForTimeout(100);
+    }
+
+    /** Closed, on the page, and one more Back is the page before it. */
+    async function expectNothingLeft(page: Page) {
+        await expect(page.getByTestId("back-page")).toBeVisible();
+        await expect(page.getByRole("dialog")).toHaveCount(0);
+        await page.waitForTimeout(100);
+        await page.goBack();
+        await expect(from(page)).toHaveText("start");
+        await expect(page.getByTestId("back-page")).toHaveCount(0);
+        expect(await sameDocument(page), "by the router").toBe(true);
+    }
+
+    test("Back closes the sheet and stays on the page, scrolled as it was", async ({ page }, info) => {
+        const watched = await watch(page, "/kit/back");
+        await page.getByTestId("open-back-sheet").scrollIntoViewIfNeeded();
+        const scrolled = await page.evaluate(() => window.scrollY);
+        await open(page);
+        await page.goBack();
+        await expect(sheet(page)).toHaveCount(0);
+        expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+        await expect(page.getByTestId("open-back-sheet")).toBeFocused();
+        await expectNothingLeft(page);
+        watched.expectClean(info);
+    });
+
+    test("closed with Escape or the close button, the entry is taken off", async ({ page }) => {
+        await open(page);
+        await page.keyboard.press("Escape");
+        await expect(sheet(page)).toHaveCount(0);
+        await open(page);
+        await sheet(page).getByRole("button", { name: "Close" }).click();
+        await expectNothingLeft(page);
+    });
+
+    test("nested: Back closes the dialog and then the sheet", async ({ page }) => {
+        await open(page);
+        await page.getByTestId("open-back-nested").click();
+        await expect(page.getByTestId("back-nested")).toBeVisible();
+        await page.waitForTimeout(100);
+        await page.goBack();
+        await expect(page.getByTestId("back-nested")).toHaveCount(0);
+        await expect(sheet(page)).toBeVisible();
+        await page.goBack();
+        await expectNothingLeft(page);
+    });
+
+    test("invalidateAll() while it is open leaves it open, and Back closes it", async ({ page }) => {
+        await open(page);
+        await page.getByTestId("back-invalidate").click();
+        await page.waitForTimeout(200);
+        await expect(sheet(page)).toBeVisible();
+        await page.goBack();
+        await expectNothingLeft(page);
+    });
+
+    test("close() and then goto(): the navigation is made", async ({ page }) => {
+        await open(page);
+        await page.getByTestId("back-goto").click();
+        await expect(from(page)).toHaveText("goto");
+        await page.goBack();
+        await expectNothingLeft(page);
+    });
+
+    test("a link: the next page, and the entry costs one more Back", async ({ page }) => {
+        await open(page);
+        await page.getByTestId("back-link").click();
+        await expect(from(page)).toHaveText("link");
+        await page.goBack();
+        await expect(page.getByTestId("back-page")).toBeVisible();
+        await expect(sheet(page)).toHaveCount(0);
+        await page.goBack();
+        await expectNothingLeft(page);
     });
 });
 
