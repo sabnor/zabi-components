@@ -126,6 +126,64 @@
         <Heading level={2} size={1} text="A name in a late font" fit data-testid="font" />
     </div>
 
+    <div data-box="child-transition" style="inline-size: 300px">
+        <Heading level={2} size={1} fit data-testid="child-transition"><a href="#x" class="transition-all duration-300">{name}</a></Heading>
+    </div>
+
+    <div data-box="restless" style="inline-size: 300px">
+        <Heading level={2} size={1} fit data-testid="restless"><span class="inline-block">{name}</span></Heading>
+    </div>
+
+    <div data-box="feedback" style="inline-size: 300px">
+        <Heading level={2} size={1} text={name} fit data-testid="feedback" />
+    </div>
+
+    {#snippet iconAndName()}
+        <svg class="h-6 w-6 shrink-0" aria-hidden="true"><rect width="24" height="24" /></svg>
+        <span>Alexandra Lindqvist</span>
+    {/snippet}
+    <div data-box="icon-flex" style="inline-size: 300px">
+        <Heading level={2} size={1} fit class="flex items-center gap-2" data-testid="icon-flex">{@render iconAndName()}</Heading>
+    </div>
+    <div data-box="icon-flex-plain" style="inline-size: 300px">
+        <Heading level={2} size={1} class="flex items-center gap-2" data-testid="icon-flex-plain">{@render iconAndName()}</Heading>
+    </div>
+
+    <div data-box="sr-only" style="inline-size: 300px">
+        <Heading level={2} size={1} fit data-testid="sr-only">Bo Ek<span class="sr-only">, opens the whole profile in a new window</span></Heading>
+    </div>
+
+    <div data-box="badge" style="inline-size: 120px">
+        <Heading level={2} size={1} fit class="relative" data-testid="badge">Bo Ek<span class="absolute -end-6 top-0 text-xs">New</span></Heading>
+    </div>
+
+    <div data-box="nested" style="inline-size: 300px">
+        <Heading level={2} size={1} fit data-testid="nested">By <Text as="span" size="lg" fit>{name}</Text></Heading>
+    </div>
+
+    <div data-box="rotated" style="inline-size: 300px; transform: rotate(3deg)">
+        <Heading level={2} size={1} text={name} fit data-testid="rotated" />
+    </div>
+
+    <div data-box="own-before" style="inline-size: 300px">
+        <Heading level={2} size={1} text="Alexandra Lindqvist" fit class="before:content-['No._']" data-testid="own-before" />
+    </div>
+
+    <div data-box="own-after" style="inline-size: 300px">
+        <Heading level={2} size={1} text="Alexandra Lindqvist" fit class="after:content-['_(verified)']" data-testid="own-after" />
+    </div>
+
+    <div data-box="inline-styles" style="inline-size: 300px">
+        <Heading
+            level={2}
+            size={1}
+            text={name}
+            fit
+            style="overflow-x: clip; transition-property: opacity; transition-duration: 0.3s; white-space-collapse: preserve"
+            data-testid="inline-styles"
+        />
+    </div>
+
     <!-- A box that scrolls when the text wraps, so its scrollbar comes and goes with the size. -->
     <div data-box="scroller" class="h-14 overflow-auto" style="inline-size: 300px">
         <Heading level={2} size={1} text={name} fit data-testid="scroller" />

@@ -25,19 +25,39 @@ export const FIT_FLOOR_REM = 0.75;
 /**
  * `whitespace-normal` undoes a `nowrap` from a parent. It has no specificity,
  * so `truncate` on the element itself still cuts at the smallest size.
+ *
+ * `data-fitted` is on a stepped-down element (`keep` with the `::before`).
+ * The others are there only while it is measured, and are classes so that the
+ * app's inline styles are never touched:
+ *
+ * - `data-fitting`: no transitions, inside it as well. One on the size would
+ *   be measured half-way.
+ * - `data-fit-line`: on one line, in a box that keeps its size so nothing
+ *   around it moves. `whole` lets that box grow to the text.
+ * - `data-fit-static`: for a `relative` element, so a badge positioned in it
+ *   is not counted as text that sticks out.
  */
-export const fitTextClasses =
-    "[overflow-wrap:anywhere] [:where(&)]:whitespace-normal data-fitted:text-[length:var(--zabi-fit-size)]! data-fitted:leading-[var(--zabi-fit-leading)]! data-fitted:before:grid data-fitted:before:grid-cols-[minmax(0,var(--zabi-fit-width))]";
+export const fitTextClasses = [
+    "[overflow-wrap:anywhere] [:where(&)]:whitespace-normal",
+    "data-fitted:text-[length:var(--zabi-fit-size)]! data-fitted:leading-[var(--zabi-fit-leading)]!",
+    "data-[fitted=keep]:before:grid data-[fitted=keep]:before:grid-cols-[minmax(0,var(--zabi-fit-keep))]",
+    "data-fitting:transition-none! data-fitting:**:transition-none!",
+    "data-fit-line:whitespace-nowrap! data-fit-line:overflow-hidden! data-fit-line:w-(--zabi-fit-w)! data-fit-line:h-(--zabi-fit-h)!",
+    "data-[fit-line=whole]:min-w-max! data-fit-static:static!",
+].join(" ");
 
 /** An inline box has no width of its own to fit in. */
 export const fitInlineClasses = "inline-block";
 
 /** Room left at the end of a stepped-down line, against rounding (px). */
-const SLACK = 0.5;
+const SLACK = 1;
 /** Widths closer than this are the same width (px): layout works in 1/64. */
 const SAME = 0.02;
 /** Tries before the smallest size is used: one is the rule, more only when part of the content does not scale. */
 const TRIES = 4;
+/** How often one width may come back, with no pause this long (ms), before it is a loop and not a resize. */
+const REPEATS = 3;
+const PAUSE = 200;
 
 /**
  * The next size to try, from the widths measured so far (newest last). With
@@ -64,26 +84,13 @@ interface Fit {
     /** The content box after the last fit: a report of the same box is our own change. */
     width: number;
     height: number;
+    /** The widths reported since the last pause or change from outside, and how often. */
+    seen: Map<number, number>;
+    seenAt: number;
 }
 
-interface Pass {
-    fit: Fit;
-    restore: (() => void)[];
-    room: number;
-    /** Border box over content box, across. */
-    edges: number;
-    /** Border box height, for telling a scale from a rotation. */
-    tall: number;
-    leading: string;
-    rootSize: number;
-    floor: number;
-    fullWidth: number;
-    measured: { size: number; width: number }[];
-    /** px, or undefined for the full size. */
-    size: number | undefined;
-    done: boolean;
-}
-
+const MEASURING = ["data-fitting", "data-fit-line", "data-fit-static"];
+const NAMES = ["size", "leading", "keep", "w", "h"] as const;
 const fits = new Map<Element, Fit>();
 let boxes: ResizeObserver | undefined;
 let viewportWidth = 0;
@@ -91,139 +98,119 @@ let frame = 0;
 
 const px = (value: string) => Number.parseFloat(value) || 0;
 
-/** The content box in layout pixels, which no transform touches, and what is around it. */
+/** The content box in layout pixels, which no transform touches. */
 function boxOf(style: CSSStyleDeclaration) {
     const across = px(style.paddingLeft) + px(style.paddingRight) + px(style.borderLeftWidth) + px(style.borderRightWidth);
     const down = px(style.paddingTop) + px(style.paddingBottom) + px(style.borderTopWidth) + px(style.borderBottomWidth);
     const inner = style.boxSizing === "border-box" ? 1 : 0;
-    return { width: px(style.width) - inner * across, height: px(style.height) - inner * down, across, down };
+    return { width: px(style.width) - inner * across, height: px(style.height) - inner * down };
 }
 
-/** Sets a style over everything else and gives back the one that was there. */
-function hold(node: HTMLElement, name: string, value: string): () => void {
-    const before = node.style.getPropertyValue(name);
-    const priority = node.style.getPropertyPriority(name);
-    node.style.setProperty(name, value, "important");
-    return () => {
-        if (before) node.style.setProperty(name, before, priority);
-        else node.style.removeProperty(name);
-    };
-}
-
-/** The width of the text on its one line, in layout pixels. */
-function lineWidth({ fit: { node }, room, edges, tall }: Pass): number {
-    const outer = node.getBoundingClientRect();
-    const scale = outer.width / (room + edges);
-    // A dialog that is scaling in is measured through its scale.
-    if (scale > 0.01 && Math.abs(outer.height / tall - scale) < 0.01) {
-        const range = document.createRange();
-        range.selectNodeContents(node);
-        const width = range.getBoundingClientRect().width;
-        return Math.abs(scale - 1) < 0.0002 ? width : width / scale;
-    }
-    // Rotated, or scaled to nothing: whole pixels are what there is.
-    const over = node.scrollWidth - node.clientWidth;
-    return over > 0 ? room + over + SLACK : room;
-}
+const set = (node: HTMLElement, name: (typeof NAMES)[number], value: string) => node.style.setProperty(`--zabi-fit-${name}`, value);
 
 function clear(node: HTMLElement): void {
     node.removeAttribute("data-fitted");
-    for (const name of ["size", "leading", "width"]) node.style.removeProperty(`--zabi-fit-${name}`);
-}
-
-function apply(pass: Pass): void {
-    const { node } = pass.fit;
-    if (pass.size === undefined) return;
-    // In rem, so a new text size in the browser reaches a stepped-down text as well.
-    node.style.setProperty("--zabi-fit-size", `${pass.size / pass.rootSize}rem`);
-    node.style.setProperty("--zabi-fit-leading", pass.leading);
-    node.style.setProperty("--zabi-fit-width", `${pass.fullWidth}px`);
-    node.setAttribute("data-fitted", "");
+    for (const name of NAMES) node.style.removeProperty(`--zabi-fit-${name}`);
 }
 
 /** Fits every element in `batch`, all writes before all reads in each step. */
 function fitAll(batch: Fit[]): void {
+    try {
+        measure(batch);
+    } finally {
+        for (const { node, words } of batch) {
+            for (const name of MEASURING) node.removeAttribute(name);
+            words.takeRecords();
+        }
+    }
+}
+
+function measure(batch: Fit[]): void {
     // 1. The full size, free to wrap: how much room there is.
-    const holds = batch.map(({ node }) => {
-        // A transition on the size would be measured half-way.
-        const restore = hold(node, "transition", "none");
+    for (const { node } of batch) {
+        node.setAttribute("data-fitting", "");
         clear(node);
-        return restore;
-    });
+    }
     const rootSize = px(getComputedStyle(document.documentElement).fontSize) || 16;
-    const passes: Pass[] = [];
-    for (const fit of batch) {
+    const passes = batch.flatMap((fit) => {
         const style = getComputedStyle(fit.node);
-        const box = boxOf(style);
+        const { width: room } = boxOf(style);
         // Not shown, or no box of its own: it is reported again when it has one.
-        if (!(box.width > 0) || !style.writingMode.startsWith("horizontal")) continue;
-        const full = px(style.fontSize);
-        const pass: Pass = {
-            fit,
-            restore: [],
-            room: box.width,
-            edges: box.across,
-            tall: box.height + box.down,
-            leading: style.lineHeight.endsWith("px") ? String(px(style.lineHeight) / full) : style.lineHeight,
-            rootSize,
-            floor: FIT_FLOOR_REM * rootSize,
-            fullWidth: 0,
-            measured: [{ size: full, width: 0 }],
-            size: undefined,
-            done: full <= FIT_FLOOR_REM * rootSize,
-        };
+        if (!(room > 0) || !style.writingMode.startsWith("horizontal")) return [];
         fit.stale = false;
-        passes.push(pass);
-    }
-
-    // 2. On one line, in a box that keeps its size so nothing around it moves
-    // (a page that got shorter for a moment would lose its scroll position).
-    let open = passes.filter((pass) => !pass.done);
-    const frozen = open.map((pass) => {
-        const { width, height } = getComputedStyle(pass.fit.node);
-        return { pass, width, height };
+        const size = px(style.fontSize);
+        return {
+            fit,
+            room,
+            floor: FIT_FLOOR_REM * rootSize,
+            // Whether `::before` is free, and an empty one takes no place of its own.
+            canKeep: !/flex|grid/.test(style.display) && getComputedStyle(fit.node, "::before").content === "none",
+            measured: [{ size, width: 0 }],
+            leading: style.lineHeight.endsWith("px") ? String(px(style.lineHeight) / size) : style.lineHeight,
+            w: style.width,
+            h: style.height,
+            relative: style.position === "relative",
+        };
     });
-    for (const { pass, width, height } of frozen) {
-        const { node } = pass.fit;
-        pass.restore.push(
-            hold(node, "white-space", "nowrap"),
-            hold(node, "overflow", "hidden"),
-            hold(node, "width", width),
-            hold(node, "height", height),
-        );
-    }
-    for (const pass of open) {
-        pass.fullWidth = pass.measured[0].width = lineWidth(pass);
-        pass.done = pass.fullWidth <= pass.room + SAME;
-    }
 
-    // 3. Down until it fits.
-    open = open.filter((pass) => !pass.done);
-    for (let tries = 1; open.length > 0; tries += 1) {
-        for (const pass of open) {
-            pass.size = tries < TRIES ? nextFitSize(pass.measured, pass.room - SLACK, pass.floor) : pass.floor;
-            apply(pass);
+    // 2. On one line, at the full size and then down until it fits. The box
+    // keeps its height: a page that got shorter for a moment would lose its
+    // scroll position.
+    let open = passes.filter(({ measured, floor }) => measured[0].size > floor);
+    for (const { fit, leading, w, h, relative } of open) {
+        fit.node.toggleAttribute("data-fit-static", relative);
+        set(fit.node, "leading", leading);
+        set(fit.node, "w", w);
+        set(fit.node, "h", h);
+    }
+    for (let tries = 0; open.length > 0; tries += 1) {
+        for (const { fit, measured, room, floor } of open) {
+            fit.node.setAttribute("data-fit-line", "");
+            if (tries === 0) continue;
+            const size = tries < TRIES ? nextFitSize(measured, room - SLACK, floor) : floor;
+            measured.push({ size, width: 0 });
+            // In rem, so a new text size in the browser reaches a stepped-down text as well.
+            set(fit.node, "size", `${size / rootSize}rem`);
+            fit.node.setAttribute("data-fitted", "");
         }
         // Nothing to check at the smallest size: it wraps there if it has to.
-        open = open.filter((pass) => pass.size! > pass.floor);
-        for (const pass of open) {
-            const width = lineWidth(pass);
-            pass.measured.push({ size: pass.size!, width });
-            pass.done = width <= pass.room - SLACK / 2;
-        }
-        open = open.filter((pass) => !pass.done);
+        open = open.filter(({ measured, floor }) => measured[measured.length - 1].size > floor);
+        // What sticks out, in whole pixels. Where nothing does, the exact
+        // width: it is less than a pixel over the box, if at all.
+        const over = open.map(({ fit: { node } }) => node.scrollWidth - node.clientWidth);
+        open.forEach(({ fit }, i) => over[i] > 0 || fit.node.setAttribute("data-fit-line", "whole"));
+        open = open.filter(({ fit, measured, room }, i) => {
+            const width = over[i] > 0 ? room + over[i] : boxOf(getComputedStyle(fit.node)).width;
+            measured[measured.length - 1].width = width;
+            // Kept for the parent: the width at the full size.
+            if (tries === 0) set(fit.node, "keep", `${width}px`);
+            return width > room + SAME;
+        });
     }
 
-    // 4. Let go, and note the box this gave.
-    for (const { restore } of passes) for (const undo of restore) undo();
-    for (const { fit } of passes) {
-        const box = boxOf(getComputedStyle(fit.node));
-        fit.width = box.width;
-        fit.height = box.height;
+    // 3. Let go, and note the box this gave. The read also settles the size
+    // before the transitions are back.
+    for (const { fit, canKeep } of passes) {
+        fit.node.removeAttribute("data-fit-line");
+        if (!fit.node.hasAttribute("data-fitted")) clear(fit.node);
+        else if (canKeep) fit.node.setAttribute("data-fitted", "keep");
     }
-    // Only now: the read above settled the size, so there is nothing to animate.
-    for (const undo of holds) undo();
-    for (const { words } of batch) words.takeRecords();
+    for (const { fit } of passes) Object.assign(fit, boxOf(getComputedStyle(fit.node)));
+}
+
+/**
+ * Whether this report is one of a loop: something in the text that never
+ * rests, or a parent that answers each size with another width. A narrower
+ * box gets a few more tries, so it is the smaller size that is left.
+ */
+function circling(fit: Fit, width: number): boolean {
+    const now = performance.now();
+    if (now - fit.seenAt > PAUSE) fit.seen.clear();
+    fit.seenAt = now;
+    const key = Math.round(width * 10);
+    const times = (fit.seen.get(key) ?? 0) + 1;
+    fit.seen.set(key, times);
+    return times > (width < fit.width - SAME ? 2 * REPEATS : REPEATS);
 }
 
 const same = (a: number, b: number) => Math.abs(a - b) <= SAME;
@@ -244,6 +231,7 @@ function onBoxes(entries: ResizeObserverEntry[]): void {
     for (const { target, contentRect } of entries) {
         const fit = fits.get(target);
         if (!fit || (!fit.stale && same(contentRect.width, fit.width) && same(contentRect.height, fit.height))) continue;
+        if (!fit.stale && circling(fit, contentRect.width)) continue;
         if (!fit.stale && contentRect.width >= fit.width - SAME && contentRect.height <= fit.height + SAME) {
             // More room only: the line is still whole, so it can wait a frame.
             fit.stale = true;
@@ -277,6 +265,7 @@ function onBoxes(entries: ResizeObserverEntry[]): void {
 function refit(which: Iterable<Fit>): void {
     for (const fit of which) {
         fit.stale = true;
+        fit.seen.clear();
         boxes?.unobserve(fit.node);
         boxes?.observe(fit.node);
     }
@@ -308,6 +297,8 @@ export function fitText(node: HTMLElement): (() => void) | void {
         stale: true,
         width: 0,
         height: 0,
+        seen: new Map(),
+        seenAt: 0,
     };
     fits.set(node, fit);
     fit.words.observe(node, {
@@ -319,12 +310,6 @@ export function fitText(node: HTMLElement): (() => void) | void {
     });
     // Before the first paint, for all that were mounted together.
     refit([fit]);
-    if (document.fonts?.status === "loading") {
-        void document.fonts.ready.then(() => {
-            if (fits.get(node) === fit) refit([fit]);
-        });
-    }
-
     return () => {
         fit.words.disconnect();
         boxes?.unobserve(node);
