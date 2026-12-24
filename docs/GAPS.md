@@ -6,16 +6,6 @@ This repository is public: name the component and the need, not the app, its cus
 
 ## To do
 
-G26 to G32: reported 2026-12-24 by an app on 9.1.0 that is used mostly on a phone, read in `main` at `85b512e5` and the held 10.0.0 branch at `1a44793e`. All seven are open in both.
-
-- [ ] **G26 BottomSheet and Modal:** let the app stop a close, such as `onbeforeclose` that may return `false`. `onclose` runs when it has closed, so what was typed in a form is lost before the app can ask or keep it
-- [ ] **G27 BottomSheet and Modal:** add a way for the browser's Back to close the overlay. On a phone Back is the usual way out, and now it leaves the page with the sheet still open
-- [ ] **G28 StickyActionBar:** let it stand above a `BottomTabBar` that is fixed without an `AppShell`. It sticks to the bottom of the screen, under the tab bar
-- [ ] **G29 BottomTabBar:** let the theme's radius reach the pill of the active tab and the tab itself (`rounded-pill`, `rounded-[20px]`). A theme with square corners gets two round shapes in the bar
-- [ ] **G30 BottomSheet:** add a way to turn off only the swipe down, for a long form. `dismissible={false}` turns off Escape, the backdrop and the close button too
-- [ ] **G31 AppBar:** add a visible label for the back control. `backLabel` is only its accessible name, so the arrow does not show where it leads
-- [ ] **G32 ListItem:** add a flush variant with no side padding, for a list that lines up with the text of the page
-
 G33 to G39: found 2026-12-24 when an app on 9.1.0 was tried on the 10.0.0 branch at `1a44793`. None is a fault that has to be fixed before 10.0.0.
 
 - [ ] **G33 SortableList:** ignore a press on a move button for a moment after the order has changed. The rows change places at once, so a second tap in the same spot moves the neighbour and undoes the first move
@@ -34,7 +24,7 @@ G42 to G46: reported 2026-12-24 by two apps on 9.1.0 and read in the 10.0.0 bran
 - [ ] **G45 Chip:** a way to show progress along the edge while something loads for that chip. A wrapper does it today
 - [ ] **G46 Chip:** let a long label wrap to a second line, with a height that grows. It is cut with an ellipsis, and the whole label is only in its `title`, which a touch screen does not show: at 200% text a person who sees loses the end of it
 
-G1 to G16 were reported 2026-12-22 and G17 to G25 2026-12-24, by two apps on 9.1.0. All are under Done.
+G1 to G16 were reported 2026-12-22 and G17 to G32, G40, G41 and G47 2026-12-24, by apps on 9.1.0. All are under Done.
 
 ## Done
 
@@ -63,6 +53,15 @@ G1 to G16 were reported 2026-12-22 and G17 to G25 2026-12-24, by two apps on 9.1
 - [x] **G23 QrCode:** a component of its own, with the encoder in the package (10.0.0)
 - [x] **G24 CopyButton:** a component of its own, which also says when copying failed (10.0.0)
 - [x] **G25 StickyActionBar:** `shortScreen="scroll"` lets go on a short, wide screen (10.0.0)
+- [x] **G26 BottomSheet, Modal, SlideUp and Drawer:** `onbeforeclose` can stop a close, at once or with a promise (10.0.0)
+- [x] **G27 `createBackToClose`:** the browser's Back closes an overlay (10.0.0)
+- [x] **G28 StickyActionBar:** `aboveTabBar` stands on a tab bar that is fixed without an AppShell (10.0.0)
+- [x] **G29 BottomTabBar:** two CSS properties for the corners of the pill and the tab (10.0.0)
+- [x] **G30 BottomSheet and Modal:** `swipeToClose={false}` turns off only the swipe down (10.0.0)
+- [x] **G31 AppBar:** `backText` beside the back arrow (10.0.0)
+- [x] **G32 List and ListItem:** `flush`, in line with the text of the page (10.0.0)
+- [x] **G40 ConfirmDialog:** `confirmVariant` (10.0.0)
+- [x] **G41 StickyActionBar:** a scroll with the keyboard up does not change the page's height (10.0.0)
 
 ## Details
 

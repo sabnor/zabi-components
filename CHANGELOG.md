@@ -379,6 +379,9 @@ component looks, so they are made in 10.0.
 
 ### Fixed
 
+- **StickyActionBar**: with the on-screen keyboard up on an iPhone, the page could jump for every character typed
+  (`docs/GAPS.md` G41). The bar's margin followed the scroll position and so changed the page's height; it now follows
+  the keyboard's height only. Reproduced with a simulated keyboard, not yet tried on a device.
 - **Dropdown**: a trigger that is loading or `aria-disabled` no longer opens the menu with Enter, Space or an arrow
   key.
 - **A ticked Checkbox with a `name` and no `value` is posted as `on`**, as a native checkbox and Toggle are. It
@@ -681,6 +684,24 @@ component looks, so they are made in 10.0.
   move starts and "moved" is not announced yet. The row state has `busy`, `held` (true on every row while any move
   waits, for the `unavailable` of a button of your own) and `moveTo(index)` for such a button, as in "Move to first".
   A refused move gives focus back to the button that was pressed. A `SortableListStrings` object typed in full needs the new key.
+- **BottomSheet, Modal, SlideUp and Drawer: `onbeforeclose`** (`docs/GAPS.md` G26) can stop a close, so that a form
+  is not lost before the app has asked. Return `false`, or a promise that gives `false`, and it stays open; focus stays
+  where it was and a swipe springs back. While a promise is pending, further requests to close are ignored. It is not
+  asked when the app sets `open` to `false` itself.
+- **`createBackToClose`** (`docs/GAPS.md` G27): the browser's Back closes an overlay instead of leaving the page. Hand
+  in your router's `pushState`; `onback` is called when Back closed it. Back cannot be refused, so `onbeforeclose` is
+  not asked. Wait for `close()` before you refresh data or navigate. The guide on overlays has the order and the limits.
+- **BottomSheet, and Modal as a sheet: `swipeToClose={false}`** (`docs/GAPS.md` G30) turns off only the swipe down.
+  Escape, the backdrop, the close button and dragging between `snapPoints` stay.
+- **ConfirmDialog: `confirmVariant`** (`docs/GAPS.md` G40) sets the look of the confirm button, for a question where
+  staying is the prominent choice.
+- **StickyActionBar: `aboveTabBar`** (`docs/GAPS.md` G28) stands on a BottomTabBar that is fixed without an AppShell,
+  and follows it when it hides or appears.
+- **BottomTabBar: `--zabi-tabbar-pill-radius` and `--zabi-tabbar-radius`** (`docs/GAPS.md` G29) set the corners of the
+  active pill and of the tab. Without them nothing changes.
+- **AppBar: `backText`** (`docs/GAPS.md` G31) shows words beside the back arrow, such as the page it leads to. The
+  control's name starts with them.
+- **List and ListItem: `flush`** (`docs/GAPS.md` G32) lines the rows and the dividers up with the text of the page.
 - **Heading and Text: `fit`** (`docs/GAPS.md` G22) steps the text down until it is on one line, for a name that should
   not wrap or be cut. It follows the container's width, new text and late fonts, and never makes the text larger. It
   goes no lower than 0.75rem; a text that does not fit there wraps. With `flex` or `grid`
