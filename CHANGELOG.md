@@ -661,6 +661,9 @@ component looks, so they are made in 10.0.
   announced ("Alpha, move not saved, now at position 1 of 4"). While a promise is pending the row is busy, no other
   move starts and "moved" is not announced yet. The row state has `busy`, and `moveTo(index)` for a button of the
   row's own, such as "Move to first".
+- **Heading and Text: `fit`** (`docs/GAPS.md` G22) steps the text down until it is on one line, for a name that should
+  not wrap or be cut. It follows the container's width, new text and late fonts, and never makes the text larger. It
+  goes no lower than 0.75rem; a text that does not fit there wraps.
 - **Alert `live="always"`** (`docs/GAPS.md` G21) keeps its live region in the page while `open` is `false`, empty and
   taking no room, so the words are put into a region that was already there. The region is an element around the
   alert, and takes the `role` and `aria-live` given to the component. `true` and `false` are as before.
