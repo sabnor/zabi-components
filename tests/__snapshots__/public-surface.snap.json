@@ -196,6 +196,7 @@
       "target",
       "text",
       "type",
+      "unavailable",
       "variant"
     ],
     "Calendar": [
@@ -676,6 +677,7 @@
       "target",
       "tone",
       "type",
+      "unavailable",
       "variant"
     ],
     "ImageUpload": [

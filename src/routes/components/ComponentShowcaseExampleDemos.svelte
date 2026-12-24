@@ -323,6 +323,13 @@
                         <IconButton variant="danger" disabled label="Remove">
                             <Heart />
                         </IconButton>
+                        <IconButton
+                            variant="outline"
+                            unavailable
+                            label="Favorite, not right now"
+                        >
+                            <Heart />
+                        </IconButton>
                     </div>
                     <div class="flex flex-wrap gap-4 items-end">
                         <div class="flex flex-col items-center gap-1">

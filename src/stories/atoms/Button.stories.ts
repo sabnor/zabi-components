@@ -69,6 +69,14 @@ export const Disabled: Story = {
     }
 };
 
+/** Looks disabled and ignores a press, but keeps focus and its Tab stop. */
+export const Unavailable: Story = {
+    args: {
+        unavailable: true,
+        text: 'Button'
+    }
+};
+
 export const Outline: Story = {
     args: {
         variant: 'outline',
@@ -155,7 +163,7 @@ export const DisabledLink: Story = {
     parameters: {
         docs: {
             description: {
-                story: 'A link cannot be disabled, so while disabled or loading it has no href, is aria-disabled, is not a Tab stop and does nothing when pressed.'
+                story: 'A link cannot be disabled, so while disabled it has no href, is aria-disabled, is not a Tab stop and does nothing when pressed. While loading or unavailable it is the same, but stays a Tab stop.'
             }
         }
     }

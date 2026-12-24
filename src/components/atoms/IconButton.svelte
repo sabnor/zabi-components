@@ -20,8 +20,8 @@
         /**
          * Where the link goes. Makes this an `<a>` that looks the same;
          * without it, it is a `<button>`. A link cannot be disabled: while
-         * `disabled` or `loading` it has no `href`, is `aria-disabled` and
-         * does nothing when pressed. A link is not
+         * `disabled`, `loading` or `unavailable` it has no `href`, is
+         * `aria-disabled` and does nothing when pressed. A link is not
          * a toggle: `pressed` is ignored.
          */
         href?: string;
@@ -57,6 +57,19 @@
          */
         pressed?: boolean;
         loading?: boolean;
+        /**
+         * Cannot be used for a moment, without the spinner. It looks as
+         * `disabled` does and a press does nothing (no `onclick`, no toggle,
+         * no submit or reset, no link followed), but it keeps focus and
+         * stays a Tab stop, as `aria-disabled`. Use it where the button may
+         * have focus when it turns (another player's turn, a limit that is
+         * reached), and where a tooltip or a description on it says why. Use
+         * `disabled` for a button nobody has to find, and `loading` while
+         * its own action runs: both win over this. The press is stopped by
+         * script, so a submit button still submits before the page has
+         * hydrated.
+         */
+        unavailable?: boolean;
         /** Required for icon-only usage (no visible text). */
         label?: string;
         /**
@@ -83,6 +96,7 @@
         pressed = $bindable(),
         disabled = false,
         loading = false,
+        unavailable = false,
         type,
         href,
         label = "",
@@ -95,7 +109,7 @@
         ...restProps
     }: Props = $props();
 
-    const isDisabled = $derived(!!disabled || loading);
+    const isDisabled = $derived(!!disabled || loading || unavailable);
 
     /** A count is drawn only for a positive number, and not while loading. */
     const hasCount = $derived(typeof count === "number" && count > 0);
@@ -113,30 +127,30 @@
         );
     });
     /**
-     * Loading without `disabled`: unavailable, and still where focus is.
+     * Loading or `unavailable`, without `disabled`: it cannot be pressed, and is still where focus is.
      *
      * `disabled` on a button, or no `href` on a link, makes the element
      * unfocusable, and the browser then drops focus on `<body>`: whoever
      * pressed Save with the keyboard was at the top of the page when the
-     * save came back. So a loading control says it the ARIA way
-     * (`aria-disabled`, `aria-busy`), stays a Tab stop, and swallows the
+     * save came back. So such a control says it the ARIA way
+     * (`aria-disabled`, and `aria-busy` while loading), stays a Tab stop, and swallows the
      * press. `disabled` is the platform's: out of the Tab order.
      */
-    const isBusy = $derived(loading && !disabled);
+    const isHeld = $derived((loading || unavailable) && !disabled);
     const isLink = $derived(href !== undefined && href !== null);
     const isToggle = $derived(pressed !== undefined && !isLink);
 
     /**
-     * A loading link has no `href`, so it is a Tab stop only by `tabindex`.
+     * A held link has no `href`, so it is a Tab stop only by `tabindex`.
      * The browser takes focus from an element the moment it stops being
      * focusable, so the two attributes must never both be missing: the
      * `tabindex` goes on before the `href` comes off (their order in the
-     * markup), and when loading ends it stays until the `href` is back, one
+     * markup), and when that ends it stays until the `href` is back, one
      * update longer.
      */
     let keepsTabStop = $state(false);
     $effect.pre(() => {
-        if (isBusy) {
+        if (isHeld) {
             keepsTabStop = true;
         } else if (untrack(() => keepsTabStop)) {
             void tick().then(() => (keepsTabStop = false));
@@ -156,9 +170,9 @@
     function handleClick(
         event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement },
     ) {
-        // A loading button is not `disabled`, so the press reaches it: it
+        // A held button is not `disabled`, so the press reaches it: it
         // ends here, toggles nothing and submits nothing.
-        if (isBusy) {
+        if (isHeld) {
             event.preventDefault();
             event.stopPropagation();
             return;
@@ -193,6 +207,9 @@
 
     const disabledClass =
         "disabled:bg-action-disabled disabled:text-action-disabled-text disabled:border-transparent disabled:bg-none disabled:inset-shadow-none disabled:shadow-none disabled:cursor-not-allowed disabled:active:scale-100";
+
+    /** Forced colours: the browser greys a `disabled` button by itself, and nothing else. */
+    const FORCED_DISABLED = "forced-colors:text-[color:GrayText]! forced-colors:border-[color:GrayText]";
 
     const isDangerTone = $derived(
         tone === "danger" && (variant === "ghost" || variant === "outline"),
@@ -244,9 +261,10 @@
      * outline, not a ring: `.focus-ring` owns `box-shadow`, and an outline also
      * survives forced-colors mode.
      */
+    const PRESSED_OUTLINE = "outline-2 -outline-offset-2 outline-current";
     const pressedClass = $derived.by(() => {
         if (!pressed) return "";
-        const outline = "outline-2 -outline-offset-2 outline-current";
+        const outline = PRESSED_OUTLINE;
         if (isDangerTone) {
             return `bg-action-danger-subtle hover:bg-action-danger-subtle-hover active:bg-action-danger-subtle-active ${outline}`;
         }
@@ -276,13 +294,18 @@
         const base =
             "inline-flex focus-ring items-center justify-center rounded-control shrink-0 transition-colors duration-(--duration-base) cursor-pointer select-none";
         // `disabled:` does not match an `<a>`: a disabled link wears the
-        // disabled pair itself, in place of its variant. So does a loading
+        // disabled pair itself, in place of its variant. So does a held
         // button, which is not `:disabled` (it keeps focus): with the
         // variant's classes left out, none of its hover or pressed fills can
         // show. The box is a fixed square, so the border changes no size.
+        // The transparent border is seen in forced colours only. There a
+        // `disabled` button has one when it is an outline, and so does this.
+        const edge = !isLink && !loading && variant !== "outline" ? "" : "border border-transparent";
+        // On is still on while it cannot be pressed, as on a disabled toggle.
+        const stillOn = isToggle && pressed && !loading ? PRESSED_OUTLINE : "";
         const state =
-            isDisabled && (isLink || isBusy)
-                ? "bg-(--color-action-disabled) text-action-disabled-text border border-transparent cursor-not-allowed"
+            isDisabled && (isLink || isHeld)
+                ? `bg-(--color-action-disabled) text-action-disabled-text ${edge} cursor-not-allowed ${FORCED_DISABLED} ${stillOn}`
                 : `${variantClass} ${isLink ? "" : pressedClass} ${disabledClass}`;
         // Relative only for the badge: it is placed against the button's own box.
         return cn(`${base} ${showCount ? "relative " : ""}${sizeClass.box} ${state} ${className}`);
@@ -324,10 +347,10 @@
 {/snippet}
 
 {#if isLink}
-    <!-- A loading link is given its Tab stop back, so focus stays on it:
+    <!-- A held link is given its Tab stop back, so focus stays on it:
     `tabindex` is written before `href` is taken away, in that order. -->
     <a
-        tabindex={isBusy || keepsTabStop ? 0 : undefined}
+        tabindex={isHeld || keepsTabStop ? 0 : undefined}
         href={isDisabled ? undefined : href}
         class={buttonClasses}
         role={isDisabled ? "link" : undefined}
@@ -344,7 +367,7 @@
         type={type ?? "button"}
         class={buttonClasses}
         disabled={!!disabled}
-        aria-disabled={isBusy ? "true" : undefined}
+        aria-disabled={isHeld ? "true" : undefined}
         aria-busy={loading ? "true" : undefined}
         aria-pressed={pressed}
         onclick={handleClick}

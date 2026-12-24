@@ -63,14 +63,31 @@ export const doc: ComponentDoc = makeDoc({
             demoId: demoId("Button", "long"),
             code: `<Button size="lg" fullWidth>Email me a sign-in link</Button>`,
         },
+        {
+            title: "Unavailable for a moment",
+            description:
+                "unavailable looks as disabled does and ignores a press, but the button keeps focus and its place in the Tab order, so a tooltip on it can say why.",
+            demoId: demoId("Button", "unavailable"),
+            code: `<script lang="ts">
+  import { Button, Toggle, Tooltip } from "zabi-components";
+
+  let ready = $state(false);
+</script>
+
+<Toggle label="Everyone is here" bind:checked={ready} />
+<Tooltip content={ready ? "" : "Waiting for the other players"}>
+  <Button unavailable={!ready} onclick={start}>Start the game</Button>
+</Tooltip>`,
+        },
     ],
-    variantsStates: ["primary", "secondary", "outline", "ghost", "link", "danger", "accent", "disabled"],
+    variantsStates: ["primary", "secondary", "outline", "ghost", "link", "danger", "accent", "disabled", "unavailable"],
     props,
     guidelines: {
         whenToUse: [
             "Use for actions that change state (submit, save, delete, open dialog).",
             "Prefer one primary button per view to keep the main action obvious.",
             "Use size lg (48px) for the main action on a phone. sm and md are 44px tall on a touch screen and 32 and 40px with a mouse.",
+            "Use unavailable for a button that cannot be used right now and may have focus when that changes, or whose tooltip says why. Use disabled for one nobody has to find, and loading while its own action runs.",
         ],
         whenToAvoid: [
             "Avoid a button with an onclick that navigates — pass `href`, and it is a link.",
