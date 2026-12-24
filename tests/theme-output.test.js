@@ -253,6 +253,8 @@ test('dark is published under .dark, [data-theme="dark"] and an opt-in [data-the
     root.walkRules((rule) => {
       // The page's rules; what a `.zabi-theme-scope` sets is checked in tests/theme-scope.test.ts.
       if (rule.selector.includes('.zabi-theme-scope')) return;
+      // QrCode's own class: light for that one image, not for the page.
+      if (rule.selector === String.raw`:where(.\[color-scheme\:only_light\])`) return;
       if (rule.some((node) => node.type === 'decl' && node.prop === 'color-scheme')) {
         order.push(`${rule.selectors.map((s) => s.trim()).join(', ')} = ${schemeOf(rule).join('/')}`);
       }
