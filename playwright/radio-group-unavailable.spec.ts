@@ -48,6 +48,29 @@ for (const kind of ["list", "tile"]) {
         await expect(radios.first()).toBeFocused();
     });
 
+    test(`${kind}: the group is one Tab stop from the option, whichever side the choice is on`, async ({ page }) => {
+        await gotoHydrated(page, LAB);
+        const radios = page.getByTestId(kind).getByRole("radio");
+        const inGroup = () => page.getByTestId(kind).evaluate((el) => el.contains(document.activeElement));
+        // The choice is before it: Shift+Tab leaves.
+        await radios.first().focus();
+        await page.keyboard.press("ArrowDown");
+        await expect(radios.nth(1)).toBeFocused();
+        await page.keyboard.press("Shift+Tab");
+        expect(await inGroup()).toBe(false);
+        await page.keyboard.press("Tab");
+        await expect(radios.first()).toBeFocused();
+        // The choice is after it: Tab leaves.
+        await page.keyboard.press("ArrowUp");
+        await expect(radios.nth(3)).toBeChecked();
+        await page.keyboard.press("ArrowUp");
+        await expect(radios.nth(1)).toBeFocused();
+        await page.keyboard.press("Tab");
+        expect(await inGroup()).toBe(false);
+        await page.keyboard.press("Shift+Tab");
+        await expect(radios.nth(3)).toBeFocused();
+    });
+
     test(`${kind}: hover changes nothing, and the reason is not dimmed`, async ({ page }) => {
         await gotoHydrated(page, LAB);
         const row = page.getByTestId(kind).locator("label").nth(1);

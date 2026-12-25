@@ -173,8 +173,17 @@
         if (isOptionHeld(option)) event.preventDefault();
     }
 
+    /**
+     * The held option that has focus. It is the Tab stop of the group while
+     * it has: with the chosen one as a second, Tab went there instead of
+     * leaving the group.
+     */
+    let focusedValue = $state<string>();
+    const heldFocus = $derived(options.find((o) => o.value === focusedValue && isOptionHeld(o))?.value);
+
     function tabIndexFor(option: RadioGroupOption): number {
         if (isOptionDisabled(option)) return -1;
+        if (heldFocus !== undefined) return option.value === heldFocus ? 0 : -1;
         if (
             value !== undefined &&
             value !== "" &&
@@ -364,6 +373,8 @@
                         disabled={optionDisabled}
                         aria-disabled={held ? "true" : undefined}
                         onclick={(event) => handleOptionClick(event, option)}
+                        onfocus={() => (focusedValue = option.value)}
+                        onblur={() => (focusedValue = undefined)}
                         tabindex={tabIndexFor(option)}
                         aria-describedby={descriptionId}
                         required={nativeRequired}
@@ -390,6 +401,8 @@
                             disabled={optionDisabled}
                             aria-disabled={held ? "true" : undefined}
                             onclick={(event) => handleOptionClick(event, option)}
+                            onfocus={() => (focusedValue = option.value)}
+                            onblur={() => (focusedValue = undefined)}
                             tabindex={tabIndexFor(option)}
                             aria-describedby={descriptionId}
                             required={nativeRequired}

@@ -44,6 +44,39 @@ test.describe("ConfirmDialog buttons", () => {
         await open(page, 360);
         expect(await boxes(page, "Long")).toEqual(stacked);
     });
+    test("loading does not move them under each other, or back", async ({ page }) => {
+        await open(page, 360);
+        await page.getByRole("button", { name: "Saving", exact: true }).click();
+        const panel = page.getByRole("alertdialog");
+        await expect(panel).toBeVisible();
+        const read = () =>
+            panel.evaluate((el) => {
+                const footer = el.querySelector("footer")!;
+                const [first, second] = [...footer.querySelectorAll("button")].map((b) => b.getBoundingClientRect());
+                return { sameRow: second.top < first.bottom, inside: first.left >= el.getBoundingClientRect().left };
+            });
+        let tight = 0;
+        for (let width = 280; width <= 360; width += 4) {
+            await page.setViewportSize({ width, height: 800 });
+            const before = await read();
+            await page.keyboard.press("F2");
+            await expect(panel.locator("[aria-busy=true]")).toBeVisible();
+            expect(await read(), `${width}px`).toEqual({ ...before, inside: true });
+            const room = await panel.evaluate((el) => {
+                const footer = el.querySelector("footer")!;
+                footer.style.flexWrap = "wrap";
+                const [first, second] = [...footer.querySelectorAll("button")].map((b) => b.getBoundingClientRect());
+                footer.style.flexWrap = "";
+                return second.top < first.bottom;
+            });
+            if (before.sameRow && !room) tight++;
+            await page.keyboard.press("F2");
+            await expect(panel.locator("[aria-busy=true]")).toHaveCount(0);
+            expect(await read(), `${width}px, after`).toEqual(before);
+        }
+        // The widths where the spinner does not fit are among them.
+        expect(tight).toBeGreaterThan(0);
+    });
     test("text at 200% stacks them", async ({ page }) => {
         await open(page, 360, 200);
         expect(await boxes(page, "Long")).toEqual(stacked);

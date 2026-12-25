@@ -10,11 +10,14 @@
         `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="${fill}"/></svg>`)}`;
     const photos = ["teal", "peru", "slateblue"].map((fill) => ({ id: fill, src: picture(fill), alt: fill, width: 200, height: 200 }));
 
+    let saving = $state(false);
+    let busy = $state(false);
     let short = $state(false);
     let long = $state(false);
     let on = $state(true);
 </script>
 
+<svelte:window onkeydown={(event) => { if (event.key === "F2") busy = !busy; }} />
 <svelte:head><title>Gap states, continued</title></svelte:head>
 
 <main class="flex flex-col gap-6 p-4">
@@ -29,6 +32,20 @@
         cancelLabel="Keep the project"
         confirmLabel="Delete the project and files"
         variant="danger"
+    />
+
+    <!-- Side by side on a narrow phone, with less room left than the spinner takes. -->
+    <Button text="Saving" onclick={() => (saving = true)} />
+    <ConfirmDialog
+        bind:open={saving}
+        title="Save this?"
+        cancelLabel="Keep editing"
+        confirmLabel="Save changes"
+        loading={busy}
+        onconfirm={() => {
+            busy = true;
+            return false;
+        }}
     />
 
     <div data-testid="flush">

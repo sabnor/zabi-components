@@ -163,6 +163,24 @@
      */
     const STACKS = "*:*:[&:is(footer)]:flex-wrap";
 
+    /**
+     * Side by side as loading began, they stay so: the spinner makes the
+     * confirm button wider, and a button that moves under a finger is worse
+     * than a label on two lines. Read before the page is updated.
+     */
+    let staysInRow = $state(false);
+    $effect.pre(() => {
+        if (!busy || !open) {
+            staysInRow = false;
+            return;
+        }
+        const panel = untrack(() => bodyElement)?.closest('[role="alertdialog"]');
+        const cancelButton = panel?.querySelector<HTMLElement>("[data-confirm-dialog-cancel]");
+        const confirmButton = panel?.querySelector<HTMLElement>("[data-confirm-dialog-confirm]");
+        staysInRow =
+            !!cancelButton && !!confirmButton && confirmButton.offsetTop < cancelButton.offsetTop + cancelButton.offsetHeight;
+    });
+
     function cancel(reason: ConfirmDialogCancelReason) {
         if (busy) return;
         open = false;
@@ -267,7 +285,7 @@
         if (reason !== "swipe") oncancel?.({ reason });
     }}
     data-testid={dataTestId}
-    class={cn("outline-none", STACKS, className)}
+    class={cn("outline-none", !staysInRow && STACKS, className)}
     aria-describedby={messageId}
     data-variant={variant}
 >
