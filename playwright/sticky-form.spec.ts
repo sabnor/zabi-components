@@ -378,3 +378,62 @@ test.describe("StickyActionBar above a tab bar that is fixed without an AppShell
         await expect(sheet).toBeVisible();
     });
 });
+
+test.describe("what a field that takes focus leaves where it is", () => {
+    /** 60px of the field, or all of a tall one, reach under the bar; everything else of the page is as it was. */
+    const place = (page: Page, kind: "tall" | "panel" | "nested" | "quiet") =>
+        page.evaluate((which) => {
+            const edge = document.querySelector("[role='group'][aria-label='Form']")!.getBoundingClientRect().top;
+            const field = document.createElement("textarea");
+            field.id = "added";
+            const from = document.createElement("button");
+            from.id = "from";
+            const tall = which === "tall" || which === "nested";
+            field.style.cssText = `display:block;width:300px;height:${tall ? 580 : 120}px;padding:8px`;
+            const holder = document.createElement("div");
+            const start = tall ? 250 : edge - 60;
+            holder.style.cssText = `position:${which === "panel" ? "fixed" : "absolute"};left:0;top:${start}px`;
+            if (which === "nested") holder.style.cssText += `;height:${edge - start - 20}px;overflow:auto`;
+            holder.append(field);
+            from.style.cssText = "position:fixed;top:0;left:0";
+            document.body.prepend(from, holder);
+        }, kind);
+    /**
+     * What the page's scripts scroll from now on. Not where the page ends up: this WebKit
+     * now and then scrolls to such a field by itself, `preventScroll` or not, with no script in it.
+     */
+    const watchScrolling = (page: Page) =>
+        page.evaluate(() => {
+            const native = Object.getOwnPropertyDescriptor(Element.prototype, "scrollTop")!;
+            const written: number[] = [];
+            Object.assign(window, { written });
+            Object.defineProperty(Element.prototype, "scrollTop", {
+                configurable: true,
+                get: native.get,
+                set(this: Element, top: number) {
+                    written.push(top);
+                    native.set!.call(this, top);
+                },
+            });
+        });
+
+    for (const [kind, name] of [
+        ["tall", "a field taller than the room above the bar"],
+        ["panel", "a field in a panel that is fixed over the page"],
+        ["nested", "a field in a scrolling box that ends above the bar"],
+        ["quiet", "a field given focus with preventScroll"],
+    ] as const) {
+        test(name, async ({ page }) => {
+            await gotoHydrated(page, LAB);
+            await page.evaluate(() => window.scrollTo(0, 0));
+            await place(page, kind);
+            await page.locator("#from").focus();
+            await watchScrolling(page);
+            if (kind === "quiet") await page.evaluate(() => document.querySelector<HTMLElement>("#added")!.focus({ preventScroll: true }));
+            else await page.keyboard.press("Tab");
+            await expect(page.locator("#added")).toBeFocused();
+            await page.waitForTimeout(300);
+            expect(await page.evaluate(() => (window as unknown as { written: number[] }).written)).toEqual([]);
+        });
+    }
+});

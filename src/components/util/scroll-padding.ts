@@ -26,45 +26,55 @@ function apply(container: HTMLElement, reservation: Reservation): void {
     container.style.scrollPaddingBottom = `${largest}px`;
 }
 
+/** Whether `container` is what scrolls `field`: no other box does, and nothing on the way is fixed over the page. */
+function scrollsIn(field: HTMLElement, container: HTMLElement): boolean {
+    for (let node: HTMLElement | null = field; node && node !== container; node = node.parentElement) {
+        const { position, overflowY } = getComputedStyle(node);
+        if (position === "fixed") return false;
+        if (node !== field && node !== document.body && (overflowY === "auto" || overflowY === "scroll")) return false;
+    }
+    return true;
+}
+
 /**
  * WebKit brings the line of the caret into view when a text field takes focus,
- * not the field: its lower edge, and most of a textarea, stay under what lies
- * over the box. This scrolls the rest of the field clear, never past its own
- * top. A field that was pressed is left where it is, as it is elsewhere, and so
- * is one that is wholly covered: whoever gave it focus asked for no scrolling.
+ * not the field: its lower edge stays under what lies over the box. This
+ * scrolls the rest of it clear. Only where the browser has scrolled to the
+ * field, or Tab went to it: anything else (a press, `preventScroll`) asked for
+ * no scrolling. A field taller than half the free space is left alone: what
+ * lies over the top of the box is not known here, and the caret could go under it.
  */
 function revealWholeField(container: HTMLElement): () => void {
     if (!isWebKit()) return () => {};
-    let pressed: EventTarget | null = null;
+    let tabbed = false;
     let frame = 0;
-    const onpointerdown = (event: Event) => (pressed = event.target);
-    const onkeydown = () => (pressed = null);
+    const onkeydown = (event: KeyboardEvent) => (tabbed = event.key === "Tab");
+    const onpointerdown = () => (tabbed = false);
     const onfocusin = (event: Event) => {
         const field = event.target as HTMLElement;
+        const byTab = tabbed;
+        const from = container.scrollTop;
+        tabbed = false;
         cancelAnimationFrame(frame);
-        if (!typingPossible()) return;
-        if (pressed instanceof Node && (field.contains(pressed) || (field as HTMLInputElement).labels?.[0]?.contains(pressed))) return;
+        if (!typingPossible() || !scrollsIn(field, container)) return;
         const reveal = () => {
-            if (document.activeElement !== field) return;
-            const page = container === document.documentElement;
-            const box = page ? 0 : container.getBoundingClientRect().top + container.clientTop;
-            const style = getComputedStyle(container);
-            const edge = box + container.clientHeight - (parseFloat(style.scrollPaddingBottom) || 0);
-            const { top, bottom } = field.getBoundingClientRect();
-            if (top >= edge || bottom <= edge) return;
-            const room = top - box - (parseFloat(style.scrollPaddingTop) || 0);
-            if (room > 0) container.scrollTop += Math.ceil(Math.min(bottom - edge, room));
+            if (document.activeElement !== field || (!byTab && container.scrollTop === from)) return;
+            const start = container === document.documentElement ? 0 : container.getBoundingClientRect().top + container.clientTop;
+            const free = container.clientHeight - (parseFloat(getComputedStyle(container).scrollPaddingBottom) || 0);
+            const { top, bottom, height } = field.getBoundingClientRect();
+            const edge = start + free;
+            if (top < edge && bottom > edge && height <= free / 2) container.scrollTop += Math.ceil(bottom - edge);
         };
         // Its own scrolling comes with the next frame.
         frame = requestAnimationFrame(() => (frame = requestAnimationFrame(reveal)));
     };
-    document.addEventListener("pointerdown", onpointerdown, true);
     document.addEventListener("keydown", onkeydown, true);
+    document.addEventListener("pointerdown", onpointerdown, true);
     container.addEventListener("focusin", onfocusin);
     return () => {
         cancelAnimationFrame(frame);
-        document.removeEventListener("pointerdown", onpointerdown, true);
         document.removeEventListener("keydown", onkeydown, true);
+        document.removeEventListener("pointerdown", onpointerdown, true);
         container.removeEventListener("focusin", onfocusin);
     };
 }
