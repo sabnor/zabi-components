@@ -337,12 +337,14 @@
      * A held option is dimmed part by part, so the description, with the
      * reason, stays readable. It has none of the hover and pressed looks: the
      * row leaves out `group`, which those of the radio hang on.
+     * The dimming makes a layer of the radio and one of the text after it, so the
+     * radio is lifted on touch for its 44px area to stay on top.
      */
     /** The picture of `optionVisual`: the child of the row that is hidden from assistive technology. */
     const HELD_VISUAL = "*:aria-hidden:opacity-50";
     const HELD_ROW = optionLabelWrapperClasses.split(" ").filter((name) => name !== "group").join(" ") + ` option-held cursor-not-allowed ${HELD_VISUAL}`;
     const HELD_TILE = tileClasses.split(" ").filter((name) => !/:(hover|active):|^cursor-/.test(name)).join(" ") + ` cursor-not-allowed ${HELD_VISUAL}`;
-    const HELD_RADIO = "opacity-50 forced-colors:opacity-100 forced-colors:border-[color:GrayText]!";
+    const HELD_RADIO = "opacity-50 pointer-coarse:z-10 forced-colors:opacity-100 forced-colors:border-[color:GrayText]!";
     const HELD_LABEL = "opacity-50 forced-colors:opacity-100 forced-colors:text-[color:GrayText]!";
     const tileGridClasses = "tile-grid grid gap-3";
     const rowTile = $derived(tile && tileLayout === "row");
