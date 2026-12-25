@@ -139,6 +139,34 @@ describe("announce", () => {
         again.leave();
     });
 
+    it("keeps the order when the first has to wait again for the page's region", () => {
+        const panel = dialog();
+        const overlay = joinOverlayStack(panel);
+        announce("first");
+        overlay.leave();
+        vi.advanceTimersByTime(20);
+        announce("second");
+        vi.advanceTimersByTime(20);
+        announce("third", { assertive: true });
+        const page = (politeness: string) => words(document.querySelector(`body > [data-zabi-announce="${politeness}"]`));
+        for (let time = 0; time < 600; time += 10) {
+            vi.advanceTimersByTime(10);
+            if (page("polite").includes("second")) expect(page("polite")).toEqual(["first", "second"]);
+            if (page("assertive").length > 0) expect(page("polite")).toEqual(["first", "second"]);
+        }
+        expect(page("polite")).toEqual(["first", "second"]);
+        expect(page("assertive")).toEqual(["third"]);
+    });
+
+    it("does not wait for a message whose timer was dropped, whatever the clock said then", async () => {
+        vi.setSystemTime(new Date("2040-01-01"));
+        vi.advanceTimersByTime(3_600_000);
+        announce("dropped");
+        vi.useRealTimers();
+        announce("next");
+        await vi.waitFor(() => expect(words(region())).toEqual(["next"]));
+    });
+
     it("goes to the page when the same handler closed the modal, which is still sliding out", () => {
         const panel = dialog();
         const overlay = joinOverlayStack(panel);
