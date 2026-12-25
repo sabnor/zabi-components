@@ -1,8 +1,24 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+/** A browser on a machine without a graphics driver may have no WebGL2, which the map library draws with. */
+const needsWebGL = async (page: Page) =>
+    test.skip(!(await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"))), "No WebGL2 in this browser here.");
+
+test("without WebGL the status is library-error", async ({ page }) => {
+    await page.addInitScript(() => {
+        const real = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+            return kind.startsWith("webgl") ? null : (real as (...args: unknown[]) => unknown).call(this, kind, ...rest);
+        } as typeof real;
+    });
+    await page.goto("/chaos-lab/map-lines");
+    await expect(page.getByTestId("map-lines")).toHaveAttribute("data-status", "library-error");
+});
 
 /** What only the real map library shows: where the map stands once it has fitted markers and lines. */
 test("the map opens on its lines, also over the date line, and later lines do not move it", async ({ page }) => {
     await page.goto("/chaos-lab/map-lines");
+    await needsWebGL(page);
     const at = (name: string) => page.getByTestId(`at-${name}`);
     await expect(at("lines")).toHaveText(/^18\.05 59\.33 1\d\./);
     await expect(at("both")).toHaveText(/^18\.15 59\.33 9\./);
@@ -26,6 +42,7 @@ test("the map opens on its lines, also over the date line, and later lines do no
 
 test("the first lines of an empty map leave it where a wheel, a drag or the app has put it", async ({ page }) => {
     await page.goto("/chaos-lab/map-lines");
+    await needsWebGL(page);
     const at = (name: string) => page.getByTestId(`at-${name}`);
     const isReady = (name: string) => expect(page.getByTestId(`ready-${name}`)).toHaveText("ready");
     // By script, so that the pointer stays where it is.
