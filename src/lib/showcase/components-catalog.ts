@@ -3016,11 +3016,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "fit",
-                        type: "boolean | { keepLineHeight?: boolean }",
+                        type: "boolean | { min?: string; lines?: number; keepLineHeight?: boolean }",
                         required: false,
                         defaultValue: "false",
                         description:
-                            "Steps the text down until it fits on one line, and follows the width it has, new text and late fonts. The size it has without fit (fluid included) is the largest. It goes no lower than 0.75rem: text that is still too wide there wraps, or is cut with truncate or line-clamp-* in class. The line height shrinks with the text; { keepLineHeight: true } keeps it while the text is on one line, for a name in a row with a fixed line height. It needs a set line height: normal still shrinks with the text. A font that a script adds or removes after it has loaded is followed once the script calls document.fonts.dispatchEvent(new Event('loadingdone')). A custom property changed on something inside the text is not measured. The server renders the full size.",
+                            "Steps the text down until it fits on one line, and follows the width it has, new text and late fonts. The size it has without fit (fluid included) is the largest. It goes no lower than 0.75rem: text that is still too wide there wraps, or is cut with truncate or line-clamp-* in class. The line height shrinks with the text; { keepLineHeight: true } keeps it while the text is on one line, or on at most lines of them, for a name in a row with a fixed line height. It needs a set line height: normal still shrinks with the text. { min: '1rem' } sets another smallest size, any CSS length above 0. { lines: 2 } allows up to that many lines: the text gets the largest size at which it takes no more and no word is broken, and wraps on when it takes more at the smallest size. In a table cell with automatic layout, and beside a float, the text can take one line more than asked for, with plain fit too; table-layout: fixed works. A font that a script adds or removes after it has loaded is followed once the script calls document.fonts.dispatchEvent(new Event('loadingdone')). A custom property changed on something inside the text is not measured. The server renders the full size.",
                     },
                 ],
 
@@ -3049,6 +3049,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "Fit with a fixed line height",
                         description: "The text gets smaller and the row stays as tall, with the name in its middle",
                         code: "&lt;Heading level={2} size={1} text={name} fit={{ keepLineHeight: true }} /&gt;",
+                    },
+                    {
+                        title: "Fit on two lines",
+                        description: "The largest size at which a title takes at most two lines, no smaller than 1rem",
+                        code: '&lt;Heading level={2} size={1} text={title} fit={{ min: "1rem", lines: 2 }} /&gt;',
                     },
                     {
                         title: "Motion attachment",
@@ -4244,11 +4249,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "fit",
-                        type: "boolean | { keepLineHeight?: boolean }",
+                        type: "boolean | { min?: string; lines?: number; keepLineHeight?: boolean }",
                         required: false,
                         defaultValue: "false",
                         description:
-                            "Steps the text down until it fits on one line, and follows the width it has, new text and late fonts. size is the largest. It goes no lower than 0.75rem, so xs never changes: text that is still too wide there wraps, or is cut with truncate or line-clamp-* in class. The line height shrinks with the text; { keepLineHeight: true } keeps it while the text is on one line, for a name in a row with a fixed line height. It needs a set line height: normal still shrinks with the text. A font that a script adds or removes after it has loaded is followed once the script calls document.fonts.dispatchEvent(new Event('loadingdone')). A custom property changed on something inside the text is not measured. A span becomes an inline block. The server renders the full size.",
+                            "Steps the text down until it fits on one line, and follows the width it has, new text and late fonts. size is the largest. It goes no lower than 0.75rem, so xs never changes: text that is still too wide there wraps, or is cut with truncate or line-clamp-* in class. The line height shrinks with the text; { keepLineHeight: true } keeps it while the text is on one line, or on at most lines of them, for a name in a row with a fixed line height. It needs a set line height: normal still shrinks with the text. { min: '1rem' } sets another smallest size, any CSS length above 0. { lines: 2 } allows up to that many lines: the text gets the largest size at which it takes no more and no word is broken, and wraps on when it takes more at the smallest size. In a table cell with automatic layout, and beside a float, the text can take one line more than asked for, with plain fit too; table-layout: fixed works. A font that a script adds or removes after it has loaded is followed once the script calls document.fonts.dispatchEvent(new Event('loadingdone')). A custom property changed on something inside the text is not measured. A span becomes an inline block. The server renders the full size.",
                     },
                 ],
                 variants: [],
@@ -4262,6 +4267,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "Fit on one line",
                         description: "A name that should not wrap or be cut steps down to the width it has",
                         code: '<Text size="lg" fit>{name}</Text>',
+                    },
+                    {
+                        title: "Fit on two lines",
+                        description: "The largest size at which a title takes at most two lines, no smaller than 0.875rem",
+                        code: '<Text size="lg" fit={{ min: "0.875rem", lines: 2 }}>{title}</Text>',
                     },
                 ],
             },

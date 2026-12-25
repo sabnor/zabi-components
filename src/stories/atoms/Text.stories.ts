@@ -182,3 +182,18 @@ export const FitWithAFixedLineHeight: Story = {
     },
     render: () => ({ Component: FitTextStory, props: { of: 'text', keepLineHeight: true } }) as any
 };
+
+export const FitOnTwoLines: Story = {
+    parameters: {
+        docs: {
+            description: {
+                story: 'With `fit={{ min: "0.875rem", lines: 2 }}` the text gets the largest size at which it takes at most two lines and no word is broken. In the last box it takes more at 0.875rem, and wraps on.'
+            }
+        }
+    },
+    render: () =>
+        ({
+            Component: FitTextStory,
+            props: { of: 'text', min: '0.875rem', lines: 2, name: 'The history of the Stockholm archipelago ferries' }
+        }) as any
+};
