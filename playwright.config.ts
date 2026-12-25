@@ -5,6 +5,7 @@ const baseURL =
     process.env.PLAYWRIGHT_BASE_URL ?? `http://127.0.0.1:${port}`;
 
 const webkit = process.env.PLAYWRIGHT_WEBKIT === "1";
+const firefox = process.env.PLAYWRIGHT_FIREFOX === "1";
 
 export default defineConfig({
     testDir: "playwright",
@@ -33,7 +34,7 @@ export default defineConfig({
     },
     projects: [
         {
-            // The default run, and the only browser the results in this repository come from.
+            // The default run, and the only browser the accessibility results come from.
             name: "chromium",
             use: { ...devices["Desktop Chrome"] },
             // These pin WebKit themselves and run in the project below.
@@ -43,6 +44,9 @@ export default defineConfig({
         // `npx playwright install webkit`. `--project=webkit` runs it alone. Playwright's
         // WebKit is the engine of Safari, not Safari, and not Safari on a phone.
         ...(webkit ? [{ name: "webkit", use: { ...devices["Desktop Safari"] } }] : []),
+        // The same for Firefox: PLAYWRIGHT_FIREFOX=1, after `npx playwright install firefox`.
+        // In both, tests that drive the browser through CDP fail: only Chromium has it.
+        ...(firefox ? [{ name: "firefox", use: { ...devices["Desktop Firefox"] } }] : []),
     ],
     webServer: {
         command: `npx vite dev --host 127.0.0.1 --port ${port}`,

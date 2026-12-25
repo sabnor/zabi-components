@@ -167,8 +167,8 @@
                         </li>
                         <li>
                             <strong class="font-semibold text-headline">Safari and Firefox.</strong>
-                            The scan ran in Chromium only. The test suite has a WebKit project
-                            (<code class={inlineCode}>PLAYWRIGHT_WEBKIT=1</code>); no result from it is recorded here.
+                            The scan ran in Chromium only. The browser tests were also run in Playwright's builds of WebKit,
+                            the engine of Safari, and of Firefox, on Linux. No component has been tested in Safari itself.
                         </li>
                         <li>
                             <strong class="font-semibold text-headline">What an automated scan cannot see.</strong>

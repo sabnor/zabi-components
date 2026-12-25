@@ -49,6 +49,8 @@ to change the result, record again and commit the file; the `/accessibility` pag
 AXE_RECORD=1 npx playwright test playwright/axe.spec.ts   # write the results file
 npm run sync:keyboard-coverage                             # after adding or renaming a test file
 PLAYWRIGHT_WEBKIT=1 npm run test:e2e                       # also run in WebKit (needs `npx playwright install webkit`)
+PLAYWRIGHT_FIREFOX=1 npm run test:e2e                      # also run in Firefox (needs `npx playwright install firefox`)
+# In both, the tests that use CDP fail with "only available in Chromium".
 ```
 
 The package lists no install scripts. `prepare` used to patch `@lucide/svelte`'s

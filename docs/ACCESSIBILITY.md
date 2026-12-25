@@ -557,7 +557,7 @@ The low-priority recommendations were not re-checked, and the components added s
 3. **Still open:**
    - Screen reader testing: no component has been tested with VoiceOver, TalkBack, NVDA or JAWS
    - Testing on real phones
-   - A run of the browser tests in WebKit and Firefox
+   - Testing in Safari itself: the browser tests were run in Playwright's WebKit and Firefox, on Linux
 
 ## Automated testing
 
@@ -578,8 +578,9 @@ Since 10.0.0 the browser tests include a scan with [axe-core](https://github.com
 - **What it covers.** The examples on each component's page, in Chromium, at 1280 by 720. A state that no example
   shows is not scanned.
 - **What it does not cover.** A scan finds a part of what a person would. It does not tell whether a name makes
-  sense, whether the focus order is logical or how a screen reader reads the page. The run is Chromium only: the
-  Playwright config has a WebKit project (`PLAYWRIGHT_WEBKIT=1`), and no WebKit result has been recorded.
+  sense, whether the focus order is logical or how a screen reader reads the page. The scan is Chromium only. The
+  other browser tests were also run in Playwright's WebKit and Firefox for 10.0 (`PLAYWRIGHT_WEBKIT=1`,
+  `PLAYWRIGHT_FIREFOX=1`), on Linux; that is the engine of Safari, not Safari, and not a phone.
 
 ## Testing Recommendations
 

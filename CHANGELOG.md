@@ -1015,7 +1015,11 @@ component looks, so they are made in 10.0.
   before the label, so axe reads the visible text as "3 Inbox" and reports `label-content-name-mismatch`. The same
   rule is reported for the initials in the avatar of the SidebarFooter account button. Both are on the
   accessibility page as rules left out, with the reasons.
-- The axe scan ran in Chromium only, and no component has been tested with a screen reader or on a real phone.
+- The axe scan ran in Chromium only. The other browser tests were also run in Playwright's WebKit and Firefox, on
+  Linux. No component has been tested in Safari itself, with a screen reader or on a real phone, and no map has been
+  seen drawn in Firefox: the one the tests ran in has no WebGL2.
+- **Table in Firefox**: with the text at 200%, Shift+Tab to a row that is partly in view does not scroll the rest of
+  it into view. Firefox leaves a control it can partly see where it is.
 - **ListItem and MapView are not in the axe scan as components of their own**: neither has a page. ListItem is
   scanned where the List examples draw it.
 - **DateField, DateRangeField and `formatDate`** still use the calendar the locale has by default, so `locale="th"`
