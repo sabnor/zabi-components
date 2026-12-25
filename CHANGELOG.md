@@ -382,6 +382,8 @@ component looks, so they are made in 10.0.
 - **ConfirmDialog** ignores the second tap of a double tap (`docs/GAPS.md` G47). On a phone the confirm button can land
   where the button that opened the dialog was, so a double tap could confirm at once. A press at the same spot is
   ignored until half a second after the dialog is drawn; the keyboard and a press elsewhere work at once.
+- **Dropdown** sets `open` to `false` when it is removed while open, so its menu does not come back with the dialog it
+  was in.
 - **StickyActionBar**: with the on-screen keyboard up on an iPhone, the page could jump for every character typed
   (`docs/GAPS.md` G41). The bar's margin followed the scroll position and so changed the page's height. On a page the
   bar now adds no margin; in a scrolling box the margin follows the keyboard's height only. Reproduced with a simulated keyboard, not yet tried on a device.
