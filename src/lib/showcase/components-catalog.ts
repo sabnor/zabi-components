@@ -5261,7 +5261,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "true",
                         description:
-                            "Whether the alert is a live region of its own (role and aria-atomic). false leaves both off, for a page that speaks the same words from a region it already has. always keeps the region in the page, empty, while open is false: use it with open for an alert that answers something the user did, since a region added together with its text is often not read.",
+                            "Whether the alert is a live region of its own (role and aria-atomic). false leaves both off, for a page that speaks the same words from a region it already has. always keeps the region in the page, empty, while open is false: use it with open for an alert that answers something the user did, since a region added together with its text is often not read. For words that are only read out and not drawn, call announce(message) instead.",
                     },
                     {
                         name: "bordered",

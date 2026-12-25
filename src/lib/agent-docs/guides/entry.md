@@ -15,7 +15,7 @@ All paths are relative to this file, in `node_modules/zabi-components/dist/docs/
 | [guides/getting-started.md](guide:getting-started) | Install, the CSS entry points, with Tailwind or without |
 | [guides/theming.md](guide:theming) | Role tokens, dark mode, the `zabi-theme` generator |
 | [guides/strings.md](guide:strings) | Replacing the built-in English: `ZabiStringsProvider` |
-| [guides/overlays.md](guide:overlays) | Modal, Drawer, sheets and menus: `open`, `onclose`, `onbeforeclose` and the browser's Back |
+| [guides/overlays.md](guide:overlays) | Modal, Drawer, sheets and menus: `open`, `onclose`, `onbeforeclose` and the browser's Back; toasts, and `announce` for a message that is only read out |
 | [guides/forms.md](guide:forms) | Fields, labels, hints, errors, submitting |
 | [guides/form-validation.md](guide:form-validation) | Validating a form: a SvelteKit form action, Superforms with Zod, Valibot in the browser |
 {{migrationRow}}| `catalog.json` | The same component data as one JSON file (shape below) |

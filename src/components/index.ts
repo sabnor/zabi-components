@@ -203,6 +203,7 @@ export type {
     BottomSheetCloseReason,
     BottomSheetSnap,
 } from './util/bottom-sheet.js';
+export { announce } from './util/announce.js';
 export { createBackToClose } from './util/back-to-close.js';
 export type { BackToClose, BackToCloseOptions } from './util/back-to-close.js';
 export { default as StickyActionBar } from './molecules/StickyActionBar.svelte';
