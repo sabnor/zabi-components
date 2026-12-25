@@ -156,6 +156,13 @@
               : "text-info-text",
     );
 
+    /**
+     * The buttons go under each other when they do not fit side by side: a
+     * long label, or enlarged text on a phone, used to be squeezed into a
+     * narrow column of three lines. Cancel stays first, as in the Tab order.
+     */
+    const STACKS = "*:*:[&:is(footer)]:flex-wrap";
+
     function cancel(reason: ConfirmDialogCancelReason) {
         if (busy) return;
         open = false;
@@ -242,6 +249,8 @@
   No `aria-busy` on the panel: assistive technology may hold back changes
   inside a busy element, and the status message below is such a change. The
   confirm button carries `aria-busy` itself.
+
+  `STACKS`: the footer is the Modal's, so its class is set from the panel.
 -->
 <Modal
     bind:open={open}
@@ -258,7 +267,7 @@
         if (reason !== "swipe") oncancel?.({ reason });
     }}
     data-testid={dataTestId}
-    class={cn("outline-none", className)}
+    class={cn("outline-none", STACKS, className)}
     aria-describedby={messageId}
     data-variant={variant}
 >
