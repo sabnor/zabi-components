@@ -364,7 +364,12 @@ test.describe("after hydration", () => {
         await expect(value(page, "segmented")).toHaveText("m");
         await expect(lab(page, "segmented").getByRole("radio", { name: "Medium" })).toBeChecked();
 
-        // And each goes on working after the reset.
+        // And each goes on working after the reset. The number beside the slider too: it is an
+        // `<output>`, whose text a reset replaces in Safari.
+        const slider = lab(page, "slider");
+        await slider.getByRole("slider").press("End");
+        await expect(value(page, "slider")).toHaveText("100");
+        await expect(slider.locator("[data-slider-value]")).toHaveText("100");
         await lab(page, "checkbox").getByRole("checkbox").click();
         await expect(value(page, "checkbox")).toHaveText("true");
         await starTarget(lab(page, "rating-preset"), 4).click();

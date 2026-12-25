@@ -134,8 +134,11 @@
 </script>
 
 {#snippet valueOutput()}
+    <!-- An empty `form` keeps it out of the form around it. A reset replaces the text of an
+         output that is in one (Safari), and the number shown then never moved again. -->
     <output
         for={inputId}
+        form=""
         class={cn(
             "shrink-0 text-sm tabular-nums",
             disabled ? "text-action-disabled-text" : "text-description",
