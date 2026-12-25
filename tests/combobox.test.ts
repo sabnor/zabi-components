@@ -86,6 +86,17 @@ describe("Combobox", () => {
         listenForPickers(() => undefined);
     });
 
+    it("Arrow Down during the first search, after Escape, lets the answer open the list", async () => {
+        const search = vi.fn(() => new Promise<typeof CITIES>((resolve) => setTimeout(() => resolve(CITIES), 500)));
+        render(Combobox, { props: { search, debounce: 10 } });
+        await type(field(), "M");
+        await settle(100);
+        await fireEvent.keyDown(field(), { key: "Escape" });
+        await fireEvent.keyDown(field(), { key: "ArrowDown" });
+        await settle(1000);
+        expect(screen.getAllByRole("option")).toHaveLength(3);
+    });
+
     it("moves with the arrows, wraps, skips disabled, and Enter chooses", async () => {
         const onselect = vi.fn();
         render(Combobox, { props: { search: () => CITIES, onselect, label: "Place" } });

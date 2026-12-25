@@ -217,6 +217,8 @@
         if (event.defaultPrevented) return;
         const hasOptions = items.length > 0;
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            // Asked for again: an answer still on its way may open the list.
+            dismissed = false;
             if (!hasOptions) return;
             event.preventDefault();
             const step = event.key === "ArrowDown" ? 1 : -1;
