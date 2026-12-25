@@ -1203,7 +1203,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     {
                         title: "A row that opens, with actions beside it",
                         description:
-                            "ListItem takes an actions snippet for controls of the row's own: a switch, a remove button. They sit beside the row's link or button, never inside it, so each is its own Tab stop after the row and a press on one does not open the row. Name each for its row.",
+                            "ListItem takes an actions snippet for controls of the row's own: a switch, a remove button. They sit beside the row's link or button, never inside it, so each is its own Tab stop after the row and a press on one does not open the row. Name each for its row. Other attributes of ListItem (id, data-*, aria-*) land on that link or button.",
                         code: `<script lang="ts">
   import { IconButton, ListItem, Toggle } from "zabi-components";
   import Trash2 from "@lucide/svelte/icons/trash-2";
