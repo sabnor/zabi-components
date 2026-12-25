@@ -306,3 +306,18 @@ test.describe("options that are disabled in place, in the four components with r
         });
     }
 });
+
+test("a required option added while the disabled one is chosen: the group stays valid, and is required again after", async ({ page }) => {
+    await gotoHydrated(page, LAB);
+    const form = page.getByTestId("stuck");
+    const valid = () => form.evaluate((element: HTMLFormElement) => element.checkValidity());
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent("lab-more")));
+    await expect(form.locator('input[value="more"]')).toHaveCount(2);
+    expect(await valid()).toBe(true);
+    for (const name of ["chip-plan", "loose-plan"]) {
+        await form.locator(`input[name="${name}"][value="small"]`).focus();
+        await page.keyboard.press("Space");
+        await expect(form.locator(`input[name="${name}"][required]`)).toHaveCount(4);
+    }
+    expect(await valid()).toBe(true);
+});

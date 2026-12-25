@@ -27,6 +27,13 @@
     let chipPlan = $state<string | undefined>("old");
     /** Radios on their own, each with a state of its own. */
     const loosePlans = $state({ old: true, small: false, large: false });
+    /** One more required option, added by the test with a `lab-more` event. */
+    let more = $state(false);
+    $effect(() => {
+        const add = () => (more = true);
+        window.addEventListener("lab-more", add);
+        return () => window.removeEventListener("lab-more", add);
+    });
     let segmentPlan = $state<string | undefined>("old");
     /** The first segment is disabled by the test, with a `lab-segments` event. */
     let closed = $state(false);
@@ -84,11 +91,13 @@
         <button type="button" id="stuck-chips">Chips</button>
         <ChipGroup label="Plan" type="radio" name="chip-plan" required bind:value={chipPlan}>
             {#each plans as plan (plan.value)}<Chip value={plan.value} disabled={plan.disabled}>{plan.label}</Chip>{/each}
+            {#if more}<Chip value="more">More</Chip>{/if}
         </ChipGroup>
         <button type="button" id="stuck-loose">Radios</button>
         <Radio name="loose-plan" value="old" label="Old plan" disabled required bind:checked={loosePlans.old} />
         <Radio name="loose-plan" value="small" label="Small" required bind:checked={loosePlans.small} />
         <Radio name="loose-plan" value="large" label="Large" required bind:checked={loosePlans.large} />
+        {#if more}<Radio name="loose-plan" value="more" label="More" required />{/if}
     </form>
     <button type="button" id="segments-in">In</button>
     <div data-testid="segments">

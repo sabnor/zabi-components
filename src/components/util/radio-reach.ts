@@ -48,15 +48,23 @@ export function leaveRadioGroup(input: HTMLInputElement): () => void {
     const { name } = input;
     forgetFocus(input);
     if (!isWebKit() || !name || !input.checked) return () => {};
-    const others = [...document.querySelectorAll<HTMLInputElement>('input[type="radio"]')].filter(
-        (radio) => radio !== input && radio.name === name && radio.form === input.form,
-    );
-    const required = others.filter((radio) => radio.required);
-    for (const radio of required) radio.required = false;
+    const required: HTMLInputElement[] = [];
+    const release = () => {
+        for (const radio of document.querySelectorAll<HTMLInputElement>('input[type="radio"]:required')) {
+            if (radio === input || radio.name !== name || radio.form !== input.form) continue;
+            radio.required = false;
+            required.push(radio);
+        }
+    };
+    release();
+    // An option may come, or become required, while this one is out of the group.
+    const added = new MutationObserver(release);
+    added.observe(document, { subtree: true, childList: true, attributeFilter: ["required"] });
     input.name = "";
 
     const back = () => {
         document.removeEventListener("change", onchange, true);
+        added.disconnect();
         for (const radio of required.splice(0)) radio.required = true;
         if (input.name === "") input.name = name;
     };
