@@ -1,5 +1,33 @@
 @import "tailwindcss";
 
+/*
+ * 44px targets with a mouse too, where an app asks for it with
+ * data-touch-targets="always" on <html> or on a part of the page (THEMING.md,
+ * "44px controls with a mouse too"). Tailwind's own `pointer-coarse` variant
+ * with a second branch, so every control that grows on a touch screen grows
+ * there by the same classes, and a new one needs nothing more. `:where()` adds
+ * no specificity: a rule wins and loses as it does on a touch screen. The
+ * <style> blocks in the components that ask for a coarse pointer themselves
+ * repeat the selector (tests/touch-targets.test.ts holds them to it).
+ */
+@custom-variant pointer-coarse {
+    @media (pointer: coarse) {
+        @slot;
+    }
+    &:where([data-touch-targets="always"], [data-touch-targets="always"] *) {
+        @slot;
+    }
+}
+
+/* The one touch class that is not about size: a finger cannot drag the corner of a Textarea, a mouse can. */
+@layer utilities {
+    @media (pointer: fine) {
+        .resize-y.pointer-coarse\:resize-none:where([data-touch-targets="always"], [data-touch-targets="always"] *) {
+            resize: vertical;
+        }
+    }
+}
+
 /* Default ring offset was white; keep separation via ring-offset-width only. */
 @layer base {
     :root {

@@ -1,5 +1,7 @@
 import type { Action } from "svelte/action";
 
+import { carryTouchTargets } from "./touch-target.js";
+
 export type SidebarFlyoutAlign = "top" | "bottom";
 
 /** Which trigger inside the flyout root to pin to (when multiple anchors exist). */
@@ -64,6 +66,7 @@ export const fixedSidebarFlyout: Action<
 
     let teleportParent: HTMLElement | null = null;
     let teleportNext: ChildNode | null = null;
+    let dropTouchTargets = () => {};
 
     const onScrollOrResize = (): void => {
         requestAnimationFrame(() => applyPosition());
@@ -75,10 +78,12 @@ export const fixedSidebarFlyout: Action<
         }
         teleportParent = node.parentElement;
         teleportNext = node.nextSibling;
+        dropTouchTargets = carryTouchTargets(node, document.body);
         document.body.appendChild(node);
     }
 
     function restoreFromBody(): void {
+        dropTouchTargets();
         if (
             teleportParent &&
             node.parentElement === document.body

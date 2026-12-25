@@ -460,6 +460,12 @@ one changes nothing, and the value goes with a form. -->
         }
     }
 
+    /* The same with a mouse, where the app asks for it (`data-touch-targets`, THEMING.md). */
+    .segmented:global(:where([data-touch-targets="always"], [data-touch-targets="always"] *)),
+    .segmented[data-size]:global(:where([data-touch-targets="always"], [data-touch-targets="always"] *)) {
+        --zabi-segment-height: 2.75rem;
+    }
+
     .segment {
         position: relative;
         display: flex;

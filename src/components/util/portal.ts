@@ -1,5 +1,7 @@
 import type { Action } from "svelte/action";
 
+import { carryTouchTargets } from "./touch-target.js";
+
 /**
  * Where to render the node: `true` for `document.body`, an element, or a
  * selector. `false` leaves the node where the template put it.
@@ -26,7 +28,7 @@ function resolveTarget(target: PortalTarget): HTMLElement | null {
  *
  * Put it on the single root element of an `{#if}` block. The theme is a `.dark`
  * class on an ancestor, so a node portalled to `body` keeps it only when the
- * class sits on `<html>` or `<body>`.
+ * class sits on `<html>` or `<body>`. `data-touch-targets` is carried along.
  *
  * Usage: `<div use:portal>` or `<div use:portal={enabled}>`.
  */
@@ -37,11 +39,17 @@ export const portal: Action<HTMLElement, PortalTarget | undefined> = (
     const home = node.parentNode;
     const homeNext = node.nextSibling;
 
+    let dropTouchTargets = () => {};
+
     function place(next: PortalTarget) {
         const destination = resolveTarget(next);
         if (destination) {
-            if (node.parentNode !== destination) destination.appendChild(node);
+            if (node.parentNode !== destination) {
+                if (node.parentNode === home) dropTouchTargets = carryTouchTargets(node, destination);
+                destination.appendChild(node);
+            }
         } else if (next === false && home && node.parentNode !== home) {
+            dropTouchTargets();
             // Back to where the template put it, if that place still exists.
             home.insertBefore(
                 node,

@@ -71,6 +71,10 @@ The same function is `createTheme()` from `zabi-components/create-theme`. All op
 
 On `:root`, after the imports: the `--zabi-brand-*`, `--zabi-accent-*` and `--zabi-base-*` ramps (the generator writes these), fonts such as `--font-family-heading`, and the shape, depth and motion tokens listed under "Tokens an app may set" in [THEMING.md](pkg:THEMING.md#tokens-an-app-may-set). Set them on `:root`, not on an element further down: the roles are resolved on the root element.
 
+## Control sizes
+
+`sm`, `md` and `lg` are 32, 40 and 48px tall in every form control, so a row of one size lines up. On a touch screen `sm` and `md` are 44px and every control takes a press across 44 by 44px; that needs nothing from the app. For the same with a mouse, put `data-touch-targets="always"` on `<html>` or on a part of the page. Do not add `min-h-11` to one control after another for that. IconButton `xs` stays 24px either way.
+
 ## Dark mode
 
 Every role has a dark value; there is nothing to write per component. The mode is chosen on `<html>` with `data-theme="light"`, `"dark"` or `"auto"`, or the `dark` class. Tailwind's own `dark:` variant does not read `data-theme`; prefer role classes, which need no variant.

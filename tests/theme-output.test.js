@@ -1095,6 +1095,29 @@ test('G8: Tailwind declares the tokens something uses; theme(static) declares th
   assert.deepEqual([...tokens].filter((name) => !fixed.has(name)), []);
 });
 
+test('data-touch-targets: every pointer-coarse class has a second branch with the same declarations, in each way to import the theme', async () => {
+  const SETTING = /:where\(\[data-touch-targets="?always"?\], ?\[data-touch-targets="?always"?\] \*\)/;
+  const builds = {
+    'theme-only': await appBuild([TAILWIND, ...ONLY]),
+    'theme-core with Button and Toggle': await appBuild([TAILWIND, ...CORE, ...sourceImports(['Button', 'Toggle'])]),
+    css: read('dist/zabi-components.css'),
+  };
+  const body = (node) => node.nodes.map((child) => child.toString().replace(/\s+/g, ' ')).join(';');
+  for (const [name, css] of Object.entries(builds)) {
+    let compared = 0;
+    postcss.parse(css).walkRules((rule) => {
+      if (!/^\.pointer-coarse\\:/.test(rule.selector)) return;
+      const coarse = rule.nodes.filter((node) => node.type === 'atrule' && node.params === '(pointer: coarse)');
+      const always = rule.nodes.filter((node) => node.type === 'rule' && SETTING.test(node.selector));
+      assert.equal(coarse.length, 1, `${name}: ${rule.selector}`);
+      assert.equal(always.length, 1, `${name}: ${rule.selector}`);
+      assert.equal(body(always[0]), body(coarse[0]), `${name}: ${rule.selector}`);
+      compared += 1;
+    });
+    assert.ok(compared >= 10, `${name}: only ${compared} classes compared`);
+  }
+});
+
 /**
  * The sizes in docs/theme-imports.md, "What it saves": each row is built here,
  * minified as a production build is, and has to be within 5% of the figure
@@ -1144,7 +1167,7 @@ test('G8: the sizes in docs/theme-imports.md are the sizes of these builds', asy
   assert.ok(Math.abs((fixed.length - twoRaw) / 1000 - 6) < 1, `theme(static) adds ${fixed.length - twoRaw} bytes`);
   assert.ok(Math.abs((gzipSize(fixed) - twoGzip) / 1000 - 0.8) < 0.3, `theme(static) adds ${gzipSize(fixed) - twoGzip} bytes gzipped`);
 
-  // "Against zabi-components/css (378.1 kB, 42.7 kB gzipped), the file for the 10 components above is 149.0 kB, 21.4 kB gzipped."
+  // "Against zabi-components/css (397.7 kB, 44.9 kB gzipped), the file for the 10 components above is 158.0 kB, 22.6 kB gzipped."
   const sentence = /Against `zabi-components\/css` \(([\d.]+) kB, ([\d.]+) kB gzipped\), the file for the 10 components above is ([\d.]+) kB, ([\d.]+) kB gzipped\./.exec(doc);
   assert.ok(sentence, 'the sentence on zabi-components/css is gone');
   const prebuilt = read('dist/zabi-components.css');

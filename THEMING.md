@@ -1427,6 +1427,7 @@ Written by the app, read by the library:
 |---|---|---|---|
 | `data-theme` | `light`, `dark`, `auto` | The `html` element, or the root of a [themed subtree](#a-themed-subtree) | Chooses the mode. See [Light, dark and auto](#light-dark-and-auto) |
 | `data-materials` | `opaque` | The root, or any ancestor of what it should apply to | Turns the frosted materials under it into opaque surfaces. See [Materials](#materials) |
+| `data-touch-targets` | `always` | The `html` element, or any part of the page | Controls are at least 44px with a mouse too. See [44px controls with a mouse too](#44px-controls-with-a-mouse-too) |
 | `data-zabi-reveal` | `rise`, `fade`, `scale` | Any element | Shows it as it scrolls into view. See [Reveal and entrance](#reveal-and-entrance) |
 | `data-zabi-entrance` | `rise`, `fade`, `scale` | Any element | Shows it once, when it is first drawn |
 | `data-label` | The column's label | A cell of a `Table` with `stacked` | The label drawn next to the cell's value when rows are laid out as pairs |
@@ -1790,6 +1791,50 @@ control is that small, so it sits outside the shared scale, and the check pins
 it separately.
 
 Enforced by `scripts/check-control-geometry.js`.
+
+On a touch screen (`pointer: coarse`) `sm` and `md` are 44px tall in all of
+them, and every other control takes a press across 44 by 44px.
+
+#### 44px controls with a mouse too
+
+With a mouse the sizes are the ones in the table. To have the touch sizes
+there as well, put one attribute on `<html>`, or on the part of the page that
+should have them:
+
+```html
+<html data-touch-targets="always">
+```
+
+Without the attribute nothing changes. It is CSS only, so it holds in the
+server's markup and without JavaScript, with `theme`, `theme-only`,
+`theme-core` and `css` alike.
+
+- **The same controls as on a touch screen, by the same rules.** Button,
+  IconButton, Input, Select and the others at `sm` and `md` grow to 44px
+  together, so a row stays aligned. `lg`, `xl` and `tv` are taller already and
+  stay as they are. Text and side padding do not grow.
+- **A control that keeps its size on a touch screen keeps it here.** The switch
+  of a Toggle and the close button of a Modal or an Alert look the same, and an
+  invisible area of 44 by 44px around them takes the press. The rows around
+  them get the same room as on a touch screen, so those areas do not overlap.
+- **The same exceptions.** IconButton `xs` stays 24px, so use `sm` there, and
+  a link Button is as wide as its text.
+- **A smaller height in `class` does not win**, as on a touch screen:
+  `class="h-8"` on a Button is 44px tall.
+- **Layout that belongs to touch comes with it.** The actions of an ImageUpload
+  are shown at all times instead of on hover. What asks for a real touch screen
+  does not change: Select still opens under its field and not as a sheet, and a
+  Textarea can still be resized by its corner.
+- **Overlays.** On `<html>` it reaches them all. On a part of the page, an
+  overlay opened from that part takes the setting with it to `<body>`, as it is
+  when the overlay opens. A `Toaster` has what is set where it is placed.
+- **Your own `pointer-coarse:` classes follow it too** when your Tailwind build
+  imports a theme file: the theme adds the attribute to that variant. For a
+  class that is about the finger and not about size, write
+  `[@media(pointer:coarse)]:` instead.
+
+For one control only, use `class` instead: `min-h-11` on a Button, `size-11` on
+an IconButton.
 
 ### Materials
 

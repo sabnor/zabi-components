@@ -123,7 +123,11 @@ each control is a full touch target. Nothing changes with a mouse. `sm` and
 `md` therefore look alike on a phone; use `lg` (48px) for the main action
 there.
 
-For 44px with a mouse too, without the larger text of `lg`, set the height with
+For 44px with a mouse too, in every control of the app or of a part of it, put
+`data-touch-targets="always"` on `<html>` or on that part
+([THEMING.md](../THEMING.md#44px-controls-with-a-mouse-too)).
+
+For a single control, without the larger text of `lg`, set the height with
 `class`, which wins over the component's own: `min-h-11` on a Button (it still
 grows when its label wraps), `size-11` on an IconButton and `h-11` on an Input
 that stand in a row with it. The text and the padding stay those of `md`. There

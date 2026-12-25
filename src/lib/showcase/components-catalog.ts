@@ -23,7 +23,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "md",
                         description:
-                            "sm, md, lg, xl or tv: 32, 40, 48, 56 or 96px tall (xl and tv are Button only; tv is for TV screens, tune it with --button-height-tv, --button-text-tv and --button-padding-x-tv). On a touch screen sm and md are 44px tall, so a row of controls still lines up; class=\"min-h-11\" makes them 44px with a mouse too, with the text of md. Use lg or xl for the main action on a phone.",
+                            "sm, md, lg, xl or tv: 32, 40, 48, 56 or 96px tall (xl and tv are Button only; tv is for TV screens, tune it with --button-height-tv, --button-text-tv and --button-padding-x-tv). On a touch screen sm and md are 44px tall, so a row of controls still lines up; class=\"min-h-11\" makes them 44px with a mouse too, with the text of md, and data-touch-targets=\"always\" on <html> does that for every control (THEMING.md, \"44px controls with a mouse too\"). Use lg or xl for the main action on a phone.",
                     },
                     {
                         name: "disabled",

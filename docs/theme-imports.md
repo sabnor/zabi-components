@@ -72,13 +72,13 @@ A production build (minified) of each set of imports, with Tailwind 4.1 and noth
 
 | Imports | CSS | gzip |
 |---|---|---|
-| `theme-only` and `theme-dark-only` | 300.8 kB | 36.2 kB |
-| `theme-core` and `theme-dark-core`, no component | 94.3 kB | 12.8 kB |
-| the same with Heading and Text | 104.4 kB | 14.8 kB |
-| the same with 10 components | 153.3 kB | 22.2 kB |
-| the same with `source/atoms` | 184.8 kB | 26.2 kB |
-| the same with the three layers | 218.6 kB | 31.7 kB |
-| the same with the three layers and `theme-scope` | 298.2 kB | 35.8 kB |
+| `theme-only` and `theme-dark-only` | 305.3 kB | 36.4 kB |
+| `theme-core` and `theme-dark-core`, no component | 94.5 kB | 12.8 kB |
+| the same with Heading and Text | 104.5 kB | 14.9 kB |
+| the same with 10 components | 158.0 kB | 22.6 kB |
+| the same with `source/atoms` | 190.1 kB | 26.6 kB |
+| the same with the three layers | 225.6 kB | 32.3 kB |
+| the same with the three layers and `theme-scope` | 305.2 kB | 36.4 kB |
 
 The 10 components are Button, Input, Text, Heading, Card, Modal, Select, Checkbox, Toast and Tabs. The second row is what every app pays: Tailwind's reset, the tokens in light and dark, and the hand-written class rules, which are not split by component. `theme-scope` costs 80 kB, 4 kB gzipped.
 
@@ -112,7 +112,7 @@ npm install --save-dev tailwindcss @tailwindcss/cli
 npx @tailwindcss/cli -i zabi.css -o static/zabi.css --minify
 ```
 
-`source(none)` keeps Tailwind from scanning your own files. Load `static/zabi.css` in place of `zabi-components/css`, and run the command again after you upgrade the package or change the list. Against `zabi-components/css` (378.1 kB, 42.7 kB gzipped), the file for the 10 components above is 149.0 kB, 21.4 kB gzipped. Two things `css` has that this file does not: the universal scrollbar rules (add `.scrollbar-semantic` where you want them), and the `:where()` wrapping that lets `css` sit beside another Tailwind build.
+`source(none)` keeps Tailwind from scanning your own files. Load `static/zabi.css` in place of `zabi-components/css`, and run the command again after you upgrade the package or change the list. Against `zabi-components/css` (397.7 kB, 44.9 kB gzipped), the file for the 10 components above is 158.0 kB, 22.6 kB gzipped. Two things `css` has that this file does not: the universal scrollbar rules (add `.scrollbar-semantic` where you want them), and the `:where()` wrapping that lets `css` sit beside another Tailwind build.
 
 ## Rebranding
 

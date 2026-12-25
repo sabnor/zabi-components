@@ -321,6 +321,12 @@
         }
     }
 
+    /* The same with a mouse, where the app asks for it (`data-touch-targets`, THEMING.md). */
+    .stepper[data-interactive]:global(:where([data-touch-targets="always"], [data-touch-targets="always"] *)),
+    .stepper[data-links]:global(:where([data-touch-targets="always"], [data-touch-targets="always"] *)) {
+        --zabi-stepper-min-row: 44px;
+    }
+
     /*
      * `auto` turns full where the labels fit, which is 30rem or more, but a
      * container query takes no variable. So the query measures this box,
