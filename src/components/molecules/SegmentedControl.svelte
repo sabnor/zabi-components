@@ -47,6 +47,15 @@
          */
         fullWidth?: boolean;
         /**
+         * On (the default): a label that does not fit its segment wraps onto
+         * a second line. Off: each label stays on one line, which suits a
+         * number and its unit ("30 min"). A segment is then at least as wide
+         * as its label, and the segments that do not fit go to a row below.
+         * Only a label that is wider than the whole control still wraps, so
+         * nothing is cut or runs outside.
+         */
+        wrapLabels?: boolean;
+        /**
          * Name the value is submitted under in a form. Without a name the
          * control is not part of the form around it: it submits nothing and a
          * form reset leaves it alone.
@@ -97,6 +106,7 @@
         "aria-labelledby": ariaLabelledby,
         size = "md",
         fullWidth = true,
+        wrapLabels = true,
         name = "",
         tone = "neutral",
         disabled = false,
@@ -163,7 +173,7 @@
 
     // After the DOM has followed a change of selection, options, size or look.
     $effect(() => {
-        void [options, size, fullWidth, tone, host, value];
+        void [options, size, fullWidth, wrapLabels, tone, host, value];
         measure();
     });
 
@@ -250,6 +260,7 @@ one changes nothing, and the value goes with a form. -->
     data-indicator-motion={indicator && indicatorMotion ? "" : undefined}
     bind:this={host}
     data-full-width={fullWidth ? "" : undefined}
+    data-one-line={wrapLabels ? undefined : ""}
     role="radiogroup"
     aria-label={ariaLabelledby ? undefined : label || ariaLabel}
     aria-labelledby={ariaLabelledby}
@@ -296,7 +307,7 @@ one changes nothing, and the value goes with a form. -->
                 {#if Icon}
                     <span class="flex shrink-0" aria-hidden="true"><Icon size={16} /></span>
                 {/if}
-                <span class="segment-label" lang={option.lang}>{option.label}</span>
+                <span class="segment-label" lang={option.lang} data-label={wrapLabels ? undefined : option.label}>{option.label}</span>
             </span>
         </label>
     {/each}
@@ -378,6 +389,57 @@ one changes nothing, and the value goes with a form. -->
         /* min-width wins over max-width: a short label still gets a 3.5rem segment. */
         min-width: var(--zabi-segment-min);
         max-width: max-content;
+    }
+
+    /*
+     * `wrapLabels={false}`. A segment is never narrower than its label (the
+     * automatic minimum width of a flex item), and the segments that do not
+     * fit wrap to a row below. Full width: they start from the same 3.5rem and
+     * grow alike, so they are equally wide unless a label needs more than its
+     * share. The side padding is only the least there is, since the label is
+     * centred in what the segment has: 6px keeps five short labels in one row
+     * on a phone.
+     */
+    .segmented[data-one-line] {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .segmented[data-one-line]:not([data-full-width]) {
+        display: inline-flex;
+    }
+
+    .segmented[data-one-line] .segment {
+        flex: 1 1 var(--zabi-segment-min);
+        min-width: auto;
+        max-width: 100%;
+    }
+
+    .segmented[data-one-line][data-full-width] .segment-face {
+        padding-inline: 6px;
+    }
+
+    .segmented[data-one-line]:not([data-full-width]) .segment {
+        flex: 0 1 auto;
+    }
+
+    .segmented[data-one-line]:not([data-full-width]) .segment-face {
+        min-width: var(--zabi-segment-min);
+    }
+
+    /*
+     * An unseen copy of the label on one line, with no height: it gives the
+     * segment its minimum width. The label itself is still free to wrap, for
+     * when it is alone in its row and wider than that (`nowrap` on the label
+     * would run outside the control there).
+     */
+    .segmented[data-one-line] .segment-label::before {
+        content: attr(data-label);
+        display: block;
+        height: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        visibility: hidden;
     }
 
     .segmented[data-size="sm"] {

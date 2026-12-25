@@ -7416,6 +7416,14 @@ pushToast({
                             "Equal-width segments that fill the container, for a form or a card. Off: each segment is as wide as its label; use it beside other items in a flex row or toolbar, where on takes the whole row. Either way the control keeps one row, 3.5rem a segment at the least, and folds into rows only in a container narrower than that, as with zoomed text.",
                     },
                     {
+                        name: "wrapLabels",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "true",
+                        description:
+                            "false keeps each label on one line, for a number and its unit such as 30 min. A segment is then at least as wide as its label, and the segments that do not fit go to a row below. Only a label wider than the whole control still wraps.",
+                    },
+                    {
                         name: "name",
                         type: "string",
                         required: false,
@@ -7564,6 +7572,23 @@ pushToast({
     <h3>Bookings</h3>
     <SegmentedControl label="Period" fullWidth={false} options={periods} bind:value={period} />
 </div>`,
+                    },
+                    {
+                        title: "Labels on one line",
+                        description:
+                            "wrapLabels={false} for short labels that should not break, such as a number and its unit: where they do not all fit, the last ones go to a row below",
+                        code: `<SegmentedControl
+    label="Length"
+    wrapLabels={false}
+    options={[
+        { value: "5", label: "5 min" },
+        { value: "10", label: "10 min" },
+        { value: "15", label: "15 min" },
+        { value: "30", label: "30 min" },
+        { value: "60", label: "60 min" },
+    ]}
+    bind:value={minutes}
+/>`,
                     },
                 ],
             },

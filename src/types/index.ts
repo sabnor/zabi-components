@@ -1245,6 +1245,8 @@ export interface SegmentedControlProps
      * the container is narrower than 3.5rem a segment.
      */
     fullWidth?: boolean;
+    /** `false` keeps each label on one line; the segments that do not fit go to a row below. Default `true`. */
+    wrapLabels?: boolean;
     name?: string;
     /** Look of the selected segment: a card-coloured thumb (`neutral`, default) or the solid primary fill. */
     tone?: 'neutral' | 'primary' | 'text';

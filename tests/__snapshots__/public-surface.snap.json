@@ -1192,7 +1192,8 @@
       "required",
       "size",
       "tone",
-      "value"
+      "value",
+      "wrapLabels"
     ],
     "Select": [
       "aria-describedby",

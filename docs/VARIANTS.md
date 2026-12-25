@@ -271,6 +271,7 @@ export type SizeVariant = 'sm' | 'md' | 'lg';
 ### SegmentedControl
 - Sizes: `sm`, `md`, `lg`
 - Width: `fullWidth` (default) or as wide as its labels
+- Labels: wrap onto a second line (default), or stay on one line with `wrapLabels={false}`, and the segments that do not fit go to a row below
 
 ### Stepper
 - Sizes: `sm`, `md`, `lg`
