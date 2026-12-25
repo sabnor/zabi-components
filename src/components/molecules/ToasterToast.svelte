@@ -128,6 +128,8 @@
 
     /** The card's padding at the sides: 16px, and under 640px less of it as the text grows (8px from 200%). */
     const CARD_SIDES = "px-[16px] max-sm:px-[clamp(8px,calc(24px-0.5rem),16px)]";
+    /** 8rem, and the room the sides gave way: that is for the text, not for the buttons to fit beside it. */
+    const TEXT_BASIS = "basis-[8rem] max-sm:basis-[calc(8rem_+_32px_-_2*clamp(8px,calc(24px_-_0.5rem),16px))]";
 
     /**
      * What a screen reader hears is a live region that is in the page
@@ -519,7 +521,7 @@
         <div class="flex flex-wrap {oneLine ? 'items-center' : 'items-start'} gap-x-[12px] gap-y-[4px] {snackbar ? 'min-h-[44px]' : ''}">
             <!-- Live region holds only title + message, so the countdown and buttons are never re-announced. -->
             <div
-                class="flex min-w-0 flex-[1_1_8rem] items-start gap-[12px]"
+                class="flex min-w-0 grow shrink {snackbar ? 'basis-[8rem]' : TEXT_BASIS} items-start gap-[12px]"
                 role={toast.type === 'error' ? 'alert' : 'status'}
                 aria-atomic="true"
             >
