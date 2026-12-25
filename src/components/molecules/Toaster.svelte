@@ -397,7 +397,7 @@
             // end before: the newest toast is the last one.
             const atEnd = scrolledTo !== null && scrolledTo >= endAt - 1;
             stack.scrollTop = scrolledTo === null || atEnd ? stack.scrollHeight : scrolledTo;
-            endAt = stack.scrollHeight - stack.clientHeight;
+            endAt = endOf(stack);
         }
     }
 
@@ -407,6 +407,17 @@
      * newest toast stays in view. One the reader has scrolled back stays where they put it.
      */
     let endAt = 0;
+
+    /**
+     * Where the end is once every toast is in its place. `scrollHeight` counts a toast where its
+     * movement draws it: one that comes in from below makes the stack longer for a moment, and
+     * when the browser scrolls back by that much it would look like the reader's doing.
+     */
+    function endOf(stack: HTMLElement): number {
+        const last = stack.lastElementChild as HTMLElement;
+        const padding = parseFloat(getComputedStyle(stack).paddingBottom) || 0;
+        return last.offsetTop + last.offsetHeight + padding - stack.clientHeight;
+    }
 
     /** How many toasts were shown at the last layout: a new one is scrolled to. */
     let shownCount = 0;
@@ -418,7 +429,7 @@
         // The newest is at the end: in a stack that scrolls, that is what to show.
         if (stack && count > shownCount && stack.style.overflowY === "auto") {
             stack.scrollTop = stack.scrollHeight;
-            endAt = stack.scrollHeight - stack.clientHeight;
+            endAt = endOf(stack);
         }
         shownCount = count;
     });

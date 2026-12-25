@@ -574,6 +574,126 @@ test.describe("Toasts at 320px with the text at 200%", () => {
         await context.close();
     });
 
+    /** Three toasts at rest in a stack that scrolls. The next one gets no words until `__words` is called. */
+    async function threeAtRest(page: Page) {
+        await page.addInitScript(() => {
+            const real = window.setTimeout.bind(window);
+            const held: (() => void)[] = [];
+            const w = window as unknown as { __hold: boolean; __words: () => void };
+            w.__hold = false;
+            w.__words = () => held.splice(0).forEach((run) => run());
+            // 100ms after it is mounted, a toast gets its words.
+            window.setTimeout = ((run: () => void, ms?: number, ...rest: unknown[]) =>
+                w.__hold && ms === 100 ? held.push(run) : real(run, ms, ...rest)) as typeof window.setTimeout;
+        });
+        await gotoLab(page);
+        await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+        const push = () => page.getByTestId("toast-push").evaluate((el) => (el as HTMLElement).click());
+        for (let count = 0; count < 3; count += 1) await push();
+        await expect(toasts(page).last().locator("h4")).not.toHaveText(/^\s*$/);
+        await expect.poll(() => stack(page).evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+        await page.evaluate(() => ((window as unknown as { __hold: boolean }).__hold = true));
+    }
+
+    const scrollState = (page: Page) =>
+        stack(page).evaluate((el) => ({ top: Math.round(el.scrollTop), end: el.scrollHeight - el.clientHeight }));
+
+    /**
+     * A toast comes in from 18px below, which makes the stack a little longer than it is at rest;
+     * as it moves up the browser scrolls the stack back by that much. Under load the words can
+     * arrive right then, before the stack is placed again: here they always do. Scroll anchoring,
+     * where a browser has it, often takes the step back again and hides the fault: it is off here.
+     */
+    test("words that arrive just as the newest toast moves up are followed", async ({ browser }) => {
+        const context = await browser.newContext({ viewport: NARROW, hasTouch: true });
+        const page = await context.newPage();
+        await threeAtRest(page);
+        await stack(page).evaluate(async (el) => {
+            const frame = () => new Promise((done) => requestAnimationFrame(done));
+            el.style.setProperty("overflow-anchor", "none");
+            document.querySelector<HTMLElement>('[data-testid="toast-push"]')!.click();
+            await frame();
+            // The first frame that draws the toast less than 16px low, the padding under it.
+            // (Nothing is measured on the way: that would scroll the stack back too early.)
+            const [entrance] = el.lastElementChild!.getAnimations();
+            while (Number(entrance.currentTime) < 12) await frame();
+            // The first task after that frame.
+            await new Promise((done) => {
+                const { port1, port2 } = new MessageChannel();
+                port1.onmessage = done;
+                port2.postMessage(null);
+            });
+            (window as unknown as { __words: () => void }).__words();
+        });
+
+        await expect.poll(() => toasts(page).last().evaluate((el) => el.getAnimations().length)).toBe(0);
+        const after = await scrollState(page);
+        expect(after.top, "The newest toast is in view, to its end").toBe(after.end);
+        await context.close();
+    });
+
+    for (const by of ["wheel", "finger", "focus"] as const) {
+        test(`a reader who has scrolled back by ${by} is left there`, async ({ browser }) => {
+            const context = await browser.newContext({ viewport: NARROW, hasTouch: true });
+            const page = await context.newPage();
+            await threeAtRest(page);
+            await page.getByTestId("toast-push").evaluate((el) => (el as HTMLElement).click());
+            await expect(toasts(page)).toHaveCount(4);
+            await expect.poll(() => toasts(page).last().evaluate((el) => el.getAnimations().length)).toBe(0);
+            const { top: from } = await scrollState(page);
+            if (by === "focus") {
+                await toasts(page).first().getByRole("button", { name: "Close notification" }).focus();
+            } else if (by === "finger") {
+                await touchDrag(page, { x: 60, y: 200 }, { x: 60, y: 300 });
+            } else {
+                await page.mouse.move(60, 200);
+                await page.mouse.wheel(0, -80);
+            }
+            const settled = async () => {
+                let last = -1;
+                await expect
+                    .poll(async () => {
+                        const was = last;
+                        last = (await scrollState(page)).top;
+                        return last === was;
+                    })
+                    .toBe(true);
+                return last;
+            };
+            await expect.poll(async () => (await scrollState(page)).top).toBeLessThan(from - 20);
+            const reading = await settled();
+
+            const wordless = (await scrollState(page)).end;
+            await page.evaluate(() => (window as unknown as { __words: () => void }).__words());
+            await expect.poll(async () => (await scrollState(page)).end).toBeGreaterThan(wordless + 20);
+            expect(await settled(), "Words arrive in the newest").toBe(reading);
+
+            // As opened details do: a taller toast inside the same stack.
+            await stack(page).evaluate((el) => {
+                const more = document.createElement("div");
+                more.style.height = "120px";
+                el.lastElementChild!.append(more);
+            });
+            await expect.poll(async () => (await scrollState(page)).end).toBeGreaterThan(wordless + 120);
+            expect(await settled(), "The newest grows").toBe(reading);
+
+            // One of the two oldest leaves; the other, which is being read, stays on screen.
+            const read = by === "focus" ? 0 : 1;
+            const id = await toasts(page).nth(read).getAttribute("data-toast-id");
+            const place = stack(page).locator(`[data-toast-id="${id}"]`);
+            await toasts(page)
+                .nth(1 - read)
+                .getByRole("button", { name: "Close notification" })
+                .evaluate((el) => (el as HTMLElement).click());
+            await expect(toasts(page)).toHaveCount(3);
+            await settled();
+            const now = await scrollState(page);
+            expect(now.top, "Not taken to the newest").toBeLessThan(now.end - 20);
+            await expect(place).toBeInViewport();
+            await context.close();
+        });
+    }
+
     test("a finger on a toast scrolls the stack, not the page under it", async ({ browser }) => {
         const context = await browser.newContext({ viewport: NARROW, hasTouch: true });
         const page = await context.newPage();
