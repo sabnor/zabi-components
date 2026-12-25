@@ -528,6 +528,19 @@ component looks, so they are made in 10.0.
 - **ListItem** (`docs/GAPS.md` G69): its type takes the `id`, `data-*`, `aria-*` and other attributes the row passes on.
   `class` is left out: it would replace the row's own.
 - **Chip:** a shadow of your own on a selected chip is drawn. The rule for `--chip-selected-border-width` won over it.
+- **Slider:** in Safari, in a right-to-left page, the Left arrow raises the value, as the thumb moves. The number of
+  `showValue` still follows the thumb there after the form was reset.
+- **RadioGroup, SegmentedControl, ChipGroup, Chip and Radio:** in Safari, Tab reaches the group when the chosen option
+  is disabled. It skipped the group.
+- **SegmentedControl:** when the segment with focus is disabled, Tab still reaches the others. In Chrome it skipped the
+  group.
+- **StickyActionBar:** in Safari, a short field the page scrolls to is moved clear of the bar, not only the line of the
+  caret. A tall field, one in a fixed panel and one in a scrolling box of its own stay where they are. The page no longer
+  stands still there while a tab bar under it slides.
+- **Text and Heading:** in Safari, `fit` and the `title` of cut text follow a font that arrives late.
+- **Toaster:** in Safari, a wheel scrolls a stack taller than the screen, in small steps too. The newest toast stays in
+  view when its words arrive, and closing an older toast leaves the one being read where it is.
+- **Toaster:** at 375px with the text at 200%, the button is under the message, so no word is broken.
 
 ### Added
 
