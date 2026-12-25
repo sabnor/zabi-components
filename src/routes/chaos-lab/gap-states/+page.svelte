@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { page } from "$app/state";
     import Button from "../../../components/atoms/Button.svelte";
     import CopyButton from "../../../components/atoms/CopyButton.svelte";
     import Input from "../../../components/atoms/Input.svelte";
@@ -9,6 +10,8 @@
 
     /** Small states only a browser can show: a bar that lets go, a kept live region, an edge, a clipboard. */
     let failed = $state(false);
+    /** `?max=30rem`: the bar lets go on a screen that tall, whichever way it is held. */
+    const max = $derived(page.url.searchParams.get("max"));
     const fields = Array.from({ length: 12 }, (_, index) => index + 1);
 </script>
 
@@ -45,7 +48,7 @@
         {#each fields as field (field)}
             <Input id="field-{field}" label="Field {field}" />
         {/each}
-        <StickyActionBar label="Form" shortScreen="scroll">
+        <StickyActionBar label="Form" shortScreen={max ? { maxHeight: max } : "scroll"}>
             <Button size="lg">Save draft</Button>
             <Button size="lg">Save</Button>
         </StickyActionBar>

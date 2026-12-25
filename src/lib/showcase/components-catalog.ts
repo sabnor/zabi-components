@@ -10277,11 +10277,11 @@ pushToast({
                     },
                     {
                         name: "shortScreen",
-                        type: "'stick' | 'scroll'",
+                        type: "'stick' | 'scroll' | { maxHeight: string }",
                         required: false,
                         defaultValue: "stick",
                         description:
-                            "What the bar does on a screen that is wider than it is tall and at most 30rem (480px) tall, such as a phone held sideways. stick keeps it on screen. scroll leaves it at the end of the form, where two large buttons do not cover what is left of the screen.",
+                            "What the bar does on a screen that is wider than it is tall and at most 30rem (480px) tall, such as a phone held sideways. stick keeps it on screen. scroll leaves it at the end of the form, where two large buttons do not cover what is left of the screen. { maxHeight: \"30rem\" } is scroll on every screen at most that tall, one held upright too. A page that an on-screen keyboard has shrunk does not count as short: while a text field has focus the bar does what it did before, and sticks where that cannot be told. It also sticks until the page runs in the browser.",
                     },
                     {
                         name: "aboveTabBar",
@@ -10391,6 +10391,18 @@ pushToast({
 </main>
 
 <BottomTabBar {items} active={page.url.pathname} />`,
+                    },
+                    {
+                        title: "On a short screen",
+                        description:
+                            "On a screen at most 32rem tall, upright or sideways, the bar lets go and is the end of the form. Make the window that short to see it",
+                        code: `<form onsubmit={save}>
+    <div class="space-y-4 p-4">…</div>
+    <StickyActionBar label="Visit" shortScreen={{ maxHeight: "32rem" }}>
+        <Button variant="ghost" size="lg" onclick={saveDraft}>Save draft</Button>
+        <Button type="submit" size="lg">Save visit</Button>
+    </StickyActionBar>
+</form>`,
                     },
                 ],
             },

@@ -105,3 +105,21 @@ export const AboveATabBar: Story = {
         }
     }
 };
+
+export const OnAShortScreen: Story = {
+    args: {
+        withSecondary: true,
+        letGoBelow: '200rem',
+    },
+    render: (args) => ({
+        Component: StickyActionBarStory,
+        props: args,
+    }),
+    parameters: {
+        docs: {
+            description: {
+                story: 'shortScreen={{ maxHeight }} on a screen at most that tall: the bar is the end of the form and scrolls with it. The limit is set very high here, so that most screens count as short.'
+            }
+        }
+    }
+};

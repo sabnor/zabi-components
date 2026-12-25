@@ -6,6 +6,7 @@
     import { watchKeyboardHeight } from "../util/keyboard-inset.js";
     import { watchTabBars } from "../util/tab-bar-registry.js";
     import { reserveScrollPaddingBottom } from "../util/scroll-padding.js";
+    import { watchShortScreen } from "../util/short-screen.js";
     import { resolveScrolledUnder, watchScrollEdge, type ScrollEdgeMode } from "../util/scroll-edge.js";
 
     /**
@@ -68,7 +69,8 @@
      * On a phone held sideways, or at a high zoom, a bar with two large
      * buttons can cover much of what is left of the screen. With
      * `shortScreen="scroll"` it then stays at the end of the form and
-     * scrolls with it.
+     * scrolls with it. `shortScreen={{ maxHeight: "30rem" }}` does the same
+     * on a short screen held upright, and says how short.
      *
      * `UnsavedChangesBar` is the other bar at the bottom of a form. That one
      * appears only while there is something to save, announces itself, and
@@ -94,8 +96,16 @@
          * else. `scroll` leaves it at the end of the form, to be scrolled to. On a
          * phone whose keyboard shrinks the page itself, a small screen can
          * be that shape while the user types; the bar lets go there too.
+         *
+         * `{ maxHeight }` is `scroll` on every screen at most that tall,
+         * however wide: a CSS length such as `"30rem"`, where a rem is the
+         * browser's own text size. A page that a keyboard has shrunk does not
+         * count: while a text field has focus the bar does what it did
+         * before, and where that cannot be told, after a turn of the phone
+         * with the keyboard up for example, it sticks until the field loses
+         * focus. It sticks as well until the page runs in the browser.
          */
-        shortScreen?: "stick" | "scroll";
+        shortScreen?: "stick" | "scroll" | { maxHeight: string };
         /**
          * Stands on top of a `BottomTabBar` that is fixed over the page
          * without an `AppShell`, wherever that is at the moment, and at the
@@ -129,11 +139,21 @@
     let host: HTMLDivElement | undefined = $state();
 
     /**
-     * The bar is not sticking: `shortScreen="scroll"` on a short screen. The
-     * class in the markup says the same to the browser before this has run.
+     * The bar is not sticking: `shortScreen` is not `stick`, on a short
+     * screen. With `scroll` the class in the markup says the same to the
+     * browser before this has run.
      */
     let released = $state(false);
+    /** The app's own limit. Its value, so that a new object with the same one starts nothing again. */
+    const shortHeight = $derived(typeof shortScreen === "object" ? shortScreen?.maxHeight : undefined);
     $effect(() => {
+        if (shortHeight !== undefined) {
+            const stop = watchShortScreen(shortHeight, (short) => (released = short));
+            return () => {
+                stop();
+                released = false;
+            };
+        }
         if (shortScreen !== "scroll" || typeof window.matchMedia !== "function") {
             released = false;
             return;
@@ -361,6 +381,7 @@
         // `bottom`, which is set inline over a shell's footer.
         shortScreen === "scroll" &&
             "[@media(max-height:30rem)_and_(orientation:landscape)]:relative [@media(max-height:30rem)_and_(orientation:landscape)]:bottom-auto!",
+        shortHeight !== undefined && released && "relative bottom-auto!",
         // The home indicator is under the keyboard while that is up, and under
         // the footer, which already clears it, when there is one. Above a tab
         // bar of the page only what that leaves of it counts: all of it once
