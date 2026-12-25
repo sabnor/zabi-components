@@ -400,8 +400,9 @@
             // Two pixels: endAt is made of whole numbers, and `zoom` on the page moves them.
             // WebKit leaves the padding under the last toast out of the length while that toast moves
             // in, and scrolls the stack back by as much: no reader did that.
-            const slack = isWebKit() ? 2 + padding : 2;
+            const slack = isWebKit() && !readerScrolls ? 2 + padding : 2;
             const atEnd = scrolledTo !== null && scrolledTo >= endAt - slack;
+            if (scrolledTo === null || atEnd) readerScrolls = false;
             stack.scrollTop = scrolledTo === null || atEnd ? stack.scrollHeight : keptPlace(scrolledTo, cutShort);
             endAt = endOf(stack);
             readFrom(stack);
@@ -425,6 +426,9 @@
         const padding = parseFloat(getComputedStyle(stack).paddingBottom) || 0;
         return last.offsetTop + last.offsetHeight + padding - stack.clientHeight;
     }
+
+    /** A wheel, a finger or a key has been at the stack since it was last placed at its end. Followed in WebKit alone. */
+    let readerScrolls = false;
 
     /**
      * WebKit has no scroll anchoring: when a toast above the ones being read leaves, they would
@@ -466,15 +470,21 @@
     $effect(() => {
         const stack = region;
         if (!stack || !isWebKit()) return;
+        const onReader = () => (readerScrolls = true);
         const onWheel = (event: WheelEvent) => {
             if (event.defaultPrevented || event.ctrlKey || stack.style.overflowY !== "auto") return;
             event.preventDefault();
+            onReader();
             stack.scrollTop += event.deltaY;
         };
         const onScrolled = () => readFrom(stack);
         stack.addEventListener("wheel", onWheel, { passive: false });
         stack.addEventListener("scroll", onScrolled, { passive: true });
+        stack.addEventListener("touchmove", onReader, { passive: true });
+        stack.addEventListener("keydown", onReader);
         return () => {
+            stack.removeEventListener("touchmove", onReader);
+            stack.removeEventListener("keydown", onReader);
             stack.removeEventListener("wheel", onWheel);
             stack.removeEventListener("scroll", onScrolled);
         };

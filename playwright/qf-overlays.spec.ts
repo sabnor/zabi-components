@@ -694,6 +694,20 @@ test.describe("Toasts at 320px with the text at 200%", () => {
         });
     }
 
+    test("small steps of a wheel add up", async ({ browser }) => {
+        const context = await browser.newContext({ viewport: NARROW, hasTouch: true });
+        const page = await context.newPage();
+        await threeAtRest(page);
+        const { top: from } = await scrollState(page);
+        await page.mouse.move(60, 200);
+        for (let step = 0; step < 12; step += 1) {
+            await page.mouse.wheel(0, -8);
+            await page.waitForTimeout(40);
+        }
+        await expect.poll(async () => (await scrollState(page)).top).toBeLessThanOrEqual(from - 80);
+        await context.close();
+    });
+
     test("a finger on a toast scrolls the stack, not the page under it", async ({ browser }) => {
         const context = await browser.newContext({ viewport: NARROW, hasTouch: true });
         const page = await context.newPage();
