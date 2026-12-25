@@ -5482,10 +5482,10 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "onclose",
-                        type: "(detail: { reason: 'escape' | 'outside' | 'tab' | 'backdrop' | 'close-button' | 'swipe' }) => void",
+                        type: "(detail: { reason: 'escape' | 'outside' | 'tab' | 'backdrop' | 'close-button' | 'swipe' | 'back' }) => void",
                         required: false,
                         description:
-                            "Called when the menu closes itself, with what the user did: Escape, a press outside, Tab out of the list, or in a sheet the backdrop, the close button or a swipe. Not called when you set open yourself, which is what the handler of an item does. With a one-way open={value}, write the close back here. The type of reason is DropdownCloseReason.",
+                            "Called when the menu closes itself, with what the user did: Escape, a press outside, Tab out of the list, or in a sheet the backdrop, the close button or a swipe; and back, the browser's Back, only inside an overlay whose createBackToClose has pickersFirst. Not called when you set open yourself, which is what the handler of an item does. With a one-way open={value}, write the close back here. The type of reason is DropdownCloseReason.",
                     },
                     {
                         name: "returnFocus",

@@ -120,7 +120,8 @@
         /**
          * Fired when the menu closes itself, with what the user did: Escape,
          * a press outside, Tab out of the list, or one of the ways a sheet
-         * closes. Not when you set `open` yourself, which is what the handler
+         * closes; and `back`, the browser's Back, only inside an overlay whose
+         * `createBackToClose` has `pickersFirst`. Not when you set `open` yourself, which is what the handler
          * of an item does. With a one-way `open={value}`, write the close
          * back here.
          */
@@ -231,9 +232,8 @@
         onclose?.({ reason });
     }
 
-    // Back closes it before the overlay it is in, where the app asked for that
-    // (`pickersFirst`). Without `onclose`, as for every overlay Back closes.
-    $effect(() => (open ? pickerOpened(() => (open = false)) : undefined));
+    // Back closes it before the overlay it is in, where the app asked for that (`pickersFirst`).
+    $effect(() => (open ? pickerOpened(() => close('back')) : undefined));
 
     function handleKeydown(event: KeyboardEvent) {
         if (!open) {

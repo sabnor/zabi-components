@@ -51,6 +51,8 @@
     let colour = $state("#336699");
     let menuOpen = $state(false);
     let menuSheetOpen = $state(false);
+    /** Handed over one way: only `onclose` tells the page that it has closed. */
+    let oneWay = $state(false);
 </script>
 
 <svelte:head>
@@ -102,6 +104,12 @@
                     <Button {...props} variant="secondary" onclick={() => (menuSheetOpen = !menuSheetOpen)}>Menu in a sheet</Button>
                 {/snippet}
                 <DropdownItem>Paste</DropdownItem>
+            </Dropdown>
+            <Dropdown open={oneWay} onclose={() => (oneWay = false)}>
+                {#snippet trigger(props)}
+                    <Button {...props} variant="secondary" onclick={() => (oneWay = !oneWay)}>One-way menu</Button>
+                {/snippet}
+                <DropdownItem>Rename</DropdownItem>
             </Dropdown>
             <Button data-testid="save" onclick={async () => { await sheet.close(); await invalidate("lab:pickers"); }}>Save</Button>
             <Button data-testid="shallow" onclick={() => pushState("", { step: 2 })}>Shallow entry</Button>

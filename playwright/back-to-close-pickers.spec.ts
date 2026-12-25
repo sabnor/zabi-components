@@ -136,6 +136,19 @@ for (const navigationApi of [true, false]) {
             await expectNothingLeft(page);
         });
 
+        test("a Dropdown with a one-way `open`: closed by Back, one press opens it again", async ({ page }) => {
+            const item = page.getByRole("menuitem", { name: "Rename" });
+            await openSheet(page);
+            for (let i = 0; i < 2; i += 1) {
+                await press(page, "One-way menu");
+                await expect(item).toBeVisible();
+                await page.goBack();
+                await expect(item).toHaveCount(0);
+                await settle(page);
+                await expect(outer(page)).toBeVisible();
+            }
+        });
+
         test("a picker opened while the page reads its data: the refresh goes on", async ({ page }) => {
             await openSheet(page);
             await press(page, "Kind");

@@ -50,7 +50,7 @@ import type {
 } from "zabi-components";
 ```
 
-Dropdown has reasons of its own: `"escape"`, `"outside"` (a press outside the menu) and `"tab"` (Tab left the list), and in a sheet the three a sheet has. Choosing an item is not one of them, because the menu does not close itself then: the handler of the item sets `open`.
+Dropdown has reasons of its own: `"escape"`, `"outside"` (a press outside the menu) and `"tab"` (Tab left the list), in a sheet the three a sheet has, and `"back"` for the browser's Back, only inside an overlay with [`pickersFirst`](#back-with-a-picker-open-inside). Choosing an item is not one of them, because the menu does not close itself then: the handler of the item sets `open`.
 
 One differs: ConfirmDialog has `onconfirm` and `oncancel` in place of `onclose`. No overlay reports a close through `onclick`.
 
@@ -232,14 +232,16 @@ Back then closes the open picker, on a phone and in a pop-over on a wide screen 
 
 - The first picker opened makes one more history entry, which stays until the overlay closes. Choosing something therefore takes no step back, and does not stop an `invalidate()` or a `goto()` in your `onchange`. `sheet.close()` takes off both entries.
 - After a navigation with the overlay still open, both entries stay behind: two Backs more on the way back, one of them for the pickers. `await sheet.close()` before `goto()` leaves none.
+- Where the overlay stays open over a `goto()` in `onchange` (filters in the address, say), each choice leaves an entry for the pickers besides its own: after three choices it takes seven Backs to leave the page, and five without `pickersFirst`. Do not use the replace option of `goto()` against that: Back from the overlay then undoes the address. Keep the choices in variables, `await sheet.close()`, and call `goto()` once.
+- After a reload with that entry there, two Backs do nothing, not one.
 - It is not for one picker alone but for all of them in that overlay. A dialog over it has its own `pickersFirst`.
 - A picker that your script opens without a press may have its entry passed over by the browser. Back then closes both.
-- Back closes a Dropdown without calling its `onclose`. A Dropdown can also have a helper of its own (`bind:open={menu.open}`), whether or not the overlay has `pickersFirst`. Each close of that menu is then a step back, so wait for `menu.close()` before you load anything.
+- Back on an open Dropdown calls its `onclose` with the reason `"back"`: with a one-way `open={value}`, write the close back there. A Dropdown can also have a helper of its own (`bind:open={menu.open}`), whether or not the overlay has `pickersFirst`. Each close of that menu is then a step back, so wait for `menu.close()` before you load anything.
 
 ### What to know about Back
 
 - Call it once for each overlay, while the component starts. An overlay opened over another needs one of its own: Back then closes the top one first. That goes for a ConfirmDialog too.
-- With the list of a Select, the calendar of a DateField or another picker open inside the overlay, Back closes both. With `pickersFirst: true` it closes the picker, and the next Back the overlay (see below).
+- With the list of a Select, the calendar of a DateField or another picker open inside the overlay, Back closes both. With `pickersFirst: true` it closes the picker, and the next Back the overlay (see [above](#back-with-a-picker-open-inside)).
 - Open the overlay from a press. A browser may pass over an entry that was made without one, and Back then leaves the page.
 - Back cannot be refused: a browser lets the next Back leave the page when an entry is put back without a press. So `onbeforeclose` is not asked, and `onclose` is not called; `onback` is. Back on the sheet above keeps `note`, so the text is there when it is opened again.
 - To go to another page from the overlay, `await sheet.close()` and then `goto()`. Without the wait, the step back stops the navigation.
