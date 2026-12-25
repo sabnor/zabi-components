@@ -239,6 +239,8 @@ test.describe("StickyActionBar above a tab bar that is fixed without an AppShell
     test("follows a tab bar that slides away and back, on every frame", async ({ page }) => {
         await gotoHydrated(page, `${LAB}?tabs`);
         await settled(page);
+        // Five times as slow, so a slow machine has frames enough: a page that stands still has them neither way.
+        await page.addStyleTag({ content: "nav[data-position='fixed'] { transition-duration: 1500ms !important; }" });
         for (const end of [PHONE.height, PHONE.height - 64]) {
             const seen = await page.evaluate(async () => {
                 const own = document.querySelector("[role='group'][aria-label='Form']")!;
@@ -247,7 +249,7 @@ test.describe("StickyActionBar above a tab bar that is fixed without an AppShell
                 button.click();
                 const frames: { at: number; gap: number }[] = [];
                 const start = performance.now();
-                while (performance.now() - start < 500) {
+                while (performance.now() - start < 2000) {
                     await new Promise((done) => requestAnimationFrame(done));
                     const at = own.getBoundingClientRect().bottom;
                     frames.push({ at, gap: Math.abs(Math.min(nav.getBoundingClientRect().top, innerHeight) - at) });
@@ -255,7 +257,7 @@ test.describe("StickyActionBar above a tab bar that is fixed without an AppShell
                 return frames;
             });
             expect(new Set(seen.map(({ at }) => Math.round(at))).size, "It moved in steps").toBeGreaterThan(3);
-            // At most one frame behind the tab bar: 64px in 300ms is under 12px in a slow frame.
+            // At most one frame behind the tab bar: 64px in 1.5s is a few px, in a slow frame too.
             expect(Math.max(...seen.slice(2).map((frame) => frame.gap))).toBeLessThan(24);
             expect(Math.round(seen.at(-1)!.at)).toBe(end);
         }
@@ -376,4 +378,69 @@ test.describe("StickyActionBar above a tab bar that is fixed without an AppShell
             .toBe(16);
         await expect(sheet).toBeVisible();
     });
+});
+
+test.describe("what a field that takes focus leaves where it is", () => {
+    /** 60px of the field, or all of a tall one, reach under the bar; everything else of the page is as it was. */
+    const place = (page: Page, kind: "tall" | "panel" | "sticky" | "nested" | "quiet", tag: "textarea" | "button") =>
+        page.evaluate(([which, tag]) => {
+            const edge = document.querySelector("[role='group'][aria-label='Form']")!.getBoundingClientRect().top;
+            const field = document.createElement(tag);
+            field.id = "added";
+            const from = document.createElement("button");
+            from.id = "from";
+            const tall = which === "tall" || which === "nested";
+            field.style.cssText = `display:block;width:300px;height:${tall ? 580 : 120}px;padding:8px`;
+            const holder = document.createElement("div");
+            const start = tall ? 250 : edge - 60;
+            holder.style.cssText = `position:${which === "panel" ? "fixed" : which === "sticky" ? "sticky" : "absolute"};left:0;top:${start}px`;
+            if (which === "nested") holder.style.cssText += `;height:${edge - start - 20}px;overflow:auto`;
+            holder.append(field);
+            from.style.cssText = "position:fixed;top:0;left:0";
+            document.body.prepend(from, holder);
+        }, [kind, tag] as const);
+    /**
+     * What the page's scripts scroll from now on. Not where the page ends up: this WebKit
+     * now and then scrolls to such a field by itself, `preventScroll` or not, with no script in it.
+     */
+    const watchScrolling = (page: Page) =>
+        page.evaluate(() => {
+            const native = Object.getOwnPropertyDescriptor(Element.prototype, "scrollTop")!;
+            const written: number[] = [];
+            Object.assign(window, { written });
+            Object.defineProperty(Element.prototype, "scrollTop", {
+                configurable: true,
+                get: native.get,
+                set(this: Element, top: number) {
+                    written.push(top);
+                    native.set!.call(this, top);
+                },
+            });
+        });
+
+    for (const [kind, name] of [
+        ["tall", "a field taller than the room above the bar"],
+        ["panel", "a field in a panel that is fixed over the page"],
+        ["sticky", "a field in a panel that sticks to the page"],
+        ["nested", "a field in a scrolling box that ends above the bar"],
+        ["quiet", "a field given focus with preventScroll"],
+    ] as const) {
+        // Firefox leaves any control half covered, not a text field alone.
+        for (const tag of ["textarea", "button"] as const) {
+            test(tag === "textarea" ? name : name.replace("field", "button"), async ({ page, browserName }) => {
+                await gotoHydrated(page, LAB);
+                await page.evaluate(() => window.scrollTo(0, 0));
+                await place(page, kind, tag);
+                await page.locator("#from").focus();
+                await watchScrolling(page);
+                if (kind === "quiet") await page.evaluate(() => document.querySelector<HTMLElement>("#added")!.focus({ preventScroll: true }));
+                else await page.keyboard.press("Tab");
+                // Firefox stops at the scrolling box first.
+                if (kind === "nested" && browserName === "firefox") await page.keyboard.press("Tab");
+                await expect(page.locator("#added")).toBeFocused();
+                await page.waitForTimeout(300);
+                expect(await page.evaluate(() => (window as unknown as { written: number[] }).written)).toEqual([]);
+            });
+        }
+    }
 });

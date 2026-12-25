@@ -239,3 +239,19 @@ test("a required group whose chosen option is disabled: in the Tab order, valid,
         await expect(form.locator(`input[name="${name}"][required]`), "And as required as it was").toHaveCount(3);
     }
 });
+
+test("a segment that is disabled while it has focus: Tab still reaches the others", async ({ page }) => {
+    await gotoHydrated(page, LAB);
+    const group = page.getByTestId("segments");
+    for (const [from, key] of [["#segments-in", "Tab"], ["#segments-out", "Shift+Tab"]]) {
+        await page.evaluate(() => window.dispatchEvent(new CustomEvent("lab-segments", { detail: false })));
+        const one = group.getByRole("radio", { name: "One" });
+        await expect(one).toBeEnabled();
+        await one.focus();
+        await page.evaluate(() => window.dispatchEvent(new CustomEvent("lab-segments", { detail: true })));
+        await expect(one).toBeDisabled();
+        await page.locator(from).focus();
+        await page.keyboard.press(key);
+        await expect(group.getByRole("radio", { name: "Two" }), key).toBeFocused();
+    }
+});

@@ -179,3 +179,27 @@ test("a chip that was taken out while chosen, and is put back chosen after anoth
     await settled(page, "Shorter");
     expect(await room(page, "Shorter", "Area 24")).toBeGreaterThanOrEqual(3);
 });
+
+test("a chosen chip that is disabled: Tab reaches the row, and a new choice still comes into view", async ({ page }) => {
+    const chips = row(page, "First is closed").getByRole("radio");
+    const before = page.getByRole("button", { name: "Before the closed one" });
+    const checked = () => chips.evaluateAll((all) => all.flatMap((one, index) => ((one as HTMLInputElement).checked ? [index + 1] : [])));
+    for (const chip of [24, 1, 12]) {
+        await set(page, `Area ${chip}`);
+        await settled(page, "First is closed");
+        expect(await room(page, "First is closed", `Area ${chip}`), `Area ${chip}`).toBeGreaterThanOrEqual(3);
+        expect(await checked()).toEqual([chip]);
+    }
+    await set(page, "Area 1");
+    await settled(page, "First is closed");
+    await before.focus();
+    await page.keyboard.press("Tab");
+    await expect(chips.nth(1)).toBeFocused();
+    await page.keyboard.press("Space");
+    expect(await checked()).toEqual([2]);
+    await expect(row(page, "First is closed").locator('input[name="closed"][required]'), "Every chip is back in the group").toHaveCount(24);
+    await set(page, "Area 24");
+    await settled(page, "First is closed");
+    expect(await room(page, "First is closed", "Area 24")).toBeGreaterThanOrEqual(3);
+    expect(await checked()).toEqual([24]);
+});

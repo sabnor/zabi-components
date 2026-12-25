@@ -13,7 +13,9 @@
         "tests/number-field.test.ts"
     ],
     "Card": [
+        "playwright/card.spec.ts",
         "tests/card-button.test.ts",
+        "tests/card-controls.test.ts",
         "tests/card-link.test.ts"
     ],
     "ColorPicker": [
@@ -123,6 +125,7 @@
         "tests/checkbox-group.test.ts"
     ],
     "ChipGroup": [
+        "playwright/chip-group.spec.ts",
         "tests/chip-group.test.ts"
     ],
     "SegmentedControl": [

@@ -28,6 +28,13 @@
     /** Radios on their own, each with a state of its own. */
     const loosePlans = $state({ old: true, small: false, large: false });
     let segmentPlan = $state<string | undefined>("old");
+    /** The first segment is disabled by the test, with a `lab-segments` event. */
+    let closed = $state(false);
+    $effect(() => {
+        const set = (event: Event) => (closed = (event as CustomEvent<boolean>).detail);
+        window.addEventListener("lab-segments", set);
+        return () => window.removeEventListener("lab-segments", set);
+    });
     $effect(() => {
         const set = (event: Event) => (any = (event as CustomEvent<typeof any>).detail);
         window.addEventListener("lab", set);
@@ -67,4 +74,9 @@
         <Radio name="loose-plan" value="small" label="Small" required bind:checked={loosePlans.small} />
         <Radio name="loose-plan" value="large" label="Large" required bind:checked={loosePlans.large} />
     </form>
+    <button type="button" id="segments-in">In</button>
+    <div data-testid="segments">
+        <SegmentedControl label="Number" value="one" options={[{ value: "one", label: "One", disabled: closed }, { value: "two", label: "Two" }, { value: "three", label: "Three" }]} />
+    </div>
+    <button type="button" id="segments-out">Out</button>
 </main>
