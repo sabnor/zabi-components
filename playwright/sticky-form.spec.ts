@@ -217,8 +217,11 @@ test.describe("StickyActionBar above a tab bar that is fixed without an AppShell
 
         await page.evaluate(() => window.scrollTo(0, 0));
         await page.getByLabel("Field 9", { exact: true }).focus();
-        const field = await page.getByLabel("Field 9", { exact: true }).evaluate((el) => el.getBoundingClientRect().bottom);
-        expect(field).toBeLessThanOrEqual(await bar(page).evaluate((el) => el.getBoundingClientRect().top));
+        const top = await bar(page).evaluate((el) => el.getBoundingClientRect().top);
+        // WebKit scrolls to it with the next frame.
+        await expect
+            .poll(() => page.getByLabel("Field 9", { exact: true }).evaluate((el) => el.getBoundingClientRect().bottom))
+            .toBeLessThanOrEqual(top);
     });
 
     test("is clear of the home indicator with the tab bar there, and once it has gone", async ({ page }) => {

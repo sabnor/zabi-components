@@ -10,8 +10,12 @@
  * its own value back when the last request is released.
  */
 
+import { typingPossible } from "./short-screen.js";
+import { isWebKit } from "./webkit.js";
+
 interface Reservation {
     original: string;
+    unwatch: () => void;
     requests: Map<symbol, number>;
 }
 
@@ -20,6 +24,49 @@ const reservations = new WeakMap<HTMLElement, Reservation>();
 function apply(container: HTMLElement, reservation: Reservation): void {
     const largest = Math.max(0, ...reservation.requests.values());
     container.style.scrollPaddingBottom = `${largest}px`;
+}
+
+/**
+ * WebKit brings the line of the caret into view when a text field takes focus,
+ * not the field: its lower edge, and most of a textarea, stay under what lies
+ * over the box. This scrolls the rest of the field clear, never past its own
+ * top. A field that was pressed is left where it is, as it is elsewhere, and so
+ * is one that is wholly covered: whoever gave it focus asked for no scrolling.
+ */
+function revealWholeField(container: HTMLElement): () => void {
+    if (!isWebKit()) return () => {};
+    let pressed: EventTarget | null = null;
+    let frame = 0;
+    const onpointerdown = (event: Event) => (pressed = event.target);
+    const onkeydown = () => (pressed = null);
+    const onfocusin = (event: Event) => {
+        const field = event.target as HTMLElement;
+        cancelAnimationFrame(frame);
+        if (!typingPossible()) return;
+        if (pressed instanceof Node && (field.contains(pressed) || (field as HTMLInputElement).labels?.[0]?.contains(pressed))) return;
+        const reveal = () => {
+            if (document.activeElement !== field) return;
+            const page = container === document.documentElement;
+            const box = page ? 0 : container.getBoundingClientRect().top + container.clientTop;
+            const style = getComputedStyle(container);
+            const edge = box + container.clientHeight - (parseFloat(style.scrollPaddingBottom) || 0);
+            const { top, bottom } = field.getBoundingClientRect();
+            if (top >= edge || bottom <= edge) return;
+            const room = top - box - (parseFloat(style.scrollPaddingTop) || 0);
+            if (room > 0) container.scrollTop += Math.ceil(Math.min(bottom - edge, room));
+        };
+        // Its own scrolling comes with the next frame.
+        frame = requestAnimationFrame(() => (frame = requestAnimationFrame(reveal)));
+    };
+    document.addEventListener("pointerdown", onpointerdown, true);
+    document.addEventListener("keydown", onkeydown, true);
+    container.addEventListener("focusin", onfocusin);
+    return () => {
+        cancelAnimationFrame(frame);
+        document.removeEventListener("pointerdown", onpointerdown, true);
+        document.removeEventListener("keydown", onkeydown, true);
+        container.removeEventListener("focusin", onfocusin);
+    };
 }
 
 /**
@@ -33,7 +80,7 @@ export function reserveScrollPaddingBottom(container: HTMLElement): {
     const key = Symbol("scroll-padding");
     let reservation = reservations.get(container);
     if (!reservation) {
-        reservation = { original: container.style.scrollPaddingBottom, requests: new Map() };
+        reservation = { original: container.style.scrollPaddingBottom, unwatch: revealWholeField(container), requests: new Map() };
         reservations.set(container, reservation);
     }
     const mine = reservation;
@@ -48,6 +95,7 @@ export function reserveScrollPaddingBottom(container: HTMLElement): {
                 apply(container, mine);
                 return;
             }
+            mine.unwatch();
             container.style.scrollPaddingBottom = mine.original;
             reservations.delete(container);
         },
