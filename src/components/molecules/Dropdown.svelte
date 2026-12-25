@@ -622,8 +622,20 @@
     });
     // Gone while the menu is open (the dialog it is in has closed): the bound
     // `open` would stay true, and the menu be open again when the dialog is.
+    //
+    // A microtask later, and only if it is still true: during a teardown
+    // Svelte reads the state from before the update. A bound `open` that is
+    // worked out from a shared `openId` would still be true there after
+    // `openId` moved to another row, and the write would close that one.
     onMount(() => () => {
-        if (open) open = false;
+        if (!open) return;
+        queueMicrotask(() => {
+            try {
+                if (open) open = false;
+            } catch {
+                // What it was bound to has gone with the row: nothing to close.
+            }
+        });
     });
 
     $effect(() => {
