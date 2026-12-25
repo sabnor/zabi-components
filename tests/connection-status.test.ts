@@ -155,6 +155,44 @@ describe("a short drop", () => {
     });
 });
 
+describe("the return while the page is in the background", () => {
+    it("is told when the page is seen again, once, and then stays its whole time", async () => {
+        render(ConnectionStatus);
+        await browser(false);
+        await wait(3_100);
+        await page("hidden");
+        await browser(true);
+        await wait(4_500);
+        expect(read).toEqual(["polite: No connection"]);
+        await page("visible");
+        expect(says()).toBe("Connected again");
+        await wait(1_000);
+        await page("hidden");
+        await wait(60_000);
+        await page("visible");
+        await wait(3_000);
+        expect(says()).toBe("Connected again");
+        await wait(1_500);
+        expect(line()).toBeNull();
+        expect(read).toEqual(["polite: No connection", "polite: Connected again"]);
+    });
+});
+
+describe("delay", () => {
+    it("Infinity never tells", async () => {
+        render(ConnectionStatus, { online: false, delay: Infinity });
+        await wait(600_000);
+        expect(line()).toBeNull();
+    });
+
+    it("longer than a browser's timer can hold is not told at once", async () => {
+        render(ConnectionStatus, { online: false, delay: 2 ** 31 + 1 });
+        // Node's timers do as a browser's: 1ms in place of what does not fit.
+        await wait(5_000);
+        expect(line()).toBeNull();
+    });
+});
+
 describe("the app says it", () => {
     it("online={false} is a loss with the browser online, and true is none with it offline", async () => {
         const { rerender } = render(ConnectionStatus, { online: false });

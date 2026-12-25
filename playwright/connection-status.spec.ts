@@ -139,3 +139,82 @@ test("fades in, and with reduced motion is there at once", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     expect(await fades()).toBe("none");
 });
+
+test("a page that stood still gets the rest of the delay when it goes on", async ({ page }) => {
+    await gotoHydrated(page, LAB);
+    const shown = await page.evaluate(async () => {
+        const later = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+        const named = (name: string) => [...document.querySelectorAll("button")].find((button) => button.textContent === name)!;
+        named("Drop").click();
+        await later(50);
+        const until = performance.now() + 1500;
+        while (performance.now() < until);
+        await later(50);
+        const found = !!document.querySelector("[data-testid=line]");
+        named("Join").click();
+        return found;
+    });
+    expect(shown).toBe(false);
+});
+
+test.describe("a control under the line that has focus", () => {
+    for (const [name, viewport, text] of [
+        ["at 1280px", { width: 1280, height: 720 }, "100%"],
+        ["at 320px and 200% text", { width: 320, height: 568 }, "200%"],
+    ] as const) {
+        test(`is not covered, and the line is all there, ${name}`, async ({ page }) => {
+            await page.setViewportSize(viewport);
+            await gotoHydrated(page, `${LAB}?long`);
+            await page.evaluate((size) => (document.documentElement.style.fontSize = size), text);
+            await listen(page);
+            await press(page, "Drop");
+            await expect(line(page)).toBeVisible();
+            const rest = await box(page, "line");
+            // A 24px button in the middle of where the line is, as a page of any kind may have.
+            await page.evaluate((at) => {
+                const button = document.createElement("button");
+                button.dataset.testid = "small";
+                button.style.cssText = `position:fixed;left:${at.x + at.width / 2 - 12}px;top:${at.y + 4}px;width:24px;height:24px`;
+                document.querySelector("main")!.prepend(button);
+                button.focus();
+            }, rest);
+            const small = await box(page, "small");
+            await expect.poll(async () => (await box(page, "line")).y).toBeGreaterThanOrEqual(small.y + small.height + 4);
+            const moved = await box(page, "line");
+            expect(moved.y + moved.height).toBeLessThanOrEqual(viewport.height);
+            await expect(line(page)).toHaveCSS("opacity", "1");
+
+            // Back when the focus is elsewhere, and never read again.
+            await page.getByRole("button", { name: "Open dialog" }).focus();
+            await expect.poll(async () => (await box(page, "line")).y).toBe(rest.y);
+            expect(await heard(page)).toHaveLength(1);
+        });
+    }
+
+    test("that scrolls in under it is not covered either", async ({ page }) => {
+        await gotoHydrated(page, LAB);
+        await press(page, "Drop");
+        await expect(line(page)).toBeVisible();
+        const rest = await box(page, "line");
+        const button = page.getByRole("button", { name: "Browser" });
+        await button.evaluate((element) => {
+            element.style.marginInline = "auto";
+            element.focus();
+        });
+        const from = (await button.boundingBox())!;
+        await page.evaluate((by) => window.scrollBy(0, by), from.y - rest.y - 4);
+        await expect
+            .poll(async () => (await box(page, "line")).y - (await button.boundingBox())!.y - (await button.boundingBox())!.height)
+            .toBeGreaterThanOrEqual(4);
+    });
+});
+
+test("at 200% text the line is below a bar set in rem", async ({ page }) => {
+    await gotoHydrated(page, "/components/ConnectionStatus");
+    await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+    await press(page, "Drop the channel");
+    const shown = page.locator('main [data-status="lost"]');
+    await expect(shown).toBeVisible();
+    const bar = (await page.getByText("Game 4", { exact: true }).boundingBox())!;
+    expect((await shown.boundingBox())!.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+});

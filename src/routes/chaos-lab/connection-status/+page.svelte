@@ -21,7 +21,7 @@
     <title>ConnectionStatus lab</title>
 </svelte:head>
 
-<div style="--connection-status-top-offset: 56px">
+<div style="--connection-status-top-offset: 3.5rem">
     <ConnectionStatus
         {online}
         delay={500}

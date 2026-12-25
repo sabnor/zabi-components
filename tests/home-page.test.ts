@@ -289,7 +289,7 @@ describe("claims the page backs", () => {
         const names = content.newAdditions.map(({ entry }) => entry.name);
         expect(names).toEqual(expect.arrayContaining(["MonthField", "CheckboxGroup", "CommandPalette", "Stepper", "Modal"]));
         // What the catalog marks as new is what the changelog of this release calls a new component.
-        expect(content.newComponents.map((entry) => entry.name)).toEqual(["MonthField", "CheckboxGroup", "CommandPalette", "CopyButton", "QrCode"]);
+        expect(content.newComponents.map((entry) => entry.name)).toEqual(["MonthField", "CheckboxGroup", "CommandPalette", "ConnectionStatus", "CopyButton", "QrCode"]);
     });
 
     it("says of right-to-left what the browser tests back, and of labels what the markup does", () => {

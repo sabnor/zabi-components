@@ -88,7 +88,7 @@ The style here is an object with one shape and no tiles, so the page asks no oth
 
 ## Content Security Policy
 
-Without `worker-src` a browser goes by `child-src`, then `script-src`, then `default-src`. A policy with `script-src 'self'` lets the worker through. If you do set `worker-src`, it has to allow the worker:
+Without `worker-src` a browser goes by `child-src`, then `script-src`, then `default-src`. With MapLibre 6 and the app's files on its own address, `script-src 'self'` alone lets the worker through. MapLibre 5 starts its worker from a `blob:` address, which `script-src 'self'` blocks: set `worker-src` there. If you set it, it has to allow the worker:
 
 | How the app is served | `worker-src` |
 |---|---|
@@ -126,7 +126,7 @@ Do this in the built app too (`npm run build`, then `npm run preview`): dev and 
 
 1. Open the page above. The left half of the map is green. The worker cuts that shape into tiles, so it is only drawn when the worker runs.
 2. The page says `Status: ready`.
-3. The network panel shows one request for `maplibre-gl-worker`, with status 200. In a build it is under `_app/immutable/workers`.
+3. The network panel shows a request for `maplibre-gl-worker` with status 200, and in dev maybe more than one. In a build it is under `_app/immutable/workers`.
 
 | What you see | What it is |
 |---|---|

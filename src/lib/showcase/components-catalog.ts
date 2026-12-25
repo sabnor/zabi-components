@@ -9454,7 +9454,7 @@ pushToast({
                         required: false,
                         defaultValue: "3000",
                         description:
-                            "How long the connection has to be gone before it is told, in milliseconds. A shorter drop is not told, and neither is the return from it. Time the page spends in the background does not count.",
+                            "How long the connection has to be gone before it is told, in milliseconds. A shorter drop is not told, and neither is the return from it. Time the page spends in the background does not count, and a return there is told when the page is seen again. Infinity never tells.",
                     },
                     {
                         name: "strings",
@@ -9468,7 +9468,7 @@ pushToast({
                         type: "string",
                         required: false,
                         description:
-                            "Extra classes for the line. It lies over the page and lets every press through. Below a sticky bar outside an AppShell, set --connection-status-top-offset to the bar's height without the safe area, on the line or any ancestor.",
+                            "Extra classes for the line. It lies over the page and lets every press through. Below a sticky bar outside an AppShell, set --connection-status-top-offset to the bar's height without the safe area, on the line or any ancestor, in the bar's own unit: 3.5rem for h-14. While a control under the line has focus, the line is drawn below that control.",
                     },
                 ],
                 variants: [],
@@ -9476,7 +9476,7 @@ pushToast({
                     {
                         title: "In the root layout",
                         description:
-                            "One for the whole app, going by the browser. The words here are Swedish; without strings they are English",
+                            "One for the whole app, and only one: two lie on each other and are both read out. It goes by the browser. The words here are Swedish; without strings they are English",
                         code: `<script lang="ts">
     import { ConnectionStatus } from "zabi-components";
 
@@ -9489,7 +9489,7 @@ pushToast({
                     {
                         title: "The app says it itself",
                         description:
-                            "A realtime channel can be down while the browser has a network. The app passes the channel's state, and the line sits under a sticky bar of 56px",
+                            "A realtime channel can be down while the browser has a network. The app passes the channel's state, and the line sits under a sticky bar of 3.5rem",
                         code: `<script lang="ts">
     import { Button, ConnectionStatus } from "zabi-components";
 
@@ -9499,7 +9499,7 @@ pushToast({
 
 <header class="sticky top-0 h-14">Game 4</header>
 
-<ConnectionStatus online={joined} style="--connection-status-top-offset: 56px" />
+<ConnectionStatus online={joined} style="--connection-status-top-offset: 3.5rem" />
 <Button onclick={() => (joined = !joined)}>{joined ? "Drop the channel" : "Join again"}</Button>`,
                     },
                 ],
