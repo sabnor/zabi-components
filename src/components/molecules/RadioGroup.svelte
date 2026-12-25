@@ -187,7 +187,9 @@
         if (
             value !== undefined &&
             value !== "" &&
-            valueMatchesOption
+            valueMatchesOption &&
+            // A chosen option that is disabled cannot have focus: the first that can stands in for it.
+            enabledOptions.some((o) => o.value === value)
         ) {
             return option.value === value ? 0 : -1;
         }
@@ -216,6 +218,33 @@
             if (!disabled) value = resetValueOf<string>(elementsByValue.values());
         },
     );
+
+    /**
+     * While no radio that can have focus is checked, Chromium remembers the
+     * one of the group that had it last and lets Tab go to that one alone. If
+     * that is not the Tab stop, or it is disabled by now, Tab skips the whole
+     * group. A radio that leaves the group and comes back, by its name, is
+     * forgotten. Read after the page is updated: whatever changed, the
+     * options, the choice or focus, one Tab stop is left.
+     */
+    let lastFocused: HTMLInputElement | undefined;
+    $effect(() => {
+        void [value, options, disabled, focusedValue];
+        const focused = [...elementsByValue].find(([, node]) => node === document.activeElement);
+        if (focused && !focused[1].disabled) {
+            lastFocused = focused[1];
+            focusedValue = focused[0];
+            return;
+        }
+        // A radio that is disabled or removed while it has focus reports no blur.
+        if (focusedValue !== undefined) focusedValue = undefined;
+        else if (lastFocused && (lastFocused.disabled || lastFocused.tabIndex !== 0)) {
+            const { name } = lastFocused;
+            lastFocused.name = "";
+            lastFocused.name = name;
+            lastFocused = undefined;
+        }
+    });
 
     /** The radios as `value` has it, after a pick that was not taken: `value` did not change, so nothing else redraws them. */
     function showChoice() {

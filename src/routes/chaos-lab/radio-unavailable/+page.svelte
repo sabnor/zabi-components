@@ -11,7 +11,15 @@
     ];
     let list = $state<string | undefined>("post");
     let tile = $state<string | undefined>("post");
+    /** Set by the test, with a `lab` event: any options and choice, while focus is anywhere. */
+    let any = $state<{ options: RadioGroupOption[]; value: string | undefined }>({ options: [], value: undefined });
+    $effect(() => {
+        const set = (event: Event) => (any = (event as CustomEvent<typeof any>).detail);
+        window.addEventListener("lab", set);
+        return () => window.removeEventListener("lab", set);
+    });
 </script>
+
 
 <svelte:head><title>Unavailable options</title></svelte:head>
 
@@ -27,4 +35,7 @@
         <output>{tile ?? "none"}</output>
     </div>
     <button type="button">After</button>
+    <button type="button" id="in">In</button>
+    <div data-testid="any"><RadioGroup legend="Any" name="any" bind:value={any.value} options={any.options} /></div>
+    <button type="button" id="out">Out</button>
 </main>
