@@ -1445,6 +1445,7 @@ Written by the app, read by the library:
 | `data-theme` | `light`, `dark`, `auto` | The `html` element, or the root of a [themed subtree](#a-themed-subtree) | Chooses the mode. See [Light, dark and auto](#light-dark-and-auto) |
 | `data-materials` | `opaque` | The root, or any ancestor of what it should apply to | Turns the frosted materials under it into opaque surfaces. See [Materials](#materials) |
 | `data-touch-targets` | `always` | The `html` element, or any part of the page | Controls are at least 44px with a mouse too. See [44px controls with a mouse too](#44px-controls-with-a-mouse-too) |
+| `data-required-marks` | `none` | The `html` element, or any part of the page | Required fields have no asterisk. See [Required fields without an asterisk](#required-fields-without-an-asterisk) |
 | `data-zabi-reveal` | `rise`, `fade`, `scale` | Any element | Shows it as it scrolls into view. See [Reveal and entrance](#reveal-and-entrance) |
 | `data-zabi-entrance` | `rise`, `fade`, `scale` | Any element | Shows it once, when it is first drawn |
 | `data-label` | The column's label | A cell of a `Table` with `stacked` | The label drawn next to the cell's value when rows are laid out as pairs |
@@ -1862,6 +1863,35 @@ server's markup and without JavaScript, with `theme`, `theme-only`,
 
 For one control only, use `class` instead: `min-h-11` on a Button, `size-11` on
 an IconButton.
+
+### Required fields without an asterisk
+
+A field with `required` or `required="mark"` has an asterisk after its label.
+Where most fields are required an app may mark the optional ones instead. One
+attribute on `<html>`, or on a form or any other part of the page, leaves the
+asterisks out:
+
+```svelte
+<form data-required-marks="none">
+  <Input label="Name" name="name" required />
+  <Input label="Phone (optional)" name="phone" />
+</form>
+```
+
+- **Only the asterisk goes.** `required`, `aria-required` and what a screen
+  reader is told are the same, and no field changes size.
+- **The optional ones are yours to mark**, in the label as above. Without that
+  nobody can see which fields may be left empty.
+- **Every field that draws one:** Input, Textarea, Select, Combobox,
+  MultiSelect, NumberField, CodeField, DateField, TimeField, MonthField,
+  DateRangeField, PickerField, RadioGroup, CheckboxGroup, ChipGroup, Rating,
+  FileUpload and FormField.
+- **Overlays.** A form in a drawer or a sheet opened from a marked part has the
+  setting too, as it is when the overlay opens.
+- **There is no way to switch it off inside a marked part.** `none` is the only
+  value; put the attribute on the parts that need it instead of on `<html>`.
+
+It is CSS only, so it holds in the server's markup and without JavaScript.
 
 ### Materials
 

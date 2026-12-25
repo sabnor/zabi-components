@@ -32,8 +32,8 @@ test.describe("/components/Form", () => {
         const url = page.url();
         const seen = watch(page);
         const forms = page.locator("main form");
-        // Basic, own validation, focus the first field with an error. The enhance example is code only.
-        await expect(forms).toHaveCount(3);
+        // Basic, own validation, focus the first field with an error, optional fields marked. The enhance example is code only.
+        await expect(forms).toHaveCount(4);
         for (const form of await forms.all()) {
             const submit = form.locator('button[type="submit"]');
             await expect(submit).toHaveCount(1);

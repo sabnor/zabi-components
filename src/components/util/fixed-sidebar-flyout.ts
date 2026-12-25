@@ -1,6 +1,6 @@
 import type { Action } from "svelte/action";
 
-import { carryTouchTargets } from "./touch-target.js";
+import { carryPageSettings } from "./page-settings.js";
 
 export type SidebarFlyoutAlign = "top" | "bottom";
 
@@ -66,7 +66,7 @@ export const fixedSidebarFlyout: Action<
 
     let teleportParent: HTMLElement | null = null;
     let teleportNext: ChildNode | null = null;
-    let dropTouchTargets = () => {};
+    let dropPageSettings = () => {};
 
     const onScrollOrResize = (): void => {
         requestAnimationFrame(() => applyPosition());
@@ -78,12 +78,12 @@ export const fixedSidebarFlyout: Action<
         }
         teleportParent = node.parentElement;
         teleportNext = node.nextSibling;
-        dropTouchTargets = carryTouchTargets(node, document.body);
+        dropPageSettings = carryPageSettings(node, document.body);
         document.body.appendChild(node);
     }
 
     function restoreFromBody(): void {
-        dropTouchTargets();
+        dropPageSettings();
         if (
             teleportParent &&
             node.parentElement === document.body

@@ -133,6 +133,7 @@ An option of RadioGroup that cannot be chosen now takes `unavailable: true` and 
 - After a failed submit, `focusFirstInvalid(form)` from `zabi-components` moves focus to the first field that shows an error and scrolls it into view. Call it after `tick()`, when the messages are in the page. It finds a field by `[aria-invalid="true"], [data-invalid="true"]`; for a group (RadioGroup, CheckboxGroup, SegmentedControl, Rating, ChipGroup) that is the element around the options, and the chosen radio in it takes focus, or else the first option.
 - `error` takes one message or a list of them and shows the first, so what a validation library gives for a field can be passed as it is: `error={$errors.email}`.
 - `required` is the native attribute: on a form without `novalidate` the browser holds the form and shows a message of its own. `required="mark"` keeps the asterisk and `aria-required` and leaves the native attribute out, for a form whose checking is all your own.
+- Where most fields are required, mark the optional ones in their labels ("Phone (optional)") and put `data-required-marks="none"` on the form or on `<html>`: the asterisks go, and `required` and `aria-required` stay.
 
 ## Ready-made
 

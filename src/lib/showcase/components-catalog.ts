@@ -5807,6 +5807,16 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
   <Button type="submit" loading={sending}>Send</Button>
 </Form>`,
                     },
+                    {
+                        title: "Mark the optional fields instead",
+                        description:
+                            "data-required-marks=\"none\" on a form, on any part of the page or on the html element leaves out the asterisk of every required field in it. required and aria-required stay. Say which fields are optional in their labels",
+                        code: `<Form data-required-marks="none">
+  <Input label="Name" name="name" required />
+  <Input label="Phone (optional)" name="phone" type="tel" />
+  <Button type="submit">Send</Button>
+</Form>`,
+                    },
                 ],
             },
             {

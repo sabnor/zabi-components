@@ -92,6 +92,14 @@
             {sent ? `Sent for ${values.name.trim()}.` : "Nothing sent yet."}
         </p>
     </div>
+{:else if exampleIndex === 4}
+    <Form data-required-marks="none" class="w-full" onsubmit={(event) => event.preventDefault()} data-testid="form-demo-optional">
+        <div class="space-y-4">
+            <Input label="Name" name="name" autocomplete="off" required />
+            <Input label="Phone (optional)" name="phone" type="tel" autocomplete="off" />
+            <Button type="submit">Send</Button>
+        </div>
+    </Form>
 {:else}
     <p class="w-full text-sm text-description" data-testid="form-demo-code-only">
         Code only: this example posts to a form action of the page it is on, and the docs site has none. The form

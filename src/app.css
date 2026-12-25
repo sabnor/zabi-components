@@ -36,6 +36,23 @@
     }
 }
 
+/*
+ * No asterisk on required fields, for an app that marks the optional ones in
+ * words instead: data-required-marks="none" on <html> or on a part of the page
+ * (THEMING.md, "Required fields without an asterisk"). The first rule is the
+ * mark every field draws after its label, the second FormField's, which is a
+ * character of its own. `required` and `aria-required` are the markup's and
+ * stay. tests/required-marks-setting.test.ts holds the selectors to every field.
+ */
+@layer utilities {
+    .after\:text-error.after\:content-\[\'\*\'_\/_\'\'\]:where([data-required-marks="none"], [data-required-marks="none"] *)::after {
+        content: none;
+    }
+    label > .text-error[aria-hidden="true"]:has(+ .sr-only):where([data-required-marks="none"] *) {
+        display: none;
+    }
+}
+
 /* Default ring offset was white; keep separation via ring-offset-width only. */
 @layer base {
     :root {

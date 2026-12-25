@@ -24,6 +24,7 @@ const WRITTEN_BY_THE_APP: Record<string, { files: string[]; as: (name: string) =
     "data-theme": { files: ["src/app.css"], as: (name) => new RegExp(`^\\[${name}="light"\\]`, "m") },
     "data-materials": { files: ["src/app.css"], as: (name) => new RegExp(`\\[${name}="opaque"\\]`) },
     "data-touch-targets": { files: ["src/app.css"], as: (name) => new RegExp(`\\[${name}="always"\\]`) },
+    "data-required-marks": { files: ["src/app.css"], as: (name) => new RegExp(`\\[${name}="none"\\]`) },
     "data-zabi-reveal": { files: ["src/app.css"], as: (name) => new RegExp(`\\[${name}="(rise|fade|scale)"\\]`) },
     "data-zabi-entrance": { files: ["src/app.css"], as: (name) => new RegExp(`\\[${name}="(rise|fade|scale)"\\]`) },
     "data-label": { files: ["src/components/atoms/Table.svelte"], as: (name) => new RegExp(`attr\\(${name}\\)`) },

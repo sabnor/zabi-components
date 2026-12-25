@@ -1118,6 +1118,24 @@ test('data-touch-targets: every pointer-coarse class has a second branch with th
   }
 });
 
+test('data-required-marks: the rules are in each way to import the theme, stronger than the class that draws the asterisk', async () => {
+  const builds = {
+    'theme-only': await appBuild([TAILWIND, ...ONLY]),
+    'theme-core with Input and FormField': await appBuild([TAILWIND, ...CORE, ...sourceImports(['Input', 'FormField'])]),
+    css: read('dist/zabi-components.css'),
+  };
+  for (const [name, css] of Object.entries(builds)) {
+    const found = [];
+    postcss.parse(css).walkRules((rule) => {
+      if (!/data-required-marks/.test(rule.selector)) return;
+      assert.equal(rule.parent.type === 'atrule' && rule.parent.params, 'utilities', `${name}: ${rule.selector}`);
+      found.push(`${rule.selector.startsWith('.after\\:text-error.after\\:content-') ? 'label' : 'FormField'} ${rule.nodes.map(String).join(';')}`);
+    });
+    // Two classes against the utility's one, so the order in the layer does not decide.
+    assert.deepEqual(found, ['label content: none', 'FormField display: none'], name);
+  }
+});
+
 test('data-touch-targets: an app\'s not-pointer-coarse: classes compile as they do without the theme, in the same place', async () => {
   const classes = '@source inline("not-pointer-coarse:p-2 sm:p-3 hover:not-pointer-coarse:p-5 sm:not-pointer-coarse:p-6");';
   // Without `&:not(*)`, which matches nothing: Tailwind's negation of the wrapper around the two branches.
