@@ -9,6 +9,7 @@
     let boxes = $state<string[] | undefined>(["Area 1"]);
     let day = $state<string | undefined>("Area 1");
     let still = $state("Area 1");
+    let closed = $state<string | undefined>("Area 1");
 
     let round = $state(0);
     let last = $state(true);
@@ -20,6 +21,7 @@
         boxes = name === "Area 1" ? [name] : ["Area 1", name];
         day = name;
         still = name;
+        closed = name;
     }
 </script>
 
@@ -68,6 +70,10 @@
         </ChipGroup>
     </ChipGroup>
     <ChipGroup label="Still" layout="row" scrollSelectedIntoView={false}>{@render links(still)}</ChipGroup>
+    <button type="button">Before the closed one</button>
+    <ChipGroup label="First is closed" layout="row" type="radio" name="closed" required bind:value={closed}>
+        {#each names as name, index (name)}<Chip value={name} disabled={index === 0}>{name}</Chip>{/each}
+    </ChipGroup>
     <!-- Room below, so the page itself can scroll. -->
     <div style="height: 150vh"></div>
     <ChipGroup label="Below" layout="row">{@render links(link)}</ChipGroup>
