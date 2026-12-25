@@ -49,12 +49,12 @@ test("with the keyboard's focus it has the edge and the ring of the same button 
     }
 });
 
-for (const control of ["button", "icon"]) {
+for (const control of ["button", "icon", "chip"]) {
     test(`a shadow of the app's own is drawn: ${control}`, async ({ page }) => {
         const shadows = await page
             .locator(`[data-own="${control}"]`)
             .evaluateAll((all) => all.map((one) => getComputedStyle(one).boxShadow));
-        expect(shadows).toHaveLength(3);
+        expect(shadows).toHaveLength(control === "chip" ? 6 : 3);
         for (const shadow of shadows) expect(shadow).toMatch(/0px 0px 0px (2px inset|3px)/);
     });
 }
