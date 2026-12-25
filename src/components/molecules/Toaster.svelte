@@ -395,7 +395,8 @@
             if (room < 2 * padding + 44) stack.style.paddingBlock = "0px";
             // Where it was, or at its end when it has only now begun to scroll or was at its
             // end before: the newest toast is the last one.
-            const atEnd = scrolledTo !== null && scrolledTo >= endAt - 1;
+            // Two pixels: endAt is made of whole numbers, and `zoom` on the page moves them.
+            const atEnd = scrolledTo !== null && scrolledTo >= endAt - 2;
             stack.scrollTop = scrolledTo === null || atEnd ? stack.scrollHeight : scrolledTo;
             endAt = endOf(stack);
         }
