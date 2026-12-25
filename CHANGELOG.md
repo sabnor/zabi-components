@@ -509,6 +509,11 @@ component looks, so they are made in 10.0.
 - **Select** (`docs/GAPS.md` G62): an option with the value `""`, such as "None", is a choice like the others and
   replaces the placeholder, in every `presentation`. Choosing it in the native list now gives the app `""`, where it
   gave `undefined`. What a `required` Select refuses is as before, and it keeps its placeholder.
+- **MapView: the opening view and `fit()` count the lines** (`docs/GAPS.md` G67), not only the markers. With lines
+  alone the map opened on the whole world. Lines on both sides of the date line are shown the short way. A later
+  change of the lines does not move the map; the first lines of an empty map are fitted, unless it has been moved.
+- **MapView: a move made before the first fit stays**, such as a `jumpTo` in `onready` or a turn of the wheel while the
+  map loads. The fit to the markers took it back.
 
 ### Added
 
@@ -918,6 +923,13 @@ component looks, so they are made in 10.0.
   stop, so the reason in its description can be read.
 - **Button:** the docs say how to get 44px with a mouse too, without larger text: `class="min-h-11"`
   (`docs/GAPS.md` G54).
+- **`data-field-label`, `data-field-choice` and `data-field-hint`** (`docs/GAPS.md` G71) mark the label of every form
+  field that draws one (a `<legend>` too), the words beside a checkbox, a radio or a switch, and the hint. An app sets
+  their font, size, tracking and case with one CSS rule each. Nothing looks different without such a rule.
+  THEMING.md, "The look of labels and hints".
+- **`data-app-shell-scroller`** on the element inside AppShell that scrolls is now one of the documented attributes.
+  SvelteKit does not restore the scroll position of that element on Back; THEMING.md, "AppShell and the browser's
+  Back", has the code that does.
 
 ### Docs
 
@@ -991,6 +1003,9 @@ component looks, so they are made in 10.0.
   the `<nav>` carries `data-sveltekit-keepfocus`, which SvelteKit 2 needs and SvelteKit 3 no longer reads. Nothing
   is wrong, the component keeps focus itself there (see Fixed), and a production build says nothing. The
   attribute SvelteKit 3 offers in its place would also keep the scroll position, so it is not set.
+- **An overlay that is open in the server's HTML** (`docs/GAPS.md` G78) is moved to `document.body` as the page wakes
+  up. The move takes focus from a field in it, and what is typed after that is lost. Pass `portal={false}` to an
+  overlay that starts open and has something to type in. An overlay opened in the browser is not affected.
 
 ### Removed (never reachable from the package)
 
