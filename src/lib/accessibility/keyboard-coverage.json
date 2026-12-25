@@ -114,6 +114,10 @@
     "Toaster": [
         "playwright/qf-overlays.spec.ts"
     ],
+    "RadioGroup": [
+        "playwright/radio-group-unavailable.spec.ts",
+        "tests/radio-group-unavailable.test.ts"
+    ],
     "CheckboxGroup": [
         "playwright/checkbox-group.spec.ts",
         "tests/checkbox-group.test.ts"

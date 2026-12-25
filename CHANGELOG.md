@@ -493,6 +493,12 @@ component looks, so they are made in 10.0.
   is dropped.
 - **Toaster:** in a stack that scrolls, the newest toast stays in view when its words arrive while it is still moving
   into place. It could stay partly out of view.
+- **Dropdown** (`docs/GAPS.md` G57): with rows that share one `openId`, removing the open row and opening another in the
+  same update leaves the other open. Read `openId` directly in the binding, not through a `$derived` of the row.
+- **ConfirmDialog** (`docs/GAPS.md` G58): the two buttons stack when they do not fit side by side.
+- **ListItem** (`docs/GAPS.md` G49): the focus ring of a `flush` row is drawn over a picture first in the row.
+- **PhotoGrid** (`docs/GAPS.md` G59): the word on a `marked` tile grows with the text only as far as the tile allows, so
+  it is not cut to its first letter.
 - **Combobox:** search results that arrive after the list was closed, with Escape for one, no longer open it again.
 - **Select** (`docs/GAPS.md` G62): an option with the value `""`, such as "None", is a choice like the others and
   replaces the placeholder, in every `presentation`. Choosing it in the native list now gives the app `""`, where it
@@ -889,6 +895,8 @@ component looks, so they are made in 10.0.
   know about the extra history entry.
 - **SegmentedControl: `wrapLabels={false}`** (`docs/GAPS.md` G56) keeps each label on one line; segments that do not
   fit go to a row below.
+- **RadioGroup: `unavailable` on an option** (`docs/GAPS.md` G55). The arrow keys stop on it, so its reason can be read,
+  and leave the earlier choice checked.
 - **List and ListItem: `unavailable` on an item** (`docs/GAPS.md` G55) refuses a press but keeps focus and the Tab
   stop, so the reason in its description can be read.
 - **Button:** the docs say how to get 44px with a mouse too, without larger text: `class="min-h-11"`
