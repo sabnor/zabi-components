@@ -11,7 +11,7 @@
  */
 
 import { typingPossible } from "./short-screen.js";
-import { isWebKit } from "./webkit.js";
+import { isGecko, isWebKit } from "./webkit.js";
 
 interface Reservation {
     original: string;
@@ -32,17 +32,29 @@ function apply(container: HTMLElement, reservation: Reservation): void {
  * over the box. This scrolls the rest of the field clear, never past its own
  * top. A field that was pressed is left where it is, as it is elsewhere, and so
  * is one that is wholly covered: whoever gave it focus asked for no scrolling.
+ *
+ * Firefox scrolls for a control only when none of it can be seen, so the
+ * keyboard can stop at any control that is half covered. There this is for
+ * every control, and only when the last thing pressed was a key.
  */
 function revealWholeField(container: HTMLElement): () => void {
-    if (!isWebKit()) return () => {};
+    const gecko = isGecko();
+    if (!gecko && !isWebKit()) return () => {};
     let pressed: EventTarget | null = null;
+    let keyed = false;
     let frame = 0;
-    const onpointerdown = (event: Event) => (pressed = event.target);
-    const onkeydown = () => (pressed = null);
+    const onpointerdown = (event: Event) => {
+        pressed = event.target;
+        keyed = false;
+    };
+    const onkeydown = () => {
+        pressed = null;
+        keyed = true;
+    };
     const onfocusin = (event: Event) => {
         const field = event.target as HTMLElement;
         cancelAnimationFrame(frame);
-        if (!typingPossible()) return;
+        if (gecko ? !keyed : !typingPossible()) return;
         if (pressed instanceof Node && (field.contains(pressed) || (field as HTMLInputElement).labels?.[0]?.contains(pressed))) return;
         const reveal = () => {
             if (document.activeElement !== field) return;
@@ -55,6 +67,8 @@ function revealWholeField(container: HTMLElement): () => void {
             const room = top - box - (parseFloat(style.scrollPaddingTop) || 0);
             if (room > 0) container.scrollTop += Math.ceil(Math.min(bottom - edge, room));
         };
+        // Firefox does not scroll at all for a control it can see some of.
+        if (gecko) return reveal();
         // Its own scrolling comes with the next frame.
         frame = requestAnimationFrame(() => (frame = requestAnimationFrame(reveal)));
     };

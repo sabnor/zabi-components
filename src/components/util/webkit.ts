@@ -7,3 +7,12 @@
 export function isWebKit(): boolean {
     return typeof window !== "undefined" && "GestureEvent" in window;
 }
+
+/**
+ * Whether this is Firefox, or another browser on its engine: the only one that
+ * says where the page is on the screen by this name. For the same few places.
+ * False on the server.
+ */
+export function isGecko(): boolean {
+    return typeof window !== "undefined" && "mozInnerScreenX" in window;
+}
