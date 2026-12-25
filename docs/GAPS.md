@@ -15,7 +15,6 @@ G42 to G46: reported 2026-12-24 by two apps on 9.1.0 and read in the 10.0.0 bran
 - [ ] **G46 Chip:** let a long label wrap to a second line, with a height that grows. It is cut with an ellipsis, and the whole label is only in its `title`, which a touch screen does not show: at 200% text a person who sees loses the end of it
 - [ ] **G48 StickyActionBar:** with the keyboard up on a page, the scroll padding counts the keyboard twice where the browser already measures from the visible part, so a field can end with its top 4 to 8px cut off. Same as on 9.1.0. Check on an iPhone before changing it.
 - [ ] **G49 ListItem:** on a `flush` row, a picture first in the row covers the left side of the focus ring. The other three sides show.
-- [ ] **G50 Select, DateField, TimeField and the other pickers:** an `open` that an app can bind, so `createBackToClose` can close only the picker. Until then Back closes the dialog the picker lies in. Decide first whether the helper could do it for every picker by itself.
 - [ ] **G51 New:** a line that says the connection is lost and when it is back. Five apps built their own. Decide between a component and a recipe.
 - [ ] **G52 MapView:** a guide to setting up the MapLibre worker. Three apps worked it out on their own.
 - [ ] **G55 The options of RadioGroup:** unavailable but still focusable, so that the reason can be read. ListItem has it (after 10.0.0). To decide first: may an arrow key stop on such an option without choosing it, and is a chosen option that becomes unavailable still submitted.
@@ -72,6 +71,7 @@ G1 to G16 were reported 2026-12-22 and G17 to G41 and G47 2026-12-24 and G62 202
 - [x] **G40 ConfirmDialog:** `confirmVariant` (10.0.0)
 - [x] **G41 StickyActionBar:** a scroll with the keyboard up does not change the page's height (10.0.0)
 - [x] **G47 ConfirmDialog:** the second tap of a double tap does not confirm (10.0.0)
+- [x] **G50 Pickers in an overlay:** `createBackToClose({ pickersFirst: true })` lets Back close only the picker (after 10.0.0)
 - [x] **G53 Heading and Text:** `fit={{ min, lines }}` (after 10.0.0)
 - [x] **G54 Button:** 44px with a mouse too: documented, `class="min-h-11"` (after 10.0.0)
 - [x] **G56 SegmentedControl:** `wrapLabels={false}` (after 10.0.0)

@@ -65,6 +65,10 @@ Additions and fixes for the release after 10.0.0.
   shrinks on one line. The docs say how to refit after a script has added a font.
 - **Heading and Text: `fit={{ min, lines }}`** (`docs/GAPS.md` G53). `min` sets the smallest size in place of 0.75rem.
   `lines: 2` lets the text take up to two lines, at the largest size where no word is broken.
+- **`createBackToClose`: `pickersFirst`** (`docs/GAPS.md` G50): with a picker open inside the overlay, a Select list or
+  a date sheet for one, the browser's Back closes the picker and the next Back the overlay. Off by default. A Dropdown
+  closed that way calls `onclose` with the new reason `"back"`. The guide on overlays lists the pickers and what to
+  know about the extra history entry.
 - **SegmentedControl: `wrapLabels={false}`** (`docs/GAPS.md` G56) keeps each label on one line; segments that do not
   fit go to a row below.
 - **List and ListItem: `unavailable` on an item** (`docs/GAPS.md` G55) refuses a press but keeps focus and the Tab
@@ -78,6 +82,7 @@ Additions and fixes for the release after 10.0.0.
   Holding Enter on a move button stops at the end of the list; it used to turn and move the row back. A list or a row
   that is disabled in the middle of a drag cancels the drag. A drag begun while rows are still sliding lands where it
   is dropped.
+- **Combobox:** search results that arrive after the list was closed, with Escape for one, no longer open it again.
 - **Select** (`docs/GAPS.md` G62): an option with the value `""`, such as "None", is a choice like the others and
   replaces the placeholder, in every `presentation`. Choosing it in the native list now gives the app `""`, where it
   gave `undefined`. What a `required` Select refuses is as before, and it keeps its placeholder.
