@@ -276,7 +276,7 @@ describe("what is read from the source", () => {
 describe("the files in the package", () => {
     it("has the entry file, the index, the JSON catalogue and the guides", () => {
         expect(paths).toEqual(expect.arrayContaining([ENTRY_FILE, "index.md", "catalog.json"]));
-        for (const slug of ["getting-started", "theming", "strings", "overlays", "forms", "form-validation"]) expect(paths).toContain(`guides/${slug}.md`);
+        for (const slug of ["getting-started", "theming", "strings", "overlays", "forms", "form-validation", "map-worker"]) expect(paths).toContain(`guides/${slug}.md`);
         expect(files[ENTRY_FILE]).toContain(`zabi-components ${manifest.version}`);
         expect(files[ENTRY_FILE]).not.toMatch(/\{\{\w+\}\}/);
     });

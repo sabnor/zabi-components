@@ -431,7 +431,7 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                             {@render out(CHANGELOG_URL, "Changelog")}
                         </div>
                         <Text size="lg" tone="description" class="mt-4 max-w-lg">
-                            MonthField, CheckboxGroup, CommandPalette, CopyButton and QrCode are new
+                            MonthField, CheckboxGroup, CommandPalette, ConnectionStatus, CopyButton and QrCode are new
                             components. Stepper, Modal, the charts and the form fields took new props. Try some of them here; each one
                             has a page with examples, the import line and its props.
                         </Text>

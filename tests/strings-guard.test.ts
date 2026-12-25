@@ -57,6 +57,7 @@ import {
 import { CHIP_STRINGS } from "../src/components/util/chip";
 import { CHECKBOX_GROUP_STRINGS } from "../src/components/util/checkbox-group";
 import { DEFAULT_COMMAND_PALETTE_STRINGS } from "../src/components/util/command-palette";
+import { DEFAULT_CONNECTION_STATUS_STRINGS } from "../src/components/util/connection-status";
 import StringsHarness from "./fixtures/StringsHarness.svelte";
 import ZabiStringsHarness from "./fixtures/ZabiStringsHarness.svelte";
 
@@ -497,6 +498,7 @@ const ENTRY_DEFAULTS: Record<keyof ZabiStrings, Words> = {
     colorPicker: DEFAULT_COLOR_PICKER_STRINGS as unknown as Words,
     combobox: DEFAULT_COMBOBOX_STRINGS as unknown as Words,
     commandPalette: DEFAULT_COMMAND_PALETTE_STRINGS as unknown as Words,
+    connectionStatus: DEFAULT_CONNECTION_STATUS_STRINGS as unknown as Words,
     componentDemo: DEFAULT_COMPONENT_DEMO_STRINGS as unknown as Words,
     contactForm: DEFAULT_CONTACT_FORM_STRINGS as unknown as Words,
     mediaGrid: MEDIA_GRID_STRINGS as unknown as Words,
@@ -609,6 +611,7 @@ const PROVIDED: {
     { kind: "MonthField", entries: ["monthField"] },
     { kind: "CheckboxGroup", entries: ["checkboxGroup"] },
     { kind: "CommandPalette", entries: ["commandPalette"], common: ["close"] },
+    { kind: "ConnectionStatus", entries: ["connectionStatus"] },
     { kind: "AvatarGroup", entries: ["avatarGroup"] },
     { kind: "SwipeableListItem", entries: ["swipeableListItem"] },
     { kind: "PullToRefresh", entries: ["pullToRefresh"] },
@@ -660,6 +663,11 @@ async function revealProvided(kind: string) {
     }
     if (kind === "Toaster") {
         await waitFor(() => expect(document.querySelector("[data-toast-id]")).not.toBeNull());
+        return;
+    }
+    if (kind === "ConnectionStatus") {
+        // A loss is told a moment after it happens, however short `delay` is.
+        await waitFor(() => expect(document.querySelector('[data-status="lost"]')).not.toBeNull());
         return;
     }
     if (kind === "MultiSelect") {

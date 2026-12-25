@@ -71,20 +71,26 @@
      * `load`, the page must be reloaded instead.
      *
      * MapLibre 6 keeps its worker in a file of its own, which a bundler does
-     * not move with the module, so the default `load` finds no worker in a
-     * built app (`status` is then `library-error`). With Vite, pass a `load`
-     * that hands the library the worker's address:
+     * not move with the module, so the default `load` finds no worker, with
+     * Vite neither in dev nor in a built app (`status` is then
+     * `library-error`). Pass a `load` that hands the library the worker's
+     * address:
      *
      * ```ts
      * const load = async () => {
      *     const [library, worker] = await Promise.all([
      *         import("maplibre-gl"),
-     *         import("maplibre-gl/dist/maplibre-gl-worker.mjs?url"),
+     *         import("maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"),
      *     ]);
      *     library.setWorkerUrl(worker.default);
      *     return library;
      * };
      * ```
+     *
+     * `?worker&url`, not `?url`: up to MapLibre 6.12 the worker imports a
+     * second file, which `?url` leaves behind in a build. The guide "Setting
+     * up the map worker" (`dist/docs/guides/map-worker.md`) has the security
+     * policy and how to see that it works.
      *
      * A `marker` snippet draws the app's own picture inside a point's mark:
      * zabi draws the frame, the snippet only a 20px box in its middle, which
@@ -175,7 +181,7 @@
         /**
          * Loads the map library, called with the attempt's number (1, then 2
          * after a `retry()`, ...). Default: `() => import("maplibre-gl")`, which
-         * in a built app finds no MapLibre 6 worker, and which a `retry()`
+         * with Vite finds no MapLibre 6 worker, and which a `retry()`
          * cannot load again after it failed: see above.
          */
         load?: (attempt: number) => Promise<unknown>;

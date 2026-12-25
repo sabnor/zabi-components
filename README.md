@@ -542,7 +542,8 @@ What a component says is decided in this order, the later winning:
 So a provider changes nothing for a component that already has its texts set,
 and outside a provider everything is as it was. The entries are `alert`,
 `appNavigation`, `avatarGroup`, `breadcrumbs`, `calendar`, `checkboxGroup`, `codeBlock`,
-`codeField`, `colorPicker`, `combobox`, `componentDemo`, `contactForm`,
+`codeField`, `colorPicker`, `combobox`, `commandPalette`, `componentDemo`,
+`connectionStatus`, `contactForm`,
 `dateField`, `dateRangeField`, `fileUpload`, `imageUpload`, `mapView`,
 `mediaGrid`, `monthField`, `multiSelect`, `numberField`, `pagination`, `photoGrid`,
 `photoViewer`, `progress`, `propsTable`, `pullToRefresh`, `rating`, `select`,
@@ -587,6 +588,7 @@ A `strings` key and an older prop for the same text: the prop wins.
 | ColorPicker | `strings` |
 | ComponentDemo | `strings` |
 | ConfirmDialog | `confirmLabel`, `cancelLabel`, `loadingLabel` |
+| ConnectionStatus | `strings` |
 | ContactForm | `strings` (the whole form is ready-made English: pass them all, or build your own from Form and FormField) |
 | Drawer, Modal, SlideUp | `closeLabel` |
 | Dropdown | `aria-label`; in a sheet also `sheetTitle`, `sheetCloseLabel`, `sheetExpandLabel`, `sheetCollapseLabel` |
@@ -727,7 +729,7 @@ The package carries its own documentation as Markdown, generated at build time f
 | `dist/docs/AGENTS.md` | Where things are, and the library's rules: `class`, `open`, lowercase callbacks, role tokens, texts through the provider. Start here. |
 | `dist/docs/index.md` | Every component with a one-line description and the path of its file |
 | `dist/docs/components/{Name}.md` | One component: import line, every prop with type, default and whether it is bindable, snippets, callbacks, examples, keyboard notes |
-| `dist/docs/guides/*.md` | Getting started, theming, texts and other languages, overlays, forms, form validation |
+| `dist/docs/guides/*.md` | Getting started, theming, texts and other languages, overlays, forms, form validation, the map worker |
 | `dist/docs/catalog.json` | The same component data as JSON, also importable as `zabi-components/catalog.json` |
 
 To have an agent use them, add a line to the project's own instructions file (`AGENTS.md` or the like):

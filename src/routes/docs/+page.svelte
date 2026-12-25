@@ -289,7 +289,9 @@ import { MapView } from "zabi-components/map";`;
                         <code class={inlineCode}>maplibre-gl</code> is an optional peer
                         dependency, version 5 or newer. Install it only if you use
                         <code class={inlineCode}>MapView</code>, which is in no other entry
-                        of the package.
+                        of the package. MapLibre 6 keeps its worker in a file of its own:
+                        <a class={textLink} href="/docs/map-worker.md">Setting up the map worker</a>
+                        says how to hand it over with Vite.
                     </p>
                 </section>
 

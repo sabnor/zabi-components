@@ -32,6 +32,7 @@ import strings from "./guides/strings.md?raw";
 import overlays from "./guides/overlays.md?raw";
 import forms from "./guides/forms.md?raw";
 import formValidation from "./guides/form-validation.md?raw";
+import mapWorker from "./guides/map-worker.md?raw";
 
 export type { AgentComponent, AgentProp } from "./model";
 export type { CatalogJson, Guide } from "./render";
@@ -96,6 +97,12 @@ const GUIDES: Guide[] = [
         title: "Form validation",
         summary: "One form validated by a SvelteKit form action, by Superforms with Zod, and in the browser with Valibot.",
         body: formValidation,
+    },
+    {
+        slug: "map-worker",
+        title: "Setting up the map worker",
+        summary: "MapView in SvelteKit with Vite: handing maplibre-gl its worker, in dev and in a build, the security policy, and how to see that it works.",
+        body: mapWorker,
     },
 ];
 

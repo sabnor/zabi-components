@@ -18,6 +18,7 @@ All paths are relative to this file, in `node_modules/zabi-components/dist/docs/
 | [guides/overlays.md](guide:overlays) | Modal, Drawer, sheets and menus: `open`, `onclose`, `onbeforeclose` and the browser's Back; toasts, and `announce` for a message that is only read out |
 | [guides/forms.md](guide:forms) | Fields, labels, hints, errors, submitting |
 | [guides/form-validation.md](guide:form-validation) | Validating a form: a SvelteKit form action, Superforms with Zod, Valibot in the browser |
+| [guides/map-worker.md](guide:map-worker) | MapView in SvelteKit with Vite: giving `maplibre-gl` its worker, `worker-src`, and how to see that it works |
 {{migrationRow}}| `catalog.json` | The same component data as one JSON file (shape below) |
 
 Longer references ship at the package root: [README.md](pkg:README.md), [THEMING.md](pkg:THEMING.md) (every token an app may set), [CHANGELOG.md](pkg:CHANGELOG.md).

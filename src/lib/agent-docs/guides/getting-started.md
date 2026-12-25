@@ -89,7 +89,7 @@ The mode is set on the `<html>` element:
 |---|---|
 | `zabi-components` | Every component except the map, and the helpers (`pushToast`, `formatDate`, `setThemeMode`, …) |
 | `zabi-components/atoms`, `/molecules`, `/organisms` | The same components, one layer each |
-| `zabi-components/map` | `MapView`, which needs `maplibre-gl` installed in the app |
+| `zabi-components/map` | `MapView`, which needs `maplibre-gl` installed in the app and [its worker set up](guide:map-worker) |
 | `zabi-components/types` | Shared prop unions such as `ButtonVariant` |
 | `zabi-components/create-theme` | `createTheme()`, the function behind the `zabi-theme` command |
 

@@ -1790,6 +1790,23 @@
                 }
             ]
         },
+        "ConnectionStatus": {
+            "category": "molecules",
+            "scans": [
+                {
+                    "state": "page",
+                    "scheme": "light",
+                    "violations": [],
+                    "excluded": []
+                },
+                {
+                    "state": "page",
+                    "scheme": "dark",
+                    "violations": [],
+                    "excluded": []
+                }
+            ]
+        },
         "Drawer": {
             "category": "molecules",
             "scans": [
