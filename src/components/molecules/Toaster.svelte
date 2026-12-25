@@ -397,7 +397,10 @@
             // Where it was, or at its end when it has only now begun to scroll or was at its
             // end before: the newest toast is the last one.
             // Two pixels: endAt is made of whole numbers, and `zoom` on the page moves them.
-            const atEnd = scrolledTo !== null && scrolledTo >= endAt - 2;
+            // WebKit leaves the padding under the last toast out of the length while that toast moves
+            // in, and scrolls the stack back by as much: no reader did that.
+            const slack = isWebKit() ? 2 + padding : 2;
+            const atEnd = scrolledTo !== null && scrolledTo >= endAt - slack;
             stack.scrollTop = scrolledTo === null || atEnd ? stack.scrollHeight : scrolledTo;
             endAt = endOf(stack);
         }
