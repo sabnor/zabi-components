@@ -6,7 +6,7 @@
         RADIO_GROUP_RING_OVERLAY,
         SELECTION_CONTROL_INPUT,
     } from "../atoms/selection-control.styles";
-    import type { Snippet } from "svelte";
+    import { tick, type Snippet } from "svelte";
     import type { HTMLFieldsetAttributes } from "svelte/elements";
     import { generateId } from "../util/ssr-safe.js";
     import { SvelteMap } from "svelte/reactivity";
@@ -163,8 +163,27 @@
         return disabled || !!option.disabled;
     }
 
+    /** `unavailable`, without `disabled`: it cannot be chosen, and can still have focus (see Button). */
+    function isOptionHeld(option: RadioGroupOption): boolean {
+        return !!option.unavailable && !isOptionDisabled(option);
+    }
+
+    /** A press on a held option, or Space: cancelled, the browser puts the earlier choice back and reports no change. */
+    function handleOptionClick(event: MouseEvent, option: RadioGroupOption) {
+        if (isOptionHeld(option)) event.preventDefault();
+    }
+
+    /**
+     * The held option that has focus. It is the Tab stop of the group while
+     * it has: with the chosen one as a second, Tab went there instead of
+     * leaving the group.
+     */
+    let focusedValue = $state<string>();
+    const heldFocus = $derived(options.find((o) => o.value === focusedValue && isOptionHeld(o))?.value);
+
     function tabIndexFor(option: RadioGroupOption): number {
         if (isOptionDisabled(option)) return -1;
+        if (heldFocus !== undefined) return option.value === heldFocus ? 0 : -1;
         if (
             value !== undefined &&
             value !== "" &&
@@ -186,12 +205,22 @@
     const chosen = groupBinding<string>(
         () => value,
         (next) => {
+            // One picked before the page hydrated, when nothing held it back yet.
+            if (next !== value && options.some((option) => option.value === next && isOptionHeld(option))) {
+                void tick().then(showChoice);
+                return;
+            }
             if (!disabled) value = next;
         },
         () => {
             if (!disabled) value = resetValueOf<string>(elementsByValue.values());
         },
     );
+
+    /** The radios as `value` has it, after a pick that was not taken: `value` did not change, so nothing else redraws them. */
+    function showChoice() {
+        for (const [key, node] of elementsByValue) node.checked = key === value;
+    }
 
     function registerRadio(valueKey: string) {
         return (node: HTMLInputElement) => {
@@ -207,11 +236,21 @@
         el?.focus();
     }
 
+    /** Focus goes to the option, and the choice with it, unless the option is held. */
+    function moveTo(option: RadioGroupOption) {
+        if (!isOptionHeld(option)) value = option.value;
+        focusValue(option.value);
+    }
+
     function moveSelection(delta: number) {
         const enabled = enabledOptions;
         if (enabled.length === 0) return;
 
-        const rawIndex = enabled.findIndex((o) => o.value === value);
+        // From the chosen option, which is where focus is; or from a held one that has focus.
+        const focusedHeld = enabled.findIndex(
+            (o) => isOptionHeld(o) && elementsByValue.get(o.value) === document.activeElement,
+        );
+        const rawIndex = focusedHeld !== -1 ? focusedHeld : enabled.findIndex((o) => o.value === value);
         const currentIndex =
             rawIndex === -1
                 ? delta > 0
@@ -222,8 +261,7 @@
             (currentIndex + delta + enabled.length) % enabled.length;
         const next = enabled[nextIndex];
         if (!next) return;
-        value = next.value;
-        focusValue(next.value);
+        moveTo(next);
     }
 
     function handleKeydown(event: KeyboardEvent) {
@@ -248,12 +286,9 @@
         } else if (key === "ArrowLeft" || key === "ArrowUp") {
             moveSelection(-1);
         } else if (key === "Home") {
-            value = enabled[0].value;
-            focusValue(enabled[0].value);
+            moveTo(enabled[0]);
         } else if (key === "End") {
-            const last = enabled[enabled.length - 1];
-            value = last.value;
-            focusValue(last.value);
+            moveTo(enabled[enabled.length - 1]);
         }
     }
 
@@ -269,6 +304,17 @@
     // layout shift); keyboard focus is the library ring, a box-shadow.
     const tileClasses =
         "tile relative flex flex-col items-center justify-center gap-2 p-3 text-center rounded-control border border-control-border bg-card cursor-pointer transition-colors duration-(--duration-base) not-has-[:disabled]:hover:bg-surface-hover not-has-[:disabled]:active:bg-surface-active has-[:checked]:border-action-primary has-[:checked]:outline-2 has-[:checked]:-outline-offset-1 has-[:checked]:outline-action-primary forced-colors:has-[:checked]:border-[Highlight] forced-colors:has-[:checked]:outline-[Highlight] has-[:focus-visible]:shadow-[0_0_0_2px_var(--color-focus-ring-offset),0_0_0_4px_var(--color-focus-ring)] has-[:disabled]:opacity-50 has-[:disabled]:cursor-not-allowed";
+    /**
+     * A held option is dimmed part by part, so the description, with the
+     * reason, stays readable. It has none of the hover and pressed looks: the
+     * row leaves out `group`, which those of the radio hang on.
+     */
+    /** The picture of `optionVisual`: the child of the row that is hidden from assistive technology. */
+    const HELD_VISUAL = "*:aria-hidden:opacity-50";
+    const HELD_ROW = optionLabelWrapperClasses.split(" ").filter((name) => name !== "group").join(" ") + ` option-held cursor-not-allowed ${HELD_VISUAL}`;
+    const HELD_TILE = tileClasses.split(" ").filter((name) => !/:(hover|active):|^cursor-/.test(name)).join(" ") + ` cursor-not-allowed ${HELD_VISUAL}`;
+    const HELD_RADIO = "opacity-50 forced-colors:opacity-100 forced-colors:border-[color:GrayText]!";
+    const HELD_LABEL = "opacity-50 forced-colors:opacity-100 forced-colors:text-[color:GrayText]!";
     const tileGridClasses = "tile-grid grid gap-3";
     const rowTile = $derived(tile && tileLayout === "row");
     const gridStyle = $derived(
@@ -304,14 +350,15 @@
     <div class={tile ? tileGridClasses : "space-y-3"} style={gridStyle}>
         {#each options as option, index (option.value)}
             {@const optionDisabled = isOptionDisabled(option)}
+            {@const held = isOptionHeld(option)}
             {@const descriptionId = option.description ? `${fallbackName}-${index}-description` : undefined}
             {@const state = { checked: value === option.value, disabled: optionDisabled }}
             <!-- A one-line row is centred in its height; with a description the radio stays at the top, by the label. -->
             <label
                 class={tile
-                    ? cn(tileClasses, rowTile && "tile-row")
+                    ? cn(held ? HELD_TILE : tileClasses, rowTile && "tile-row")
                     : cn(
-                          optionLabelWrapperClasses,
+                          held ? HELD_ROW : optionLabelWrapperClasses,
                           !option.description && "items-center",
                           !chosenRing && "selection-control-option-row-quiet",
                       )}
@@ -324,6 +371,10 @@
                         value={option.value}
                         bind:group={chosen.value}
                         disabled={optionDisabled}
+                        aria-disabled={held ? "true" : undefined}
+                        onclick={(event) => handleOptionClick(event, option)}
+                        onfocus={() => (focusedValue = option.value)}
+                        onblur={() => (focusedValue = undefined)}
                         tabindex={tabIndexFor(option)}
                         aria-describedby={descriptionId}
                         required={nativeRequired}
@@ -340,7 +391,7 @@
                         <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7" /></svg>
                     </span>
                 {:else}
-                    <span class={cn(radioControlShellClasses, !option.description && "mt-0")}>
+                    <span class={cn(radioControlShellClasses, !option.description && "mt-0", held && HELD_RADIO)}>
                         <input
                             type="radio"
                             name={groupName}
@@ -348,10 +399,14 @@
                             value={option.value}
                             bind:group={chosen.value}
                             disabled={optionDisabled}
+                            aria-disabled={held ? "true" : undefined}
+                            onclick={(event) => handleOptionClick(event, option)}
+                            onfocus={() => (focusedValue = option.value)}
+                            onblur={() => (focusedValue = undefined)}
                             tabindex={tabIndexFor(option)}
                             aria-describedby={descriptionId}
                             required={nativeRequired}
-                            class={SELECTION_CONTROL_INPUT}
+                            class={held ? cn(SELECTION_CONTROL_INPUT, "cursor-not-allowed") : SELECTION_CONTROL_INPUT}
                             {@attach registerRadio(option.value)}
                         />
                         <span class={radioRingOverlayClasses}></span>
@@ -364,9 +419,13 @@
                     {/if}
                 {/if}
                 <span class={cn("flex flex-col gap-1", tile && !rowTile && "items-center")}>
-                    <span class="text-sm font-medium text-label">
-                        {option.label}
-                    </span>
+                    {#if held}
+                        <span class="text-sm font-medium text-label {HELD_LABEL}">{option.label}</span>
+                    {:else}
+                        <span class="text-sm font-medium text-label">
+                            {option.label}
+                        </span>
+                    {/if}
                     {#if option.description}
                         <!-- aria-hidden keeps it out of the name; aria-describedby still reads it,
                              or reads the spoken words in its place. -->
@@ -426,6 +485,17 @@
         text-align: start;
         /* Room for the badge at the end. */
         padding-inline-end: calc(var(--zabi-tile-badge-size, 1.25rem) + 1rem);
+    }
+
+    /* A held row in the list: no hover or pressed fill. */
+    .option-held:active {
+        background: transparent;
+    }
+
+    @media (hover: hover) {
+        .option-held:hover {
+            background: transparent;
+        }
     }
 
     .tile-badge {

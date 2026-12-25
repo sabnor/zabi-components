@@ -2,7 +2,7 @@
     import { withoutRemovedProps } from "../util/removed-props.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import { generateId } from "../util/ssr-safe.js";
-    import { onDestroy, onMount, setContext, type Snippet } from 'svelte';
+    import { getAbortSignal, onDestroy, onMount, setContext, type Snippet } from 'svelte';
     import { cn } from "../util/cn.js";
     import {
         DROPDOWN_CONTEXT_KEY,
@@ -41,7 +41,12 @@
     interface Props {
         /** Extra classes for the host element. */
         class?: string;
-        /** Whether it is open. Bindable. */
+        /**
+         * Whether it is open. Bindable. Rows that share one `openId` read it in the binding itself,
+         * `bind:open={() => openId === id, (v) => (openId = v ? id : null)}`: a `$derived` of the row
+         * in its place is no longer updated once the row goes, and an open row that is removed then
+         * sets `openId` to null, also when it was just given to another row.
+         */
         open?: boolean;
         /**
          * The side the menu opens on. It is where the menu goes whenever it
@@ -622,8 +627,29 @@
     });
     // Gone while the menu is open (the dialog it is in has closed): the bound
     // `open` would stay true, and the menu be open again when the dialog is.
-    onMount(() => () => {
-        if (open) open = false;
+    //
+    // Only if it is still true after the update that takes the menu away. A
+    // teardown cannot tell: Svelte reads the state from before the update
+    // there, so a bound `open` worked out from a shared `openId` is true
+    // after `openId` moved to another row, and the write would close that
+    // one. The abort signal of an effect fires just before its teardown and
+    // reads the state as it is now. A `$derived` of the row is the exception:
+    // Svelte has stopped it by then, and it still says what it last did.
+    $effect(() => {
+        let stillOpen = false;
+        getAbortSignal().addEventListener('abort', () => {
+            if (!openSeen) return;
+            try {
+                stillOpen = open === true;
+            } catch {
+                // `bind:open={item.open}` with `item` set to null. The teardown
+                // still has the object, and closes it there.
+                stillOpen = true;
+            }
+        });
+        return () => {
+            if (stillOpen && open) open = false;
+        };
     });
 
     $effect(() => {

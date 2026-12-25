@@ -9,6 +9,7 @@
     let cadence = $state("annual");
     let notifications = $state("all");
     let selectedPlan = $state("team");
+    let delivery = $state("post");
 </script>
 
 {#if exampleIndex === 0}
@@ -103,6 +104,18 @@
                 Selected plan: <span class="text-body">{selectedPlan}</span>
             </p>
         </div>
+    </div>
+{:else if exampleIndex === 4}
+    <div class="w-full">
+        <RadioGroup
+            legend="Delivery"
+            bind:value={delivery}
+            options={[
+                { value: "post", label: "By post" },
+                { value: "courier", label: "Courier", unavailable: true, description: "Not on a Sunday" },
+                { value: "collect", label: "Collect it yourself" },
+            ]}
+        />
     </div>
 {:else}
     <div class="w-full">

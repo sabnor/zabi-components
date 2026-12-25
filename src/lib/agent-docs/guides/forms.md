@@ -91,6 +91,8 @@ A field without a `name` posts nothing.
 
 [RadioGroup](component:RadioGroup) and [CheckboxGroup](component:CheckboxGroup) are a `<fieldset>` with a `<legend>`, and take the same `options`, `hint` and `error`. Do not wrap a list of Checkboxes in a fieldset of your own.
 
+An option of RadioGroup that cannot be chosen now takes `unavailable: true` and the reason in `description`: the arrow keys stop on it without choosing it. Use `disabled` for one nobody has to find.
+
 ```svelte
 <CheckboxGroup
     legend="Reach me by"

@@ -152,11 +152,19 @@
      * The keyboard's ring. A flush row may fill a box that clips what is
      * outside it, so its ring is drawn just inside, at every side alike.
      */
-    const ring = $derived(
-        flush
-            ? "focus-ring focus-visible:[--tw-ring-offset-shadow:inset_0_0_0_2px_var(--zabi-focus-ring-color)] forced-colors:focus-visible:-outline-offset-2!"
-            : "focus-ring",
-    );
+    const FLUSH_RING =
+        "focus-ring focus-visible:[--tw-ring-offset-shadow:inset_0_0_0_2px_var(--zabi-focus-ring-color)] forced-colors:focus-visible:-outline-offset-2!";
+    /**
+     * A shadow inside the row is painted under what is in the row, so a
+     * picture at its start covered that side of the ring. The same ring is
+     * drawn once more on a layer over the content.
+     */
+    const RING_OVER_PICTURE =
+        "relative focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:rounded-[inherit] focus-visible:after:shadow-[inset_0_0_0_2px_var(--zabi-focus-ring-color)] focus-visible:after:content-['']";
+    const ring = $derived.by(() => {
+        if (!flush) return "focus-ring";
+        return item.avatarPicture || item.avatar || item.icon ? `${FLUSH_RING} ${RING_OVER_PICTURE}` : FLUSH_RING;
+    });
     const EDGE = "border-[color:var(--zabi-list-row-border-color,transparent)]";
     const CHOSEN = "bg-action-primary-subtle border-action-primary";
 

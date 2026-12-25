@@ -111,6 +111,18 @@ export const doc: ComponentDoc = makeDoc({
   </IconButton>
 </div>`,
         },
+        {
+            title: "An edge while it cannot be used",
+            description:
+                "There is no edge by default. The states can be selected on: disabled is :disabled on a button and aria-disabled on a link, loading is aria-disabled with aria-busy, and unavailable is aria-disabled. --color-action-disabled-border is the colour for the edge, in both themes. A border adds 1px at each side unless the button has one already or a width of its own.",
+            demoId: demoId("Button", "disabled-edge"),
+            code: `<Button
+  disabled
+  class="disabled:border disabled:border-(--color-action-disabled-border) aria-disabled:border aria-disabled:border-(--color-action-disabled-border)"
+>
+  Save
+</Button>`,
+        },
     ],
     variantsStates: ["primary", "secondary", "outline", "ghost", "link", "danger", "accent", "disabled", "unavailable"],
     props,
