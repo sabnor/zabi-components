@@ -207,6 +207,22 @@ test.describe("a control under the line that has focus", () => {
             .poll(async () => (await box(page, "line")).y - (await button.boundingBox())!.y - (await button.boundingBox())!.height)
             .toBeGreaterThanOrEqual(4);
     });
+
+    test("does not move the line when it is too tall to be hidden", async ({ page }) => {
+        await gotoHydrated(page, LAB);
+        await press(page, "Drop");
+        await expect(line(page)).toBeVisible();
+        const rest = await box(page, "line");
+        await page.evaluate((at) => {
+            const field = document.createElement("textarea");
+            field.style.cssText = `position:fixed;left:${at.x}px;top:${at.y + 4}px;width:${at.width}px;height:300px`;
+            document.querySelector("main")!.prepend(field);
+            field.focus();
+        }, rest);
+        // Two frames: the line is placed in the one after the focus.
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+        expect((await box(page, "line")).y).toBe(rest.y);
+    });
 });
 
 test("at 200% text the line is below a bar set in rem", async ({ page }) => {

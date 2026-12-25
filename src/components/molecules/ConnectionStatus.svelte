@@ -162,6 +162,8 @@
             const covers =
                 control.width > 0 &&
                 control.height > 0 &&
+                // Most of a tall text field stays in sight beside the line.
+                control.height <= 2 * line.height &&
                 control.top - FOCUS_ROOM < top + line.height &&
                 control.bottom + FOCUS_ROOM > top &&
                 control.left - FOCUS_ROOM < line.right &&
