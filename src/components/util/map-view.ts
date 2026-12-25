@@ -197,6 +197,44 @@ export function boundsOf(points: readonly MapLngLat[]): [[number, number], [numb
     ];
 }
 
+/**
+ * What the fit shows: the box around `points` and every line, or null with
+ * neither. A line without coordinates counts for nothing.
+ *
+ * The map repeats the world to the east and west, so a line on the other side
+ * of the date line is counted where that makes the box narrower. The markers
+ * are drawn once, so they keep their longitudes and the lines come to them.
+ */
+export function fitBoundsOf(
+    points: readonly MapLngLat[],
+    lines: readonly Pick<MapLine, "coordinates">[],
+): [[number, number], [number, number]] | null {
+    const own = boundsOf(points);
+    const boxes = own ? [own] : [];
+    for (const line of lines) {
+        const box = boundsOf(line.coordinates.map(([lng, lat]) => ({ lng, lat })));
+        if (box) boxes.push(box);
+    }
+    const plain = boundsOf(boxes.flat().map(([lng, lat]) => ({ lng, lat })));
+    if (!plain || boxes.length < 2) return plain;
+    let [[west], [east]] = plain;
+    const [[, south], [, north]] = plain;
+    for (const [[start]] of boxes) {
+        // Every box at its first place east of `start`.
+        const turns = (from: number) => Math.ceil((start - from) / 360) * 360;
+        const end = Math.max(...boxes.map(([[from], [to]]) => to + turns(from)));
+        // More than rounding narrower, so an ordinary box stays as it is.
+        if (end - start > east - west - 1e-6) continue;
+        const back = own ? turns(own[0][0]) : 0;
+        west = start - back;
+        east = end - back;
+    }
+    return [
+        [west, south],
+        [east, north],
+    ];
+}
+
 /** Changes when a point is added, taken away or moved, and not when only its name or its check does. */
 export function pointsSignature(points: readonly MapPoint[]): string {
     return points.map((point) => `${point.id}:${point.lng}:${point.lat}`).join("|");

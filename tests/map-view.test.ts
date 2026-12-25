@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
-import { createRawSnippet } from "svelte";
+import { createRawSnippet, tick } from "svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import MapView from "../src/components/molecules/MapView.svelte";
@@ -10,6 +10,7 @@ import MapViewStringsHarness from "./fixtures/MapViewStringsHarness.svelte";
 import {
     attributionText,
     boundsOf,
+    fitBoundsOf,
     clusterMarkers,
     fitPadding,
     insetOffset,
@@ -97,6 +98,27 @@ describe("map helpers", () => {
             [18, 59.2],
             [18.1, 59.3],
         ]);
+    });
+
+    it("draws the fit's box around points and lines", () => {
+        const line = (...coordinates: [number, number][]) => ({ coordinates });
+        const at = (lng: number, lat: number) => ({ lng, lat });
+        expect(fitBoundsOf([], [])).toBeNull();
+        expect(fitBoundsOf([], [line()])).toBeNull();
+        expect(fitBoundsOf([], [line(), line([18, 59], [19, 58])])).toEqual([[18, 58], [19, 59]]);
+        expect(fitBoundsOf([], [line([18, 59])])).toEqual([[18, 59], [18, 59]]);
+        expect(fitBoundsOf([at(17, 60)], [line([18, 59], [19, 58])])).toEqual([[17, 58], [19, 60]]);
+        expect(fitBoundsOf([at(17, 60), at(-20, 1)], [])).toEqual(boundsOf([at(17, 60), at(-20, 1)]));
+    });
+
+    it("takes the short way over the date line, and leaves the markers at their longitudes", () => {
+        const line = (...coordinates: [number, number][]) => ({ coordinates });
+        // One line that goes on past 180, and one cut in two there.
+        expect(fitBoundsOf([], [line([178, 0], [182, 1])])).toEqual([[178, 0], [182, 1]]);
+        expect(fitBoundsOf([], [line([178, 0], [180, 1]), line([-180, 1], [-178, 2])])).toEqual([[178, 0], [182, 2]]);
+        expect(fitBoundsOf([{ lng: -179, lat: 0 }], [line([176, 0], [181, 1])])).toEqual([[-184, 0], [-179, 1]]);
+        // The points alone are not moved: each marker is drawn once.
+        expect(fitBoundsOf([{ lng: -179, lat: 0 }, { lng: 179, lat: 0 }], [line([178, 0], [179, 1])])).toEqual([[-179, 0], [179, 1]]);
     });
 
     it("puts a point in the middle of what an inset leaves clear", () => {
@@ -601,6 +623,72 @@ describe("MapView: the first view drawn is the fit, and onpainted says when it i
         ]);
         expect(map.options.fitBoundsOptions).toMatchObject({ maxZoom: 9, padding: { top: 44, bottom: 44 } });
         expect(map.options.center).toBeUndefined();
+    });
+
+    const line = (id: string, ...coordinates: [number, number][]) => ({ id, coordinates, color: "#111" });
+
+    it("counts the lines, alone and with markers, in the opening view and in the fit", async () => {
+        const { map, unmount } = await mount({ points: [], lines: [line("a", [10, 50], [12, 51]), line("none")] });
+        expect(map.options.bounds).toEqual([[10, 50], [12, 51]]);
+        map.fire("load");
+        await waitFor(() => expect(map.jumps).toHaveLength(1));
+        expect(map.center).toEqual({ lng: 11, lat: 50.5 });
+        unmount();
+        const both = await mount({ lines: [line("a", [10, 50], [12, 51])] });
+        expect(both.map.options.bounds).toEqual([[10, 50], [18.201, 59.301]]);
+    });
+
+    it("opens at the place of a line of one point, and as without lines when they are empty", async () => {
+        const { map, unmount } = await mount({ points: [], lines: [line("a", [10, 50])] });
+        expect(map.options).toMatchObject({ center: [10, 50], zoom: 16 });
+        unmount();
+        const empty = await mount({ points: [], lines: [line("a")] });
+        expect(empty.map.options.bounds).toBeUndefined();
+        expect(empty.map.options.center).toBeUndefined();
+        empty.map.fire("load");
+        await tick();
+        expect(empty.map.jumps).toEqual([]);
+    });
+
+    it("opens where the page says with lines too, and later lines do not move it", async () => {
+        const { map, rerender } = await mount({ points: [], lines: [line("a", [10, 50], [12, 51])], center: { lng: 1, lat: 2 }, zoom: 7 });
+        expect(map.options).toMatchObject({ center: [1, 2], zoom: 7 });
+        map.fire("load");
+        await tick();
+        await rerender({ lines: [line("b", [30, 50], [32, 51])] });
+        await tick();
+        expect(map.center).toEqual({ lng: 1, lat: 2 });
+        expect(map.zoom).toBe(7);
+    });
+
+    it("does not fit again when the lines change; the first lines of a map with nothing on it are fitted", async () => {
+        const { map, rerender } = await mount({ points: [], lines: [] });
+        map.fire("load");
+        await tick();
+        expect(map.jumps).toEqual([]);
+        await rerender({ lines: [line("a", [10, 50], [12, 51])] });
+        await waitFor(() => expect(map.jumps).toHaveLength(1));
+        await rerender({ lines: [line("a", [10, 50], [40, 51])] });
+        await rerender({ lines: [] });
+        await rerender({ lines: [line("b", [30, 50], [32, 51])] });
+        await tick();
+        expect(map.jumps).toHaveLength(1);
+    });
+
+    it("leaves a map that the viewer, the page or a finger has placed when its first lines come", async () => {
+        const lines = [line("a", [10, 50], [12, 51])];
+        for (const place of ["viewer", "showPlace", "finger"] as const) {
+            const view = await mount({ points: [], lines: [], ...(place === "viewer" ? { viewer: { lng: 1, lat: 2 } } : {}) });
+            view.map.fire("load");
+            await tick();
+            if (place === "showPlace") (view.component as unknown as { showPlace(at: object): void }).showPlace({ lng: 1, lat: 2 });
+            if (place === "finger") view.map.fire("moveend", { originalEvent: {} });
+            const before = view.map.jumps.length;
+            await view.rerender({ lines });
+            await tick();
+            expect(view.map.jumps.length, place).toBe(before);
+            view.unmount();
+        }
     });
 
     it("is made at the one place, at the fit's zoom, for one marker; and where the page says, with a centre", async () => {

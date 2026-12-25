@@ -5,8 +5,8 @@
     import { cn } from "../util/cn.js";
     import {
         attributionText,
-        boundsOf,
         clusterMarkers,
+        fitBoundsOf,
         fitPadding,
         insetOffset,
         MAP_FIT_MAX_ZOOM,
@@ -129,12 +129,12 @@
          * answers nothing, the count marker is a plain count.
          */
         clusterPoint?: (points: T[]) => T | undefined;
-        /** The closest the fit to the markers zooms in. */
+        /** The closest the fit to the markers and lines zooms in. */
         fitMaxZoom?: number;
         /**
          * The middle of the map; supports `bind:center`. Given with `zoom`
          * when the map is made, it opens there and is not fitted to the
-         * markers; set later, the map jumps there.
+         * markers and lines; set later, the map jumps there.
          */
         center?: MapLngLat;
         /** The zoom; supports `bind:zoom`. */
@@ -155,6 +155,11 @@
          * component's own layers, so they survive a change of theme and cost
          * no reload of the style: give a line the same `id` and only its
          * data and paint change. Without it, no line.
+         *
+         * The opening view shows them all, with the markers. A later change
+         * of the lines does not move the map; call `fit()` for that. A line
+         * over the date line goes on past 180 (`[178, 0]`, `[182, 0]`), as
+         * MapLibre draws it.
          */
         lines?: MapLine[];
         /**
@@ -412,11 +417,12 @@
         return height > 0 ? height + 4 : 0;
     }
 
-    /** Fits the map to the markers, no closer than `fitMaxZoom`. A jump. */
+    /** Fits the map to the markers and the lines, no closer than `fitMaxZoom`. A jump. */
     export function fit() {
         const map = instance;
-        const box = boundsOf(points);
+        const box = fitBoundsOf(points, lines);
         if (!map || !box) return;
+        placed = true;
         if (box[0][0] === box[1][0] && box[0][1] === box[1][1]) {
             map.jumpTo({ center: box[0], zoom: fitMaxZoom });
             return;
@@ -434,6 +440,7 @@
     export function showPlace(place: MapLngLat, options: { inset?: MapInset; zoom?: number } = {}) {
         const map = instance;
         if (!map) return;
+        placed = true;
         map.jumpTo({ center: [place.lng, place.lat], zoom: options.zoom });
         const bottom = Math.max(options.inset?.bottom ?? 0, creditReach());
         const offset = insetOffset({ ...options.inset, bottom });
@@ -451,9 +458,11 @@
     /** What the map last told the page, so that the page handing it back moves nothing. */
     let reported: MapViewPosition | null = null;
 
-    function reportPosition() {
+    function reportPosition(event: { originalEvent?: unknown }) {
         const map = instance;
         if (!map) return;
+        // A finger's move has the browser's event; a resize or a jump has none.
+        if (event?.originalEvent) placed = true;
         const at = map.getCenter();
         const position = { center: { lng: at.lng, lat: at.lat }, zoom: map.getZoom() };
         reported = position;
@@ -473,18 +482,25 @@
                 reported !== null &&
                 (!to || (to.lng === reported.center.lng && to.lat === reported.center.lat)) &&
                 (level === undefined || level === reported.zoom);
-            if (!same) map.jumpTo({ center: to ? [to.lng, to.lat] : undefined, zoom: level });
+            if (same) return;
+            placed = true;
+            map.jumpTo({ center: to ? [to.lng, to.lat] : undefined, zoom: level });
         });
     });
 
     /** The list the map was last fitted to. */
     let fitted: string | null = null;
+    /** The map stands somewhere on purpose: fitted, or put there by the page or a finger. */
+    let placed = false;
+    const hasLines = $derived(lines.some((line) => line.coordinates.length > 0));
 
     $effect(() => {
         const signature = pointsSignature(points);
+        // Not the lines themselves: a route that grows must not move the map.
+        const firstLines = hasLines;
         if (!loaded) return;
         untrack(() => {
-            if (signature !== fitted) {
+            if (signature !== fitted || (firstLines && !placed)) {
                 fitted = signature;
                 fit();
             }
@@ -502,7 +518,10 @@
             const signature = at ? `${at.lng}:${at.lat}` : "";
             if (signature !== viewerShown) {
                 viewerShown = signature;
-                if (at) instance?.jumpTo({ center: [at.lng, at.lat] });
+                if (at) {
+                    placed = true;
+                    instance?.jumpTo({ center: [at.lng, at.lat] });
+                }
             }
             reproject();
         });
@@ -683,7 +702,7 @@
         }
         if (gone || mine !== attempt || !surface) return;
         // Opened where the page says, if it says both. Else made at the fit
-        // to the markers, so that the first view drawn is the one that is
+        // to the markers and lines, so that the first view drawn is the one that is
         // seen, and fitted again once it has drawn, with the credit measured.
         const restored = !!center && zoom !== undefined;
         try {
@@ -724,7 +743,10 @@
             if (gone || map !== instance) return;
             // Also here: a map that fired no `style.load` before `load`.
             if (!styleReady) handleStyleLoad();
-            if (restored) fitted = pointsSignature(points);
+            if (restored) {
+                fitted = pointsSignature(points);
+                placed = true;
+            }
             loaded = true;
             if (!workerFailed && (tilesArrived > 0 || tileErrors === 0)) setStatus("ready");
             readCredit();
@@ -733,9 +755,9 @@
         });
     }
 
-    /** The map's opening view as options of its constructor: the fit, as `fit()` makes it. None with no markers. */
+    /** The map's opening view as options of its constructor: the fit, as `fit()` makes it. None with no markers and no lines. */
     function openingFit(): Record<string, unknown> {
-        const box = boundsOf(points);
+        const box = fitBoundsOf(points, lines);
         if (!box) return {};
         if (box[0][0] === box[1][0] && box[0][1] === box[1][1]) return { center: box[0], zoom: fitMaxZoom };
         return { bounds: box, fitBoundsOptions: { padding: fitPadding(creditReach()), maxZoom: fitMaxZoom } };
@@ -761,6 +783,7 @@
         workerFailed = false;
         painted = false;
         fitted = null;
+        placed = false;
         viewerShown = "";
         reported = null;
         setStatus("loading");
