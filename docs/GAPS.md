@@ -32,6 +32,11 @@ G42 to G46: reported 2026-12-24 by two apps on 9.1.0 and read in the 10.0.0 bran
 - [ ] **G54 Button:** a height of 44px with a mouse too, without the larger text of `lg`.
 - [ ] **G55 ListItem and the options of RadioGroup:** unavailable but still focusable, so that the reason can be read, as `unavailable` does on Button.
 - [ ] **G56 SegmentedControl:** keep a short label, such as a number and its unit, on one line.
+- [ ] **G57 Dropdown:** rows that share one `openId` through `bind:open={() => openId === id, (v) => (openId = v ? id : null)}`. Removing the open row and setting `openId` to another row in the same update leaves both menus closed. Since 10.0.0; until then set the other row after a `tick()`.
+- [ ] **G58 ConfirmDialog:** stack the two buttons when they do not fit side by side. At 360px with the text at 200% a longer label takes three lines and the button is nearly round. Measured on 9.1.0.
+- [ ] **G59 PhotoGrid:** with the text at 200% the plate on a `marked` tile is cut to its first letter and covers half the tile. Measured on 9.1.0.
+- [ ] **G60 Form fields:** a way to leave out the asterisk on required fields, for apps that mark the optional ones instead.
+- [ ] **G61 Theme files:** let an app that never uses `.zabi-theme-scope` leave its rules out. One app's client CSS grew by 7.9 KB gzip, 17%, from 9.1.0-alpha.0 to 9.1.0.
 
 G1 to G16 were reported 2026-12-22 and G17 to G32, G40, G41 and G47 2026-12-24, by apps on 9.1.0. All are under Done.
 

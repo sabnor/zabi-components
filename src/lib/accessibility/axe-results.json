@@ -1,5 +1,5 @@
 {
-    "scanned": "2026-12-24",
+    "scanned": "2026-12-25",
     "axe": "4.14.1",
     "browser": "Chromium 159",
     "tags": [
@@ -1880,7 +1880,7 @@
                     "excluded": [
                         {
                             "rule": "label-content-name-mismatch",
-                            "nodes": 2
+                            "nodes": 4
                         }
                     ]
                 },
@@ -1891,7 +1891,7 @@
                     "excluded": [
                         {
                             "rule": "label-content-name-mismatch",
-                            "nodes": 2
+                            "nodes": 4
                         }
                     ]
                 }
