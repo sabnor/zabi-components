@@ -46,6 +46,7 @@
          * `bind:open={() => openId === id, (v) => (openId = v ? id : null)}`: a `$derived` of the row
          * in its place is no longer updated once the row goes, and an open row that is removed then
          * sets `openId` to null, also when it was just given to another row.
+         * In development Svelte may warn `derived_inert` then.
          */
         open?: boolean;
         /**

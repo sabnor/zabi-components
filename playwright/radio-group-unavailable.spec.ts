@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { gotoHydrated, holdScripts, waitForHydration } from "./helpers/hydration";
 
@@ -95,4 +95,97 @@ test("picked before the page hydrated, it is not taken as the choice", async ({ 
     await expect(group.getByRole("radio").first()).toBeChecked();
     await expect(group.getByRole("radio").nth(1)).not.toBeChecked();
     await expect(group.locator("output")).toHaveText("post");
+});
+
+test.describe("one Tab stop, in and out both ways", () => {
+    // One letter for each option: free, unavailable, disabled. `chosen` and `focused` are places in it.
+    type State = { kinds: string; chosen: number | undefined };
+    const KINDS = ["f", "u", "d"].flatMap((a) => ["f", "u", "d"].flatMap((b) => ["f", "u", "d"].map((c) => a + b + c)));
+    const CHOSEN = [undefined, 0, 1, 2];
+    const STATES: State[] = KINDS.flatMap((kinds) => CHOSEN.map((chosen) => ({ kinds, chosen })));
+
+    const set = (page: Page, { kinds, chosen }: State) =>
+        page.evaluate(
+            async ([letters, value]) => {
+                const options = [...letters].map((kind, i) => ({ value: `${i}`, label: `Option ${i}`, unavailable: kind === "u", disabled: kind === "d" }));
+                window.dispatchEvent(new CustomEvent("lab", { detail: { options, value } }));
+                await new Promise((resolve) => setTimeout(resolve));
+            },
+            [kinds, chosen?.toString()] as const,
+        );
+    const focus = (page: Page, target: string) => page.evaluate((selector) => document.querySelector<HTMLElement>(selector)!.focus(), target);
+    const radio = (place: number) => `[data-testid=any] input[value="${place}"]`;
+    const press = async (page: Page, key: string) => {
+        await page.keyboard.press(key);
+        return page.evaluate(() => {
+            const el = document.activeElement as HTMLInputElement;
+            return el.id === "in" || el.id === "out" ? el.id : el.value;
+        });
+    };
+    /** The chosen option if it can have focus, else the first that can. */
+    const stop = ({ kinds, chosen }: State) =>
+        chosen !== undefined && kinds[chosen] !== "d" ? chosen : [...kinds].findIndex((kind) => kind !== "d");
+
+    async function check(page: Page, state: State, wrong: string[], how: string) {
+        const at = stop(state);
+        const walk = async (from: string, key: string) => {
+            await focus(page, from);
+            const seen = [await press(page, key)];
+            if (at !== -1) seen.push(await press(page, key));
+            return seen.join(" ");
+        };
+        const wanted = at === -1 ? ["out", "in"] : [`${at} out`, `${at} in`];
+        const got = [await walk("#in", "Tab"), await walk("#out", "Shift+Tab")];
+        if (got.join() !== wanted.join()) wrong.push(`${state.kinds} chosen ${state.chosen}, ${how}: ${got} instead of ${wanted}`);
+    }
+    const places = (kinds: string) => [0, 1, 2].filter((place) => kinds[place] !== "d");
+
+    test.beforeEach(async ({ page }) => {
+        test.setTimeout(240_000);
+        await gotoHydrated(page, LAB);
+    });
+
+    test("after focus was on any option, and left by Tab", async ({ page }) => {
+        const wrong: string[] = [];
+        for (const state of STATES) {
+            await set(page, state);
+            await check(page, state, wrong, "fresh");
+            for (const place of places(state.kinds)) {
+                for (const [key, side] of [["Tab", "out"], ["Shift+Tab", "in"]]) {
+                    await set(page, state);
+                    await focus(page, radio(place));
+                    const left = await press(page, key);
+                    // Focus put by script on a free option that is not chosen is no state the keyboard reaches.
+                    const reached = state.kinds[place] === "u" || place === stop(state);
+                    if (reached && left !== side) wrong.push(`${state.kinds} chosen ${state.chosen}: ${key} from ${place} went to ${left}`);
+                    await check(page, state, wrong, `after ${key} from ${place}`);
+                }
+            }
+        }
+        expect(wrong).toEqual([]);
+    });
+
+    test("after the options or the choice changed while focus was elsewhere, or on the option", async ({ page }) => {
+        const wrong: string[] = [];
+        for (const before of STATES.filter(({ kinds }) => !kinds.startsWith("d"))) {
+            for (const place of places(before.kinds)) {
+                const swap = (kind: string) => before.kinds.slice(0, place) + kind + before.kinds.slice(place + 1);
+                const after: State[] = [
+                    { ...before, chosen: undefined },
+                    { ...before, chosen: 2 },
+                    { ...before, kinds: swap("d") },
+                    { kinds: swap("d"), chosen: undefined },
+                    { ...before, kinds: swap(before.kinds[place] === "u" ? "f" : "u") },
+                ];
+                for (const [index, state] of after.entries()) {
+                    await set(page, before);
+                    await focus(page, radio(place));
+                    if (index % 2 === place % 2) await focus(page, "#in");
+                    await set(page, state);
+                    await check(page, state, wrong, `was ${before.kinds} chosen ${before.chosen} with focus on ${place}`);
+                }
+            }
+        }
+        expect(wrong).toEqual([]);
+    });
 });

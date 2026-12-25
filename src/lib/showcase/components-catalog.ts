@@ -5422,7 +5422,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "false",
                         description:
-                            "Open state. Bindable.",
+                            "Open state. Bindable. Rows that share one openId read it in the binding itself: bind:open={() => openId === id, (v) => (openId = v ? id : null)}. With a $derived of the row in its place, removing the open row sets openId to null, also when it was just given to another row, and Svelte may warn derived_inert in development.",
                     },
                     {
                         name: "menuRole",
