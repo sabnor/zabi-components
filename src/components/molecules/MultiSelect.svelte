@@ -22,6 +22,7 @@
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { pickerOpened } from "../util/open-picker.js";
     import { generateId } from "../util/ssr-safe.js";
+    import { isGecko } from "../util/webkit.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
 
     /**
@@ -254,6 +255,20 @@
     });
 
     /**
+     * Firefox shows its message over the page until the field is typed in or
+     * left. A choice is neither, and the message lay over what is under the
+     * field and took the presses meant for it, the submit button's too. An
+     * `input` event is what tells Firefox to look again. It does not bubble,
+     * which is how `handleInput` knows it from typing.
+     */
+    let refused = false;
+    $effect(() => {
+        if (chosen.length === 0 || !refused) return;
+        refused = false;
+        if (isGecko()) void tick().then(() => input?.dispatchEvent(new Event("input")));
+    });
+
+    /**
      * A form reset takes the choice back to what it was rendered with. It is
      * decided in a task of its own, once the event has finished: a reset that
      * a listener cancels changes nothing, and Svelte's own reset listener
@@ -363,6 +378,7 @@
     }
 
     function handleInput(event: Event) {
+        if (!event.bubbles) return;
         query = (event.target as HTMLInputElement).value;
         if (!editable) return;
         open = true;
@@ -458,7 +474,7 @@
 
     function handleInvalid(event: Event) {
         (oninvalid as ((event: Event) => void) | null | undefined)?.(event);
-        if (required === true && chosen.length === 0) missing = true;
+        if (required === true && chosen.length === 0) missing = refused = true;
     }
 
     let leaveTimer: ReturnType<typeof setTimeout> | undefined;
