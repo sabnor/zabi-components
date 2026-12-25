@@ -48,6 +48,8 @@ function isMoving(element: HTMLElement): boolean {
  */
 export function watchTabBars(onMove: (navs: readonly HTMLElement[]) => void): () => void {
     let frame = 0;
+    /** An attribute has changed since the last frame, and was followed at once. */
+    let answered = false;
     const read = () => onMove([...mounted]);
 
     /** Now, for two more frames (what a change starts is not running yet), and until it has come to rest. */
@@ -57,15 +59,36 @@ export function watchTabBars(onMove: (navs: readonly HTMLElement[]) => void): ()
         const step = () => {
             read();
             settling -= 1;
-            if (settling >= 0 || [...mounted].some(isMoving)) frame = requestAnimationFrame(step);
+            if (settling >= 0 || [...mounted].some(isMoving)) frame = requestAnimationFrame(onframe);
+        };
+        const onframe = () => {
+            answered = false;
+            step();
         };
         step();
+    };
+
+    // What a watcher does with a read can change an attribute observed here (the page's
+    // scroll-padding). In WebKit a bar in a transition has moved a little by the time that is
+    // reported, so following each at once went round until the transition had ended, and the page
+    // stood still for as long. The second in a frame waits for the next one.
+    const onAttribute = () => {
+        if (!answered) {
+            answered = true;
+            follow();
+            return;
+        }
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+            answered = false;
+            follow();
+        });
     };
 
     // A bar hides by a class or a style, on itself or on what it is in, or at a
     // breakpoint. A size observer hears the last, and not a transform.
     const sizes = typeof ResizeObserver === "function" ? new ResizeObserver(follow) : undefined;
-    const attributes = new MutationObserver(follow);
+    const attributes = new MutationObserver(onAttribute);
     const watcher = () => {
         sizes?.disconnect();
         attributes.disconnect();
