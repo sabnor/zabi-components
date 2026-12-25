@@ -1,3 +1,5 @@
+import { isDevBuild } from "./app-shell.js";
+
 /**
  * Whether the screen is short, and not only what an on-screen keyboard has
  * left of it.
@@ -15,6 +17,21 @@
  *   as long as the viewport keeps its width. Otherwise it cannot be told, and
  *   the answer is no.
  */
+
+/** The lengths already warned about, so each is reported once per page load. */
+const reported = new Set<string>();
+
+/** A media query with a length the browser cannot read never matches, and says nothing about it. */
+function checkLength(maxHeight: string): void {
+    if (!isDevBuild() || typeof CSS === "undefined" || typeof CSS.supports !== "function") return;
+    // `outline-offset` takes a length and no number, percentage or keyword of its own. A custom property has no value in a media query.
+    if (CSS.supports("outline-offset", maxHeight) && !/var\(/i.test(maxHeight)) return;
+    if (reported.has(maxHeight)) return;
+    reported.add(maxHeight);
+    console.warn(
+        `[zabi-components] StickyActionBar: \`shortScreen.maxHeight\` takes a CSS length such as "30rem" or "480px", and was given "${maxHeight}": the bar never lets go.`,
+    );
+}
 
 /** How long (ms) a keyboard may take to go after its field has lost focus. */
 const KEYBOARD_LEAVES = 600;
@@ -39,6 +56,7 @@ export function typingPossible(): boolean {
  */
 export function watchShortScreen(maxHeight: string, onChange: (short: boolean) => void): () => void {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return () => {};
+    checkLength(maxHeight);
     const viewport = window.matchMedia(`(max-height: ${maxHeight})`);
     const device = window.matchMedia(`(max-device-height: ${maxHeight})`);
     let short: boolean | undefined;

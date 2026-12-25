@@ -102,8 +102,8 @@
          * browser's own text size. A page that a keyboard has shrunk does not
          * count: while a text field has focus the bar does what it did
          * before, and where that cannot be told, after a turn of the phone
-         * with the keyboard up for example, it sticks until the field loses
-         * focus. It sticks as well until the page runs in the browser.
+         * with the keyboard up or in a split screen for example, it can stick
+         * until the field loses focus. It sticks as well until the page runs in the browser.
          */
         shortScreen?: "stick" | "scroll" | { maxHeight: string };
         /**

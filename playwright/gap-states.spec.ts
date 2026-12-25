@@ -85,6 +85,20 @@ test.describe("StickyActionBar shortScreen={{ maxHeight }}", () => {
         await expect.poll(() => position(page)).toBe("relative");
     });
 
+    test("a height that is not a length is reported, once", async ({ page }) => {
+        const warnings: string[] = [];
+        page.on("console", (message) => {
+            if (message.text().includes("shortScreen.maxHeight")) warnings.push(message.text());
+        });
+        for (const [max, count] of [["480", 1], ["foo", 1], ["50%25", 1], ["480px", 0], ["calc(20rem %2B 10px)", 0]] as const) {
+            warnings.length = 0;
+            await page.goto(`/chaos-lab/gap-states?max=${max}`);
+            await waitForHydration(page);
+            await page.waitForTimeout(200);
+            expect(warnings, max).toHaveLength(count);
+        }
+    });
+
     test("a keyboard that shrinks the page is not a short screen", async ({ page }) => {
         await open(page);
         await page.locator("#field-3").tap();

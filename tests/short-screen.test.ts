@@ -109,6 +109,17 @@ describe("watchShortScreen", () => {
     });
 });
 
+describe("a maxHeight that is not a length", () => {
+    it("is reported once each in a dev build", () => {
+        // jsdom has no CSS.supports; a browser's answer is in playwright/gap-states.spec.ts.
+        vi.stubGlobal("CSS", { supports: (_: string, value: string) => /^\d+(px|rem)$/.test(value) || value.startsWith("var(") });
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        for (const length of ["30rem", "480px", "480", "480", "foo", "var(--limit)"]) watchShortScreen(length, () => {})();
+        expect(warn.mock.calls.map(([text]) => /given "(.*)"/.exec(text as string)?.[1])).toEqual(["480", "foo", "var(--limit)"]);
+        warn.mockRestore();
+    });
+});
+
 describe("typingPossible", () => {
     it("is so for what a keyboard opens for, in a shadow root too", () => {
         expect(typingPossible()).toBe(false);

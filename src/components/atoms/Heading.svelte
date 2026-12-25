@@ -71,7 +71,14 @@
          * `fit={{ keepLineHeight: true }}`. The line height then stays what
          * it is at the full size while the text is on one line, so a name
          * keeps its row's height and its place in it. Text that wraps at the
-         * smallest size gets the smaller line height.
+         * smallest size gets the smaller line height. It needs a set line
+         * height, as every size here has: `leading-[normal]` in `class` still
+         * shrinks with the text.
+         *
+         * The browser says when a font has loaded, not when a script adds or
+         * removes one that already has. Call `document.fonts.add(face)`
+         * before `face.load()`, or follow the change with
+         * `document.fonts.dispatchEvent(new Event("loadingdone"))`.
          *
          * A custom property set on something inside the text is not measured,
          * so an animation can set one in every frame; do not size the text by

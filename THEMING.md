@@ -201,6 +201,20 @@ yourself and set
 on `:root` after the imports. The heading face is applied in the
 base layer, so a `font-*` utility on a heading still wins.
 
+`fit` on Heading and Text measures again when the browser says that a font has
+loaded, as it does for an `@font-face` rule. It says nothing when a script adds
+or removes a `FontFace` that has loaded already. Either add the face first, or
+say so afterwards:
+
+```js
+document.fonts.add(face);
+await face.load();
+
+// or, for a face that has loaded, and after `document.fonts.delete(face)`
+document.fonts.add(loadedFace);
+document.fonts.dispatchEvent(new Event("loadingdone"));
+```
+
 Tailwind's own font utilities follow these tokens: `font-sans` is
 `--font-family-sans`, `font-mono` is `--font-family-mono`, and `font-heading`
 is `--font-family-heading`, `font-display` is `--font-family-display`. The theme maps Tailwind's `--font-sans` and

@@ -2969,7 +2969,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "false",
                         description:
-                            "Steps the text down until it fits on one line, and follows the width it has, new text and late fonts. The size it has without fit (fluid included) is the largest. It goes no lower than 0.75rem: text that is still too wide there wraps, or is cut with truncate or line-clamp-* in class. The line height shrinks with the text; { keepLineHeight: true } keeps it while the text is on one line, for a name in a row with a fixed line height. A custom property changed on something inside the text is not measured. The server renders the full size.",
+                            "Steps the text down until it fits on one line, and follows the width it has, new text and late fonts. The size it has without fit (fluid included) is the largest. It goes no lower than 0.75rem: text that is still too wide there wraps, or is cut with truncate or line-clamp-* in class. The line height shrinks with the text; { keepLineHeight: true } keeps it while the text is on one line, for a name in a row with a fixed line height. It needs a set line height: normal still shrinks with the text. A font that a script adds or removes after it has loaded is followed once the script calls document.fonts.dispatchEvent(new Event('loadingdone')). A custom property changed on something inside the text is not measured. The server renders the full size.",
                     },
                 ],
 
@@ -4197,7 +4197,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "false",
                         description:
-                            "Steps the text down until it fits on one line, and follows the width it has, new text and late fonts. size is the largest. It goes no lower than 0.75rem, so xs never changes: text that is still too wide there wraps, or is cut with truncate or line-clamp-* in class. The line height shrinks with the text; { keepLineHeight: true } keeps it while the text is on one line, for a name in a row with a fixed line height. A custom property changed on something inside the text is not measured. A span becomes an inline block. The server renders the full size.",
+                            "Steps the text down until it fits on one line, and follows the width it has, new text and late fonts. size is the largest. It goes no lower than 0.75rem, so xs never changes: text that is still too wide there wraps, or is cut with truncate or line-clamp-* in class. The line height shrinks with the text; { keepLineHeight: true } keeps it while the text is on one line, for a name in a row with a fixed line height. It needs a set line height: normal still shrinks with the text. A font that a script adds or removes after it has loaded is followed once the script calls document.fonts.dispatchEvent(new Event('loadingdone')). A custom property changed on something inside the text is not measured. A span becomes an inline block. The server renders the full size.",
                     },
                 ],
                 variants: [],
@@ -10281,7 +10281,7 @@ pushToast({
                         required: false,
                         defaultValue: "stick",
                         description:
-                            "What the bar does on a screen that is wider than it is tall and at most 30rem (480px) tall, such as a phone held sideways. stick keeps it on screen. scroll leaves it at the end of the form, where two large buttons do not cover what is left of the screen. { maxHeight: \"30rem\" } is scroll on every screen at most that tall, one held upright too. A page that an on-screen keyboard has shrunk does not count as short: while a text field has focus the bar does what it did before, and sticks where that cannot be told. It also sticks until the page runs in the browser.",
+                            "What the bar does on a screen that is wider than it is tall and at most 30rem (480px) tall, such as a phone held sideways. stick keeps it on screen. scroll leaves it at the end of the form, where two large buttons do not cover what is left of the screen. { maxHeight: \"30rem\" } is scroll on every screen at most that tall, one held upright too. A page that an on-screen keyboard has shrunk does not count as short: while a text field has focus the bar does what it did before, and sticks where that cannot be told. In a split screen, for example, it can stick until the field loses focus. It also sticks until the page runs in the browser.",
                     },
                     {
                         name: "aboveTabBar",

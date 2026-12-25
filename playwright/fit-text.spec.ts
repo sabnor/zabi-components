@@ -208,7 +208,7 @@ test("follows text, children, the size prop and being shown", async ({ page }) =
     expect((await look(page, "hidden")).size).toBe(before.size);
 });
 
-test("follows a font that arrives late", async ({ page }) => {
+test("follows a font that a script adds before it loads", async ({ page }) => {
     const before = await look(page, "font");
     await page.evaluate(async () => {
         const face = new FontFace("Fit Lab Late", "url(/fonts/familjen-grotesk-latin.woff2)");
@@ -219,24 +219,22 @@ test("follows a font that arrives late", async ({ page }) => {
     expect((await look(page, "font")).lines).toBe(1);
 });
 
-test("follows a font that was loaded before it is added, and one that is taken away", async ({ page }) => {
+test("follows a loaded font that a script adds or removes, once it says so", async ({ page }) => {
     const before = await look(page, "font");
     await page.evaluate(async () => {
         const face = new FontFace("Fit Lab Late", "url(/fonts/familjen-grotesk-latin.woff2)");
         await face.load();
         document.fonts.add(face);
+        document.fonts.dispatchEvent(new Event("loadingdone"));
         Object.assign(window, { face });
     });
     await expect.poll(async () => (await look(page, "font")).size).toBeGreaterThan(before.size);
-    const now = await look(page, "font");
-    expect(now.lines).toBe(1);
-    expect(now.fill).toBeGreaterThan(0.97);
-    await frames(page);
-    expect((await watch(page, "font")).writes).toBe(0);
-    await page.evaluate(() => document.fonts.delete((window as unknown as { face: FontFace }).face));
+    expect(await look(page, "font")).toMatchObject({ lines: 1, inside: true });
+    await page.evaluate(() => {
+        document.fonts.delete((window as unknown as { face: FontFace }).face);
+        document.fonts.dispatchEvent(new Event("loadingdone"));
+    });
     await expect.poll(async () => (await look(page, "font")).size).toBe(before.size);
-    await frames(page);
-    expect((await watch(page, "font")).writes).toBe(0);
 });
 
 test("follows the @font-face of a stylesheet that arrives late, once", async ({ page }) => {
@@ -248,15 +246,6 @@ test("follows the @font-face of a stylesheet that arrives late, once", async ({ 
     await frames(page);
     expect((await watch(page, "font")).writes).toBe(0);
     expect((await watch(page, "block")).writes).toBe(0);
-});
-
-test("what watches the fonts is not found on the page, and goes with the last text", async ({ page }) => {
-    const outside = () => page.evaluate(() => [...document.documentElement.children].slice(2).map((node) => [node.textContent, node.clientHeight]));
-    expect(await outside()).toEqual([["", 0]]);
-    await expect(page.getByText("A name in a late font")).toHaveCount(1);
-    await page.goto("/chaos-lab/gap-states");
-    await expect(page.getByText("After the alert")).toBeAttached();
-    expect(await outside()).toEqual([]);
 });
 
 test("keepLineHeight: the row stays as tall and the text on its line, until it wraps", async ({ page }) => {

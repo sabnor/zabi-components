@@ -106,10 +106,6 @@ const fits = new Map<Element, Fit>();
 let boxes: ResizeObserver | undefined;
 let viewportWidth = 0;
 let frame = 0;
-/** The fonts in use, by name and cut: a sample of text in each, in `probeRoot`, and the width it has. */
-const probes = new Map<string, { sample: HTMLElement; width: number }>();
-let probeRoot: ShadowRoot | undefined;
-let faces: ResizeObserver | undefined;
 
 const px = (value: string) => Number.parseFloat(value) || 0;
 
@@ -122,58 +118,6 @@ function boxOf(style: CSSStyleDeclaration) {
 }
 
 const set = (node: HTMLElement, name: (typeof NAMES)[number], value: string) => node.style.setProperty(`--zabi-fit-${name}`, value);
-
-/**
- * Watches one font. `document.fonts` has events for a face that loads, and
- * none for one that was loaded before a script added it, or that is taken
- * away. The width of a line in that font changes in all of these. It depends
- * on nothing a fit does, so it cannot start a loop.
- *
- * The samples are outside `body` and in a closed shadow root, so a search for
- * the text, by a test for example, does not find it twice. A sample is text
- * from the page: other letters could load a part of the font nobody needs.
- */
-function watchFont({ fontFamily, fontWeight, fontStyle, fontStretch }: CSSStyleDeclaration, node: HTMLElement): void {
-    const key = [fontFamily, fontWeight, fontStyle, fontStretch].join("|");
-    if (probes.has(key)) return;
-    const text = node.textContent?.trim().slice(0, 40);
-    if (!text) return;
-    if (!probeRoot) {
-        const host = document.createElement("div");
-        host.setAttribute("aria-hidden", "true");
-        host.style.cssText = "position: fixed; top: 0; left: 0; width: 0; height: 0; overflow: hidden; visibility: hidden; pointer-events: none;";
-        probeRoot = host.attachShadow({ mode: "closed" });
-        document.documentElement.append(host);
-    }
-    const sample = document.createElement("span");
-    sample.style.cssText = "position: absolute; white-space: nowrap; letter-spacing: 0; word-spacing: 0; text-transform: none;";
-    Object.assign(sample.style, { fontFamily, fontWeight, fontStyle, fontStretch, fontSize: "100px" });
-    sample.textContent = text;
-    probeRoot.append(sample);
-    probes.set(key, { sample, width: -1 });
-    faces ??= new ResizeObserver(onFaces);
-    faces.observe(sample);
-}
-
-function onFaces(entries: ResizeObserverEntry[]): void {
-    let changed = false;
-    for (const { target, contentRect } of entries) {
-        for (const probe of probes.values()) {
-            if (probe.sample !== target || same(probe.width, contentRect.width)) continue;
-            // The first report only says how wide it is.
-            changed ||= probe.width >= 0;
-            probe.width = contentRect.width;
-        }
-    }
-    if (!changed) return;
-    // In the next frame, as for `loadingdone`: here it would change boxes that
-    // observers on the page have already been told about.
-    for (const fit of fits.values()) {
-        fit.stale = true;
-        forget(fit);
-    }
-    nextFrame();
-}
 
 function clear(node: HTMLElement): void {
     node.removeAttribute("data-fitted");
@@ -199,7 +143,6 @@ function measure(batch: Fit[]): void {
         clear(node);
     }
     const rootSize = px(getComputedStyle(document.documentElement).fontSize) || 16;
-    const fonts: Parameters<typeof watchFont>[] = [];
     const passes = batch.flatMap((fit) => {
         const style = getComputedStyle(fit.node);
         const { width: room } = boxOf(style);
@@ -208,7 +151,6 @@ function measure(batch: Fit[]): void {
         fit.stale = false;
         const size = px(style.fontSize);
         const line = style.lineHeight.endsWith("px") ? px(style.lineHeight) : 0;
-        fonts.push([style, fit.node]);
         return {
             fit,
             room,
@@ -219,7 +161,7 @@ function measure(batch: Fit[]): void {
             // Whether `::before` is free, and an empty one takes no place of its own.
             canKeep: !/flex|grid/.test(style.display) && getComputedStyle(fit.node, "::before").content === "none",
             measured: [{ size, width: 0 }],
-            leading: line > 0 ? String(line / size) : style.lineHeight,
+            leading: style.lineHeight.endsWith("px") ? String(line / size) : style.lineHeight,
             w: style.width,
             h: style.height,
             relative: style.position === "relative",
@@ -275,7 +217,6 @@ function measure(batch: Fit[]): void {
         else if (canKeep) fit.node.setAttribute("data-fitted", "keep");
     }
     for (const { fit } of passes) Object.assign(fit, boxOf(getComputedStyle(fit.node)));
-    for (const font of fonts) watchFont(...font);
 }
 
 /**
@@ -446,11 +387,6 @@ function attach(node: HTMLElement, keepLine: boolean): (() => void) | void {
         frame = 0;
         boxes?.disconnect();
         boxes = undefined;
-        faces?.disconnect();
-        faces = undefined;
-        probeRoot?.host.remove();
-        probeRoot = undefined;
-        probes.clear();
         window.removeEventListener("resize", onViewport);
         document.fonts?.removeEventListener?.("loadingdone", refitAll);
     };
