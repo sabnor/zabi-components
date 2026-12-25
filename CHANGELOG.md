@@ -82,6 +82,8 @@ Additions and fixes for the release after 10.0.0.
   Holding Enter on a move button stops at the end of the list; it used to turn and move the row back. A list or a row
   that is disabled in the middle of a drag cancels the drag. A drag begun while rows are still sliding lands where it
   is dropped.
+- **Toaster:** in a stack that scrolls, the newest toast stays in view when its words arrive while it is still moving
+  into place. It could stay partly out of view.
 - **Combobox:** search results that arrive after the list was closed, with Escape for one, no longer open it again.
 - **Select** (`docs/GAPS.md` G62): an option with the value `""`, such as "None", is a choice like the others and
   replaces the placeholder, in every `presentation`. Choosing it in the native list now gives the app `""`, where it
