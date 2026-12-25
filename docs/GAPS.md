@@ -6,15 +6,9 @@ This repository is public: name the component and the need, not the app, its cus
 
 ## To do
 
-G42 to G46: reported 2026-12-24 by two apps on 9.1.0 and read in the 10.0.0 branch at `0acb72d`. For a later release.
+What is left needs an iPhone or a screen reader to try it on. G42 to G65 were reported from 2026-12-24 on, by apps on 9.1.0.
 
-- [ ] **G43 Button:** let the app put an edge on the filled button inside `on-fill`, off by default. A button in one brand colour on a block in another can lack contrast to the block
-- [ ] **G45 Chip:** a way to show progress along the edge while something loads for that chip. A wrapper does it today
-- [ ] **G46 Chip:** let a long label wrap to a second line, with a height that grows. It is cut with an ellipsis, and the whole label is only in its `title`, which a touch screen does not show: at 200% text a person who sees loses the end of it
 - [ ] **G48 StickyActionBar:** with the keyboard up on a page, the scroll padding counts the keyboard twice where the browser already measures from the visible part, so a field can end with its top 4 to 8px cut off. Same as on 9.1.0. Check on an iPhone before changing it.
-- [ ] **G51 New:** a line that says the connection is lost and when it is back. Five apps built their own. Decide between a component and a recipe.
-- [ ] **G52 MapView:** a guide to setting up the MapLibre worker. Three apps worked it out on their own.
-- [ ] **G60 Form fields:** a way to leave out the asterisk on required fields, for apps that mark the optional ones instead.
 - [ ] **G63 Modal and BottomSheet:** try on an iPhone whether the keyboard comes up when a dialog opens with focus in a text field (`initialFocus`). Focus moves in a `setTimeout(…, 0)`, and Safari on iOS may open the keyboard only when focus moves within the tap itself; the person would then have to tap the field again. If so, move focus directly in the effect that opens the dialog, and try that on the phone too
 - [ ] **G64 Toast:** try with a screen reader whether a toast is read out while a dialog is open. Its region lies outside the dialog, which is `aria-modal`; from the code, not tested. `announce` puts its region inside the dialog.
 
@@ -65,9 +59,14 @@ G1 to G16 were reported 2026-12-22 and G17 to G41 and G47 2026-12-24 and G62 202
 - [x] **G41 StickyActionBar:** a scroll with the keyboard up does not change the page's height (10.0.0)
 - [x] **G47 ConfirmDialog:** the second tap of a double tap does not confirm (10.0.0)
 - [x] **G42 Button:** documented: `:disabled`, `[aria-disabled=true]` and `[aria-busy=true]` to select on, and an edge in `--color-action-disabled-border` (10.0.0)
+- [x] **G43 Button:** documented: an edge in `--color-action-outline-border` for a filled button on a colour block (10.0.0)
 - [x] **G44 Toggle:** measured: 40 and 40px with a mouse. By touch it is 42 and 40, from the 44px touch layer, and the row around it does not overflow. Left so, with a test (10.0.0)
+- [x] **G45 Chip:** `progress`, a line along the edge while something loads (10.0.0)
+- [x] **G46 Chip:** `wrapLabel` (10.0.0)
 - [x] **G49 ListItem:** the focus ring of a `flush` row is over its picture (10.0.0)
 - [x] **G50 Pickers in an overlay:** `createBackToClose({ pickersFirst: true })` lets Back close only the picker (10.0.0)
+- [x] **G51 ConnectionStatus:** a component, not a recipe: a toast is outside an open dialog, and a second drop left the recipe's line standing (10.0.0)
+- [x] **G52 MapView:** the guide `map-worker` (10.0.0)
 - [x] **G53 Heading and Text:** `fit={{ min, lines }}` (10.0.0)
 - [x] **G54 Button:** 44px with a mouse too: documented, `class="min-h-11"` (10.0.0)
 - [x] **G55 ListItem and RadioGroup:** `unavailable` on an item and on an option (10.0.0)
@@ -76,6 +75,7 @@ G1 to G16 were reported 2026-12-22 and G17 to G41 and G47 2026-12-24 and G62 202
 - [x] **G58 ConfirmDialog:** the buttons stack when they do not fit (10.0.0)
 - [x] **G59 PhotoGrid:** the word on a `marked` tile fits with enlarged text (10.0.0)
 - [x] **G62 Select:** the app's own option with an empty value replaces the placeholder (10.0.0)
+- [x] **G60 Form fields:** `data-required-marks="none"` (10.0.0)
 - [x] **G61 Theme files:** `theme-core` with `theme-dark-core` and `source/*`, without `theme-scope` (10.0.0)
 - [x] **G65 Theme:** `data-touch-targets="always"`, controls of at least 44px with a mouse too (10.0.0)
 

@@ -874,6 +874,17 @@ component looks, so they are made in 10.0.
   out of it. It is empty
   for a FileUpload with neither `name` nor `required`, which holds no files. `onfiles` is unchanged: it is called
   for a choice that passed and never with an empty list, since an app may call `clear()` from it.
+- **ConnectionStatus** (`docs/GAPS.md` G51), a new component: a line that says the connection is lost, and when it is
+  back. It listens to the browser, or takes the state from the app with `online`. A drop under 3 seconds is not told.
+- **Chip: `wrapLabel`** (`docs/GAPS.md` G46) shows a long label on as many lines as it needs. In a row that scrolls
+  sideways the label stays on one line. `ChipProps.size` now includes `xl`, which already worked.
+- **Chip: `progress`** (`docs/GAPS.md` G45) draws a line along the bottom edge while something loads: 0 to 1, or `true`
+  when the share is not known. The chip stays usable.
+- **`data-required-marks="none"`** (`docs/GAPS.md` G60) on `<html>`, or on a part of the page, leaves out the asterisk of
+  required fields, for apps that mark the optional ones. `required` and `aria-required` stay.
+- **Button and IconButton** (`docs/GAPS.md` G43): documented how to give a filled button an edge on a colour block.
+- **A guide to the MapLibre worker** (`docs/GAPS.md` G52), for MapView with Vite: setup, content security policy and how
+  to see that it works.
 - **`data-touch-targets="always"`** (`docs/GAPS.md` G65) on `<html>`, or on a part of the page, makes controls at least
   44px with a mouse too, by the rules a touch screen already has. Off by default. An app's own `pointer-coarse:`
   classes follow it; `THEMING.md` lists the limits.
