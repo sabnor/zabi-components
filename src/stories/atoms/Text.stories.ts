@@ -171,3 +171,14 @@ export const Fit: Story = {
         }
     }
 };
+
+export const FitWithAFixedLineHeight: Story = {
+    parameters: {
+        docs: {
+            description: {
+                story: 'With `fit={{ keepLineHeight: true }}` the line stays as tall as at the full size while the text gets smaller. In the last box the text wraps, and its lines are closer.'
+            }
+        }
+    },
+    render: () => ({ Component: FitTextStory, props: { of: 'text', keepLineHeight: true } }) as any
+};

@@ -149,9 +149,10 @@ export interface HeadingProps extends Omit<HTMLAttributes<HTMLHeadingElement>, '
     fluid?: boolean;
     /**
      * Steps the text down until it fits on one line, no lower than 0.75rem,
-     * where it wraps. The size it has without `fit` is the largest.
+     * where it wraps. The size it has without `fit` is the largest. With
+     * `{ keepLineHeight: true }` the line height does not shrink with it.
      */
-    fit?: boolean;
+    fit?: boolean | { keepLineHeight?: boolean };
     class?: string;
     children?: Snippet;
 }
@@ -1278,8 +1279,11 @@ export interface StickyActionBarProps extends Omit<HTMLAttributes<HTMLDivElement
     label?: string;
     /** When the bar shows the glass and the hairline: `auto` follows the scroll position, `always`, `never`. Default `auto`. */
     scrollEdge?: 'auto' | 'always' | 'never';
-    /** On a screen wider than tall and at most 30rem tall: `stick`, or `scroll` to stay at the end of the form. Default `stick`. */
-    shortScreen?: 'stick' | 'scroll';
+    /**
+     * On a screen wider than tall and at most 30rem tall: `stick`, or `scroll` to stay at the end of the form. Default `stick`.
+     * `{ maxHeight: '30rem' }` is `scroll` on every screen at most that tall, one held upright too.
+     */
+    shortScreen?: 'stick' | 'scroll' | { maxHeight: string };
     /** Stands on top of a `BottomTabBar` that is fixed over the page without an `AppShell`. */
     aboveTabBar?: boolean;
     class?: string;

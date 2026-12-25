@@ -2,7 +2,7 @@ import { render } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import Heading from "../src/components/atoms/Heading.svelte";
-import { fitText, nextFitSize } from "../src/components/util/fit-text";
+import { fitAttachment, fitText, nextFitSize } from "../src/components/util/fit-text";
 
 /** jsdom has no layout: what the text looks like is playwright/fit-text.spec.ts. */
 
@@ -25,6 +25,18 @@ describe("nextFitSize", () => {
     it("stops at the floor, also when a smaller size is no narrower", () => {
         expect(nextFitSize([{ size: 36, width: 4000 }], 300, 12)).toBe(12);
         expect(nextFitSize([{ size: 36, width: 400 }, { size: 27, width: 400 }], 300, 12)).toBe(12);
+    });
+});
+
+describe("fitAttachment", () => {
+    it("is the same function for the same choice, so a new object measures nothing again", () => {
+        expect(fitAttachment(false)).toBeUndefined();
+        expect(fitAttachment(true)).toBe(fitText);
+        expect(fitAttachment({})).toBe(fitText);
+        expect(fitAttachment({ keepLineHeight: false })).toBe(fitText);
+        const keep = fitAttachment({ keepLineHeight: true });
+        expect(keep).not.toBe(fitText);
+        expect(fitAttachment({ keepLineHeight: true })).toBe(keep);
     });
 });
 

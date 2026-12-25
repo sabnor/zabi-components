@@ -1,8 +1,8 @@
 /**
  * `fit` on Heading and Text: steps the text down until it fits on one line of
  * the room it has, and wraps it at the smallest size when even that is too
- * wide. `fitText` is the attachment, `fitTextClasses` the classes that go on
- * the same element (`fitInlineClasses` too when it is a `span`).
+ * wide. `fitAttachment(fit)` is the attachment, `fitTextClasses` the classes
+ * that go on the same element (`fitInlineClasses` too when it is a `span`).
  *
  * How the room stays independent of the size chosen, so that a fit can never
  * change what it was based on:
@@ -76,8 +76,15 @@ export function nextFitSize(measured: readonly { size: number; width: number }[]
     return Math.max(floor, Math.floor(size * 100) / 100);
 }
 
+/** What `fit` takes besides `true`. An empty object is the same as `true`. */
+export interface FitOptions {
+    keepLineHeight?: boolean;
+}
+
 interface Fit {
     node: HTMLElement;
+    /** The line height stays what it is at the full size, for as long as the text is on one line. */
+    keepLine: boolean;
     words: MutationObserver;
     /** Has to be measured, whatever its box says. */
     stale: boolean;
@@ -143,14 +150,18 @@ function measure(batch: Fit[]): void {
         if (!(room > 0) || !style.writingMode.startsWith("horizontal")) return [];
         fit.stale = false;
         const size = px(style.fontSize);
+        const line = style.lineHeight.endsWith("px") ? px(style.lineHeight) : 0;
         return {
             fit,
             room,
+            // In rem, for the same reason as the size.
+            keptLine: fit.keepLine && line > 0 ? `${line / rootSize}rem` : "",
+            wraps: !/nowrap|^pre$/.test(style.whiteSpace),
             floor: FIT_FLOOR_REM * rootSize,
             // Whether `::before` is free, and an empty one takes no place of its own.
             canKeep: !/flex|grid/.test(style.display) && getComputedStyle(fit.node, "::before").content === "none",
             measured: [{ size, width: 0 }],
-            leading: style.lineHeight.endsWith("px") ? String(px(style.lineHeight) / size) : style.lineHeight,
+            leading: style.lineHeight.endsWith("px") ? String(line / size) : style.lineHeight,
             w: style.width,
             h: style.height,
             relative: style.position === "relative",
@@ -161,9 +172,9 @@ function measure(batch: Fit[]): void {
     // keeps its height: a page that got shorter for a moment would lose its
     // scroll position.
     let open = passes.filter(({ measured, floor }) => measured[0].size > floor);
-    for (const { fit, leading, w, h, relative } of open) {
+    for (const { fit, leading, keptLine, w, h, relative } of open) {
         fit.node.toggleAttribute("data-fit-static", relative);
-        set(fit.node, "leading", leading);
+        set(fit.node, "leading", keptLine || leading);
         set(fit.node, "w", w);
         set(fit.node, "h", h);
     }
@@ -178,7 +189,9 @@ function measure(batch: Fit[]): void {
             fit.node.setAttribute("data-fitted", "");
         }
         // Nothing to check at the smallest size: it wraps there if it has to.
-        open = open.filter(({ measured, floor }) => measured[measured.length - 1].size > floor);
+        // A kept line height has to know whether it does.
+        const atFloor = ({ measured, floor }: (typeof open)[number]) => measured[measured.length - 1].size <= floor;
+        open = open.filter((pass) => !atFloor(pass) || (pass.keptLine && pass.wraps));
         // What sticks out, in whole pixels. Where nothing does, the exact
         // width: it is less than a pixel over the box, if at all.
         const over = open.map(({ fit: { node } }) => node.scrollWidth - node.clientWidth);
@@ -190,6 +203,10 @@ function measure(batch: Fit[]): void {
             if (tries === 0) set(fit.node, "keep", `${width}px`);
             return width > room + SAME;
         });
+        // They wrap: small lines as far apart as large ones do not read as
+        // one text, so here the line height follows after all.
+        for (const { fit, leading } of open.filter(atFloor)) set(fit.node, "leading", leading);
+        open = open.filter((pass) => !atFloor(pass));
     }
 
     // 3. Let go, and note the box this gave. The read also settles the size
@@ -317,7 +334,16 @@ function resizes({ type, target, attributeName, oldValue }: MutationRecord, node
 }
 
 /** The attachment. Nothing happens on the server or without `ResizeObserver`: the text keeps its full size. */
-export function fitText(node: HTMLElement): (() => void) | void {
+export const fitText = (node: HTMLElement) => attach(node, false);
+const fitTextKeepLine = (node: HTMLElement) => attach(node, true);
+
+/** The attachment for a `fit` prop: the same function for the same choice, so a new object with it in changes nothing. */
+export function fitAttachment(fit: boolean | FitOptions) {
+    if (!fit) return undefined;
+    return typeof fit === "object" && fit.keepLineHeight ? fitTextKeepLine : fitText;
+}
+
+function attach(node: HTMLElement, keepLine: boolean): (() => void) | void {
     if (typeof ResizeObserver === "undefined") return;
     if (!boxes) {
         boxes = new ResizeObserver(onBoxes);
@@ -327,6 +353,7 @@ export function fitText(node: HTMLElement): (() => void) | void {
     }
     const fit: Fit = {
         node,
+        keepLine,
         words: new MutationObserver((records) => {
             if (records.some((record) => resizes(record, node))) refit([fit]);
         }),

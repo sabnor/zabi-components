@@ -10,7 +10,7 @@
 
     import { cn } from "../util/cn.js";
     import type { OnFillTone } from "../types/variants.js";
-    import { fitInlineClasses, fitText, fitTextClasses } from "../util/fit-text.js";
+    import { fitAttachment, fitInlineClasses, fitTextClasses } from "../util/fit-text.js";
     type Tone = 'body' | 'description' | 'caption' | 'headline' | 'label' | 'error' | OnFillTone;
     type Size = 'xs' | 'sm' | 'md' | 'lg';
     type Weight = 'normal' | 'medium' | 'semibold' | 'bold';
@@ -42,11 +42,24 @@
          * Do not put one `fit` inside another.
          *
          * The line height shrinks with the text, a fixed one too: center the
-         * text in its parent where the room is taller. A custom property set
-         * on something inside the text is not measured, so an animation can
-         * set one in every frame; do not size the text by one there.
+         * text in its parent where the room is taller, or pass
+         * `fit={{ keepLineHeight: true }}`. The line height then stays what
+         * it is at the full size while the text is on one line, so a name
+         * keeps its row's height and its place in it. Text that wraps at the
+         * smallest size gets the smaller line height. It needs a set line
+         * height, as every size here has: `leading-[normal]` in `class` still
+         * shrinks with the text.
+         *
+         * The browser says when a font has loaded, not when a script adds or
+         * removes one that already has. Call `document.fonts.add(face)`
+         * before `face.load()`, or follow the change with
+         * `document.fonts.dispatchEvent(new Event("loadingdone"))`.
+         *
+         * A custom property set on something inside the text is not measured,
+         * so an animation can set one in every frame; do not size the text by
+         * one there.
          */
-        fit?: boolean;
+        fit?: boolean | { keepLineHeight?: boolean };
         class?: string;
         children?: Snippet;
     };
@@ -109,9 +122,9 @@
 element out and puts it back, which blurs a link or a field inside it that the
 user had already tabbed to. -->
 {#if Tag === 'span'}
-    <span class={classes} {...restProps} {@attach fit ? fitText : undefined}>{@render children?.()}</span>
+    <span class={classes} {...restProps} {@attach fitAttachment(fit)}>{@render children?.()}</span>
 {:else if Tag === 'div'}
-    <div class={classes} {...restProps} {@attach fit ? fitText : undefined}>{@render children?.()}</div>
+    <div class={classes} {...restProps} {@attach fitAttachment(fit)}>{@render children?.()}</div>
 {:else}
-    <p class={classes} {...restProps} {@attach fit ? fitText : undefined}>{@render children?.()}</p>
+    <p class={classes} {...restProps} {@attach fitAttachment(fit)}>{@render children?.()}</p>
 {/if}

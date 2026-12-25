@@ -17,11 +17,13 @@
         shortForm?: boolean;
         /** A tab bar fixed over the form, with no AppShell, and `aboveTabBar`. */
         withTabs?: boolean;
+        /** Lets go of the bottom on a screen at most this tall. */
+        letGoBelow?: string;
         /** Width of the phone frame in px. */
         frameWidth?: 320 | 360 | 390;
     }
 
-    let { label, withSecondary = false, shortForm = false, withTabs = false, frameWidth = 360 }: Props = $props();
+    let { label, withSecondary = false, shortForm = false, withTabs = false, letGoBelow = undefined, frameWidth = 360 }: Props = $props();
 
     let visit = $state({ place: 'The Crown', team: '', players: '', notes: '' });
     let note = $state('Nothing saved yet.');
@@ -53,7 +55,7 @@ even when the fields end sooner. -->
                     <Textarea label="More notes" />
                 {/if}
             </div>
-            <StickyActionBar {label} aboveTabBar={withTabs}>
+            <StickyActionBar {label} aboveTabBar={withTabs} shortScreen={letGoBelow ? { maxHeight: letGoBelow } : "stick"}>
                 {#if withSecondary}
                     <Button variant="ghost" size="lg" onclick={() => (note = 'Draft kept.')}>
                         Save draft

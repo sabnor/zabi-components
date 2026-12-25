@@ -146,6 +146,19 @@
         </form>
         <BottomTabBar items={tabs} active="/quiz" label="Example tabs" onclick={stayHere} />
     </div>
+{:else if exampleIndex === 4}
+    <form
+        class="mx-auto h-80 w-full overflow-y-auto rounded-container border border-border sm:w-96"
+        onsubmit={save}
+    >
+        <div class="space-y-4 p-4">
+            {@render fields("sticky-short-demo")}
+        </div>
+        <StickyActionBar label="Visit" shortScreen={{ maxHeight: "32rem" }} data-testid="sticky-action-bar-demo-short">
+            <Button variant="ghost" size="lg" onclick={() => (outcome = "Draft kept.")}>Save draft</Button>
+            <Button type="submit" size="lg">Save visit</Button>
+        </StickyActionBar>
+    </form>
 {:else if fullScreen}
     <!-- Over the whole page, so the shell is as tall as the screen and the
     keyboard of a phone comes up over it. -->

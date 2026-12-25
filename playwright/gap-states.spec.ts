@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { waitForHydration } from "./helpers/hydration";
 
@@ -41,6 +41,90 @@ test.describe('StickyActionBar shortScreen="scroll"', () => {
         // The bar sticks within its form, which starts below a screen this short.
         await page.locator("#field-2").scrollIntoViewIfNeeded();
         await expect.poll(() => page.evaluate(state)).toMatchObject({ position: "sticky", onScreen: true });
+    });
+});
+
+test.describe("StickyActionBar shortScreen={{ maxHeight }}", () => {
+    test.use({ hasTouch: true, viewport: { width: 375, height: 740 } });
+
+    /** The window as a phone has it: `height` is what a keyboard that shrinks the page leaves of `screen`. */
+    const phone = async (page: Page, width: number, height: number, screen: number) => {
+        const cdp = await page.context().newCDPSession(page);
+        await cdp.send("Emulation.setDeviceMetricsOverride", {
+            width,
+            height,
+            screenWidth: width,
+            screenHeight: screen,
+            deviceScaleFactor: 1,
+            mobile: false,
+        });
+        await expect.poll(() => page.evaluate(() => [innerWidth, innerHeight, window.screen.height])).toEqual([width, height, screen]);
+    };
+    const position = (page: Page) => page.evaluate(() => getComputedStyle(document.querySelector("[data-bar-edge=bottom]")!).position);
+    const open = async (page: Page) => {
+        await page.goto("/chaos-lab/gap-states?max=30rem");
+        await waitForHydration(page);
+    };
+
+    test("lets go upright, sideways and in a small window, and sticks on a taller screen", async ({ page }) => {
+        await open(page);
+        expect(await position(page)).toBe("sticky");
+        await phone(page, 320, 480, 480);
+        await expect.poll(() => position(page)).toBe("relative");
+        const bar = page.getByRole("group", { name: "Form" });
+        expect(await bar.evaluate((node) => [node.style.bottom, node.dataset.scrolledUnder, document.documentElement.style.scrollPaddingBottom])).toEqual(["", "false", ""]);
+        await expect(bar).not.toBeInViewport();
+        await phone(page, 320, 481, 481);
+        await expect.poll(() => position(page)).toBe("sticky");
+        await phone(page, 740, 375, 375);
+        await expect.poll(() => position(page)).toBe("relative");
+        // Half of a taller screen.
+        await phone(page, 375, 700, 740);
+        await expect.poll(() => position(page)).toBe("sticky");
+        await phone(page, 375, 360, 740);
+        await expect.poll(() => position(page)).toBe("relative");
+    });
+
+    test("a height that is not a length is reported, once", async ({ page }) => {
+        const warnings: string[] = [];
+        page.on("console", (message) => {
+            if (message.text().includes("shortScreen.maxHeight")) warnings.push(message.text());
+        });
+        for (const [max, count] of [["480", 1], ["foo", 1], ["50%25", 1], ["480px", 0], ["calc(20rem %2B 10px)", 0]] as const) {
+            warnings.length = 0;
+            await page.goto(`/chaos-lab/gap-states?max=${max}`);
+            await waitForHydration(page);
+            await page.waitForTimeout(200);
+            expect(warnings, max).toHaveLength(count);
+        }
+    });
+
+    test("a keyboard that shrinks the page is not a short screen", async ({ page }) => {
+        await open(page);
+        await page.locator("#field-3").tap();
+        await phone(page, 375, 420, 740);
+        // The next field, with the keyboard still up.
+        await page.locator("#field-4").tap();
+        await page.waitForTimeout(800);
+        expect(await position(page)).toBe("sticky");
+        await expect(page.getByRole("group", { name: "Form" })).toBeInViewport();
+        // The field loses focus, and the keyboard goes a moment later.
+        await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+        await page.waitForTimeout(250);
+        expect(await position(page)).toBe("sticky");
+        await phone(page, 375, 740, 740);
+        await page.waitForTimeout(800);
+        expect(await position(page)).toBe("sticky");
+    });
+
+    test("a short screen stays one while the keyboard is up", async ({ page }) => {
+        await open(page);
+        await phone(page, 320, 480, 480);
+        await expect.poll(() => position(page)).toBe("relative");
+        await page.locator("#field-3").tap();
+        await phone(page, 320, 220, 480);
+        await page.waitForTimeout(100);
+        expect(await position(page)).toBe("relative");
     });
 });
 
