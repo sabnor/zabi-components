@@ -757,6 +757,23 @@ fill against your block. What each block does to the solid fills inside it:
 A surface inside any of them gets the theme's own fills back. The text roles,
 the edges and the rings follow the block in all three.
 
+**An edge on a filled button.** A primary Button on a block in a colour close
+to its own is hard to see as a shape. The outline variant's edge is one of the
+roles a block re-points, so a filled Button or IconButton takes it from a class:
+
+```svelte
+<div class="on-fill p-4" style="background: #4338ca; --zabi-on-fill: #fff">
+  <Button class="border border-(--color-action-outline-border)">Get started</Button>
+</div>
+```
+
+The edge is the label colour, so it reads against the block as the label does.
+On the block above, in the default theme, light and dark, the button's fill is
+1.63:1 against the block and the edge 7.90:1; on an accent block the fill is
+1.03:1 in light and 2.11:1 in dark, the edge 5.00:1 and 7.12:1. The button is
+2px wider and as tall as before. A `disabled` button has no edge; one that is
+`loading` or `unavailable` keeps it. Without the class nothing is drawn.
+
 The Button variants, on a brand block (`bg-action-primary`). "Label" is
 against the button's own fill, or against the block where the button has
 none; "fill" is the button's fill against the block (3:1 for the button to be

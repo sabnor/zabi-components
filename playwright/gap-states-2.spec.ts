@@ -185,3 +185,49 @@ test("Button: an app can select the states that cannot be used, and give them an
     // Asked for on every other one, and drawn on those only.
     expect(edges.map((e) => e.edge)).toEqual([true, false, true, false, true, false, true, false]);
 });
+
+for (const dark of [false, true]) {
+    test(`Button: the outline edge from a class sets a filled button off from a colour block, ${dark ? "dark" : "light"}`, async ({ page }) => {
+        await open(page, 390);
+        await page.evaluate((on) => document.documentElement.classList.toggle("dark", on), dark);
+        await page.waitForTimeout(400);
+        const blocks = await page.evaluate(() => {
+            const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+            const luminance = (colour: string) => {
+                canvas.clearRect(0, 0, 1, 1);
+                canvas.fillStyle = colour;
+                canvas.fillRect(0, 0, 1, 1);
+                const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data].map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            };
+            const ratio = (a: string, b: string) => {
+                const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+                return (hi + 0.05) / (lo + 0.05);
+            };
+            return [...document.querySelectorAll<HTMLElement>("[data-block]")].map((block) => {
+                const ground = getComputedStyle(block).backgroundColor;
+                const plain = block.querySelector("[data-plain]")!;
+                return {
+                    name: block.dataset.block!,
+                    plain: { width: getComputedStyle(plain).borderTopWidth, height: plain.getBoundingClientRect().height, contrast: ratio(getComputedStyle(plain).backgroundColor, ground) },
+                    edges: [...block.querySelectorAll<HTMLElement>("[data-edge]")].map((button) => {
+                        const style = getComputedStyle(button);
+                        return { name: button.dataset.edge!, width: style.borderTopWidth, height: button.getBoundingClientRect().height, contrast: ratio(style.borderTopColor, ground), toFill: ratio(style.borderTopColor, style.backgroundColor) };
+                    }),
+                    off: getComputedStyle(block.querySelector("[data-off]")!).borderTopColor,
+                };
+            });
+        });
+        for (const block of blocks) {
+            // Nothing by default, and too little to see the shape by.
+            expect(block.plain.width).toBe("0px");
+            expect(block.plain.contrast, block.name).toBeLessThan(3);
+            for (const edge of block.edges) {
+                expect(edge.width).toBe("1px");
+                expect(edge.height).toBe(block.plain.height);
+                expect(edge.contrast, `${block.name} ${edge.name}`).toBeGreaterThanOrEqual(3);
+            }
+            expect(block.off, "a disabled button has none").toBe("rgba(0, 0, 0, 0)");
+        }
+    });
+}

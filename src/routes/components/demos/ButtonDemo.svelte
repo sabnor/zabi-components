@@ -123,6 +123,15 @@
         <Button loading class={edge}>Save</Button>
         <Button unavailable class={edge}>Save</Button>
     </div>
+{:else if exampleIndex === 9}
+    <div
+        class="on-fill flex w-full flex-wrap items-center gap-2 rounded-container p-4"
+        style="background: #4338ca; --zabi-on-fill: #fff"
+        data-testid="button-demo-block-edge"
+    >
+        <Button class="border border-(--color-action-outline-border)">Get started</Button>
+        <Button>Without the edge</Button>
+    </div>
 {:else}
     <div class="flex flex-wrap items-center gap-2">
         <Button>Button</Button>

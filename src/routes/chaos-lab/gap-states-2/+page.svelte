@@ -1,5 +1,6 @@
 <script lang="ts">
     import Button from "../../../components/atoms/Button.svelte";
+    import IconButton from "../../../components/atoms/IconButton.svelte";
     import List from "../../../components/atoms/List.svelte";
     import Toggle from "../../../components/atoms/Toggle.svelte";
     import ConfirmDialog from "../../../components/molecules/ConfirmDialog.svelte";
@@ -9,6 +10,13 @@
     const picture = (fill: string) =>
         `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="${fill}"/></svg>`)}`;
     const photos = ["teal", "peru", "slateblue"].map((fill) => ({ id: fill, src: picture(fill), alt: fill, width: 200, height: 200 }));
+
+    /** Blocks in a colour close to the filled button on them. */
+    const blocks = [
+        { name: "on-fill", class: "on-fill", style: "background: #4338ca; --zabi-on-fill: #fff" },
+        { name: "on-accent", class: "on-accent bg-accent", style: "" },
+    ];
+    const blockEdge = "border border-(--color-action-outline-border)";
 
     let saving = $state(false);
     let busy = $state(false);
@@ -76,4 +84,14 @@
             <Button {...state}>Save</Button>
         {/each}
     </div>
+
+    {#each blocks as block (block.name)}
+        <div class="{block.class} flex flex-wrap gap-2 p-4" style={block.style} data-block={block.name}>
+            <Button data-plain>Save</Button>
+            <Button class={blockEdge} data-edge="button">Save</Button>
+            <Button href="#a" class={blockEdge} data-edge="link">Save</Button>
+            <IconButton variant="primary" label="Add" class={blockEdge} data-edge="icon">+</IconButton>
+            <Button disabled class={blockEdge} data-off>Save</Button>
+        </div>
+    {/each}
 </main>

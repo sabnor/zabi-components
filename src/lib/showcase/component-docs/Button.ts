@@ -123,6 +123,15 @@ export const doc: ComponentDoc = makeDoc({
   Save
 </Button>`,
         },
+        {
+            title: "An edge on a colour block",
+            description:
+                "A filled button on a block in a colour close to its own is hard to see as a shape. The outline variant's edge is the block's label colour inside on-fill, on-brand and on-accent, and a filled button takes it from a class. The border adds 1px at each side; the height is the same. It works on an IconButton too.",
+            demoId: demoId("Button", "block-edge"),
+            code: `<div class="on-fill p-4" style="background: #4338ca; --zabi-on-fill: #fff">
+  <Button class="border border-(--color-action-outline-border)">Get started</Button>
+</div>`,
+        },
     ],
     variantsStates: ["primary", "secondary", "outline", "ghost", "link", "danger", "accent", "disabled", "unavailable"],
     props,
