@@ -60,7 +60,18 @@ export const LeadingContentAndLongLabels: Story = {
     parameters: {
         docs: {
             description: {
-                story: 'An icon or an avatar before the label through the leading snippet. A label never wraps; it is cut off only when class gives the chip a maximum width.'
+                story: 'An icon or an avatar before the label through the leading snippet. A label stays on one line and is cut off where the chip has no more room, unless wrapLabel is set.'
+            }
+        }
+    }
+};
+
+export const WrappedLabels: Story = {
+    args: { scenario: 'wrap' },
+    parameters: {
+        docs: {
+            description: {
+                story: 'wrapLabel: a long label goes on to more lines and the chip grows, so none of it is lost with large text on a phone. One line is as tall as without it.'
             }
         }
     }

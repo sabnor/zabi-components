@@ -1600,6 +1600,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "A check icon before the label while selected. On for a checkbox and a toggle button, off for a link and a radio.",
                     },
                     {
+                        name: "wrapLabel",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "A label too long for the chip goes on to as many lines as it needs and the chip grows with it; size is then the height of one line. Without it the label stays on one line and is cut with an ellipsis, the whole of it only in its title.",
+                    },
+                    {
                         name: "loading",
                         type: "boolean",
                         required: false,
@@ -1644,6 +1652,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "Toggle button",
                         description: "Pressed or not",
                         code: "&lt;Chip bind:selected&gt;Open now&lt;/Chip&gt;",
+                    },
+                    {
+                        title: "A long label",
+                        description: "Goes on to more lines instead of being cut, and the chip grows",
+                        code: "&lt;Chip wrapLabel bind:selected&gt;Open late on public holidays and the day before&lt;/Chip&gt;",
                     },
                 ],
             },

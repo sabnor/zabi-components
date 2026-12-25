@@ -52,6 +52,13 @@
         /** A check icon before the label while selected. On for a checkbox and a toggle button, off for a link and a radio. */
         checkmark?: boolean;
         /**
+         * A label too long for the chip goes on to as many lines as it needs
+         * and the chip grows with it; `size` is then the height of one line.
+         * Without it the label stays on one line and is cut with an ellipsis.
+         * Default false.
+         */
+        wrapLabel?: boolean;
+        /**
          * A button chip (`type="submit"`, `"button"` or a toggle) while its
          * action is on its way, as Button's: `aria-busy` and `aria-disabled`,
          * a spinner over the label, the press swallowed. The chip keeps its
@@ -82,6 +89,7 @@
         size = "md",
         leading,
         checkmark,
+        wrapLabel = false,
         loading = false,
         onchange,
         onclick,
@@ -201,17 +209,30 @@
     }
 
     /**
-     * 28 / 32 / 40 / 44px, a fixed height: a chip never wraps its label, so
-     * one line is all it ever holds. The padding is 10 / 12 / 16 / 20px.
+     * 28 / 32 / 40 / 44px, a fixed height: without `wrapLabel` one line is all
+     * a chip ever holds. The padding is 10 / 12 / 16 / 20px.
      * `[max-inline-size:100%]`: never wider than the row or cell it is in, so a label
      * longer than that is cut with an ellipsis (its `title` then holds the
      * whole label) instead of making the page scroll sideways.
      */
     const SIZE = { sm: "h-7 px-[10px]", md: "h-8 px-3", lg: "h-10 px-4", xl: "h-11 px-5" } as const;
+    /**
+     * `wrapLabel`: the same height as a minimum, with the padding that leaves
+     * exactly one line in it. The corners stop at half of one line's height: a
+     * full pill around five lines would cut into the first and the last.
+     */
+    const SIZE_WRAP = {
+        sm: "min-h-7 px-[10px] py-1 rounded-[min(var(--radius-pill),0.875rem)]",
+        md: "min-h-8 px-3 py-[6px] rounded-[min(var(--radius-pill),1rem)]",
+        lg: "min-h-10 px-4 py-2 rounded-[min(var(--radius-pill),1.25rem)]",
+        xl: "min-h-11 px-5 py-2 rounded-[min(var(--radius-pill),1.375rem)]",
+    } as const;
+    const flow = $derived(wrapLabel ? "whitespace-normal text-start hyphens-auto [overflow-wrap:anywhere]" : "whitespace-nowrap rounded-pill");
+    const box = $derived(wrapLabel ? (SIZE_WRAP[size] ?? SIZE_WRAP.md) : (SIZE[size] ?? SIZE.md));
     const FORCED = "forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[color:Highlight]";
 
     const base = $derived(
-        `group/chip chip-edge relative inline-flex [max-inline-size:100%] shrink-0 cursor-pointer select-none items-center justify-center gap-[6px] whitespace-nowrap rounded-pill text-sm transition-colors duration-(--duration-base) motion-reduce:transition-none ${SIZE[size] ?? SIZE.md} ${TOUCH_HIT_AREA} ${isDisabled ? "pointer-events-none cursor-not-allowed opacity-50" : ""}`,
+        `group/chip chip-edge relative inline-flex [max-inline-size:100%] shrink-0 cursor-pointer select-none items-center justify-center gap-[6px] ${flow} text-sm transition-colors duration-(--duration-base) motion-reduce:transition-none ${box} ${TOUCH_HIT_AREA} ${isDisabled ? "pointer-events-none cursor-not-allowed opacity-50" : ""}`,
     );
 
     /**
@@ -260,9 +281,9 @@
         <span class="inline-flex shrink-0 items-center">{@render leading()}</span>
     {/if}
     {#if children}
-        <!-- Cut with an ellipsis when the chip has no more room; the whole
-        label is then this span's `title`, which is not part of the chip's name. -->
-        <span class="min-w-0 truncate" {@attach cutTitle}>{@render children()}</span>
+        <!-- Without `wrapLabel` cut with an ellipsis when the chip has no more room; the
+        whole label is then this span's `title`, which is not part of the chip's name. -->
+        <span class={wrapLabel ? "min-w-0" : "min-w-0 truncate"} {@attach wrapLabel ? undefined : cutTitle}>{@render children()}</span>
     {/if}
 {/snippet}
 

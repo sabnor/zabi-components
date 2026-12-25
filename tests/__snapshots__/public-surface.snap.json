@@ -315,7 +315,8 @@
       "size",
       "target",
       "type",
-      "value"
+      "value",
+      "wrapLabel"
     ],
     "ChipGroup": [
       "children",

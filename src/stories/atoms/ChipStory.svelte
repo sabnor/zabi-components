@@ -5,7 +5,7 @@
 
     interface Props {
         /** Which arrangement to show. */
-        scenario?: 'forms' | 'states' | 'sizes' | 'leading' | 'disabled' | 'on-brand' | 'submit' | 'loading';
+        scenario?: 'forms' | 'states' | 'sizes' | 'leading' | 'disabled' | 'on-brand' | 'submit' | 'loading' | 'wrap';
         size?: 'sm' | 'md' | 'lg' | 'xl';
     }
 
@@ -70,6 +70,13 @@
         <Chip type="submit" name="answer" value="maybe" {size}>Kanske</Chip>
         <Chip type="button" loading {size}>Button</Chip>
     </form>
+{:else if scenario === 'wrap'}
+    <div class="flex flex-wrap items-center gap-2 [max-inline-size:16rem]">
+        <Chip wrapLabel leading={pin} {size}>Pubs that are open late on public holidays</Chip>
+        <Chip wrapLabel selected {size}>Pubs that are open late on public holidays and the day before</Chip>
+        <Chip wrapLabel {size}>Short</Chip>
+        <Chip wrapLabel type="checkbox" value="long" {size}>Donaudampfschifffahrtsgesellschaftskapitän</Chip>
+    </div>
 {:else if scenario === 'disabled'}
     <div class="flex flex-wrap items-center gap-2">
         <Chip disabled {size}>Button</Chip>

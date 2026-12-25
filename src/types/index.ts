@@ -746,12 +746,14 @@ export interface ChipProps
     selected?: boolean;
     required?: boolean;
     form?: string;
-    /** 28, 32 or 40px tall. Default `md`. */
-    size?: 'sm' | 'md' | 'lg';
+    /** 28, 32, 40 or 44px tall. Default `md`. */
+    size?: 'sm' | 'md' | 'lg' | 'xl';
     /** An icon or an avatar before the label. */
     leading?: Snippet;
     /** A check icon before the label while selected. On for a checkbox and a toggle button, off for a link and a radio. */
     checkmark?: boolean;
+    /** A label too long for the chip goes on to as many lines as it needs and the chip grows; `size` is then the height of one line. Without it the label is cut with an ellipsis. Default false. */
+    wrapLabel?: boolean;
     /** A button chip (`submit`, `button` or the toggle) while its action is on its way: `aria-busy` and `aria-disabled`, a spinner, the press swallowed, width and focus kept. Ignored by a link and by `checkbox` / `radio`. */
     loading?: boolean;
     /** Called with the new `selected` when a person changes it. */
