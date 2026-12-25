@@ -83,7 +83,7 @@ Use ConfirmDialog, not a hand-built Modal. `onconfirm` may return a promise: the
 />
 ```
 
-On a phone the confirm button can land where the button that opened the dialog was. The second tap of a double tap is therefore ignored: a press at the same spot as the one before the dialog opened, in the first half second it is on the screen. A press anywhere else counts at once, and so do the keyboard and a screen reader. A browser test that presses both buttons at one spot has to wait that half second.
+On a phone a button of the dialog can land where the button that opened it was. The second tap of a double tap is therefore ignored, on both buttons and on the backdrop: until the dialog has been on the screen for half a second, a press at the opener's spot does nothing, and neither does one that began before the dialog opened. A press anywhere else counts at once, and so do the keyboard, a screen reader and Testing Library's user-event. A test that drives a real pointer (Playwright's `click()` and `tap()`) has to wait that half second only when both buttons are at one spot.
 
 On BottomSheet, and on a Modal shown as a sheet, `swipeToClose={false}` turns off only the swipe down. Use it for a long form, where a scroll that goes too far would close the sheet. The grip still moves it between snap points. SlideUp has the same prop, off by default there.
 

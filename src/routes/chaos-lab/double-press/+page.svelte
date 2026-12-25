@@ -10,9 +10,17 @@
     /** The dialog is there only while it is open. */
     const mounted = $derived(page.url.searchParams.has("if"));
 
+    /** How long the opener waits for something before it opens the dialog. */
+    const wait = $derived(Number(page.url.searchParams.get("wait") ?? 0));
+
     let open = $state(false);
     let confirmed = $state(0);
     let cancelled = $state(0);
+
+    async function ask() {
+        if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+        open = true;
+    }
 </script>
 
 <svelte:head>
@@ -40,7 +48,7 @@
     </p>
     <Button data-testid="elsewhere" onclick={() => (open = true)}>Delete</Button>
     <div class="fixed inset-x-0 bottom-0">
-        <Button data-testid="same-spot" fullWidth class="h-32" onclick={() => (open = true)}>Delete this note</Button>
+        <Button data-testid="same-spot" fullWidth class="h-[70dvh]" onclick={ask}>Delete this note</Button>
     </div>
 </main>
 

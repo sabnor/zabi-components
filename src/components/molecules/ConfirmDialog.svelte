@@ -7,7 +7,7 @@
     import Button from "../atoms/Button.svelte";
     import Modal from "./Modal.svelte";
     import { cn } from "../util/cn.js";
-    import { watchSecondPress } from "../util/double-press.js";
+    import { ignoreSecondPress } from "../util/double-press.js";
     import { generateId } from "../util/ssr-safe.js";
     import type { ReturnFocusTarget } from "../util/focus-utils.js";
     import type {
@@ -163,20 +163,15 @@
     }
 
     /**
-     * On a phone the confirm button can land where the opener was, and while
-     * the sheet slides up the backdrop is there: the second tap of a double
-     * tap would confirm, or close the question again. That one is ignored.
+     * On a phone a button of the dialog, or the backdrop while the sheet
+     * slides up, can land where the opener was: the second tap of a double
+     * tap would answer the question. It does nothing.
      */
-    let isSecondPress: (() => boolean) | undefined;
     $effect(() => {
-        if (open) isSecondPress = watchSecondPress();
+        // The layer with the backdrop, around the panel.
+        const layer = bodyElement?.closest('[role="alertdialog"]')?.parentElement;
+        if (open && layer) return ignoreSecondPress(layer);
     });
-
-    function onConfirmClick(event: MouseEvent) {
-        // A key, a script and a screen reader send a click with `detail` 0.
-        if (event.detail > 0 && isSecondPress?.()) return;
-        return confirm();
-    }
 
     async function confirm() {
         if (busy) return;
@@ -258,7 +253,6 @@
     {portal}
     {returnFocus}
     dismissible={!busy}
-    onbeforeclose={({ reason }) => !(reason === "backdrop" && isSecondPress?.())}
     onclose={({ reason }) => {
         // `swipe` is the sheet presentation of Modal, which this dialog never uses.
         if (reason !== "swipe") oncancel?.({ reason });
@@ -304,7 +298,7 @@
         <Button
             variant={confirmVariant ?? (variant === "danger" ? "danger" : "primary")}
             loading={busy}
-            onclick={onConfirmClick}
+            onclick={confirm}
             data-confirm-dialog-confirm=""
         >
             {confirmLabel}

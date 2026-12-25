@@ -12,16 +12,17 @@ test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true
 const LAB = "/chaos-lab/double-press";
 const dialog = (page: Page) => page.getByRole("alertdialog");
 const confirmButton = (page: Page) => dialog(page).getByRole("button", { name: "Delete" });
+const cancelButton = (page: Page) => dialog(page).getByRole("button", { name: "Cancel" });
 const confirmed = (page: Page) => page.getByTestId("confirmed");
 
 /** Where the confirm button comes to rest. The dialog is opened with the keyboard, and closed again. */
-async function start(page: Page, query = "") {
+async function start(page: Page, query = "", button = confirmButton) {
     await gotoHydrated(page, `${LAB}${query}`);
     await page.getByTestId("elsewhere").focus();
     await page.keyboard.press("Enter");
     await expect(dialog(page)).toBeVisible();
     await dialog(page).evaluate((panel) => Promise.all(panel.getAnimations().map((animation) => animation.finished)));
-    const box = (await confirmButton(page).boundingBox())!;
+    const box = (await button(page).boundingBox())!;
     await page.keyboard.press("Escape");
     await expect(dialog(page)).toHaveCount(0);
     const spot = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -33,16 +34,17 @@ async function start(page: Page, query = "") {
     return spot;
 }
 
-/** Two taps, the second one sent at its time whether or not the page is done with the first. */
-async function tapTwice(cdp: CDPSession, { x, y }: { x: number; y: number }, gap: number) {
-    const tap = async () => {
+/** Two taps, the second one sent at its time whether or not the page is done with the first, and held for `hold`. */
+async function tapTwice(cdp: CDPSession, { x, y }: { x: number; y: number }, gap: number, hold = 0) {
+    const tap = async (held = 0) => {
         const down = cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+        if (held) await new Promise((resolve) => setTimeout(resolve, held));
         const up = cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
         await Promise.all([down, up]);
     };
     const first = tap();
     await new Promise((resolve) => setTimeout(resolve, gap));
-    await Promise.all([first, tap()]);
+    await Promise.all([first, tap(hold)]);
 }
 const clicks = (page: Page) => page.evaluate(() => (window as unknown as { taps: number[] }).taps);
 
@@ -53,6 +55,7 @@ async function expectStillAsking(page: Page) {
     // The one is the Escape of start(): the tap has not closed it by the backdrop either, which it can hit while the sheet slides up.
     await expect(page.getByTestId("cancelled")).toHaveText("1");
     await expect(dialog(page)).toBeVisible();
+    await expect(cancelButton(page)).toBeFocused();
 }
 
 for (const [gap, query] of [
@@ -128,3 +131,49 @@ test("Enter, and a click without a pointer, confirm at once after a tap at the s
     expect(times[1] - times[0]).toBeLessThan(500);
     expect(times[3] - times[2]).toBeLessThan(500);
 });
+
+for (const [name, width, reducedMotion] of [
+    ["a tablet", 820, "no-preference"],
+    ["a phone", 390, "no-preference"],
+    ["a phone with reduced motion", 390, "reduce"],
+] as const) {
+    test.describe(`an opener that waits 150ms, on ${name}`, () => {
+        test.use({ viewport: { width, height: 812 }, contextOptions: { reducedMotion } });
+
+        test("the second tap began before the dialog opened: it does not confirm", async ({ page }) => {
+            const spot = await start(page, "?wait=150");
+            await tapTwice(await page.context().newCDPSession(page), spot, 120, 105);
+            await expectStillAsking(page);
+            await page.waitForTimeout(400);
+            await page.touchscreen.tap(spot.x, spot.y);
+            await expect(confirmed(page)).toHaveText("1");
+        });
+
+        test("the second tap began just after it opened", async ({ page }) => {
+            const spot = await start(page, "?wait=150");
+            await tapTwice(await page.context().newCDPSession(page), spot, 230, 60);
+            await expectStillAsking(page);
+        });
+    });
+}
+
+test("after an ignored tap Enter does not confirm: focus has stayed on Cancel", async ({ page }) => {
+    const spot = await start(page);
+    await tapTwice(await page.context().newCDPSession(page), spot, 300);
+    await expectStillAsking(page);
+    await page.keyboard.press("Enter");
+    await expect(dialog(page)).toHaveCount(0);
+    await expect(confirmed(page)).toHaveText("0");
+});
+
+for (const gap of [170, 400]) {
+    test(`two taps ${gap}ms apart where Cancel lands leave the question open; a third cancels`, async ({ page }) => {
+        const spot = await start(page, "", cancelButton);
+        await tapTwice(await page.context().newCDPSession(page), spot, gap);
+        await expectStillAsking(page);
+        await page.waitForTimeout(400);
+        await page.touchscreen.tap(spot.x, spot.y);
+        await expect(dialog(page)).toHaveCount(0);
+        await expect(page.getByTestId("cancelled")).toHaveText("2");
+    });
+}
