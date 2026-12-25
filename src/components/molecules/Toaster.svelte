@@ -327,7 +327,6 @@
         if (!stack) return;
         // Taking the height off puts a stack that scrolls back at its start.
         const scrolledTo = stack.style.overflowY === "auto" ? stack.scrollTop : null;
-        const cutShort = scrolledTo !== null && scrolledTo >= stack.scrollHeight - stack.clientHeight - 1;
         stack.style.removeProperty("--toaster-overlay-inset");
         stack.style.top = "";
         stack.style.bottom = "";
@@ -403,7 +402,7 @@
             const slack = isWebKit() && !readerScrolls ? 2 + padding : 2;
             const atEnd = scrolledTo !== null && scrolledTo >= endAt - slack;
             if (scrolledTo === null || atEnd) readerScrolls = false;
-            stack.scrollTop = scrolledTo === null || atEnd ? stack.scrollHeight : keptPlace(scrolledTo, cutShort);
+            stack.scrollTop = scrolledTo === null || atEnd ? stack.scrollHeight : keptPlace(scrolledTo);
             endAt = endOf(stack);
             readFrom(stack);
         }
@@ -431,23 +430,26 @@
     let readerScrolls = false;
 
     /**
-     * WebKit has no scroll anchoring: when a toast above the ones being read leaves, they would
-     * move up by its height. Where the stack was scrolled to, and where the toasts from there on were.
+     * Where the stack was scrolled to, and where the toasts from there on were. When one above them
+     * leaves, they are put back where they were. The browser's own scroll anchoring is off in the
+     * stack: not every browser has it, and where it does, both would move the stack.
      */
     let reading: { from: number; toasts: [HTMLElement, number][] } | undefined;
 
     function readFrom(stack: HTMLElement): void {
-        if (!isWebKit()) return;
         const from = stack.scrollTop;
         const shown = ([...stack.children] as HTMLElement[]).filter((toast) => toast.offsetTop + toast.offsetHeight > from);
         reading = { from, toasts: shown.map((toast) => [toast, toast.offsetTop]) };
     }
 
-    /** `scrolledTo`, moved as far as the first toast in view has. `cutShort`: the stack has grown too short for where it was. */
-    function keptPlace(scrolledTo: number, cutShort: boolean): number {
+    /**
+     * Where the first toast in view is again where it was read. Counted from where the stack was
+     * before: `scrolledTo` can hold a step the browser took by itself when the stack grew shorter.
+     */
+    function keptPlace(scrolledTo: number): number {
         const first = reading?.toasts.find(([toast]) => toast.isConnected);
-        if (!reading || !first) return scrolledTo;
-        return (cutShort ? reading.from : scrolledTo) + first[0].offsetTop - first[1];
+        const shift = first ? first[0].offsetTop - first[1] : 0;
+        return reading && shift !== 0 ? reading.from + shift : scrolledTo;
     }
 
     /** How many toasts were shown at the last layout: a new one is scrolled to. */
@@ -461,6 +463,7 @@
         if (stack && count > shownCount && stack.style.overflowY === "auto") {
             stack.scrollTop = stack.scrollHeight;
             endAt = endOf(stack);
+            readFrom(stack);
         }
         shownCount = count;
     });
@@ -476,17 +479,15 @@
             event.preventDefault();
             onReader();
             stack.scrollTop += event.deltaY;
+            readFrom(stack);
         };
-        const onScrolled = () => readFrom(stack);
         stack.addEventListener("wheel", onWheel, { passive: false });
-        stack.addEventListener("scroll", onScrolled, { passive: true });
         stack.addEventListener("touchmove", onReader, { passive: true });
         stack.addEventListener("keydown", onReader);
         return () => {
             stack.removeEventListener("touchmove", onReader);
             stack.removeEventListener("keydown", onReader);
             stack.removeEventListener("wheel", onWheel);
-            stack.removeEventListener("scroll", onScrolled);
         };
     });
 
@@ -502,6 +503,8 @@
             observer?.disconnect();
             observer?.observe(stack);
             for (const child of stack.children) observer?.observe(child);
+            // At once, before a scroll event takes the place of the toasts that are left for the one they were read at.
+            layout();
         });
         children.observe(stack, { childList: true });
         // A named element moves with the page: follow it, once a frame.
@@ -510,7 +513,7 @@
             // The stack's own scrolling moves nothing it is placed by, and placing it takes its
             // scrolling off and on again: in Firefox, where a wheel scrolls over several frames,
             // that ended each turn of it on the first.
-            if (event.target === stack) return;
+            if (event.target === stack) return readFrom(stack);
             if (frame || stack.childElementCount === 0) return;
             frame = requestAnimationFrame(() => {
                 frame = 0;
@@ -616,7 +619,7 @@
 
 <div
     {...restProps}
-    class={cn("pointer-events-none fixed z-toast flex min-w-0 flex-col gap-2 overscroll-contain", placement, clipClass, className)}
+    class={cn("pointer-events-none fixed z-toast flex min-w-0 flex-col gap-2 overscroll-contain [overflow-anchor:none]", placement, clipClass, className)}
     role="region"
     aria-label={ariaLabel ?? words.regionLabel}
     data-zabi-toaster

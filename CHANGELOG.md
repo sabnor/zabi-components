@@ -539,7 +539,9 @@ component looks, so they are made in 10.0.
   stands still there while a tab bar under it slides.
 - **Text and Heading:** in Safari, `fit` and the `title` of cut text follow a font that arrives late.
 - **Toaster:** in Safari, a wheel scrolls a stack taller than the screen, in small steps too. The newest toast stays in
-  view when its words arrive, and closing an older toast leaves the one being read where it is.
+  view when its words arrive.
+- **Toaster:** in a stack that is scrolled back, closing an older toast leaves the one being read where it is, in
+  every browser. In Chrome it moved by the height of the closed one.
 - **Toaster:** at 375px with the text at 200%, the button is under the message, so no word is broken.
 - **Modal, BottomSheet, Drawer and SlideUp:** in Firefox, Tab gets past a body that scrolls. Firefox stops at such a
   box, and from there focus went back to the first control: the fields and the toasts were out of the keyboard's reach.

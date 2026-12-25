@@ -727,6 +727,43 @@ test.describe("Toasts at 320px with the text at 200%", () => {
         });
     }
 
+    for (const back of [56, 200, 500]) {
+        test(`what is read ${back}px from the end stays where it is when an older toast closes`, async ({ browser }) => {
+            const context = await browser.newContext({ viewport: NARROW, hasTouch: true });
+            const page = await context.newPage();
+            await gotoLab(page);
+            await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+            for (let count = 0; count < 6; count += 1) {
+                await page.getByTestId("toast-push").evaluate((el) => (el as HTMLElement).click());
+            }
+            await expect(toasts(page)).toHaveCount(6);
+            await expect(toasts(page).last().locator("h4")).not.toHaveText(/^\s*$/);
+            await expect.poll(() => stack(page).evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+            await page.mouse.move(60, 200);
+            await page.mouse.wheel(0, -back);
+            const { end } = await scrollState(page);
+            await expect.poll(async () => (await scrollState(page)).top).toBeLessThanOrEqual(end - back + 2);
+            await page.waitForTimeout(500);
+
+            // The toast at the top of the stack, and the one above it, twice.
+            const read = await toasts(page).evaluateAll((all) =>
+                all.find((toast) => toast.getBoundingClientRect().bottom > 60)!.getAttribute("data-toast-id"),
+            );
+            const place = async () => (await box(stack(page).locator(`[data-toast-id="${read}"]`))).y;
+            const before = await place();
+            expect(await toasts(page).first().getAttribute("data-toast-id"), "The oldest is above what is read").not.toBe(read);
+            for (const left of [5, 4]) {
+                const oldest = toasts(page).first();
+                if ((await oldest.getAttribute("data-toast-id")) === read) break;
+                await oldest.getByRole("button", { name: "Close notification" }).evaluate((el) => (el as HTMLElement).click());
+                await expect(toasts(page)).toHaveCount(left);
+                await page.waitForTimeout(400);
+                expect(Math.abs((await place()) - before), `${left} left`).toBeLessThanOrEqual(1);
+            }
+            await context.close();
+        });
+    }
+
     test("a finger on a toast scrolls the stack, not the page under it", async ({ browser }) => {
         const context = await browser.newContext({ viewport: NARROW, hasTouch: true });
         const page = await context.newPage();
