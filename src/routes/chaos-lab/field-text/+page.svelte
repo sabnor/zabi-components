@@ -38,7 +38,7 @@
 
 <style>
     /* The example in THEMING.md, on one half of the page. */
-    .field-text :global([data-field-label=""]) {
+    .field-text :global([data-field-label]) {
         font-family: monospace;
         font-size: 0.75rem;
         letter-spacing: 0.06em;

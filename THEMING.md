@@ -1463,7 +1463,8 @@ Written by a component:
 | `data-paused` | `true`, `false` | A toast in a `Toaster` | Whether its timer is held by the pointer, a finger or focus |
 | `data-skeleton` | The variant | Each piece a `Skeleton` draws | Which shape the piece is |
 | `data-invalid` | `true`, or absent | The button of `DateField` and `TimeField`, the control of a `PickerField`, the input of a `Radio`, the fieldset of a `CheckboxGroup` and the group of a `ChipGroup` | The field has an error. A button, a radio and a group take no `aria-invalid`, so `[aria-invalid="true"], [data-invalid="true"]` finds every field with one, which is what `focusFirstInvalid` looks for |
-| `data-field-label` | None, `choice` | The label of every form field that draws one, a `<legend>` too; `choice` on the words beside a checkbox, a radio or a switch | This text is a label. See [The look of labels and hints](#the-look-of-labels-and-hints) |
+| `data-field-label` | None | The label of every form field that draws one, a `<legend>` too | This text is a label. See [The look of labels and hints](#the-look-of-labels-and-hints) |
+| `data-field-choice` | None | The words beside a checkbox, a radio or a switch, and those of each option in `RadioGroup` and `CheckboxGroup` | This text names a choice |
 | `data-field-hint` | None | The `hint` of a form field, the `description` of `FormField` and the `message` of a `Slider` without a status | This text is a hint |
 
 `tests/data-attributes.test.ts` reads both tables and fails when the source
@@ -1874,7 +1875,7 @@ hint with `data-field-hint`. One rule for each sets their type in the whole app,
 or in one part of it:
 
 ```css
-[data-field-label=""] {
+[data-field-label] {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   letter-spacing: 0.06em;
@@ -1886,14 +1887,22 @@ or in one part of it:
 }
 ```
 
-Write the rules outside any `@layer`, in a stylesheet the whole app loads: the
-library's own classes are in a layer, so yours win.
+Write the rules outside any `@layer`, in a stylesheet the whole app loads. The
+library sets font, size, weight, tracking and case in a layer, so yours win.
+Colour is not in a layer, and there the later of two equal rules wins. Put
+`:root` in front and yours wins wherever it is loaded:
 
-- **`[data-field-label=""]`** is the label above a field, and the `<legend>` of
+```css
+:root [data-field-label] {
+  color: var(--color-headline);
+}
+```
+
+- **`data-field-label`** is the label above a field, and the `<legend>` of
   RadioGroup, CheckboxGroup and DateRangeField.
-- **`[data-field-label="choice"]`** is the words beside a control: Checkbox,
-  Radio, Toggle and the options of the two groups. They are often a whole
-  sentence, so they have a value of their own. `[data-field-label]` is both.
+- **`data-field-choice`** is the words beside a control: Checkbox, Radio, Toggle
+  and the options of the two groups. They are often a whole sentence, so they
+  have an attribute of their own.
 - **Not marked:** the `description` of a Checkbox, Radio, Toggle or option, the
   error and other status messages, and the character count of a Textarea.
 - **No label to mark:** SegmentedControl uses its `label` as a name only.
@@ -2130,11 +2139,18 @@ does it, in the layout that holds the `AppShell`:
   import { snapshot } from "$app/navigation";
 
   const scroller = () => document.querySelector("[data-app-shell-scroller]");
+  let left = "";
 
   snapshot({
-    capture: () => scroller()?.scrollTop ?? 0,
+    capture: () => {
+      left = location.pathname;
+      return scroller()?.scrollTop ?? 0;
+    },
     restore: (top) => scroller()?.scrollTo(0, top),
-    reset: () => scroller()?.scrollTo(0, 0), // a page that is new in the history
+    // Another page starts at its top; a link to a place on it goes there.
+    reset: () => {
+      if (location.pathname !== left && !location.hash) scroller()?.scrollTo(0, 0);
+    },
   });
 </script>
 ```
@@ -2153,14 +2169,20 @@ same layout and take a new page to its top yourself:
     restore: (top: number) => scroller()?.scrollTo(0, top),
   };
 
-  afterNavigate(({ type }) => {
-    if (type !== "popstate" && type !== "enter") scroller()?.scrollTo(0, 0);
+  afterNavigate(({ from, to, type }) => {
+    if (type === "popstate" || type === "enter") return;
+    if (to?.url.pathname !== from?.url.pathname && !to?.url.hash) scroller()?.scrollTo(0, 0);
   });
 </script>
 ```
 
-Both were run with SvelteKit 3.7 in Chromium, with Back, Forward, a reload and a
-link to a place on the same page. The content has to be there when the position
+A change of the address on the same page, such as a filter's `goto("?f=…")`,
+leaves the scroll position alone, with or without `reset: false`; a page number
+in `?page=2` that should start at the top has to scroll there itself. `reset:
+false` to another path still goes to the top.
+
+Both were run with SvelteKit 3.7 in Chromium, with Back, Forward, a reload, a
+filter and links to a place on this page and on another. The content has to be there when the position
 is set: load it in `load`, and await it there, or the page is still too short.
 
 ### Overriding a component's classes

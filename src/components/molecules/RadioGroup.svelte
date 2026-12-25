@@ -452,9 +452,9 @@
                 {/if}
                 <span class={cn("flex flex-col gap-1", tile && !rowTile && "items-center")}>
                     {#if held}
-                        <span class="text-sm font-medium text-label {HELD_LABEL}" data-field-label="choice">{option.label}</span>
+                        <span class="text-sm font-medium text-label {HELD_LABEL}" data-field-choice>{option.label}</span>
                     {:else}
-                        <span class="text-sm font-medium text-label" data-field-label="choice">
+                        <span class="text-sm font-medium text-label" data-field-choice>
                             {option.label}
                         </span>
                     {/if}

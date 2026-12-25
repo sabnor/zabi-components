@@ -61,10 +61,8 @@ const WRITTEN_BY_A_COMPONENT: Record<string, string[]> = {
         "src/components/atoms/PickerField.svelte",
         "src/components/atoms/Rating.svelte",
         "src/components/atoms/Select.svelte",
-        "src/components/atoms/SelectionControl.svelte",
         "src/components/atoms/Slider.svelte",
         "src/components/atoms/Textarea.svelte",
-        "src/components/atoms/Toggle.svelte",
         "src/components/molecules/CheckboxGroup.svelte",
         "src/components/molecules/ChipGroup.svelte",
         "src/components/molecules/DateRangeField.svelte",
@@ -72,6 +70,11 @@ const WRITTEN_BY_A_COMPONENT: Record<string, string[]> = {
         "src/components/molecules/FormField.svelte",
         "src/components/molecules/ImageUpload.svelte",
         "src/components/molecules/MultiSelect.svelte",
+        "src/components/molecules/RadioGroup.svelte",
+    ],
+    "data-field-choice": [
+        "src/components/atoms/SelectionControl.svelte",
+        "src/components/atoms/Toggle.svelte",
         "src/components/molecules/RadioGroup.svelte",
     ],
     "data-field-hint": [

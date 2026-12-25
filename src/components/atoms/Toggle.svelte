@@ -215,7 +215,7 @@
     {#if label || leading}
         <label
             for={toggleId}
-            data-field-label={label && !showDescription ? "choice" : undefined}
+            data-field-choice={label && !leading && !showDescription ? "" : undefined}
             class="text-sm font-medium text-label {leading
                 ? 'inline-flex items-center gap-3 '
                 : ''}{showDescription ? 'mt-0.5 ' : ''}{isDisabled
@@ -229,7 +229,7 @@
             {/if}
             {#if showDescription}
                 <span class="flex flex-col gap-1">
-                    <span data-field-label="choice">{label}</span>
+                    <span data-field-choice>{label}</span>
                     <!-- aria-hidden keeps it out of the name; aria-describedby still reads it,
                          or reads the spoken words in its place. -->
                     <span id={descriptionSpoken ? undefined : descriptionId} class="font-normal text-description" aria-hidden="true">
@@ -239,6 +239,9 @@
                         <span id={descriptionId} hidden>{descriptionSpoken}</span>
                     {/if}
                 </span>
+            {:else if leading && label}
+                <!-- An element of its own, so that `data-field-choice` is the words and not what leads them. -->
+                <span data-field-choice>{label}</span>
             {:else}
                 {label}
             {/if}
