@@ -204,7 +204,7 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'class'>
     fill?: string;
     /** The label colour on `fill`. */
     onFill?: string;
-    /** The card is an `<a>`. A link card must not contain other interactive elements. */
+    /** The card is an `<a>`. A link card must not contain other interactive elements; a card with actions takes neither `href` nor `onclick`. */
     href?: string;
     target?: HTMLAnchorAttributes['target'];
     rel?: string;
@@ -223,6 +223,7 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'class'>
     size?: SizeVariant;
     fullWidth?: boolean;
     class?: string;
+    /** The whole card is a control. For content that is only read; a press on a control inside is that control's alone. */
     onclick?: (event: MouseEvent) => void | Promise<void>;
     /** Names the card when it is interactive and its content does not. */
     "aria-label"?: string | null;
@@ -786,7 +787,7 @@ export interface ChipGroupProps
     disabled?: boolean;
     /** With `layout="row"`: `fade` (default) or `none`. */
     edge?: 'fade' | 'none';
-    /** With `layout="row"`: bring the chosen chip into view on load. Default `true`. */
+    /** With `layout="row"`: bring the chosen chip into view on load and when another is chosen. Default `true`. */
     scrollSelectedIntoView?: boolean;
     /** Help text under the chips, read out with the group. Not for a group inside a group. */
     hint?: string;

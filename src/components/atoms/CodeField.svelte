@@ -325,6 +325,7 @@
     <!-- Required: the asterisk of Input, drawn by `::after` with an empty alternative text, so the name stays the words alone. -->
     <label
         for={inputId}
+        data-field-label
         class={cn(
             "mb-2 block text-sm font-medium text-label",
             requiredState.marked && "after:ms-1 after:text-error after:content-['*'_/_'']",

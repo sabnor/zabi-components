@@ -11,12 +11,18 @@ Textarea that passes `size="sm"` or `size="lg"`, which did nothing in 9, is draw
 [Textarea](#textarea-size-changes-the-field)), and a few components look different with no prop changed (see
 [What looks different](#what-looks-different)).
 
-Four changes were not deprecated in 9.x first: SlideUp's `onclick` is `onclose`
-([SlideUp](#slideup-onclick-is-now-onclose)), Modal and SlideUp are rendered in `document.body`
-([Modal and SlideUp](#modal-and-slideup-are-rendered-in-documentbody)), the seven sign-out and theme props of the
-sidebar are gone, and Textarea `size` changes the field. The first two have no 9.2.0 step: 9.2.0 has no `onclose`
-on SlideUp and no `portal` on it, so they are done after the upgrade. The other two can be done on 9.2.0: remove
-the props.
+Seven changes were not deprecated in 9.x first:
+
+| Change | When you can do it |
+|---|---|
+| SlideUp's `onclick` is `onclose` ([SlideUp](#slideup-onclick-is-now-onclose)) | after the upgrade |
+| Modal and SlideUp are rendered in `document.body` ([Modal and SlideUp](#modal-and-slideup-are-rendered-in-documentbody)) | after the upgrade |
+| Seven sign-out and theme props of the sidebar are gone ([sidebar](#sidebarfooter-and-sidebarnavigation-have-no-sign-out-or-theme-props)) | on 9.2.0: remove them |
+| Textarea `size` changes the field ([Textarea](#textarea-size-changes-the-field)) | on 9.2.0: remove `size` where you want the old look |
+| SortableList reads what `onreorder` returns ([SortableList](#sortablelist-reads-what-onreorder-returns)) | on 9.2.0: look at each handler |
+| `--color-action-secondary-text` has no default value ([the token](#--color-action-secondary-text-has-no-default-value)) | on 9.2.0: give your own use of it a fallback |
+| A press on a control inside a Card with `onclick` does not run the card ([Card](#card-a-control-inside-keeps-its-press)) | on 9.2.0: make a button without a handler plain text |
+
 What can break without a prop being renamed is a test or a stylesheet of your own that finds a component by its
 role or its accessible name: see [Markup and accessible names](#markup-and-accessible-names). The codemod cannot
 see those, and they cannot be done on 9.2.0 first.
@@ -41,7 +47,9 @@ Then, on 10.0 and by hand:
 7. Change each SlideUp `onclick` to `onclose` ([SlideUp](#slideup-onclick-is-now-onclose)). It could not be done
    in step 4: 9.2.0 has no `onclose` on SlideUp.
 8. Go through the checks for a Modal or a SlideUp that is now rendered in `document.body`
-   ([Modal and SlideUp](#modal-and-slideup-are-rendered-in-documentbody)).
+   ([Modal and SlideUp](#modal-and-slideup-are-rendered-in-documentbody)), and through server code that reads a
+   ticked Checkbox without a `value`: it is posted as `on`, not as an empty string
+   ([Markup and accessible names](#markup-and-accessible-names)).
 9. Run your browser tests and fix the ones that looked for a role or a name that changed
    ([Markup and accessible names](#markup-and-accessible-names)), and look at a long Modal and a Textarea
    ([What looks different](#what-looks-different)).
@@ -366,13 +374,30 @@ through its parent. Check these six:
   inside the overlay no longer reaches a listener on a wrapper around it (a click-outside handler, a shortcut on
   the page, a delegated handler on a list). Put the handler on something inside the overlay, or on `document`.
   Svelte context, snippets and bindings are not affected: they follow the component tree.
-- **CSS that finds the dialog through an ancestor**, such as `.settings [role="dialog"]`. Pass `class` to the
-  Modal or SlideUp (it lands on the panel), or use `portal={false}`.
+- **CSS under a wrapper class.** `.settings [role="dialog"]` no longer finds the dialog, and `.settings .total` no
+  longer reaches what you put inside it. What the wrapper's text passes down (font, letter spacing, colour) and
+  custom properties set on it do not arrive either. Pass `class` to the Modal or SlideUp: it lands on the panel, so
+  write your rules under that class. Or use `portal={false}`:
+
+  ```svelte
+  <!-- 9: .settings .total { … } -->
+  <div class="settings"><Modal bind:open={isOpen} title="Pay"><p class="total">…</p></Modal></div>
+
+  <!-- 10: .pay-dialog .total { … } -->
+  <div class="settings"><Modal bind:open={isOpen} title="Pay" class="pay-dialog"><p class="total">…</p></Modal></div>
+  ```
+
+  In a `<style>` block write it as `:global(.pay-dialog .total)`, since the panel is not in your component's markup.
 - **Tests that look inside the render container**: `container.querySelector('[role="dialog"]')`,
   `within(container).getByRole("dialog")`. The dialog is in `document.body` now: use `screen.getByRole("dialog")`.
 
-The server renders an open Modal or SlideUp in place and the browser moves it on mount, so server rendering needs
-nothing. `portal={false}` is not deprecated.
+The server renders an open Modal or SlideUp in place and the browser moves it to `document.body` as the page wakes
+up. The move takes focus from a field in it, so what a visitor types from then on is lost. That concerns only an
+overlay that is open in the server's HTML and has something to type in. Pass `portal={false}` to that one: it is not
+moved, and keeps its text and its focus. The same goes for Drawer, BottomSheet, PhotoViewer and ConfirmDialog, which
+were moved in 9 too.
+
+`portal={false}` is not deprecated.
 
 ### Textarea `size` changes the field
 
@@ -417,6 +442,33 @@ give it a fallback: `var(--color-action-secondary-text, var(--color-headline))`.
 class `text-action-secondary-text`; use `text-headline`, or `text-(color:--color-action-secondary-text,var(--color-headline))`
 to follow the token. If your theme sets it already, look at your secondary buttons: nothing read it before.
 
+### Card: a control inside keeps its press
+
+In 9 a click on a button, a link or a field inside a Card with `onclick` ran the card too. Now it is the control's
+alone, and so are Enter and Space on it. Look for a button that has no handler and left the press to the card:
+
+```svelte
+<!-- 9: the card opens. 10: the button does nothing -->
+<Card onclick={open}>
+    <p>The Anchor</p>
+    <Button variant="text">Read more</Button>
+</Card>
+
+<!-- Works in both: the card is the control, and the words are plain text -->
+<Card onclick={open} aria-label="Read more about The Anchor">
+    <p>The Anchor</p>
+    <p class="text-link">Read more</p>
+</Card>
+
+<!-- 10: the button has the handler, and the card is a plain container -->
+<Card>
+    <p>The Anchor</p>
+    <Button variant="text" onclick={open}>Read more</Button>
+</Card>
+```
+
+A handler on the inner button that called `stopPropagation()` to keep the card from running no longer needs to.
+
 ### What looks different
 
 By hand, and only to look: no prop changed. 10.x promises no further change to how a component looks, so these
@@ -434,6 +486,9 @@ are made in 10.0.
 - **A required RadioGroup** has the asterisk of a required Input after its legend.
 - **A required Select** with a `label` has that asterisk after it as well.
 - **A required CodeField** has it after its label.
+- To have no asterisk on required fields at all, set `data-required-marks="none"` on `<html>`, or on a form or any
+  other part of the page (new in 10.0).
+- **TopNavbar in a right-to-left page** has the space between the brand, the links and the actions on the right sides.
 - **A `readonly` DateField or TimeField** (with `locale` or `picker="library"`) no longer has the pointer cursor
   or the hover fill, and says `aria-readonly`.
 
@@ -457,6 +512,11 @@ reports them instead of renaming, because the new name would start to do somethi
 
 The codemod reports the member names. It does not look at values, so the four `variant` values are left to
 `svelte-check`.
+
+`ZabiCommonStrings` has two new keys, `chartNote` and `chartCompare`. `ZabiStringsProvider` takes any part of it, so
+nothing changes there. An object of your own that must have every key (`satisfies ZabiCommonStrings`, or typed as it)
+needs them. Coming from 9.1 or earlier it needs the five that came in 9.2.0 as well: `working`, `signOut`,
+`chartCategory`, `chartValue` and `chartShare`.
 
 ### Markup and accessible names
 
@@ -526,6 +586,30 @@ MultiSelect's open list scrolls on the `<ul role="listbox">` itself, not on a `<
 server that tested the entry for being there (`formData.has("terms")`) reads it as before; one that compared it
 with the empty string needs `=== "on"`. A Checkbox with a `value` of its own, and a CheckboxGroup, post what they
 did.
+
+**Tests: a press on a ConfirmDialog's button right after it opened can do nothing.** The second tap of a double tap
+is not taken for an answer. Until the dialog has been on the screen for 500 ms, a press within 40px of the press that
+opened it is ignored, and so is one that began before it opened. It is ignored without an error, so the test fails
+later. This is for real pointer presses, which Playwright's `click()` sends; a key, a script's `click()` and Testing
+Library's `user-event` count at once. Use the key in the test, and wait for the result:
+
+```ts
+await page.getByRole("button", { name: "Delete trip" }).click();
+await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).press("Enter");
+await expect(page.getByRole("alertdialog")).toHaveCount(0);
+```
+
+**Tests: `unavailable` writes no `aria-disabled="false"`.** On Button, IconButton, ListItem and an option of
+RadioGroup, `aria-disabled` is `"true"` while the control is unavailable and is not there otherwise. If you went from
+your own `aria-disabled={busy}`, which Svelte writes as `"false"`, to `unavailable={busy}`, change the test:
+
+```ts
+// before
+await expect(button).toHaveAttribute("aria-disabled", "false");
+
+// after
+await expect(button).not.toHaveAttribute("aria-disabled");
+```
 
 ## Check the result
 

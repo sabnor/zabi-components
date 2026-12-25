@@ -65,5 +65,5 @@
 {/if}
 {#if status.showHint}
     <!-- Not a live region: a hint is there from the start and is read with the field. -->
-    <p id={fieldHintId(fieldId)} class={cn("text-sm text-description", gap)}>{hint}</p>
+    <p id={fieldHintId(fieldId)} data-field-hint class={cn("text-sm text-description", gap)}>{hint}</p>
 {/if}

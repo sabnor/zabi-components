@@ -161,3 +161,20 @@ export const SquareCorners: Story = {
         }
     }
 };
+
+export const ActiveIconColour: Story = {
+    args: {
+        activeIconColor: 'var(--color-accent-text)',
+    },
+    render: (args) => ({
+        Component: BottomTabBarStory,
+        props: args,
+    }),
+    parameters: {
+        docs: {
+            description: {
+                story: 'The icon on the active pill in another colour than the label: --zabi-tabbar-active-icon-color, set on any ancestor of the bar. Without it the two are one colour. To switch the active look without the fade, set --duration-base: 0s on the bar.'
+            }
+        }
+    }
+};

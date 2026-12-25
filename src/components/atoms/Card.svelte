@@ -5,6 +5,7 @@
     import type { CardVariant, SizeVariant, SurfaceTone } from "../types/variants.js";
 
     import { cn } from "../util/cn.js";
+    import { isOwnPress } from "../util/own-press.js";
     import { toneSurface } from "../util/tone-surface.js";
     import {
         resolveRevealEffect,
@@ -14,6 +15,13 @@
         type RevealTrigger,
     } from "../util/reveal.js";
     type Props = Omit<HTMLAttributes<HTMLDivElement>, "class"> & {
+        /**
+         * Makes the whole card a control (`role="button"`, a Tab stop, Enter
+         * and Space) for content that is only read. It must not hold a link, a
+         * button or a field (see `href` for a card with actions). A press
+         * on one that is there all the same is that control's alone, also when
+         * the control has no handler of its own.
+         */
         onclick?: (event: MouseEvent) => void | Promise<void>;
         size?: SizeVariant;
         /** The look of a `neutral` card. With a `tone` or a `fill` the fill is the edge: no border, and a shadow only for `elevated`. */
@@ -36,8 +44,10 @@
         /**
          * With `href` the card itself is an `<a>`: the whole card is the link,
          * and it works without scripts. A link card must not contain other
-         * interactive elements (a link or a button in a link is invalid and
-         * unreachable); a card with actions inside takes `onclick` or none.
+         * interactive elements: a link or a button in a link is invalid and
+         * unreachable, and so is one in the `role="button"` that `onclick`
+         * makes. A card with actions inside takes neither: put a link or a
+         * button in it, on its title for instance, beside the others.
          * With `onclick` too, it is a link and `onclick` runs on activation.
          */
         href?: string;
@@ -242,7 +252,14 @@
         onclick?.(event);
     }
 
+    /** A press on a control inside the card is that control's, not the card's too. */
+    function handleClick(event: MouseEvent) {
+        if (isOwnPress(event, event.currentTarget)) onclick?.(event);
+    }
+
+    /** A key goes to what has focus: the card's own is one pressed while the card itself has it. */
     function handleKeydown(event: KeyboardEvent) {
+        if (event.target !== event.currentTarget) return;
         if (onclick && (event.key === "Enter" || event.key === " ")) {
             event.preventDefault();
             onclick(event as unknown as MouseEvent);
@@ -290,7 +307,7 @@
     <div
         class={cardClasses}
         style={cardStyle}
-        {onclick}
+        onclick={onclick ? handleClick : undefined}
         role={cardRole}
         {...onclick ? { tabindex: 0 } : {}}
         aria-label={ariaLabel}

@@ -75,6 +75,7 @@
                 .filter(Boolean)
                 .join(' ')}
             for={fieldId}
+            data-field-label
         >
             {label}
             {#if required}
@@ -98,7 +99,7 @@
     })}
 
     {#if description}
-        <p id={descriptionId} class="text-xs text-description">{description}</p>
+        <p id={descriptionId} data-field-hint class="text-xs text-description">{description}</p>
     {/if}
 
     {#if error}

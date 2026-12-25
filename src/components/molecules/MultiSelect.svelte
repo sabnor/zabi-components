@@ -568,6 +568,7 @@
     {#if label}
         <label
             for={inputId}
+            data-field-label
             class={cn(
                 "mb-2 block text-sm font-medium text-label",
                 required && "after:ms-1 after:text-error after:content-['*'_/_'']",

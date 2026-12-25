@@ -29,6 +29,8 @@
         pending?: string;
         /** Square corners through the two CSS properties of the bar. */
         squareCorners?: boolean;
+        /** The colour of the icon on the active pill, through the CSS property of the bar. */
+        activeIconColor?: string;
     }
 
     let {
@@ -43,6 +45,7 @@
         floating = false,
         pending,
         squareCorners = false,
+        activeIconColor,
     }: Props = $props();
 
     const all = $derived<BottomTabBarItem[]>([
@@ -70,7 +73,7 @@
 own in an app the bar is fixed to the bottom of the screen. -->
 <div
     class="overflow-hidden rounded-container border border-border bg-background"
-    style="width: {frameWidth}px;{squareCorners ? ' --zabi-tabbar-pill-radius: 0px; --zabi-tabbar-radius: 0px;' : ''}"
+    style="width: {frameWidth}px;{squareCorners ? ' --zabi-tabbar-pill-radius: 0px; --zabi-tabbar-radius: 0px;' : ''}{activeIconColor ? ` --zabi-tabbar-active-icon-color: ${activeIconColor};` : ''}"
 >
     <p class="p-4 text-sm text-description">Active: {active}</p>
     <BottomTabBar {items} {active} {pending} {label} {badgeMax} {floating} position="static" onclick={select} />

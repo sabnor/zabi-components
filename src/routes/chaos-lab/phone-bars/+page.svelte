@@ -21,6 +21,20 @@
         { id: "soft", style: "--zabi-tabbar-pill-radius: 6px; --zabi-tabbar-radius: 10px;" },
     ];
 
+    /** Its icon in another colour than the label, and no fades: `--duration-base` on the bar itself. */
+    const iconLook = "--zabi-tabbar-active-icon-color: rgb(180, 20, 90); --duration-base: 0s;";
+    let tab = $state("/chaos-lab/phone-bars");
+    let moreActive = $state(false);
+
+    /** The tabs are links; this page has nowhere for them to go. */
+    function pick(event: MouseEvent) {
+        const link = (event.target as Element).closest("a");
+        if (!link) return;
+        event.preventDefault();
+        tab = link.getAttribute("href")!;
+        moreActive = false;
+    }
+
     const rows = [
         { id: "a", label: "Rent", description: "Due on the 1st" },
         { id: "b", label: "Electricity", description: "Due on the 15th" },
@@ -44,6 +58,20 @@
         <div class="flex flex-col gap-4" {style} data-testid="corners-{id}">
             <BottomTabBar position="static" label="Docked {id}" active="/chaos-lab/phone-bars" items={tabs} {more} />
             <BottomTabBar position="static" floating label="Floating {id}" active="/chaos-lab/phone-bars" items={tabs} {more} />
+        </div>
+    {/each}
+
+    {#each ["", iconLook] as style (style)}
+        <div data-testid={style ? "icon-own" : "icon-default"}>
+            <BottomTabBar
+                position="static"
+                label={style ? "Own icon colour" : "Default icon colour"}
+                active={moreActive ? "/none" : tab}
+                items={tabs}
+                more={{ label: "More", icon: Trophy, active: moreActive, onclick: () => (moreActive = true) }}
+                onclick={pick}
+                {style}
+            />
         </div>
     {/each}
 

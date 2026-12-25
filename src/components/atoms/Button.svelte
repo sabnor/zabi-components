@@ -46,7 +46,8 @@
          * Shows a spinner and makes the button unavailable without taking
          * focus from it: `aria-disabled` and `aria-busy`, still a Tab stop,
          * and a press does nothing. It is not `disabled`: match it in CSS
-         * with `[aria-busy="true"]`.
+         * with `[aria-busy="true"]`. Do not pass `disabled` for the same
+         * wait: `disabled` wins, and the button loses the focus it had.
          */
         loading?: boolean;
         /**
@@ -101,8 +102,9 @@
         /**
          * The soft gradient and top highlight on a solid fill (primary,
          * accent, danger). `false` draws the flat fill. For a whole app, set
-         * `--gradient-control: none` and `--shadow-control-highlight: 0 0 #0000`
-         * (not `none`: it is one item in a list of shadows that also holds
+         * `--gradient-control: none`, `--gradient-control-accent: none` (the
+         * accent button has a gradient of its own) and
+         * `--shadow-control-highlight: 0 0 #0000` (not `none`: it is one item in a list of shadows that also holds
          * the focus ring, and `none` there voids the list).
          */
         gradient?: boolean;
@@ -363,12 +365,14 @@
         const heldBox = variant === "outline" || variant === "outline-danger" ? "border border-transparent" : variant === "link" ? "px-0" : variant === "text" ? "px-2" : "";
         const drawnByFill = variant !== "ghost" && variant !== "link" && variant !== "text" && variant !== "outline" && variant !== "outline-danger";
         const quiet = variant === "ghost" || variant === "text" || variant === "link";
+        // Over a background layer it is drawn there: see `content`.
+        const edge = variant === "tonal" && !showsBackground ? "action-tonal-edge" : "";
         const state =
             isLink && looksDisabled
                 ? `${quiet ? DISABLED_QUIET_LINK : DISABLED_LINK} ${FORCED_EDGE_DISABLED} ${FORCED_LABEL_DISABLED}`
                 : isHeld && !keepsLook
                   ? `${quiet ? HELD_QUIET_BUTTON : HELD_BUTTON} ${heldBox} ${FORCED_EDGE_DISABLED} ${FORCED_LABEL_DISABLED}`
-                  : `${variantClass} ${quiet ? disabledQuietClass : disabledClass} ${drawnByFill ? FORCED_EDGE : ""} ${FORCED_EDGE_DISABLED_ONLY}`;
+                  : `${variantClass} ${edge} ${quiet ? disabledQuietClass : disabledClass} ${drawnByFill ? FORCED_EDGE : ""} ${FORCED_EDGE_DISABLED_ONLY}`;
         const layer = showsBackground ? "relative isolate overflow-hidden" : "";
         const classes = cn(`${base} ${s.box} ${s.text} ${s.gap} ${layer} ${state} ${className}`);
         return keepsLook ? withoutPressed(classes) : classes;
@@ -382,6 +386,10 @@
         <span aria-hidden="true" class={cn("pointer-events-none absolute inset-0 -z-10 rounded-[inherit] overflow-hidden", backgroundClass)}>
             {@render background()}
         </span>
+        {#if variant === "tonal"}
+            <!-- The edge of a tonal button, over the layer that would cover the button's own. -->
+            <span aria-hidden="true" class="action-tonal-edge pointer-events-none absolute inset-0 -z-10 rounded-[inherit]"></span>
+        {/if}
     {/if}
     {#if loading && loadingIcon}
         <span aria-hidden="true" class="inline-flex shrink-0 items-center justify-center">

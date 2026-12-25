@@ -12,10 +12,12 @@
      * global attributes, so the button-based controls (Select's trigger,
      * Toggle, ThemeToggle) and the plain elements (Text, Table) take them too.
      */
+    import type { ComponentProps } from "svelte";
     import Button from "../components/atoms/Button.svelte";
     import Checkbox from "../components/atoms/Checkbox.svelte";
     import IconButton from "../components/atoms/IconButton.svelte";
     import Input from "../components/atoms/Input.svelte";
+    import ListItem from "../components/atoms/ListItem.svelte";
     import Radio from "../components/atoms/Radio.svelte";
     import Rating from "../components/atoms/Rating.svelte";
     import Select from "../components/atoms/Select.svelte";
@@ -87,6 +89,9 @@
         "aria-describedby": "elsewhere",
     };
     const link: ButtonProps = { href: "/login", target: "_blank", rel: "noopener", download: true };
+    // A row passes attributes on, but not `class`: it would replace the row's own.
+    // @ts-expect-error
+    const row: ComponentProps<typeof ListItem> = { item: { id: "a", label: "A" }, class: "p-0" };
 </script>
 
 <Input {...input} />
@@ -164,3 +169,7 @@
 <Button type="submit" form="visit" formnovalidate>Spara</Button>
 <IconButton href="/settings" target="_blank" rel="noopener" label="Inställningar" />
 <IconButton type="submit" form="visit" label="Spara" />
+
+<!-- A row passes them to its link, button or plain box. -->
+<ListItem {...row} />
+<ListItem item={{ id: "a", label: "A", href: "/a" }} data-testid="row" data-sveltekit-preload-data="hover" aria-describedby="elsewhere" aria-label="A" id="a" title="A" />

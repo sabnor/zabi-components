@@ -152,7 +152,7 @@
 <div class={cn(className)}>
     {#if labelVisible}
         <div class="mb-2 flex items-baseline justify-between gap-3">
-            <label for={inputId} class="block text-sm font-medium text-label">{label}</label>
+            <label for={inputId} data-field-label class="block text-sm font-medium text-label">{label}</label>
             {#if showValue}
                 {@render valueOutput()}
             {/if}
@@ -188,6 +188,7 @@
     {#if message}
         <p
             id={`${inputId}-message`}
+            data-field-hint={variant === "default" ? "" : undefined}
             class={messageClasses}
             role={variant === "error" ? "alert" : undefined}
         >

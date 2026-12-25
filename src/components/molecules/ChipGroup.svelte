@@ -2,6 +2,7 @@
     import { getContext, onMount, setContext, type Snippet } from "svelte";
     import type { HTMLAttributes } from "svelte/elements";
     import { cn } from "../util/cn.js";
+    import { asksForReducedMotion } from "../util/motion.js";
     import { generateId } from "../util/ssr-safe.js";
     import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired } from "../util/field.js";
     import FieldMessages from "../atoms/FieldMessages.svelte";
@@ -11,10 +12,13 @@
         SELECTED_CHIP_SELECTOR,
         chipBox,
         gridStep,
+        watchRowHand,
         measureRowOverflow,
         scrollLeftToReveal,
         toggleValue,
+        type ChipChoice,
         type ChipGroupContext,
+        type RowHand,
         type RowMetrics,
     } from "../util/chip.js";
 
@@ -23,7 +27,7 @@
         class?: string;
         /**
          * `wrap` breaks onto as many lines as it needs; `row` is one line that
-         * scrolls sideways, with the chosen chip brought into view on load.
+         * scrolls sideways, with the chosen chip kept in view.
          * `grid` lays the chips in equal cells (see `columns`), each chip
          * filling its cell. A group inside a group takes the layout of the one
          * around it.
@@ -56,7 +60,12 @@
         disabled?: boolean;
         /** With `layout="row"`: `fade` dims the edge that has more chips beyond it; `none` never does. */
         edge?: "fade" | "none";
-        /** With `layout="row"`: bring the chosen chip into view when the row appears. */
+        /**
+         * With `layout="row"`: bring the chosen chip into view when the row
+         * appears, and again when another is chosen, whatever chose it: a
+         * press, `value`, or a chip's own `selected`. Only the row scrolls,
+         * and not while a person is scrolling it or has a finger on it.
+         */
         scrollSelectedIntoView?: boolean;
         /**
          * Help text under the chips, read out with the group
@@ -164,6 +173,14 @@
         restore() {
             if (type === "radio") value = undefined;
         },
+        choice(change) {
+            if (parent) parent.choice({ ...change, key: `${label} ${change.key}` });
+            else takeChoice(change);
+        },
+        gone(chip) {
+            if (parent) parent.gone(chip);
+            else forgetChoice(chip);
+        },
     });
 
     const labelId = generateId("chip-group-label");
@@ -245,9 +262,11 @@
         if (!row) return;
         const selected = row.querySelector(SELECTED_CHIP_SELECTOR);
         if (!selected) return;
-        const box = row.getBoundingClientRect();
-        const item = chipBox(selected).getBoundingClientRect();
-        row.scrollLeft = scrollLeftToReveal(
+        row.scrollLeft = leftToReveal(row, row.getBoundingClientRect(), chipBox(selected).getBoundingClientRect());
+    }
+
+    function leftToReveal(row: HTMLElement, box: DOMRect, item: DOMRect): number {
+        return scrollLeftToReveal(
             metricsOf(row),
             { left: box.left, right: box.right },
             { left: item.left, right: item.right },
@@ -255,9 +274,77 @@
         );
     }
 
+    /** The chip a person pressed last: a link's choice comes back from the app later. */
+    let pressed: Node | undefined;
+    let hand: RowHand | undefined;
+    let justChosen: Element[] = [];
+    /** A finger is on the row: the choice is followed when it lifts. */
+    let waiting = false;
+    /** The chosen chips by key: one drawn again with the same choice is no new choice. */
+    const chosenKeys = new Map<string, Element>();
+
+    /** Whether the row has appeared: until then `onMount` places it, at once. */
     let revealed = false;
+
+    /** Several can be chosen in one update, and only one of them can be followed: the first in the row. */
+    function takeChoice({ chip, key, chosen, appeared }: ChipChoice) {
+        const known = chosenKeys.has(key);
+        if (chosen) chosenKeys.set(key, chip);
+        else chosenKeys.delete(key);
+        if (!chosen || (appeared && known)) return;
+        if (!revealed || !scrolls || !scrollSelectedIntoView) return;
+        if (waiting) {
+            // A newer choice than the one that waits for the finger.
+            waiting = false;
+            justChosen = [];
+        }
+        if (justChosen.push(chip) === 1) queueMicrotask(followChosen);
+    }
+
+    /**
+     * A chip that goes takes its choice with it, but at the end of the update:
+     * one drawn again in the same update has taken its place by then.
+     */
+    function forgetChoice(chip: Element) {
+        queueMicrotask(() => {
+            for (const [key, owner] of chosenKeys) if (owner === chip) chosenKeys.delete(key);
+        });
+    }
+
+    function handleLift(moved: boolean) {
+        if (!waiting) return;
+        waiting = false;
+        // Moved by that finger, the row is where the person wants it.
+        justChosen = moved ? [] : justChosen.filter((chip) => chip.matches(SELECTED_CHIP_SELECTOR));
+        followChosen();
+    }
+
+    function followChosen() {
+        if (hand?.touching()) {
+            waiting = true;
+            return;
+        }
+        const [first] = justChosen
+            .filter((chip) => chip.isConnected)
+            .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+        justChosen = [];
+        const row = scroller;
+        if (!row || !first || !row.clientWidth || hand?.scrolling()) return;
+        const chip = chipBox(first);
+        const box = row.getBoundingClientRect();
+        const item = chip.getBoundingClientRect();
+        // Pressed or focused where it is, and whole: the person has it in front of them, under the fade or not.
+        const atHand = chip.contains(document.activeElement) || (pressed !== undefined && chip.contains(pressed));
+        const whole = item.left >= box.left && item.right <= box.right;
+        const left = atHand && whole ? row.scrollLeft : leftToReveal(row, box, item);
+        hand?.glide();
+        // `scrollTo` on the row, so the page cannot move. Also when it is where it should be: that ends a glide to the chip before.
+        if (typeof row.scrollTo === "function") row.scrollTo({ left, behavior: asksForReducedMotion() ? "instant" : "smooth" });
+        else row.scrollLeft = left;
+    }
+
     onMount(() => {
-        if (!revealed && scroller && scrolls && scrollSelectedIntoView) revealSelected();
+        if (scroller && scrolls && scrollSelectedIntoView) revealSelected();
         revealed = true;
     });
 
@@ -270,6 +357,10 @@
         }
         measure();
         row.addEventListener("scroll", measure, { passive: true });
+        const watched = watchRowHand(row, handleLift);
+        hand = watched;
+        const press = (event: Event) => (pressed = event.target instanceof Node ? event.target : undefined);
+        row.addEventListener("pointerdown", press, { passive: true });
         let sizes: ResizeObserver | undefined;
         let nodes: MutationObserver | undefined;
         if (typeof ResizeObserver !== "undefined") {
@@ -291,6 +382,9 @@
         }
         return () => {
             row.removeEventListener("scroll", measure);
+            row.removeEventListener("pointerdown", press);
+            watched.stop();
+            hand = undefined;
             sizes?.disconnect();
             nodes?.disconnect();
         };
@@ -334,7 +428,7 @@
         data-invalid={status.variant === "error" ? "true" : undefined}
     >
         {#if nested && showLabel && label}
-            <span id={labelId} class="shrink-0 text-sm font-medium whitespace-nowrap text-label">{label}</span>
+            <span id={labelId} data-field-label class="shrink-0 text-sm font-medium whitespace-nowrap text-label">{label}</span>
         {/if}
         {@render children?.()}
     </div>
@@ -343,7 +437,7 @@
 {#if !nested && showLabel && label}
     <div class="flex flex-col gap-2">
         <!-- Required: the asterisk of Input, drawn by `::after` with an empty alternative text, so the name stays the words alone. -->
-        <span id={labelId} class={cn("text-sm font-medium text-label", groupRequired && "after:ms-1 after:text-error after:content-['*'_/_'']")}>
+        <span id={labelId} data-field-label class={cn("text-sm font-medium text-label", groupRequired && "after:ms-1 after:text-error after:content-['*'_/_'']")}>
             {label}
         </span>
         {@render group(labelId)}

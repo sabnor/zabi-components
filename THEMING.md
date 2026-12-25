@@ -272,6 +272,16 @@ The capsule of a `floating` bar takes its corner from the tab: the tab's
 radius plus the gap around it, and square when the tab is square. Write a
 square corner as `0px`, with the unit.
 
+**The active icon of the tab bar.** `--zabi-tabbar-active-icon-color`, set in
+the same places, colours the icon on the active pill (that of the "More" tab
+too) apart from the label, which stays `--color-nav-menu-item-active`. Without
+it they are one colour. The pair is not in the contrast check: hold the icon
+to 3:1 against `--color-tabbar-active`.
+
+The active look fades in over `--duration-base`. To switch it at once, set
+`--duration-base: 0s` on the bar itself. That also stops the other colour
+fades of its tabs, on hover and on a press; there is no property for the pill alone.
+
 The shadow tokens are the only ones here with a separate dark value. A
 `:root` override after the imports replaces both; to keep two values, declare
 the dark one under the dark selectors (see
@@ -1459,9 +1469,13 @@ Written by a component:
 | `data-bar-edge` | `bottom` | `BottomTabBar` and `StickyActionBar` | The bar is docked at the bottom, so its hairline is on the top edge. `Toaster` places a snackbar above an element that carries it |
 | `data-scrolled-top`, `data-scrolled-bottom` | `true`, `false` | The host of `AppShell` | Whether content has scrolled under the header, and whether it passes under the footer |
 | `data-navigation-placement` | `auto`, `tabs`, `rail`, `sidebar` | The host of an `AppShell` with a `navigation` | The value of `navigationPlacement` |
+| `data-app-shell-scroller` | None | The element inside `AppShell` that scrolls | Read or set its `scrollTop`. See [AppShell and the browser's Back](#appshell-and-the-browsers-back) |
 | `data-paused` | `true`, `false` | A toast in a `Toaster` | Whether its timer is held by the pointer, a finger or focus |
 | `data-skeleton` | The variant | Each piece a `Skeleton` draws | Which shape the piece is |
 | `data-invalid` | `true`, or absent | The button of `DateField` and `TimeField`, the control of a `PickerField`, the input of a `Radio`, the fieldset of a `CheckboxGroup` and the group of a `ChipGroup` | The field has an error. A button, a radio and a group take no `aria-invalid`, so `[aria-invalid="true"], [data-invalid="true"]` finds every field with one, which is what `focusFirstInvalid` looks for |
+| `data-field-label` | None | The label of every form field that draws one, a `<legend>` too | This text is a label. See [The look of labels and hints](#the-look-of-labels-and-hints) |
+| `data-field-choice` | None | The words beside a checkbox, a radio or a switch, and those of each option in `RadioGroup` and `CheckboxGroup` | This text names a choice |
+| `data-field-hint` | None | The `hint` of a form field, the `description` of `FormField` and the `message` of a `Slider` without a status | This text is a hint |
 
 `tests/data-attributes.test.ts` reads both tables and fails when the source
 no longer writes, or no longer reads, an attribute listed here.
@@ -1864,6 +1878,45 @@ server's markup and without JavaScript, with `theme`, `theme-only`,
 For one control only, use `class` instead: `min-h-11` on a Button, `size-11` on
 an IconButton.
 
+### The look of labels and hints
+
+Every form field that draws a label marks it with `data-field-label`, and its
+hint with `data-field-hint`. One rule for each sets their type in the whole app,
+or in one part of it:
+
+```css
+[data-field-label] {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+[data-field-hint] {
+  font-size: 0.75rem;
+}
+```
+
+Write the rules outside any `@layer`, in a stylesheet the whole app loads. The
+library sets font, size, weight, tracking and case in a layer, so yours win.
+Colour is not in a layer, and there the later of two equal rules wins. Put
+`:root` in front and yours wins wherever it is loaded:
+
+```css
+:root [data-field-label] {
+  color: var(--color-headline);
+}
+```
+
+- **`data-field-label`** is the label above a field, and the `<legend>` of
+  RadioGroup, CheckboxGroup and DateRangeField.
+- **`data-field-choice`** is the words beside a control: Checkbox, Radio, Toggle
+  and the options of the two groups. They are often a whole sentence, so they
+  have an attribute of their own.
+- **Not marked:** the `description` of a Checkbox, Radio, Toggle or option, the
+  error and other status messages, and the character count of a Textarea.
+- **No label to mark:** SegmentedControl uses its `label` as a name only.
+
 ### Required fields without an asterisk
 
 A field with `required` or `required="mark"` has an asterisk after its label.
@@ -1994,6 +2047,7 @@ Two gradients, as tokens, so a rebrand carries through. Contrast is never measur
 - **Solid controls.** `bg-control-gradient` (primary and danger; the veil is neutral) and `bg-control-gradient-accent` lay a veil over the control's own `background-color`: a light neutral at the top, a slight dark one at the bottom (`--color-control-gradient-start|end`, `--color-control-gradient-accent-start|end`), plus an inset top edge (`--shadow-control-highlight`). Hover and pressed fills still show through. The label is held at 4.5:1 on both ends over rest, hover and pressed, for primary, accent and danger. Progress does not take a gradient.
   - Light is darken-only: `--gradient-control-top-strength: 0%` (the top is the control's own colour, so the label keeps its full contrast and your brand colour is not altered) and `--gradient-control-bottom-strength: 14%`. Dark is the same, 0% / 14%. The accent has strengths of its own, `--gradient-control-accent-top-strength` and `-bottom-strength`: in light they follow the shared ones, and in dark they are 22% / 6%, because the dark accent fill is the light step with a dark label, which a darkening veil would fail. To take the darkening off primary and danger buttons in both modes, set `--gradient-control-bottom-strength: 0%` once on `:root`, after the theme imports.
   - The highlight is written to Tailwind's inset-shadow variable, so a `shadow-*` class and `focus-ring` on the same element still draw.
+  - For flat buttons in the whole app, set `--gradient-control: none`, `--gradient-control-accent: none` and `--shadow-control-highlight: 0 0 #0000` on `:root`, after the theme imports. The accent button does not read the first one. One button alone takes `gradient={false}`.
   - To turn the highlight off, set `--shadow-control-highlight: 0 0 #0000`, not `none`. The highlight is one item in a list of shadows that also holds the focus ring, and `none` is not valid inside a list: the browser drops the whole `box-shadow`, ring included. Chromium and Safari read `none` as "no highlight" (a style query in the stylesheet); Firefox does not yet, so `0 0 #0000` is the value that works everywhere.
   - `createTheme` does not hand you a veil that fails: where the darkened bottom takes a dark label under 4.5:1 (a light accent), it flips that veil to lighten-only in that mode (top up to 14%, bottom 0); if no strength passes it writes both as 0%. A strength you set yourself is never moved, only reported.
 - Override per mode with `createTheme` `overrides` and restate dark; a strength too high is reported as a contrast warning.
@@ -2002,13 +2056,13 @@ Two gradients, as tokens, so a rebrand carries through. Contrast is never measur
 
 Tokens and classes the 9.0 Button, Toggle and FloatingActionButton read. All settable like any role; dark is restated.
 
-- **Tonal** (`bg-action-tonal`, `text-action-tonal`): `--color-action-tonal` (the brand tint), `-hover`, `-active`, and `--color-action-tonal-text` (brand step 800, 4.5:1 or more on all three fills in both modes; step 700 fails the pressed fill on a saturated brand).
+- **Tonal** (`bg-action-tonal`, `text-action-tonal`): `--color-action-tonal` (the brand tint), `-hover`, `-active`, and `--color-action-tonal-text` (brand step 800, 4.5:1 or more on all three fills in both modes; step 700 fails the pressed fill on a saturated brand). An edge for tonal Buttons and IconButtons: set `--color-action-tonal-border` (transparent) and `--action-tonal-border-width` (declared nowhere, `0px` without it). It is drawn inside the button, which keeps its size and its focus ring; a disabled button has none.
 - **Outline edge** (`border-action-outline`): `--color-action-outline-border` and `-hover`, the field edge by default (3:1 on the page and a card in both modes). Inside `.on-brand` and `.on-accent` it is the block's label colour.
 - **Button corner and label weight**, apart from fields: `rounded-button` reads `--zabi-button-radius` and falls back to `--radius-control`; `font-button` (500) and `font-button-strong` (600) read `--zabi-button-font-weight`. Declared nowhere, so set them on any ancestor (or in `createTheme` `overrides`).
 - **Off Toggle** (`bg-toggle-track`, `ring-toggle-track`): `--color-toggle-track`, `-hover`, `-active` and `--color-toggle-track-border`. The track is a light tint; its edge is what holds 3:1 on the page and a card (WCAG 1.4.11). `--color-control-track*` is unchanged and still the Slider's. **Toggle knob** (`bg-toggle-thumb`, `bg-toggle-thumb-checked`): the default knob is `--color-toggle-knob` off (light base-500, dark base-700) and `--color-toggle-knob-checked` on (the primary fill's label colour), each 3:1 or more on every track fill it sits on, at rest, hovered and pressed (WCAG 1.4.11; guarded, 3.27:1 at the least in light off, 4.86:1 on). A theme sets those two, light and dark each in their own block, and `scripts/check-contrast.js` holds the pairs. `--color-toggle-thumb` and `--color-toggle-thumb-checked` are declared nowhere, so any ancestor can set them and they win: the first is the knob in both states (the checked state reads it when its own is unset), the second the knob when on only. Contrast of an override is yours to check. The loading ring on the knob is the track colour when off and the on fill when on, chosen against the default knob; `--color-toggle-spinner`, also declared nowhere, sets it for both states, for an app whose own knob needs another colour. In forced colours the knob is a system colour and none of the tokens is read.
 - **Neutral subtle Badge** (`bg-badge-neutral`, `text-badge-neutral`): `--zabi-badge-neutral-fill` and `--zabi-badge-neutral-text`, declared nowhere, read in front of `--color-neutral-subtle` and `--color-neutral-text`. Set them on any ancestor or in the theme (light and dark each in their own block) and the neutral subtle `Badge` moves; `Alert variant="neutral"`, `Skeleton`, `AvatarGroup`, `Header` and the other badge variants do not. Unset, the badge is as it was. Inside `.on-brand`, `.on-accent` and `.on-fill` the text is the theme's body colour again, as for any neutral surface; the fill follows the property. Contrast of the pair is yours to check (the default is 8.2:1 in light).
 - **Skeleton on a colour block** (`tone="on-color"`, `bg-skeleton-on-color`): the fill is the surface's label colour at 24% (`color-mix(in srgb, currentColor 24%, transparent)`), so inside `.on-brand`, `.on-accent`, `.on-fill` or a `Card` with `tone` it follows the block's label colour in light and dark. `--zabi-skeleton-fill`, declared nowhere, replaces it on any ancestor. The class is not in the lists that restore the theme's text on a surface inside a block, on purpose. The default `tone="neutral"` is `bg-neutral-subtle`, unchanged.
-- **Chip** (`bg-chip`, `text-chip-text`): `--color-chip`, `-hover`, `-active` (light base-200, 300, 350; dark base-750, 700, 650) and `--color-chip-text` (the headline, 4.5:1 on all three). Seen on the page and a card without an edge, 1.2:1 or more, guarded. **Selected chip** (`bg-chip-selected`, `text-chip-selected-text`): `--color-chip-selected`, `-hover`, `-active`, `-text`, the tonal role by default, as tokens of their own, with the label held on all three fills.
+- **Chip** (`bg-chip`, `text-chip-text`): `--color-chip`, `-hover`, `-active` (light base-200, 300, 350; dark base-750, 700, 650) and `--color-chip-text` (the headline, 4.5:1 on all three). Seen on the page and a card without an edge, 1.2:1 or more, guarded. **Selected chip** (`bg-chip-selected`, `text-chip-selected-text`): `--color-chip-selected`, `-hover`, `-active`, `-text`, the tonal role by default, as tokens of their own, with the label held on all three fills. Its edge is `--color-chip-selected-border` and `--chip-selected-border-width`, which work as the tonal button's.
 - **Tint card** (`bg-card-tint`): `--color-card-tint`, brand-100 in light and the brand at 8% over the card in dark. Headline, body, label, description, caption and link are held to 4.5:1 on it, and the ring, the field edge and the outline Button's edge to 3:1, in both modes.
 - **Flat card** (`bg-card-flat`): `--color-card-flat`, `-hover`, `-active`. Light is the card, hover and pressed fills, opaque, as before. Dark is the neutral ramp's base-50 at 7%, 11% and 15% over transparent, so a flat card is a lighter layer of whatever is behind it: on the page (#18181b) one layer is #282829, on a card (#1f1f22) #2e2e31, on the overlay (#27272a) #363638, and each nested layer is another 1.2:1 to 1.25:1 step. It is derived from the ramp, so `neutralChroma` tints it. Restore the opaque fill with `overrides: { dark: { '--color-card-flat': 'var(--color-card)' } }` (and `-hover`, `-active` for an interactive flat card). Held in dark: the five text roles, the link and the ring on three layers over the card, two over the overlay and one over the page (the caption is 4.1:1 on three over the overlay, so that stack is not held), and the field edge and the outline Button's edge at 3:1 on one layer over the page (3.03:1; on a layer over a card or an overlay they are 2.8:1 or less, so a field there keeps its own fill). Inside a `tone` card (`.on-brand`, `.on-accent`, `.on-fill`) a flat card is the opaque card with the theme's text, in dark too, as `bg-card` was: a translucent step over the block's fill would carry the theme's text at about 2.3:1, and the label colour at 4.4:1.
 - **Progress track edge** (`border-progress-track-border`): `--color-progress-track-border`, the field edge by default (3:1 on the page and a card in both modes, because the default track is the field fill and does not reach it). `transparent` skips the guard. `createTheme` writes `transparent` for a mode in which you override `--color-progress-track` with a colour that itself reaches 3:1 on the page and the card, unless you set the edge; an edge you set, `transparent` included, is never moved.
@@ -2081,6 +2135,65 @@ tighten tracking as they grow and are `semibold`/`bold`; `Text` takes a
 `weight` prop (`normal` · `medium` · `semibold` · `bold`) so body copy can carry
 emphasis without being promoted to a heading. `tone="label"` defaults to
 `medium`; every other tone defaults to `normal`.
+
+### AppShell and the browser's Back
+
+`AppShell` scrolls an element of its own, not the window. SvelteKit saves and
+restores the window's scroll position only, so on its own it leaves the shell
+where it was: a new page opens part way down, and Back does not return to the
+place. There is no mode where the window scrolls instead. SvelteKit's `snapshot`
+does it, in the layout that holds the `AppShell`:
+
+```svelte
+<script lang="ts">
+  import { snapshot } from "$app/navigation";
+
+  const scroller = () => document.querySelector("[data-app-shell-scroller]");
+  let left = "";
+
+  snapshot({
+    capture: () => {
+      left = location.pathname;
+      return scroller()?.scrollTop ?? 0;
+    },
+    restore: (top) => scroller()?.scrollTo(0, top),
+    // Another page starts at its top; a link to a place on it goes there.
+    reset: () => {
+      if (location.pathname !== left && !location.hash) scroller()?.scrollTo(0, 0);
+    },
+  });
+</script>
+```
+
+Where `$app/navigation` has no `snapshot`, as in SvelteKit 2, export one from the
+same layout and take a new page to its top yourself:
+
+```svelte
+<script lang="ts">
+  import { afterNavigate } from "$app/navigation";
+
+  const scroller = () => document.querySelector("[data-app-shell-scroller]");
+
+  export const snapshot = {
+    capture: () => scroller()?.scrollTop ?? 0,
+    restore: (top: number) => scroller()?.scrollTo(0, top),
+  };
+
+  afterNavigate(({ from, to, type }) => {
+    if (type === "popstate" || type === "enter") return;
+    if (to?.url.pathname !== from?.url.pathname && !to?.url.hash) scroller()?.scrollTo(0, 0);
+  });
+</script>
+```
+
+A change of the address on the same page, such as a filter's `goto("?f=…")`,
+leaves the scroll position alone, with or without `reset: false`; a page number
+in `?page=2` that should start at the top has to scroll there itself. `reset:
+false` to another path still goes to the top.
+
+Both were run with SvelteKit 3.7 in Chromium, with Back, Forward, a reload, a
+filter and links to a place on this page and on another. The content has to be there when the position
+is set: load it in `load`, and await it there, or the page is still too short.
 
 ### Overriding a component's classes
 

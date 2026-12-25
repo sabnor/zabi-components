@@ -61,12 +61,14 @@ strings (G13), the
 `checkboxGroup` strings (G16), the `commandPalette` and `copyButton`
 strings, and `sortableList.refused`. Every renamed prop has a replacement that already works in
 9.2.0, so an app can move to the new names on 9.2.0 first and upgrade afterwards.
-Six changes were not deprecated in 9.x first: SlideUp reports its own close through `onclose` in place of
+Seven changes were not deprecated in 9.x first: SlideUp reports its own close through `onclose` in place of
 `onclick`, Modal and SlideUp are rendered in `document.body` by default, the seven sign-out and theme props of the
 sidebar are removed, Textarea `size` changes the field, SortableList reads what `onreorder`
-returns, and `--color-action-secondary-text` has no default value. The first two have no 9.2.0 step: 9.2.0 has no
+returns, `--color-action-secondary-text` has no default value, and a press on a control inside a Card with `onclick`
+does not run the card. The first two have no 9.2.0 step: 9.2.0 has no
 `onclose` and no `portal` on SlideUp, so they are done after the upgrade. The others can be done on 9.2.0, by
-removing the props, by checking what the handler returns and by giving your own use of the token a fallback. All six are under Breaking, and the two about overlays are made now so that every overlay has
+removing the props, by checking what the handler returns, by giving your own use of the token a fallback and by making a button without
+a handler plain text. All seven are under Breaking, and the two about overlays are made now so that every overlay has
 one contract for the whole of 10.x.
 `svelte-check` reports each old name still passed to a component in typed code. From untyped code, a dev build
 warns once for each component and name, with the name to use:
@@ -309,6 +311,15 @@ Was: the return value was ignored. Is: `false`, a promise that resolves to `fals
 error thrown in the handler all undo the move. A handler that returned one of these without meaning it, such as
 `onreorder={() => (dirty = false)}`, needs braces around its body: `onreorder={() => { dirty = false; }}`.
 
+#### Card: a press on a control inside a card with `onclick` is the control's alone
+
+`docs/GAPS.md` G66. Was: a click on a button, a link or a field inside the card ran the card's `onclick` as well, and
+Enter or Space on it ran the card and never the control. Is: the control gets the click and the key, and the card gets
+neither. The same goes for a label that has a control and for what a control opens, such as a menu.
+
+- A button without a handler, such as a "Read more" that left the press to the card, now does nothing. Give it the
+  handler, or make it plain text: a press on plain content still runs the card.
+
 #### `--color-action-secondary-text` colours the label, and has no value until it is set
 
 Was: the token was listed and declared (`var(--color-headline)`), and nothing read it (`docs/GAPS.md` G17). Is: it
@@ -509,6 +520,14 @@ component looks, so they are made in 10.0.
 - **Select** (`docs/GAPS.md` G62): an option with the value `""`, such as "None", is a choice like the others and
   replaces the placeholder, in every `presentation`. Choosing it in the native list now gives the app `""`, where it
   gave `undefined`. What a `required` Select refuses is as before, and it keeps its placeholder.
+- **MapView: the opening view and `fit()` count the lines** (`docs/GAPS.md` G67), not only the markers. With lines
+  alone the map opened on the whole world. Lines on both sides of the date line are shown the short way. A later
+  change of the lines does not move the map; the first lines of an empty map are fitted, unless it has been moved.
+- **MapView: a move made before the first fit stays**, such as a `jumpTo` in `onready` or a turn of the wheel while the
+  map loads. The fit to the markers took it back.
+- **ListItem** (`docs/GAPS.md` G69): its type takes the `id`, `data-*`, `aria-*` and other attributes the row passes on.
+  `class` is left out: it would replace the row's own.
+- **Chip:** a shadow of your own on a selected chip is drawn. The rule for `--chip-selected-border-width` won over it.
 
 ### Added
 
@@ -918,6 +937,20 @@ component looks, so they are made in 10.0.
   stop, so the reason in its description can be read.
 - **Button:** the docs say how to get 44px with a mouse too, without larger text: `class="min-h-11"`
   (`docs/GAPS.md` G54).
+- **`data-field-label`, `data-field-choice` and `data-field-hint`** (`docs/GAPS.md` G71) mark the label of every form
+  field that draws one (a `<legend>` too), the words beside a checkbox, a radio or a switch, and the hint. An app sets
+  their font, size, tracking and case with one CSS rule each. Nothing looks different without such a rule.
+  THEMING.md, "The look of labels and hints".
+- **`data-app-shell-scroller`** on the element inside AppShell that scrolls is now one of the documented attributes.
+  SvelteKit does not restore the scroll position of that element on Back; THEMING.md, "AppShell and the browser's
+  Back", has the code that does.
+- **ChipGroup** (`docs/GAPS.md` G68): with `layout="row"` the chosen chip comes into view when the choice changes too, by
+  a press, by `value` or by a chip's own `selected`. Only the row scrolls, and not while a person is scrolling it or has
+  a finger on it. `scrollSelectedIntoView={false}` turns it off, as on load.
+- **Button and IconButton** (`docs/GAPS.md` G70): `--color-action-tonal-border` and `--action-tonal-border-width` draw an
+  edge inside a `tonal` button. Transparent and 0px, so there is none until both are set.
+- **BottomTabBar** (`docs/GAPS.md` G72): `--zabi-tabbar-active-icon-color` colours the icon on the active pill apart from
+  its label.
 
 ### Docs
 
@@ -991,6 +1024,9 @@ component looks, so they are made in 10.0.
   the `<nav>` carries `data-sveltekit-keepfocus`, which SvelteKit 2 needs and SvelteKit 3 no longer reads. Nothing
   is wrong, the component keeps focus itself there (see Fixed), and a production build says nothing. The
   attribute SvelteKit 3 offers in its place would also keep the scroll position, so it is not set.
+- **An overlay that is open in the server's HTML** (`docs/GAPS.md` G78) is moved to `document.body` as the page wakes
+  up. The move takes focus from a field in it, and what is typed after that is lost. Pass `portal={false}` to an
+  overlay that starts open and has something to type in. An overlay opened in the browser is not affected.
 
 ### Removed (never reachable from the package)
 

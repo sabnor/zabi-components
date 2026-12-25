@@ -277,7 +277,8 @@ by itself. A card without `onclick` is a plain container and takes no focus.
 
 **Best Practices:**
 - Give an interactive card a name with `aria-label` when its content does not say what it does
-- Do not put a button or a link inside an interactive card: a control inside a `role="button"` cannot be reached reliably. Make the card a plain container and put the action on a control in it
+- Do not put a button or a link inside an interactive card: a control inside a `role="button"` cannot be reached reliably. Make the card a plain container and put the action on a control in it, on its title for instance, beside the others
+- A key pressed on a control that is inside all the same is that control's alone, and so is a click on it, also when the control has no handler of its own
 
 ---
 
