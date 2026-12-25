@@ -59,6 +59,13 @@
          * plain button.
          */
         pressed?: boolean;
+        /**
+         * Shows a spinner in place of the icon and makes the button
+         * unavailable without taking focus from it: `aria-disabled` and
+         * `aria-busy`, still a Tab stop, and a press does nothing. Do not
+         * pass `disabled` for the same wait: `disabled` wins, and the button
+         * loses the focus it had.
+         */
         loading?: boolean;
         /**
          * Cannot be used for a moment, without the spinner. It looks as

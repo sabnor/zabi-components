@@ -46,7 +46,8 @@
          * Shows a spinner and makes the button unavailable without taking
          * focus from it: `aria-disabled` and `aria-busy`, still a Tab stop,
          * and a press does nothing. It is not `disabled`: match it in CSS
-         * with `[aria-busy="true"]`.
+         * with `[aria-busy="true"]`. Do not pass `disabled` for the same
+         * wait: `disabled` wins, and the button loses the focus it had.
          */
         loading?: boolean;
         /**
@@ -101,8 +102,9 @@
         /**
          * The soft gradient and top highlight on a solid fill (primary,
          * accent, danger). `false` draws the flat fill. For a whole app, set
-         * `--gradient-control: none` and `--shadow-control-highlight: 0 0 #0000`
-         * (not `none`: it is one item in a list of shadows that also holds
+         * `--gradient-control: none`, `--gradient-control-accent: none` (the
+         * accent button has a gradient of its own) and
+         * `--shadow-control-highlight: 0 0 #0000` (not `none`: it is one item in a list of shadows that also holds
          * the focus ring, and `none` there voids the list).
          */
         gradient?: boolean;

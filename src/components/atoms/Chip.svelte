@@ -67,14 +67,17 @@
         /**
          * A button chip (`type="submit"`, `"button"` or a toggle) while its
          * action is on its way, as Button's: `aria-busy` and `aria-disabled`,
-         * a spinner over the label, the press swallowed. The chip keeps its
-         * width and stays a Tab stop, so focus is not lost. Ignored by a link
+         * a spinner over the label, the press swallowed. The label is hidden
+         * from sight only: the chip keeps its name and its width, and stays a
+         * Tab stop, so focus is not lost. To keep the label in view and the
+         * chip in use, take `progress`. Ignored by a link
          * and by `checkbox` / `radio`, which are not actions.
          */
         loading?: boolean;
         /**
          * Something loads for this chip, such as what its filter shows: a line
-         * along the bottom edge, and the words in the chip's description. A
+         * along the bottom edge, and the words in the chip's description. The
+         * label stays in view and a press still works. A
          * number from 0 to 1 is how much is done (0.4 is 40%), `true` is for
          * when that is not known. For every form of the chip, which can be used all the
          * while; for a press that is on its way, use `loading`.

@@ -373,8 +373,20 @@ through its parent. Check these six:
   inside the overlay no longer reaches a listener on a wrapper around it (a click-outside handler, a shortcut on
   the page, a delegated handler on a list). Put the handler on something inside the overlay, or on `document`.
   Svelte context, snippets and bindings are not affected: they follow the component tree.
-- **CSS that finds the dialog through an ancestor**, such as `.settings [role="dialog"]`. Pass `class` to the
-  Modal or SlideUp (it lands on the panel), or use `portal={false}`.
+- **CSS under a wrapper class.** `.settings [role="dialog"]` no longer finds the dialog, and `.settings .total` no
+  longer reaches what you put inside it. What the wrapper's text passes down (font, letter spacing, colour) and
+  custom properties set on it do not arrive either. Pass `class` to the Modal or SlideUp: it lands on the panel, so
+  write your rules under that class. Or use `portal={false}`:
+
+  ```svelte
+  <!-- 9: .settings .total { … } -->
+  <div class="settings"><Modal bind:open={isOpen} title="Pay"><p class="total">…</p></Modal></div>
+
+  <!-- 10: .pay-dialog .total { … } -->
+  <div class="settings"><Modal bind:open={isOpen} title="Pay" class="pay-dialog"><p class="total">…</p></Modal></div>
+  ```
+
+  In a `<style>` block write it as `:global(.pay-dialog .total)`, since the panel is not in your component's markup.
 - **Tests that look inside the render container**: `container.querySelector('[role="dialog"]')`,
   `within(container).getByRole("dialog")`. The dialog is in `document.body` now: use `screen.getByRole("dialog")`.
 

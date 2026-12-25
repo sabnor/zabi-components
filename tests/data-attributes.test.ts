@@ -45,6 +45,7 @@ const WRITTEN_BY_A_COMPONENT: Record<string, string[]> = {
     "data-scrolled-top": ["src/components/organisms/AppShell.svelte"],
     "data-scrolled-bottom": ["src/components/organisms/AppShell.svelte"],
     "data-navigation-placement": ["src/components/organisms/AppShell.svelte"],
+    "data-app-shell-scroller": ["src/components/organisms/AppShell.svelte"],
     "data-paused": ["src/components/molecules/ToasterToast.svelte"],
     "data-skeleton": ["src/components/atoms/Skeleton.svelte"],
     "data-invalid": [
