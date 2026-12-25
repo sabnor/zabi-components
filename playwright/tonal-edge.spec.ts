@@ -48,3 +48,36 @@ test("with the keyboard's focus it has the edge and the ring of the same button 
         expect(edged, edge).toContain(EDGE);
     }
 });
+
+for (const control of ["button", "icon"]) {
+    test(`a shadow of the app's own is drawn: ${control}`, async ({ page }) => {
+        const shadows = await page
+            .locator(`[data-own="${control}"]`)
+            .evaluateAll((all) => all.map((one) => getComputedStyle(one).boxShadow));
+        expect(shadows).toHaveLength(3);
+        for (const shadow of shadows) expect(shadow).toMatch(/0px 0px 0px (2px inset|3px)/);
+    });
+}
+
+test("the edge lies over a background layer", async ({ page }) => {
+    const button = page.getByTestId("covered");
+    const { width, height } = (await button.boundingBox())!;
+    const shot = await button.screenshot();
+    // The middle of the start edge, one pixel in.
+    const pixel = await page.evaluate(
+        async ([data, y]) => {
+            const image = new Image();
+            image.src = `data:image/png;base64,${data}`;
+            await image.decode();
+            const canvas = document.createElement("canvas");
+            canvas.width = image.width;
+            canvas.height = image.height;
+            const context = canvas.getContext("2d")!;
+            context.drawImage(image, 0, 0);
+            return [...context.getImageData(1, y as number, 1, 1).data.slice(0, 3)];
+        },
+        [shot.toString("base64"), Math.round(height / 2)] as const,
+    );
+    expect(width).toBeGreaterThan(20);
+    expect(pixel).toEqual([200, 30, 90]);
+});

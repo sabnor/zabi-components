@@ -307,7 +307,7 @@
             case "secondary":
                 return "bg-action-secondary text-(color:--color-action-secondary-text,var(--color-headline)) hover:bg-action-secondary-hover active:bg-action-secondary-active active:scale-[0.98] motion-reduce:active:scale-100";
             case "tonal":
-                return "bg-action-tonal text-action-tonal action-tonal-edge active:scale-[0.98] motion-reduce:active:scale-100";
+                return "bg-action-tonal text-action-tonal active:scale-[0.98] motion-reduce:active:scale-100";
             case "danger":
                 return `${veil}bg-action-danger text-action-danger-text hover:bg-action-danger-hover active:bg-action-danger-active active:scale-[0.98] motion-reduce:active:scale-100 focus-ring--danger`;
             case "ghost":
@@ -363,12 +363,14 @@
         const heldBox = variant === "outline" || variant === "outline-danger" ? "border border-transparent" : variant === "link" ? "px-0" : variant === "text" ? "px-2" : "";
         const drawnByFill = variant !== "ghost" && variant !== "link" && variant !== "text" && variant !== "outline" && variant !== "outline-danger";
         const quiet = variant === "ghost" || variant === "text" || variant === "link";
+        // Over a background layer it is drawn there: see `content`.
+        const edge = variant === "tonal" && !showsBackground ? "action-tonal-edge" : "";
         const state =
             isLink && looksDisabled
                 ? `${quiet ? DISABLED_QUIET_LINK : DISABLED_LINK} ${FORCED_EDGE_DISABLED} ${FORCED_LABEL_DISABLED}`
                 : isHeld && !keepsLook
                   ? `${quiet ? HELD_QUIET_BUTTON : HELD_BUTTON} ${heldBox} ${FORCED_EDGE_DISABLED} ${FORCED_LABEL_DISABLED}`
-                  : `${variantClass} ${quiet ? disabledQuietClass : disabledClass} ${drawnByFill ? FORCED_EDGE : ""} ${FORCED_EDGE_DISABLED_ONLY}`;
+                  : `${variantClass} ${edge} ${quiet ? disabledQuietClass : disabledClass} ${drawnByFill ? FORCED_EDGE : ""} ${FORCED_EDGE_DISABLED_ONLY}`;
         const layer = showsBackground ? "relative isolate overflow-hidden" : "";
         const classes = cn(`${base} ${s.box} ${s.text} ${s.gap} ${layer} ${state} ${className}`);
         return keepsLook ? withoutPressed(classes) : classes;
@@ -382,6 +384,10 @@
         <span aria-hidden="true" class={cn("pointer-events-none absolute inset-0 -z-10 rounded-[inherit] overflow-hidden", backgroundClass)}>
             {@render background()}
         </span>
+        {#if variant === "tonal"}
+            <!-- The edge of a tonal button, over the layer that would cover the button's own. -->
+            <span aria-hidden="true" class="action-tonal-edge pointer-events-none absolute inset-0 -z-10 rounded-[inherit]"></span>
+        {/if}
     {/if}
     {#if loading && loadingIcon}
         <span aria-hidden="true" class="inline-flex shrink-0 items-center justify-center">

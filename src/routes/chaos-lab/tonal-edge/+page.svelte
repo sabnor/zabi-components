@@ -30,4 +30,23 @@
             <IconButton variant="tonal" disabled label="Star" data-flat><Star size={16} /></IconButton>
         </div>
     {/each}
+    <!-- A shadow the app gives the control itself, with the properties above unset. -->
+    {#each ["inset-ring-2 inset-ring-focus-ring", "[box-shadow:0_0_0_3px_rgb(1,2,3)]", "tonal-edge-own"] as own (own)}
+        <div class="flex flex-wrap items-center gap-4" data-testid="own">
+            <Button variant="tonal" class={own} data-own="button">Save</Button>
+            <IconButton variant="tonal" label="Star" class={own} data-own="icon"><Star size={16} /></IconButton>
+            <Chip selected class={own} data-own="chip">Open</Chip>
+            <Chip selected href="#x" class={own} data-own="chip">Open</Chip>
+        </div>
+    {/each}
+    {#snippet paint()}<span class="block size-full bg-accent"></span>{/snippet}
+    <div class="flex gap-4" style={scopes[1].style}>
+        <Button variant="tonal" background={paint} data-testid="covered">Save</Button>
+    </div>
 </main>
+
+<style>
+    :global(.tonal-edge-own) {
+        box-shadow: 0 0 0 3px rgb(1, 2, 3);
+    }
+</style>

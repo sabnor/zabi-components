@@ -1,4 +1,5 @@
 import { cleanup, render, screen } from "@testing-library/svelte";
+import { createRawSnippet } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 
 import Button from "../src/components/atoms/Button.svelte";
@@ -73,6 +74,11 @@ describe("Button looks (9.0)", () => {
         cleanup();
         render(Button, { text: "Go", variant: "secondary" });
         expect(classesOf(button())).not.toContain("action-tonal-edge");
+        cleanup();
+        // With a background layer it is drawn once, over that layer.
+        render(Button, { text: "Go", variant: "tonal", background: createRawSnippet(() => ({ render: () => "<i></i>" })) });
+        expect(classesOf(button())).not.toContain("action-tonal-edge");
+        expect(classesOf(button().children[1])).toContain("action-tonal-edge");
     });
 
     it("text is a boxed action in the link colour: no underline, strong label, 44px target", () => {
