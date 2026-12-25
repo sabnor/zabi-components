@@ -3,6 +3,8 @@
     import type { SemanticVariant, SizeVariant } from "../types/variants.js";
     import { generateId } from "../util/ssr-safe.js";
     import { cn } from "../util/cn.js";
+    import { isRtl } from "../util/radio-keys.js";
+    import { isWebKit } from "../util/webkit.js";
 
     /** Other attributes (`data-*`, `aria-*`, `list`, ...) land on the `<input>`. */
     type Props = Omit<
@@ -61,6 +63,7 @@
         formatValue,
         oninput,
         onchange,
+        onkeydown,
         ...restProps
     }: Props = $props();
 
@@ -96,6 +99,26 @@
         if (!(max > min)) return 0;
         return Math.max(0, Math.min(1, (value - min) / (max - min)));
     });
+
+    /**
+     * In a right-to-left page the thumb moves left for a larger value, and
+     * Left is the key for it. WebKit draws and drags it so, and still takes
+     * Left for less, which moves the thumb the wrong way.
+     */
+    function handleKeydown(event: KeyboardEvent & { currentTarget: EventTarget & HTMLInputElement }) {
+        onkeydown?.(event);
+        const input = event.currentTarget;
+        const left = event.key === "ArrowLeft";
+        if (!(left || event.key === "ArrowRight") || !isWebKit() || !isRtl(input)) return;
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+        event.preventDefault();
+        const before = input.value;
+        if (left) input.stepUp();
+        else input.stepDown();
+        if (input.value === before) return;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+    }
 
     const valueText = $derived(formatValue ? formatValue(value) : String(value));
     const labelVisible = $derived(!!label && !hideLabel);
@@ -149,6 +172,7 @@
             {disabled}
             {oninput}
             {onchange}
+            onkeydown={handleKeydown}
             aria-valuetext={formatValue ? valueText : undefined}
             aria-invalid={variant === "error" ? "true" : undefined}
             aria-describedby={message ? `${inputId}-message` : undefined}

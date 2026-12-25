@@ -122,6 +122,13 @@ test.describe("Slider — rendering, keyboard and pointer", () => {
         await input.focus();
         await page.keyboard.press("ArrowLeft");
         await expect(page.getByTestId("slider-demo-volume-value")).toHaveText("41");
+        await page.keyboard.press("ArrowRight");
+        await page.keyboard.press("ArrowRight");
+        await expect(page.getByTestId("slider-demo-volume-value")).toHaveText("39");
+        // Past the end nothing more happens.
+        await page.keyboard.press("End");
+        await page.keyboard.press("ArrowLeft");
+        await expect(page.getByTestId("slider-demo-volume-value")).toHaveText("100");
     });
 
     test("keyboard: the native keys move by the step, and the shown value and valuetext follow", async ({
