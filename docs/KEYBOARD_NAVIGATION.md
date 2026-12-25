@@ -1117,6 +1117,21 @@ closes the menu, not the viewer.
 
 ---
 
+### RadioGroup
+
+**Keyboard support:**
+- ✅ **Tab**: Moves to the chosen option; with nothing chosen, to the first that is not disabled
+- ✅ **Arrow keys**: Move to the next or previous option and choose it
+- ✅ **Home / End**: Move to the first or last option and choose it
+- ✅ **Space**: Chooses the focused option
+
+A `disabled` option is skipped. An `unavailable` one is `aria-disabled`: the
+arrow keys, Home and End stop on it without choosing it, so the reason in its
+description can be read, and Space and a press do nothing. The earlier choice
+stays chosen, and Tab comes back to that one.
+
+---
+
 ### Rating
 
 **Keyboard support** (native `<input type="radio">`, one per star):
