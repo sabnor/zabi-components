@@ -866,6 +866,9 @@ component looks, so they are made in 10.0.
   out of it. It is empty
   for a FileUpload with neither `name` nor `required`, which holds no files. `onfiles` is unchanged: it is called
   for a choice that passed and never with an empty list, since an app may call `clear()` from it.
+- **`data-touch-targets="always"`** (`docs/GAPS.md` G65) on `<html>`, or on a part of the page, makes controls at least
+  44px with a mouse too, by the rules a touch screen already has. Off by default. An app's own `pointer-coarse:`
+  classes follow it; `THEMING.md` lists the limits.
 - **`announce(message)`** (`docs/GAPS.md` G38): a message for a screen reader that is not drawn, also while a dialog is
   open. `{ assertive: true }` asks for it to be read at once. The guide on overlays says when to use it, a Toast or an
   Alert with `live="always"`. Not yet tried with a screen reader.
