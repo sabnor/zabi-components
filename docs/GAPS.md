@@ -16,7 +16,7 @@ G33 to G39: found 2026-12-24 when an app on 9.1.0 was tried on the 10.0.0 branch
 - [ ] **G38 Alert:** add a way to have a message read out and not drawn. `live="always"` with `class="sr-only"` works, and still takes a gap in a flex column while it is open. As the last child in a `space-y-*` or `divide-y` box, an empty region adds the space or the line of one more item
 - [ ] **G39 Heading and Text:** keep a fixed line height with `fit`. It shrinks with the text, so a name in a tall row sits at the top of it. Refit as well when a loaded `FontFace` is added by script; a stylesheet's `@font-face` is followed already
 
-G42 to G46: reported 2026-12-24 by two apps on 9.1.0 and read in the 10.0.0 branch at `0acb72d`. For a later release.
+G42 to G46: reported 2026-12-24 by two apps on 9.1.0 and read in the 10.0.0 branch at `0acb72d`. G62 and G63: reported 2026-12-25 by an app on 9.1.0; G63 is from reading the code and may turn out not to be a fault. For a later release.
 
 - [ ] **G42 Button:** draw an edge on a button that cannot be used when the app sets a width for it, and give the disabled and the loading state an attribute to select on. `--color-action-disabled-border` has a value in both themes and no component reads it
 - [ ] **G43 Button:** let the app put an edge on the filled button inside `on-fill`, off by default. A button in one brand colour on a block in another can lack contrast to the block
@@ -37,6 +37,8 @@ G42 to G46: reported 2026-12-24 by two apps on 9.1.0 and read in the 10.0.0 bran
 - [ ] **G59 PhotoGrid:** with the text at 200% the plate on a `marked` tile is cut to its first letter and covers half the tile. Measured on 9.1.0.
 - [ ] **G60 Form fields:** a way to leave out the asterisk on required fields, for apps that mark the optional ones instead.
 - [ ] **G61 Theme files:** let an app that never uses `.zabi-theme-scope` leave its rules out. One app's client CSS grew by 7.9 KB gzip, 17%, from 9.1.0-alpha.0 to 9.1.0.
+- [ ] **G62 Select:** when the app's own options include one with the value `""`, such as "None", treat it as a real choice and leave the placeholder out, in every `presentation`. Now an empty value always adds the placeholder as a first `<option>`, so the native list has two empty choices, and with the library's own list the closed field shows the placeholder instead of the option's label
+- [ ] **G63 Modal and BottomSheet:** try on an iPhone whether the keyboard comes up when a dialog opens with focus in a text field (`initialFocus`). Focus moves in a `setTimeout(…, 0)`, and Safari on iOS may open the keyboard only when focus moves within the tap itself; the person would then have to tap the field again. If so, move focus directly in the effect that opens the dialog, and try that on the phone too
 
 G1 to G16 were reported 2026-12-22 and G17 to G32, G40, G41 and G47 2026-12-24, by apps on 9.1.0. All are under Done.
 
