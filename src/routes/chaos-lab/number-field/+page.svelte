@@ -107,7 +107,7 @@
                 onissuechange={issue("form")}
             />
             {@render readout("form", form, (next) => (form = next))}
-            <label class="block text-sm">Anteckning <input name="note" class="border border-border" data-testid="form-note" /></label>
+            <label class="block text-sm">Anteckning <input name="note" class="max-w-full border border-border" data-testid="form-note" /></label>
             <div class="flex gap-2">
                 <button type="submit" class="min-h-11 rounded-control border border-border px-3" data-testid="form-submit">Send</button>
                 <button type="reset" class="min-h-11 rounded-control border border-border px-3" data-testid="form-reset">Reset</button>
