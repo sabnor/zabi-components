@@ -531,9 +531,12 @@ component looks, so they are made in 10.0.
 - **Slider:** in Safari, in a right-to-left page, the Left arrow raises the value, as the thumb moves. The number of
   `showValue` still follows the thumb there after the form was reset.
 - **RadioGroup, SegmentedControl, ChipGroup, Chip and Radio:** in Safari, Tab reaches the group when the chosen option
-  is disabled. It skipped the group.
-- **SegmentedControl:** when the segment with focus is disabled, Tab still reaches the others. In Chrome it skipped the
-  group.
+  is disabled. It skipped the group. While it is disabled, the input of that option has no `name` there: read the choice
+  from the component, not with `[name=x]:checked` or `form.elements`. What a form submits is the same.
+- **SegmentedControl, ChipGroup, Chip and Radio:** when the option that has or had focus is disabled, Tab still reaches
+  the others. In Chrome it skipped the group.
+- **RadioGroup and SegmentedControl:** this also holds for an option that is disabled in place
+  (`options[1].disabled = true`).
 - **StickyActionBar:** in Safari, a short field the page scrolls to is moved clear of the bar, not only the line of the
   caret. A tall field, one in a fixed panel and one in a scrolling box of its own stay where they are. The page no longer
   stands still there while a tab bar under it slides.

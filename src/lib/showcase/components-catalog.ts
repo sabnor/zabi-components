@@ -1867,7 +1867,8 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: "string",
                         required: false,
                         defaultValue: "",
-                        description: "Radio group name (native HTML grouping)",
+                        description:
+                            "Radio group name (native HTML grouping). In Safari a checked radio has no name while it is disabled, so that Tab reaches the others: [name=x]:checked finds nothing, and the value in form.elements is empty. FormData, validity and a reset are as elsewhere. Read the choice from checked.",
                     },
                     {
                         name: "value",
@@ -7263,7 +7264,8 @@ pushToast({
                         name: "name",
                         type: "string",
                         required: false,
-                        description: "Name the inputs submit under.",
+                        description:
+                            "Name the inputs submit under. In Safari the input of a chosen radio chip has no name while that chip is disabled, so that Tab reaches the others: [name=x]:checked finds nothing, and the value in form.elements is empty. FormData, validity and a reset are as elsewhere. Read the choice from value.",
                     },
                     {
                         name: "value",
