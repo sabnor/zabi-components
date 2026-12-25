@@ -189,10 +189,10 @@
         if (settling) adopted = true;
     }
 
-    // Chosen and disabled: in Safari the other radios would be out of reach of the keyboard.
+    // Disabled: chosen, or where focus was last, it would keep Tab from the other radios.
     $effect(() => {
-        void name;
-        if (type === "radio" && chosen && isDisabled && input) return leaveRadioGroup(input);
+        void [name, chosen];
+        if (type === "radio" && isDisabled && input) return leaveRadioGroup(input);
     });
 
     /** The app-wide words for this component, from a `ZabiStringsProvider` above it, if there is one. */

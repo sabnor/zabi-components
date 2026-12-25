@@ -212,32 +212,9 @@
         void tick().then(() => inputs[focused]?.focus());
     });
 
-    /**
-     * While no radio that can have focus is checked, Chromium lets Tab go to the
-     * one that had focus last alone, and skips the group if that one is disabled
-     * or not the Tab stop. One that leaves the group and comes back, by its name,
-     * is forgotten (see RadioGroup).
-     */
-    let lastFocused: HTMLInputElement | undefined;
+    // Whatever changed, the options (also in place) or the choice: Tab reaches one of them.
     $effect(() => {
-        if (!host) return;
-        const onfocusin = (event: FocusEvent) => (lastFocused = event.target as HTMLInputElement);
-        const node = host;
-        node.addEventListener("focusin", onfocusin);
-        return () => node.removeEventListener("focusin", onfocusin);
-    });
-    $effect(() => {
-        void [value, options, disabled];
-        if (!lastFocused || (!lastFocused.disabled && (lastFocused.tabIndex === 0 || lastFocused === document.activeElement))) return;
-        const { name } = lastFocused;
-        lastFocused.name = "";
-        lastFocused.name = name;
-        lastFocused = undefined;
-    });
-
-    // A selected segment that is disabled: in Safari the others would be out of reach of the keyboard.
-    $effect(() => {
-        void [value, disabled];
+        void [value, tabStop, disabled, options.map((option) => option.disabled)];
         const required = nativeRequired ?? options.some((option) => option.attrs?.required);
         keepRadiosReachable(options.map((option) => inputs[option.value]), groupName, required);
     });

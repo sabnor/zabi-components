@@ -202,10 +202,10 @@
         });
     });
 
-    // Checked and disabled: in Safari the other radios would be out of reach of the keyboard.
+    // Disabled: chosen, or where focus was last, it would keep Tab from the other radios.
     $effect(() => {
-        void name;
-        if (type === "radio" && checked && isDisabled && input) return leaveRadioGroup(input);
+        void [name, checked];
+        if (type === "radio" && isDisabled && input) return leaveRadioGroup(input);
     });
 
     function handleChange(event: Event) {

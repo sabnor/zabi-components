@@ -35,6 +35,22 @@
         window.addEventListener("lab-segments", set);
         return () => window.removeEventListener("lab-segments", set);
     });
+    /** One choice in four components. The test changes it in place, with a `lab-place` event. */
+    const spots = $state([
+        { value: "one", label: "One", disabled: false },
+        { value: "two", label: "Two", disabled: false },
+        { value: "three", label: "Three", disabled: false },
+    ]);
+    let spot = $state<string | undefined>("two");
+    $effect(() => {
+        const set = (event: Event) => {
+            const { disabled, value } = (event as CustomEvent<{ disabled: boolean[]; value: string | undefined }>).detail;
+            for (const [index, option] of spots.entries()) option.disabled = disabled[index];
+            spot = value;
+        };
+        window.addEventListener("lab-place", set);
+        return () => window.removeEventListener("lab-place", set);
+    });
     $effect(() => {
         const set = (event: Event) => (any = (event as CustomEvent<typeof any>).detail);
         window.addEventListener("lab", set);
@@ -79,4 +95,17 @@
         <SegmentedControl label="Number" value="one" options={[{ value: "one", label: "One", disabled: closed }, { value: "two", label: "Two" }, { value: "three", label: "Three" }]} />
     </div>
     <button type="button" id="segments-out">Out</button>
+    <button type="button" id="place-group">Group</button>
+    <RadioGroup legend="Place" name="place-group" value={spot} options={spots} />
+    <button type="button" id="place-segments">Segments</button>
+    <SegmentedControl label="Place" name="place-segments" value={spot} options={spots} />
+    <button type="button" id="place-chips">Chips</button>
+    <ChipGroup label="Place" type="radio" name="place-chips" value={spot}>
+        {#each spots as option (option.value)}<Chip value={option.value} disabled={option.disabled}>{option.label}</Chip>{/each}
+    </ChipGroup>
+    <button type="button" id="place-loose">Radios</button>
+    {#each spots as option (option.value)}
+        <Radio name="place-loose" value={option.value} label={option.label} disabled={option.disabled} checked={spot === option.value} />
+    {/each}
+    <button type="button" id="place-end">End</button>
 </main>

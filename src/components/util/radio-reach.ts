@@ -1,7 +1,22 @@
 import { isWebKit } from "./webkit.js";
 
 /**
- * Keeps a group of radios in the Tab order when the checked one is disabled.
+ * While no radio that can have focus is checked, Chromium remembers the one of
+ * the group that had it last, and lets Tab go to that one alone: if it is
+ * disabled by now, or not the Tab stop, Tab skips the group. A radio that
+ * leaves the group and comes back, by its name, is forgotten.
+ */
+function forgetFocus(radio: HTMLInputElement): void {
+    const { name } = radio;
+    if (!name) return;
+    radio.name = "";
+    radio.name = name;
+}
+
+/**
+ * Keeps a group of radios in the Tab order when the checked one, or the one
+ * that had focus last, is disabled. `radios` are those of the group, each with
+ * the `tabIndex` it is to have.
  *
  * WebKit lets Tab into a group at its checked radio alone. If that one is
  * disabled it cannot have focus either, and Tab skips the whole group: nobody
@@ -13,8 +28,9 @@ import { isWebKit } from "./webkit.js";
  * that gets its name back while it is still checked would uncheck the others.
  */
 export function keepRadiosReachable(radios: Iterable<HTMLInputElement | undefined>, name: string, required: boolean): void {
-    if (!isWebKit()) return;
     const inputs = [...radios].filter((radio) => radio !== undefined);
+    for (const radio of inputs) if (radio.disabled || radio.tabIndex !== 0) forgetFocus(radio);
+    if (!isWebKit()) return;
     const stuck = inputs.some((radio) => !radio.disabled) ? inputs.find((radio) => radio.checked && radio.disabled) : undefined;
     for (const radio of inputs) {
         const wanted = radio === stuck ? "" : name;
@@ -25,12 +41,13 @@ export function keepRadiosReachable(radios: Iterable<HTMLInputElement | undefine
 
 /**
  * The same for one radio that knows nothing of the others: call it from an
- * effect while the radio is checked and disabled. The returned function puts
- * the group back together, and is the effect's cleanup.
+ * effect while the radio is disabled. The returned function puts the group
+ * back together, and is the effect's cleanup.
  */
 export function leaveRadioGroup(input: HTMLInputElement): () => void {
     const { name } = input;
-    if (!isWebKit() || !name) return () => {};
+    forgetFocus(input);
+    if (!isWebKit() || !name || !input.checked) return () => {};
     const others = [...document.querySelectorAll<HTMLInputElement>('input[type="radio"]')].filter(
         (radio) => radio !== input && radio.name === name && radio.form === input.form,
     );
