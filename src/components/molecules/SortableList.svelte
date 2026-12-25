@@ -8,6 +8,7 @@
     import ChevronUp from "@lucide/svelte/icons/chevron-up";
     import GripVertical from "@lucide/svelte/icons/grip-vertical";
     import { cn } from "../util/cn.js";
+    import { repeatPressGuard } from "../util/double-press.js";
     import { generateId } from "../util/ssr-safe.js";
     import {
         SORTABLE_LIST_STRINGS,
@@ -68,6 +69,12 @@
          * Show the move up / move down buttons when `controls="auto"`. A screen
          * reader in browse mode does not pass arrow keys to the handle, so
          * hiding them removes that way of reordering.
+         *
+         * A move puts the neighbour's button where the pressed one was. A
+         * press there within half a second of the last one is taken for the
+         * second half of a double tap and does nothing: it would undo the
+         * move. The moved row's own buttons, the other rows and the keyboard
+         * work at once.
          */
         showMoveButtons?: boolean;
         /** Disables every handle and move button. */
@@ -120,6 +127,17 @@
     let pendingKey = $state<string | number | null>(null);
     const held = $derived(pendingKey !== null);
     let destroyed = false;
+    /**
+     * The one press that a double press on a move button would add by mistake:
+     * the same button of the row that has just taken the moved row's place. It
+     * takes the move back, so nothing but an undo is held off, and the moved
+     * row's own buttons and every key still undo at once.
+     */
+    let swap: {
+        key: string | number;
+        direction: -1 | 1;
+        isRepeat: (event: MouseEvent) => boolean;
+    } | null = null;
 
     /**
      * A pointer drag in progress. The DOM order does not change until the
@@ -332,7 +350,10 @@
         /** Ends the move with the answer to it. */
         const conclude = (answer: unknown) => {
             pendingKey = null;
-            if (answer === false) putBack(previous, moved, key);
+            if (answer === false) {
+                putBack(previous, moved, key);
+                swap = null;
+            }
             announceItem(answer === false ? text.refused : text.moved, key, label);
         };
 
@@ -436,9 +457,23 @@
 
     function handleMoveClick(event: MouseEvent, entry: T, direction: -1 | 1) {
         event.stopPropagation();
-        if (isDisabled(entry)) return;
+        if (isDisabled(entry) || isSecondPress(event, entry, direction)) return;
         const index = indexOf(entry);
+        const neighbour = items[index + direction];
+        if (!held && neighbour !== undefined) {
+            const isRepeat = repeatPressGuard(event);
+            swap = isRepeat ? { key: getKey(neighbour), direction, isRepeat } : null;
+        }
         void move(index, index + direction, event.currentTarget as HTMLElement);
+    }
+
+    function isSecondPress(event: MouseEvent, entry: T, direction: -1 | 1): boolean {
+        return !!swap && swap.direction === direction && swap.key === getKey(entry) && swap.isRepeat(event);
+    }
+
+    /** The second press would also take focus to the neighbour's button, and the next Enter would press it. */
+    function handleMoveMousedown(event: MouseEvent, entry: T, direction: -1 | 1) {
+        if (isSecondPress(event, entry, direction)) event.preventDefault();
     }
 
     function scrollParent(node: HTMLElement): HTMLElement | null {
@@ -742,6 +777,7 @@
                         disabled={rowDisabled || index === 0}
                         aria-disabled={held ? "true" : undefined}
                         data-sortable-move="up"
+                        onmousedown={(event) => handleMoveMousedown(event, entry, -1)}
                         onclick={(event) => handleMoveClick(event, entry, -1)}
                     >
                         <ChevronUp size={16} aria-hidden="true" />
@@ -753,6 +789,7 @@
                         disabled={rowDisabled || index === items.length - 1}
                         aria-disabled={held ? "true" : undefined}
                         data-sortable-move="down"
+                        onmousedown={(event) => handleMoveMousedown(event, entry, 1)}
                         onclick={(event) => handleMoveClick(event, entry, 1)}
                     >
                         <ChevronDown size={16} aria-hidden="true" />

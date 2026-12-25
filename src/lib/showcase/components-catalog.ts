@@ -8378,7 +8378,7 @@ pushToast({
                         required: false,
                         defaultValue: "true",
                         description:
-                            "Shows the move up and move down buttons when controls is auto.",
+                            "Shows the move up and move down buttons when controls is auto. A second tap at the same spot within half a second is ignored: the neighbour's button is there after a move, and it would undo the move.",
                     },
                     {
                         name: "disabled",

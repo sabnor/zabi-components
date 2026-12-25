@@ -1,5 +1,7 @@
 /**
- * The second half of a double press on what opened a dialog.
+ * The second half of a double press, where the first half changed what lies
+ * under the finger: a dialog that opened (`ignoreSecondPress`), or a row that
+ * took another one's place (`repeatPressGuard`).
  *
  * On a phone a dialog's button can land where the button that opened it was,
  * and the second tap of a double tap then answers a question nobody has read.
@@ -38,6 +40,8 @@ interface Press {
 }
 
 let last: Press | undefined;
+/** The press each click ended. A click that is not here had none of its own. */
+const pressOfClick = new WeakMap<Event, Press>();
 if (typeof window !== "undefined") {
     const options = { capture: true, passive: true };
     window.addEventListener(
@@ -50,10 +54,18 @@ if (typeof window !== "undefined") {
     window.addEventListener(
         "click",
         (event) => {
-            if (last && event.isTrusted && event.detail > 0) last.clicked = true;
+            if (!last || !event.isTrusted || event.detail === 0) return;
+            if (!last.clicked) pressOfClick.set(event, last);
+            last.clicked = true;
         },
         options,
     );
+}
+
+/** The next frame has been painted: right after its animation frame callbacks. */
+function afterPaint(run: () => void): () => void {
+    const frame = requestAnimationFrame(() => setTimeout(run));
+    return () => cancelAnimationFrame(frame);
 }
 
 /**
@@ -65,8 +77,7 @@ export function ignoreSecondPress(layer: HTMLElement): () => void {
     const before = last;
     const over = !before || before.clicked;
     let painted = Infinity;
-    // The frame that has the dialog is painted right after these callbacks.
-    const frame = requestAnimationFrame(() => setTimeout(() => (painted = performance.now())));
+    const stopWaiting = afterPaint(() => (painted = performance.now()));
 
     function isSecond(event: MouseEvent): boolean {
         if (!event.isTrusted || event.detail === 0 || !before || !last) return false;
@@ -85,8 +96,36 @@ export function ignoreSecondPress(layer: HTMLElement): () => void {
     layer.addEventListener("mousedown", ignore, true);
     layer.addEventListener("click", ignore, true);
     return () => {
-        cancelAnimationFrame(frame);
+        stopWaiting();
         layer.removeEventListener("mousedown", ignore, true);
         layer.removeEventListener("click", ignore, true);
+    };
+}
+
+/**
+ * For a press that changes the page under the finger without opening
+ * anything. Call it in the handler of the click, once the page has changed.
+ * The function it gives back says, for a `mousedown` or a `click` on what lies
+ * there now, whether it belongs to the same double press: it began less than
+ * `WINDOW` ms after the change was painted, at about the same spot. Each press
+ * it says that of starts the time again, so a run of taps is ignored to its
+ * end and not up to its fourth tap.
+ *
+ * `undefined` when the click was not a press of the user's (see above): there
+ * is no spot, and nothing to guard. A later one that is not is never a repeat.
+ */
+export function repeatPressGuard(click: MouseEvent): ((event: MouseEvent) => boolean) | undefined {
+    const first = pressOfClick.get(click);
+    if (!first) return undefined;
+    let until = Infinity;
+    afterPaint(() => (until = performance.now() + WINDOW));
+
+    return (event) => {
+        if (!event.isTrusted || event.detail === 0) return false;
+        const press = event.type === "click" ? pressOfClick.get(event) : last?.clicked ? undefined : last;
+        if (!press || press === first) return false;
+        if (press.time >= until || Math.hypot(press.x - first.x, press.y - first.y) > SPOT) return false;
+        if (until !== Infinity) until = Math.max(until, performance.now() + WINDOW);
+        return true;
     };
 }

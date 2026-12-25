@@ -132,6 +132,7 @@
     ],
     "SortableList": [
         "playwright/sortable-list-answer.spec.ts",
+        "playwright/sortable-list-double-press.spec.ts",
         "playwright/sortable-list.spec.ts",
         "tests/sortable-list-answer.test.ts",
         "tests/sortable-list.test.ts"

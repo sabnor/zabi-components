@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { page } from "$app/state";
     import Button from "../../../components/atoms/Button.svelte";
     import Dropdown from "../../../components/molecules/Dropdown.svelte";
     import DropdownItem from "../../../components/molecules/DropdownItem.svelte";
@@ -7,7 +8,9 @@
     /**
      * A SortableList whose moves wait for an answer, for
      * playwright/sortable-list-answer.spec.ts. The answer is given with the
-     * buttons under the list, so a test decides when it comes.
+     * buttons under the list, so a test decides when it comes. `?now` accepts
+     * every move at once and `?wait=100` after 100ms, for
+     * playwright/sortable-list-double-press.spec.ts.
      */
     let items = $state([
         { id: "alpha", title: "Alpha" },
@@ -23,7 +26,13 @@
         hydrated = true;
     });
 
+    let moves = $state(0);
+    const waits = $derived(Number(page.url.searchParams.get("wait")));
+
     function reorder() {
+        moves += 1;
+        if (page.url.searchParams.has("now")) return true;
+        if (waits) return new Promise<boolean>((resolve) => setTimeout(() => resolve(true), waits));
         return new Promise<boolean>((resolve) => {
             answer = (accepted) => {
                 answer = null;
@@ -92,4 +101,5 @@
         <button type="button" data-testid="refuse" onclick={() => answer?.(false)}>Refuse</button>
     </div>
     <p data-testid="order">{items.map((entry) => entry.id).join(",")}</p>
+    <p data-testid="moves">{moves}</p>
 </main>

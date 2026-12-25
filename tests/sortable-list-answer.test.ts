@@ -393,3 +393,12 @@ it("SortableList: `held` is true on every row while one move waits", async () =>
     await answer.resolve(undefined);
     expect(held()).toEqual(["false", "false", "false", "false"]);
 });
+
+it("SortableList: user-event's presses are not taken for a double press", async () => {
+    // It presses everything at 0,0, one press right after the other.
+    const user = userEvent.setup();
+    render(SortableListAnswerHarness);
+    await user.click(button("Move Gamma up"));
+    await user.click(button("Move Beta up"));
+    expect(order()).toBe("a,b,c,d");
+});

@@ -1275,6 +1275,12 @@ move down, Home and End; a screen reader may then read the handle's name and
 description again before the announcement. The description is one short
 sentence for that reason; keep a translated one short too.
 
+A move puts the neighbour's button where the pressed one was, so the second tap
+of a double tap would undo the move. A pointer press on that one button is
+ignored until half a second has passed since the last press there. Keys, a
+screen reader's click, the moved row's own buttons and all other rows are not
+held off, and a key held down goes on moving the item.
+
 `onreorder` can refuse a move by returning `false`, or answer later with a
 promise. While a promise is pending the row has `aria-busy`, and every handle
 and move button in the list has `aria-disabled` instead of `disabled`, so focus
