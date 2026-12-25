@@ -221,6 +221,7 @@ With a question before it closes, both overlays get a helper. Back closes the qu
 ```
 
 - Call it once for each overlay, while the component starts. An overlay opened over another needs one of its own: Back then closes the top one first. That goes for a ConfirmDialog too.
+- Back with the list of a Select or the calendar of a DateField open inside the overlay closes both, since those have no `open` to hand over. A Dropdown has one: give it a helper of its own (`bind:open={menu.open}`), and Back closes only the menu.
 - Open the overlay from a press. A browser may pass over an entry that was made without one, and Back then leaves the page.
 - Back cannot be refused: a browser lets the next Back leave the page when an entry is put back without a press. So `onbeforeclose` is not asked, and `onclose` is not called; `onback` is. Back on the sheet above keeps `note`, so the text is there when it is opened again.
 - To go to another page from the overlay, `await sheet.close()` and then `goto()`. Without the wait, the step back stops the navigation.

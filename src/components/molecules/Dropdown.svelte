@@ -615,6 +615,11 @@
             restoreFocusFrom(target, opener);
         });
     });
+    // Gone while the menu is open (the dialog it is in has closed): the bound
+    // `open` would stay true, and the menu be open again when the dialog is.
+    onMount(() => () => {
+        if (open) open = false;
+    });
 
     $effect(() => {
         // A sheet has a backdrop of its own, and is not inside `rootEl`.
