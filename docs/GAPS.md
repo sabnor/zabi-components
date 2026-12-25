@@ -17,7 +17,7 @@ G42 to G46: reported 2026-12-24 by two apps on 9.1.0 and read in the 10.0.0 bran
 - [ ] **G49 ListItem:** on a `flush` row, a picture first in the row covers the left side of the focus ring. The other three sides show.
 - [ ] **G51 New:** a line that says the connection is lost and when it is back. Five apps built their own. Decide between a component and a recipe.
 - [ ] **G52 MapView:** a guide to setting up the MapLibre worker. Three apps worked it out on their own.
-- [ ] **G55 The options of RadioGroup:** unavailable but still focusable, so that the reason can be read. ListItem has it (after 10.0.0). To decide first: may an arrow key stop on such an option without choosing it, and is a chosen option that becomes unavailable still submitted.
+- [ ] **G55 The options of RadioGroup:** unavailable but still focusable, so that the reason can be read. ListItem has it (after 10.0.0). An arrow key stops on such an option and leaves the earlier choice checked
 - [ ] **G57 Dropdown:** rows that share one `openId` through `bind:open={() => openId === id, (v) => (openId = v ? id : null)}`. Removing the open row and setting `openId` to another row in the same update leaves both menus closed. Since 10.0.0; until then set the other row after a `tick()`.
 - [ ] **G58 ConfirmDialog:** stack the two buttons when they do not fit side by side. At 360px with the text at 200% a longer label takes three lines and the button is nearly round. Measured on 9.1.0.
 - [ ] **G59 PhotoGrid:** with the text at 200% the plate on a `marked` tile is cut to its first letter and covers half the tile. Measured on 9.1.0.
@@ -25,6 +25,7 @@ G42 to G46: reported 2026-12-24 by two apps on 9.1.0 and read in the 10.0.0 bran
 - [ ] **G61 Theme files:** let an app that never uses `.zabi-theme-scope` leave its rules out. One app's client CSS grew by 7.9 KB gzip, 17%, from 9.1.0-alpha.0 to 9.1.0.
 - [ ] **G63 Modal and BottomSheet:** try on an iPhone whether the keyboard comes up when a dialog opens with focus in a text field (`initialFocus`). Focus moves in a `setTimeout(…, 0)`, and Safari on iOS may open the keyboard only when focus moves within the tap itself; the person would then have to tap the field again. If so, move focus directly in the effect that opens the dialog, and try that on the phone too
 - [ ] **G64 Toast:** try with a screen reader whether a toast is read out while a dialog is open. Its region lies outside the dialog, which is `aria-modal`; from the code, not tested. `announce` puts its region inside the dialog.
+- [ ] **G65 Theme:** a setting, off by default, that makes the controls at least 44px high with a mouse too. Touch has it already, and one Button has `class="min-h-11"`
 
 G1 to G16 were reported 2026-12-22 and G17 to G41 and G47 2026-12-24 and G62 2026-12-25, by apps on 9.1.0. All are under Done.
 
