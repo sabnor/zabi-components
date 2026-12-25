@@ -185,7 +185,7 @@ test("a chip that was taken out while chosen, and is put back chosen after anoth
     expect(await room(page, "Shorter", "Area 24")).toBeGreaterThanOrEqual(3);
 });
 
-test("a chosen chip that is disabled: Tab reaches the row, and a new choice still comes into view", async ({ page }) => {
+test("a chosen chip that is disabled: Tab reaches the row, and a new choice still comes into view", async ({ page, browserName }) => {
     const chips = row(page, "First is closed").getByRole("radio");
     const before = page.getByRole("button", { name: "Before the closed one" });
     const checked = () => chips.evaluateAll((all) => all.flatMap((one, index) => ((one as HTMLInputElement).checked ? [index + 1] : [])));
@@ -199,6 +199,11 @@ test("a chosen chip that is disabled: Tab reaches the row, and a new choice stil
     await settled(page, "First is closed");
     await before.focus();
     await page.keyboard.press("Tab");
+    if (browserName === "firefox") {
+        // Firefox stops at a box that scrolls first.
+        expect(await page.evaluate(() => document.activeElement!.classList.contains("chip-row"))).toBe(true);
+        await page.keyboard.press("Tab");
+    }
     await expect(chips.nth(1)).toBeFocused();
     await page.keyboard.press("Space");
     expect(await checked()).toEqual([2]);
