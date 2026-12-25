@@ -537,39 +537,30 @@ describe("ConfirmDialog loading announcement", () => {
 });
 
 describe("ConfirmDialog and a double press", () => {
-    // In jsdom every press is at 0,0: an app's test that opens and confirms at once must go on working.
-    it("where there is no layout, a press on confirm or the backdrop right after the opener counts", async () => {
+    // user-event puts every press at 0,0. An app's test or a play function
+    // that opens and answers at once must go on working, in a browser too.
+    // What a real double tap does is in playwright/confirm-dialog-double-press.spec.ts.
+    it.each(["jsdom", "a browser"])("user-event, with the layout of %s: opened and answered at once", async (where) => {
+        if (where === "a browser") {
+            vi.spyOn(document.documentElement, "getBoundingClientRect").mockReturnValue({ width: 375 } as DOMRect);
+            // Not painted yet.
+            vi.stubGlobal("requestAnimationFrame", () => 0);
+        }
         const user = userEvent.setup();
+        const press = (target: Element) => user.pointer({ keys: "[MouseLeft]", target, coords: { clientX: 0, clientY: 0 } });
         const onconfirm = vi.fn();
-        render(ConfirmDialogHarness, { props: { onconfirm } });
-        await openDialog(user);
-        await user.click(confirmButton());
-        expect(onconfirm).toHaveBeenCalledTimes(1);
-        await settled();
-        await openDialog(user);
-        await user.click(dialog().parentElement!);
-        expect(screen.queryByRole("alertdialog")).toBeNull();
-    });
+        const oncancel = vi.fn();
+        render(ConfirmDialogHarness, { props: { onconfirm, oncancel } });
 
-    it("with a layout, before the dialog is painted: a press at the opener's spot is ignored, one elsewhere or a click without a pointer is not", async () => {
-        vi.spyOn(document.documentElement, "getBoundingClientRect").mockReturnValue({ width: 375 } as DOMRect);
-        vi.stubGlobal("requestAnimationFrame", () => 0);
-        const user = userEvent.setup();
-        const press = (target: Element, clientX = 10) => user.pointer({ keys: "[MouseLeft]", target, coords: { clientX, clientY: 10 } });
-        const onconfirm = vi.fn();
-        render(ConfirmDialogHarness, { props: { onconfirm } });
         await press(opener());
-        await settled();
         await press(confirmButton());
-        await press(dialog().parentElement!);
-        expect(onconfirm).not.toHaveBeenCalled();
-        expect(dialog()).toBeTruthy();
-        await fireEvent.click(confirmButton());
         expect(onconfirm).toHaveBeenCalledTimes(1);
         await settled();
         await press(opener());
-        await settled();
-        await press(confirmButton(), 60);
-        expect(onconfirm).toHaveBeenCalledTimes(2);
+        await press(cancelButton());
+        await press(opener());
+        await press(dialog().parentElement!);
+        expect(oncancel.mock.calls).toEqual([[{ reason: "cancel-button" }], [{ reason: "backdrop" }]]);
+        expect(screen.queryByRole("alertdialog")).toBeNull();
     });
 });

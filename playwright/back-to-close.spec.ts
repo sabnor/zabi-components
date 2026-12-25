@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { gotoHydrated } from "./helpers/hydration";
 
@@ -445,3 +445,83 @@ for (const navigationApi of [true, false]) {
         });
     });
 }
+
+test.describe("a layer without an entry of its own, open inside the overlay", () => {
+    const outer = (page: Page) => page.getByTestId("outer");
+    const layers = (page: Page) => page.locator('[role="dialog"], [role="listbox"], [role="menu"], [data-overlay-depth], :popover-open');
+    /** What an open layer changes on the page around it. */
+    const around = (page: Page) =>
+        page.evaluate(() => ({
+            body: document.body.style.cssText,
+            root: document.documentElement.style.cssText,
+            inBody: document.body.childElementCount,
+            inert: document.querySelectorAll("[inert]").length,
+            onTop: !!document.elementFromPoint(180, 400)?.closest("main"),
+        }));
+
+    const inner: Record<string, { open: string | RegExp; shows: (page: Page) => Locator }> = {
+        "a Select": { open: /^Kind/, shows: (page) => page.getByRole("option", { name: "Apple" }) },
+        "a DateField": { open: /^Day/, shows: (page) => page.getByRole("button", { name: "Next month" }) },
+        "a Dropdown": { open: "Menu", shows: (page) => page.getByRole("menuitem", { name: "Copy" }) },
+        "a Dropdown in a sheet": { open: "Menu in a sheet", shows: (page) => page.getByRole("menuitem", { name: "Copy" }) },
+    };
+    const openOuter = async (page: Page, name: string) => {
+        await page.getByTestId(`open-${name}`).click();
+        await expect(outer(page)).toBeVisible();
+        await page.waitForTimeout(400);
+    };
+    const press = (page: Page, name: string | RegExp) =>
+        typeof name === "string"
+            ? outer(page).getByRole("button", { name, exact: true }).click()
+            : outer(page).getByRole("combobox", { name }).or(outer(page).getByRole("button", { name })).first().click();
+
+    for (const hasTouch of [true, false]) {
+        test.describe(hasTouch ? "on a phone" : "in a narrow window with a mouse", () => {
+            test.use({ viewport: { width: 375, height: 812 }, hasTouch, isMobile: hasTouch });
+
+            for (const name of ["sheet", "modal"]) {
+                for (const [what, { open: button, shows }] of Object.entries(inner)) {
+                    test(`${what} in a ${name}: one Back closes both and leaves nothing behind`, async ({ page }) => {
+                        await gotoHydrated(page, `${LAB}/inner`);
+                        const before = await around(page);
+                        await openOuter(page, name);
+                        await outer(page).getByLabel("Text").fill("Milk");
+                        await press(page, button);
+                        await expect(shows(page)).toBeVisible();
+                        await page.waitForTimeout(400);
+
+                        await page.goBack();
+                        await expect(layers(page)).toHaveCount(0);
+                        await expect(page.getByTestId("inner-lab")).toBeVisible();
+                        await expect.poll(() => around(page)).toEqual(before);
+                        await expect(page.getByTestId(`open-${name}`)).toBeFocused();
+                        await page.evaluate(() => window.scrollTo(0, 200));
+                        expect(await page.evaluate(() => window.scrollY)).toBe(200);
+
+                        // Opened again: what the app keeps is there, and the inner layer is closed.
+                        await page.evaluate(() => window.scrollTo(0, 0));
+                        await openOuter(page, name);
+                        await expect(outer(page).getByLabel("Text")).toHaveValue("Milk");
+                        await expect(shows(page)).toHaveCount(0);
+                        await page.keyboard.press("Escape");
+                        await expect(layers(page)).toHaveCount(0);
+                    });
+                }
+
+                test(`a Dropdown with an entry of its own in a ${name}: Back closes the menu, then the ${name}`, async ({ page }) => {
+                    await gotoHydrated(page, `${LAB}/inner`);
+                    await openOuter(page, name);
+                    await press(page, "Menu of its own");
+                    await expect(page.getByRole("menuitem", { name: "Copy" })).toBeVisible();
+                    await page.waitForTimeout(200);
+                    await page.goBack();
+                    await expect(page.getByRole("menuitem", { name: "Copy" })).toHaveCount(0);
+                    await expect(outer(page)).toBeVisible();
+                    await page.goBack();
+                    await expect(layers(page)).toHaveCount(0);
+                    await expect(page.getByTestId("inner-lab")).toBeVisible();
+                });
+            }
+        });
+    }
+});
