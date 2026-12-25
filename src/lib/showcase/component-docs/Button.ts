@@ -79,6 +79,25 @@ export const doc: ComponentDoc = makeDoc({
   <Button unavailable={!ready} onclick={start}>Start the game</Button>
 </Tooltip>`,
         },
+        {
+            title: "A short wait after every press",
+            description:
+                "unavailableLook=\"delayed\" keeps the ordinary look for the first second. A button that is held for a moment each time it is pressed does not flash grey, and a second press is refused all the same.",
+            demoId: demoId("Button", "delayed"),
+            code: `<script lang="ts">
+  import { Button } from "zabi-components";
+
+  let waiting = $state(false);
+
+  async function next() {
+    waiting = true;
+    await loadNextQuestion();
+    waiting = false;
+  }
+</script>
+
+<Button unavailable={waiting} unavailableLook="delayed" onclick={next}>Next question</Button>`,
+        },
     ],
     variantsStates: ["primary", "secondary", "outline", "ghost", "link", "danger", "accent", "disabled", "unavailable"],
     props,

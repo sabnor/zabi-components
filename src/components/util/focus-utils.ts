@@ -494,6 +494,13 @@ export function focusFirstElement(container: HTMLElement, preferred?: string): v
 const overlayStack: Array<{ panel: HTMLElement; depth: number }> = [];
 
 /**
+ * On a panel that has left the stack: closed, and in the page for as long as
+ * it takes to slide or fade out. An attribute, so a second copy of the
+ * package in the page sees it too.
+ */
+const LEAVING_ATTRIBUTE = "data-overlay-leaving";
+
+/**
  * Joins the stack of open modal overlays (Modal, SlideUp, a drawer).
  *
  * Every overlay shares one z-index, so without this the paint order is the
@@ -512,13 +519,20 @@ export function joinOverlayStack(panel: HTMLElement): {
     const depth = overlayStack.reduce((max, entry) => Math.max(max, entry.depth + 1), 0);
     const entry = { panel, depth };
     overlayStack.push(entry);
+    panel.removeAttribute(LEAVING_ATTRIBUTE);
     return {
         depth,
         leave() {
             const index = overlayStack.indexOf(entry);
             if (index !== -1) overlayStack.splice(index, 1);
+            if (!isOpenOverlay(panel)) panel.setAttribute(LEAVING_ATTRIBUTE, "");
         },
     };
+}
+
+/** Whether `panel` is an overlay that has closed and is still on its way out of the page. */
+export function isLeavingOverlay(panel: Element): boolean {
+    return panel.hasAttribute(LEAVING_ATTRIBUTE);
 }
 
 /** Whether `panel` is on the stack of open modal overlays: opened in this browser, not markup waiting to be hydrated. */

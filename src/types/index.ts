@@ -87,6 +87,8 @@ export interface ButtonProps extends Omit<HTMLButtonAttributes, 'class'> {
     loading?: boolean;
     /** Looks as `disabled` does and ignores a press, but keeps focus and stays a Tab stop. */
     unavailable?: boolean;
+    /** `'delayed'` keeps the ordinary look for the first second of `unavailable`. Default `'immediate'`. */
+    unavailableLook?: 'immediate' | 'delayed';
     /** Replaces the built-in spinner while `loading`; drawn `aria-hidden`. */
     loadingIcon?: Snippet;
     type?: 'button' | 'submit' | 'reset';

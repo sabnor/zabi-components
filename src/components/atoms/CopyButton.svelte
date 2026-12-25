@@ -28,6 +28,15 @@
         failedLabel?: string;
         /** Draw the label beside the icon. Without it the button is the icon alone, with the label as its name. */
         showLabel?: boolean;
+        /**
+         * Called when the browser has answered a press: `copied` is false
+         * when it refused. For something the app does besides, such as a
+         * message with the text to select by hand that stays until the next
+         * try. The button shows and says its own words either way. Of two
+         * quick presses only the last one is answered, and it is not called
+         * once the button is gone from the page.
+         */
+        onresult?: (detail: { copied: boolean }) => void;
         variant?: ButtonVariant;
         size?: SizeVariant;
         class?: string;
@@ -39,6 +48,7 @@
         copiedLabel: copiedLabelGiven,
         failedLabel: failedLabelGiven,
         showLabel = false,
+        onresult,
         variant = "ghost",
         size = "md",
         ...restProps
@@ -82,6 +92,8 @@
         outcome = copied ? "copied" : "failed";
         mark = mark ? "" : String.fromCharCode(160);
         timer = setTimeout(() => (outcome = "idle"), copied ? 2000 : 5000);
+        // Last, so a handler that throws leaves the button working.
+        onresult?.({ copied });
     }
 </script>
 

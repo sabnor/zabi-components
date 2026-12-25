@@ -200,6 +200,7 @@
       "text",
       "type",
       "unavailable",
+      "unavailableLook",
       "variant"
     ],
     "Calendar": [
@@ -477,6 +478,7 @@
       "copiedLabel",
       "copyLabel",
       "failedLabel",
+      "onresult",
       "showLabel",
       "size",
       "value",
@@ -695,6 +697,7 @@
       "tone",
       "type",
       "unavailable",
+      "unavailableLook",
       "variant"
     ],
     "ImageUpload": [
@@ -2013,6 +2016,7 @@
     ". ZabiStringsContext",
     ". ZabiStringsProvider",
     ". Zap",
+    ". announce",
     ". cn",
     ". createBackToClose",
     ". createId",

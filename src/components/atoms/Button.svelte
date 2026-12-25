@@ -4,6 +4,7 @@
     import type { HTMLAnchorAttributes, HTMLButtonAttributes } from "svelte/elements";
     import type { ButtonSize, ButtonVariant } from "../types/variants.js";
     import { cn } from "../util/cn.js";
+    import { UNAVAILABLE_LOOK_DELAY, withoutPressed } from "../util/unavailable-look.js";
 
     /**
      * One type for the button and the link, not a union of the two elements'
@@ -56,6 +57,15 @@
          * hydrated.
          */
         unavailable?: boolean;
+        /**
+         * When `unavailable` shows. `"immediate"` (default): at once.
+         * `"delayed"`: after a second, for a button that is held for a
+         * moment after every press and would flash grey each time. It is
+         * `aria-disabled` and ignores a press from the start all the same. A
+         * button that is `unavailable` when it is first drawn, or comes from
+         * `loading` or `disabled`, shows it at once.
+         */
+        unavailableLook?: "immediate" | "delayed";
         text?: string;
         /** Stretch to the width of the container. */
         fullWidth?: boolean;
@@ -99,6 +109,7 @@
         disabled = false,
         loading = false,
         unavailable = false,
+        unavailableLook = "immediate",
         type,
         href,
         text = "",
@@ -150,6 +161,26 @@
 
     /** A text link in a sentence: `variant="link"` on a real link. */
     const isInlineLink = $derived(isLink && variant === "link");
+
+    /**
+     * `unavailableLook="delayed"`: whether the disabled look is due. True to
+     * begin with for a button that is drawn unavailable, and while it is
+     * `loading` or `disabled`, so what is grey already does not turn back.
+     */
+    let lookIsDue = $state(untrack(() => isDisabled));
+    $effect.pre(() => {
+        if (unavailableLook !== "delayed") return;
+        if (!unavailable || loading || disabled) {
+            lookIsDue = isDisabled;
+            return;
+        }
+        if (untrack(() => lookIsDue)) return;
+        const timer = setTimeout(() => (lookIsDue = true), UNAVAILABLE_LOOK_DELAY);
+        return () => clearTimeout(timer);
+    });
+    /** Unavailable, and still drawn as if it were not. */
+    const keepsLook = $derived(unavailable && unavailableLook === "delayed" && !lookIsDue && !loading && !disabled);
+    const looksDisabled = $derived(isDisabled && !keepsLook);
 
     /** A disabled link has no `href`, but a pointer can still press it. */
     function handleLinkClick(event: MouseEvent) {
@@ -300,7 +331,7 @@
 
     /** The decoration layer is drawn: asked for, and the button is neither disabled, unavailable nor loading (unless `backgroundWhileLoading`). */
     const showsBackground = $derived(
-        !!background && !isInlineLink && !disabled && (loading ? backgroundWhileLoading : !unavailable),
+        !!background && !isInlineLink && !disabled && (loading ? backgroundWhileLoading : !unavailable || keepsLook),
     );
 
     const buttonClasses = $derived.by(() => {
@@ -309,12 +340,13 @@
         if (isInlineLink) {
             // Flows with the sentence it is in: no box, no minimum height, and
             // it breaks across lines as a link does.
-            const state = isDisabled
+            const state = looksDisabled
                 ? `text-action-disabled-text no-underline cursor-not-allowed ${FORCED_LABEL_DISABLED}`
                 : "text-link hover:text-link-hover underline underline-offset-4 decoration-1 hover:decoration-2 cursor-pointer";
-            return cn(
+            const classes = cn(
                 `focus-ring focus-ring--muted inline rounded-button font-button transition-colors duration-(--duration-base) ${s.text} ${state} ${fullWidth ? "block w-full" : ""} ${className}`,
             );
+            return keepsLook ? withoutPressed(classes) : classes;
         }
         // The label wraps when it has to, balanced over its lines; the icon
         // and the spinner stay centred beside it. The button is never wider
@@ -327,13 +359,14 @@
         const drawnByFill = variant !== "ghost" && variant !== "link" && variant !== "text" && variant !== "outline" && variant !== "outline-danger";
         const quiet = variant === "ghost" || variant === "text" || variant === "link";
         const state =
-            isLink && isDisabled
+            isLink && looksDisabled
                 ? `${quiet ? DISABLED_QUIET_LINK : DISABLED_LINK} ${FORCED_EDGE_DISABLED} ${FORCED_LABEL_DISABLED}`
-                : isHeld
+                : isHeld && !keepsLook
                   ? `${quiet ? HELD_QUIET_BUTTON : HELD_BUTTON} ${heldBox} ${FORCED_EDGE_DISABLED} ${FORCED_LABEL_DISABLED}`
                   : `${variantClass} ${quiet ? disabledQuietClass : disabledClass} ${drawnByFill ? FORCED_EDGE : ""} ${FORCED_EDGE_DISABLED_ONLY}`;
         const layer = showsBackground ? "relative isolate overflow-hidden" : "";
-        return cn(`${base} ${s.box} ${s.text} ${s.gap} ${layer} ${state} ${className}`);
+        const classes = cn(`${base} ${s.box} ${s.text} ${s.gap} ${layer} ${state} ${className}`);
+        return keepsLook ? withoutPressed(classes) : classes;
     });
 </script>
 

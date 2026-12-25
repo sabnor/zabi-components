@@ -41,6 +41,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Cannot be used for a moment, without the spinner: it looks as disabled does and a press does nothing, but it keeps focus and stays a Tab stop (aria-disabled). For a button that may have focus when it turns, or that has a tooltip saying why. disabled and loading win over it.",
                     },
                     {
+                        name: "unavailableLook",
+                        type: "'immediate' | 'delayed'",
+                        required: false,
+                        defaultValue: "immediate",
+                        description:
+                            "When unavailable shows. delayed keeps the ordinary look for a second, for a button that is held for a moment after every press and would flash grey each time; it is aria-disabled and ignores a press from the start all the same. One that is unavailable when it is first drawn shows it at once.",
+                    },
+                    {
                         name: "type",
                         type: "string",
                         required: false,
@@ -202,6 +210,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         defaultValue: "false",
                         description:
                             "Cannot be used for a moment, without the spinner: it looks as disabled does and a press does nothing, a toggle included, but it keeps focus and stays a Tab stop (aria-disabled). For a button that may have focus when it turns, or that has a tooltip saying why. disabled and loading win over it.",
+                    },
+                    {
+                        name: "unavailableLook",
+                        type: "'immediate' | 'delayed'",
+                        required: false,
+                        defaultValue: "immediate",
+                        description:
+                            "When unavailable shows. delayed keeps the ordinary look for a second, for a button that is held for a moment after every press and would flash grey each time; it is aria-disabled and ignores a press from the start all the same. One that is unavailable when it is first drawn shows it at once.",
                     },
                     {
                         name: "type",
@@ -2804,6 +2820,13 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Draw the label beside the icon. Without it the button is the icon alone, with the label as its name.",
                     },
                     {
+                        name: "onresult",
+                        type: "(detail: { copied: boolean }) => void",
+                        required: false,
+                        description:
+                            "Called when the browser has answered a press. copied is false when it refused. For a message of the app's own that stays; the button shows and says its own words either way. Of two quick presses only the last one is answered, and it is not called once the button is gone from the page.",
+                    },
+                    {
                         name: "variant",
                         type: "ButtonVariant",
                         required: false,
@@ -2848,6 +2871,21 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "With its label",
                         description: "The words on the button say what happened, as the icon does",
                         code: '<CopyButton value="7F3K" showLabel variant="outline" copyLabel="Copy the code" />',
+                    },
+                    {
+                        title: "A message that stays when it failed",
+                        description:
+                            "onresult says how it went. The button goes back to its own name after five seconds; the alert stays until a copy works",
+                        code: `<script lang="ts">
+    import { Alert, CopyButton } from "zabi-components";
+
+    let failed = $state(false);
+</script>
+
+<div class="flex flex-col gap-2">
+    <p>7F3K <CopyButton value="7F3K" copyLabel="Copy the code" onresult={({ copied }) => (failed = !copied)} /></p>
+    <Alert variant="warning" live="always" open={failed} message="Select the code and copy it by hand." />
+</div>`,
                     },
                 ],
             },
@@ -5261,7 +5299,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "true",
                         description:
-                            "Whether the alert is a live region of its own (role and aria-atomic). false leaves both off, for a page that speaks the same words from a region it already has. always keeps the region in the page, empty, while open is false: use it with open for an alert that answers something the user did, since a region added together with its text is often not read.",
+                            "Whether the alert is a live region of its own (role and aria-atomic). false leaves both off, for a page that speaks the same words from a region it already has. always keeps the region in the page, empty, while open is false: use it with open for an alert that answers something the user did, since a region added together with its text is often not read. For words that are only read out and not drawn, call announce(message) instead.",
                     },
                     {
                         name: "bordered",

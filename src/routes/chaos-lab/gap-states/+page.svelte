@@ -9,6 +9,7 @@
 
     /** Small states only a browser can show: a bar that lets go, a kept live region, an edge, a clipboard. */
     let failed = $state(false);
+    let copyFailed = $state(false);
     const fields = Array.from({ length: 12 }, (_, index) => index + 1);
 </script>
 
@@ -24,7 +25,8 @@
     <div class="mt-8 flex items-center gap-2" data-testid="copy">
         <span>7F3K</span>
         <CopyButton value="7F3K" copyLabel="Copy the code" copiedLabel="Code copied" />
-        <CopyButton value="7F3K" copyLabel="Copy" showLabel variant="outline" />
+        <CopyButton value="7F3K" copyLabel="Copy" showLabel variant="outline" onresult={({ copied }) => (copyFailed = !copied)} />
+        {#if copyFailed}<span data-testid="copy-failed">Select the code and copy it by hand.</span>{/if}
     </div>
 
     <div class="mt-8" data-testid="segments">

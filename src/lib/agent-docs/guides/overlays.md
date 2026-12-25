@@ -295,6 +295,42 @@ Do not render a Modal and a BottomSheet from one snippet and choose with `innerW
 | A menu of actions on a trigger | Dropdown. `presentation="auto"` makes it a sheet on a phone. |
 | A short hint on hover or focus | Tooltip. Do not put information the user needs in one. |
 | A message that needs no answer | `pushToast({ message, type })` with one [Toaster](component:Toaster) mounted at the root |
+| The same, for a screen reader only | `announce(message)`: see below |
+
+## A message that is read out
+
+A screen reader reads what changes only where the page says so. Do not write an `aria-live` element of your own. Choose by who needs the message:
+
+| The message | Use |
+|---|---|
+| Everybody needs it, for a moment | `pushToast`. It is drawn and read out. |
+| Everybody needs it, and it stays where it is about something | [Alert](component:Alert) with `live="always"` and `open`: a save that failed, above the form |
+| It is on the screen already in another form: whose turn it is, a new count, a row that moved | `announce`. It is for a screen reader and is not drawn. |
+
+```svelte
+<script lang="ts">
+    import { announce, Button } from "zabi-components";
+
+    let score = $state(0);
+
+    function answer() {
+        score += 1;
+        announce(`Right. Your score is ${score}.`);
+    }
+</script>
+
+<p class="text-body">{score}</p>
+<Button onclick={answer}>Answer</Button>
+```
+
+- Call it from a handler or an `$effect`. An effect says it again each time it runs, which is each time a value it reads has changed.
+- The same words again are added as a new message, and one message does not replace another, so the markup asks for each to be read. For a value that changes many times a second, call it when the value has come to rest.
+- It is out of the flow and adds no flex or grid gap and no `space-y-*` or `divide-y` step. While it is there it is the first child of `<body>` or of the modal, so a `:first-child` or `* + *` rule of yours on those two sees it. It is removed after ten seconds. There is nothing to mount, and on the server it does nothing.
+- It works with a modal open: the message is put inside that modal, since a screen reader may leave out everything outside it. A modal that closes takes its messages with it, read or not: what has to be heard after a close is announced in the handler that closes it, or after.
+- `announce(message, { assertive: true })` asks for what is being read to be interrupted. Keep it for what cannot wait, such as a lost connection.
+- Do not announce what a component says by itself: an Alert, a toast, a field's `error`, a [CopyButton](component:CopyButton). It could be heard twice.
+- This has been tested in a browser for where the message is and what moves, not with a screen reader. What is read, and when, is the screen reader's decision.
+- In a test, the message is in an element with `role="log"`, a tenth of a second after the call: `await screen.findByText("Right. Your score is 1.")`.
 
 ## Dropdown
 

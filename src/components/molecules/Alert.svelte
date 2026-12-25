@@ -47,7 +47,8 @@
          * around the alert, and has the `role`, `aria-live` and name given
          * here; `class` and the rest stay on the alert inside it.
          * Keep `variant` as it will be while the alert is closed, since it
-         * decides the region's role.
+         * decides the region's role. For words that are only read out, and
+         * not drawn at all, call `announce`.
          */
         live?: boolean | "always";
         /**
