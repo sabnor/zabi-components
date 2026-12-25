@@ -12,6 +12,8 @@ G17 to G25: reported 2026-12-24 by another app on 9.1.0, checked against `main` 
 
 G26 to G32: reported 2026-12-24 by an app on 9.1.0 that is used mostly on a phone, read in `main` at `85b512e5` and the held 10.0.0 branch at `1a44793e`. All seven are open in both.
 
+G62: reported 2026-12-25 by an app on 9.1.0, checked by rendering it from `main` at `8b0933bc` and the 10.0.0 phone branch at `f1f7a518`. Open in both. G33 to G61 are used on other branches.
+
 ### First
 
 - [ ] **G4 LineChart:** add a reference line, a dashed series and one labelled point ([#7](https://github.com/sabnor/zabi-components/issues/7))
@@ -46,6 +48,7 @@ G26 to G32: reported 2026-12-24 by an app on 9.1.0 that is used mostly on a phon
 - [ ] **G30 BottomSheet:** add a way to turn off only the swipe down, for a long form. `dismissible={false}` turns off Escape, the backdrop and the close button too
 - [ ] **G31 AppBar:** add a visible label for the back control. `backLabel` is only its accessible name, so the arrow does not show where it leads
 - [ ] **G32 ListItem:** add a flush variant with no side padding, for a list that lines up with the text of the page
+- [ ] **G62 Select:** when the app's own options include one with the value `""`, such as "None", treat it as a real choice and leave the placeholder out, in every `presentation`. Now an empty value always adds the placeholder as a first `<option>`, so the native list has two empty choices, and with the library's own list the closed field shows the placeholder instead of the option's label
 
 ## Done
 
