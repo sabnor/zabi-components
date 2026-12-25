@@ -49,7 +49,13 @@
          * which are links or toggle buttons.
          */
         type?: "radio" | "checkbox";
-        /** Name the inputs submit under. */
+        /**
+         * Name the inputs submit under. In Safari the input of a chosen radio
+         * chip has no `name` while that chip is disabled, so that Tab reaches
+         * the others: `[name=x]:checked` finds nothing, and the value in
+         * `form.elements` is empty. `FormData`, validity and a reset are as
+         * elsewhere. Read the choice from `value`.
+         */
         name?: string;
         /**
          * What is chosen. Bindable: a string, or `undefined` for none, for

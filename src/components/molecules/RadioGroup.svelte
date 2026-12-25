@@ -220,36 +220,16 @@
         },
     );
 
-    /**
-     * While no radio that can have focus is checked, Chromium remembers the
-     * one of the group that had it last and lets Tab go to that one alone. If
-     * that is not the Tab stop, or it is disabled by now, Tab skips the whole
-     * group. A radio that leaves the group and comes back, by its name, is
-     * forgotten. Read after the page is updated: whatever changed, the
-     * options, the choice or focus, one Tab stop is left.
-     */
-    let lastFocused: HTMLInputElement | undefined;
+    /** Read after the page is updated: a radio that is disabled or removed while it has focus reports no blur. */
     $effect(() => {
-        void [value, options, disabled, focusedValue];
+        void [value, options.map(tabIndexFor), focusedValue];
         const focused = [...elementsByValue].find(([, node]) => node === document.activeElement);
-        if (focused && !focused[1].disabled) {
-            lastFocused = focused[1];
-            focusedValue = focused[0];
-            return;
-        }
-        // A radio that is disabled or removed while it has focus reports no blur.
-        if (focusedValue !== undefined) focusedValue = undefined;
-        else if (lastFocused && (lastFocused.disabled || lastFocused.tabIndex !== 0)) {
-            const { name } = lastFocused;
-            lastFocused.name = "";
-            lastFocused.name = name;
-            lastFocused = undefined;
-        }
+        focusedValue = focused && !focused[1].disabled ? focused[0] : undefined;
     });
 
-    // A chosen option that is disabled: in Safari the others would be out of reach of the keyboard.
+    // Whatever changed, the options (also in place), the choice or focus: Tab reaches one of them.
     $effect(() => {
-        void [value, options, disabled];
+        void [value, options.map((option) => [tabIndexFor(option), option.disabled]), focusedValue];
         keepRadiosReachable(elementsByValue.values(), groupName, nativeRequired === true);
     });
 

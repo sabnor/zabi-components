@@ -255,3 +255,69 @@ test("a segment that is disabled while it has focus: Tab still reaches the other
         await expect(group.getByRole("radio", { name: "Two" }), key).toBeFocused();
     }
 });
+
+test.describe("options that are disabled in place, in the four components with radios", () => {
+    const KINDS = ["place-group", "place-segments", "place-chips", "place-loose"];
+    const place = (page: Page, disabled: string[], value: string | undefined) =>
+        page.evaluate(
+            async (detail) => {
+                window.dispatchEvent(new CustomEvent("lab-place", { detail }));
+                await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+            },
+            { disabled: ["one", "two", "three"].map((one) => disabled.includes(one)), value },
+        );
+    /** Where Tab from before the group, and Shift+Tab from after it, end up: the value of a radio, or the id of a button. */
+    const reached = async (page: Page, kind: string) => {
+        const after = KINDS[KINDS.indexOf(kind) + 1] ?? "place-end";
+        const seen: string[] = [];
+        for (const [from, key] of [[kind, "Tab"], [after, "Shift+Tab"]]) {
+            await page.locator(`#${from}`).focus();
+            await page.keyboard.press(key);
+            seen.push(await page.evaluate(() => (document.activeElement as HTMLInputElement).value || document.activeElement!.id));
+        }
+        return seen;
+    };
+
+    for (const kind of KINDS) {
+        test(kind, async ({ page }) => {
+            await gotoHydrated(page, LAB);
+            const radio = (value: string) => page.locator(`#${kind} ~ * input[type="radio"][value="${value}"], #${kind} ~ input[value="${value}"]`).first();
+            const free = async (disabled: string[], value: string | undefined, how: string) => {
+                await place(page, disabled, value);
+                for (const end of await reached(page, kind)) {
+                    expect(["one", "two", "three"].filter((one) => !disabled.includes(one)), how).toContain(end);
+                }
+            };
+            await free([], "two", "nothing disabled");
+            await free(["two"], "two", "the chosen one, which had focus before");
+            await free([], "two", "free again");
+            await radio("two").focus();
+            await free(["two"], "two", "the chosen one, while it has focus");
+            await free([], "two", "free again");
+            await free(["one", "two"], "two", "and the one before it");
+            await free([], "one", "free again, with another choice");
+            await radio("one").focus();
+            await free(["one"], "two", "one that had focus, as the choice moves on");
+            await free(["one", "two"], "two", "then the new choice too");
+            await free([], "two", "free again");
+            await radio("two").focus();
+            await free([], undefined, "the choice is taken away while it has focus");
+            await free(["two"], undefined, "and it is disabled");
+        });
+    }
+});
+
+test("a required option added while the disabled one is chosen: the group stays valid, and is required again after", async ({ page }) => {
+    await gotoHydrated(page, LAB);
+    const form = page.getByTestId("stuck");
+    const valid = () => form.evaluate((element: HTMLFormElement) => element.checkValidity());
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent("lab-more")));
+    await expect(form.locator('input[value="more"]')).toHaveCount(2);
+    expect(await valid()).toBe(true);
+    for (const name of ["chip-plan", "loose-plan"]) {
+        await form.locator(`input[name="${name}"][value="small"]`).focus();
+        await page.keyboard.press("Space");
+        await expect(form.locator(`input[name="${name}"][required]`)).toHaveCount(4);
+    }
+    expect(await valid()).toBe(true);
+});

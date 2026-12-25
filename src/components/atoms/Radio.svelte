@@ -15,6 +15,13 @@
         /** Extra classes for the host element. */
         class?: string;
         id?: string;
+        /**
+         * The radios with one name are a group. In Safari a checked radio has
+         * no `name` while it is disabled, so that Tab reaches the others:
+         * `[name=x]:checked` finds nothing, and the value in `form.elements`
+         * is empty. `FormData`, validity and a reset are as elsewhere. Read
+         * the choice from `checked`.
+         */
         name?: string;
         value?: string;
         label?: string;

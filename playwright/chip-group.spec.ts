@@ -104,23 +104,28 @@ test("a row that a person is scrolling is left to them, and follows the next cho
     expect(await room(page, "Links", "Area 1")).toBeGreaterThanOrEqual(3);
 });
 
+/** By where the row has been, not by how many places: a glide takes a quarter of a second, a few frames on a slow machine. */
 test("it glides, and with reduced motion it is there at once", async ({ page }) => {
     const track = () =>
         page.evaluate(async () => {
             const element = document.querySelector('[aria-label="Links"]')!;
-            const seen = new Set<number>();
+            const from = element.scrollLeft;
+            const seen: number[] = [];
             [...document.querySelectorAll("button")].find((button) => button.textContent === "Set Area 24")!.click();
             for (let frame = 0; frame < 60; frame += 1) {
                 await new Promise(requestAnimationFrame);
-                seen.add(Math.round(element.scrollLeft));
+                seen.push(element.scrollLeft);
             }
-            return seen.size;
+            const to = element.scrollLeft;
+            return { moved: to - from > 500, between: seen.filter((left) => left > from + 5 && left < to - 5).length };
         });
-    expect(await track()).toBeGreaterThan(3);
+    const glide = await track();
+    expect(glide.moved).toBe(true);
+    expect(glide.between, "Seen on its way").toBeGreaterThan(0);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await set(page, "Area 1");
     await settled(page, "Links");
-    expect(await track()).toBeLessThanOrEqual(2);
+    expect(await track()).toEqual({ moved: true, between: 0 });
 });
 
 test("chips drawn again with the same choice leave the row where it is, and with another they move it", async ({ page }) => {
