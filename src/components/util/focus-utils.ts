@@ -58,11 +58,22 @@ export function getToastFocusables(): HTMLElement[] {
     );
 }
 
+/** A box the browser made a Tab stop because it scrolls: it has focus, and nothing in the markup says it can. */
+function isScrollStop(active: HTMLElement, container: HTMLElement): boolean {
+    if (active === container || active.tabIndex >= 0 || active.hasAttribute("tabindex")) return false;
+    return container.contains(active) || isInsideToastRegion(active);
+}
+
 /**
  * One step of the Tab cycle of a modal overlay: through the controls of
  * `container`, then through the toasts on screen, and round again. Focusables
  * are looked up on every Tab, so what is added while the overlay is open is
  * in the cycle. Focus that is nowhere in it goes to the first control.
+ *
+ * Firefox also stops at every box that scrolls, controls in it or not, and
+ * such a box is not among the focusables. From there the browser goes on to
+ * the next control by itself; sent to the first one instead, the keyboard
+ * never got past the scrolling body of a modal.
  */
 export function cycleTrappedFocus(container: HTMLElement, event: KeyboardEvent): void {
     const focusable = [...getFocusableElements(container), ...getToastFocusables()];
@@ -76,6 +87,18 @@ export function cycleTrappedFocus(container: HTMLElement, event: KeyboardEvent):
     const active = document.activeElement as HTMLElement | null;
 
     if (!active || !focusable.includes(active)) {
+        if (active && isScrollStop(active, container)) {
+            const region = active.closest(TOAST_REGION_SELECTOR);
+            const side = event.shiftKey ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
+            const ahead = (el: HTMLElement) => (active.compareDocumentPosition(el) & side) !== 0;
+            if (focusable.some((el) => el.closest(TOAST_REGION_SELECTOR) === region && ahead(el))) return;
+            // Nothing more in this part: the toasts come after the overlay, and the overlay after the toasts.
+            const inToasts = (el: HTMLElement) => el.closest(TOAST_REGION_SELECTOR) !== null;
+            const others = focusable.filter((el) => inToasts(el) !== (region !== null));
+            event.preventDefault();
+            (event.shiftKey ? (others.at(-1) ?? last) : (others[0] ?? first)).focus();
+            return;
+        }
         event.preventDefault();
         first.focus();
         return;
