@@ -49,3 +49,28 @@ test.describe("ConfirmDialog buttons", () => {
         expect(await boxes(page, "Long")).toEqual(stacked);
     });
 });
+
+test("ListItem flush: the focus ring is over the picture at the start of the row", async ({ page }) => {
+    await open(page, 390);
+    const row = page.getByTestId("flush").getByRole("button");
+    await row.focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(row).toBeFocused();
+    // The colour of the row's own edge beside the picture and at the far end, from a screenshot.
+    const shot = (await row.screenshot()).toString("base64");
+    const [start, end, picture] = await page.evaluate(async (data) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${data}`;
+        await image.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const context = canvas.getContext("2d")!;
+        context.drawImage(image, 0, 0);
+        const middle = Math.round(image.height / 2);
+        return [1, image.width - 1, 10].map((x) => [...context.getImageData(x - (x > 10 ? 0 : 1), middle, 1, 1).data].join());
+    }, shot);
+    expect(start).toBe(end);
+    expect(picture).not.toBe(start);
+});
