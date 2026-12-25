@@ -14,6 +14,8 @@ G26 to G32: reported 2026-12-24 by an app on 9.1.0 that is used mostly on a phon
 
 G62: reported 2026-12-25 by an app on 9.1.0, checked by rendering it from `main` at `8b0933bc` and the 10.0.0 phone branch at `f1f7a518`. Open in both. G33 to G61 are used on other branches.
 
+G63: reported 2026-12-25 by the same app from reading the code, in `main` at `8b0933bc` and the 10.0.0 branch at `5a521224`. The code is the same in both. Not tried on an iPhone, so it may turn out not to be a fault.
+
 ### First
 
 - [ ] **G4 LineChart:** add a reference line, a dashed series and one labelled point ([#7](https://github.com/sabnor/zabi-components/issues/7))
@@ -49,6 +51,7 @@ G62: reported 2026-12-25 by an app on 9.1.0, checked by rendering it from `main`
 - [ ] **G31 AppBar:** add a visible label for the back control. `backLabel` is only its accessible name, so the arrow does not show where it leads
 - [ ] **G32 ListItem:** add a flush variant with no side padding, for a list that lines up with the text of the page
 - [ ] **G62 Select:** when the app's own options include one with the value `""`, such as "None", treat it as a real choice and leave the placeholder out, in every `presentation`. Now an empty value always adds the placeholder as a first `<option>`, so the native list has two empty choices, and with the library's own list the closed field shows the placeholder instead of the option's label
+- [ ] **G63 Modal and BottomSheet:** try on an iPhone whether the keyboard comes up when a dialog opens with focus in a text field (`initialFocus`). Focus moves in a `setTimeout(…, 0)`, and Safari on iOS may open the keyboard only when focus moves within the tap itself; the person would then have to tap the field again. If so, move focus directly in the effect that opens the dialog, and try that on the phone too
 
 ## Done
 
