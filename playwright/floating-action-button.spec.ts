@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+import { mobileTouch } from "./helpers/browser";
 import { waitForHydration } from "./helpers/hydration";
 
 /**
@@ -34,7 +35,7 @@ async function gotoHydrated(page: Page) {
 }
 
 test.describe("FloatingActionButton in an AppShell", () => {
-    test.use({ hasTouch: true, isMobile: true, viewport: PHONE });
+    test.use({ hasTouch: true, isMobile: mobileTouch, viewport: PHONE });
 
     test.beforeEach(async ({ page }) => {
         await gotoHydrated(page);

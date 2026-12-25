@@ -114,11 +114,14 @@ async function open(page: Page, path: string, brand: Brand, mode: Mode): Promise
  * It takes the transitions that are running when it is called and looks at
  * them once a frame until none of those is running. Not their `finished`
  * promises: with the brand going on, one transition on the theming page ends
- * (`playState` "finished") with that promise never settled.
+ * (`playState` "finished") with that promise never settled. And only of what
+ * is drawn: Firefox never starts one on an element with `visibility: hidden`.
  */
 async function settled(page: Page): Promise<void> {
     await page.evaluate(async () => {
-        const easing = document.getAnimations().filter((animation) => animation instanceof CSSTransition);
+        const easing = document.getAnimations().filter(
+            (animation) => animation instanceof CSSTransition && ((animation.effect as KeyframeEffect).target as Element).checkVisibility(),
+        );
         while (easing.some((animation) => animation.playState === "running" || animation.pending)) {
             await new Promise(requestAnimationFrame);
         }

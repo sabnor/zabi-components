@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { componentsCatalog } from "../src/lib/showcase/components-catalog";
 
+import { mobileTouch } from "./helpers/browser";
 import { waitForHydration } from "./helpers/hydration";
 
 /**
@@ -275,7 +276,7 @@ function everyControlReaches44px() {
 }
 
 test.describe("touch targets on a coarse pointer", () => {
-    test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+    test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: mobileTouch });
 
     test("the context is a touch screen without hover", async ({ page }) => {
         await openPage(page, "Button");

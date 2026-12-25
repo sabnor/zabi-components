@@ -151,12 +151,22 @@ test("the drop area of FileUpload has the edge of a field", async ({ page }) => 
     expect(drop).toBe(field);
 });
 
-test("CopyButton copies, and says so when the browser refuses", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+test("CopyButton copies, and says so when the browser refuses", async ({ page, context, browserName }) => {
+    // Only Chromium has these to grant; the others let a press write.
+    if (browserName === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     const group = page.getByTestId("copy");
     await group.getByRole("button", { name: "Copy the code" }).click();
     await expect(group.getByRole("button", { name: "Code copied" })).toBeFocused();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("7F3K");
+    // Read by pasting, which asks no permission.
+    await page.evaluate(() => {
+        const to = document.createElement("textarea");
+        to.id = "paste-here";
+        document.body.append(to);
+        to.focus();
+    });
+    await page.keyboard.press("ControlOrMeta+V");
+    await expect(page.locator("#paste-here")).toHaveValue("7F3K");
+    await page.evaluate(() => document.querySelector("#paste-here")!.remove());
 
     await page.evaluate(() => {
         navigator.clipboard.writeText = () => Promise.reject(new Error("refused"));

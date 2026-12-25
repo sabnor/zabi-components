@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { mobileTouch } from "./helpers/browser";
 import { waitForHydration } from "./helpers/hydration";
 
 /** What jsdom cannot show of G42, G44, G49, G58 and G59 in docs/GAPS.md. */
@@ -147,7 +148,7 @@ test.describe("PhotoGrid: the plate on the marked tile", () => {
  */
 for (const touch of [false, true]) {
     test.describe(`Toggle, ${touch ? "touch" : "mouse"}`, () => {
-        test.use({ hasTouch: touch, isMobile: touch });
+        test.use({ hasTouch: touch, isMobile: touch ? mobileTouch : false });
         for (const width of [360, 390]) {
             test(`does not overflow sideways at ${width}px`, async ({ page }) => {
                 await open(page, width);

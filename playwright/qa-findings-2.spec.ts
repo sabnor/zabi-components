@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+import { mobileTouch } from "./helpers/browser";
 import { waitForHydration } from "./helpers/hydration";
 
 /**
@@ -68,7 +69,7 @@ test.describe("Alert: the close button mirrors in a right-to-left layout", () =>
 });
 
 test.describe("MediaGrid: the remove button shows a press", () => {
-    test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+    test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: mobileTouch });
 
     for (const dark of [false, true]) {
         test(`an opaque fill one step on and the error text colour, in the ${dark ? "dark" : "light"} theme`, async ({

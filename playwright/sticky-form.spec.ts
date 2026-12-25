@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { hasScrollTimelines } from "./helpers/browser";
 import { gotoHydrated } from "./helpers/hydration";
 
 /**
@@ -296,8 +297,8 @@ test.describe("StickyActionBar above a tab bar that is fixed without an AppShell
         await expect.poll(() => bottomOf(page)).toBe(PHONE.height);
         expect(
             await page.evaluate(() => document.getAnimations().filter((animation) => animation.playState === "running").length),
-            "Both animations are there",
-        ).toBeGreaterThanOrEqual(2);
+            "Both animations are there; the one of the scroll only where the browser has them",
+        ).toBeGreaterThanOrEqual((await hasScrollTimelines(page)) ? 2 : 1);
         await page.waitForTimeout(500);
         const frames = await page.evaluate(async () => {
             const at = window as unknown as { frames: number };

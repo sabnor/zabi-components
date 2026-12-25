@@ -284,7 +284,7 @@ test("keepLineHeight with lines: the lines stay as tall, until the text takes mo
     expect(now.leading).toBeLessThan(20);
 });
 
-test("lines: settles where the size decides about a scrollbar", async ({ page }) => {
+test("lines: settles where the size decides about a scrollbar", async ({ page, browserName }) => {
     // At the full size the text needs a scrollbar, and that takes room from it.
     const bar = await page.locator('[data-box="scroller"]').evaluate((box) => {
         const copy = box.cloneNode(true) as HTMLElement;
@@ -295,7 +295,8 @@ test("lines: settles where the size decides about a scrollbar", async ({ page })
         copy.remove();
         return width;
     });
-    expect(bar).toBeGreaterThan(5);
+    // Firefox lays its scrollbars over the content here: they take no room, and the rest holds as well.
+    if (browserName !== "firefox") expect(bar).toBeGreaterThan(5);
     for (const width of [300, 320, 285, 410]) {
         await setBox(page, "scroller", width);
         await frames(page, 10);

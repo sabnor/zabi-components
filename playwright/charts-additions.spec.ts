@@ -22,8 +22,20 @@ const DESKTOP = { width: 1280, height: 900 };
 
 const lab = (page: Page, name: string) => page.locator(`[data-lab="${name}"]`);
 
+/**
+ * Where an element is on the screen. For a text of a drawing: where its glyphs are. Firefox counts the
+ * stroke into `getBoundingClientRect` of an SVG text, and a pixel around it; the stroke here is a halo
+ * in the colour of the surface.
+ */
 async function box(locator: Locator) {
     return locator.evaluate((element) => {
+        if (element instanceof SVGTextElement) {
+            const own = element.getBBox();
+            const matrix = element.getScreenCTM()!;
+            const start = new DOMPoint(own.x, own.y).matrixTransform(matrix);
+            const end = new DOMPoint(own.x + own.width, own.y + own.height).matrixTransform(matrix);
+            return { left: start.x, right: end.x, top: start.y, bottom: end.y, width: end.x - start.x, height: end.y - start.y };
+        }
         const { left, right, top, bottom, width, height } = element.getBoundingClientRect();
         return { left, right, top, bottom, width, height };
     });
@@ -35,15 +47,13 @@ const sideways = (page: Page) =>
 
 /** How far any text of the drawing reaches outside the drawing, in px: 0 when every one is whole. */
 async function cut(section: Locator) {
-    return section.evaluate((element) => {
-        const plot = element.querySelector("svg.plot")!.getBoundingClientRect();
-        let worst = 0;
-        for (const text of element.querySelectorAll("svg.plot text")) {
-            const own = text.getBoundingClientRect();
-            worst = Math.max(worst, plot.left - own.left, own.right - plot.right, plot.top - own.top, own.bottom - plot.bottom);
-        }
-        return Math.round(worst);
-    });
+    const plot = await box(section.locator("svg.plot"));
+    let worst = 0;
+    for (const text of await section.locator("svg.plot text").all()) {
+        const own = await box(text);
+        worst = Math.max(worst, plot.left - own.left, own.right - plot.right, plot.top - own.top, own.bottom - plot.bottom);
+    }
+    return Math.round(worst);
 }
 
 const dashes = (locator: Locator) => locator.evaluate((element) => getComputedStyle(element).strokeDasharray);

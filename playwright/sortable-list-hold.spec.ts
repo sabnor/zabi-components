@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { mobileTouch } from "./helpers/browser";
 import { gotoHydrated } from "./helpers/hydration";
 
 /**
@@ -158,7 +159,7 @@ test("a press on the handle that is not a drag yet ends without a word", async (
 });
 
 test.describe("touch", () => {
-    test.use({ viewport: { width: 375, height: 700 }, hasTouch: true, isMobile: true });
+    test.use({ viewport: { width: 375, height: 700 }, hasTouch: true, isMobile: mobileTouch });
 
     test("a drag ends when the list is held, and none starts until it is let go", async ({ page }) => {
         await gotoHydrated(page, `${LAB}?now`);

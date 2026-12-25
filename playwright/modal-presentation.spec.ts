@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+import { mobileTouch } from "./helpers/browser";
 import { gotoHydrated, holdScripts, waitForHydration } from "./helpers/hydration";
 
 /**
@@ -27,7 +28,7 @@ const isSheet = (dialog: Locator) => dialog.getAttribute("data-modal-presentatio
 const settled = (page: Page) => page.waitForTimeout(400);
 
 test.describe("on a phone", () => {
-    test.use({ viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: true });
+    test.use({ viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: mobileTouch });
 
     test("is a sheet: at the bottom edge, as wide as the screen, as tall as its content, with a grip", async ({ page }) => {
         await gotoHydrated(page, LAB);
@@ -62,7 +63,8 @@ test.describe("on a phone", () => {
         await page.mouse.move(x, y);
         await page.mouse.down();
         await page.mouse.move(x, y + 120, { steps: 6 });
-        await page.mouse.move(x, y + 400, { steps: 6 });
+        // Still inside the screen: Firefox hears nothing of a mouse outside it.
+        await page.mouse.move(x, y + 250, { steps: 6 });
         await page.mouse.up();
         await expect(dialog).toHaveCount(0);
         await expect(page.getByTestId("last-close")).toHaveText("Last close: swipe");
@@ -208,7 +210,7 @@ test.describe("on a desktop", () => {
 });
 
 test.describe("the on-screen keyboard", () => {
-    test.use({ viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: true });
+    test.use({ viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: mobileTouch });
 
     test("the sheet keeps to what the keyboard leaves: the footer stays above it", async ({ page }) => {
         await gotoHydrated(page, LAB);

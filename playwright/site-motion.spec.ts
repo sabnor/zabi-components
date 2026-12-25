@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+import { hasScrollTimelines } from "./helpers/browser";
 import { gotoHydrated, holdScripts } from "./helpers/hydration";
 
 /**
@@ -216,6 +217,13 @@ test.describe("with motion", () => {
         expect(await translateY(page, ".satellite-stat")).toBe(0);
 
         await page.evaluate(() => window.scrollTo(0, 700));
+        if (!(await hasScrollTimelines(page))) {
+            // Nothing to scrub them: they stay where they are drawn.
+            await page.waitForTimeout(300);
+            expect(await translateY(page, '[data-testid="hero-surface"]')).toBe(0);
+            expect(await translateY(page, ".satellite-stat")).toBe(0);
+            return;
+        }
         // The surface lags behind the page; the satellite above the form runs ahead.
         await expect.poll(() => translateY(page, '[data-testid="hero-surface"]')).toBeGreaterThan(5);
         await expect.poll(() => translateY(page, ".satellite-stat")).toBeLessThan(-5);
@@ -258,6 +266,11 @@ test.describe("with motion", () => {
         await river.evaluate((element) => element.scrollIntoView({ block: "end" }));
         const before = await offsets();
         await river.evaluate((element) => element.scrollIntoView({ block: "start" }));
+        if (!(await hasScrollTimelines(page))) {
+            await page.waitForTimeout(300);
+            expect(await offsets(), "At rest without scroll-driven animations").toEqual(before);
+            return;
+        }
         await expect
             .poll(async () => {
                 const after = await offsets();
@@ -272,6 +285,11 @@ test.describe("with motion", () => {
         const bar = page.locator(".m-progress");
         const scale = () => bar.evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).a);
         await expect(bar).toHaveAttribute("aria-hidden", "true");
+        if (!(await hasScrollTimelines(page))) {
+            // Shown only where it can move.
+            await expect(bar).toBeHidden();
+            return;
+        }
         expect(await scale()).toBe(0);
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
         await expect.poll(scale).toBeGreaterThan(0.99);
