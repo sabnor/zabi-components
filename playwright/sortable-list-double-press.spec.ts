@@ -78,6 +78,23 @@ test.describe("touch", () => {
         await expect(order(page)).toHaveText("alpha,gamma,beta,delta");
     });
 
+    test("a second tap that still hits the row, because it has not slid away yet, does not move it again", async ({ page }) => {
+        await start(page);
+        // A slow slide, so that the tap surely lands in the middle of it.
+        await page.evaluate(() => {
+            const animate = Element.prototype.animate;
+            Element.prototype.animate = function (keyframes) {
+                return animate.call(this, keyframes, { duration: 3000 });
+            };
+        });
+        const spot = await centre(page, "Move Delta up");
+        await tapEvery(page, spot, 150, 2);
+        await page.waitForTimeout(100);
+        await expect(order(page)).toHaveText("alpha,beta,delta,gamma");
+        await expect(moves(page)).toHaveText("1");
+        await expect(button(page, "Move Delta up")).toBeFocused();
+    });
+
     test("a run of taps at one spot moves the row once, however long it goes on", async ({ page }) => {
         await start(page);
         await tapEvery(page, await centre(page, "Move Gamma up"), 200, 6);
@@ -169,17 +186,46 @@ test.describe("mouse", () => {
         await expect(order(page)).toHaveText("alpha,beta,gamma,delta");
         await expectQuick(page);
     });
-
-    test("a key held down goes on moving the row", async ({ page }) => {
-        await start(page);
-        await button(page, "Move Delta up").focus();
-        for (let i = 0; i < 3; i += 1) await page.keyboard.down("Enter");
-        await page.keyboard.up("Enter");
-        await expect(order(page)).toHaveText("delta,alpha,beta,gamma");
-
-        await page.getByRole("button", { name: "Reorder Delta", exact: true }).focus();
-        for (let i = 0; i < 3; i += 1) await page.keyboard.down("ArrowDown");
-        await page.keyboard.up("ArrowDown");
-        await expect(order(page)).toHaveText("alpha,beta,gamma,delta");
-    });
 });
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+    test.describe(`motion: ${reducedMotion}`, () => {
+        test.use({ contextOptions: { reducedMotion } });
+
+        test("two quick presses on a button that the pointer followed both count", async ({ page }) => {
+            await start(page);
+            const spots = [await centre(page, "Move Delta up"), await centre(page, "Move Gamma up")];
+            await page.mouse.click(spots[0].x, spots[0].y);
+            // The hand needs this long to get there; the row is still sliding.
+            await page.waitForTimeout(90);
+            await page.mouse.click(spots[1].x, spots[1].y);
+            await expect(order(page)).toHaveText("alpha,delta,beta,gamma");
+            await expect(moves(page)).toHaveText("2");
+        });
+
+        test("Enter held down moves the row to the end and leaves it there", async ({ page }) => {
+            await start(page);
+            await button(page, "Move Delta up").focus();
+            for (let i = 0; i < 9; i += 1) await page.keyboard.down("Enter");
+            await expect(order(page)).toHaveText("delta,alpha,beta,gamma");
+            await expect(moves(page)).toHaveText("3");
+            await expect(button(page, "Move Delta down")).toBeFocused();
+            await page.keyboard.up("Enter");
+
+            // A new press is meant for the button that has focus now.
+            for (let i = 0; i < 9; i += 1) await page.keyboard.down("Enter");
+            await expect(order(page)).toHaveText("alpha,beta,gamma,delta");
+            await expect(moves(page)).toHaveText("6");
+            await page.keyboard.up("Enter");
+        });
+
+        test("an arrow key held down on the handle moves the row to the end", async ({ page }) => {
+            await start(page);
+            await button(page, "Reorder Alpha").focus();
+            for (let i = 0; i < 6; i += 1) await page.keyboard.down("ArrowDown");
+            await page.keyboard.up("ArrowDown");
+            await expect(order(page)).toHaveText("beta,gamma,delta,alpha");
+            await expect(moves(page)).toHaveText("3");
+        });
+    });
+}

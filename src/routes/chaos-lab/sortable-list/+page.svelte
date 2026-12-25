@@ -30,6 +30,8 @@
     });
 
     let unavailable = $state(false);
+    let disabled = $state(false);
+    let locked = $state(false);
     const controlSize = $derived((page.url.searchParams.get("size") ?? undefined) as SizeVariant | undefined);
     let moves = $state(0);
     const waits = $derived(Number(page.url.searchParams.get("wait")));
@@ -61,6 +63,8 @@
         getLabel={(entry) => entry.title}
         onreorder={reorder}
         {unavailable}
+        {disabled}
+        isItemDisabled={(entry) => locked && entry.id === "alpha"}
         {controlSize}
         aria-label="Queue"
     >
@@ -107,6 +111,8 @@
         <button type="button" data-testid="accept" onclick={() => answer?.(true)}>Accept</button>
         <button type="button" data-testid="refuse" onclick={() => answer?.(false)}>Refuse</button>
         <button type="button" data-testid="hold" onclick={() => (unavailable = !unavailable)}>Hold</button>
+        <button type="button" data-testid="disable" onclick={() => (disabled = !disabled)}>Disable</button>
+        <button type="button" data-testid="lock" onclick={() => (locked = !locked)}>Lock Alpha</button>
     </div>
     <p data-testid="order">{items.map((entry) => entry.id).join(",")}</p>
     <p data-testid="moves">{moves}</p>

@@ -79,6 +79,71 @@ test("mouse: a list held in the middle of a drag ends it, and the release moves 
     await expect(order(page)).toHaveText("beta,gamma,alpha,delta");
 });
 
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+    test.describe(`motion: ${reducedMotion}`, () => {
+        test.use({ contextOptions: { reducedMotion } });
+
+        for (const how of ["disable", "lock"]) {
+            test(`a drag ends when its row is disabled under it (${how})`, async ({ page }) => {
+                await gotoHydrated(page, `${LAB}?now`);
+                const [from, to] = [await centre(page, "Alpha"), await centre(page, "Gamma")];
+                await page.mouse.move(from.x, from.y);
+                await page.mouse.down();
+                await page.mouse.move(from.x, to.bottom, { steps: 6 });
+                await expect(page.locator("[data-dragging]")).toHaveCount(1);
+                await page.getByTestId(how).evaluate((element: HTMLElement) => element.click());
+                await expect(page.locator("[data-dragging]")).toHaveCount(0);
+                await expect(status(page)).toHaveText("Alpha, move cancelled, still at position 1 of 4");
+                await page.mouse.up();
+                await expect(order(page)).toHaveText("alpha,beta,gamma,delta");
+                await expect(page.getByTestId("moves")).toHaveText("0");
+            });
+        }
+
+        test("another row disabled in the middle of a drag does not end it", async ({ page }) => {
+            await gotoHydrated(page, `${LAB}?now`);
+            const [from, to] = [await centre(page, "Beta"), await centre(page, "Delta")];
+            await page.mouse.move(from.x, from.y);
+            await page.mouse.down();
+            await page.mouse.move(from.x, to.bottom, { steps: 6 });
+            await page.getByTestId("lock").evaluate((element: HTMLElement) => element.click());
+            await page.mouse.up();
+            await expect(order(page)).toHaveText("alpha,gamma,delta,beta");
+        });
+
+        test("a drag begun while the rows still slide lands where it is dropped", async ({ page }) => {
+            await gotoHydrated(page, `${LAB}?now`);
+            const [from, to] = [await centre(page, "Alpha"), await centre(page, "Gamma")];
+            // After Escape, and in the same task as it, so that the slide has only begun.
+            await page.mouse.move(from.x, from.y);
+            await page.mouse.down();
+            await page.mouse.move(from.x, to.bottom, { steps: 6 });
+            await page.keyboard.press("Escape");
+            await page.mouse.up();
+            await dragNow(page, "Alpha", to.bottom - from.y);
+            await expect(order(page)).toHaveText("beta,gamma,alpha,delta");
+            await expect.poll(() => page.locator("ul[aria-label='Queue']").evaluate((list) => list.getAnimations({ subtree: true }).length)).toBe(0);
+
+            // After a move button: Gamma takes the first place, and is dragged down one.
+            await button(page, "Move Gamma up").focus();
+            await page.keyboard.press("Enter");
+            await dragNow(page, "Gamma", 42);
+            await expect(order(page)).toHaveText("beta,gamma,alpha,delta");
+        });
+    });
+}
+
+/** A whole drag of one row in one task, so it begins before the rows have slid any further. */
+const dragNow = (page: Page, title: string, distance: number) =>
+    handle(page, title).evaluate((grip, by) => {
+        const y = 300;
+        const send = (target: EventTarget, type: string, clientY: number) =>
+            target.dispatchEvent(new PointerEvent(type, { pointerId: 7, pointerType: "touch", clientY, bubbles: true }));
+        send(grip, "pointerdown", y);
+        send(window, "pointermove", y + by);
+        send(window, "pointerup", y + by);
+    }, distance);
+
 test("a press on the handle that is not a drag yet ends without a word", async ({ page }) => {
     await gotoHydrated(page, `${LAB}?now`);
     const [from, to] = [await centre(page, "Alpha"), await centre(page, "Gamma")];

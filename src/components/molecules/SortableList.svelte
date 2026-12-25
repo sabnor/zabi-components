@@ -82,12 +82,14 @@
         /**
          * Size of the handle and the move buttons, on the scale of Button and
          * IconButton: `sm` is 32px, `md` 40px and `lg` 48px. On a touch
-         * screen `sm` and `md` are 44px. Default `sm`.
+         * screen `sm` and `md` are 44px. Default `sm`. On the narrowest
+         * screens with large text, `md` and `lg` leave no room for the row's
+         * content.
          */
         controlSize?: SizeVariant;
         /**
          * Disables every handle and move button, for a reader who may not
-         * reorder. Focus on one of them is lost: use `unavailable` for a moment.
+         * reorder. A drag under way is cancelled. Focus on one of them is lost: use `unavailable` for a moment.
          */
         disabled?: boolean;
         /**
@@ -151,14 +153,21 @@
     /** No move can start: the app says so, or one is waiting for its answer. */
     const held = $derived(unavailable || pendingKey !== null);
     let destroyed = false;
+    /** The slides of the last move or cancelled drag. */
+    let slides: Animation[] = [];
+    /** The move button on which the Enter that is down was pressed. */
+    let enterTarget: EventTarget | null = null;
     /**
      * The one press that a double press on a move button would add by mistake:
      * the same button of the row that has just taken the moved row's place. It
      * takes the move back, so nothing but an undo is held off, and the moved
-     * row's own buttons and every key still undo at once.
+     * row's own buttons and every key still undo at once. For as long as the
+     * moved row still slides from under the finger, the press hits that row.
      */
     let swap: {
+        /** The row that took the place, and the one that was moved. */
         key: string | number;
+        moved: string | number;
         direction: -1 | 1;
         isRepeat: (event: MouseEvent) => boolean;
     } | null = null;
@@ -235,19 +244,29 @@
 
     /** Slides each row from where it was painted to where the new order puts it. */
     function settle(before: Map<HTMLElement, number>) {
+        slides = [];
         if (asksForReducedMotion()) return;
         for (const [row, top] of before) {
             if (!row.isConnected || typeof row.animate !== "function") continue;
             const delta = top - row.getBoundingClientRect().top;
             if (Math.abs(delta) < 1) continue;
-            row.animate(
-                [
-                    { transform: `translateY(${delta}px)` },
-                    { transform: "translateY(0)" },
-                ],
-                { duration: SETTLE_MS, easing: "ease-out" },
+            slides.push(
+                row.animate(
+                    [
+                        { transform: `translateY(${delta}px)` },
+                        { transform: "translateY(0)" },
+                    ],
+                    { duration: SETTLE_MS, easing: "ease-out" },
+                ),
             );
         }
+    }
+
+    /** Puts every row in its place now, so that it is measured there. */
+    function finishSlides() {
+        // An app's tests may stand in for `animate` with something that gives nothing back.
+        for (const slide of slides) slide?.finish?.();
+        slides = [];
     }
 
     function rowOf(target: Element | null | undefined): HTMLElement | undefined {
@@ -486,13 +505,32 @@
         const neighbour = items[index + direction];
         if (!held && neighbour !== undefined) {
             const isRepeat = repeatPressGuard(event);
-            swap = isRepeat ? { key: getKey(neighbour), direction, isRepeat } : null;
+            swap = isRepeat ? { key: getKey(neighbour), moved: getKey(entry), direction, isRepeat } : null;
         }
         void move(index, index + direction, event.currentTarget as HTMLElement);
     }
 
     function isSecondPress(event: MouseEvent, entry: T, direction: -1 | 1): boolean {
-        return !!swap && swap.direction === direction && swap.key === getKey(entry) && swap.isRepeat(event);
+        if (!swap || swap.direction !== direction) return false;
+        const key = getKey(entry);
+        if (key === swap.key) return swap.isRepeat(event);
+        if (key !== swap.moved || !slides.length || !swap.isRepeat(event)) return false;
+        // The row's own button. In its place it is under the pointer only if
+        // that has followed it, and then the press is meant.
+        finishSlides();
+        const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+        return event.clientY < box.top || event.clientY > box.bottom;
+    }
+
+    /**
+     * Enter that is held down presses again and again. When a move button
+     * reaches an end, focus goes to the row's other one, and the same press
+     * would take the row all the way back.
+     */
+    function handleMoveKeydown(event: KeyboardEvent) {
+        if (event.key !== "Enter") return;
+        if (!event.repeat) enterTarget = event.currentTarget;
+        else if (event.currentTarget !== enterTarget) event.preventDefault();
     }
 
     /** The second press would also take focus to the neighbour's button, and the next Enter would press it. */
@@ -520,6 +558,7 @@
         if (items.length < 2) return;
         if (event.pointerType === "mouse" && event.button !== 0) return;
 
+        finishSlides();
         const index = indexOf(entry);
         const listTop = listElement.getBoundingClientRect().top;
         const slots = rowElements().map((row) => {
@@ -714,10 +753,13 @@
         });
     });
 
-    // Held in the middle of a drag: the row goes back now. Left to follow the
-    // pointer, it would only be refused at the drop.
+    // Held, or the dragged row disabled, in the middle of a drag: the row goes
+    // back now, instead of following the pointer to a drop that cannot count.
     $effect(() => {
-        if (unavailable) untrack(() => void cancelDrag());
+        const key = drag?.key;
+        if (key === undefined) return;
+        const dragged = items.find((entry) => getKey(entry) === key);
+        if (unavailable || (dragged !== undefined && isDisabled(dragged))) untrack(() => void cancelDrag());
     });
 
     function rowTransform(index: number): string | undefined {
@@ -809,6 +851,7 @@
                         disabled={rowDisabled || index === 0}
                         aria-disabled={held ? "true" : undefined}
                         data-sortable-move="up"
+                        onkeydown={handleMoveKeydown}
                         onmousedown={(event) => handleMoveMousedown(event, entry, -1)}
                         onclick={(event) => handleMoveClick(event, entry, -1)}
                     >
@@ -821,6 +864,7 @@
                         disabled={rowDisabled || index === items.length - 1}
                         aria-disabled={held ? "true" : undefined}
                         data-sortable-move="down"
+                        onkeydown={handleMoveKeydown}
                         onmousedown={(event) => handleMoveMousedown(event, entry, 1)}
                         onclick={(event) => handleMoveClick(event, entry, 1)}
                     >

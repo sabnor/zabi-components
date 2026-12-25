@@ -8386,7 +8386,7 @@ pushToast({
                         required: false,
                         defaultValue: "sm",
                         description:
-                            "Size of the handle and the move buttons, on the scale of Button and IconButton: 32, 40 and 48px. On a touch screen sm and md are 44px.",
+                            "Size of the handle and the move buttons, on the scale of Button and IconButton: 32, 40 and 48px. On a touch screen sm and md are 44px. On the narrowest screens with large text, md and lg leave no room for the row's content.",
                     },
                     {
                         name: "disabled",

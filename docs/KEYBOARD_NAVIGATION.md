@@ -1279,7 +1279,11 @@ A move puts the neighbour's button where the pressed one was, so the second tap
 of a double tap would undo the move. A pointer press on that one button is
 ignored until half a second has passed since the last press there. Keys, a
 screen reader's click, the moved row's own buttons and all other rows are not
-held off, and a key held down goes on moving the item.
+held off.
+
+A key held down goes on moving the item until it reaches the end, and stops
+there. With Enter on a move button, focus has then gone to the row's other
+button; the item moves back only when Enter is let go and pressed again.
 
 `onreorder` can refuse a move by returning `false`, or answer later with a
 promise. While a promise is pending the row has `aria-busy`, and every handle
@@ -1291,7 +1295,8 @@ position 1 of 5").
 
 An app that saves on its own can hold the list in the same way with
 `unavailable`. Focus and the Tab stops stay, where `disabled` drops both. A drag
-that is under way is then cancelled and announced as cancelled.
+that is under way is then cancelled and announced as cancelled, as it is when the list
+or the dragged item is disabled.
 
 **Usage:**
 ```svelte
