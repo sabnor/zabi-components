@@ -441,6 +441,8 @@ are made in 10.0.
 - **A required RadioGroup** has the asterisk of a required Input after its legend.
 - **A required Select** with a `label` has that asterisk after it as well.
 - **A required CodeField** has it after its label.
+- To have no asterisk on required fields at all, set `data-required-marks="none"` on `<html>`, or on a form or any
+  other part of the page (new in 10.0).
 - **TopNavbar in a right-to-left page** has the space between the brand, the links and the actions on the right sides.
 - **A `readonly` DateField or TimeField** (with `locale` or `picker="library"`) no longer has the pointer cursor
   or the hover fill, and says `aria-readonly`.
