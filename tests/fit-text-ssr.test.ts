@@ -26,6 +26,18 @@ describe("fit on the server", () => {
         expect(renderOnServer(Heading, { props: { text: "Bo Ek", fit: { keepLineHeight: true } } }).body).toBe(body);
     });
 
+    it("renders the full size with `min` and `lines` too, and only `lines` adds classes", () => {
+        const body = (fit: object | boolean) => renderOnServer(Heading, { props: { text: "Bo Ek", fit } as never }).body;
+        expect(body({ min: "1rem" })).toBe(body(true));
+        expect(body({ lines: 1 })).toBe(body(true));
+        const lines = body({ min: "1rem", lines: 2 });
+        expect(lines).toContain("data-fit-lines:");
+        expect(lines).toContain("text-4xl");
+        expect(lines).not.toMatch(/\sdata-fit[a-z-]*(?=[\s=>])/);
+        expect(lines).not.toContain("style=");
+        expect(body(true)).not.toContain("data-fit-lines");
+    });
+
     it("changes no markup without it", () => {
         for (const props of [{ text: "x" }, { text: "x", variant: "display", fluid: true }]) {
             const { body } = renderOnServer(Heading, { props });

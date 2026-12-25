@@ -1,8 +1,11 @@
+import { isDevBuild } from "./app-shell.js";
+
 /**
  * `fit` on Heading and Text: steps the text down until it fits on one line of
- * the room it has, and wraps it at the smallest size when even that is too
- * wide. `fitAttachment(fit)` is the attachment, `fitTextClasses` the classes
- * that go on the same element (`fitInlineClasses` too when it is a `span`).
+ * the room it has, or on `lines` of them, and wraps it at the smallest size
+ * when even that is too wide. `fitAttachment(fit)` is the attachment,
+ * `fitClasses(fit)` the classes that go on the same element
+ * (`fitInlineClasses` too when it is a `span`).
  *
  * How the room stays independent of the size chosen, so that a fit can never
  * change what it was based on:
@@ -19,7 +22,7 @@
  * number of elements.
  */
 
-/** The smallest size, in rem: `xs`, the smallest step of the type scale. */
+/** The smallest size without a `min`, in rem: `xs`, the smallest step of the type scale. */
 export const FIT_FLOOR_REM = 0.75;
 
 /**
@@ -46,6 +49,26 @@ export const fitTextClasses = [
     "data-[fit-line=whole]:min-w-max! data-fit-static:static!",
 ].join(" ");
 
+/**
+ * With `lines`, only while they are counted (`data-fit-lines`): a box that
+ * keeps its size, as on one line, with the text free to wrap in it. A word
+ * wider than the box sticks out instead of being broken. The line height is
+ * far more than the box is tall then, and everything inside takes it over, so
+ * the height of the content says how many lines there are, whatever stands on
+ * them.
+ */
+const fitLinesClasses = [
+    "data-fit-lines:overflow-hidden! data-fit-lines:w-(--zabi-fit-w)! data-fit-lines:h-(--zabi-fit-h)! data-fit-lines:flex-none!",
+    "data-fit-lines:items-start! data-fit-lines:content-start! data-fit-lines:[overflow-wrap:normal]!",
+    "data-fit-lines:**:leading-[inherit]!",
+].join(" ");
+
+/** The classes for a `fit` prop. */
+export function fitClasses(fit: boolean | FitOptions): string {
+    if (!fit) return "";
+    return typeof fit === "object" && lineCount(fit.lines) > 1 ? `${fitTextClasses} ${fitLinesClasses}` : fitTextClasses;
+}
+
 /** An inline box has no width of its own to fit in. */
 export const fitInlineClasses = "inline-block";
 
@@ -55,6 +78,12 @@ const SLACK = 1;
 const SAME = 0.02;
 /** Tries before the smallest size is used: one is the rule, more only when part of the content does not scale. */
 const TRIES = 4;
+/** How close to the largest size that fits a search among several lines ends, as a share of it. */
+const CLOSE = 0.005;
+/** Tries before such a search takes the best size it has: about nine is the rule. */
+const LINE_TRIES = 20;
+/** A line height while lines are counted, in sizes of the text: more than twice what an icon on the line is tall. */
+const TALL = 10;
 /** How often one width may come back, with no pause this long (ms), before it is a loop and not a resize. */
 const REPEATS = 3;
 const PAUSE = 200;
@@ -76,15 +105,101 @@ export function nextFitSize(measured: readonly { size: number; width: number }[]
     return Math.max(floor, Math.floor(size * 100) / 100);
 }
 
+/** Down to a hundredth of a pixel, so the rounding never adds width. */
+const rounded = (size: number) => Math.floor(size * 100) / 100;
+
+/**
+ * Looks for the largest size at which the text takes at most `lines` lines and
+ * no word sticks out, from its `width` on one line at its own `size`. Measure
+ * `next` and `report` it until `next` is 0; then `size` is the answer, and
+ * `whole` says whether the text fits there. It is not whole only at `floor`.
+ *
+ * Which words end a line changes with the size, so no sum gives the answer: it
+ * halves the range between the size that fits on one line, and the size at
+ * which the lines would be filled to the end.
+ */
+export function lineSearch({ size, width, room, lines, floor }: { size: number; width: number; room: number; lines: number; floor: number }) {
+    // The space at the end of a line takes no room: a third of the size is more than most have.
+    const text = width - ((lines - 1) * size) / 3;
+    let low = Math.max(floor, rounded((size * room) / width));
+    let high = text > lines * room ? Math.max(low, rounded((size * lines * room) / text)) : size;
+    let tries = 0;
+    const search = {
+        next: high,
+        size: floor,
+        whole: false,
+        /** Whether the text took few enough lines at `next`, and how far (px) its widest word stuck out. */
+        report(few: boolean, over: number): void {
+            const fits = few && over <= 0;
+            const tried = search.next;
+            tries += 1;
+            if (fits) {
+                Object.assign(search, { size: tried, whole: true });
+                low = tried;
+                // The top of the range fits, so there is nothing above to try.
+                if (tried >= high) low = high;
+            } else {
+                high = tried;
+                // The word itself says how small it has to be: at most this.
+                const word = over > 0 ? rounded((tried * room) / (room + over + 0.5)) : 0;
+                if (word > low) {
+                    high = word;
+                    search.next = tries < LINE_TRIES ? word : 0;
+                    return;
+                }
+                if (tried <= low) low = floor;
+            }
+            if (tries >= LINE_TRIES || (!fits && tried <= floor)) search.next = 0;
+            else if (high - low > high * CLOSE) search.next = rounded((low + high) / 2);
+            else search.next = search.whole ? 0 : low;
+        },
+    };
+    return search;
+}
+
 /** What `fit` takes besides `true`. An empty object is the same as `true`. */
 export interface FitOptions {
+    min?: string;
+    lines?: number;
     keepLineHeight?: boolean;
+}
+
+/** What was already warned about, so each is reported once per page load. */
+const reported = new Set<string>();
+
+function warnOnce(name: "min" | "lines", takes: string, given: unknown, instead: string): void {
+    const text = `[zabi-components] Heading and Text: \`fit.${name}\` takes ${takes}, and was given "${given}": ${instead}.`;
+    if (!isDevBuild() || reported.has(text)) return;
+    reported.add(text);
+    console.warn(text);
+}
+
+/** `lines` as a whole number from 1, which is also what stands in for anything else. */
+function lineCount(lines: number | undefined): number {
+    if (lines === undefined) return 1;
+    if (Number.isInteger(lines) && lines > 0) return lines;
+    warnOnce("lines", "a whole number from 1", lines, "the text is fitted on one line");
+    return 1;
+}
+
+/**
+ * Whether the browser can read a `min`, from its value with every `var()`
+ * filled in. `outline-offset` takes a length and no number, percentage or
+ * keyword of its own; `font-size` takes no negative one.
+ */
+function isLength(value: string): boolean {
+    if (typeof CSS === "undefined" || typeof CSS.supports !== "function") return value !== "";
+    return CSS.supports("outline-offset", value) && CSS.supports("font-size", value);
 }
 
 interface Fit {
     node: HTMLElement;
     /** The line height stays what it is at the full size, for as long as the text is on one line. */
     keepLine: boolean;
+    /** The app's smallest size, a CSS length, or empty. */
+    min: string;
+    /** The most lines the text may take before it gets smaller. */
+    lines: number;
     words: MutationObserver;
     /** Has to be measured, whatever its box says. */
     stale: boolean;
@@ -100,7 +215,7 @@ interface Fit {
     settled: boolean;
 }
 
-const MEASURING = ["data-fitting", "data-fit-line", "data-fit-static"];
+const MEASURING = ["data-fitting", "data-fit-line", "data-fit-lines", "data-fit-static"];
 const NAMES = ["size", "leading", "keep", "w", "h"] as const;
 const fits = new Map<Element, Fit>();
 let boxes: ResizeObserver | undefined;
@@ -157,6 +272,8 @@ function measure(batch: Fit[]): void {
             // In rem, for the same reason as the size.
             keptLine: fit.keepLine && line > 0 ? `${line / rootSize}rem` : "",
             wraps: !/nowrap|^pre$/.test(style.whiteSpace),
+            // Text that cannot wrap has one line, whatever is asked for.
+            lines: /nowrap|^pre$/.test(style.whiteSpace) ? 1 : fit.lines,
             floor: FIT_FLOOR_REM * rootSize,
             // Whether `::before` is free, and an empty one takes no place of its own.
             canKeep: !/flex|grid/.test(style.display) && getComputedStyle(fit.node, "::before").content === "none",
@@ -167,6 +284,8 @@ function measure(batch: Fit[]): void {
             relative: style.position === "relative",
         };
     });
+
+    readFloors(passes.filter(({ fit }) => fit.min));
 
     // 2. On one line, at the full size and then down until it fits. The box
     // keeps its height: a page that got shorter for a moment would lose its
@@ -203,6 +322,10 @@ function measure(batch: Fit[]): void {
             if (tries === 0) set(fit.node, "keep", `${width}px`);
             return width > room + SAME;
         });
+        if (tries === 0 && open.some(({ lines }) => lines > 1)) {
+            fitLines(open.filter(({ lines }) => lines > 1), rootSize);
+            open = open.filter(({ lines }) => lines === 1);
+        }
         // They wrap: small lines as far apart as large ones do not read as
         // one text, so here the line height follows after all.
         for (const { fit, leading } of open.filter(atFloor)) set(fit.node, "leading", leading);
@@ -217,6 +340,68 @@ function measure(batch: Fit[]): void {
         else if (canKeep) fit.node.setAttribute("data-fitted", "keep");
     }
     for (const { fit } of passes) Object.assign(fit, boxOf(getComputedStyle(fit.node)));
+}
+
+/**
+ * The smallest size of each that has one of its own, in pixels: whatever the
+ * length is in, the browser works it out as the element's text size.
+ */
+function readFloors(passes: { fit: Fit; floor: number }[]): void {
+    for (const { fit } of passes) {
+        set(fit.node, "size", fit.min);
+        fit.node.setAttribute("data-fitted", "");
+    }
+    for (const pass of passes) {
+        const { node, min } = pass.fit;
+        const style = getComputedStyle(node);
+        const floor = isLength(style.getPropertyValue("--zabi-fit-size").trim()) ? px(style.fontSize) : 0;
+        // At no size at all there is no text.
+        if (floor > 0) pass.floor = floor;
+        else warnOnce("min", 'a CSS length above 0 such as "1rem"', min, `${FIT_FLOOR_REM}rem is used`);
+    }
+    for (const { fit } of passes) clear(fit.node);
+}
+
+interface LinesPass {
+    fit: Fit;
+    room: number;
+    floor: number;
+    lines: number;
+    measured: { size: number; width: number }[];
+    leading: string;
+    keptLine: string;
+    w: string;
+    h: string;
+}
+
+/** Fits every text that may take more than one line and is too wide for one: one layout for all in each step. */
+function fitLines(passes: LinesPass[], rootSize: number): void {
+    const searches = passes.map((pass) => {
+        const { node } = pass.fit;
+        const [{ size, width }] = pass.measured;
+        // Never less than the box is tall: content that is lower than its box cannot be measured.
+        const tall = Math.ceil(Math.max(TALL * size, 2 * px(pass.h)));
+        node.removeAttribute("data-fit-line");
+        node.setAttribute("data-fit-lines", "");
+        node.setAttribute("data-fitted", "");
+        // Narrower than the room by the slack, which also covers the whole pixels words are measured in.
+        set(node, "w", `calc(${pass.w} - ${SLACK}px)`);
+        set(node, "leading", `${tall}px`);
+        return { pass, node, tall, search: lineSearch({ size, width, room: pass.room - SLACK, lines: pass.lines, floor: pass.floor }) };
+    });
+    for (let open = searches; open.length > 0; open = open.filter(({ search }) => search.next > 0)) {
+        for (const { node, search } of open) set(node, "size", `${search.next / rootSize}rem`);
+        const now = open.map(({ node, tall }) => ({ lines: Math.round(node.scrollHeight / tall), over: node.scrollWidth - node.clientWidth }));
+        open.forEach(({ pass, search }, i) => search.report(now[i].lines <= pass.lines, now[i].over));
+    }
+    for (const { pass, node, search } of searches) {
+        node.removeAttribute("data-fit-lines");
+        set(node, "size", `${search.size / rootSize}rem`);
+        // As on one line: lines of small text as far apart as large ones only where the app's number of lines holds.
+        set(node, "leading", (search.whole && pass.keptLine) || pass.leading);
+        // The full size it is.
+        if (search.size >= pass.measured[0].size) node.removeAttribute("data-fitted");
+    }
 }
 
 /**
@@ -334,16 +519,33 @@ function resizes({ type, target, attributeName, oldValue }: MutationRecord, node
 }
 
 /** The attachment. Nothing happens on the server or without `ResizeObserver`: the text keeps its full size. */
-export const fitText = (node: HTMLElement) => attach(node, false);
-const fitTextKeepLine = (node: HTMLElement) => attach(node, true);
+export const fitText = (node: HTMLElement) => attach(node, false, "", 1);
+const fitTextKeepLine = (node: HTMLElement) => attach(node, true, "", 1);
+
+/** The attachments for the choices with a `min` or `lines`. */
+const attachments = new Map<string, typeof fitText>();
+/** An app that computes its `min` would fill the map without end. Starting over costs each text one more fit. */
+const MOST_ATTACHMENTS = 100;
 
 /** The attachment for a `fit` prop: the same function for the same choice, so a new object with it in changes nothing. */
 export function fitAttachment(fit: boolean | FitOptions) {
     if (!fit) return undefined;
-    return typeof fit === "object" && fit.keepLineHeight ? fitTextKeepLine : fitText;
+    if (typeof fit !== "object") return fitText;
+    const keepLine = Boolean(fit.keepLineHeight);
+    const lines = lineCount(fit.lines);
+    const min = fit.min === undefined ? "" : String(fit.min).trim();
+    if (!min && lines === 1) return keepLine ? fitTextKeepLine : fitText;
+    const key = `${keepLine} ${lines} ${min}`;
+    let attachment = attachments.get(key);
+    if (!attachment) {
+        if (attachments.size >= MOST_ATTACHMENTS) attachments.clear();
+        attachment = (node) => attach(node, keepLine, min, lines);
+        attachments.set(key, attachment);
+    }
+    return attachment;
 }
 
-function attach(node: HTMLElement, keepLine: boolean): (() => void) | void {
+function attach(node: HTMLElement, keepLine: boolean, min: string, lines: number): (() => void) | void {
     if (typeof ResizeObserver === "undefined") return;
     if (!boxes) {
         boxes = new ResizeObserver(onBoxes);
@@ -354,6 +556,8 @@ function attach(node: HTMLElement, keepLine: boolean): (() => void) | void {
     const fit: Fit = {
         node,
         keepLine,
+        min,
+        lines,
         words: new MutationObserver((records) => {
             if (records.some((record) => resizes(record, node))) refit([fit]);
         }),

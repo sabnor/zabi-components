@@ -151,8 +151,10 @@ export interface HeadingProps extends Omit<HTMLAttributes<HTMLHeadingElement>, '
      * Steps the text down until it fits on one line, no lower than 0.75rem,
      * where it wraps. The size it has without `fit` is the largest. With
      * `{ keepLineHeight: true }` the line height does not shrink with it.
+     * `min` is another smallest size (a CSS length), `lines` the most lines
+     * the text may take before it gets smaller.
      */
-    fit?: boolean | { keepLineHeight?: boolean };
+    fit?: boolean | { min?: string; lines?: number; keepLineHeight?: boolean };
     class?: string;
     children?: Snippet;
 }

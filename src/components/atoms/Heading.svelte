@@ -10,7 +10,7 @@
     import { cn } from "../util/cn.js";
     import type { OnFillTone } from "../types/variants.js";
     import { displayVoice } from "../util/display-voice.js";
-    import { fitAttachment, fitTextClasses } from "../util/fit-text.js";
+    import { fitAttachment, fitClasses } from "../util/fit-text.js";
 
     /** Semantic heading level — also the default visual size. */
     type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
@@ -59,6 +59,17 @@
          * pass `truncate` or `line-clamp-*` in `class`. The server renders
          * the full size.
          *
+         * `fit={{ min: "1rem" }}` sets another smallest size, any CSS length
+         * above 0. In rem it grows with the text size of the browser; text
+         * under 0.75rem is hard to read for many. One that is larger than the
+         * text leaves the text as it is.
+         *
+         * `fit={{ lines: 2 }}` lets the text take up to that many lines: it
+         * gets the largest size at which it does, and at which no word has to
+         * be broken. Text that takes more lines at the smallest size wraps
+         * on, as on one line. It takes about ten measurements instead of two,
+         * so prefer plain `fit` in a list of hundreds.
+         *
          * Put an icon beside it in a flex parent rather than making this the
          * flex box: with `flex` or `grid` in `class`, or a `::before` of your
          * own, a box that is as wide as its text may stay small when its
@@ -70,8 +81,9 @@
          * text in its parent where the room is taller, or pass
          * `fit={{ keepLineHeight: true }}`. The line height then stays what
          * it is at the full size while the text is on one line, so a name
-         * keeps its row's height and its place in it. Text that wraps at the
-         * smallest size gets the smaller line height. It needs a set line
+         * keeps its row's height and its place in it. With `lines` it stays
+         * so while the text takes at most that many. Text that wraps past
+         * that at the smallest size gets the smaller line height. It needs a set line
          * height, as every size here has: `leading-[normal]` in `class` still
          * shrinks with the text.
          *
@@ -84,7 +96,7 @@
          * so an animation can set one in every frame; do not size the text by
          * one there.
          */
-        fit?: boolean | { keepLineHeight?: boolean };
+        fit?: boolean | { min?: string; lines?: number; keepLineHeight?: boolean };
         class?: string;
         children?: Snippet;
     };
@@ -154,14 +166,14 @@
         (fluid ? fluidDisplaySizeClasses[visualSize] : undefined) ?? displaySizeClasses[visualSize] ?? displaySizeClasses[6],
     );
 
-    const fitClasses = $derived(fit ? `${fitTextClasses} ` : "");
+    const fitPart = $derived(fit ? `${fitClasses(fit)} ` : "");
 
     const headingClasses = $derived(
         variant === "display"
             ? cn(
-                  `${toneClasses[tone] ?? toneClasses.headline} font-display text-balance ${displayVoice} ${displaySize} ${fitClasses}${className}`,
+                  `${toneClasses[tone] ?? toneClasses.headline} font-display text-balance ${displayVoice} ${displaySize} ${fitPart}${className}`,
               )
-            : cn(`${toneClasses[tone] ?? toneClasses.headline} ${sizeClasses[visualSize] ?? sizeClasses[6]} ${fitClasses}${className}`),
+            : cn(`${toneClasses[tone] ?? toneClasses.headline} ${sizeClasses[visualSize] ?? sizeClasses[6]} ${fitPart}${className}`),
     );
 </script>
 
