@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Button, Card, Dropdown, Input } from "../../../components/index.js";
+    import { Button, Card, Dropdown, Input, Select } from "../../../components/index.js";
 
     let card = $state(0);
     let inner = $state(0);
@@ -27,6 +27,7 @@
         <Button onclick={() => (inner += 1)}>Save</Button>
         <Input label="Name" />
         <label><input type="checkbox" onchange={() => (inner += 1)} /> Follow</label>
+        <Select label="Town" searchable options={["Lund", "Malmö", "Ystad"].map((name) => ({ value: name, label: name }))} />
         <span {@attach shadow}></span>
         <Dropdown bind:open={menu} options={[{ value: "a", label: "Archive" }]} onoptionclick={() => (inner += 1)}>
             {#snippet trigger(props)}<Button variant="outline" onclick={() => (menu = !menu)} {...props}>Menu</Button>{/snippet}

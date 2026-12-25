@@ -11,7 +11,7 @@ Textarea that passes `size="sm"` or `size="lg"`, which did nothing in 9, is draw
 [Textarea](#textarea-size-changes-the-field)), and a few components look different with no prop changed (see
 [What looks different](#what-looks-different)).
 
-Six changes were not deprecated in 9.x first:
+Seven changes were not deprecated in 9.x first:
 
 | Change | When you can do it |
 |---|---|
@@ -21,6 +21,7 @@ Six changes were not deprecated in 9.x first:
 | Textarea `size` changes the field ([Textarea](#textarea-size-changes-the-field)) | on 9.2.0: remove `size` where you want the old look |
 | SortableList reads what `onreorder` returns ([SortableList](#sortablelist-reads-what-onreorder-returns)) | on 9.2.0: look at each handler |
 | `--color-action-secondary-text` has no default value ([the token](#--color-action-secondary-text-has-no-default-value)) | on 9.2.0: give your own use of it a fallback |
+| A press on a control inside a Card with `onclick` does not run the card ([Card](#card-a-control-inside-keeps-its-press)) | on 9.2.0: make a button without a handler plain text |
 
 What can break without a prop being renamed is a test or a stylesheet of your own that finds a component by its
 role or its accessible name: see [Markup and accessible names](#markup-and-accessible-names). The codemod cannot
@@ -423,6 +424,33 @@ The token now colours the label on the secondary fill, and is unset until a them
 give it a fallback: `var(--color-action-secondary-text, var(--color-headline))`. Tailwind no longer generates the
 class `text-action-secondary-text`; use `text-headline`, or `text-(color:--color-action-secondary-text,var(--color-headline))`
 to follow the token. If your theme sets it already, look at your secondary buttons: nothing read it before.
+
+### Card: a control inside keeps its press
+
+In 9 a click on a button, a link or a field inside a Card with `onclick` ran the card too. Now it is the control's
+alone, and so are Enter and Space on it. Look for a button that has no handler and left the press to the card:
+
+```svelte
+<!-- 9: the card opens. 10: the button does nothing -->
+<Card onclick={open}>
+    <p>The Anchor</p>
+    <Button variant="text">Read more</Button>
+</Card>
+
+<!-- Works in both: the card is the control, and the words are plain text -->
+<Card onclick={open} aria-label="Read more about The Anchor">
+    <p>The Anchor</p>
+    <p class="text-link">Read more</p>
+</Card>
+
+<!-- 10: the button has the handler, and the card is a plain container -->
+<Card>
+    <p>The Anchor</p>
+    <Button variant="text" onclick={open}>Read more</Button>
+</Card>
+```
+
+A handler on the inner button that called `stopPropagation()` to keep the card from running no longer needs to.
 
 ### What looks different
 

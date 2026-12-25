@@ -61,12 +61,14 @@ strings (G13), the
 `checkboxGroup` strings (G16), the `commandPalette` and `copyButton`
 strings, and `sortableList.refused`. Every renamed prop has a replacement that already works in
 9.2.0, so an app can move to the new names on 9.2.0 first and upgrade afterwards.
-Six changes were not deprecated in 9.x first: SlideUp reports its own close through `onclose` in place of
+Seven changes were not deprecated in 9.x first: SlideUp reports its own close through `onclose` in place of
 `onclick`, Modal and SlideUp are rendered in `document.body` by default, the seven sign-out and theme props of the
 sidebar are removed, Textarea `size` changes the field, SortableList reads what `onreorder`
-returns, and `--color-action-secondary-text` has no default value. The first two have no 9.2.0 step: 9.2.0 has no
+returns, `--color-action-secondary-text` has no default value, and a press on a control inside a Card with `onclick`
+does not run the card. The first two have no 9.2.0 step: 9.2.0 has no
 `onclose` and no `portal` on SlideUp, so they are done after the upgrade. The others can be done on 9.2.0, by
-removing the props, by checking what the handler returns and by giving your own use of the token a fallback. All six are under Breaking, and the two about overlays are made now so that every overlay has
+removing the props, by checking what the handler returns, by giving your own use of the token a fallback and by making a button without
+a handler plain text. All seven are under Breaking, and the two about overlays are made now so that every overlay has
 one contract for the whole of 10.x.
 `svelte-check` reports each old name still passed to a component in typed code. From untyped code, a dev build
 warns once for each component and name, with the name to use:
@@ -308,6 +310,15 @@ removed with the rest, and `ButtonProps.variant` is `ButtonVariant`, as on the c
 Was: the return value was ignored. Is: `false`, a promise that resolves to `false`, a promise that rejects and an
 error thrown in the handler all undo the move. A handler that returned one of these without meaning it, such as
 `onreorder={() => (dirty = false)}`, needs braces around its body: `onreorder={() => { dirty = false; }}`.
+
+#### Card: a press on a control inside a card with `onclick` is the control's alone
+
+Was: a click on a button, a link or a field inside the card ran the card's `onclick` as well, and Enter or Space on
+it ran the card and never the control. Is: the control gets the click and the key, and the card gets neither. The same
+goes for a label that has a control and for what a control opens, such as a menu.
+
+- A button without a handler, such as a "Read more" that left the press to the card, now does nothing. Give it the
+  handler, or make it plain text: a press on plain content still runs the card.
 
 #### `--color-action-secondary-text` colours the label, and has no value until it is set
 

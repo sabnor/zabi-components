@@ -19,7 +19,8 @@
          * Makes the whole card a control (`role="button"`, a Tab stop, Enter
          * and Space) for content that is only read. It must not hold a link, a
          * button or a field (see `href` for a card with actions). A press
-         * on one that is there all the same is that control's alone.
+         * on one that is there all the same is that control's alone, also when
+         * the control has no handler of its own.
          */
         onclick?: (event: MouseEvent) => void | Promise<void>;
         size?: SizeVariant;

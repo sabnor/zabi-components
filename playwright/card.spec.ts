@@ -32,6 +32,16 @@ test("a press or a key on a control inside is that control's alone", async ({ pa
     await counts(page, 0, 7);
 });
 
+test("a press on the padding of an open list is the list's", async ({ page }) => {
+    await page.getByTestId("card").getByRole("combobox", { name: "Town" }).click();
+    const panel = page.locator("[data-float-layer] > *").first();
+    await expect(panel).toBeVisible();
+    const box = (await panel.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height - 3);
+    await page.mouse.click(box.x + 3, box.y + box.height / 2);
+    await counts(page, 0, 0);
+});
+
 test("the card itself answers a press on its content, and Enter and Space", async ({ page }) => {
     await page.getByTestId("text").click();
     await page.getByTestId("card").focus();

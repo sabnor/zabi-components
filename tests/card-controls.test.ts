@@ -9,7 +9,7 @@ afterEach(cleanup);
 const CONTROLS = ["button", "library-button", "link", "label", "input", "select", "textarea", "summary", "switch", "disabled-link", "editable"];
 
 describe("a control inside a Card with onclick", () => {
-    it.each([...CONTROLS, "in-button", "in-editable", "removes-itself"])("a click on it is its own: %s", async (id) => {
+    it.each([...CONTROLS, "in-button", "in-editable", "removes-itself", "in-popup"])("a click on it is its own: %s", async (id) => {
         const oncard = vi.fn();
         render(CardControlsHarness, { props: { oncard } });
         await fireEvent.click(screen.getByTestId(id));
@@ -51,6 +51,13 @@ describe("a control inside a Card with onclick", () => {
         expect(oncard).not.toHaveBeenCalled();
     });
 
+    it("the padding of an open popup", async () => {
+        const oncard = vi.fn();
+        render(CardControlsHarness, { props: { oncard } });
+        await fireEvent.click(document.querySelector("[data-float-layer] > *")!);
+        expect(oncard).not.toHaveBeenCalled();
+    });
+
     it("what is drawn in the body, and a sheet drawn in place with its backdrop", async () => {
         const oncard = vi.fn();
         render(CardControlsHarness, { props: { oncard, sheet: true } });
@@ -62,7 +69,7 @@ describe("a control inside a Card with onclick", () => {
 });
 
 describe("the rest of a Card with onclick", () => {
-    it.each(["card", "text", "strong", "placeholder", "detail", "not-editable"])("a click on plain content runs it: %s", async (id) => {
+    it.each(["card", "text", "strong", "placeholder", "detail", "not-editable", "caption"])("a click on plain content runs it: %s", async (id) => {
         const oncard = vi.fn();
         render(CardControlsHarness, { props: { oncard } });
         await fireEvent.click(screen.getByTestId(id));

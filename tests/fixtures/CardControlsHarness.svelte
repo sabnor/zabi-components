@@ -1,6 +1,7 @@
 <script lang="ts">
     import Button from "../../src/components/atoms/Button.svelte";
     import Card from "../../src/components/atoms/Card.svelte";
+    import Dropdown from "../../src/components/molecules/Dropdown.svelte";
     import SlideUp from "../../src/components/molecules/SlideUp.svelte";
     import { portal } from "../../src/components/util/portal";
 
@@ -30,6 +31,11 @@
     <Button data-testid="library-button" onclick={oninner}>Save</Button>
     <a data-testid="link" href="#x">Link</a>
     <label data-testid="label">Name <input data-testid="input" /></label>
+    <label data-testid="caption">Status</label>
+    <Dropdown open options={[{ value: "a", label: "Archive" }]}>
+        {#snippet header()}<p data-testid="in-popup">Text over the menu</p>{/snippet}
+        {#snippet trigger(aria)}<button {...aria}>Menu</button>{/snippet}
+    </Dropdown>
     <select data-testid="select"><option>One</option></select>
     <textarea data-testid="textarea"></textarea>
     <details><summary data-testid="summary">More</summary><p data-testid="detail">Text</p></details>
