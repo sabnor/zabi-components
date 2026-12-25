@@ -19,7 +19,7 @@ const optionVisual = createRawSnippet((option: () => { value: string }) => ({
     render: () => `<i data-visual="${option().value}"></i>`,
 }));
 
-describe("RadioGroup appearance=tile (cms-admin 16)", () => {
+describe("RadioGroup appearance=tile (gap 16)", () => {
     it("renders five radios named by their label, with the picture hidden", () => {
         const { container } = render(RadioGroup, {
             props: { legend: "Shape", options, appearance: "tile", optionVisual },

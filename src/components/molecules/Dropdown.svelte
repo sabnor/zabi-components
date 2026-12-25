@@ -83,6 +83,8 @@
         /** @deprecated Use `aria-label`. Removed in the next major. */
         ariaLabel?: string;
         /** Id of an element that names the list; wins over `ariaLabel` for the pop-over list. */
+        "aria-labelledby"?: string;
+        /** @deprecated Use `aria-labelledby`. Removed in the next major. */
         ariaLabelledby?: string;
         /** `listbox` for Select-style; `menu` for actions. */
         menuRole?: 'menu' | 'listbox';
@@ -118,7 +120,8 @@
         sheetCollapseLabel: sheetCollapseLabelGiven,
         ariaLabel: ariaLabelGiven,
         "aria-label": ariaLabelAttr,
-        ariaLabelledby = undefined,
+        ariaLabelledby: ariaLabelledbyGiven = undefined,
+        "aria-labelledby": ariaLabelledbyAttr,
         menuRole = 'menu',
         selectedValue = null,
         options = [],
@@ -133,6 +136,7 @@
     // `aria-label` is the name going forward; `ariaLabel` is the older prop the code below reads.
     // An empty name is no name: it falls through to the next, and last to the default.
     const ariaLabel = $derived(ariaLabelAttr || ariaLabelGiven || 'Menu');
+    const ariaLabelledby = $derived(ariaLabelledbyAttr || ariaLabelledbyGiven);
 
     // The lowercase names are the props going forward; the code below reads the older ones.
     const onOptionClick = $derived(onoptionclick ?? onOptionClickDeprecated);

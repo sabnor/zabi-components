@@ -379,7 +379,7 @@ describe("MapView: no worker is library-error (Z-139)", () => {
 
     it("says in the doc comment what a built app passes as load", () => {
         const source = readFileSync(join(__dirname, "../src/components/molecules/MapView.svelte"), "utf8");
-        expect(source).toContain('import("maplibre-gl/dist/maplibre-gl-worker.mjs?url")');
+        expect(source).toContain('import("maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url")');
         expect(source).toContain("setWorkerUrl(worker.default)");
     });
 });

@@ -183,7 +183,7 @@ describe("PickerField appearance", () => {
     });
 
     it("drops the field edge and fill as a row, with a hover and pressed fill", () => {
-        render(PickerField, { props: { appearance: "row", "aria-label": "Project", value: "Quizrundan" } });
+        render(PickerField, { props: { appearance: "row", "aria-label": "Project", value: "Quiz Night" } });
         const button = screen.getByRole("button", { name: "Project" });
         const list = classes(button);
         expect(list).toEqual(expect.arrayContaining(["border-transparent", "hover:bg-surface-hover", "active:bg-surface-active", "w-full"]));

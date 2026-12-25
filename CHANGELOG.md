@@ -12,6 +12,8 @@ Whenever token or CSS import API surface changes, include:
 
 ## [Unreleased]
 
+## [9.2.0] - 2026-12-22
+
 Fixes and additions from a review of 9.1.0. No `exports` path, prop, variant, string key or token is removed or
 renamed. Some props gain a new name and keep the old one as a deprecated alias; some English defaults are reworded.
 
@@ -51,6 +53,8 @@ renamed. Some props gain a new name and keep the old one as a deprecated alias; 
 
 ### Fixed
 
+- **MapView, documentation.** The example loads the MapLibre worker with `?worker&url`, not `?url`. With `?url` a built
+  app finds no complete worker on MapLibre 6.0 to 6.12, and the map does not load. Change it if you copied the example.
 - **Reduced motion.** 33 transitions in components had a literal duration (`duration-150`, `duration-200`). 12 of
   them had no reduced-motion class either and kept running under `prefers-reduced-motion`, which works by setting
   the duration tokens to zero: the press dip of Checkbox and Radio, the chevron of a toast, RadioGroup's tiles,
@@ -113,6 +117,8 @@ Each keeps working until the next major.
 
 - `isOpen` on the eight components above: use `open`.
 - `ariaLabel` on the nine components above: use `aria-label`.
+- `ariaLabelledby` on Dropdown: use `aria-labelledby`, which now names the pop-over list where it used to land on
+  the wrapper `<div>`.
 - The camelCase callbacks listed above (`onLogout`, `onSelect`, `onClose`, `onOptionClick` and the rest): use the
   lowercase names.
 
@@ -389,7 +395,7 @@ CSS size, raw / gzip -9: `zabi-components.css` 368,211 / 41,486 (+6.5 KB / +0.4 
 
 ## [9.1.0-alpha.13] - 2026-11-23
 
-For the gaps reported by music-bingo, cms-admin and projectsunshine, and the first components for Företagsadmin
+For the gaps reported by three apps, and the first components for a fourth
 (ZB-01, ZB-02, ZB-17). Every new prop and export is optional; nothing removed or renamed.
 Run: `npm run check`, the vitest suite (4,125; one of five runs had 2 failures that were not captured, the other four
 passed), the theme output tests, `npm run build:lib`, `npm pack --dry-run`, Playwright in Chromium (1,495 of 1,497; the
@@ -418,7 +424,7 @@ CSS size, raw / gzip -9: `zabi-components.css` 361,697 / 41,047 (+1.0 KB / +0.1 
 
 ## [9.1.0-alpha.12] - 2026-11-11
 
-A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.11, for music-bingo's gaps list (D336).
+A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.11, for one app's gaps list (D336).
 Every new prop, role and custom property is optional and defaults to today's look; nothing removed or renamed.
 Run: `npm run check`, the whole vitest suite once, the theme output tests (snapshot refreshed for the additive rules),
 `npm run build:lib`, `npm pack`. Not run: Playwright, a QA pass; nothing in it has been rendered in a browser.
@@ -457,8 +463,8 @@ CSS size, raw / gzip -9: `zabi-components.css` 360,678 / 40,962 (+5.6 KB / +0.7 
 
 ## [9.1.0-alpha.11] - 2026-11-06
 
-A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.10, for cms-admin's rows 33-37 (their
-alpha.9 findings) and projectsunshine's note on gap 27 (`Button` `background`). Every new option, key and export is optional; nothing removed or renamed; `createTheme` `css` and
+A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.10, for an admin app's rows 33-37 (their
+alpha.9 findings) and another app's note on gap 27 (`Button` `background`). Every new option, key and export is optional; nothing removed or renamed; `createTheme` `css` and
 `tokens` for every existing input are byte-identical (the result gains a `labels` key). Contrast thresholds now compare
 exact ratios; no checked output moved. Run: `npm run check`, the whole vitest suite in six shards, the theme output
 tests, the library contrast guard, `npm run build:lib`, `npm pack`. Not run: Playwright, a QA pass; nothing in it has
@@ -471,31 +477,31 @@ CSS size of this build, raw / gzip -9 (`npm run size:css`): unchanged from alpha
 
 - `Button` `backgroundClass` (classes on the box that holds `background`, the button's direct child, so a
   blend mode blends with the fill and a hover reveal written against the button works) and `backgroundWhileLoading` (keep the layer while `loading`; never
-  while `disabled`). Default output unchanged (projectsunshine on cms-admin 27; D335).
+  while `disabled`). Default output unchanged (a note on gap 27; D335).
 
 - `createTheme` returns `labels`: `{ light: { brand, accent? }, dark: { brand, accent? } }`, the resolved `--color-on-brand`
   (and `--color-on-accent` when an `accent` is given) of each mode as lowercase `#rrggbb`, computed from the generated
   tokens after everything is settled. Always present, also without `pin` and with `check: false`. `tokens` still point at
-  the ramp (`var(--zabi-brand-950)`); nothing in `css` or `tokens` moved (cms-admin 33; D331).
+  the ramp (`var(--zabi-brand-950)`); nothing in `css` or `tokens` moved (gap 33; D331).
 - `pin.dark: 'fill'` (CLI `--pin-dark fill`): dark takes only the fill, `--color-action-primary`, `-hover` and `-active`
   (`--color-accent*` for the accent), with light's values, when the fill reaches 3:1 on dark's page and card, and
   checks nothing else; the primary tints, focus ring, link and accent text stay as dark has them. Under 3:1 dark keeps
   the ramp and `dark.failed` names the pairs. The dark label is the light one if it reaches 4.5:1 on the three fills,
   otherwise the other candidate. `brandContrast` and `accessibleBrand` take `dark: 'fill'` for the same answer. The
   control veil is still settled for contrast and may flip in dark. `'auto'`, `'force'` and `'ramp'` are unchanged
-  (cms-admin 35; D332).
+  (gap 35; D332).
 
 ### Changed
 
 - `createTheme` resolves each token once per contrast check: about 3x faster with `pin` (65 to 22 ms per theme here),
   plain brands 14 to 5 ms. Output is byte-identical (1,248 results over 156 colours and 8 option sets compared with
   alpha.10's). THEMING.md "Per request" now says to call `brandContrast` (under 1 ms) while a colour is dragged and
-  build the theme on commit (cms-admin 36; D333).
+  build the theme on commit (gap 36; D333).
 
 ### Documentation
 
 - THEMING.md "A themed subtree": a pinned theme in a `.zabi-theme-scope` goes inline on the scope, `tokens` in light
-  and `{ ...tokens, ...darkTokens }` in dark, with an example (cms-admin 34; D334).
+  and `{ ...tokens, ...darkTokens }` in dark, with an example (gap 34; D334).
 
 ### Fixed
 
@@ -507,12 +513,12 @@ CSS size of this build, raw / gzip -9 (`npm run size:css`): unchanged from alpha
   decimals for display, and `meetsAA` takes an exact ratio. `brandContrast().ratios` shows a ratio below its threshold
   floored too, so it never reads 4.5 while `passes` is false. Nothing removed or renamed. No output moved: the `createTheme` snapshot, `accessibleBrand` for the colours checked (#128978, #06b6d4,
   #f5c400, #16a34a, #1f6feb) and the library's own contrast guard are unchanged. Only a borderline ratio just under a
-  threshold, which rounding used to let through, now fails (cms-admin 37; D330).
+  threshold, which rounding used to let through, now fails (gap 37; D330).
 
 ## [9.1.0-alpha.10] - 2026-11-06
 
-A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.9, for cms-admin's rows 25-30 and 32 and
-projectsunshine's note on #128978 states. Every new prop, option and export is optional; nothing removed or renamed;
+A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.9, for an admin app's rows 25-30 and 32 and
+another app's note on button states. Every new prop, option and export is optional; nothing removed or renamed;
 `createTheme` output for every existing input is byte-identical. One visible change: a required `Input` or `Textarea`
 with its own label shows an asterisk. Run: `npm run check`, the whole vitest suite in six shards, the theme output
 tests, `npm run build:lib`, `npm pack`. Not run: Playwright, a QA pass; nothing in it has been rendered in a browser.
@@ -527,37 +533,37 @@ CSS size of this build, raw / gzip -9 (`npm run size:css`): `zabi-components.css
   states and their direction, the ratios of the label on fill, hover and pressed and of the fill on page and card,
   pass or fail, and whether dark takes the colour), and `accessibleBrand(hex, { ramp?, modes? })` returns the nearest
   fill of the same OKLCH hue that passes, with the same report. `#128978` gives `#088574`. Both run the same state and
-  label code as `pin` (cms-admin 32, D321, D323).
+  label code as `pin` (gap 32, D321, D323).
 - `createTheme({ pin: { brand: 'nearest-aa' } })` pins `accessibleBrand(brand).hex`; `pinned.brand` then carries
   `requested` and `adjusted`. CLI: `--pin-nearest-aa` (implies `--pin`); no existing flag changed. Output for every
-  existing input is byte-identical (cms-admin 32, D322).
+  existing input is byte-identical (gap 32, D322).
 - `ColorPicker` `oncommit(value)`: once per committed change, the colour as lowercase `#rrggbb` (or `""` when
   cleared), on blur or Enter, closing the panel, the end of a drag and a key step; never for a half-typed value.
-  `onchange(event)` is unchanged (cms-admin 25, D324).
+  `onchange(event)` is unchanged (gap 25, D324).
 - `Button` `background` snippet: a layer under the label and over the fill (a texture or image), `aria-hidden`, not
-  drawn while disabled or loading. Without it the button renders as before (cms-admin 27, D326).
+  drawn while disabled or loading. Without it the button renders as before (gap 27, D326).
 - `Heading` `fluid` (with `variant="display"`): levels 1-3 grow smoothly from the phone step to the desktop step
   between 24rem and 64rem wide. Heading weights read `--zabi-heading-font-weight` (fallback 700 for levels 1-2, 600
   for 3-6), one knob for every level; the class is now `font-[weight:…]` and computes as before. `Heading` and `Text`
-  forward `{@attach}` (documented; wrap a `use:` action with `fromAction`) (cms-admin 26, D325).
+  forward `{@attach}` (documented; wrap a `use:` action with `fromAction`) (gap 26, D325).
 - `Icon` atom: an icon component on zabi's scale, `xs` 12, `sm` 16, `md` 20 (default), `lg` 24px or `inherit` (1em);
-  decorative unless `label`, then `role="img"` (cms-admin 30, D329).
+  decorative unless `label`, then `role="img"` (gap 30, D329).
 
 ### Changed
 
 - `Input` and `Textarea` show an asterisk after their own label when `required`, drawn by the label's `::after` with
   empty alternative text, so the label's text and the field's name are unchanged. `DateField` and `TimeField` show it
-  too (cms-admin 28, D327).
+  too (gap 28, D327).
 
 ### Fixed
 
 - Docs: `Checkbox` and `Radio` `labelContent` names the control on its own (it is inside the one `<label>`); the
-  JSDoc and catalog no longer ask for `label` with the same words. Tested with a link inside (cms-admin 29, D328).
+  JSDoc and catalog no longer ask for `label` with the same words. Tested with a link inside (gap 29, D328).
 
 ## [9.1.0-alpha.9] - 2026-11-06
 
-A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.8, for cms-admin's rows 13-24 (per-project
-design controls and the projectsunshine site) and row 31. Every new prop, option and export is optional; nothing
+A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.8, for an admin app's rows 13-24 (per-project
+design controls and a site built with them) and row 31. Every new prop, option and export is optional; nothing
 removed or renamed. One behaviour change as a fix: inside `.on-fill` the primary fill is no longer inverted (opt back
 in with `on-fill-invert`). Run: `npm run check`, the whole vitest suite in six shards, the theme output tests,
 `npm run build:lib`, `npm pack`. Not run: Playwright, a QA pass; nothing in it has been rendered in a browser.
@@ -572,49 +578,49 @@ CSS size of this build, raw / gzip -9 (`npm run size:css`): `zabi-components.css
   above its label, for a choice that is easier to see than to read (five button shapes, say). The same native
   radios, name, arrow keys and roving focus as the list; the picture is `aria-hidden` and the label stays the name.
   The chosen tile has a 2px edge with no change in size; `chosenRing` does not apply to tiles. `optionVisual` also
-  works in the list, between the radio and the label. Default `"list"`, unchanged (cms-admin 16, D313).
+  works in the list, between the radio and the label. Default `"list"`, unchanged (gap 16, D313).
 - `.zabi-theme-scope`: a class that re-declares every theme role holding a `var()` on its element, so a subtree
   takes the brand set on it (`--zabi-brand-50` … `950` inline) and, with `data-theme="dark" | "light" | "auto"` (or
   `.dark`) on the same element, its own mode inside a page of the other one. Without an attribute it follows the
   page. Generated from the theme's own token maps; the light half ships in `theme`, `theme-only`, `colors` and `css`,
   the dark half in the dark files, `colors` and `css`. A role the app (or a `createTheme` file) sets as a plain value
-  on `:root` is replaced inside the scope; set it on the scope (cms-admin 13, D310).
+  on `:root` is replaced inside the scope; set it on the scope (gap 13, D310).
 - `zabi-components/color` (also named exports of `zabi-components/create-theme`): `generateBrandRamp(hex)`, the exact
   50-950 ramp `createTheme` writes for `brand`; `closestStep(hex, ramp)`; `getContrastRatio(a, b)`; `readableOn(fill)`,
   the label rule the theme uses (white at 4.5:1, else near-black); `meetsAA(ratio, 'text' | 'ui')`. No theme data in
-  it (cms-admin 14, 31, D311).
+  it (gap 14, 31, D311).
 - `createTheme` options, all optional, output unchanged without them: `check: false` skips the final contrast pass
-  (about a fifth of the time; memoise on the options for per-request use, documented) (cms-admin 18, D315);
-  `brandRamp`, all 11 steps used as given, `brand` then optional (defaults to step 600) (cms-admin 19, D316);
+  (about a fifth of the time; memoise on the options for per-request use, documented) (gap 18, D315);
+  `brandRamp`, all 11 steps used as given, `brand` then optional (defaults to step 600) (gap 19, D316);
   `pin: { brand: true, dark: 'auto' | 'force' | 'ramp' }`, and the CLI's `--pin-dark`: `force` pins dark even where
-  pairs fail and lists them in `warnings` and `pinned.brand.dark.failed` (cms-admin 20, D317).
+  pairs fail and lists them in `warnings` and `pinned.brand.dark.failed` (gap 20, D317).
 - `on-fill-invert`, beside `on-fill`, inverts the primary family in the block as 9.0.0 did; `--zabi-fill` (the
-  block's fill, the inverted button's label) is documented (cms-admin 24, D320).
+  block's fill, the inverted button's label) is documented (gap 24, D320).
 
 ### Changed
 
 - `@lucide/svelte` dependency range widened from `^0.544.0` to `>=0.544.0 <1.0.0`, so an app on a later 0.x (0.575)
-  gets one copy instead of two (cms-admin 23, D319).
+  gets one copy instead of two (gap 23, D319).
 
 ### Fixed
 
 - Inside `.on-fill` a primary Button and a solid brand Badge keep their own fill and label again, as THEMING.md
   said; since 9.0.0 they were inverted to the block's label colour. A Rating star there keeps its own colour too.
   `class="on-fill on-fill-invert"` gives the 9.0.0 look. `.on-brand` and `.on-accent` are unchanged. The guide's
-  tables on what each block does to the primary, accent and star are corrected (cms-admin 24, D320).
+  tables on what each block does to the primary, accent and star are corrected (gap 24, D320).
 
 ### Docs
 
 - THEMING.md: a recommended button-shape scale for `--zabi-button-radius` (0, 0.25rem, 0.5rem, 0.75rem, 9999px) and
-  `--zabi-button-font-weight`, settable per project on any ancestor (cms-admin 15, D312).
+  `--zabi-button-font-weight`, settable per project on any ancestor (gap 15, D312).
 - THEME.md pitfalls: an app's own Tailwind `brand-*` palette collides with zabi's semantic `--color-brand-*` steps,
-  which mirror in dark; name it differently and set `--zabi-brand-*` at run time (cms-admin 17, D314). `.font-button`,
+  which mirror in dark; name it differently and set `--zabi-brand-*` at run time (gap 17, D314). `.font-button`,
   `.font-button-strong` and `.rounded-button` are zabi's and set only weight and radius through custom properties
-  (cms-admin 22, D318).
+  (gap 22, D318).
 
 ## [9.1.0-alpha.8] - 2026-11-06
 
-A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.7, for cms-admin's gaps from its move off
+A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.7, for an admin app's gaps from its move off
 8.0.0. Every new prop is optional; nothing removed or renamed. Two behaviour changes as fixes: the prebuilt
 `zabi-components/css` lowers its plain utilities and its zabi-only tokens to specificity 0, and `AppNavigation` with
 more than five destinations shows "More" on a phone. Run: `npm run check`, the whole vitest suite in six shards, the
@@ -631,40 +637,40 @@ CSS size of this build, raw / gzip -9 (`npm run size:css`): `zabi-components.css
   "More" tab that opens the rest as links in a bottom sheet. "More" is marked while the page is one of the rest and
   carries the sum of their counts; the rail and the sidebar list every destination. With five or fewer the output
   is unchanged. The word comes from `strings` or `ZabiStringsProvider` (`appNavigation.more`). `BottomTabBar` takes
-  the trailing button as `more` (cms-admin 4, D303).
+  the trailing button as `more` (gap 4, D303).
 - `AppNavigation` `collapsed`, bindable: the desktop sidebar is drawn as the rail, at once, with no width
-  animation; `header` and `footer` are told `placement: "rail"`. The app owns the toggle (cms-admin 8, D304).
+  animation; `header` and `footer` are told `placement: "rail"`. The app owns the toggle (gap 8, D304).
 
 - `PickerField` `appearance`: `"field"` (default, unchanged) or `"row"`, the same control drawn as a navigation row
   for a sidebar's project or account switcher: no edge, fill or shadow at rest, the hover and pressed fills, full
-  width, the chevron kept. A status still colours its edge and shows its message (cms-admin 11, D308).
+  width, the chevron kept. A status still colours its edge and shows its message (gap 11, D308).
 
 - Bars take `--zabi-bar-fill` and `--zabi-bar-edge`, set on the bar or an ancestor: the fill at rest and a hairline
   that then shows at rest too; scrolled under, the glass stays and only the edge follows. `bg-*` and `border-*`
-  classes on a bar still do not change its surface (cms-admin 10, D307).
-- `npm run size:css` prints the raw and gzip size of every built stylesheet (cms-admin 3, D302).
+  classes on a bar still do not change its surface (gap 10, D307).
+- `npm run size:css` prints the raw and gzip size of every built stylesheet (gap 3, D302).
 
 ### Fixed
 
 - `zabi-components/css` imported after an app's own Tailwind no longer beats the app's variants. Its plain utilities
   are written as `:where(.hidden)`, `:where(.h-24)`, at specificity 0, so `hidden sm:inline` and `h-24 sm:h-32`
   in the app work again; the package's own variants keep their specificity. Its hand-written classes are still
-  unlayered in `css` (in the theme files they are in `@layer components` since alpha.5) (cms-admin 1, D300).
+  unlayered in `css` (in the theme files they are in `@layer components` since alpha.5) (gap 1, D300).
 - An app's own `@theme` or `:root` declaration of a zabi token, such as `--font-family-heading` or
   `--font-family-sans`, now wins over `zabi-components/css` imported after it: the compiled file declares its own
   tokens on `:where(:root, :host)`. Tokens that share a name with Tailwind's default theme (`--font-sans`,
   `--radius-lg`, `--color-red-500`) stay on `:root, :host`, so Tailwind's defaults in the app do not replace them
-  (cms-admin 2, D301).
+  (gap 2, D301).
 
 ### Docs
 
 - THEMING.md "Upgrading from 8.x": the font tokens and the `h1`–`h6` rule since 9.0, and the dark surface, card and
   field values that moved from 8.0.0 to 9.0.0, with `--color-surface-inset` as the recessed-on-card role
-  (cms-admin 2, 6; D301, D305).
+  (gap 2, 6; D301, D305).
 - docs/theme-imports.md: with Tailwind in the app and `theme-only` imported, drop `css`; it is a duplicate
-  (cms-admin 1, 3).
+  (gap 1, 3).
 - `CodeField` says what it is for: one-time and verification codes, a box per character; for a slug, an identifier
-  or source code use `Input` (cms-admin 12, D309).
+  or source code use `Input` (gap 12, D309).
 
 ## [9.1.0-alpha.7] - 2026-10-20
 
@@ -742,7 +748,7 @@ tests, the package build.
 
 ## [9.1.0-alpha.4] - 2026-10-19
 
-A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.3, for the Quizrundan gaps Z-156 to
+A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.3, for one app's gaps Z-156 to
 Z-160. Every new prop is optional and nothing is removed or renamed; the one change without a new prop is
 `PickerField`'s value, which now wraps (Z-156). Nothing in it has been rendered in a browser: type and design checks,
 unit tests in jsdom, the package build. Finished by an interactive session after the scheduled run was cut off.

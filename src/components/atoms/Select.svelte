@@ -534,7 +534,7 @@
         selectedValue={value}
         onoptionclick={handleOptionClick}
         aria-label={strings?.listLabel || label || (restProps["aria-label"] as string | undefined) || text.listLabel}
-        ariaLabelledby={strings?.listLabel || label ? undefined : (restProps["aria-labelledby"] as string | undefined)}
+        aria-labelledby={strings?.listLabel || label ? undefined : (restProps["aria-labelledby"] as string | undefined)}
         menuRole="listbox"
         fullWidth
         {topLayer}

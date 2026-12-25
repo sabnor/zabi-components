@@ -109,7 +109,7 @@
     />
 {:else if kind === "TopNavbar"}
     <TopNavbar
-        brand="Quizrundan"
+        brand="Quiz Night"
         ariaLabel={own}
         strings={words}
         {themeModes}
