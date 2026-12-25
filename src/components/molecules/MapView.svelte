@@ -539,6 +539,8 @@
 
     /** The list the map was last fitted to. */
     let fitted: string | null = null;
+    /** The list the map was made with: its opening view showed those. */
+    let madeWith = "";
     const hasLines = $derived(lines.some((line) => line.coordinates.length > 0));
 
     $effect(() => {
@@ -548,8 +550,9 @@
         if (!loaded) return;
         untrack(() => {
             if (signature !== fitted) {
-                // Moved before its first fit, in `onready` or by a finger: it stays there.
-                const leave = fitted === null && moved;
+                // Moved before its first fit, in `onready` or by a finger: it stays there,
+                // unless other points have come since it was made.
+                const leave = fitted === null && moved && signature === madeWith;
                 fitted = signature;
                 if (!leave) fit();
             } else if (firstLines && !placed) fit();
@@ -753,6 +756,7 @@
         const restored = !!center && zoom !== undefined;
         try {
             appliedStyle = style;
+            madeWith = pointsSignature(points);
             instance = new library.Map({
                 container: surface,
                 style,

@@ -717,6 +717,21 @@ describe("MapView: the first view drawn is the fit, and onpainted says when it i
         await waitFor(() => expect(map.jumps).toHaveLength(1));
     });
 
+    it("fits points that come before the map has loaded, moved or not; the ones it was made with stay as they were left", async () => {
+        const late = await mount({ points: [], lines: [] });
+        late.map.fire("wheel");
+        await late.rerender({ points });
+        late.map.fire("load");
+        await waitFor(() => expect(late.map.jumps).toHaveLength(1));
+        expect(late.map.center.lng).toBeCloseTo(18.1005);
+        late.unmount();
+        const same = await mount();
+        same.map.fire("wheel");
+        same.map.fire("load");
+        await tick();
+        expect(same.map.jumps).toEqual([]);
+    });
+
     it("leaves the app's own jump in onready, with markers and with lines", async () => {
         const onready = (map: unknown) => (map as FakeMap).jumpTo({ center: [5, 6], zoom: 4 });
         for (const props of [{}, { points: [], lines: [line("a", [10, 50], [12, 51])] }]) {
