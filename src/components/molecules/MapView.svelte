@@ -157,7 +157,9 @@
          * data and paint change. Without it, no line.
          *
          * The opening view shows them all, with the markers. A later change
-         * of the lines does not move the map; call `fit()` for that. A line
+         * of the lines does not move the map; call `fit()` for that. One
+         * exception: a map that opened with no markers and no lines is fitted
+         * to the first lines it gets, unless it has been moved before. A line
          * over the date line goes on past 180 (`[178, 0]`, `[182, 0]`), as
          * MapLibre draws it.
          */
@@ -349,7 +351,7 @@
         if (!map || !host) return;
         const inside =
             marker.x >= 0 && marker.y >= 0 && marker.x <= host.clientWidth && marker.y <= host.clientHeight;
-        if (!inside) map.jumpTo({ center: map.unproject([marker.x, marker.y]) });
+        if (!inside) jump(map, { center: map.unproject([marker.x, marker.y]) });
     }
 
     function handleMarkerBlur(event: FocusEvent) {
@@ -411,6 +413,58 @@
 
     // --- Moving ----------------------------------------------------------------
 
+    /** The map stands somewhere on purpose: fitted, or put there by the page or a person. */
+    let placed = false;
+    /** Someone other than this component has moved it. */
+    let moved = false;
+    /** This component is moving it now. */
+    let own = false;
+    /** What `placed` and `moved` were before the move under way; null when none is. */
+    let beforeMove: { placed: boolean; moved: boolean } | null = null;
+
+    function jump(map: MapLibreMapLike, to: Parameters<MapLibreMapLike["jumpTo"]>[0]) {
+        own = true;
+        try {
+            map.jumpTo(to);
+        } finally {
+            own = false;
+        }
+    }
+
+    /** The library waits a moment before a notch of the wheel becomes a move. */
+    function handleWheel() {
+        placed = true;
+        moved = true;
+    }
+
+    function handleMoveStart(event: { originalEvent?: unknown }) {
+        // Before it has loaded, the library goes to the style's own centre by itself.
+        if (!loaded && !event.originalEvent) return;
+        beforeMove = { placed, moved };
+        placed = true;
+        if (!own) moved = true;
+    }
+
+    /** Where the map stood when it last came to rest. */
+    let stood = "";
+    const standing = (map: MapLibreMapLike) => `${map.getCenter().lng}:${map.getCenter().lat}:${map.getZoom()}`;
+
+    function handleMoveEnd(event: { originalEvent?: unknown }) {
+        const map = instance;
+        if (!map || !loaded) return;
+        const at = standing(map);
+        // The library tells of a move that goes nowhere when a new style is in: nobody moved it.
+        if (beforeMove && !own && !event.originalEvent && at === stood) ({ placed, moved } = beforeMove);
+        stood = at;
+        beforeMove = null;
+    }
+
+    /** A change of size is told as a move too, with `resize` between its start and its end. */
+    function handleResize() {
+        if (!beforeMove || instance?.isMoving?.()) return;
+        ({ placed, moved } = beforeMove);
+    }
+
     /** How far the credit reaches up from the bottom edge, its 4px gap included; 0 while it is not drawn. */
     function creditReach(): number {
         const height = creditPlate?.offsetHeight ?? 0;
@@ -422,14 +476,13 @@
         const map = instance;
         const box = fitBoundsOf(points, lines);
         if (!map || !box) return;
-        placed = true;
         if (box[0][0] === box[1][0] && box[0][1] === box[1][1]) {
-            map.jumpTo({ center: box[0], zoom: fitMaxZoom });
+            jump(map, { center: box[0], zoom: fitMaxZoom });
             return;
         }
         // Room for a marker at each edge, so none is cut by it, and none under the credit.
         const camera = map.cameraForBounds(box, { padding: fitPadding(creditReach()), maxZoom: fitMaxZoom });
-        if (camera) map.jumpTo(camera as { center?: MapLngLat; zoom?: number });
+        if (camera) jump(map, camera as { center?: MapLngLat; zoom?: number });
     }
 
     /**
@@ -440,13 +493,12 @@
     export function showPlace(place: MapLngLat, options: { inset?: MapInset; zoom?: number } = {}) {
         const map = instance;
         if (!map) return;
-        placed = true;
-        map.jumpTo({ center: [place.lng, place.lat], zoom: options.zoom });
+        jump(map, { center: [place.lng, place.lat], zoom: options.zoom });
         const bottom = Math.max(options.inset?.bottom ?? 0, creditReach());
         const offset = insetOffset({ ...options.inset, bottom });
         if (offset.x === 0 && offset.y === 0) return;
         const middle = map.project([place.lng, place.lat]);
-        map.jumpTo({ center: map.unproject([middle.x - offset.x, middle.y - offset.y]) });
+        jump(map, { center: map.unproject([middle.x - offset.x, middle.y - offset.y]) });
     }
 
     /** The same for one of `points`, by its id. Nothing happens for an id that is not there. */
@@ -458,11 +510,9 @@
     /** What the map last told the page, so that the page handing it back moves nothing. */
     let reported: MapViewPosition | null = null;
 
-    function reportPosition(event: { originalEvent?: unknown }) {
+    function reportPosition() {
         const map = instance;
         if (!map) return;
-        // A finger's move has the browser's event; a resize or a jump has none.
-        if (event?.originalEvent) placed = true;
         const at = map.getCenter();
         const position = { center: { lng: at.lng, lat: at.lat }, zoom: map.getZoom() };
         reported = position;
@@ -483,15 +533,12 @@
                 (!to || (to.lng === reported.center.lng && to.lat === reported.center.lat)) &&
                 (level === undefined || level === reported.zoom);
             if (same) return;
-            placed = true;
-            map.jumpTo({ center: to ? [to.lng, to.lat] : undefined, zoom: level });
+            jump(map, { center: to ? [to.lng, to.lat] : undefined, zoom: level });
         });
     });
 
     /** The list the map was last fitted to. */
     let fitted: string | null = null;
-    /** The map stands somewhere on purpose: fitted, or put there by the page or a finger. */
-    let placed = false;
     const hasLines = $derived(lines.some((line) => line.coordinates.length > 0));
 
     $effect(() => {
@@ -500,10 +547,12 @@
         const firstLines = hasLines;
         if (!loaded) return;
         untrack(() => {
-            if (signature !== fitted || (firstLines && !placed)) {
+            if (signature !== fitted) {
+                // Moved before its first fit, in `onready` or by a finger: it stays there.
+                const leave = fitted === null && moved;
                 fitted = signature;
-                fit();
-            }
+                if (!leave) fit();
+            } else if (firstLines && !placed) fit();
             // A name or a check may have changed without anything moving.
             reproject();
         });
@@ -518,10 +567,7 @@
             const signature = at ? `${at.lng}:${at.lat}` : "";
             if (signature !== viewerShown) {
                 viewerShown = signature;
-                if (at) {
-                    placed = true;
-                    instance?.jumpTo({ center: [at.lng, at.lat] });
-                }
+                if (at && instance) jump(instance, { center: [at.lng, at.lat] });
             }
             reproject();
         });
@@ -739,6 +785,10 @@
         map.on("move", reproject);
         map.on("resize", reproject);
         map.on("moveend", reportPosition);
+        map.on("wheel", handleWheel);
+        map.on("movestart", handleMoveStart);
+        map.on("moveend", handleMoveEnd);
+        map.on("resize", handleResize);
         map.on("load", () => {
             if (gone || map !== instance) return;
             // Also here: a map that fired no `style.load` before `load`.
@@ -748,6 +798,7 @@
                 placed = true;
             }
             loaded = true;
+            stood = standing(map);
             if (!workerFailed && (tilesArrived > 0 || tileErrors === 0)) setStatus("ready");
             readCredit();
             reproject();
@@ -784,6 +835,7 @@
         painted = false;
         fitted = null;
         placed = false;
+        moved = false;
         viewerShown = "";
         reported = null;
         setStatus("loading");

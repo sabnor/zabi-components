@@ -23,3 +23,55 @@ test("the map opens on its lines, also over the date line, and later lines do no
     await expect(at("nothing")).toHaveText(/^10\.50 50\.50 /);
     expect(await at("lines").textContent()).toBe(before);
 });
+
+test("the first lines of an empty map leave it where a wheel, a drag or the app has put it", async ({ page }) => {
+    await page.goto("/chaos-lab/map-lines");
+    const at = (name: string) => page.getByTestId(`at-${name}`);
+    const isReady = (name: string) => expect(page.getByTestId(`ready-${name}`)).toHaveText("ready");
+    // By script, so that the pointer stays where it is.
+    const firstLines = (name: string) => page.getByTestId(`change-${name}`).evaluate((button: HTMLElement) => button.click());
+    const middle = async (name: string) => {
+        const map = page.getByTestId(`map-${name}`);
+        await map.scrollIntoViewIfNeeded();
+        const box = (await map.boundingBox())!;
+        return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    };
+    const LINES = /^10\.50 50\.50 /;
+
+    // One notch, and the lines before the library has begun to move.
+    await isReady("wheel");
+    const wheel = await middle("wheel");
+    await page.mouse.move(wheel.x, wheel.y);
+    await page.mouse.wheel(0, -120);
+    await firstLines("wheel");
+    await page.waitForTimeout(1000);
+    await expect(at("wheel")).not.toHaveText(LINES);
+
+    // In the middle of a drag.
+    await isReady("drag");
+    const drag = await middle("drag");
+    await page.mouse.move(drag.x, drag.y);
+    await page.mouse.down();
+    await page.mouse.move(drag.x + 40, drag.y, { steps: 4 });
+    await page.waitForTimeout(100);
+    await firstLines("drag");
+    await page.waitForTimeout(100);
+    await page.mouse.move(drag.x + 80, drag.y, { steps: 4 });
+    await page.mouse.up();
+    await page.waitForTimeout(500);
+    await expect(at("drag")).not.toHaveText(LINES);
+
+    // The app's own jump in `onready`, on a map that is empty and on one that has lines.
+    await isReady("app-empty");
+    await firstLines("app-empty");
+    await page.waitForTimeout(500);
+    await expect(at("app-empty")).toHaveText("5.00 6.00 4.00");
+    await expect(at("app-lines")).toHaveText("5.00 6.00 4.00");
+
+    // A change of size is nobody's move.
+    await isReady("resize");
+    await page.getByRole("button", { name: "Narrower" }).click();
+    await page.waitForTimeout(500);
+    await firstLines("resize");
+    await expect(at("resize")).toHaveText(LINES);
+});

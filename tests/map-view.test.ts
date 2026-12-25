@@ -121,6 +121,13 @@ describe("map helpers", () => {
         expect(fitBoundsOf([{ lng: -179, lat: 0 }, { lng: 179, lat: 0 }], [line([178, 0], [179, 1])])).toEqual([[-179, 0], [179, 1]]);
     });
 
+    it("takes any number of lines in one pass", () => {
+        const lines = Array.from({ length: 200_000 }, (_, at) => ({ coordinates: [[(at % 300) - 150, 1], [(at % 300) - 149, 2]] as [number, number][] }));
+        const before = performance.now();
+        expect(fitBoundsOf([], lines)).toEqual([[-150, 1], [150, 2]]);
+        expect(performance.now() - before).toBeLessThan(3000);
+    });
+
     it("puts a point in the middle of what an inset leaves clear", () => {
         expect(insetOffset(undefined)).toEqual({ x: 0, y: 0 });
         expect(insetOffset({ bottom: 200 })).toEqual({ x: 0, y: -100 });
@@ -174,6 +181,7 @@ class FakeMap {
         const at = options.center;
         if (at) this.center = Array.isArray(at) ? { lng: at[0], lat: at[1] } : { lng: at.lng, lat: at.lat };
         if (options.zoom !== undefined) this.zoom = options.zoom;
+        this.fire("movestart");
         this.fire("move");
         this.fire("moveend");
     }
@@ -682,12 +690,42 @@ describe("MapView: the first view drawn is the fit, and onpainted says when it i
             view.map.fire("load");
             await tick();
             if (place === "showPlace") (view.component as unknown as { showPlace(at: object): void }).showPlace({ lng: 1, lat: 2 });
-            if (place === "finger") view.map.fire("moveend", { originalEvent: {} });
+            if (place === "finger") view.map.fire("wheel");
             const before = view.map.jumps.length;
             await view.rerender({ lines });
             await tick();
             expect(view.map.jumps.length, place).toBe(before);
             view.unmount();
+        }
+    });
+
+    it("a change of size is not a move: the first lines after it are fitted", async () => {
+        const { map, rerender } = await mount({ points: [], lines: [] });
+        map.fire("load");
+        await tick();
+        for (const type of ["movestart", "move", "resize", "moveend"]) map.fire(type);
+        await rerender({ lines: [line("a", [10, 50], [12, 51])] });
+        await waitFor(() => expect(map.jumps).toHaveLength(1));
+    });
+
+    it("nor is the move to nowhere that a new style brings", async () => {
+        const { map, rerender } = await mount({ points: [], lines: [] });
+        map.fire("load");
+        await tick();
+        for (const type of ["movestart", "move", "moveend"]) map.fire(type);
+        await rerender({ lines: [line("a", [10, 50], [12, 51])] });
+        await waitFor(() => expect(map.jumps).toHaveLength(1));
+    });
+
+    it("leaves the app's own jump in onready, with markers and with lines", async () => {
+        const onready = (map: unknown) => (map as FakeMap).jumpTo({ center: [5, 6], zoom: 4 });
+        for (const props of [{}, { points: [], lines: [line("a", [10, 50], [12, 51])] }]) {
+            const { map, unmount } = await mount({ onready, ...props });
+            map.fire("load");
+            await tick();
+            expect(map.jumps).toHaveLength(1);
+            expect(map.center).toEqual({ lng: 5, lat: 6 });
+            unmount();
         }
     });
 
