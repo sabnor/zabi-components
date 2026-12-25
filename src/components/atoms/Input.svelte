@@ -296,7 +296,7 @@
 
 <div>
     {#if label && !hideLabel}
-        <label for={inputId} class={labelClasses()}>{label}</label>
+        <label for={inputId} data-field-label class={labelClasses()}>{label}</label>
     {/if}
     <div class="relative">
         <input

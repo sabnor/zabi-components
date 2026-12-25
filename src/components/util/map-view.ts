@@ -197,6 +197,58 @@ export function boundsOf(points: readonly MapLngLat[]): [[number, number], [numb
     ];
 }
 
+/**
+ * What the fit shows: the box around `points` and every line, or null with
+ * neither. A line without coordinates counts for nothing.
+ *
+ * The map repeats the world to the east and west, so a line on the other side
+ * of the date line is counted where that makes the box narrower. The markers
+ * are drawn once, so they keep their longitudes and the lines come to them.
+ */
+export function fitBoundsOf(
+    points: readonly MapLngLat[],
+    lines: readonly Pick<MapLine, "coordinates">[],
+): [[number, number], [number, number]] | null {
+    const own = boundsOf(points);
+    const boxes = own ? [own] : [];
+    for (const line of lines) {
+        const box = boundsOf(line.coordinates.map(([lng, lat]) => ({ lng, lat })));
+        if (box) boxes.push(box);
+    }
+    if (boxes.length === 0) return null;
+    let west = Infinity;
+    let south = Infinity;
+    let east = -Infinity;
+    let north = -Infinity;
+    // Each box by where it starts on a globe of 0 to 360, and how far round its end is.
+    let reach = -Infinity;
+    const spans = boxes.map(([[from, low], [to, high]]) => {
+        west = Math.min(west, from);
+        south = Math.min(south, low);
+        east = Math.max(east, to);
+        north = Math.max(north, high);
+        const start = from - Math.floor(from / 360) * 360;
+        reach = Math.max(reach, start + to - from - 360);
+        return { from, start, end: start + to - from };
+    });
+    // The box starts after the widest stretch with nothing in it, if that makes
+    // it more than rounding narrower: an ordinary box stays as it is.
+    let widest = 360 - (east - west) + 1e-6;
+    for (const { from, start, end } of spans.sort((a, b) => a.start - b.start)) {
+        const empty = start - reach;
+        if (empty > widest) {
+            widest = empty;
+            west = own ? from - Math.ceil((from - own[0][0]) / 360) * 360 : from;
+            east = west + 360 - empty;
+        }
+        reach = Math.max(reach, end);
+    }
+    return [
+        [west, south],
+        [east, north],
+    ];
+}
+
 /** Changes when a point is added, taken away or moved, and not when only its name or its check does. */
 export function pointsSignature(points: readonly MapPoint[]): string {
     return points.map((point) => `${point.id}:${point.lng}:${point.lat}`).join("|");
@@ -277,6 +329,7 @@ export interface MapLibreMapLike {
     off(type: string, listener: (event: any) => void): unknown;
     remove(): void;
     resize(): unknown;
+    isMoving?(): boolean;
     jumpTo(options: { center?: [number, number] | MapLngLat; zoom?: number }): unknown;
     cameraForBounds(
         bounds: [[number, number], [number, number]],

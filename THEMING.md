@@ -1469,9 +1469,13 @@ Written by a component:
 | `data-bar-edge` | `bottom` | `BottomTabBar` and `StickyActionBar` | The bar is docked at the bottom, so its hairline is on the top edge. `Toaster` places a snackbar above an element that carries it |
 | `data-scrolled-top`, `data-scrolled-bottom` | `true`, `false` | The host of `AppShell` | Whether content has scrolled under the header, and whether it passes under the footer |
 | `data-navigation-placement` | `auto`, `tabs`, `rail`, `sidebar` | The host of an `AppShell` with a `navigation` | The value of `navigationPlacement` |
+| `data-app-shell-scroller` | None | The element inside `AppShell` that scrolls | Read or set its `scrollTop`. See [AppShell and the browser's Back](#appshell-and-the-browsers-back) |
 | `data-paused` | `true`, `false` | A toast in a `Toaster` | Whether its timer is held by the pointer, a finger or focus |
 | `data-skeleton` | The variant | Each piece a `Skeleton` draws | Which shape the piece is |
 | `data-invalid` | `true`, or absent | The button of `DateField` and `TimeField`, the control of a `PickerField`, the input of a `Radio`, the fieldset of a `CheckboxGroup` and the group of a `ChipGroup` | The field has an error. A button, a radio and a group take no `aria-invalid`, so `[aria-invalid="true"], [data-invalid="true"]` finds every field with one, which is what `focusFirstInvalid` looks for |
+| `data-field-label` | None | The label of every form field that draws one, a `<legend>` too | This text is a label. See [The look of labels and hints](#the-look-of-labels-and-hints) |
+| `data-field-choice` | None | The words beside a checkbox, a radio or a switch, and those of each option in `RadioGroup` and `CheckboxGroup` | This text names a choice |
+| `data-field-hint` | None | The `hint` of a form field, the `description` of `FormField` and the `message` of a `Slider` without a status | This text is a hint |
 
 `tests/data-attributes.test.ts` reads both tables and fails when the source
 no longer writes, or no longer reads, an attribute listed here.
@@ -1874,6 +1878,45 @@ server's markup and without JavaScript, with `theme`, `theme-only`,
 For one control only, use `class` instead: `min-h-11` on a Button, `size-11` on
 an IconButton.
 
+### The look of labels and hints
+
+Every form field that draws a label marks it with `data-field-label`, and its
+hint with `data-field-hint`. One rule for each sets their type in the whole app,
+or in one part of it:
+
+```css
+[data-field-label] {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+[data-field-hint] {
+  font-size: 0.75rem;
+}
+```
+
+Write the rules outside any `@layer`, in a stylesheet the whole app loads. The
+library sets font, size, weight, tracking and case in a layer, so yours win.
+Colour is not in a layer, and there the later of two equal rules wins. Put
+`:root` in front and yours wins wherever it is loaded:
+
+```css
+:root [data-field-label] {
+  color: var(--color-headline);
+}
+```
+
+- **`data-field-label`** is the label above a field, and the `<legend>` of
+  RadioGroup, CheckboxGroup and DateRangeField.
+- **`data-field-choice`** is the words beside a control: Checkbox, Radio, Toggle
+  and the options of the two groups. They are often a whole sentence, so they
+  have an attribute of their own.
+- **Not marked:** the `description` of a Checkbox, Radio, Toggle or option, the
+  error and other status messages, and the character count of a Textarea.
+- **No label to mark:** SegmentedControl uses its `label` as a name only.
+
 ### Required fields without an asterisk
 
 A field with `required` or `required="mark"` has an asterisk after its label.
@@ -2004,6 +2047,7 @@ Two gradients, as tokens, so a rebrand carries through. Contrast is never measur
 - **Solid controls.** `bg-control-gradient` (primary and danger; the veil is neutral) and `bg-control-gradient-accent` lay a veil over the control's own `background-color`: a light neutral at the top, a slight dark one at the bottom (`--color-control-gradient-start|end`, `--color-control-gradient-accent-start|end`), plus an inset top edge (`--shadow-control-highlight`). Hover and pressed fills still show through. The label is held at 4.5:1 on both ends over rest, hover and pressed, for primary, accent and danger. Progress does not take a gradient.
   - Light is darken-only: `--gradient-control-top-strength: 0%` (the top is the control's own colour, so the label keeps its full contrast and your brand colour is not altered) and `--gradient-control-bottom-strength: 14%`. Dark is the same, 0% / 14%. The accent has strengths of its own, `--gradient-control-accent-top-strength` and `-bottom-strength`: in light they follow the shared ones, and in dark they are 22% / 6%, because the dark accent fill is the light step with a dark label, which a darkening veil would fail. To take the darkening off primary and danger buttons in both modes, set `--gradient-control-bottom-strength: 0%` once on `:root`, after the theme imports.
   - The highlight is written to Tailwind's inset-shadow variable, so a `shadow-*` class and `focus-ring` on the same element still draw.
+  - For flat buttons in the whole app, set `--gradient-control: none`, `--gradient-control-accent: none` and `--shadow-control-highlight: 0 0 #0000` on `:root`, after the theme imports. The accent button does not read the first one. One button alone takes `gradient={false}`.
   - To turn the highlight off, set `--shadow-control-highlight: 0 0 #0000`, not `none`. The highlight is one item in a list of shadows that also holds the focus ring, and `none` is not valid inside a list: the browser drops the whole `box-shadow`, ring included. Chromium and Safari read `none` as "no highlight" (a style query in the stylesheet); Firefox does not yet, so `0 0 #0000` is the value that works everywhere.
   - `createTheme` does not hand you a veil that fails: where the darkened bottom takes a dark label under 4.5:1 (a light accent), it flips that veil to lighten-only in that mode (top up to 14%, bottom 0); if no strength passes it writes both as 0%. A strength you set yourself is never moved, only reported.
 - Override per mode with `createTheme` `overrides` and restate dark; a strength too high is reported as a contrast warning.
@@ -2091,6 +2135,65 @@ tighten tracking as they grow and are `semibold`/`bold`; `Text` takes a
 `weight` prop (`normal` · `medium` · `semibold` · `bold`) so body copy can carry
 emphasis without being promoted to a heading. `tone="label"` defaults to
 `medium`; every other tone defaults to `normal`.
+
+### AppShell and the browser's Back
+
+`AppShell` scrolls an element of its own, not the window. SvelteKit saves and
+restores the window's scroll position only, so on its own it leaves the shell
+where it was: a new page opens part way down, and Back does not return to the
+place. There is no mode where the window scrolls instead. SvelteKit's `snapshot`
+does it, in the layout that holds the `AppShell`:
+
+```svelte
+<script lang="ts">
+  import { snapshot } from "$app/navigation";
+
+  const scroller = () => document.querySelector("[data-app-shell-scroller]");
+  let left = "";
+
+  snapshot({
+    capture: () => {
+      left = location.pathname;
+      return scroller()?.scrollTop ?? 0;
+    },
+    restore: (top) => scroller()?.scrollTo(0, top),
+    // Another page starts at its top; a link to a place on it goes there.
+    reset: () => {
+      if (location.pathname !== left && !location.hash) scroller()?.scrollTo(0, 0);
+    },
+  });
+</script>
+```
+
+Where `$app/navigation` has no `snapshot`, as in SvelteKit 2, export one from the
+same layout and take a new page to its top yourself:
+
+```svelte
+<script lang="ts">
+  import { afterNavigate } from "$app/navigation";
+
+  const scroller = () => document.querySelector("[data-app-shell-scroller]");
+
+  export const snapshot = {
+    capture: () => scroller()?.scrollTop ?? 0,
+    restore: (top: number) => scroller()?.scrollTo(0, top),
+  };
+
+  afterNavigate(({ from, to, type }) => {
+    if (type === "popstate" || type === "enter") return;
+    if (to?.url.pathname !== from?.url.pathname && !to?.url.hash) scroller()?.scrollTo(0, 0);
+  });
+</script>
+```
+
+A change of the address on the same page, such as a filter's `goto("?f=…")`,
+leaves the scroll position alone, with or without `reset: false`; a page number
+in `?page=2` that should start at the top has to scroll there itself. `reset:
+false` to another path still goes to the top.
+
+Both were run with SvelteKit 3.7 in Chromium, with Back, Forward, a reload, a
+filter and links to a place on this page and on another. The content has to be there when the position
+is set: load it in `load`, and await it there, or the page is still too short.
 
 ### Overriding a component's classes
 

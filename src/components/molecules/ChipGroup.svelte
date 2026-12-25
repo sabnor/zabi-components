@@ -428,7 +428,7 @@
         data-invalid={status.variant === "error" ? "true" : undefined}
     >
         {#if nested && showLabel && label}
-            <span id={labelId} class="shrink-0 text-sm font-medium whitespace-nowrap text-label">{label}</span>
+            <span id={labelId} data-field-label class="shrink-0 text-sm font-medium whitespace-nowrap text-label">{label}</span>
         {/if}
         {@render children?.()}
     </div>
@@ -437,7 +437,7 @@
 {#if !nested && showLabel && label}
     <div class="flex flex-col gap-2">
         <!-- Required: the asterisk of Input, drawn by `::after` with an empty alternative text, so the name stays the words alone. -->
-        <span id={labelId} class={cn("text-sm font-medium text-label", groupRequired && "after:ms-1 after:text-error after:content-['*'_/_'']")}>
+        <span id={labelId} data-field-label class={cn("text-sm font-medium text-label", groupRequired && "after:ms-1 after:text-error after:content-['*'_/_'']")}>
             {label}
         </span>
         {@render group(labelId)}

@@ -374,13 +374,30 @@ through its parent. Check these six:
   inside the overlay no longer reaches a listener on a wrapper around it (a click-outside handler, a shortcut on
   the page, a delegated handler on a list). Put the handler on something inside the overlay, or on `document`.
   Svelte context, snippets and bindings are not affected: they follow the component tree.
-- **CSS that finds the dialog through an ancestor**, such as `.settings [role="dialog"]`. Pass `class` to the
-  Modal or SlideUp (it lands on the panel), or use `portal={false}`.
+- **CSS under a wrapper class.** `.settings [role="dialog"]` no longer finds the dialog, and `.settings .total` no
+  longer reaches what you put inside it. What the wrapper's text passes down (font, letter spacing, colour) and
+  custom properties set on it do not arrive either. Pass `class` to the Modal or SlideUp: it lands on the panel, so
+  write your rules under that class. Or use `portal={false}`:
+
+  ```svelte
+  <!-- 9: .settings .total { … } -->
+  <div class="settings"><Modal bind:open={isOpen} title="Pay"><p class="total">…</p></Modal></div>
+
+  <!-- 10: .pay-dialog .total { … } -->
+  <div class="settings"><Modal bind:open={isOpen} title="Pay" class="pay-dialog"><p class="total">…</p></Modal></div>
+  ```
+
+  In a `<style>` block write it as `:global(.pay-dialog .total)`, since the panel is not in your component's markup.
 - **Tests that look inside the render container**: `container.querySelector('[role="dialog"]')`,
   `within(container).getByRole("dialog")`. The dialog is in `document.body` now: use `screen.getByRole("dialog")`.
 
-The server renders an open Modal or SlideUp in place and the browser moves it on mount, so server rendering needs
-nothing. `portal={false}` is not deprecated.
+The server renders an open Modal or SlideUp in place and the browser moves it to `document.body` as the page wakes
+up. The move takes focus from a field in it, so what a visitor types from then on is lost. That concerns only an
+overlay that is open in the server's HTML and has something to type in. Pass `portal={false}` to that one: it is not
+moved, and keeps its text and its focus. The same goes for Drawer, BottomSheet, PhotoViewer and ConfirmDialog, which
+were moved in 9 too.
+
+`portal={false}` is not deprecated.
 
 ### Textarea `size` changes the field
 
@@ -569,6 +586,30 @@ MultiSelect's open list scrolls on the `<ul role="listbox">` itself, not on a `<
 server that tested the entry for being there (`formData.has("terms")`) reads it as before; one that compared it
 with the empty string needs `=== "on"`. A Checkbox with a `value` of its own, and a CheckboxGroup, post what they
 did.
+
+**Tests: a press on a ConfirmDialog's button right after it opened can do nothing.** The second tap of a double tap
+is not taken for an answer. Until the dialog has been on the screen for 500 ms, a press within 40px of the press that
+opened it is ignored, and so is one that began before it opened. It is ignored without an error, so the test fails
+later. This is for real pointer presses, which Playwright's `click()` sends; a key, a script's `click()` and Testing
+Library's `user-event` count at once. Use the key in the test, and wait for the result:
+
+```ts
+await page.getByRole("button", { name: "Delete trip" }).click();
+await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).press("Enter");
+await expect(page.getByRole("alertdialog")).toHaveCount(0);
+```
+
+**Tests: `unavailable` writes no `aria-disabled="false"`.** On Button, IconButton, ListItem and an option of
+RadioGroup, `aria-disabled` is `"true"` while the control is unavailable and is not there otherwise. If you went from
+your own `aria-disabled={busy}`, which Svelte writes as `"false"`, to `unavailable={busy}`, change the test:
+
+```ts
+// before
+await expect(button).toHaveAttribute("aria-disabled", "false");
+
+// after
+await expect(button).not.toHaveAttribute("aria-disabled");
+```
 
 ## Check the result
 

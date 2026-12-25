@@ -308,6 +308,23 @@ Prefer the custom properties to redefining the classes:
 
 Prefixing zabi's classes is planned for 10.0, not 9.x.
 
+### Pitfall 8: Your class has the same name as a Tailwind utility
+
+Many of Tailwind's utilities are one plain word: `collapse`, `container`,
+`filter`, `fixed`, `hidden`, `table`, `truncate`. Tailwind makes a rule for each
+such word it finds in your source, so `class="collapse"` on an element of your
+own also gets `visibility: collapse`, and the element is gone from view. A
+`<style>` block in the component does not stop it: Svelte limits where your rule
+applies, not where Tailwind's does.
+
+Give the class a name of two words, `trip-collapse`. If the name has to stay,
+tell Tailwind not to make that utility, in the stylesheet that imports it. No
+element gets it then, yours or the library's:
+
+```css
+@source not inline("collapse");
+```
+
 ## Troubleshooting
 
 ### Components Look Unstyled

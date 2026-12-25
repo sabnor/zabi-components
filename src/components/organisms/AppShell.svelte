@@ -106,6 +106,12 @@
      * One more custom property: `--app-shell-start-inset`, the width of the
      * rail or sidebar (`0px` as tabs), also mirrored onto `<html>`.
      *
+     * The shell scrolls its own element, not the window, so SvelteKit does not
+     * bring its scroll position back on Back, or take a new page to its top.
+     * SvelteKit's `snapshot` in the layout that holds the shell does both:
+     * THEMING.md, "AppShell and the browser's Back", has the code. The element
+     * is `[data-app-shell-scroller]`.
+     *
      * With `flushTop` and no `header` the content starts at the top edge of
      * the screen, under the status bar, so a block of colour at the top of it
      * can run there. The content then handles the safe area itself: pad by

@@ -99,6 +99,8 @@ describe("Rating server output without the new props", () => {
     const strip = (html: string) =>
         html
             .replace(/svelte-[a-z0-9]+/g, "svelte-x")
+            // A mark for an app's own CSS, which draws nothing (tests/field-text-attributes.test.ts).
+            .replace(/ data-field-label=""/g, "")
             .replace(/rating-ssr-\d+/g, "rating-ssr-n")
             .replace(/^<!--\[--><!--\[-?\d+--/, "<!--[--><!--[n--");
     const baseline = JSON.parse(

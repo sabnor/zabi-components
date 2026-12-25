@@ -8,7 +8,8 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 description:
                     "Nine variants, from primary to link, including tonal and text for quieter actions; four sizes up to 56px, with loading, disabled and unavailable states.",
                 props: [
-                    { name: "gradient", type: "boolean", required: false, defaultValue: "true", description: "The gradient and top highlight on a solid fill. false draws it flat." },
+                    { name: "gradient", type: "boolean", required: false, defaultValue: "true", description: "The gradient and top highlight on a solid fill. false draws it flat. For a whole app, set --gradient-control: none, --gradient-control-accent: none and --shadow-control-highlight: 0 0 #0000." },
+                    { name: "loading", type: "boolean", required: false, defaultValue: "false", description: "Shows a spinner, and a press does nothing, without taking focus from the button (aria-disabled and aria-busy). Do not pass disabled for the same wait: disabled wins, and the button loses the focus it had." },
                     {
                         name: "variant",
                         type: "string",
@@ -165,6 +166,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 description:
                     "Icon-only button for compact actions and toolbars.",
                 props: [
+                    { name: "loading", type: "boolean", required: false, defaultValue: "false", description: "Shows a spinner in place of the icon, and a press does nothing, without taking focus from the button (aria-disabled and aria-busy). Do not pass disabled for the same wait: disabled wins, and the button loses the focus it had." },
                     {
                         name: "variant",
                         type: "string",
@@ -1619,7 +1621,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "false",
                         description:
-                            "A button chip (submit, button or toggle) while its action is on its way: aria-busy and aria-disabled, a spinner over the label, the press swallowed, the width kept and focus kept. Ignored by a link and by checkbox and radio chips.",
+                            "A button chip (submit, button or toggle) while its action is on its way: aria-busy and aria-disabled, a spinner over the label, the press swallowed. The label is hidden from sight only, so the name and the width stay, and focus is kept. progress keeps the label in view and lets presses through. Ignored by a link and by checkbox and radio chips.",
                     },
                     {
                         name: "progress",
@@ -1627,7 +1629,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "false",
                         description:
-                            "Something loads for this chip, such as what its filter shows: a line along the bottom edge. A number from 0 to 1 is how much is done (0.4 is 40%), true is for when that is not known. For every form of the chip, links and inputs included, which can be used all the while. A screen reader reads it as the chip's description (Loading, 40%); it is not announced when it starts or ends. For a press that is on its way, use loading.",
+                            "Something loads for this chip, such as what its filter shows: a line along the bottom edge, with the label in view and presses let through. A number from 0 to 1 is how much is done (0.4 is 40%), true is for when that is not known. For every form of the chip, links and inputs included, which can be used all the while. A screen reader reads it as the chip's description (Loading, 40%); it is not announced when it starts or ends. For a press that is on its way, use loading.",
                     },
                     {
                         name: "strings",
@@ -13149,7 +13151,7 @@ pushToast({
                         type: "Snippet",
                         required: false,
                         description:
-                            "The scrolling content, rendered in the element contentElement names.",
+                            "The scrolling content, rendered in the element contentElement names. It scrolls its own element, not the window, so SvelteKit does not bring back the scroll position on Back: see AppShell and the browser's Back in THEMING.md.",
                     },
                     {
                         name: "contentElement",

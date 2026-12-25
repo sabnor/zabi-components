@@ -418,6 +418,7 @@
     onfocusout={handleFocusOut}
 >
     <legend
+        data-field-label
         class={cn(
             "mb-2 p-0 text-sm font-medium text-label",
             required && "after:ms-1 after:text-error after:content-['*'_/_'']",

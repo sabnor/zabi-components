@@ -31,8 +31,8 @@ const WRITTEN_BY_THE_APP: Record<string, { files: string[]; as: (name: string) =
     "data-sheet-no-drag": { files: ["src/components/util/sheet-drag.ts"], as: (name) => new RegExp(`"[^"\\n]*\\[${name}\\][^"\\n]*"`) },
 };
 
-/** An attribute on a line of its own in a component's markup: `data-x`, `data-x="…"` or `data-x={…}`. */
-const inMarkup = (name: string) => new RegExp(`^\\s+${name}(=["{]|\\s*$)`, "m");
+/** An attribute in a component's markup, on a line of its own or in its tag: `data-x`, `data-x="…"` or `data-x={…}`. */
+const inMarkup = (name: string) => new RegExp(`^\\s+(<[a-z]+ [^\\n]*)?${name}(=["{]|\\s*$|[ >])`, "m");
 
 const WRITTEN_BY_A_COMPONENT: Record<string, string[]> = {
     "data-scrolled-under": [
@@ -45,6 +45,7 @@ const WRITTEN_BY_A_COMPONENT: Record<string, string[]> = {
     "data-scrolled-top": ["src/components/organisms/AppShell.svelte"],
     "data-scrolled-bottom": ["src/components/organisms/AppShell.svelte"],
     "data-navigation-placement": ["src/components/organisms/AppShell.svelte"],
+    "data-app-shell-scroller": ["src/components/organisms/AppShell.svelte"],
     "data-paused": ["src/components/molecules/ToasterToast.svelte"],
     "data-skeleton": ["src/components/atoms/Skeleton.svelte"],
     "data-invalid": [
@@ -52,6 +53,34 @@ const WRITTEN_BY_A_COMPONENT: Record<string, string[]> = {
         "src/components/atoms/SelectionControl.svelte",
         "src/components/molecules/CheckboxGroup.svelte",
         "src/components/molecules/ChipGroup.svelte",
+    ],
+    // Which field marks what is in tests/field-text-attributes.test.ts.
+    "data-field-label": [
+        "src/components/atoms/CodeField.svelte",
+        "src/components/atoms/Input.svelte",
+        "src/components/atoms/PickerField.svelte",
+        "src/components/atoms/Rating.svelte",
+        "src/components/atoms/Select.svelte",
+        "src/components/atoms/Slider.svelte",
+        "src/components/atoms/Textarea.svelte",
+        "src/components/molecules/CheckboxGroup.svelte",
+        "src/components/molecules/ChipGroup.svelte",
+        "src/components/molecules/DateRangeField.svelte",
+        "src/components/molecules/FileUpload.svelte",
+        "src/components/molecules/FormField.svelte",
+        "src/components/molecules/ImageUpload.svelte",
+        "src/components/molecules/MultiSelect.svelte",
+        "src/components/molecules/RadioGroup.svelte",
+    ],
+    "data-field-choice": [
+        "src/components/atoms/SelectionControl.svelte",
+        "src/components/atoms/Toggle.svelte",
+        "src/components/molecules/RadioGroup.svelte",
+    ],
+    "data-field-hint": [
+        "src/components/atoms/FieldMessages.svelte",
+        "src/components/atoms/Slider.svelte",
+        "src/components/molecules/FormField.svelte",
     ],
 };
 

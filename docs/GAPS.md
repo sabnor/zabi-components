@@ -6,7 +6,7 @@ This repository is public: name the component and the need, not the app, its cus
 
 ## To do
 
-What is left needs an iPhone or a screen reader to try it on. G42 to G65 were reported from 2026-12-24 on, by apps on 9.1.0.
+What is left needs an iPhone or a screen reader to try it on. G42 to G65 were reported from 2026-12-24 on, by apps on 9.1.0; G67, G71 and G78 on 2026-12-25.
 
 - [ ] **G48 StickyActionBar:** with the keyboard up on a page, the scroll padding counts the keyboard twice where the browser already measures from the visible part, so a field can end with its top 4 to 8px cut off. Same as on 9.1.0. Check on an iPhone before changing it.
 - [ ] **G63 Modal and BottomSheet:** try on an iPhone whether the keyboard comes up when a dialog opens with focus in a text field (`initialFocus`). Focus moves in a `setTimeout(…, 0)`, and Safari on iOS may open the keyboard only when focus moves within the tap itself; the person would then have to tap the field again. If so, move focus directly in the effect that opens the dialog, and try that on the phone too
@@ -78,6 +78,9 @@ G1 to G16 were reported 2026-12-22 and G17 to G41 and G47 2026-12-24 and G62 202
 - [x] **G60 Form fields:** `data-required-marks="none"` (10.0.0)
 - [x] **G61 Theme files:** `theme-core` with `theme-dark-core` and `source/*`, without `theme-scope` (10.0.0)
 - [x] **G65 Theme:** `data-touch-targets="always"`, controls of at least 44px with a mouse too (10.0.0)
+- [x] **G67 MapView:** the opening view and `fit()` count the lines, not only the markers (10.0.0)
+- [x] **G71 Form fields:** `data-field-label`, `data-field-choice` and `data-field-hint`, to set the type of every label and hint in CSS (10.0.0)
+- [x] **G78 Modal and the other overlays:** one that is open in the server's HTML loses focus, and what is typed after it, when it moves to `document.body`; documented, with `portal={false}` as the way out (10.0.0)
 
 ## Details
 
