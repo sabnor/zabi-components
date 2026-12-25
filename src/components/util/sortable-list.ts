@@ -1,6 +1,7 @@
 /** Types and pure helpers for `SortableList`. Kept out of the component so they can be tested without a DOM. */
 
 import type { Snippet } from "svelte";
+import type { SizeVariant } from "../types/variants.js";
 
 /** Payload of `onreorder`: which item moved, and between which zero-based indexes. */
 export interface SortableListReorderDetail<T> {
@@ -29,8 +30,8 @@ export interface SortableListRow {
     /** True while this row's move waits for the promise `onreorder` returned. */
     busy: boolean;
     /**
-     * True on every row while any move waits for its answer, when `moveTo`
-     * does nothing. Give it to a button of your own as `unavailable`, which
+     * True on every row while any move waits for its answer or the list is
+     * `unavailable`, when `moveTo` does nothing. Give it to a button of your own as `unavailable`, which
      * keeps focus where `disabled` drops it.
      */
     held: boolean;
@@ -39,7 +40,7 @@ export interface SortableListRow {
      * "Move to first". The same as any other move: animated, announced, with
      * focus kept in the row and `onreorder` called. An index outside the list
      * is clamped. Does nothing when the item is already there, when `disabled`
-     * is true, or while a move waits for its answer.
+     * is true, or while the row is `held`.
      */
     moveTo: (index: number) => void;
     /** The drag handle. Render it yourself when `controls="manual"`. */
@@ -85,6 +86,24 @@ export const SORTABLE_LIST_STRINGS: SortableListStrings = {
     atStart: ({ label }) => `${label}, already first`,
     atEnd: ({ label }) => `${label}, already last`,
 };
+
+/** The classes of one size of the handle and the move buttons. */
+export interface SortableControlSize {
+    box: string;
+    /** Puts the 32px first line of a row's content on the centre of its controls. */
+    content: string;
+    icon: number;
+}
+
+/**
+ * The shared control scale: 32 / 40 / 48px, and 44px on a coarse pointer
+ * where it is less. `scripts/check-control-geometry.js` reads it here.
+ */
+export function sortableControlSize(size: SizeVariant): SortableControlSize {
+    if (size === "sm") return { box: "size-8 pointer-coarse:min-h-11 pointer-coarse:min-w-11", content: "pointer-coarse:mt-1.5", icon: 16 };
+    if (size === "lg") return { box: "size-12", content: "mt-2", icon: 20 };
+    return { box: "size-10 pointer-coarse:min-h-11 pointer-coarse:min-w-11", content: "mt-1 pointer-coarse:mt-1.5", icon: 16 };
+}
 
 /** A copy of `items` with the entry at `from` moved to `to`. Out-of-range indexes are clamped. */
 export function moveItem<T>(items: readonly T[], from: number, to: number): T[] {

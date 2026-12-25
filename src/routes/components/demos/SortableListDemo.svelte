@@ -61,6 +61,19 @@
         return new Promise<boolean>((resolve) => setTimeout(() => resolve(accepted), 1000));
     }
 
+    let chapters = $state([
+        { id: "one", title: "The harbour" },
+        { id: "two", title: "A letter" },
+        { id: "three", title: "Going home" },
+    ]);
+    let saving = $state(false);
+
+    async function saveChapters() {
+        saving = true;
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        saving = false;
+    }
+
     let lastMove = $state("Nothing moved yet.");
 
     function describeMove(detail: SortableListReorderDetail<Section>) {
@@ -120,6 +133,25 @@
             {/snippet}
         </SortableList>
         <p class="text-sm text-description">Last move: {lastMove}</p>
+    </div>
+{:else if exampleIndex === 3}
+    <div class="w-full space-y-3">
+        <SortableList
+            bind:items={chapters}
+            getKey={(chapter) => chapter.id}
+            getLabel={(chapter) => chapter.title}
+            unavailable={saving}
+            aria-label="Chapters"
+        >
+            {#snippet item(chapter)}
+                <div
+                    class="flex h-8 items-center rounded-control border border-border bg-surface-raised px-3 text-sm text-body"
+                >
+                    {chapter.title}
+                </div>
+            {/snippet}
+        </SortableList>
+        <Button text="Save order" loading={saving} onclick={saveChapters} />
     </div>
 {:else}
     <div class="w-full space-y-3">

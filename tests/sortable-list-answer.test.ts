@@ -402,3 +402,58 @@ it("SortableList: user-event's presses are not taken for a double press", async 
     await user.click(button("Move Beta up"));
     expect(order()).toBe("a,b,c,d");
 });
+
+describe("SortableList: held by the app with `unavailable`", () => {
+    const pointer = (type: string, clientY: number) => fireEvent(window, new MouseEvent(type, { clientY, bubbles: true }));
+
+    it("keeps focus and the Tab stops, and takes no move until it ends", async () => {
+        const onreorder = vi.fn();
+        const { rerender } = render(SortableListAnswerHarness, { props: { onreorder } });
+        const grip = handle("Beta");
+        grip.focus();
+        await rerender({ unavailable: true });
+
+        expect(document.activeElement).toBe(grip);
+        for (const name of ["Reorder Alpha", "Move Beta up", "Move Alpha down"]) {
+            expect(button(name).getAttribute("aria-disabled")).toBe("true");
+            expect((button(name) as HTMLButtonElement).disabled).toBe(false);
+        }
+        expect(document.querySelectorAll("[data-held='true']")).toHaveLength(4);
+        // No row's own move is waiting.
+        expect(busyRows()).toHaveLength(0);
+
+        expect(await fireEvent.keyDown(grip, { key: "ArrowDown" })).toBe(false);
+        await fireEvent.click(button("Move Beta up"));
+        await fireEvent.click(button("Gamma to 0"));
+        await fireEvent.pointerDown(handle("Gamma"), { pointerId: 1, button: 0 });
+        await pointer("pointermove", 200);
+        expect(document.querySelector("[data-dragging]")).toBeNull();
+        expect(order()).toBe("a,b,c,d");
+        expect(onreorder).not.toHaveBeenCalled();
+        expect(announcement()).toBe("");
+
+        await rerender({ unavailable: false });
+        await press("Beta", "ArrowDown");
+        expect(order()).toBe("a,c,b,d");
+        expect(announcement()).toBe("Beta, moved to position 3 of 4");
+    });
+
+    it("gives way to `disabled`", () => {
+        render(SortableListAnswerHarness, { props: { unavailable: true, disabled: true } });
+        expect((handle("Alpha") as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    it("stays held after a move it was held by has been answered, and a refused move still goes back", async () => {
+        const answer = deferred();
+        const { rerender } = render(SortableListAnswerHarness, { props: { onreorder: () => answer.promise } });
+        const grip = await press("Alpha", "End");
+        await rerender({ unavailable: true });
+        await answer.resolve(false);
+        expect(order()).toBe("a,b,c,d");
+        expect(announcement()).toBe("Alpha, move not saved, now at position 1 of 4");
+        expect(document.activeElement).toBe(grip);
+        expect(grip.getAttribute("aria-disabled")).toBe("true");
+        await rerender({ unavailable: false });
+        expect(grip.getAttribute("aria-disabled")).toBeNull();
+    });
+});

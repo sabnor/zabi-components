@@ -7,6 +7,7 @@
     import ChevronDown from "@lucide/svelte/icons/chevron-down";
     import ChevronUp from "@lucide/svelte/icons/chevron-up";
     import GripVertical from "@lucide/svelte/icons/grip-vertical";
+    import type { SizeVariant } from "../types/variants.js";
     import { cn } from "../util/cn.js";
     import { repeatPressGuard } from "../util/double-press.js";
     import { generateId } from "../util/ssr-safe.js";
@@ -14,6 +15,7 @@
         SORTABLE_LIST_STRINGS,
         dropIndex,
         moveItem,
+        sortableControlSize,
         undoMove,
         type SortableListAnnouncement,
         type SortableListReorderDetail,
@@ -77,8 +79,27 @@
          * work at once.
          */
         showMoveButtons?: boolean;
-        /** Disables every handle and move button. */
+        /**
+         * Size of the handle and the move buttons, on the scale of Button and
+         * IconButton: `sm` is 32px, `md` 40px and `lg` 48px. On a touch
+         * screen `sm` and `md` are 44px. Default `sm`.
+         */
+        controlSize?: SizeVariant;
+        /**
+         * Disables every handle and move button, for a reader who may not
+         * reorder. Focus on one of them is lost: use `unavailable` for a moment.
+         */
         disabled?: boolean;
+        /**
+         * Holds the whole list for a moment, for example while the app saves:
+         * no move starts, by drag, key, button or `row.moveTo`, and every row
+         * is `held`. As on Button, the handles and move buttons are
+         * `aria-disabled`: they keep focus and stay Tab stops, where `disabled`
+         * would drop both. A drag that is under way is cancelled, and
+         * announced as cancelled. While `onreorder`'s own promise runs the
+         * list holds itself. `disabled` wins over this.
+         */
+        unavailable?: boolean;
         /**
          * Disables one item's own controls. Other items can still move past it,
          * so its index can change; it is not pinned in place.
@@ -100,7 +121,9 @@
         onreorder,
         controls = "auto",
         showMoveButtons = true,
+        controlSize = "sm",
         disabled = false,
+        unavailable = false,
         isItemDisabled,
         strings,
         "aria-label": ariaLabel,
@@ -125,7 +148,8 @@
     let announcement = $state("");
     /** Key of the row whose move waits for an answer from `onreorder`. No other move starts until then. */
     let pendingKey = $state<string | number | null>(null);
-    const held = $derived(pendingKey !== null);
+    /** No move can start: the app says so, or one is waiting for its answer. */
+    const held = $derived(unavailable || pendingKey !== null);
     let destroyed = false;
     /**
      * The one press that a double press on a move button would add by mistake:
@@ -690,6 +714,12 @@
         });
     });
 
+    // Held in the middle of a drag: the row goes back now. Left to follow the
+    // pointer, it would only be refused at the drop.
+    $effect(() => {
+        if (unavailable) untrack(() => void cancelDrag());
+    });
+
     function rowTransform(index: number): string | undefined {
         if (!drag?.active) return undefined;
         if (index === drag.from) return `translate3d(0, ${drag.offset}px, 0)`;
@@ -708,10 +738,12 @@
         stopSession();
     });
 
-    const controlClasses =
-        "focus-ring focus-ring--muted flex size-8 pointer-coarse:min-h-11 pointer-coarse:min-w-11 shrink-0 items-center justify-center rounded-control text-description transition-[color,background-color,opacity] duration-(--duration-base) motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-description disabled:active:bg-transparent";
+    const sizeClass = $derived(sortableControlSize(controlSize));
+    const controlClasses = $derived(
+        `focus-ring focus-ring--muted flex ${sizeClass.box} shrink-0 items-center justify-center rounded-control text-description transition-[color,background-color,opacity] duration-(--duration-base) motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-description disabled:active:bg-transparent`,
+    );
     const readyClasses = "hover:bg-surface-hover hover:text-body active:bg-surface-active";
-    // While a move waits the controls are `aria-disabled`, not `disabled`,
+    // While the list is held the controls are `aria-disabled`, not `disabled`,
     // which would drop focus. The delay keeps a quick answer from flashing
     // every control in the list.
     const heldClasses = "cursor-progress opacity-50 delay-200";
@@ -763,7 +795,7 @@
                     onclick={handleHandleClick}
                     onkeydown={(event) => handleKeydown(event, entry)}
                 >
-                    <GripVertical size={16} aria-hidden="true" />
+                    <GripVertical size={sizeClass.icon} aria-hidden="true" />
                 </button>
             {/snippet}
 
@@ -780,7 +812,7 @@
                         onmousedown={(event) => handleMoveMousedown(event, entry, -1)}
                         onclick={(event) => handleMoveClick(event, entry, -1)}
                     >
-                        <ChevronUp size={16} aria-hidden="true" />
+                        <ChevronUp size={sizeClass.icon} aria-hidden="true" />
                     </button>
                     <button
                         type="button"
@@ -792,7 +824,7 @@
                         onmousedown={(event) => handleMoveMousedown(event, entry, 1)}
                         onclick={(event) => handleMoveClick(event, entry, 1)}
                     >
-                        <ChevronDown size={16} aria-hidden="true" />
+                        <ChevronDown size={sizeClass.icon} aria-hidden="true" />
                     </button>
                 </span>
             {/snippet}
@@ -822,8 +854,8 @@
                     })}
                 {:else}
                     {@render handle()}
-                    <!-- The controls are 44px on a coarse pointer and the row is top-aligned: 6px puts a 32px first line back on their centre. -->
-                    <div class="min-w-0 flex-1 pointer-coarse:mt-1.5">
+                    <!-- The row is top-aligned: where the controls are taller than 32px, a 32px first line is put back on their centre. -->
+                    <div class="min-w-0 flex-1 {sizeClass.content}">
                         {@render item(entry, {
                             index,
                             dragging,

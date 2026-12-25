@@ -2,6 +2,7 @@
     import SortableList from '../../components/molecules/SortableList.svelte';
     import Button from '../../components/atoms/Button.svelte';
     import Card from '../../components/atoms/Card.svelte';
+    import type { SizeVariant } from '../../components/types/variants.js';
     import type { SortableListReorderDetail } from '../../components/util/sortable-list.js';
 
     type Section = { id: string; title: string; summary: string; locked?: boolean };
@@ -10,7 +11,9 @@
         /** Render each item as a card with the handle in its header. */
         cards?: boolean;
         showMoveButtons?: boolean;
+        controlSize?: SizeVariant;
         disabled?: boolean;
+        unavailable?: boolean;
         /** Lock the last item, to show a disabled item among enabled ones. */
         lockLast?: boolean;
         /** Swedish strings, to show the translation hook. */
@@ -22,7 +25,9 @@
     let {
         cards = false,
         showMoveButtons = true,
+        controlSize = 'sm',
         disabled = false,
+        unavailable = false,
         lockLast = false,
         translated = false,
         answer,
@@ -74,7 +79,9 @@
         strings={translated ? swedish : undefined}
         aria-label="Page sections"
         {showMoveButtons}
+        {controlSize}
         {disabled}
+        {unavailable}
     >
         {#snippet item(section, row)}
             {#if cards}

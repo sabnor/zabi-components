@@ -1398,6 +1398,7 @@
     "SortableList": [
       "aria-label",
       "aria-labelledby",
+      "controlSize",
       "controls",
       "disabled",
       "getKey",
@@ -1408,7 +1409,8 @@
       "listClass",
       "onreorder",
       "showMoveButtons",
-      "strings"
+      "strings",
+      "unavailable"
     ],
     "Sparkline": [
       "color",

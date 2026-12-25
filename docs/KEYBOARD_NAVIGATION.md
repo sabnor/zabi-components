@@ -1289,6 +1289,10 @@ accepted. When it is refused the previous order comes back, focus stays on the
 same control and the live region says so ("Hero section, move not saved, now at
 position 1 of 5").
 
+An app that saves on its own can hold the list in the same way with
+`unavailable`. Focus and the Tab stops stay, where `disabled` drops both. A drag
+that is under way is then cancelled and announced as cancelled.
+
 **Usage:**
 ```svelte
 <SortableList

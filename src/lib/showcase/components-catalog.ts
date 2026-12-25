@@ -8381,12 +8381,28 @@ pushToast({
                             "Shows the move up and move down buttons when controls is auto. A second tap at the same spot within half a second is ignored: the neighbour's button is there after a move, and it would undo the move.",
                     },
                     {
+                        name: "controlSize",
+                        type: "'sm' | 'md' | 'lg'",
+                        required: false,
+                        defaultValue: "sm",
+                        description:
+                            "Size of the handle and the move buttons, on the scale of Button and IconButton: 32, 40 and 48px. On a touch screen sm and md are 44px.",
+                    },
+                    {
                         name: "disabled",
                         type: "boolean",
                         required: false,
                         defaultValue: "false",
                         description:
-                            "Disables every handle and move button.",
+                            "Disables every handle and move button. Focus on one of them is lost: use unavailable for a moment.",
+                    },
+                    {
+                        name: "unavailable",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Holds the whole list for a moment, for example while the app saves. No move starts and every row is held, but the handles and move buttons keep focus and stay Tab stops, as aria-disabled. A drag under way is cancelled. The list does this by itself while the promise of onreorder runs. disabled wins over it.",
                     },
                     {
                         name: "isItemDisabled",
@@ -8529,6 +8545,48 @@ pushToast({
         </div>
     {/snippet}
 </SortableList>`,
+                    },
+                    {
+                        title: "Held while the app saves",
+                        description:
+                            "The app saves the whole order at once. unavailable holds the list meanwhile, and focus stays where it is",
+                        code: `<script lang="ts">
+    import { Button, SortableList } from "zabi-components";
+
+    let chapters = $state([
+        { id: "one", title: "The harbour" },
+        { id: "two", title: "A letter" },
+        { id: "three", title: "Going home" },
+    ]);
+    let saving = $state(false);
+
+    async function save() {
+        saving = true;
+        try {
+            await fetch("/api/chapters", {
+                method: "PUT",
+                body: JSON.stringify(chapters.map((chapter) => chapter.id)),
+            });
+        } finally {
+            saving = false;
+        }
+    }
+</script>
+
+<SortableList
+    bind:items={chapters}
+    getKey={(chapter) => chapter.id}
+    getLabel={(chapter) => chapter.title}
+    unavailable={saving}
+    aria-label="Chapters"
+>
+    {#snippet item(chapter)}
+        <div class="rounded-control border border-border bg-surface-raised px-3 py-1 text-sm">
+            {chapter.title}
+        </div>
+    {/snippet}
+</SortableList>
+<Button text="Save order" loading={saving} onclick={save} />`,
                     },
                 ],
             },

@@ -4,13 +4,16 @@
     import Dropdown from "../../../components/molecules/Dropdown.svelte";
     import DropdownItem from "../../../components/molecules/DropdownItem.svelte";
     import SortableList from "../../../components/molecules/SortableList.svelte";
+    import type { SizeVariant } from "../../../components/types/variants.js";
 
     /**
      * A SortableList whose moves wait for an answer, for
      * playwright/sortable-list-answer.spec.ts. The answer is given with the
      * buttons under the list, so a test decides when it comes. `?now` accepts
      * every move at once and `?wait=100` after 100ms, for
-     * playwright/sortable-list-double-press.spec.ts.
+     * playwright/sortable-list-double-press.spec.ts. `?size=lg` sets the size
+     * of the controls, and "Hold" holds the list from outside, for
+     * playwright/sortable-list-hold.spec.ts.
      */
     let items = $state([
         { id: "alpha", title: "Alpha" },
@@ -26,6 +29,8 @@
         hydrated = true;
     });
 
+    let unavailable = $state(false);
+    const controlSize = $derived((page.url.searchParams.get("size") ?? undefined) as SizeVariant | undefined);
     let moves = $state(0);
     const waits = $derived(Number(page.url.searchParams.get("wait")));
 
@@ -55,6 +60,8 @@
         getKey={(entry) => entry.id}
         getLabel={(entry) => entry.title}
         onreorder={reorder}
+        {unavailable}
+        {controlSize}
         aria-label="Queue"
     >
         {#snippet item(entry, row)}
@@ -99,6 +106,7 @@
     <div class="flex gap-2">
         <button type="button" data-testid="accept" onclick={() => answer?.(true)}>Accept</button>
         <button type="button" data-testid="refuse" onclick={() => answer?.(false)}>Refuse</button>
+        <button type="button" data-testid="hold" onclick={() => (unavailable = !unavailable)}>Hold</button>
     </div>
     <p data-testid="order">{items.map((entry) => entry.id).join(",")}</p>
     <p data-testid="moves">{moves}</p>

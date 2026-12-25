@@ -5,7 +5,7 @@
  * This is a static check on purpose: it runs in CI without a browser, and the
  * thing it guards is a source-level convention.
  *
- *   1. HEIGHT — Button, IconButton, Input, Select and Slider must use the same height
+ *   1. HEIGHT — Button, IconButton, Input, Select, Slider and the controls of a SortableList must use the same height
  *      utility for the same size. They previously rendered at 40/48/64,
  *      38/46/50 and 32/40/48 respectively, so a `lg` Button stood 14px taller
  *      than the `lg` Input beside it.
@@ -20,7 +20,7 @@
  *
  *   2. TOUCH — on a coarse pointer the same controls must be at least 44px tall at
  *      `sm` and `md` (`pointer-coarse:min-h-11` in the size's `box`), and the
- *      square IconButton 44px wide as well. They all grow together, so a row
+ *      square ones (IconButton, SortableList) 44px wide as well. They all grow together, so a row
  *      still lines up on a phone. `lg` is 48px already. Without this a `md`
  *      Button was a 40px target on a touch screen, and an Input that grew
  *      alone would no longer line up with the Button beside it.
@@ -64,12 +64,14 @@ const CONTROLS = [
     'atoms/Select.svelte',
     'atoms/PickerField.svelte',
     'atoms/Slider.svelte',
+    'molecules/SortableList.svelte',
 ];
 
 /** Where a control's size map is written, when it is not in the component itself. Select and PickerField share one. */
 const SIZE_SOURCE = {
     'atoms/Select.svelte': 'util/field-control.ts',
     'atoms/PickerField.svelte': 'util/field-control.ts',
+    'molecules/SortableList.svelte': 'util/sortable-list.ts',
 };
 
 /** Sizes below 44px, which have to grow on a coarse pointer. `lg` (48px) does not. */
@@ -77,7 +79,7 @@ const TOUCH_SIZES = ['sm', 'md'];
 const TOUCH_MIN_HEIGHT = 'pointer-coarse:min-h-11';
 const TOUCH_MIN_WIDTH = 'pointer-coarse:min-w-11';
 /** Controls that are as wide as they are tall, so the width needs the minimum too. */
-const SQUARE_CONTROLS = new Set(['atoms/IconButton.svelte']);
+const SQUARE_CONTROLS = new Set(['atoms/IconButton.svelte', 'molecules/SortableList.svelte']);
 
 const BANNED_RADII = /(?<![\w-])rounded(-[trblxy]{1,2})?-(xs|sm|md|lg|xl|2xl|3xl)(?![\w-])/g;
 

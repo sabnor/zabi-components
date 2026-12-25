@@ -7,13 +7,14 @@
     interface Props {
         onreorder?: (detail: SortableListReorderDetail<Song>) => unknown;
         disabled?: boolean;
+        unavailable?: boolean;
         /** False takes the list out of the page; the order stays here. */
         shown?: boolean;
         /** What the buttons in a row pass to `moveTo`. */
         targets?: number[];
     }
 
-    let { onreorder, disabled = false, shown = true, targets = [0] }: Props = $props();
+    let { onreorder, disabled = false, unavailable = false, shown = true, targets = [0] }: Props = $props();
 
     let items = $state<Song[]>([
         { id: "a", title: "Alpha" },
@@ -40,6 +41,7 @@
         aria-label="Queue"
         {onreorder}
         {disabled}
+        {unavailable}
     >
         {#snippet item(song, row)}
             <span data-testid="row-{song.id}" data-busy={row.busy} data-held={row.held}>{song.title}</span>

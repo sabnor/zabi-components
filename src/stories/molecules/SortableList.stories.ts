@@ -96,7 +96,41 @@ export const Disabled: Story = {
     parameters: {
         docs: {
             description: {
-                story: 'Disable the whole list for a reader who may not reorder. For a save in flight, return its promise from onreorder instead: the list then waits without dropping focus.'
+                story: 'Disable the whole list for a reader who may not reorder. For a save in flight, return its promise from onreorder or set unavailable instead: the list then waits without dropping focus.'
+            }
+        }
+    }
+};
+
+export const Unavailable: Story = {
+    args: {
+        unavailable: true,
+    },
+    render: (args) => ({
+        Component: SortableListStory,
+        props: args,
+    }),
+    parameters: {
+        docs: {
+            description: {
+                story: 'unavailable holds the whole list for a moment, for example while the app saves. The handles and move buttons are aria-disabled: they keep focus and stay Tab stops, and no move starts. A drag that is under way is cancelled.'
+            }
+        }
+    }
+};
+
+export const LargeControls: Story = {
+    args: {
+        controlSize: 'lg',
+    },
+    render: (args) => ({
+        Component: SortableListStory,
+        props: args,
+    }),
+    parameters: {
+        docs: {
+            description: {
+                story: 'controlSize sets the handle and the move buttons to 32, 40 or 48px, the scale of Button and IconButton. On a touch screen sm and md are 44px.'
             }
         }
     }
