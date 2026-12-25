@@ -10,6 +10,9 @@
 
     let { exampleIndex }: DemoRendererProps = $props();
 
+    const edge =
+        "disabled:border disabled:border-(--color-action-disabled-border) aria-disabled:border aria-disabled:border-(--color-action-disabled-border)";
+
     let place = $state("The Crown");
 
     let ready = $state(false);
@@ -113,6 +116,12 @@
         <IconButton class="size-11" variant="outline" label="Filter">
             <Filter size={16} aria-hidden="true" />
         </IconButton>
+    </div>
+{:else if exampleIndex === 8}
+    <div class="flex flex-wrap items-center gap-2" data-testid="button-demo-disabled-edge">
+        <Button disabled class={edge}>Save</Button>
+        <Button loading class={edge}>Save</Button>
+        <Button unavailable class={edge}>Save</Button>
     </div>
 {:else}
     <div class="flex flex-wrap items-center gap-2">

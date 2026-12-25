@@ -132,3 +132,23 @@ for (const touch of [false, true]) {
         }
     });
 }
+
+test("Button: an app can select the states that cannot be used, and give them an edge", async ({ page }) => {
+    await open(page, 390);
+    const edges = await page.getByTestId("edges").evaluate((host) => {
+        const probe = document.createElement("i");
+        probe.style.color = "var(--color-action-disabled-border)";
+        host.append(probe);
+        const token = getComputedStyle(probe).color;
+        return [...host.querySelectorAll<HTMLElement>("button, a")].map((el) => ({
+            matches: el.matches(":disabled, [aria-disabled=true]"),
+            busy: el.matches("[aria-busy=true]"),
+            edge: getComputedStyle(el).borderTopWidth === "1px" && getComputedStyle(el).borderTopColor === token,
+        }));
+    });
+    expect(edges).toHaveLength(8);
+    expect(edges.map((e) => e.matches)).toEqual(Array(8).fill(true));
+    expect(edges.map((e) => e.busy)).toEqual([false, false, true, true, false, false, false, false]);
+    // Asked for on every other one, and drawn on those only.
+    expect(edges.map((e) => e.edge)).toEqual([true, false, true, false, true, false, true, false]);
+});
