@@ -155,14 +155,27 @@
      */
     const COLLAPSE: Record<
         TopNavbarCollapseAt,
-        { row: string; menu: string; brand: string; query: string }
+        { row: string; giving: string; menu: string; brand: string; query: string }
     > = {
-        sm: { row: "hidden sm:block", menu: "sm:hidden", brand: "sm:shrink-0", query: "(min-width: 40rem)" },
-        md: { row: "hidden md:block", menu: "md:hidden", brand: "md:shrink-0", query: "(min-width: 48rem)" },
-        lg: { row: "hidden lg:block", menu: "lg:hidden", brand: "lg:shrink-0", query: "(min-width: 64rem)" },
-        xl: { row: "hidden xl:block", menu: "xl:hidden", brand: "xl:shrink-0", query: "(min-width: 80rem)" },
+        sm: { row: "hidden sm:block", giving: "hidden sm:grid", menu: "sm:hidden", brand: "sm:shrink-0", query: "(min-width: 40rem)" },
+        md: { row: "hidden md:block", giving: "hidden md:grid", menu: "md:hidden", brand: "md:shrink-0", query: "(min-width: 48rem)" },
+        lg: { row: "hidden lg:block", giving: "hidden lg:grid", menu: "lg:hidden", brand: "lg:shrink-0", query: "(min-width: 64rem)" },
+        xl: { row: "hidden xl:block", giving: "hidden xl:grid", menu: "xl:hidden", brand: "xl:shrink-0", query: "(min-width: 80rem)" },
     };
     const collapse = $derived(COLLAPSE[collapseAt] ?? COLLAPSE.md);
+
+    /**
+     * What a row of `items` wider than the page gives up, in this order: the
+     * actions narrow, the actions reach into the padding at the end of the bar
+     * (`--bar-end`, up to the edge of the screen), and only then the gap after
+     * the brand goes from 40px down to 8px. The first two are what a row that
+     * is too wide has always done; the shrink of 9999 and the `1fr` keep the
+     * order. A `nav` of the app's own can wrap, so its row is left alone.
+     */
+    const rowGives = $derived(!nav && items.length > 0);
+    const GIVING_LINKS = "grid-cols-[minmax(0.5rem,2.5rem)_auto]";
+    const GIVING_ACTIONS =
+        "[--bar-end:1rem] sm:[--bar-end:1.5rem] lg:[--bar-end:2rem] xl:[--bar-end:calc((100vw_-_80rem)/2_+_2rem)] me-[calc(var(--bar-end)*-1)] shrink-[9999] grid-cols-[minmax(auto,1fr)_minmax(0,var(--bar-end))]";
 
     function toggleMenu() {
         isMenuOpen = !isMenuOpen;
@@ -465,23 +478,18 @@
                     {/if}
                 </div>
 
-                <div class={collapse.row}>
-                    <!-- The gap after the brand is a column of 40px that gives way, down to
-                    8px, before the row is wider than the bar: in a wide font four links at
-                    768px scrolled the page sideways while the gap stayed whole. -->
-                    <div class="grid grid-cols-[minmax(0.5rem,2.5rem)_auto] items-center">
-                        <div class="col-start-2 flex items-center space-x-4">
-                            {#if nav}
-                                {@render nav()}
-                            {:else if items.length > 0}
-                                {@render defaultNavList("row")}
-                            {/if}
-                        </div>
+                <div class={rowGives ? cn(collapse.giving, GIVING_LINKS) : collapse.row}>
+                    <div class={cn("flex items-center space-x-4", rowGives ? "col-start-2" : "ms-10")}>
+                        {#if nav}
+                            {@render nav()}
+                        {:else if items.length > 0}
+                            {@render defaultNavList("row")}
+                        {/if}
                     </div>
                 </div>
 
-                <div class={collapse.row}>
-                    <div class="ml-4 flex items-center space-x-4">
+                <div class={rowGives ? cn(collapse.giving, GIVING_ACTIONS) : collapse.row}>
+                    <div class="ms-4 flex items-center space-x-4">
                         {@render actions?.()}
                         {#if showThemeToggle}
                             <ThemeToggle modes={themeModes} storageKey={themeStorageKey} labels={themeLabels} />

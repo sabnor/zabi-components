@@ -16,6 +16,7 @@
      * `?collapse=lg` sets `collapseAt`; `?items=4` shortens the list;
      * `?brand=long` gives a brand name that cannot fit beside the menu button;
      * `?extra=1` adds a link that opens in a new tab and a Dropdown to the menu;
+     * `?actions=none` leaves out the button (the theme toggle stays);
      * `?menu=inline` opens the phone menu as a panel under the bar instead of a sheet.
      */
     const all: TopNavbarNavItem[] = [
@@ -77,7 +78,9 @@
     {menu}
 >
     {#snippet actions()}
-        <Button size="sm" variant="outline" data-testid="lab-action">Sign in</Button>
+        {#if params.get("actions") !== "none"}
+            <Button size="sm" variant="outline" data-testid="lab-action">Sign in</Button>
+        {/if}
         {#if extra}
             <Dropdown
                 bind:open={accountOpen}

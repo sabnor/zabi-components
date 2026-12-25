@@ -221,7 +221,7 @@ describe("TopNavbar inline phone menu", () => {
 describe("TopNavbar collapseAt", () => {
     const rowAndMenu = () => {
         const holder = menuButton().parentElement!;
-        const row = screen.getAllByRole("list")[0].closest("div.hidden")!;
+        const row = screen.getAllByRole("list")[0].closest("div")!.parentElement!;
         return { holder: holder.className.split(/\s+/), row: row.className.split(/\s+/) };
     };
 
@@ -229,7 +229,7 @@ describe("TopNavbar collapseAt", () => {
         render(TopNavbar, { props: { brand: "Zabi", items } });
         const { holder, row } = rowAndMenu();
         expect(holder).toContain("md:hidden");
-        expect(row).toEqual(expect.arrayContaining(["hidden", "md:block"]));
+        expect(row).toEqual(expect.arrayContaining(["hidden", "md:grid"]));
     });
 
     it.each([
@@ -247,7 +247,7 @@ describe("TopNavbar collapseAt", () => {
         const { holder, row } = rowAndMenu();
         expect(holder).toContain(`${collapseAt}:hidden`);
         expect(holder).not.toContain("md:hidden");
-        expect(row).toEqual(expect.arrayContaining(["hidden", `${collapseAt}:block`]));
+        expect(row).toEqual(expect.arrayContaining(["hidden", `${collapseAt}:grid`]));
         expect(matchMedia).toHaveBeenCalledWith(query);
     });
 

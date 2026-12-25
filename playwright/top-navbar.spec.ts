@@ -385,6 +385,40 @@ test.describe("TopNavbar row on a wide pointer", () => {
         expect(await sidewaysOverflow(page)).toBe(0);
     });
 
+    test("the 40px after the brand give way only in a row that reaches the edge of the screen, and right to left mirrors it", async ({
+        page,
+    }) => {
+        /** From the side the text starts at: the gaps on both sides of the links, and where the last button ends. */
+        const measure = (dir: "ltr" | "rtl") =>
+            bar(page).evaluate((nav, dir) => {
+                document.documentElement.dir = dir;
+                const width = document.documentElement.clientWidth;
+                const span = (element: Element) => {
+                    const { left, right } = element.getBoundingClientRect();
+                    return dir === "rtl" ? { start: width - right, end: width - left } : { start: left, end: right };
+                };
+                const buttons = [...nav.querySelectorAll("button")].filter((button) => button.offsetWidth > 0).map(span);
+                const links = span(nav.querySelector("ul")!);
+                const round = (value: number) => Math.round(value * 10) / 10;
+                return {
+                    before: round(links.start - span(nav.querySelector("a")!).end),
+                    after: round(buttons[0].start - links.end),
+                    left: round(width - buttons[buttons.length - 1].end),
+                };
+            }, dir);
+        for (const items of [3, 4, 5]) {
+            await gotoLab(page, `?items=${items}`);
+            for (const width of [768, 776, 800, 870, 900, 940]) {
+                await page.setViewportSize({ width, height: 800 });
+                const row = await measure("ltr");
+                const label = `${items} links at ${width}px: ${JSON.stringify(row)}`;
+                expect(row.after, label).toBeGreaterThanOrEqual(16);
+                expect(row.before, label).toBeGreaterThanOrEqual(row.left > 0.5 ? 40 : 8);
+                expect(await measure("rtl"), label).toEqual(row);
+            }
+        }
+    });
+
     for (const collapse of ["sm", "lg"] as const) {
         test(`collapseAt="${collapse}" moves the switch`, async ({ page }) => {
             const at = collapse === "sm" ? 640 : 1024;
