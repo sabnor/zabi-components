@@ -63,6 +63,14 @@ export const ButtonRow: Story = {
     }
 };
 
+/** `unavailable`: a press does nothing, and the row can still be focused, so the reason in its description is read. */
+export const UnavailableRow: Story = {
+    args: {
+        item: { id: 'invoice', label: 'Invoice', description: 'From the second order', unavailable: true },
+        onclick: () => {}
+    }
+};
+
 /** With neither `href` nor `onclick` the row has nothing to do: plain content, no arrow, not focusable. */
 export const PlainRow: Story = {
     args: {

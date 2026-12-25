@@ -1,6 +1,7 @@
 <script lang="ts">
     import Bell from "@lucide/svelte/icons/bell";
     import CreditCard from "@lucide/svelte/icons/credit-card";
+    import ReceiptText from "@lucide/svelte/icons/receipt-text";
     import Shield from "@lucide/svelte/icons/shield";
     import Trash2 from "@lucide/svelte/icons/trash-2";
     import Badge from "../../../components/atoms/Badge.svelte";
@@ -18,6 +19,11 @@
     const posts = [
         { id: "rent", label: "Rent", description: "Due on the 1st", href: "/components/List", amount: "9 500 kr" },
         { id: "power", label: "Electricity", description: "Due on the 15th", href: "/components/List", amount: "640 kr" },
+    ];
+    let paysWith = $state("nothing yet");
+    const payItems: ListItemData[] = [
+        { id: "card", label: "Card", description: "Visa ending in 4242", icon: CreditCard },
+        { id: "invoice", label: "Invoice", description: "From the second order", icon: ReceiptText, unavailable: true },
     ];
     let paid = $state<string[]>(["rent"]);
     let removed = $state("nothing yet");
@@ -209,6 +215,13 @@
     <div class="w-full space-y-3">
         <p class="text-body">What we know about you, and who can see it.</p>
         <List items={accountItems} flush aria-label="Account settings, flush" />
+    </div>
+{:else if exampleIndex === 8}
+    <div class="w-full space-y-2" data-testid="list-demo-unavailable">
+        <div class="list-group">
+            <List items={payItems} aria-label="Ways to pay" onclick={(item) => (paysWith = item.label)} />
+        </div>
+        <p class="text-sm text-description">Pays with: {paysWith}</p>
     </div>
 {:else}
     <div class="w-full">

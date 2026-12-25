@@ -1114,7 +1114,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: true,
                         defaultValue: "[]",
                         description:
-                            "Array of ListItemData: id, label, optional description, href, icon, avatar, avatarAlt, avatarPicture (a snippet: an inline drawing in the round, wins over avatar), disabled, link target / rel",
+                            "Array of ListItemData: id, label, optional description, href, icon, avatar, avatarAlt, avatarPicture (a snippet: an inline drawing in the round, wins over avatar), disabled, unavailable (refuses a press and is aria-disabled, but keeps focus and its Tab stop; put the reason in description), link target / rel",
                     },
                     {
                         name: "aria-label",
@@ -1227,6 +1227,19 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
     </li>
   {/each}
 </ul>`,
+                    },
+                    {
+                        title: "A row that cannot be used now",
+                        description:
+                            "unavailable on an item refuses a press, but the row keeps focus and its Tab stop, so the reason in its description can be read. disabled takes the row out of the Tab order.",
+                        code: `<List
+  items={[
+    { id: "card", label: "Card", description: "Visa ending in 4242" },
+    { id: "invoice", label: "Invoice", description: "From the second order", unavailable: true },
+  ]}
+  aria-label="Ways to pay"
+  onclick={(item) => choose(item.id)}
+/>`,
                     },
                 ],
             },

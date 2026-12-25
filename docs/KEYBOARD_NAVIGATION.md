@@ -197,6 +197,11 @@ loading submit button does not submit its form, also not through Enter in one
 of the form's fields.
 `variant="link"` with `href` is a text link inside its sentence.
 
+A row of List or ListItem with `unavailable` on its item keeps its place in the
+Tab order too, as `aria-disabled`, and Enter, Space and a click do nothing, so
+the reason in its description can be read. A row with `disabled` is not a Tab
+stop.
+
 **Usage:**
 ```svelte
 <Button onclick={handleClick}>Click me</Button>

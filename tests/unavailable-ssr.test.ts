@@ -4,6 +4,25 @@ import { describe, expect, it, vi } from "vitest";
 
 import Button from "../src/components/atoms/Button.svelte";
 import IconButton from "../src/components/atoms/IconButton.svelte";
+import ListItem from "../src/components/atoms/ListItem.svelte";
+
+/** A row of a list takes it on its `item`, and both kinds of row are asserted alone. */
+describe("ListItem unavailable on the server", () => {
+    const item = { id: "a", label: "Invoice", unavailable: true };
+
+    it("a button row is aria-disabled and not disabled", () => {
+        const row = opening(ListItem, { item, onclick: () => {} });
+        expect(row).toContain('aria-disabled="true"');
+        expect(row).not.toMatch(/\sdisabled(=|\s|>)/);
+    });
+
+    it("a link row is a Tab stop without an address", () => {
+        const row = opening(ListItem, { item: { ...item, href: "/pay" } });
+        expect(row).toContain('tabindex="0"');
+        expect(row).toContain('role="link"');
+        expect(row).not.toContain("href=");
+    });
+});
 
 vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServer());
 

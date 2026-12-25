@@ -213,6 +213,22 @@ export const doc: ComponentDoc = makeDoc({
 
 <List items={items} flush aria-label="Account settings" />`,
         },
+        {
+            title: "A row that cannot be used now",
+            description:
+                "unavailable on an item refuses a press, but the row keeps focus and its place in the Tab order, so the reason in its description can be read. The label is dimmed and the description is not. disabled takes the row out of the Tab order.",
+            demoId: demoId("List", "unavailable"),
+            code: `<div class="list-group">
+  <List
+    items={[
+      { id: "card", label: "Card", description: "Visa ending in 4242" },
+      { id: "invoice", label: "Invoice", description: "From the second order", unavailable: true },
+    ]}
+    aria-label="Ways to pay"
+    onclick={(item) => choose(item.id)}
+  />
+</div>`,
+        },
     ],
     props,
     guidelines: {
@@ -222,6 +238,7 @@ export const doc: ComponentDoc = makeDoc({
             "Use `selectedId` with linked rows to reflect the current route or active section.",
             "Wrap lists in `list-group` (or `class` on List) when you want grouped chrome.",
             "Use `flush` when the list stands straight on the page and its rows should line up with the text around it.",
+            "Use `unavailable` on an item that cannot be used now, with the reason in its `description`. Use `disabled` for one nobody has to find.",
         ],
         whenToAvoid: [
             "Avoid long paragraphs in `description`; keep helper lines short so rows stay scannable.",

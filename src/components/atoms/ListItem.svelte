@@ -1,7 +1,7 @@
 <script lang="ts">
     import ArrowRight from "@lucide/svelte/icons/arrow-right";
     import Check from "@lucide/svelte/icons/check";
-    import type { Component, Snippet } from "svelte";
+    import { tick, untrack, type Component, type Snippet } from "svelte";
     import ListItemLeading from "./ListItemLeading.svelte";
 
     export interface ListItemData {
@@ -23,6 +23,15 @@
         target?: "_self" | "_blank" | "_parent" | "_top";
         rel?: string;
         disabled?: boolean;
+        /**
+         * Cannot be used now, and says why: a press does nothing (no
+         * `onclick`, no link followed), but the row keeps focus and stays a
+         * Tab stop, as `aria-disabled`, so a keyboard and a screen reader
+         * reach it. Give the reason in `description`, which is not dimmed.
+         * Use `disabled` for a row nobody has to find; it wins over this. A
+         * row with nothing to press is only drawn that way.
+         */
+        unavailable?: boolean;
     }
 
     interface Props {
@@ -96,6 +105,27 @@
      */
     const interactive = $derived(!!item.href || !!onclick);
 
+    /** `unavailable`, without `disabled`: it cannot be pressed, and is still where focus is (see Button). */
+    const isHeld = $derived(!!item.unavailable && !item.disabled);
+
+    /**
+     * A held link has no `href`, so it is a Tab stop only by `tabindex`. The
+     * browser takes focus from an element the moment it stops being
+     * focusable, so the `tabindex` goes on before the `href` comes off (their
+     * order in the markup) and stays one update after it is back.
+     */
+    let keepsTabStop = $state(false);
+    $effect.pre(() => {
+        if (isHeld) {
+            keepsTabStop = true;
+        } else if (untrack(() => keepsTabStop)) {
+            void tick().then(() => (keepsTabStop = false));
+        }
+    });
+
+    /** Dimmed on a held row: the parts one by one, so the description, with the reason, stays readable. */
+    const dimmed = $derived(isHeld ? "opacity-50" : "");
+
     const isPressed = $derived(!!onclick && !item.href && pressed === true);
     const leadingClass = $derived(
         leadingShape === "square" ? "rounded-none" : leadingShape === "rounded" ? "rounded-control" : "rounded-full",
@@ -136,7 +166,11 @@
             const tone = selected ? CHOSEN : EDGE;
             return `${baseClasses} ${tone} ${item.disabled ? "opacity-50" : ""}`.trim();
         }
-        const cursorClasses = item.disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer";
+        const cursorClasses = item.disabled
+            ? "cursor-not-allowed opacity-50"
+            : isHeld
+              ? "cursor-not-allowed"
+              : "cursor-pointer";
         // A selected row keeps its fill under keyboard focus, which the focus
         // ring already shows; the hover tint is for rows with no fill. The two
         // never share an element, and neither does the selected border with
@@ -146,8 +180,10 @@
         // gated on it, so the tint does not stay on after a tap); the pressed
         // fill is for every pointer, and is what a finger sees.
         const stateClasses = selected || isPressed
-            ? `${CHOSEN} active:bg-action-primary-subtle-active`
-            : item.disabled
+            ? isHeld
+                ? CHOSEN
+                : `${CHOSEN} active:bg-action-primary-subtle-active`
+            : item.disabled || isHeld
               ? EDGE
               : `${EDGE} hover:bg-surface-hover focus-visible:bg-surface-hover active:bg-surface-active`;
         return `${ring} ${baseClasses} ${cursorClasses} ${stateClasses}`.trim();
@@ -166,10 +202,16 @@
     const pressableClasses = $derived.by(() => {
         const base = `${content} min-w-0 flex-1 self-stretch rounded-[inherit] transition-colors duration-(--duration-base)`;
         if (!interactive) return `${base} ${item.disabled ? "opacity-50" : ""}`.trim();
-        const cursorClasses = item.disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer";
+        const cursorClasses = item.disabled
+            ? "cursor-not-allowed opacity-50"
+            : isHeld
+              ? "cursor-not-allowed"
+              : "cursor-pointer";
         const stateClasses = selected || isPressed
-            ? "active:bg-action-primary-subtle-active"
-            : item.disabled
+            ? isHeld
+                ? ""
+                : "active:bg-action-primary-subtle-active"
+            : item.disabled || isHeld
               ? ""
               : "hover:bg-surface-hover focus-visible:bg-surface-hover active:bg-surface-active";
         return `${ring} ${base} ${cursorClasses} ${stateClasses}`.trim();
@@ -192,13 +234,19 @@
             event.preventDefault();
             return;
         }
+        // Not `disabled`, so the press reaches it: it ends here.
+        if (isHeld) {
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+        }
         onclick?.(item, event);
     };
 </script>
 
 {#snippet rowContent()}
     {#if item.avatarPicture}
-        <ListItemLeading class={leadingClass}>
+        <ListItemLeading class={isHeld ? `${leadingClass} ${dimmed}` : leadingClass}>
             <span
                 class="flex size-full items-center justify-center"
                 role={item.avatarAlt ? "img" : undefined}
@@ -209,7 +257,7 @@
             </span>
         </ListItemLeading>
     {:else if item.avatar}
-        <ListItemLeading class={leadingClass}>
+        <ListItemLeading class={isHeld ? `${leadingClass} ${dimmed}` : leadingClass}>
             <img
                 src={item.avatar}
                 alt={item.avatarAlt ?? ""}
@@ -219,14 +267,17 @@
             />
         </ListItemLeading>
     {:else if item.icon}
-        <ListItemLeading>
+        <ListItemLeading class={dimmed}>
             <span aria-hidden="true">
                 <item.icon size={16} />
             </span>
         </ListItemLeading>
     {/if}
     <span class="min-w-0 flex-1">
-        <span class="block text-sm text-headline {isPressed ? 'font-semibold' : 'font-medium'}">{item.label}</span
+        <span
+            class="block text-sm text-headline {isHeld
+                ? 'opacity-50 forced-colors:opacity-100 forced-colors:text-[color:GrayText]! '
+                : ''}{isPressed ? 'font-semibold' : 'font-medium'}">{item.label}</span
         >
         {#if item.description || descriptionLive}
             <span
@@ -237,20 +288,20 @@
         {/if}
     </span>
     {#if trailing}
-        <span class="flex shrink-0 items-center gap-2 text-sm text-description">
+        <span class={`flex shrink-0 items-center gap-2 text-sm text-description ${dimmed}`.trim()}>
             {@render trailing()}
         </span>
     {/if}
     {#if isPressed}
-        <Check size={16} class="shrink-0 text-headline" aria-hidden="true" data-pressed-mark />
+        <Check size={16} class={`shrink-0 text-headline ${dimmed}`.trim()} aria-hidden="true" data-pressed-mark />
     {/if}
     {#if showArrow && interactive}
         <!-- On a flush row it stays where it is: a step to the side would take
         it past the text of the page, and past a page with no margin. -->
         <ArrowRight
             size={16}
-            class={flush
-                ? "shrink-0 text-description"
+            class={flush || isHeld
+                ? `shrink-0 text-description ${dimmed}`.trim()
                 : "shrink-0 text-description transition-transform duration-(--duration-base) group-hover:translate-x-1 group-focus-visible:translate-x-1"}
             aria-hidden="true"
         />
@@ -259,13 +310,16 @@
 
 {#snippet row(classes: string, mark: boolean)}
     {#if item.href}
+        <!-- A held link has no address, keeps its role and is a Tab stop by
+        `tabindex`, which is written before `href` is taken away. -->
         <a
-            href={item.href}
+            tabindex={item.disabled ? -1 : isHeld || keepsTabStop ? 0 : undefined}
+            href={isHeld ? undefined : item.href}
+            role={isHeld ? "link" : undefined}
             target={item.target}
             {rel}
             aria-current={ariaCurrent}
-            aria-disabled={item.disabled ? "true" : undefined}
-            tabindex={item.disabled ? -1 : undefined}
+            aria-disabled={item.disabled || isHeld ? "true" : undefined}
             class={classes}
             data-selected={mark && selected ? "true" : undefined}
             data-flush={mark && flush ? "" : undefined}
@@ -281,6 +335,7 @@
             data-selected={mark && selected ? "true" : undefined}
             data-flush={mark && flush ? "" : undefined}
             disabled={item.disabled}
+            aria-disabled={isHeld ? "true" : undefined}
             aria-pressed={pressed === undefined ? undefined : pressed}
             data-pressed={isPressed ? "true" : undefined}
             onclick={handleItemClick}

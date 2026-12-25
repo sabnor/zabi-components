@@ -21,6 +21,9 @@
         "tests/color-picker-commit.test.ts",
         "tests/color-picker.test.ts"
     ],
+    "List": [
+        "playwright/list-item-unavailable.spec.ts"
+    ],
     "Chip": [
         "tests/chip-submit.test.ts",
         "tests/chip.test.ts"

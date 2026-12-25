@@ -1,9 +1,10 @@
 <script lang="ts">
-    import { Button, Dropdown, DropdownItem, IconButton, Tooltip } from "../../../components/index.js";
+    import ReceiptText from "@lucide/svelte/icons/receipt-text";
+    import { Button, Dropdown, DropdownItem, IconButton, List, ListItem, Tooltip } from "../../../components/index.js";
     import type { ButtonVariant } from "../../../components/types/variants.js";
 
     /**
-     * `unavailable` on Button and IconButton, for playwright/unavailable.spec.ts:
+     * `unavailable` on Button, IconButton and ListItem, for playwright/unavailable.spec.ts:
      * the button at the top turns it on and off for everything
      * below, also from the keyboard (F2) while a control holds focus.
      */
@@ -77,6 +78,27 @@
             <IconButton {variant} pressed unavailable={held} unavailableLook="delayed" label="Later on {variant}"><span aria-hidden="true">I</span></IconButton>
         </div>
     {/each}
+
+    <!-- Rows: the reason is in the description. A press counts, and the plain row has nothing to press. -->
+    <div class="max-w-lg" data-testid="rows">
+        <List
+            aria-label="Ways to pay"
+            pressedIds={["on"]}
+            onclick={() => (presses += 1)}
+            items={[
+                { id: "card", label: "Card", description: "Visa ending in 4242" },
+                { id: "button", label: "Invoice", description: "From the second order", icon: ReceiptText, unavailable },
+                { id: "on", label: "Points", description: "You have none left", unavailable },
+                { id: "link", label: "Gift card", description: "Closed until Monday", href: "#gone", unavailable },
+                { id: "off", label: "Cash", description: "Not here", disabled: true },
+            ]}
+        />
+        <ListItem item={{ id: "plain", label: "Plain", description: "Nothing to press", unavailable }} />
+        <ListItem item={{ id: "split", label: "Split", description: "Needs two people", href: "#gone", unavailable }} selected>
+            {#snippet trailing()}<span>0 kr</span>{/snippet}
+            {#snippet actions()}<IconButton size="sm" variant="ghost" label="About Split"><span aria-hidden="true">?</span></IconButton>{/snippet}
+        </ListItem>
+    </div>
 
     <form
         id="lab-form"
