@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import Combobox from "../src/components/molecules/Combobox.svelte";
+import { listenForPickers } from "../src/components/util/open-picker";
 
 const CITIES = [
     { value: "1", label: "Malmö", description: "Skåne" },
@@ -55,6 +56,34 @@ describe("Combobox", () => {
         await settle(0);
         const options = screen.getAllByRole("option");
         expect(options.map((o) => o.textContent?.trim())).toEqual(["Second"]);
+    });
+
+    it.each(["Escape", "Back"])("an answer that comes after %s does not open the list again; typing and Arrow Down do", async (way) => {
+        let back = () => {};
+        listenForPickers((shut) => {
+            back = shut;
+            return () => {};
+        });
+        const search = vi.fn(() => new Promise<typeof CITIES>((resolve) => setTimeout(() => resolve(CITIES), 500)));
+        render(Combobox, { props: { search, debounce: 10 } });
+        const close = async () => {
+            expect(screen.queryByRole("listbox", { hidden: true })).toBeTruthy();
+            if (way === "Back") back();
+            else await fireEvent.keyDown(field(), { key: "Escape" });
+            await settle(0);
+        };
+        await type(field(), "M");
+        await settle(100);
+        await close();
+        await settle(1000);
+        expect(screen.queryByRole("listbox", { hidden: true })).toBeNull();
+        await fireEvent.keyDown(field(), { key: "ArrowDown" });
+        expect(screen.getAllByRole("option")).toHaveLength(3);
+        await close();
+        await type(field(), "Mo");
+        await settle(1000);
+        expect(screen.getAllByRole("option")).toHaveLength(3);
+        listenForPickers(() => undefined);
     });
 
     it("moves with the arrows, wraps, skips disabled, and Enter chooses", async () => {

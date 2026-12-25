@@ -17,6 +17,7 @@
     import { MONTH_FIELD_STRINGS, clampMonth, monthBound, thisMonthIso, type MonthFieldStrings } from "../util/month-field.js";
     import { isDevBuild } from "../util/app-shell.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
+    import { pickerOpened } from "../util/open-picker.js";
     import { generateId } from "../util/ssr-safe.js";
     import {
         DATE_FIELD_STRINGS,
@@ -275,6 +276,9 @@
         await tick();
         trigger?.focus();
     }
+
+    /** Back closes the sheet before the overlay the field is in, where the app asked for that. */
+    $effect(() => (isOpen ? pickerOpened(() => void closeAndFocus()) : undefined));
 
     // ---- the sheet -------------------------------------------------------
 

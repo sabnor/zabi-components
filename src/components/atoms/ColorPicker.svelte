@@ -5,6 +5,7 @@
     import { onMount, tick, untrack } from "svelte";
     import { isInsideToastRegion } from "../util/focus-utils.js";
     import { liftLayer } from "../util/float.js";
+    import { pickerOpened } from "../util/open-picker.js";
     import {
         measureFit,
         measurePlacement,
@@ -286,10 +287,17 @@
         // Consumed here: a Modal or Drawer around the picker stays open.
         event.stopPropagation();
         event.preventDefault();
+        closeToSwatch();
+    }
+
+    function closeToSwatch() {
         commitCurrentValue(new Event("change"));
         isOpen = false;
         swatchButton?.focus({ preventScroll: true });
     }
+
+    /** Back closes the popover before the overlay the field is in, where the app asked for that. */
+    $effect(() => (isOpen ? pickerOpened(closeToSwatch) : undefined));
 
     // The map is drawn for the hue it is open at, and again for any change of
     // it: the hue slider, a typed hex, or a `value` set from outside.

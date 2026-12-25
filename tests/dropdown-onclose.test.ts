@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/sv
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { listenForPickers } from "../src/components/util/open-picker";
 import DropdownReturnFocusHarness from "./fixtures/DropdownReturnFocusHarness.svelte";
 
 /**
@@ -99,5 +100,24 @@ describe("Dropdown onclose", () => {
         await user.click(trigger());
         expect(await screen.findByRole("menu")).toBeTruthy();
         expect(state()).toBe("open");
+    });
+
+    it.each([
+        ["popover", undefined],
+        ["sheet", "sheet"],
+    ])("one-way open in a %s: Back, where `pickersFirst` asked for it, reports back once, and the trigger opens it again", async (_name, presentation) => {
+        let back = () => {};
+        listenForPickers((shut) => {
+            back = shut;
+            return () => {};
+        });
+        const { user, onclose } = await openMenu({ oneWay: true, presentation });
+        back();
+        await gone();
+        expect(onclose.mock.calls).toEqual([[{ reason: "back" }]]);
+        expect(state()).toBe("closed");
+        await user.click(trigger());
+        expect(await screen.findByRole("menu")).toBeTruthy();
+        listenForPickers(() => undefined);
     });
 });

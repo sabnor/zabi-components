@@ -7,14 +7,15 @@
         push: () => void | Promise<void>;
         onback?: (which: "outer" | "inner") => void;
         onbeforeclose?: () => unknown;
+        pickersFirst?: boolean;
         onclose?: (detail: { reason: string }) => void;
     }
-    let { push, onback, onbeforeclose, onclose }: Props = $props();
+    let { push, onback, onbeforeclose, onclose, pickersFirst = undefined }: Props = $props();
 
     // svelte-ignore state_referenced_locally
-    const outer = createBackToClose({ push, onback: () => onback?.("outer") });
+    const outer = createBackToClose({ push, onback: () => onback?.("outer"), pickersFirst });
     // svelte-ignore state_referenced_locally
-    const inner = createBackToClose({ push, onback: () => onback?.("inner") });
+    const inner = createBackToClose({ push, onback: () => onback?.("inner"), pickersFirst });
 
     /** What a test does to the two from outside. */
     export const sheets = { outer, inner };
