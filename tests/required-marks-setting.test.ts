@@ -66,6 +66,11 @@ describe('data-required-marks="none"', () => {
         }
     });
 
+    it("leaves an app's own coloured mark before hidden text alone", () => {
+        document.body.innerHTML = `<div data-required-marks="none"><label><span class="text-error" aria-hidden="true">!</span><span class="sr-only">Changed</span></label></div>`;
+        expect(reached(document.body)).toEqual([]);
+    });
+
     it("the lab for the browser test has every field that draws one", () => {
         const lab = read("src/routes/chaos-lab/required-marks/+page.svelte");
         const names = new Set(withAsterisk.map((field) => field.source ?? field.name));

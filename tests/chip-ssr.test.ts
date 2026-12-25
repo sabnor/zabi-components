@@ -67,7 +67,7 @@ describe("Chip progress on the server", () => {
     const draw = (props: Record<string, unknown>) => renderOnServer(Chip, { props }).body;
 
     it("draws the share and says it as the description, before any script", () => {
-        const body = draw({ type: "checkbox", value: "a", progress: 40 });
+        const body = draw({ type: "checkbox", value: "a", progress: 0.4 });
         const id = tags(body, "input")[0].match(/aria-describedby="([^"]+)"/)![1];
         expect(body).toContain(`<span id="${id}" hidden`);
         expect(body).toContain("Loading, 40%");

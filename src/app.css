@@ -48,7 +48,7 @@
     .after\:text-error.after\:content-\[\'\*\'_\/_\'\'\]:where([data-required-marks="none"], [data-required-marks="none"] *)::after {
         content: none;
     }
-    label > .text-error[aria-hidden="true"]:has(+ .sr-only):where([data-required-marks="none"] *) {
+    [data-field-asterisk]:where([data-required-marks="none"] *) {
         display: none;
     }
 }

@@ -152,7 +152,7 @@
         <CopyButton value="7F3K" />
     {:else if kind === "Chip"}
         <Chip progress>1</Chip>
-        <Chip progress={40}>2</Chip>
+        <Chip progress={0.4}>2</Chip>
     {:else if kind === "CodeField"}
         <CodeField name="code" />
     {:else if kind === "MultiSelect"}

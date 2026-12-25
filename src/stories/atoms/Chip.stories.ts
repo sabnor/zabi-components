@@ -104,7 +104,7 @@ export const Progress: Story = {
     parameters: {
         docs: {
             description: {
-                story: 'progress: something loads for the chip, which can still be pressed. A number from 0 to 100 draws how much is done along the bottom edge, true a line that moves while nobody knows. A screen reader reads it as the chip\'s description.'
+                story: 'progress: something loads for the chip, which can still be pressed. A number from 0 to 1 draws how much is done along the bottom edge, true a line that moves while nobody knows. A screen reader reads it as the chip\'s description.'
             }
         }
     }

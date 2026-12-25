@@ -37,7 +37,7 @@ describe.each(FORMS)("Chip progress, %s", (_name, props, control) => {
     });
 
     it("draws a known share and says it, with the name as it was", () => {
-        const { container } = render(Chip, { props: { ...props, progress: 40, children: label } });
+        const { container } = render(Chip, { props: { ...props, progress: 0.4, children: label } });
         expect((bar(container)!.firstElementChild as HTMLElement).style.inlineSize || bar(container)!.innerHTML).toContain("40%");
         expect(description(control())).toEqual(["Loading, 40%"]);
     });
@@ -54,7 +54,7 @@ describe.each(FORMS)("Chip progress, %s", (_name, props, control) => {
     });
 
     it("keeps a description the app gives", () => {
-        render(Chip, { props: { ...props, progress: 40, "aria-describedby": "mine", children: label } });
+        render(Chip, { props: { ...props, progress: 0.4, "aria-describedby": "mine", children: label } });
         expect(control().getAttribute("aria-describedby")).toMatch(/^mine \S+$/);
         cleanup();
         render(Chip, { props: { ...props, "aria-describedby": "mine", children: label } });
@@ -65,9 +65,13 @@ describe.each(FORMS)("Chip progress, %s", (_name, props, control) => {
 describe("Chip progress", () => {
     it.each([
         [0, "Loading, 0%"],
-        [33.4, "Loading, 33%"],
-        [100, "Loading, 100%"],
-        [140, "Loading, 100%"],
+        [0.29, "Loading, 29%"],
+        [0.334, "Loading, 33%"],
+        // Only what is done says 100.
+        [0.996, "Loading, 99%"],
+        [0.99999999999999, "Loading, 99%"],
+        [1, "Loading, 100%"],
+        [1.4, "Loading, 100%"],
         [-3, "Loading, 0%"],
         [Number.NaN, "Loading"],
     ])("%s is said as “%s”", (progress, words) => {
@@ -75,16 +79,36 @@ describe("Chip progress", () => {
         expect(description(screen.getByRole("button"))).toEqual([words]);
     });
 
+    it("warns in development about a number over 1, and about no other", () => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        for (const progress of [0, 0.4, 1, true, false]) render(Chip, { props: { progress, children: label } });
+        expect(warn).not.toHaveBeenCalled();
+        render(Chip, { props: { progress: 40, children: label } });
+        expect(warn).toHaveBeenCalledWith(expect.stringMatching(/Chip: `progress` is from 0 to 1/));
+        warn.mockRestore();
+    });
+
+    it("keeps a description the app gives as aria-description or title", () => {
+        for (const own of [{ "aria-description": "Within 2 km" }, { title: "Within 2 km" }, { "aria-description": "Within 2 km", title: "Not this" }]) {
+            render(Chip, { props: { ...own, progress: 0.4, children: label } });
+            expect(description(screen.getByRole("button", { name: "Open now" }))).toEqual(["Within 2 km", "Loading, 40%"]);
+            cleanup();
+        }
+        // The app's own aria-describedby wins over both without progress, so here too.
+        render(Chip, { props: { title: "Not this", "aria-describedby": "mine", progress: 0.4, children: label } });
+        expect(screen.getByRole("button").getAttribute("aria-describedby")).toMatch(/^mine \S+$/);
+    });
+
     it("a press still toggles", async () => {
         const onchange = vi.fn();
-        render(Chip, { props: { progress: 40, onchange, children: label } });
+        render(Chip, { props: { progress: 0.4, onchange, children: label } });
         await userEvent.click(screen.getByRole("button"));
         expect(onchange).toHaveBeenCalledWith(true);
     });
 
     it("beside loading the press is still swallowed and the share still drawn", async () => {
         const onclick = vi.fn();
-        const { container } = render(Chip, { props: { type: "submit", loading: true, progress: 40, onclick, children: label } });
+        const { container } = render(Chip, { props: { type: "submit", loading: true, progress: 0.4, onclick, children: label } });
         await userEvent.click(screen.getByRole("button", { name: "Open now" }));
         expect(onclick).not.toHaveBeenCalled();
         expect(bar(container)).not.toBeNull();
@@ -102,9 +126,9 @@ describe("Chip progress", () => {
     });
 
     it("keeps the same description element while the share grows", async () => {
-        const { rerender } = render(Chip, { props: { progress: 10, children: label } });
+        const { rerender } = render(Chip, { props: { progress: 0.1, children: label } });
         const id = screen.getByRole("button").getAttribute("aria-describedby");
-        await rerender({ progress: 60 });
+        await rerender({ progress: 0.6 });
         expect(screen.getByRole("button").getAttribute("aria-describedby")).toBe(id);
         expect(description(screen.getByRole("button"))).toEqual(["Loading, 60%"]);
         await rerender({ progress: false });

@@ -13,7 +13,7 @@
 </script>
 
 <ZabiStringsProvider strings={words}>
-    <Chip progress={40}>Share</Chip>
+    <Chip progress={0.4}>Share</Chip>
     <Chip progress>Unknown</Chip>
     <Chip progress strings={own}>Own</Chip>
 </ZabiStringsProvider>

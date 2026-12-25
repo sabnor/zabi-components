@@ -141,6 +141,30 @@ test.describe("progress", () => {
         }
     });
 
+    for (const zoom of [1, 2]) {
+        test(`the ends stay inside the round corners at every size, text at ${zoom * 100}%`, async ({ page }) => {
+            await gotoHydrated(page, LAB);
+            await page.evaluate((size) => (document.documentElement.style.fontSize = size), `${16 * zoom}px`);
+            const found = await page.evaluate(() =>
+                [...document.querySelectorAll<HTMLElement>("[data-share], [data-unknown]")].map((control) => {
+                    const chip = control.closest<HTMLElement>(".chip-edge")!;
+                    const own = chip.getBoundingClientRect();
+                    const line = chip.querySelector("[data-chip-progress]")!.getBoundingClientRect();
+                    const radius = Math.min(parseFloat(getComputedStyle(chip).borderTopLeftRadius), own.height / 2, own.width / 2);
+                    const end = line.height / 2;
+                    /** How far the line's round end reaches outside the circle of the corner. */
+                    const out = (inset: number) =>
+                        inset + end >= radius ? 0 : Math.hypot(radius - inset - end, radius - (own.bottom - line.bottom) - end) + end - radius;
+                    return { name: control.dataset.share ?? control.dataset.unknown!, width: line.width, out: Math.max(out(line.left - own.left), out(own.right - line.right)) };
+                }),
+            );
+            for (const { name, width, out } of found) {
+                expect(out, name).toBeLessThan(0.15);
+                expect(width, name).toBeGreaterThan(20);
+            }
+        });
+    }
+
     test("it takes no room: the chip is as large as without it", async ({ page }) => {
         await gotoHydrated(page, LAB);
         for (const [size, height] of Object.entries({ sm: 28, md: 32, lg: 40, xl: 44 })) {
@@ -197,4 +221,19 @@ test.describe("progress", () => {
         expect(track).not.toBe(fill);
         expect(fill).not.toBe("rgba(0, 0, 0, 0)");
     });
+});
+
+test("wrapLabel in a subgroup of a row: one line, whole, reached by scrolling", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await gotoHydrated(page, LAB);
+    const row = page.locator("[data-subgroup-row] .chip-row");
+    const chip = row.getByRole("button");
+    expect((await chip.boundingBox())!.height).toBe(32);
+    const seen = await row.evaluate((element) => {
+        element.scrollLeft = element.scrollWidth;
+        const chip = element.querySelector(".chip-edge")!;
+        const label = chip.querySelector<HTMLElement>("span.min-w-0")!;
+        return { whole: label.scrollWidth <= label.clientWidth + 1, end: chip.getBoundingClientRect().right <= element.getBoundingClientRect().right + 0.5 };
+    });
+    expect(seen).toEqual({ whole: true, end: true });
 });

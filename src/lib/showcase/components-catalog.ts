@@ -1605,7 +1605,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "false",
                         description:
-                            "A label too long for the chip goes on to as many lines as it needs and the chip grows with it; size is then the height of one line. Without it the label stays on one line and is cut with an ellipsis, the whole of it only in its title.",
+                            "A label too long for the chip goes on to as many lines as it needs and the chip grows with it; size is then the height of one line. Without it the label stays on one line and is cut with an ellipsis, the whole of it only in its title. No effect in a group inside a ChipGroup with layout row: that row scrolls sideways, so the whole label is there on one line.",
                     },
                     {
                         name: "loading",
@@ -1621,7 +1621,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "false",
                         description:
-                            "Something loads for this chip, such as what its filter shows: a line along the bottom edge. A number from 0 to 100 is how much is done, true is for when that is not known. For every form of the chip, links and inputs included, which can be used all the while. A screen reader reads it as the chip's description (Loading, 40%); it is not announced when it starts or ends. For a press that is on its way, use loading.",
+                            "Something loads for this chip, such as what its filter shows: a line along the bottom edge. A number from 0 to 1 is how much is done (0.4 is 40%), true is for when that is not known. For every form of the chip, links and inputs included, which can be used all the while. A screen reader reads it as the chip's description (Loading, 40%); it is not announced when it starts or ends. For a press that is on its way, use loading.",
                     },
                     {
                         name: "strings",
@@ -1670,8 +1670,8 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         title: "While something loads for it",
-                        description: "How much is done, or true when nobody knows; the chip can still be pressed",
-                        code: "&lt;Chip bind:selected progress={40}&gt;Open now&lt;/Chip&gt;\n&lt;Chip bind:selected progress={isFetching}&gt;Near me&lt;/Chip&gt;",
+                        description: "How much is done, from 0 to 1, or true when nobody knows; the chip can still be pressed",
+                        code: "&lt;Chip bind:selected progress={0.4}&gt;Open now&lt;/Chip&gt;\n&lt;Chip bind:selected progress={isFetching}&gt;Near me&lt;/Chip&gt;",
                     },
                     {
                         title: "A long label",

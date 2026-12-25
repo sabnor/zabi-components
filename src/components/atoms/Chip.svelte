@@ -6,6 +6,7 @@
     import { groupBinding } from "../util/hydration.js";
     import { CHIP_GROUP_CONTEXT_KEY, CHIP_STRINGS, type ChipGroupContext, type ChipStrings } from "../util/chip.js";
     import { TOUCH_HIT_AREA } from "../util/touch-target.js";
+    import { isDevBuild } from "../util/app-shell.js";
     import { cutTitle } from "../util/cut-title.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { generateId } from "../util/ssr-safe.js";
@@ -58,6 +59,8 @@
          * A label too long for the chip goes on to as many lines as it needs
          * and the chip grows with it; `size` is then the height of one line.
          * Without it the label stays on one line and is cut with an ellipsis.
+         * No effect in a group inside a ChipGroup with `layout="row"`: that row
+         * scrolls sideways, so the whole label is there on one line.
          * Default false.
          */
         wrapLabel?: boolean;
@@ -72,8 +75,8 @@
         /**
          * Something loads for this chip, such as what its filter shows: a line
          * along the bottom edge, and the words in the chip's description. A
-         * number from 0 to 100 is how much is done, `true` is for when that is
-         * not known. For every form of the chip, which can be used all the
+         * number from 0 to 1 is how much is done (0.4 is 40%), `true` is for
+         * when that is not known. For every form of the chip, which can be used all the
          * while; for a press that is on its way, use `loading`.
          */
         progress?: number | boolean;
@@ -165,15 +168,30 @@
     const provided = zabiStringsFor("chip");
     const text = $derived(mergeStrings(CHIP_STRINGS, provided(), strings));
     const isProgressing = $derived(progress !== false && progress !== null);
-    /** 0 to 100, or undefined while nobody knows. */
-    const share = $derived(typeof progress === "number" && Number.isFinite(progress) ? Math.min(Math.max(progress, 0), 100) : undefined);
+    /** 0 to 1, or undefined while nobody knows. */
+    const share = $derived(typeof progress === "number" && Number.isFinite(progress) ? Math.min(Math.max(progress, 0), 1) : undefined);
+    /** Rounded down, so only what is done says 100. The small term is for 0.29 * 100, which is 28.999999999999996. */
+    const percent = $derived(share === undefined || share === 1 ? 100 : Math.min(Math.floor(share * 100 + 1e-9), 99));
+    $effect(() => {
+        if (!isDevBuild() || typeof progress !== "number" || !(progress > 1)) return;
+        console.warn(`[zabi-components] Chip: \`progress\` is from 0 to 1, and it is ${progress}. For 40% give 0.4.`);
+    });
+    /**
+     * `aria-describedby` hides a description given as `aria-description` or
+     * `title`, so while the line is there that one is said first.
+     */
+    const ownDescription = $derived(
+        isProgressing && !restProps["aria-describedby"]
+            ? (restProps as { "aria-description"?: string | null })["aria-description"] || restProps.title || undefined
+            : undefined,
+    );
     const progressId = $derived(isProgressing ? generateId("chip-progress") : undefined);
     /**
      * The words are the control's description, not part of its name: the name
      * stays what is on the chip while the number changes.
      */
     const describedBy = $derived(
-        progressId ? [restProps["aria-describedby"], progressId].filter(Boolean).join(" ") : restProps["aria-describedby"],
+        progressId ? [restProps["aria-describedby"], ownDescription && `${progressId}-own`, progressId].filter(Boolean).join(" ") : restProps["aria-describedby"],
     );
 
     const NOT_CHOSEN = {};
@@ -257,8 +275,17 @@
         lg: "min-h-10 px-4 py-2 rounded-[min(var(--radius-pill),1.25rem)]",
         xl: "min-h-11 px-5 py-2 rounded-[min(var(--radius-pill),1.375rem)]",
     } as const;
-    /** The line of `progress` is as wide as the content, so the round corners never cut it. */
-    const PROGRESS_INSET = { sm: "inset-x-[10px]", md: "inset-x-3", lg: "inset-x-4", xl: "inset-x-5" } as const;
+    /**
+     * The line of `progress` starts where the bottom edge is straight, just
+     * short of the corner's radius (half the height), and in rem, as the height
+     * is. A chip of a letter or two keeps a third of its width for it.
+     */
+    const PROGRESS_INSET = {
+        sm: "inset-x-[min(0.75rem,33%)]",
+        md: "inset-x-[min(0.875rem,33%)]",
+        lg: "inset-x-[min(1.125rem,33%)]",
+        xl: "inset-x-[min(1.25rem,33%)]",
+    } as const;
     const flow = $derived(wrapLabel ? "whitespace-normal text-start hyphens-auto [overflow-wrap:anywhere]" : "whitespace-nowrap rounded-pill");
     const box = $derived(wrapLabel ? (SIZE_WRAP[size] ?? SIZE_WRAP.md) : (SIZE[size] ?? SIZE.md));
     const FORCED = "forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[color:Highlight]";
@@ -333,12 +360,15 @@
             {:else}
                 <span
                     class="absolute inset-y-0 start-0 rounded-full bg-current transition-[width] duration-(--duration-base) motion-reduce:transition-none forced-colors:bg-[Highlight]"
-                    style="width: {share}%"
+                    style="width: {share * 100}%"
                 ></span>
             {/if}
         </span>
         <!-- `hidden` keeps it out of the name; a description reads it all the same. -->
-        <span id={progressId} hidden>{share === undefined ? text.loading : text.loadingShare(Math.round(share))}</span>
+        <span id={progressId} hidden>{share === undefined ? text.loading : text.loadingShare(percent)}</span>
+        {#if ownDescription}
+            <span id="{progressId}-own" hidden>{ownDescription}</span>
+        {/if}
     {/if}
 {/snippet}
 

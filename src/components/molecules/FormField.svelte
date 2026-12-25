@@ -78,7 +78,7 @@
         >
             {label}
             {#if required}
-                <span class="ml-1 text-error" aria-hidden="true">*</span>
+                <span class="ml-1 text-error" data-field-asterisk aria-hidden="true">*</span>
                 <span class="sr-only">{requiredLabel}</span>
             {/if}
         </label>

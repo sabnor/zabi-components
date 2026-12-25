@@ -753,11 +753,11 @@ export interface ChipProps
     leading?: Snippet;
     /** A check icon before the label while selected. On for a checkbox and a toggle button, off for a link and a radio. */
     checkmark?: boolean;
-    /** A label too long for the chip goes on to as many lines as it needs and the chip grows; `size` is then the height of one line. Without it the label is cut with an ellipsis. Default false. */
+    /** A label too long for the chip goes on to as many lines as it needs and the chip grows; `size` is then the height of one line. Without it the label is cut with an ellipsis. No effect in a group inside a ChipGroup with `layout="row"`, which scrolls sideways. Default false. */
     wrapLabel?: boolean;
     /** A button chip (`submit`, `button` or the toggle) while its action is on its way: `aria-busy` and `aria-disabled`, a spinner, the press swallowed, width and focus kept. Ignored by a link and by `checkbox` / `radio`. */
     loading?: boolean;
-    /** Something loads for this chip: a line along the bottom edge, and the words in the chip's description. 0 to 100 is how much is done, `true` is for when that is not known. The chip can be used all the while. */
+    /** Something loads for this chip: a line along the bottom edge, and the words in the chip's description. 0 to 1 is how much is done (0.4 is 40%), `true` is for when that is not known. The chip can be used all the while. */
     progress?: number | boolean;
     /** Overrides for the built-in strings, said while `progress` is set. */
     strings?: Partial<ChipStrings>;
