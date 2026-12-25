@@ -17,7 +17,7 @@ G42 to G46: reported 2026-12-24 by two apps on 9.1.0 and read in the 10.0.0 bran
 - [ ] **G49 ListItem:** on a `flush` row, a picture first in the row covers the left side of the focus ring. The other three sides show.
 - [ ] **G51 New:** a line that says the connection is lost and when it is back. Five apps built their own. Decide between a component and a recipe.
 - [ ] **G52 MapView:** a guide to setting up the MapLibre worker. Three apps worked it out on their own.
-- [ ] **G55 The options of RadioGroup:** unavailable but still focusable, so that the reason can be read. ListItem has it (after 10.0.0). An arrow key stops on such an option and leaves the earlier choice checked
+- [ ] **G55 The options of RadioGroup:** unavailable but still focusable, so that the reason can be read. ListItem has it (10.0.0). An arrow key stops on such an option and leaves the earlier choice checked
 - [ ] **G57 Dropdown:** rows that share one `openId` through `bind:open={() => openId === id, (v) => (openId = v ? id : null)}`. Removing the open row and setting `openId` to another row in the same update leaves both menus closed. Since 10.0.0; until then set the other row after a `tick()`.
 - [ ] **G58 ConfirmDialog:** stack the two buttons when they do not fit side by side. At 360px with the text at 200% a longer label takes three lines and the button is nearly round. Measured on 9.1.0.
 - [ ] **G59 PhotoGrid:** with the text at 200% the plate on a `marked` tile is cut to its first letter and covers half the tile. Measured on 9.1.0.
@@ -63,21 +63,21 @@ G1 to G16 were reported 2026-12-22 and G17 to G41 and G47 2026-12-24 and G62 202
 - [x] **G30 BottomSheet and Modal:** `swipeToClose={false}` turns off only the swipe down (10.0.0)
 - [x] **G31 AppBar:** `backText` beside the back arrow (10.0.0)
 - [x] **G32 List and ListItem:** `flush`, in line with the text of the page (10.0.0)
-- [x] **G33 SortableList:** a double tap on a move button does not undo the move (after 10.0.0)
-- [x] **G34 SortableList:** `unavailable` holds the list and keeps focus, `controlSize` sets the size of its controls (after 10.0.0)
-- [x] **G35 StickyActionBar:** `shortScreen={{ maxHeight }}`, upright too (after 10.0.0)
-- [x] **G36 Button and IconButton:** `unavailableLook="delayed"` (after 10.0.0)
-- [x] **G37 CopyButton:** `onresult` (after 10.0.0)
-- [x] **G38 `announce(message)`:** read out and not drawn (after 10.0.0)
-- [x] **G39 Heading and Text:** `fit={{ keepLineHeight: true }}` (after 10.0.0)
+- [x] **G33 SortableList:** a double tap on a move button does not undo the move (10.0.0)
+- [x] **G34 SortableList:** `unavailable` holds the list and keeps focus, `controlSize` sets the size of its controls (10.0.0)
+- [x] **G35 StickyActionBar:** `shortScreen={{ maxHeight }}`, upright too (10.0.0)
+- [x] **G36 Button and IconButton:** `unavailableLook="delayed"` (10.0.0)
+- [x] **G37 CopyButton:** `onresult` (10.0.0)
+- [x] **G38 `announce(message)`:** read out and not drawn (10.0.0)
+- [x] **G39 Heading and Text:** `fit={{ keepLineHeight: true }}` (10.0.0)
 - [x] **G40 ConfirmDialog:** `confirmVariant` (10.0.0)
 - [x] **G41 StickyActionBar:** a scroll with the keyboard up does not change the page's height (10.0.0)
 - [x] **G47 ConfirmDialog:** the second tap of a double tap does not confirm (10.0.0)
-- [x] **G50 Pickers in an overlay:** `createBackToClose({ pickersFirst: true })` lets Back close only the picker (after 10.0.0)
-- [x] **G53 Heading and Text:** `fit={{ min, lines }}` (after 10.0.0)
-- [x] **G54 Button:** 44px with a mouse too: documented, `class="min-h-11"` (after 10.0.0)
-- [x] **G56 SegmentedControl:** `wrapLabels={false}` (after 10.0.0)
-- [x] **G62 Select:** the app's own option with an empty value replaces the placeholder (after 10.0.0)
+- [x] **G50 Pickers in an overlay:** `createBackToClose({ pickersFirst: true })` lets Back close only the picker (10.0.0)
+- [x] **G53 Heading and Text:** `fit={{ min, lines }}` (10.0.0)
+- [x] **G54 Button:** 44px with a mouse too: documented, `class="min-h-11"` (10.0.0)
+- [x] **G56 SegmentedControl:** `wrapLabels={false}` (10.0.0)
+- [x] **G62 Select:** the app's own option with an empty value replaces the placeholder (10.0.0)
 
 ## Details
 

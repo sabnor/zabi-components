@@ -348,6 +348,9 @@ tagged.
 latest version and where each dist-tag points. On 2026-12-22 it showed
 `latest: 9.1.0` and `next: 9.1.0`.
 
+**All fixes go into 10.0.0.** There is no hurry to release it: a fix that is found before 10.0.0 is published goes
+into it and is not kept for a later release.
+
 **Publish in order.** Three publishes, in this order: 9.2.0, then a candidate
 of 10.0.0, then 10.0.0. The steps below are written for the state of the
 repository on 2026-12-23:
@@ -358,7 +361,7 @@ repository on 2026-12-23:
 - Pull request #17 (branch `claude/release-10`) is the 10.0.0 release. It is
   stacked on that branch. Its version is 10.0.0 and its changelog already has
   the `[10.0.0]` heading. The move of the development tools to SvelteKit 3 and
-  the SvelteKit 2 gate are part of it: nothing else is merged for 10.0.0.
+  the SvelteKit 2 gate are part of it.
 
 Step 0. Sign in, and register the names of the three bins and of the Svelte
 CLI add-on.

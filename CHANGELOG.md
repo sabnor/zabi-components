@@ -45,50 +45,6 @@ Whenever token or CSS import API surface changes, include:
 - mapping rule updates (for example dark semantic mapping)
 - migration guidance when compatibility aliases remain temporarily
 
-## [Unreleased]
-
-Additions and fixes for the release after 10.0.0.
-
-### Added
-
-- **`announce(message)`** (`docs/GAPS.md` G38): a message for a screen reader that is not drawn, also while a dialog is
-  open. `{ assertive: true }` asks for it to be read at once. The guide on overlays says when to use it, a Toast or an
-  Alert with `live="always"`. Not yet tried with a screen reader.
-- **CopyButton: `onresult({ copied })`** (`docs/GAPS.md` G37) says whether the copying worked.
-- **Button and IconButton: `unavailableLook="delayed"`** (`docs/GAPS.md` G36) keeps the ordinary look for the first
-  second, so a short wait does not flash grey. Presses are refused from the start.
-- **SortableList: `unavailable` and `controlSize`** (`docs/GAPS.md` G34). `unavailable` holds the whole list while the
-  app saves, and focus stays. `controlSize` sets the size of the handle and the move buttons.
-- **StickyActionBar: `shortScreen={{ maxHeight: "30rem" }}`** (`docs/GAPS.md` G35) lets the bar go on any screen that
-  short, one held upright too.
-- **Heading and Text: `fit={{ keepLineHeight: true }}`** (`docs/GAPS.md` G39) keeps the line height while the text
-  shrinks on one line. The docs say how to refit after a script has added a font.
-- **Heading and Text: `fit={{ min, lines }}`** (`docs/GAPS.md` G53). `min` sets the smallest size in place of 0.75rem.
-  `lines: 2` lets the text take up to two lines, at the largest size where no word is broken.
-- **`createBackToClose`: `pickersFirst`** (`docs/GAPS.md` G50): with a picker open inside the overlay, a Select list or
-  a date sheet for one, the browser's Back closes the picker and the next Back the overlay. Off by default. A Dropdown
-  closed that way calls `onclose` with the new reason `"back"`. The guide on overlays lists the pickers and what to
-  know about the extra history entry.
-- **SegmentedControl: `wrapLabels={false}`** (`docs/GAPS.md` G56) keeps each label on one line; segments that do not
-  fit go to a row below.
-- **List and ListItem: `unavailable` on an item** (`docs/GAPS.md` G55) refuses a press but keeps focus and the Tab
-  stop, so the reason in its description can be read.
-- **Button:** the docs say how to get 44px with a mouse too, without larger text: `class="min-h-11"`
-  (`docs/GAPS.md` G54).
-
-### Fixed
-
-- **SortableList** (`docs/GAPS.md` G33): the second half of a double tap on a move button no longer undoes the move.
-  Holding Enter on a move button stops at the end of the list; it used to turn and move the row back. A list or a row
-  that is disabled in the middle of a drag cancels the drag. A drag begun while rows are still sliding lands where it
-  is dropped.
-- **Toaster:** in a stack that scrolls, the newest toast stays in view when its words arrive while it is still moving
-  into place. It could stay partly out of view.
-- **Combobox:** search results that arrive after the list was closed, with Escape for one, no longer open it again.
-- **Select** (`docs/GAPS.md` G62): an option with the value `""`, such as "None", is a choice like the others and
-  replaces the placeholder, in every `presentation`. Choosing it in the native list now gives the app `""`, where it
-  gave `undefined`. What a `required` Select refuses is as before, and it keeps its placeholder.
-
 ## [10.0.0] - 2026-12-22
 
 10.0.0 removes what 9.2.0 and earlier versions marked deprecated: the older name of each prop that
@@ -531,6 +487,16 @@ component looks, so they are made in 10.0.
 - **Select with `bind:value` and nothing chosen hydrates under `@sveltejs/vite-plugin-svelte` 3**, the version
   SvelteKit 2.0 to 2.4 require. With `vitePreprocess()` there, the page threw `props_invalid_value` while it
   hydrated and nothing on it answered. The prop was declared `$bindable(undefined)`; it is `$bindable()`.
+- **SortableList** (`docs/GAPS.md` G33): the second half of a double tap on a move button no longer undoes the move.
+  Holding Enter on a move button stops at the end of the list; it used to turn and move the row back. A list or a row
+  that is disabled in the middle of a drag cancels the drag. A drag begun while rows are still sliding lands where it
+  is dropped.
+- **Toaster:** in a stack that scrolls, the newest toast stays in view when its words arrive while it is still moving
+  into place. It could stay partly out of view.
+- **Combobox:** search results that arrive after the list was closed, with Escape for one, no longer open it again.
+- **Select** (`docs/GAPS.md` G62): an option with the value `""`, such as "None", is a choice like the others and
+  replaces the placeholder, in every `presentation`. Choosing it in the native list now gives the app `""`, where it
+  gave `undefined`. What a `required` Select refuses is as before, and it keeps its placeholder.
 
 ### Added
 
@@ -900,6 +866,30 @@ component looks, so they are made in 10.0.
   out of it. It is empty
   for a FileUpload with neither `name` nor `required`, which holds no files. `onfiles` is unchanged: it is called
   for a choice that passed and never with an empty list, since an app may call `clear()` from it.
+- **`announce(message)`** (`docs/GAPS.md` G38): a message for a screen reader that is not drawn, also while a dialog is
+  open. `{ assertive: true }` asks for it to be read at once. The guide on overlays says when to use it, a Toast or an
+  Alert with `live="always"`. Not yet tried with a screen reader.
+- **CopyButton: `onresult({ copied })`** (`docs/GAPS.md` G37) says whether the copying worked.
+- **Button and IconButton: `unavailableLook="delayed"`** (`docs/GAPS.md` G36) keeps the ordinary look for the first
+  second, so a short wait does not flash grey. Presses are refused from the start.
+- **SortableList: `unavailable` and `controlSize`** (`docs/GAPS.md` G34). `unavailable` holds the whole list while the
+  app saves, and focus stays. `controlSize` sets the size of the handle and the move buttons.
+- **StickyActionBar: `shortScreen={{ maxHeight: "30rem" }}`** (`docs/GAPS.md` G35) lets the bar go on any screen that
+  short, one held upright too.
+- **Heading and Text: `fit={{ keepLineHeight: true }}`** (`docs/GAPS.md` G39) keeps the line height while the text
+  shrinks on one line. The docs say how to refit after a script has added a font.
+- **Heading and Text: `fit={{ min, lines }}`** (`docs/GAPS.md` G53). `min` sets the smallest size in place of 0.75rem.
+  `lines: 2` lets the text take up to two lines, at the largest size where no word is broken.
+- **`createBackToClose`: `pickersFirst`** (`docs/GAPS.md` G50): with a picker open inside the overlay, a Select list or
+  a date sheet for one, the browser's Back closes the picker and the next Back the overlay. Off by default. A Dropdown
+  closed that way calls `onclose` with the new reason `"back"`. The guide on overlays lists the pickers and what to
+  know about the extra history entry.
+- **SegmentedControl: `wrapLabels={false}`** (`docs/GAPS.md` G56) keeps each label on one line; segments that do not
+  fit go to a row below.
+- **List and ListItem: `unavailable` on an item** (`docs/GAPS.md` G55) refuses a press but keeps focus and the Tab
+  stop, so the reason in its description can be read.
+- **Button:** the docs say how to get 44px with a mouse too, without larger text: `class="min-h-11"`
+  (`docs/GAPS.md` G54).
 
 ### Docs
 
