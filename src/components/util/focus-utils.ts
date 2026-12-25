@@ -493,8 +493,12 @@ export function focusFirstElement(container: HTMLElement, preferred?: string): v
 /** Open modal overlays, oldest first. The last one is the one on top. */
 const overlayStack: Array<{ panel: HTMLElement; depth: number }> = [];
 
-/** Panels that have left the stack: closed, and in the page for as long as they take to slide or fade out. */
-const leavingPanels = new WeakSet<Element>();
+/**
+ * On a panel that has left the stack: closed, and in the page for as long as
+ * it takes to slide or fade out. An attribute, so a second copy of the
+ * package in the page sees it too.
+ */
+const LEAVING_ATTRIBUTE = "data-overlay-leaving";
 
 /**
  * Joins the stack of open modal overlays (Modal, SlideUp, a drawer).
@@ -515,20 +519,20 @@ export function joinOverlayStack(panel: HTMLElement): {
     const depth = overlayStack.reduce((max, entry) => Math.max(max, entry.depth + 1), 0);
     const entry = { panel, depth };
     overlayStack.push(entry);
-    leavingPanels.delete(panel);
+    panel.removeAttribute(LEAVING_ATTRIBUTE);
     return {
         depth,
         leave() {
             const index = overlayStack.indexOf(entry);
             if (index !== -1) overlayStack.splice(index, 1);
-            if (!isOpenOverlay(panel)) leavingPanels.add(panel);
+            if (!isOpenOverlay(panel)) panel.setAttribute(LEAVING_ATTRIBUTE, "");
         },
     };
 }
 
 /** Whether `panel` is an overlay that has closed and is still on its way out of the page. */
 export function isLeavingOverlay(panel: Element): boolean {
-    return leavingPanels.has(panel);
+    return panel.hasAttribute(LEAVING_ATTRIBUTE);
 }
 
 /** Whether `panel` is on the stack of open modal overlays: opened in this browser, not markup waiting to be hydrated. */

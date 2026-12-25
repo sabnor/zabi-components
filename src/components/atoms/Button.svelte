@@ -343,9 +343,10 @@
             const state = looksDisabled
                 ? `text-action-disabled-text no-underline cursor-not-allowed ${FORCED_LABEL_DISABLED}`
                 : "text-link hover:text-link-hover underline underline-offset-4 decoration-1 hover:decoration-2 cursor-pointer";
-            return cn(
+            const classes = cn(
                 `focus-ring focus-ring--muted inline rounded-button font-button transition-colors duration-(--duration-base) ${s.text} ${state} ${fullWidth ? "block w-full" : ""} ${className}`,
             );
+            return keepsLook ? withoutPressed(classes) : classes;
         }
         // The label wraps when it has to, balanced over its lines; the icon
         // and the spinner stay centred beside it. The button is never wider

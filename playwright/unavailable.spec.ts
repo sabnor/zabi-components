@@ -211,3 +211,44 @@ for (const scheme of ["light", "dark", "forced colours", "reduced motion"] as co
         await expect.poll(looks).toEqual(before);
     });
 }
+
+for (const touch of [false, true]) test.describe(touch ? "on a screen without hover" : "with a mouse", () => {
+    test.use({ hasTouch: touch, isMobile: touch });
+
+    test('unavailableLook="delayed": held down it changes nothing, in any variant', async ({ page }) => {
+        test.setTimeout(120_000);
+        expect(await page.evaluate(() => matchMedia("(hover: none)").matches)).toBe(touch);
+        const colours = (control: Locator) =>
+            control.evaluate((element) => {
+                const style = getComputedStyle(element);
+                return [style.color, style.backgroundColor, style.borderTopColor, style.scale, style.textDecorationLine].join(" | ");
+            });
+        const controls = await page.locator("[data-delayed] :is(button, a):not([data-look])").all();
+        expect(controls).toHaveLength(40);
+        for (const [index, control] of controls.entries()) {
+            await control.hover();
+            await settle(page);
+            const hovered = await colours(control);
+            // Read inside the first second; a machine that stalled past it tries again.
+            let pressed = "";
+            for (let tries = 0; tries < 4; tries += 1) {
+                const start = Date.now();
+                await page.keyboard.press("F4");
+                await expect(control).toHaveAttribute("aria-disabled", "true");
+                await page.mouse.down();
+                await page.waitForTimeout(250);
+                pressed = await colours(control);
+                const took = Date.now() - start;
+                await page.keyboard.press("F4");
+                await expect(control).not.toHaveAttribute("aria-disabled");
+                // Let go beside it, so no press counts.
+                await page.mouse.move(1, 1);
+                await page.mouse.up();
+                await control.hover();
+                await settle(page);
+                if (took < 900) break;
+            }
+            expect(pressed, `control ${index}`).toBe(hovered);
+        }
+    });
+});

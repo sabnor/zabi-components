@@ -27,7 +27,7 @@ beforeEach(() => {
     document.body.innerHTML = "<main>Page</main>";
 });
 afterEach(() => {
-    vi.runAllTimers();
+    if (vi.isFakeTimers()) vi.runAllTimers();
     vi.useRealTimers();
     document.body.innerHTML = "";
 });
@@ -120,6 +120,23 @@ describe("announce", () => {
         expect(words(panel.querySelector("[data-zabi-announce]"))).toEqual(["Three results"]);
         vi.advanceTimersByTime(100);
         expect(regions(), "the empty one in the page is gone").toHaveLength(1);
+    });
+
+    it("still speaks after fake timers were taken away under a message", async () => {
+        announce("one");
+        vi.useRealTimers();
+        announce("two");
+        await vi.waitFor(() => expect(words(region())).toEqual(["two"]));
+    });
+
+    it("knows a dialog that another copy of the package is closing", () => {
+        const panel = dialog();
+        joinOverlayStack(panel).leave();
+        const mark = [...panel.attributes].map((item) => item.name).filter((item) => item.startsWith("data-"));
+        expect(mark).toEqual(["data-overlay-leaving"]);
+        const again = joinOverlayStack(panel);
+        expect(panel.hasAttribute("data-overlay-leaving"), "opened again").toBe(false);
+        again.leave();
     });
 
     it("goes to the page when the same handler closed the modal, which is still sliding out", () => {

@@ -2824,7 +2824,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: "(detail: { copied: boolean }) => void",
                         required: false,
                         description:
-                            "Called when the browser has answered a press. copied is false when it refused. For a message of the app's own that stays; the button shows and says its own words either way. Of two quick presses only the last one is answered.",
+                            "Called when the browser has answered a press. copied is false when it refused. For a message of the app's own that stays; the button shows and says its own words either way. Of two quick presses only the last one is answered, and it is not called once the button is gone from the page.",
                     },
                     {
                         name: "variant",

@@ -6,8 +6,10 @@ import { isLeavingOverlay, topOverlayPanel } from "./focus-utils.js";
  * The live region is made when there is something to say and removed after.
  * It is empty at first and filled a moment later, since a region that comes
  * into the page together with its words is often not read. Each message is an
- * element of its own in a region that reads what is added to it, so the same
- * words twice are read twice, and one message does not replace another.
+ * element of its own, and the region asks for what is added to it
+ * (`aria-relevant="additions"`, not atomic), so the same words twice are two
+ * additions and one message does not replace another. That is what the markup
+ * asks for; it has not been tried with a screen reader.
  *
  * It goes in `<body>`, or in the modal that is open: with `aria-modal` a
  * screen reader may leave out everything outside the dialog, and the browser
@@ -16,7 +18,8 @@ import { isLeavingOverlay, topOverlayPanel } from "./focus-utils.js";
  * In both it comes first and is out of the flow. A flex or grid gap is not
  * counted for it, and `space-y-*` and `divide-y` put their margin or border
  * on every child but the last: on the region itself, whose own style wins,
- * and on no neighbour.
+ * and on no neighbour. A rule for the first child, or for a child after
+ * another (`* + *`), does see it.
  */
 
 /** From the call to the words: the region is in the page, and a dialog the same handler opened or closed has come or gone. */
@@ -29,8 +32,6 @@ const HIDDEN =
     "position:fixed;top:0;left:0;width:1px;height:1px;margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none";
 
 type Politeness = "polite" | "assertive";
-
-let waiting: { message: string; politeness: Politeness }[] = [];
 
 function matching(selector: string): HTMLElement[] {
     try {
@@ -58,9 +59,6 @@ function hearingPlace(): HTMLElement {
     return top && modals.includes(top) ? top : modals[modals.length - 1];
 }
 
-/** Regions that have been in the page for `DELAY`, so what is added to them is read. */
-const ready = new WeakSet<HTMLElement>();
-
 function regionIn(place: HTMLElement, politeness: Politeness): HTMLElement {
     for (const child of place.children) {
         if (child instanceof HTMLElement && child.dataset.zabiAnnounce === politeness) return child;
@@ -73,7 +71,6 @@ function regionIn(place: HTMLElement, politeness: Politeness): HTMLElement {
     region.dataset.zabiAnnounce = politeness;
     region.style.cssText = HIDDEN;
     place.prepend(region);
-    setTimeout(() => ready.add(region), DELAY);
     // Nothing came: the message went to a dialog that opened, or to the page after one that closed.
     setTimeout(() => region.childElementCount === 0 && region.remove(), 3 * DELAY);
     return region;
@@ -89,45 +86,46 @@ function say(region: HTMLElement, message: string): void {
     }, KEEP);
 }
 
-function flush(): void {
-    const messages = waiting;
-    waiting = [];
-    // A test that ended, and took its page with it.
-    if (typeof document === "undefined") return;
-    for (const { message, politeness } of messages) {
-        const region = regionIn(hearingPlace(), politeness);
-        if (ready.has(region)) say(region, message);
-        else wait(message, politeness);
-    }
-}
-
-function wait(message: string, politeness: Politeness): void {
-    if (waiting.length === 0) setTimeout(flush, DELAY);
-    waiting.push({ message, politeness });
+/**
+ * Each message has a timer of its own and nothing is remembered between them:
+ * a test that takes its fake timers away drops the message, not the next one.
+ */
+function sayLater(message: string, politeness: Politeness): void {
+    const region = regionIn(hearingPlace(), politeness);
+    setTimeout(() => {
+        // A test that ended, and took its page with it.
+        if (typeof document === "undefined") return;
+        // The same region is still the one that is heard, and was empty in the page first.
+        if (region.isConnected && region.parentElement === hearingPlace()) say(region, message);
+        else sayLater(message, politeness);
+    }, DELAY);
 }
 
 /**
- * Has a screen reader read `message` out, and draws nothing.
+ * Asks a screen reader to read `message` out, and draws nothing.
  *
  * For news that is on the screen already in another form: whose turn it is, a
  * count that changed, a row that moved. What everybody has to be told is an
- * `Alert` or a toast, which are drawn and read out.
+ * `Alert` or a toast, which are drawn too.
  *
  * ```ts
  * announce("Your turn");
  * announce("Connection lost", { assertive: true });
  * ```
  *
- * Call it from an event handler or an effect, also while a modal is open. It
- * takes no room, the same words again are read again, and nothing stays in
- * the page. On the server it does nothing.
+ * Call it from an event handler or an effect, also while a modal is open: the
+ * message goes in a live region inside that modal. The region adds no flex or
+ * grid gap and no `space-y-*` or `divide-y` step, and is removed after ten
+ * seconds. On the server it does nothing.
  *
- * `assertive` interrupts what is being read. Leave it out for anything that
- * can wait for the end of a sentence.
+ * The same words again are added again, for a screen reader to read as new.
+ * `assertive` sets `aria-live="assertive"`, which asks it to interrupt what it
+ * is reading: leave it out for anything that can wait for the end of a
+ * sentence. What is read, and when, is the screen reader's decision, and this
+ * has not been tried with one.
  */
 export function announce(message: string, options: { assertive?: boolean } = {}): void {
     if (typeof document === "undefined" || !message.trim()) return;
     const politeness: Politeness = options.assertive ? "assertive" : "polite";
-    regionIn(hearingPlace(), politeness);
-    wait(message, politeness);
+    sayLater(message, politeness);
 }
