@@ -944,7 +944,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: "(event: MouseEvent) => void",
                         required: false,
                         description:
-                            "Makes the card clickable. Pair it with aria-label.",
+                            "Makes the whole card a control (role button, a Tab stop, Enter and Space), for content that is only read. Pair it with aria-label. A card with actions takes neither href nor onclick: put a link or a button in it, on its title for instance, beside the others. A press on a control that is inside all the same is that control's alone.",
                     },
                     {
                         name: "aria-label",
@@ -988,7 +988,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     {
                         title: "Card variants, link and tones",
                         description:
-                            "The three surface treatments, a card that is one link, and the tint, brand and accent fills.",
+                            "The three surface treatments, a card that is one link, a card with actions, and the tint, brand and accent fills.",
                         code: `<Card>
   <CardHeader title="Default" />
   <CardContent><p>A hairline edge and no shadow.</p></CardContent>
@@ -1001,6 +1001,12 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
 <Card href="/pubs/42">
   <CardHeader title="Link" />
   <CardContent><p>Hover, pressed and focus states.</p></CardContent>
+</Card>
+
+<!-- A card with actions is not a control itself -->
+<Card>
+  <h3><a href="/pubs/42">The Anchor</a></h3>
+  <Button size="sm" onclick={save}>Save</Button>
 </Card>
 
 <!-- Fills: text and controls inside take the fill's label colour -->
