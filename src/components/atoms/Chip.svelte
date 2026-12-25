@@ -150,9 +150,16 @@
     let control: HTMLElement | undefined = $state();
 
     // A row brings the chip that was just chosen into view, whatever chose it.
+    let appeared = true;
     $effect(() => {
-        const element = input ?? control;
-        if (chosen && element) untrack(() => group?.chose(element));
+        const chip = input ?? control;
+        const now = chosen;
+        if (!chip) return;
+        untrack(() => {
+            const key = `${name ?? ""} ${href ?? value ?? chip.textContent?.trim() ?? ""}`;
+            group?.choice({ chip, key, chosen: now, appeared });
+        });
+        appeared = false;
     });
 
     /**

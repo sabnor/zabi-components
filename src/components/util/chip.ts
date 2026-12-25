@@ -10,6 +10,16 @@ export type ChipGroupType = "radio" | "checkbox";
 export type ChipGroupLayout = "wrap" | "row" | "grid";
 export type ChipGroupEdge = "fade" | "none";
 
+export interface ChipChoice {
+    /** The chip's control: the link, the button or the input. */
+    chip: Element;
+    /** What the choice is, the same for a chip that is drawn again. */
+    key: string;
+    chosen: boolean;
+    /** The chip has just been drawn; otherwise it was there and its choice changed. */
+    appeared: boolean;
+}
+
 /** What a ChipGroup hands to the chips (and groups) inside it. */
 export interface ChipGroupContext {
     /** Without a type the group is layout only. */
@@ -31,8 +41,8 @@ export interface ChipGroupContext {
     readonly radioValue: string | undefined;
     /** A form reset emptied a radio group. */
     restore(): void;
-    /** A chip became the chosen one, or appeared chosen. `chip` is its control: any form of chip says it. */
-    chose(chip: Element): void;
+    /** A chip was chosen or not when it appeared, or has changed since. Every form of chip says it. */
+    choice(change: ChipChoice): void;
 }
 
 export const CHIP_GROUP_CONTEXT_KEY = Symbol("zabi-chip-group");
@@ -138,30 +148,56 @@ export const SELECTED_CHIP_SELECTOR = '[aria-current]:not([aria-current="false"]
 /** After the last movement a person gave a row, how long it still counts as being scrolled. */
 const SCROLL_REST = 150;
 
+export interface RowHand {
+    /** A finger is on the row. */
+    touching(): boolean;
+    /** A person is scrolling the row: a wheel or a flick has not come to rest. */
+    scrolling(): boolean;
+    /** The component starts a glide of its own: its `scroll` events are not a person's. */
+    glide(): void;
+    stop(): void;
+}
+
 /**
- * Whether a person is scrolling `row` now: a finger that has moved it and is
- * still down, or a wheel or a flick whose movement has not come to rest. The
- * row's own `scroll` events do not say who caused them, so they count only
- * when they follow a wheel or a finger closely, one after another.
+ * What a person's hand does with `row`. Its `scroll` events do not say who
+ * caused them, so they count only when they follow a sideways wheel or a
+ * finger closely, one after another, and not after a glide of the row's own.
+ * A wheel up or down over the row scrolls the page and is not the row's.
+ * `onlift` runs when the last finger leaves, with whether it moved the row.
  */
-export function watchRowScrolling(row: HTMLElement): { active: () => boolean; stop: () => void } {
+export function watchRowHand(row: HTMLElement, onlift: (moved: boolean) => void): RowHand {
     let handAt = -Infinity;
     let movedAt = -Infinity;
     let touching = false;
     let moved = false;
     const now = () => performance.now();
-    const listeners: [string, () => void][] = [
-        ["wheel", () => (handAt = now())],
+    const lift = (event: Event) => {
+        const target = event.currentTarget;
+        target?.removeEventListener("touchend", lift);
+        target?.removeEventListener("touchcancel", lift);
+        const left = Array.from((event as TouchEvent).touches ?? []);
+        touching = left.some((touch) => touch.target instanceof Node && row.contains(touch.target));
+        if (!touching) onlift(moved);
+    };
+    const listeners: [string, (event: Event) => void][] = [
+        [
+            "wheel",
+            (event) => {
+                const { deltaX, deltaY, shiftKey } = event as WheelEvent;
+                if (shiftKey || Math.abs(deltaX) > Math.abs(deltaY)) handAt = now();
+            },
+        ],
         [
             "touchstart",
-            () => {
+            (event) => {
+                if (!touching) moved = false;
                 touching = true;
-                moved = false;
+                // On what was touched: a chip that is drawn again under the finger gets the end of the touch, and the row does not.
+                event.target?.addEventListener("touchend", lift);
+                event.target?.addEventListener("touchcancel", lift);
             },
         ],
         ["touchmove", () => (handAt = now())],
-        ["touchend", () => (touching = false)],
-        ["touchcancel", () => (touching = false)],
         [
             "scroll",
             () => {
@@ -173,7 +209,12 @@ export function watchRowScrolling(row: HTMLElement): { active: () => boolean; st
     ];
     for (const [type, listener] of listeners) row.addEventListener(type, listener, { passive: true });
     return {
-        active: () => (touching && moved) || now() - movedAt < SCROLL_REST,
+        touching: () => touching,
+        scrolling: () => now() - movedAt < SCROLL_REST,
+        glide: () => {
+            handAt = -Infinity;
+            movedAt = -Infinity;
+        },
         stop: () => {
             for (const [type, listener] of listeners) row.removeEventListener(type, listener);
         },

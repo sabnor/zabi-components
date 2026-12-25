@@ -10,6 +10,8 @@
     let day = $state<string | undefined>("Area 1");
     let still = $state("Area 1");
 
+    let round = $state(0);
+
     function choose(name: string) {
         link = name;
         radio = name;
@@ -43,6 +45,9 @@
             <button type="button" onclick={() => choose(name)}>Set {name}</button>
         {/each}
     </div>
+    <button type="button" onclick={() => (round += 1)}>Draw again</button>
+    <button type="button" onclick={() => ((round += 1), (link = "Area 24"))}>Draw again with Area 24</button>
+    <ChipGroup label="Drawn again" layout="row">{#key round}{@render links(link)}{/key}</ChipGroup>
     <ChipGroup label="Links" layout="row">{@render links(link)}</ChipGroup>
     <div dir="rtl"><ChipGroup label="Right to left" layout="row">{@render links(link)}</ChipGroup></div>
     <ChipGroup label="Radios" layout="row" type="radio" name="radio" bind:value={radio}>

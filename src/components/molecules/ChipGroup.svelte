@@ -12,11 +12,13 @@
         SELECTED_CHIP_SELECTOR,
         chipBox,
         gridStep,
-        watchRowScrolling,
+        watchRowHand,
         measureRowOverflow,
         scrollLeftToReveal,
         toggleValue,
+        type ChipChoice,
         type ChipGroupContext,
+        type RowHand,
         type RowMetrics,
     } from "../util/chip.js";
 
@@ -62,7 +64,7 @@
          * With `layout="row"`: bring the chosen chip into view when the row
          * appears, and again when another is chosen, whatever chose it: a
          * press, `value`, or a chip's own `selected`. Only the row scrolls,
-         * and not while a person is scrolling it.
+         * and not while a person is scrolling it or has a finger on it.
          */
         scrollSelectedIntoView?: boolean;
         /**
@@ -171,9 +173,9 @@
         restore() {
             if (type === "radio") value = undefined;
         },
-        chose(chip) {
-            if (parent) parent.chose(chip);
-            else revealChosen(chip);
+        choice(change) {
+            if (parent) parent.choice({ ...change, key: `${label} ${change.key}` });
+            else takeChoice(change);
         },
     });
 
@@ -270,25 +272,50 @@
 
     /** The chip a person pressed last: a link's choice comes back from the app later. */
     let pressed: Node | undefined;
-    let handScroll: ReturnType<typeof watchRowScrolling> | undefined;
+    let hand: RowHand | undefined;
     let justChosen: Element[] = [];
+    /** A finger is on the row: the choice is followed when it lifts. */
+    let waiting = false;
+    /** What is chosen, by key: a chip drawn again with the same choice is no new choice. */
+    const chosenKeys = new Set<string>();
 
     /** Whether the row has appeared: until then `onMount` places it, at once. */
     let revealed = false;
 
     /** Several can be chosen in one update, and only one of them can be followed: the first in the row. */
-    function revealChosen(chip: Element) {
+    function takeChoice({ chip, key, chosen, appeared }: ChipChoice) {
+        const known = chosenKeys.has(key);
+        if (chosen) chosenKeys.add(key);
+        else chosenKeys.delete(key);
+        if (!chosen || (appeared && known)) return;
         if (!revealed || !scrolls || !scrollSelectedIntoView) return;
+        if (waiting) {
+            // A newer choice than the one that waits for the finger.
+            waiting = false;
+            justChosen = [];
+        }
         if (justChosen.push(chip) === 1) queueMicrotask(followChosen);
     }
 
+    function handleLift(moved: boolean) {
+        if (!waiting) return;
+        waiting = false;
+        // Moved by that finger, the row is where the person wants it.
+        justChosen = moved ? [] : justChosen.filter((chip) => chip.matches(SELECTED_CHIP_SELECTOR));
+        followChosen();
+    }
+
     function followChosen() {
+        if (hand?.touching()) {
+            waiting = true;
+            return;
+        }
         const [first] = justChosen
             .filter((chip) => chip.isConnected)
             .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
         justChosen = [];
         const row = scroller;
-        if (!row || !first || !row.clientWidth || handScroll?.active()) return;
+        if (!row || !first || !row.clientWidth || hand?.scrolling()) return;
         const chip = chipBox(first);
         const box = row.getBoundingClientRect();
         const item = chip.getBoundingClientRect();
@@ -296,6 +323,7 @@
         const atHand = chip.contains(document.activeElement) || (pressed !== undefined && chip.contains(pressed));
         const whole = item.left >= box.left && item.right <= box.right;
         const left = atHand && whole ? row.scrollLeft : leftToReveal(row, box, item);
+        hand?.glide();
         // `scrollTo` on the row, so the page cannot move. Also when it is where it should be: that ends a glide to the chip before.
         if (typeof row.scrollTo === "function") row.scrollTo({ left, behavior: asksForReducedMotion() ? "instant" : "smooth" });
         else row.scrollLeft = left;
@@ -315,8 +343,8 @@
         }
         measure();
         row.addEventListener("scroll", measure, { passive: true });
-        const hand = watchRowScrolling(row);
-        handScroll = hand;
+        const watched = watchRowHand(row, handleLift);
+        hand = watched;
         const press = (event: Event) => (pressed = event.target instanceof Node ? event.target : undefined);
         row.addEventListener("pointerdown", press, { passive: true });
         let sizes: ResizeObserver | undefined;
@@ -341,8 +369,8 @@
         return () => {
             row.removeEventListener("scroll", measure);
             row.removeEventListener("pointerdown", press);
-            hand.stop();
-            handScroll = undefined;
+            watched.stop();
+            hand = undefined;
             sizes?.disconnect();
             nodes?.disconnect();
         };

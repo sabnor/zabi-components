@@ -250,8 +250,11 @@ describe("ChipGroup edge cue and the chosen chip in view", () => {
             await rerender({ ...props, chosen: 3 });
             await later();
             expect(row.read()).toBe(start);
-            host.dispatchEvent(new Event("touchend"));
+            // At rest under the finger before it lifts: still where the person put it.
             await new Promise((resolve) => setTimeout(resolve, 200));
+            host.dispatchEvent(new Event("touchend"));
+            await later();
+            expect(row.read()).toBe(start);
             await rerender({ ...props, chosen: 2 });
             await later();
             expect(row.read()).toBe(start + 412);

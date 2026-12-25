@@ -122,3 +122,45 @@ test("it glides, and with reduced motion it is there at once", async ({ page }) 
     await settled(page, "Links");
     expect(await track()).toBeLessThanOrEqual(2);
 });
+
+test("chips drawn again with the same choice leave the row where it is, and with another they move it", async ({ page }) => {
+    await set(page, "Area 12");
+    await settled(page, "Drawn again");
+    await row(page, "Drawn again").evaluate((element) => (element.scrollLeft = 0));
+    await page.getByRole("button", { name: "Draw again", exact: true }).click();
+    await page.waitForTimeout(300);
+    expect(await settled(page, "Drawn again")).toBe(0);
+    await page.getByRole("button", { name: "Draw again with Area 24" }).click();
+    await settled(page, "Drawn again");
+    expect(await room(page, "Drawn again", "Area 24")).toBeGreaterThanOrEqual(3);
+});
+
+test("a wheel that scrolls the page over the row is not scrolling the row: every choice after it is followed", async ({ page }) => {
+    const box = (await row(page, "Links").boundingBox())!;
+    await page.mouse.move(box.x + 100, box.y + 15);
+    for (const chip of ["Area 24", "Area 1"]) {
+        await page.mouse.wheel(0, 2);
+        await page.evaluate(
+            (label) => [...document.querySelectorAll("button")].find((button) => button.textContent === `Set ${label}`)!.click(),
+            chip,
+        );
+        await page.waitForTimeout(200);
+    }
+    await settled(page, "Links");
+    expect(await room(page, "Links", "Area 1")).toBeGreaterThanOrEqual(3);
+});
+
+test("under a finger the row waits until it lifts", async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 400, height: 700 }, hasTouch: true });
+    const page = await context.newPage();
+    await gotoHydrated(page, "/chaos-lab/chip-group");
+    const box = (await row(page, "Links").boundingBox())!;
+    const touch = await context.newCDPSession(page);
+    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: box.x + 60, y: box.y + 15 }] });
+    await page.evaluate(() => [...document.querySelectorAll("button")].find((button) => button.textContent === "Set Area 24")!.click());
+    await settled(page, "Radios");
+    expect(await left(page, "Links")).toBe(0);
+    await touch.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
+    await expect.poll(() => room(page, "Links", "Area 24")).toBeGreaterThanOrEqual(3);
+    await context.close();
+});
