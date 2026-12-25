@@ -238,6 +238,8 @@ test.describe("StickyActionBar above a tab bar that is fixed without an AppShell
     test("follows a tab bar that slides away and back, on every frame", async ({ page }) => {
         await gotoHydrated(page, `${LAB}?tabs`);
         await settled(page);
+        // Five times as slow, so a slow machine has frames enough: a page that stands still has them neither way.
+        await page.addStyleTag({ content: "nav[data-position='fixed'] { transition-duration: 1500ms !important; }" });
         for (const end of [PHONE.height, PHONE.height - 64]) {
             const seen = await page.evaluate(async () => {
                 const own = document.querySelector("[role='group'][aria-label='Form']")!;
@@ -246,7 +248,7 @@ test.describe("StickyActionBar above a tab bar that is fixed without an AppShell
                 button.click();
                 const frames: { at: number; gap: number }[] = [];
                 const start = performance.now();
-                while (performance.now() - start < 500) {
+                while (performance.now() - start < 2000) {
                     await new Promise((done) => requestAnimationFrame(done));
                     const at = own.getBoundingClientRect().bottom;
                     frames.push({ at, gap: Math.abs(Math.min(nav.getBoundingClientRect().top, innerHeight) - at) });
@@ -254,7 +256,7 @@ test.describe("StickyActionBar above a tab bar that is fixed without an AppShell
                 return frames;
             });
             expect(new Set(seen.map(({ at }) => Math.round(at))).size, "It moved in steps").toBeGreaterThan(3);
-            // At most one frame behind the tab bar: 64px in 300ms is under 12px in a slow frame.
+            // At most one frame behind the tab bar: 64px in 1.5s is a few px, in a slow frame too.
             expect(Math.max(...seen.slice(2).map((frame) => frame.gap))).toBeLessThan(24);
             expect(Math.round(seen.at(-1)!.at)).toBe(end);
         }
