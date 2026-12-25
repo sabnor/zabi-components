@@ -535,3 +535,41 @@ describe("ConfirmDialog loading announcement", () => {
         expect(classes({ variant: "danger", confirmVariant: "outline" })).toBe(outline);
     });
 });
+
+describe("ConfirmDialog and a double press", () => {
+    // In jsdom every press is at 0,0: an app's test that opens and confirms at once must go on working.
+    it("where there is no layout, a press on confirm or the backdrop right after the opener counts", async () => {
+        const user = userEvent.setup();
+        const onconfirm = vi.fn();
+        render(ConfirmDialogHarness, { props: { onconfirm } });
+        await openDialog(user);
+        await user.click(confirmButton());
+        expect(onconfirm).toHaveBeenCalledTimes(1);
+        await settled();
+        await openDialog(user);
+        await user.click(dialog().parentElement!);
+        expect(screen.queryByRole("alertdialog")).toBeNull();
+    });
+
+    it("with a layout, before the dialog is painted: a press at the opener's spot is ignored, one elsewhere or a click without a pointer is not", async () => {
+        vi.spyOn(document.documentElement, "getBoundingClientRect").mockReturnValue({ width: 375 } as DOMRect);
+        vi.stubGlobal("requestAnimationFrame", () => 0);
+        const user = userEvent.setup();
+        const press = (target: Element, clientX = 10) => user.pointer({ keys: "[MouseLeft]", target, coords: { clientX, clientY: 10 } });
+        const onconfirm = vi.fn();
+        render(ConfirmDialogHarness, { props: { onconfirm } });
+        await press(opener());
+        await settled();
+        await press(confirmButton());
+        await press(dialog().parentElement!);
+        expect(onconfirm).not.toHaveBeenCalled();
+        expect(dialog()).toBeTruthy();
+        await fireEvent.click(confirmButton());
+        expect(onconfirm).toHaveBeenCalledTimes(1);
+        await settled();
+        await press(opener());
+        await settled();
+        await press(confirmButton(), 60);
+        expect(onconfirm).toHaveBeenCalledTimes(2);
+    });
+});

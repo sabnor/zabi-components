@@ -83,6 +83,8 @@ Use ConfirmDialog, not a hand-built Modal. `onconfirm` may return a promise: the
 />
 ```
 
+On a phone the confirm button can land where the button that opened the dialog was. The second tap of a double tap is therefore ignored: a press at the same spot as the one before the dialog opened, in the first half second it is on the screen. A press anywhere else counts at once, and so do the keyboard and a screen reader. A browser test that presses both buttons at one spot has to wait that half second.
+
 On BottomSheet, and on a Modal shown as a sheet, `swipeToClose={false}` turns off only the swipe down. Use it for a long form, where a scroll that goes too far would close the sheet. The grip still moves it between snap points. SlideUp has the same prop, off by default there.
 
 ## Asking before it closes
@@ -156,13 +158,29 @@ Taking it off is a step back, and SvelteKit drops whatever it is loading when a 
 
 ```ts
 async function save() {
-    await fetch("/api/notes", { method: "POST", body: note });
+    const response = await fetch("/api/notes", { method: "POST", body: note });
+    if (!response.ok) {
+        problem = "The note was not saved. Try again."; // Shown in the sheet, which stays open.
+        return;
+    }
     await sheet.close();
     await invalidate("app:notes");
 }
 ```
 
-- In a form with `use:enhance`: `return async ({ update }) => { await sheet.close(); await update(); }`.
+In a form, close only when the action has succeeded. After `fail()` the sheet stays open, with the form and its errors:
+
+```svelte
+<form
+    method="POST"
+    use:enhance={() =>
+        async ({ result, update }) => {
+            if (result.type === "success" || result.type === "redirect") await sheet.close();
+            await update();
+        }}
+>
+```
+
 - A refresh that is already running when the user closes the overlay is dropped too, with Escape as with Back. Where that can happen, start it again: in `onclose` after `await sheet.close()`, and in `onback`.
 
 With a question before it closes, both overlays get a helper. Back closes the question without calling `oncancel`, so `onback` gives the answer. Without that the promise stays open, and the sheet does not close any more:
@@ -211,6 +229,7 @@ With a question before it closes, both overlays get a helper. Back closes the qu
 - Do not change the address with `replaceState` from inside the overlay (filters in a sheet, say): the step back undoes it. Keep the choice in a variable, `await sheet.close()`, and change the address then.
 - To scroll the page after closing, `await sheet.close()` first: SvelteKit 2 puts the scroll position back on the step back.
 - Close it with `sheet.open = false` or `sheet.close()`, not with a `history.back()` of your own: the two together can go back twice.
+- In a browser without the Navigation API, two cases leave the overlay open: holding Back and choosing an entry further down than the one before the overlay, and Back when the overlay was opened right after a link to a place on the same page. Close it with its own button there.
 - Forward, or a reload while the overlay is open, shows the page with the overlay closed, and Back is needed once more there.
 - Do not read `open` from `page.state`. `invalidate()` empties it, and the overlay would close when the page's data is read again. Do not call `history.pushState` yourself: SvelteKit then shows the wrong page after Back.
 - SvelteKit 3 writes once in development that `pushState` has a newer form. It works all the same. Before SvelteKit 2.12, take the state from `$app/stores`: `get(page).state`.
