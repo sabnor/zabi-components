@@ -1945,7 +1945,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: true,
                         defaultValue: "[]",
                         description:
-                            "Select options: { value, label, disabled?, lang? }. lang is the label's language (BCP 47, \"en\") when it is not the page's, set on the option's row, on the trigger's text while it is chosen and on the native <option>.",
+                            "Select options: { value, label, disabled?, lang? }. lang is the label's language (BCP 47, \"en\") when it is not the page's, set on the option's row, on the trigger's text while it is chosen and on the native <option>. An option with the value \"\", such as None, is a choice like the others: it takes the place of the placeholder, is shown while value is \"\", undefined or null, and gives \"\" when chosen. First in the list, it does not satisfy required.",
                     },
                     {
                         name: "value",

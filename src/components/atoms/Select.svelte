@@ -52,6 +52,13 @@
         /** Id of the trigger. Omit to auto-generate. */
         id?: string;
         value?: string | number | undefined;
+        /**
+         * The choices. One with the value `""`, such as "None", is a choice
+         * like the others: it takes the place of the placeholder, is shown
+         * while `value` is `""`, `undefined` or `null`, and gives `""` when it
+         * is chosen. To the browser it is still empty: first in the list, it
+         * does not satisfy `required`.
+         */
         options?: Array<{
             value: string | number;
             label: string;
@@ -240,6 +247,28 @@
         return value === undefined || value === null || value === "";
     });
 
+    /** String comparison so `"2"` and `2` match — same rule as Dropdown's `selectedValue`. */
+    function isSameValue(
+        a: string | number | null | undefined,
+        b: string | number | null | undefined,
+    ): boolean {
+        if (a === undefined || a === null || b === undefined || b === null) {
+            return false;
+        }
+        return String(a) === String(b);
+    }
+
+    /** The app's own option for "nothing", such as "None". With one, no value (`undefined`, `null`, `""`) is that choice, as in a native select. */
+    const emptyOption = $derived(options.find((option) => option.value === ""));
+
+    /** Whether an option with this value is the one the Select shows as chosen. */
+    const isChosen = (optionValue: string | number) => isSameValue(value ?? emptyOption?.value, optionValue);
+
+    const selectedOption = $derived.by(() => options.find((opt) => isChosen(opt.value)));
+
+    /** Nothing is chosen, and no option of the app's says so. */
+    const showsPlaceholder = $derived(isEmpty() && !selectedOption?.label);
+
     const nativeClasses = $derived.by(() => {
         const sizeStyles = sizeClass();
         if (!nativeShown) {
@@ -253,7 +282,7 @@
         }
         return cn(
             `${fieldSurface} block appearance-none truncate ${sizeStyles.native} ${sizeStyles.text} ${variantClass()}`,
-            !disabled && isEmpty() && "text-input-placeholder",
+            !disabled && showsPlaceholder && "text-input-placeholder",
         );
     });
 
@@ -266,21 +295,6 @@
 
     const fallbackId = generateId("select");
     const selectId = $derived(idProp ?? fallbackId);
-
-    /** String comparison so `"2"` and `2` match — same rule as Dropdown's `selectedValue`. */
-    function isSameValue(
-        a: string | number | null | undefined,
-        b: string | number | null | undefined,
-    ): boolean {
-        if (a === undefined || a === null || b === undefined || b === null) {
-            return false;
-        }
-        return String(a) === String(b);
-    }
-
-    const selectedOption = $derived.by(() =>
-        options.find((opt) => isSameValue(opt.value, value)),
-    );
 
     const hasSearchQuery = $derived(() => {
         return searchQuery.trim().length > 0;
@@ -326,10 +340,11 @@
 
     /**
      * The native select's value as one of the options' own: a number stays a
-     * number. The empty first option is "nothing chosen".
+     * number. The empty first option is "nothing chosen", unless it is one of
+     * the app's.
      */
     function fromNative(raw: string): string | number | undefined {
-        if (raw === "") return undefined;
+        if (raw === "") return emptyOption?.value;
         return options.find((option) => String(option.value) === raw)?.value ?? raw;
     }
 
@@ -391,7 +406,7 @@
             if (event.defaultPrevented) return;
             const initiallyEmpty = initialValue === undefined || initialValue === null || initialValue === "";
             const unchanged = initiallyEmpty ? isEmpty() : isSameValue(value, initialValue);
-            if (!unchanged) choose(initiallyEmpty ? undefined : initialValue);
+            if (!unchanged) choose(initiallyEmpty && !(emptyOption && initialValue === "") ? undefined : initialValue);
             void tick().then(() => {
                 if (nativeElement) nativeElement.value = initiallyEmpty ? "" : String(initialValue);
             });
@@ -505,7 +520,7 @@
         {...{ [NATIVE_SELECT_ATTRIBUTE]: "" }}
         {...isNative ? (domProps as Record<string, unknown>) : {}}
     >
-        {#if isEmpty()}
+        {#if isEmpty() && !emptyOption}
             <option value="" selected>{isLoading ? text.loading : text.placeholder}</option>
         {:else if !selectedOption}
             <!-- The value has no option of its own: its options are still on
@@ -519,7 +534,7 @@
                 value={String(option.value)}
                 disabled={option.disabled}
                 lang={option.lang}
-                selected={isSameValue(value, option.value)}
+                selected={isChosen(option.value)}
             >
                 {option.label}
             </option>
@@ -588,21 +603,19 @@
                 control to read the rest. The chevron stays in the middle of
                 the box, however many lines there are. -->
                 <span
-                    lang={isLoading || isEmpty() ? undefined : selectedOption?.lang}
+                    lang={isLoading || showsPlaceholder ? undefined : selectedOption?.lang}
                     class="min-w-0 flex-1 text-start [overflow-wrap:anywhere] {disabled
                         ? ''
                         : isLoading
                           ? 'text-description'
-                          : isEmpty()
+                          : showsPlaceholder
                             ? 'text-input-placeholder'
                             : ''}"
                 >
                     {#if isLoading}
                         {text.loading}
                     {:else}
-                        {isEmpty()
-                        ? text.placeholder
-                        : selectedOption?.label || text.placeholder}
+                        {selectedOption?.label || text.placeholder}
                     {/if}
                 </span>
                 <ChevronDown
@@ -658,11 +671,8 @@
                                 <button
                                     type="button"
                                     role="option"
-                                    aria-selected={isSameValue(value, option.value)}
-                                    class="focus-ring flex w-full items-center justify-start gap-2 rounded-control border-2 px-3 py-2 pointer-coarse:py-3 text-start text-sm font-medium transition-colors focus:outline-none cursor-pointer aria-disabled:cursor-not-allowed aria-disabled:opacity-50 {isSameValue(
-                                        value,
-                                        option.value,
-                                    )
+                                    aria-selected={isChosen(option.value)}
+                                    class="focus-ring flex w-full items-center justify-start gap-2 rounded-control border-2 px-3 py-2 pointer-coarse:py-3 text-start text-sm font-medium transition-colors focus:outline-none cursor-pointer aria-disabled:cursor-not-allowed aria-disabled:opacity-50 {isChosen(option.value)
                                         ? 'border-transparent bg-surface-overlay-hover text-headline active:bg-surface-active'
                                         : option.disabled
                                           ? 'border-transparent bg-transparent text-body'
@@ -679,7 +689,7 @@
                                     colour, which is what the focus ring draws:
                                     the chosen and the focused option could
                                     not be told apart. -->
-                                    {#if isSameValue(value, option.value)}
+                                    {#if isChosen(option.value)}
                                         <Check size={16} class="shrink-0" aria-hidden="true" />
                                     {/if}
                                 </button>
