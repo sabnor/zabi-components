@@ -34,6 +34,9 @@ export type {
     CommandPaletteSelectDetail,
     CommandPaletteStrings,
 } from './util/command-palette.js';
+export { default as ConnectionStatus } from './molecules/ConnectionStatus.svelte';
+export { DEFAULT_CONNECTION_STATUS_STRINGS } from './util/connection-status.js';
+export type { ConnectionStatusStrings } from './util/connection-status.js';
 export { default as Slider } from './atoms/Slider.svelte';
 export { default as ColorPicker } from './atoms/ColorPicker.svelte';
 export { default as List } from './atoms/List.svelte';

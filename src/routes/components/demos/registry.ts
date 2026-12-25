@@ -23,6 +23,7 @@ import CollapsibleGroupDemo from "./CollapsibleGroupDemo.svelte";
 import SwipeableListItemDemo from "./SwipeableListItemDemo.svelte";
 import PullToRefreshDemo from "./PullToRefreshDemo.svelte";
 import ConfirmDialogDemo from "./ConfirmDialogDemo.svelte";
+import ConnectionStatusDemo from "./ConnectionStatusDemo.svelte";
 import DrawerDemo from "./DrawerDemo.svelte";
 import UnsavedChangesBarDemo from "./UnsavedChangesBarDemo.svelte";
 import AppBarDemo from "./AppBarDemo.svelte";
@@ -82,6 +83,7 @@ const registry: Record<string, Component<DemoRendererProps>> = {
     PullToRefresh: PullToRefreshDemo,
     CommandPalette: CommandPaletteDemo,
     ConfirmDialog: ConfirmDialogDemo,
+    ConnectionStatus: ConnectionStatusDemo,
     Drawer: DrawerDemo,
     UnsavedChangesBar: UnsavedChangesBarDemo,
     AppBar: AppBarDemo,

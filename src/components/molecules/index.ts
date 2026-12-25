@@ -117,6 +117,9 @@ export type {
     CommandPaletteSelectDetail,
     CommandPaletteStrings,
 } from '../util/command-palette.js';
+export { default as ConnectionStatus } from './ConnectionStatus.svelte';
+export { DEFAULT_CONNECTION_STATUS_STRINGS } from '../util/connection-status.js';
+export type { ConnectionStatusStrings } from '../util/connection-status.js';
 export { default as MultiSelect } from './MultiSelect.svelte';
 export type { MultiSelectOption, MultiSelectStrings } from '../util/multi-select.js';
 export { default as DateRangeField } from './DateRangeField.svelte';

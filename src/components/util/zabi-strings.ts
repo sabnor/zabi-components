@@ -30,6 +30,7 @@ import type { CalendarStrings } from "./calendar.js";
 import type { CheckboxGroupStrings } from "./checkbox-group.js";
 import type { ComboboxStrings } from "./combobox.js";
 import type { CommandPaletteStrings } from "./command-palette.js";
+import type { ConnectionStatusStrings } from "./connection-status.js";
 import type { DateFieldStrings, TimeFieldStrings } from "./temporal-field.js";
 import type { MonthFieldStrings } from "./month-field.js";
 import type { DateRangeFieldStrings } from "./date-range.js";
@@ -215,6 +216,7 @@ export interface ZabiStrings {
     colorPicker?: Partial<ColorPickerStrings>;
     combobox?: Partial<ComboboxStrings>;
     commandPalette?: Partial<CommandPaletteStrings>;
+    connectionStatus?: Partial<ConnectionStatusStrings>;
     dateField?: Partial<DateFieldStrings>;
     dateRangeField?: Partial<DateRangeFieldStrings>;
     componentDemo?: Partial<ComponentDemoStrings>;

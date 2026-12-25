@@ -12,6 +12,7 @@
     import MultiSelect from "../../src/components/molecules/MultiSelect.svelte";
     import CheckboxGroup from "../../src/components/molecules/CheckboxGroup.svelte";
     import CommandPalette from "../../src/components/molecules/CommandPalette.svelte";
+    import ConnectionStatus from "../../src/components/molecules/ConnectionStatus.svelte";
     import Skeleton from "../../src/components/atoms/Skeleton.svelte";
     import CodeBlock from "../../src/components/atoms/CodeBlock.svelte";
     import CopyButton from "../../src/components/atoms/CopyButton.svelte";
@@ -197,6 +198,8 @@
                 { id: "b", label: "Beta" },
             ]}
         />
+    {:else if kind === "ConnectionStatus"}
+        <ConnectionStatus online={false} delay={0} />
     {:else if kind === "Portals"}
         <!-- App code inside overlays that are rendered in <body>: each still reads the provider it was written under. -->
         <Modal open title="Dialog" portal>
