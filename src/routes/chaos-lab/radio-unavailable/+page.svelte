@@ -1,5 +1,8 @@
 <script lang="ts">
     import RadioGroup from "../../../components/molecules/RadioGroup.svelte";
+    import Chip from "../../../components/atoms/Chip.svelte";
+    import Radio from "../../../components/atoms/Radio.svelte";
+    import ChipGroup from "../../../components/molecules/ChipGroup.svelte";
     import SegmentedControl from "../../../components/molecules/SegmentedControl.svelte";
     import type { RadioGroupOption } from "../../../components/util/radio-group.js";
 
@@ -21,6 +24,9 @@
         { value: "large", label: "Large" },
     ];
     let radioPlan = $state<string | undefined>("old");
+    let chipPlan = $state<string | undefined>("old");
+    /** Radios on their own, each with a state of its own. */
+    const loosePlans = $state({ old: true, small: false, large: false });
     let segmentPlan = $state<string | undefined>("old");
     $effect(() => {
         const set = (event: Event) => (any = (event as CustomEvent<typeof any>).detail);
@@ -52,5 +58,13 @@
         <RadioGroup legend="Plan" name="radio-plan" required bind:value={radioPlan} options={plans} />
         <button type="button" id="stuck-between">Between</button>
         <SegmentedControl label="Plan" name="segment-plan" required bind:value={segmentPlan} options={plans} />
+        <button type="button" id="stuck-chips">Chips</button>
+        <ChipGroup label="Plan" type="radio" name="chip-plan" required bind:value={chipPlan}>
+            {#each plans as plan (plan.value)}<Chip value={plan.value} disabled={plan.disabled}>{plan.label}</Chip>{/each}
+        </ChipGroup>
+        <button type="button" id="stuck-loose">Radios</button>
+        <Radio name="loose-plan" value="old" label="Old plan" disabled required bind:checked={loosePlans.old} />
+        <Radio name="loose-plan" value="small" label="Small" required bind:checked={loosePlans.small} />
+        <Radio name="loose-plan" value="large" label="Large" required bind:checked={loosePlans.large} />
     </form>
 </main>

@@ -7,6 +7,7 @@
     import { CHIP_GROUP_CONTEXT_KEY, CHIP_STRINGS, type ChipGroupContext, type ChipStrings } from "../util/chip.js";
     import { TOUCH_HIT_AREA } from "../util/touch-target.js";
     import { isDevBuild } from "../util/app-shell.js";
+    import { leaveRadioGroup } from "../util/radio-reach.js";
     import { cutTitle } from "../util/cut-title.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { generateId } from "../util/ssr-safe.js";
@@ -163,6 +164,12 @@
         setChosen(next, false);
         if (settling) adopted = true;
     }
+
+    // Chosen and disabled: in Safari the other radios would be out of reach of the keyboard.
+    $effect(() => {
+        void name;
+        if (type === "radio" && chosen && isDisabled && input) return leaveRadioGroup(input);
+    });
 
     /** The app-wide words for this component, from a `ZabiStringsProvider` above it, if there is one. */
     const provided = zabiStringsFor("chip");

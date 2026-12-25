@@ -3,6 +3,7 @@
     import type { HTMLInputAttributes } from "svelte/elements";
     import { generateId } from "../util/ssr-safe.js";
     import { cn } from "../util/cn.js";
+    import { leaveRadioGroup } from "../util/radio-reach.js";
     import { groupBinding } from "../util/hydration.js";
     import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError } from "../util/field.js";
     import type { SemanticVariant } from "../types/variants.js";
@@ -199,6 +200,12 @@
             settling = false;
             if (adopted) input?.dispatchEvent(new Event("change", { bubbles: true }));
         });
+    });
+
+    // Checked and disabled: in Safari the other radios would be out of reach of the keyboard.
+    $effect(() => {
+        void name;
+        if (type === "radio" && checked && isDisabled && input) return leaveRadioGroup(input);
     });
 
     function handleChange(event: Event) {

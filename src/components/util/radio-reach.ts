@@ -22,3 +22,34 @@ export function keepRadiosReachable(radios: Iterable<HTMLInputElement | undefine
         radio.required = required && !stuck;
     }
 }
+
+/**
+ * The same for one radio that knows nothing of the others: call it from an
+ * effect while the radio is checked and disabled. The returned function puts
+ * the group back together, and is the effect's cleanup.
+ */
+export function leaveRadioGroup(input: HTMLInputElement): () => void {
+    const { name } = input;
+    if (!isWebKit() || !name) return () => {};
+    const others = [...document.querySelectorAll<HTMLInputElement>('input[type="radio"]')].filter(
+        (radio) => radio !== input && radio.name === name && radio.form === input.form,
+    );
+    const required = others.filter((radio) => radio.required);
+    for (const radio of required) radio.required = false;
+    input.name = "";
+
+    const back = () => {
+        document.removeEventListener("change", onchange, true);
+        for (const radio of required.splice(0)) radio.required = true;
+        if (input.name === "") input.name = name;
+    };
+    // Another was chosen: the browser unchecks this one only while it is in the group.
+    const onchange = ({ target }: Event) => {
+        if (!(target instanceof HTMLInputElement) || !target.checked) return;
+        if (target.type !== "radio" || target.name !== name || target.form !== input.form) return;
+        input.checked = false;
+        back();
+    };
+    document.addEventListener("change", onchange, true);
+    return back;
+}

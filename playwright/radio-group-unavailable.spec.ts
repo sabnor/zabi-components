@@ -224,8 +224,8 @@ test("a required group whose chosen option is disabled: in the Tab order, valid,
             sent: [...new FormData(element)].map(([name, value]) => `${name}=${value}`),
             checked: [...element.querySelectorAll<HTMLInputElement>("input:checked")].map((input) => input.value),
         }));
-    expect(await facts()).toEqual({ valid: true, sent: [], checked: ["old", "old"] });
-    for (const [before, name] of [["#stuck-in", "radio-plan"], ["#stuck-between", "segment-plan"]]) {
+    expect(await facts()).toEqual({ valid: true, sent: [], checked: ["old", "old", "old", "old"] });
+    for (const [before, name] of [["#stuck-in", "radio-plan"], ["#stuck-between", "segment-plan"], ["#stuck-chips", "chip-plan"], ["#stuck-loose", "loose-plan"]]) {
         await page.locator(before).focus();
         await page.keyboard.press("Tab");
         const small = form.locator(`input[value="small"][name="${name}"]`);
@@ -233,8 +233,9 @@ test("a required group whose chosen option is disabled: in the Tab order, valid,
         await page.keyboard.press("Space");
         await expect(small).toBeChecked();
     }
-    expect(await facts()).toEqual({ valid: true, sent: ["radio-plan=small", "segment-plan=small"], checked: ["small", "small"] });
-    for (const name of ["radio-plan", "segment-plan"]) {
+    expect(await facts()).toEqual({ valid: true, sent: ["radio-plan=small", "segment-plan=small", "chip-plan=small", "loose-plan=small"], checked: ["small", "small", "small", "small"] });
+    for (const name of ["radio-plan", "segment-plan", "chip-plan", "loose-plan"]) {
         await expect(form.locator(`input[name="${name}"]`), "Every radio is back in its group").toHaveCount(3);
+        await expect(form.locator(`input[name="${name}"][required]`), "And as required as it was").toHaveCount(3);
     }
 });
