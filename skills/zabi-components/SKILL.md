@@ -15,7 +15,7 @@ license: MIT
 1. Check that the library is installed: `zabi-components` is in the app's `package.json` and `node_modules/zabi-components/dist/docs/AGENTS.md` exists. If the package has no `dist/docs` folder, the installed version is older than these docs: read the package's `README.md` instead and say so.
 2. Read `node_modules/zabi-components/dist/docs/AGENTS.md` once. It says where everything is and lists the library's rules in full.
 3. Before using a component, read its file: `node_modules/zabi-components/dist/docs/components/{Name}.md`. Take prop names, types and defaults from its tables.
-4. Read the guide for the area you are in, once: `guides/forms.md`, `guides/form-validation.md`, `guides/overlays.md`, `guides/theming.md`, `guides/strings.md`.
+4. Read the guide for the area you are in, once: `guides/forms.md`, `guides/form-validation.md`, `guides/overlays.md`, `guides/theming.md`, `guides/strings.md`, `guides/map-worker.md`.
 
 ## Find a component
 

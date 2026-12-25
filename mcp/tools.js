@@ -131,7 +131,7 @@ export const TOOLS = [
         name: 'get_guide',
         title: 'Get a guide',
         description:
-            'Returns one guide of zabi-components as Markdown, or lists the guides when called without a name. The guides cover what no single component page does: installing and the CSS entry points, theming with role tokens and dark mode, replacing the built-in texts, overlays (`open` and `onclose`), forms, and form validation (a SvelteKit form action, Superforms, a schema in the browser). Read the guide of the area you are working in once, before writing code in it.',
+            'Returns one guide of zabi-components as Markdown, or lists the guides when called without a name. The guides cover what no single component page does: installing and the CSS entry points, theming with role tokens and dark mode, replacing the built-in texts, overlays (`open` and `onclose`), forms, form validation (a SvelteKit form action, Superforms, a schema in the browser), and setting up the worker of the map library. Read the guide of the area you are working in once, before writing code in it.',
         inputSchema: {
             type: 'object',
             properties: {

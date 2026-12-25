@@ -117,6 +117,7 @@ export function renderComponent(component: AgentComponent, links: LinkTargets): 
     if (others.length > 0) out.push(`Also exported from ${others.map((path) => `\`${path}\``).join(" and ")}.`, "");
     if (component.importFrom[0] === "zabi-components/map") {
         out.push("Only this entry exports it. It needs `maplibre-gl`, which is the app's own dependency.", "");
+        out.push(`MapLibre 6 also needs its worker's address, in dev and in a build: [Setting up the map worker](${links.guide("map-worker")}).`, "");
     }
 
     const props = component.props.filter((prop) => prop.kind === "prop");
