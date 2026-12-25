@@ -1487,6 +1487,10 @@
                     <div class="w-44 rounded-container border border-border p-4">
                         <Heading level={3} size={1} text="Alexandra Lindqvist" fit />
                     </div>
+                    <!-- And with the line as tall as in the wide one. -->
+                    <div class="w-44 rounded-container border border-border p-4">
+                        <Heading level={3} size={1} text="Alexandra Lindqvist" fit={{ keepLineHeight: true }} />
+                    </div>
                 </div>
             {:else if component.name === "OptimizedImage"}
                 <div class="w-full space-y-4">

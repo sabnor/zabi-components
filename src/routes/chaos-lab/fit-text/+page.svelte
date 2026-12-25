@@ -15,6 +15,7 @@
     let hidden = $state(true);
     let fit = $state(true);
     let mounted = $state(true);
+    let keep = $state(true);
     let many = $state(0);
     let style = $state("color: var(--color-headline)");
 </script>
@@ -36,6 +37,7 @@
         <button type="button" onclick={() => (fit = !fit)}>Fit on or off</button>
         <button type="button" onclick={() => (mounted = !mounted)}>Mount or not</button>
         <button type="button" onclick={() => (many = many ? 0 : 300)}>Many</button>
+        <button type="button" onclick={() => (keep = !keep)}>Keep the line height</button>
         <button type="button" onclick={() => (style = "color: red")}>Other style</button>
     </div>
 
@@ -188,6 +190,20 @@
     <div data-box="scroller" class="h-14 overflow-auto" style="inline-size: 300px">
         <Heading level={2} size={1} text={name} fit data-testid="scroller" />
         <Heading level={2} size={3} text="Stockholms universitet" fit data-testid="scroller-b" />
+    </div>
+
+    <!-- A row with a fixed line height: with `keepLineHeight` the name stays on the line of the place beside it. -->
+    <div data-box="row" class="flex gap-4" style="inline-size: 300px">
+        <span class="shrink-0 text-xl leading-[56px]" data-testid="row-place">1</span>
+        <div class="flex-1">
+            <Heading level={2} size={1} text={name} fit={{ keepLineHeight: keep }} class="leading-[56px]" data-testid="row" />
+        </div>
+    </div>
+    <div data-box="row-text" style="inline-size: 200px">
+        <Text size="lg" fit={{ keepLineHeight: true }} data-testid="row-text">{name}</Text>
+    </div>
+    <div data-box="row-truncate" style="inline-size: 80px">
+        <Heading level={2} size={1} text={name} fit={{ keepLineHeight: true }} class="truncate" data-testid="row-truncate" />
     </div>
 
     <div data-box="many" class="grid grid-cols-3 gap-2">

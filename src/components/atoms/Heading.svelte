@@ -10,7 +10,7 @@
     import { cn } from "../util/cn.js";
     import type { OnFillTone } from "../types/variants.js";
     import { displayVoice } from "../util/display-voice.js";
-    import { fitText, fitTextClasses } from "../util/fit-text.js";
+    import { fitAttachment, fitTextClasses } from "../util/fit-text.js";
 
     /** Semantic heading level — also the default visual size. */
     type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
@@ -67,11 +67,17 @@
          * Do not put one `fit` inside another.
          *
          * The line height shrinks with the text, a fixed one too: center the
-         * text in its parent where the room is taller. A custom property set
-         * on something inside the text is not measured, so an animation can
-         * set one in every frame; do not size the text by one there.
+         * text in its parent where the room is taller, or pass
+         * `fit={{ keepLineHeight: true }}`. The line height then stays what
+         * it is at the full size while the text is on one line, so a name
+         * keeps its row's height and its place in it. Text that wraps at the
+         * smallest size gets the smaller line height.
+         *
+         * A custom property set on something inside the text is not measured,
+         * so an animation can set one in every frame; do not size the text by
+         * one there.
          */
-        fit?: boolean;
+        fit?: boolean | { keepLineHeight?: boolean };
         class?: string;
         children?: Snippet;
     };
@@ -171,15 +177,15 @@
 element out and puts it back, which blurs a control inside it that the user
 had already tabbed to. -->
 {#if level === 1}
-    <h1 class={headingClasses} {...restProps} {@attach fit ? fitText : undefined}>{@render content()}</h1>
+    <h1 class={headingClasses} {...restProps} {@attach fitAttachment(fit)}>{@render content()}</h1>
 {:else if level === 2}
-    <h2 class={headingClasses} {...restProps} {@attach fit ? fitText : undefined}>{@render content()}</h2>
+    <h2 class={headingClasses} {...restProps} {@attach fitAttachment(fit)}>{@render content()}</h2>
 {:else if level === 3}
-    <h3 class={headingClasses} {...restProps} {@attach fit ? fitText : undefined}>{@render content()}</h3>
+    <h3 class={headingClasses} {...restProps} {@attach fitAttachment(fit)}>{@render content()}</h3>
 {:else if level === 4}
-    <h4 class={headingClasses} {...restProps} {@attach fit ? fitText : undefined}>{@render content()}</h4>
+    <h4 class={headingClasses} {...restProps} {@attach fitAttachment(fit)}>{@render content()}</h4>
 {:else if level === 5}
-    <h5 class={headingClasses} {...restProps} {@attach fit ? fitText : undefined}>{@render content()}</h5>
+    <h5 class={headingClasses} {...restProps} {@attach fitAttachment(fit)}>{@render content()}</h5>
 {:else}
-    <h6 class={headingClasses} {...restProps} {@attach fit ? fitText : undefined}>{@render content()}</h6>
+    <h6 class={headingClasses} {...restProps} {@attach fitAttachment(fit)}>{@render content()}</h6>
 {/if}

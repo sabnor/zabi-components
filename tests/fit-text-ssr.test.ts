@@ -21,6 +21,11 @@ describe("fit on the server", () => {
         expect(body).not.toContain("style=");
     });
 
+    it("renders the same with a kept line height: there is nothing to keep yet", () => {
+        const { body } = renderOnServer(Heading, { props: { text: "Bo Ek", fit: true } });
+        expect(renderOnServer(Heading, { props: { text: "Bo Ek", fit: { keepLineHeight: true } } }).body).toBe(body);
+    });
+
     it("changes no markup without it", () => {
         for (const props of [{ text: "x" }, { text: "x", variant: "display", fluid: true }]) {
             const { body } = renderOnServer(Heading, { props });

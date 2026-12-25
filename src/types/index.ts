@@ -147,9 +147,10 @@ export interface HeadingProps extends Omit<HTMLAttributes<HTMLHeadingElement>, '
     fluid?: boolean;
     /**
      * Steps the text down until it fits on one line, no lower than 0.75rem,
-     * where it wraps. The size it has without `fit` is the largest.
+     * where it wraps. The size it has without `fit` is the largest. With
+     * `{ keepLineHeight: true }` the line height does not shrink with it.
      */
-    fit?: boolean;
+    fit?: boolean | { keepLineHeight?: boolean };
     class?: string;
     children?: Snippet;
 }

@@ -219,6 +219,89 @@ test("follows a font that arrives late", async ({ page }) => {
     expect((await look(page, "font")).lines).toBe(1);
 });
 
+test("follows a font that was loaded before it is added, and one that is taken away", async ({ page }) => {
+    const before = await look(page, "font");
+    await page.evaluate(async () => {
+        const face = new FontFace("Fit Lab Late", "url(/fonts/familjen-grotesk-latin.woff2)");
+        await face.load();
+        document.fonts.add(face);
+        Object.assign(window, { face });
+    });
+    await expect.poll(async () => (await look(page, "font")).size).toBeGreaterThan(before.size);
+    const now = await look(page, "font");
+    expect(now.lines).toBe(1);
+    expect(now.fill).toBeGreaterThan(0.97);
+    await frames(page);
+    expect((await watch(page, "font")).writes).toBe(0);
+    await page.evaluate(() => document.fonts.delete((window as unknown as { face: FontFace }).face));
+    await expect.poll(async () => (await look(page, "font")).size).toBe(before.size);
+    await frames(page);
+    expect((await watch(page, "font")).writes).toBe(0);
+});
+
+test("follows the @font-face of a stylesheet that arrives late, once", async ({ page }) => {
+    const before = await look(page, "font");
+    await page.addStyleTag({
+        content: '@font-face { font-family: "Fit Lab Late"; src: url(/fonts/familjen-grotesk-latin.woff2); }',
+    });
+    await expect.poll(async () => (await look(page, "font")).size).toBeGreaterThan(before.size);
+    await frames(page);
+    expect((await watch(page, "font")).writes).toBe(0);
+    expect((await watch(page, "block")).writes).toBe(0);
+});
+
+test("what watches the fonts is not found on the page, and goes with the last text", async ({ page }) => {
+    const outside = () => page.evaluate(() => [...document.documentElement.children].slice(2).map((node) => [node.textContent, node.clientHeight]));
+    expect(await outside()).toEqual([["", 0]]);
+    await expect(page.getByText("A name in a late font")).toHaveCount(1);
+    await page.goto("/chaos-lab/gap-states");
+    await expect(page.getByText("After the alert")).toBeAttached();
+    expect(await outside()).toEqual([]);
+});
+
+test("keepLineHeight: the row stays as tall and the text on its line, until it wraps", async ({ page }) => {
+    const box = (id: string) =>
+        page.getByTestId(id).evaluate((node) => {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            const text = range.getBoundingClientRect();
+            return { height: node.getBoundingClientRect().height, middle: text.top + text.height / 2 };
+        });
+    const place = await box("row-place");
+    for (const width of [1000, 420, 300, 240]) {
+        await setBox(page, "row", width);
+        const [now, { lines, fitted }] = [await box("row"), await look(page, "row")];
+        expect(now.height, String(width)).toBe(56);
+        expect(lines, String(width)).toBe(1);
+        expect(fitted, String(width)).toBe(width < 1000);
+        expect(Math.abs(now.middle - place.middle), String(width)).toBeLessThan(3);
+    }
+    expect((await box("row-text")).height).toBe(28);
+    // Cut on one line at the smallest size: still one line.
+    expect(await look(page, "row-truncate")).toMatchObject({ size: FLOOR });
+    expect((await box("row-truncate")).height).toBe(40);
+
+    // Too narrow for the smallest size: lines as close as the size asks for.
+    await setBox(page, "row", 110);
+    expect(await look(page, "row")).toMatchObject({ size: FLOOR, inside: true });
+    expect((await look(page, "row")).lines).toBeGreaterThan(1);
+    expect((await box("row")).height).toBeLessThan(80);
+    await setBox(page, "row", 300);
+    expect((await box("row")).height).toBe(56);
+
+    // The text size of the browser: a fixed line stays what the app set.
+    await page.evaluate(() => (document.documentElement.style.fontSize = "125%"));
+    await setBox(page, "row-text", 400);
+    await expect.poll(async () => (await box("row")).height).toBe(56);
+    await expect.poll(async () => (await box("row-text")).height).toBe(35);
+    await page.evaluate(() => (document.documentElement.style.fontSize = ""));
+    await frames(page);
+
+    // Without it the line shrinks with the text, as it does with plain `fit`.
+    await page.getByRole("button", { name: "Keep the line height" }).click();
+    await expect.poll(async () => (await box("row")).height).toBeLessThan(40);
+});
+
 test("follows the text size of the browser and the viewport", async ({ page }) => {
     const before = await look(page, "block");
     await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));

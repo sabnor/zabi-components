@@ -2965,11 +2965,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "fit",
-                        type: "boolean",
+                        type: "boolean | { keepLineHeight?: boolean }",
                         required: false,
                         defaultValue: "false",
                         description:
-                            "Steps the text down until it fits on one line, and follows the width it has, new text and late fonts. The size it has without fit (fluid included) is the largest. It goes no lower than 0.75rem: text that is still too wide there wraps, or is cut with truncate or line-clamp-* in class. The line height shrinks with the text. A custom property changed on something inside the text is not measured. The server renders the full size.",
+                            "Steps the text down until it fits on one line, and follows the width it has, new text and late fonts. The size it has without fit (fluid included) is the largest. It goes no lower than 0.75rem: text that is still too wide there wraps, or is cut with truncate or line-clamp-* in class. The line height shrinks with the text; { keepLineHeight: true } keeps it while the text is on one line, for a name in a row with a fixed line height. A custom property changed on something inside the text is not measured. The server renders the full size.",
                     },
                 ],
 
@@ -2993,6 +2993,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "Fit on one line",
                         description: "A name that should not wrap or be cut steps down to the width it has",
                         code: "&lt;Heading level={2} size={1} text={name} fit /&gt;",
+                    },
+                    {
+                        title: "Fit with a fixed line height",
+                        description: "The text gets smaller and the row stays as tall, with the name in its middle",
+                        code: "&lt;Heading level={2} size={1} text={name} fit={{ keepLineHeight: true }} /&gt;",
                     },
                     {
                         title: "Motion attachment",
@@ -4188,11 +4193,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "fit",
-                        type: "boolean",
+                        type: "boolean | { keepLineHeight?: boolean }",
                         required: false,
                         defaultValue: "false",
                         description:
-                            "Steps the text down until it fits on one line, and follows the width it has, new text and late fonts. size is the largest. It goes no lower than 0.75rem, so xs never changes: text that is still too wide there wraps, or is cut with truncate or line-clamp-* in class. The line height shrinks with the text. A custom property changed on something inside the text is not measured. A span becomes an inline block. The server renders the full size.",
+                            "Steps the text down until it fits on one line, and follows the width it has, new text and late fonts. size is the largest. It goes no lower than 0.75rem, so xs never changes: text that is still too wide there wraps, or is cut with truncate or line-clamp-* in class. The line height shrinks with the text; { keepLineHeight: true } keeps it while the text is on one line, for a name in a row with a fixed line height. A custom property changed on something inside the text is not measured. A span becomes an inline block. The server renders the full size.",
                     },
                 ],
                 variants: [],
