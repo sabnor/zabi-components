@@ -13,6 +13,7 @@
     let plan = $state<string | undefined>('pro');
     let decade = $state<string | undefined>('80s');
     let day = $state<string | undefined>('sat');
+    let filter = $state(10);
     let areas = $state<string[]>(['north']);
 
     const pubs = [
@@ -48,7 +49,7 @@
     <div class="w-[360px] max-w-full">
         <ChipGroup label="Filter pubs" layout="row" {edge}>
             {#each pubs as pub, index (pub)}
-                <Chip href={`#filter-${index + 1}`} selected={index === 10}>{pub}</Chip>
+                <Chip href={`#filter-${index + 1}`} selected={index === filter} onclick={() => (filter = index)}>{pub}</Chip>
             {/each}
         </ChipGroup>
     </div>
@@ -75,7 +76,7 @@
     <div class="w-[360px] max-w-full">
         <ChipGroup label="Filter pubs" layout="row" edge="none">
             {#each pubs as pub, index (pub)}
-                <Chip href={`#filter-${index + 1}`} selected={index === 10}>{pub}</Chip>
+                <Chip href={`#filter-${index + 1}`} selected={index === filter} onclick={() => (filter = index)}>{pub}</Chip>
             {/each}
         </ChipGroup>
     </div>

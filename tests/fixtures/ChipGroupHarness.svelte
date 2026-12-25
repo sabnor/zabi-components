@@ -7,16 +7,18 @@
         scenario: "row" | "subgroups" | "grid";
         edge?: "fade" | "none";
         scrollSelectedIntoView?: boolean;
+        /** Which link of the row is chosen. */
+        chosen?: number;
     }
 
-    let { scenario, edge = "fade", scrollSelectedIntoView = true }: Props = $props();
+    let { scenario, edge = "fade", scrollSelectedIntoView = true, chosen = 3 }: Props = $props();
 </script>
 
 {#if scenario === "row"}
     <ChipGroup label="Filter" layout="row" {edge} {scrollSelectedIntoView}>
-        <Chip href="/?f=1">One</Chip>
-        <Chip href="/?f=2">Two</Chip>
-        <Chip href="/?f=3" selected>Three</Chip>
+        <Chip href="/?f=1" selected={chosen === 1}>One</Chip>
+        <Chip href="/?f=2" selected={chosen === 2}>Two</Chip>
+        <Chip href="/?f=3" selected={chosen === 3}>Three</Chip>
     </ChipGroup>
 {:else if scenario === "grid"}
     <ChipGroup label="Pick" layout="grid" columns={3} type="radio" name="pick" value="a">

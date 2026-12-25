@@ -8,14 +8,15 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 description:
                     "Nine variants, from primary to link, including tonal and text for quieter actions; four sizes up to 56px, with loading, disabled and unavailable states.",
                 props: [
-                    { name: "gradient", type: "boolean", required: false, defaultValue: "true", description: "The gradient and top highlight on a solid fill. false draws it flat." },
+                    { name: "gradient", type: "boolean", required: false, defaultValue: "true", description: "The gradient and top highlight on a solid fill. false draws it flat. For a whole app, set --gradient-control: none, --gradient-control-accent: none and --shadow-control-highlight: 0 0 #0000." },
+                    { name: "loading", type: "boolean", required: false, defaultValue: "false", description: "Shows a spinner, and a press does nothing, without taking focus from the button (aria-disabled and aria-busy). Do not pass disabled for the same wait: disabled wins, and the button loses the focus it had." },
                     {
                         name: "variant",
                         type: "string",
                         required: false,
                         defaultValue: "primary",
                         description:
-                            "primary | secondary | danger | ghost | outline | link | accent | tonal | text. accent is the fill --color-accent with the label --color-on-accent. primary, accent and danger carry a soft gradient and top highlight. tonal is a brand-tinted fill with a brand label, for secondary actions and chosen answers. outline has a 3:1 edge. text is a standalone text action in the link colour with no underline; link is the underlined one for sentences. Corner and label weight follow --zabi-button-radius and --zabi-button-font-weight.",
+                            "primary | secondary | danger | ghost | outline | link | accent | tonal | text. accent is the fill --color-accent with the label --color-on-accent. primary, accent and danger carry a soft gradient and top highlight. tonal is a brand-tinted fill with a brand label, for secondary actions and chosen answers; it can have an edge: set --color-action-tonal-border and --action-tonal-border-width (transparent and 0px by default). outline has a 3:1 edge. text is a standalone text action in the link colour with no underline; link is the underlined one for sentences. Corner and label weight follow --zabi-button-radius and --zabi-button-font-weight.",
                     },
                     {
                         name: "size",
@@ -165,6 +166,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 description:
                     "Icon-only button for compact actions and toolbars.",
                 props: [
+                    { name: "loading", type: "boolean", required: false, defaultValue: "false", description: "Shows a spinner in place of the icon, and a press does nothing, without taking focus from the button (aria-disabled and aria-busy). Do not pass disabled for the same wait: disabled wins, and the button loses the focus it had." },
                     {
                         name: "variant",
                         type: "string",
@@ -944,7 +946,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: "(event: MouseEvent) => void",
                         required: false,
                         description:
-                            "Makes the card clickable. Pair it with aria-label.",
+                            "Makes the whole card a control (role button, a Tab stop, Enter and Space), for content that is only read. Pair it with aria-label. A card with actions takes neither href nor onclick: put a link or a button in it, on its title for instance, beside the others. A press on a control that is inside all the same is that control's alone.",
                     },
                     {
                         name: "aria-label",
@@ -988,7 +990,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     {
                         title: "Card variants, link and tones",
                         description:
-                            "The three surface treatments, a card that is one link, and the tint, brand and accent fills.",
+                            "The three surface treatments, a card that is one link, a card with actions, and the tint, brand and accent fills.",
                         code: `<Card>
   <CardHeader title="Default" />
   <CardContent><p>A hairline edge and no shadow.</p></CardContent>
@@ -1001,6 +1003,12 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
 <Card href="/pubs/42">
   <CardHeader title="Link" />
   <CardContent><p>Hover, pressed and focus states.</p></CardContent>
+</Card>
+
+<!-- A card with actions is not a control itself -->
+<Card>
+  <h3><a href="/pubs/42">The Anchor</a></h3>
+  <Button size="sm" onclick={save}>Save</Button>
 </Card>
 
 <!-- Fills: text and controls inside take the fill's label colour -->
@@ -1197,7 +1205,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     {
                         title: "A row that opens, with actions beside it",
                         description:
-                            "ListItem takes an actions snippet for controls of the row's own: a switch, a remove button. They sit beside the row's link or button, never inside it, so each is its own Tab stop after the row and a press on one does not open the row. Name each for its row.",
+                            "ListItem takes an actions snippet for controls of the row's own: a switch, a remove button. They sit beside the row's link or button, never inside it, so each is its own Tab stop after the row and a press on one does not open the row. Name each for its row. Other attributes of ListItem (id, data-*, aria-*) land on that link or button.",
                         code: `<script lang="ts">
   import { IconButton, ListItem, Toggle } from "zabi-components";
   import Trash2 from "@lucide/svelte/icons/trash-2";
@@ -1613,7 +1621,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "false",
                         description:
-                            "A button chip (submit, button or toggle) while its action is on its way: aria-busy and aria-disabled, a spinner over the label, the press swallowed, the width kept and focus kept. Ignored by a link and by checkbox and radio chips.",
+                            "A button chip (submit, button or toggle) while its action is on its way: aria-busy and aria-disabled, a spinner over the label, the press swallowed. The label is hidden from sight only, so the name and the width stay, and focus is kept. progress keeps the label in view and lets presses through. Ignored by a link and by checkbox and radio chips.",
                     },
                     {
                         name: "progress",
@@ -1621,7 +1629,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "false",
                         description:
-                            "Something loads for this chip, such as what its filter shows: a line along the bottom edge. A number from 0 to 1 is how much is done (0.4 is 40%), true is for when that is not known. For every form of the chip, links and inputs included, which can be used all the while. A screen reader reads it as the chip's description (Loading, 40%); it is not announced when it starts or ends. For a press that is on its way, use loading.",
+                            "Something loads for this chip, such as what its filter shows: a line along the bottom edge, with the label in view and presses let through. A number from 0 to 1 is how much is done (0.4 is 40%), true is for when that is not known. For every form of the chip, links and inputs included, which can be used all the while. A screen reader reads it as the chip's description (Loading, 40%); it is not announced when it starts or ends. For a press that is on its way, use loading.",
                     },
                     {
                         name: "strings",
@@ -7221,7 +7229,7 @@ pushToast({
                         required: false,
                         defaultValue: '"wrap"',
                         description:
-                            "wrap breaks onto as many lines as it needs. row is one line that scrolls sideways, with the chosen chip brought into view on load. grid lays the chips in equal cells, each chip filling its cell; a radio group moves a row with Up and Down.",
+                            "wrap breaks onto as many lines as it needs. row is one line that scrolls sideways, with the chosen chip kept in view. grid lays the chips in equal cells, each chip filling its cell; a radio group moves a row with Up and Down.",
                     },
                     {
                         name: "columns",
@@ -7284,7 +7292,7 @@ pushToast({
                         type: "boolean",
                         required: false,
                         defaultValue: "true",
-                        description: "With layout row: bring the chosen chip into view when the row appears. Only the row scrolls.",
+                        description: "With layout row: bring the chosen chip into view when the row appears, and again when another is chosen, by a press, by value or by a chip's own selected. Only the row scrolls, and not while a person is scrolling it.",
                     },
                     {
                         name: "hint",
@@ -10216,10 +10224,10 @@ pushToast({
 />`,
                     },
                     {
-                        title: "Corners from the theme",
+                        title: "Corners and icon colour from the theme",
                         description:
-                            "Two CSS properties, on :root or on any ancestor: one for the pill behind the active icon, one for the tab, which its focus ring and hover fill follow. The capsule of a floating bar follows the tab. A square corner is 0px, with the unit",
-                        code: `<div style="--zabi-tabbar-pill-radius: 4px; --zabi-tabbar-radius: 8px;">
+                            "CSS properties, on :root or on any ancestor: one for the corner of the pill behind the active icon, one for that of the tab, which its focus ring and hover fill follow, and one for the colour of the active icon, where it is not the label's. The capsule of a floating bar follows the tab. A square corner is 0px, with the unit. --duration-base: 0s on the bar stops the fade of the active look, and the other colour fades of its tabs",
+                        code: `<div style="--zabi-tabbar-pill-radius: 4px; --zabi-tabbar-radius: 8px; --zabi-tabbar-active-icon-color: var(--color-accent-text);">
     <BottomTabBar {items} active={page.url.pathname} />
 </div>`,
                     },
@@ -13143,7 +13151,7 @@ pushToast({
                         type: "Snippet",
                         required: false,
                         description:
-                            "The scrolling content, rendered in the element contentElement names.",
+                            "The scrolling content, rendered in the element contentElement names. It scrolls its own element, not the window, so SvelteKit does not bring back the scroll position on Back: see AppShell and the browser's Back in THEMING.md.",
                     },
                     {
                         name: "contentElement",

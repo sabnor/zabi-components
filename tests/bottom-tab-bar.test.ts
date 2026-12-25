@@ -33,6 +33,9 @@ beforeEach(() => {
     window.history.replaceState({}, "", "/");
 });
 
+/** The colour of the icon on the active pill: its own property, or the label's colour. */
+const ICON = "text-[color:var(--zabi-tabbar-active-icon-color,var(--color-nav-menu-item-active))]";
+
 afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
@@ -144,7 +147,8 @@ describe("BottomTabBar active tab", () => {
         expect(active.className).toContain("font-semibold");
         expect(active.className).toContain("focus-ring");
         expect(pill).toContain("bg-tabbar-active");
-        expect(pill).toContain("text-nav-menu-item-active");
+        expect(pill).toContain(ICON);
+        expect(active.className).toContain("text-nav-menu-item-active");
         expect(idle.className).not.toContain("font-semibold");
         expect(idle.querySelector("span")!.className).not.toContain("bg-tabbar-active");
     });
@@ -352,6 +356,18 @@ describe("BottomTabBar events", () => {
 });
 
 describe("BottomTabBar corners", () => {
+    it("the icon on the active pill has a colour property of its own, on the More button too, and no other icon reads it", () => {
+        render(BottomTabBar, {
+            props: { items: items.slice(0, 3), active: "/quiz", more: { label: "More", icon: User, active: true, onclick: () => {} } },
+        });
+        const pill = (tab: Element) => tab.firstElementChild!.className;
+        expect(pill(current()[0])).toContain(ICON);
+        expect(pill(within(nav()).getByRole("button", { name: "More" }))).toContain(ICON);
+        expect(pill(links()[0])).not.toContain("--zabi-tabbar-active-icon-color");
+        // The label keeps the active colour of the navigation.
+        expect(current()[0].className).toContain("text-nav-menu-item-active");
+    });
+
     it("reads the pill's and the tab's corner from a property each, on the links and on the More button", () => {
         render(BottomTabBar, {
             props: {

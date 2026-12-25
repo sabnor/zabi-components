@@ -450,6 +450,7 @@
             <label
                 id={labelId}
                 for={controlId}
+                data-field-label
                 class={cn("block text-sm font-medium text-label", disabled && "opacity-60")}
             >
                 {label}

@@ -48,6 +48,13 @@
      * ring and hover fill follow, and from which the floating capsule takes
      * its own corner. Give a square corner as `0px`.
      *
+     * `--zabi-tabbar-active-icon-color`, set the same way, is the colour of
+     * the icon on the active pill, "More" included, where it is not the
+     * label's. Hold it to 3:1 against the pill.
+     *
+     * The active look fades in. `--duration-base: 0s` in the bar's `style`
+     * stops that, and the hover and pressed fades of its tabs with it.
+     *
      * ```svelte
      * <BottomTabBar
      *     items={[
@@ -297,7 +304,7 @@
                         class={cn(
                             "flex h-8 w-[min(56px,100%)] shrink-0 items-center justify-center rounded-[var(--zabi-tabbar-pill-radius,var(--radius-pill))] transition-colors duration-(--duration-base) motion-reduce:transition-none",
                             isActive &&
-                                "bg-tabbar-active text-nav-menu-item-active forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[color:Highlight]",
+                                "bg-tabbar-active text-[color:var(--zabi-tabbar-active-icon-color,var(--color-nav-menu-item-active))] forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[color:Highlight]",
                         )}
                     >
                         <!-- The badge is placed against the icon's own 24px
@@ -345,7 +352,7 @@
                         class={cn(
                             "flex h-8 w-[min(56px,100%)] shrink-0 items-center justify-center rounded-[var(--zabi-tabbar-pill-radius,var(--radius-pill))] transition-colors duration-(--duration-base) motion-reduce:transition-none",
                             more.active &&
-                                "bg-tabbar-active text-nav-menu-item-active forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[color:Highlight]",
+                                "bg-tabbar-active text-[color:var(--zabi-tabbar-active-icon-color,var(--color-nav-menu-item-active))] forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[color:Highlight]",
                         )}
                     >
                         <span class="relative flex size-6 shrink-0 items-center justify-center">

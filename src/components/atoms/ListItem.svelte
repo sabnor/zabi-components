@@ -2,6 +2,7 @@
     import ArrowRight from "@lucide/svelte/icons/arrow-right";
     import Check from "@lucide/svelte/icons/check";
     import { tick, untrack, type Component, type Snippet } from "svelte";
+    import type { HTMLAttributes } from "svelte/elements";
     import ListItemLeading from "./ListItemLeading.svelte";
 
     export interface ListItemData {
@@ -34,7 +35,12 @@
         unavailable?: boolean;
     }
 
-    interface Props {
+    /**
+     * Other attributes (`id`, `data-*`, `aria-*`, event handlers) land on the
+     * row's link, button or plain box, not on the box around it that `actions`
+     * makes. Not `class`: it would replace the row's own.
+     */
+    interface Props extends Omit<HTMLAttributes<HTMLElement>, "class" | "children" | "onclick"> {
         item: ListItemData;
         selected?: boolean;
         /**

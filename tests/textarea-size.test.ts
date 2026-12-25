@@ -43,10 +43,10 @@ const CASES: Record<string, Record<string, unknown>> = {
     "class of the app's own, disabled, no grip": { label: "Notes", class: "max-w-sm", disabled: true, resize: "none" },
 };
 
-/** The ids count the components rendered before; nothing else is left out. */
+/** Without the marks for an app's own CSS (tests/field-text-attributes.test.ts), which draw nothing, and Svelte's comments. */
 const markup = (props: Record<string, unknown>) => {
     const { container } = render(Textarea, { props: { id: "notes", ...props } });
-    const html = container.innerHTML.replace(/<!--[\s\S]*?-->/g, "");
+    const html = container.innerHTML.replace(/<!--[\s\S]*?-->/g, "").replace(/ data-field-(label|hint)=""/g, "");
     cleanup();
     return html;
 };

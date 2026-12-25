@@ -316,7 +316,7 @@
         {...restProps}
     >
         {#if labelVisible}
-            <span class="me-2 text-sm font-medium text-label">{label}</span>
+            <span data-field-label class="me-2 text-sm font-medium text-label">{label}</span>
         {/if}
         {@render glyph(shown === null ? 0 : 1)}
         <span
@@ -350,7 +350,7 @@
         {...restProps}
     >
         {#if labelVisible}
-            <span class="mb-1 block text-sm font-medium text-label">{label}</span>
+            <span data-field-label class="mb-1 block text-sm font-medium text-label">{label}</span>
         {/if}
         <span class="flex flex-wrap items-center gap-2">
             <span class="rating-stars">
@@ -378,6 +378,7 @@
             <!-- Required: the asterisk of Input, drawn by `::after` with an empty alternative text, so the name stays the words alone. -->
             <span
                 id={labelId}
+                data-field-label
                 class={cn("mb-1 block text-sm font-medium text-label", required && "after:ms-1 after:text-error after:content-['*'_/_'']")}
             >
                 {label}
