@@ -81,3 +81,13 @@ test("the edge lies over a background layer", async ({ page }) => {
     expect(width).toBeGreaterThan(20);
     expect(pixel).toEqual([200, 30, 90]);
 });
+
+test("in a disabled fieldset no tonal button has an edge, on itself or over its background", async ({ page }) => {
+    const shadows = await page
+        .getByTestId("fieldset")
+        .evaluate((element) => [...element.querySelectorAll("button, button *")].map((one) => getComputedStyle(one).boxShadow));
+    expect(shadows.length).toBeGreaterThan(4);
+    for (const shadow of shadows) expect(shadow).not.toContain(EDGE);
+    // A link is not a form control, and stays as it is.
+    expect(await page.getByTestId("fieldset-link").evaluate((one) => getComputedStyle(one).boxShadow)).toContain(EDGE);
+});

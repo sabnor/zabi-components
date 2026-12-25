@@ -3504,10 +3504,11 @@ label:has([data-zabi-focus-visible]:focus) {
 /* The edge of a tonal button: an inset ring in --color-action-tonal-border,
  * --action-tonal-border-width wide (0px by default, so nothing is drawn). A
  * shadow composed with the ring variables, as .chip-edge is, so the button
- * keeps its size and the focus ring. A disabled one is flat. In a layer, so a
- * shadow the app gives the button wins, whether a utility or a rule of its own. */
+ * keeps its size and the focus ring. A disabled one is flat, also
+ * where the edge is a layer inside it, over its background. In a cascade layer, so
+ * a shadow the app gives the button wins, whether a utility or a rule of its own. */
 @layer components {
-  .action-tonal-edge:not(:disabled) {
+  .action-tonal-edge:not(:disabled, button:disabled > *) {
     --tw-inset-ring-shadow: inset 0 0 0 var(--action-tonal-border-width, 0px) var(--color-action-tonal-border);
     box-shadow:
       var(--tw-inset-shadow, 0 0 #0000),

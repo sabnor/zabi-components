@@ -42,6 +42,12 @@
     {#snippet paint()}<span class="block size-full bg-accent"></span>{/snippet}
     <div class="flex gap-4" style={scopes[1].style}>
         <Button variant="tonal" background={paint} data-testid="covered">Save</Button>
+        <fieldset disabled class="contents" data-testid="fieldset">
+            <Button variant="tonal" background={paint}>Save</Button>
+            <Button variant="tonal">Save</Button>
+            <IconButton variant="tonal" label="Star"><Star size={16} /></IconButton>
+            <Button variant="tonal" href="#x" data-testid="fieldset-link">Not disabled by it</Button>
+        </fieldset>
     </div>
 </main>
 
