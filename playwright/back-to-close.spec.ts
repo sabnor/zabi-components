@@ -370,11 +370,19 @@ for (const navigationApi of [true, false]) {
             });
 
             test("a full history, which drops its first entry for each new one: nested, one Back closes one", async ({ page }) => {
-            await page.evaluate(() => {
-                for (let i = 0; i < 60; i += 1) History.prototype.pushState.call(history, { ...history.state, i }, "");
+            // Until one more adds nothing: 50 entries in Chromium, 100 in WebKit.
+            const full = await page.evaluate(() => {
+                for (let before = 0, i = 0; before < history.length; i += 1) {
+                    before = history.length;
+                    History.prototype.pushState.call(history, { ...history.state, i }, "");
+                }
+                return history.length;
             });
+            // WebKit refuses more than 100 new entries in 10 seconds.
+            if (full >= 100) await page.waitForTimeout(11_000);
             await open(page);
             const all = await entries(page);
+            expect(all, "The history is full").toBe(full);
             await page.getByTestId("open-nested").click();
             await expect(nested(page)).toBeVisible();
             await page.waitForTimeout(150);
