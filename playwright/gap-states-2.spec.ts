@@ -74,3 +74,35 @@ test("ListItem flush: the focus ring is over the picture at the start of the row
     expect(start).toBe(end);
     expect(picture).not.toBe(start);
 });
+
+test.describe("PhotoGrid: the plate on the marked tile", () => {
+    const read = (page: Page) =>
+        page.locator("[data-photo-grid-marked]").evaluate((plate) => {
+            const word = plate.firstElementChild!;
+            const box = plate.getBoundingClientRect();
+            const tile = plate.closest("li")!.getBoundingClientRect();
+            return {
+                cut: word.scrollWidth > word.clientWidth,
+                size: parseFloat(getComputedStyle(plate).fontSize),
+                height: box.height,
+                end: Math.round(tile.right - box.right),
+                top: Math.round(box.top - tile.top),
+                share: (box.width * box.height) / (tile.width * tile.height),
+            };
+        });
+
+    test("at the usual text size it is 12px on a plate of 24px", async ({ page }) => {
+        await open(page, 360);
+        expect(await read(page)).toMatchObject({ cut: false, size: 12, height: 24, end: 4, top: 4 });
+    });
+    for (const width of [320, 360, 390, 1280]) {
+        test(`at 200% the word is whole and leaves the photo to be seen, ${width}px`, async ({ page }) => {
+            await open(page, width, 200);
+            const plate = await read(page);
+            expect(plate).toMatchObject({ cut: false, end: 4, top: 4 });
+            expect(plate.size).toBeGreaterThanOrEqual(12);
+            expect(plate.share).toBeLessThan(0.25);
+            await expect(page.getByRole("button", { name: /Cover/ })).toHaveCount(1);
+        });
+    }
+});
