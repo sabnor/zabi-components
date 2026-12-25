@@ -25,6 +25,8 @@
 
 <main class="space-y-6 p-4">
     <h1 class="text-lg font-semibold text-headline">Hydration with undefined lab</h1>
+    <!-- WebKit paints nothing before the load event while a page has 200 characters or fewer, and the tests hold that event back. -->
+    <p class="text-sm text-description">Two groups of radios whose bound value starts out undefined, one of them with a default choice of its own.</p>
 
     <section data-lab="undefined">
         <RadioGroup legend="Answer" options={answers} bind:value={answer} />

@@ -67,6 +67,12 @@
         {/each}
     </ul>
 
+    <!-- WebKit paints nothing before the load event while a page has 200 characters or fewer, and a test here holds that event back. -->
+    <p class="text-sm text-description">
+        A list of trips. Each can be renamed or deleted in a dialog, and a new one is added in a dialog that is a sheet on a phone.
+        After the dialog has closed, focus goes back to the trip it was about, or to the list.
+    </p>
+
     <Button data-testid="new-trip" onclick={() => (formOpen = true)}>New trip</Button>
     <p class="text-sm text-description" data-testid="last-close">Last close: {lastClose || "none"}</p>
 

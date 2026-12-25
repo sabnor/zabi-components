@@ -152,7 +152,7 @@ test.describe("on a phone", () => {
 
         await release();
         await waitForHydration(page);
-        await page.waitForTimeout(300);
+        await settled(page);
         // The same node, where it was (in `<body>` now: it is portalled), and still the dialog.
         expect(await dialog.evaluate((element) => (element as HTMLElement & { fromServer?: boolean }).fromServer)).toBe(true);
         expect(await isSheet(dialog)).toBe(false);

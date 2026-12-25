@@ -185,6 +185,7 @@ async function triggerNearBottom(trap: Locator) {
 async function settled(panel: Locator, anchor: Locator): Promise<Seen> {
     await expect(panel).toBeVisible();
     // The placement runs once more on the next frame (a resize, a scroll): wait for it to stop moving.
+    await panel.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
     let last = await look(panel, anchor);
     await expect
         .poll(async () => {
