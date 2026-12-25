@@ -1109,6 +1109,8 @@ renamed. Some props gain a new name and keep the old one as a deprecated alias; 
 
 ### Fixed
 
+- **MapView, documentation.** The example loads the MapLibre worker with `?worker&url`, not `?url`. With `?url` a built
+  app finds no complete worker on MapLibre 6.0 to 6.12, and the map does not load. Change it if you copied the example.
 - **Reduced motion.** 33 transitions in components had a literal duration (`duration-150`, `duration-200`). 12 of
   them had no reduced-motion class either and kept running under `prefers-reduced-motion`, which works by setting
   the duration tokens to zero: the press dip of Checkbox and Radio, the chevron of a toast, RadioGroup's tiles,
