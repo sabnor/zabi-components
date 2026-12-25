@@ -62,6 +62,7 @@ G1 to G16 were reported 2026-12-22 and G17 to G32, G40, G41 and G47 2026-12-24, 
 - [x] **G32 List and ListItem:** `flush`, in line with the text of the page (10.0.0)
 - [x] **G40 ConfirmDialog:** `confirmVariant` (10.0.0)
 - [x] **G41 StickyActionBar:** a scroll with the keyboard up does not change the page's height (10.0.0)
+- [x] **G47 ConfirmDialog:** the second tap of a double tap does not confirm (10.0.0)
 
 ## Details
 
