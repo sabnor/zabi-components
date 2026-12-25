@@ -1,4 +1,5 @@
 import { isDevBuild } from "./app-shell.js";
+import { watchLateFonts } from "./late-fonts.js";
 
 /**
  * `fit` on Heading and Text: steps the text down until it fits on one line of
@@ -219,6 +220,7 @@ const MEASURING = ["data-fitting", "data-fit-line", "data-fit-lines", "data-fit-
 const NAMES = ["size", "leading", "keep", "w", "h"] as const;
 const fits = new Map<Element, Fit>();
 let boxes: ResizeObserver | undefined;
+let stopFonts: (() => void) | undefined;
 let viewportWidth = 0;
 let frame = 0;
 
@@ -565,7 +567,7 @@ function attach(node: HTMLElement, keepLine: boolean, min: string, lines: number
         boxes = new ResizeObserver(onBoxes);
         viewportWidth = window.innerWidth;
         window.addEventListener("resize", onViewport);
-        document.fonts?.addEventListener?.("loadingdone", refitAll);
+        stopFonts = watchLateFonts(refitAll);
     }
     const fit: Fit = {
         node,
@@ -606,6 +608,7 @@ function attach(node: HTMLElement, keepLine: boolean, min: string, lines: number
         boxes?.disconnect();
         boxes = undefined;
         window.removeEventListener("resize", onViewport);
-        document.fonts?.removeEventListener?.("loadingdone", refitAll);
+        stopFonts?.();
+        stopFonts = undefined;
     };
 }
