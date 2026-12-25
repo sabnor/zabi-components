@@ -497,6 +497,10 @@ component looks, so they are made in 10.0.
   same update leaves the other open. Read `openId` directly in the binding, not through a `$derived` of the row.
 - **RadioGroup:** when the chosen option is disabled, Tab reaches the first option that can be chosen. Before, it skipped
   the group.
+- **TopNavbar:** in a right-to-left page the space between the brand, the links and the actions is on the right sides.
+  The brand and the first link touched before.
+- **Toaster:** on a phone, the space beside the text shrinks as the text is enlarged, so long words have more room.
+- **Checkbox, Radio and RadioGroup:** the marks no longer show over a sticky bar with a low `z-index`.
 - **ConfirmDialog** (`docs/GAPS.md` G58): the two buttons stack when they do not fit side by side.
 - **ListItem** (`docs/GAPS.md` G49): the focus ring of a `flush` row is drawn over a picture first in the row.
 - **PhotoGrid** (`docs/GAPS.md` G59): the word on a `marked` tile grows with the text only as far as the tile allows, so
