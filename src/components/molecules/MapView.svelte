@@ -79,12 +79,15 @@
      * const load = async () => {
      *     const [library, worker] = await Promise.all([
      *         import("maplibre-gl"),
-     *         import("maplibre-gl/dist/maplibre-gl-worker.mjs?url"),
+     *         import("maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"),
      *     ]);
      *     library.setWorkerUrl(worker.default);
      *     return library;
      * };
      * ```
+     *
+     * `?worker&url`, not `?url`: up to MapLibre 6.12 the worker imports a
+     * second file, which `?url` leaves behind in a build.
      *
      * A `marker` snippet draws the app's own picture inside a point's mark:
      * zabi draws the frame, the snippet only a 20px box in its middle, which
