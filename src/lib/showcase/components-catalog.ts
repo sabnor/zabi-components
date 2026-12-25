@@ -10222,10 +10222,10 @@ pushToast({
 />`,
                     },
                     {
-                        title: "Corners from the theme",
+                        title: "Corners and icon colour from the theme",
                         description:
-                            "Two CSS properties, on :root or on any ancestor: one for the pill behind the active icon, one for the tab, which its focus ring and hover fill follow. The capsule of a floating bar follows the tab. A square corner is 0px, with the unit",
-                        code: `<div style="--zabi-tabbar-pill-radius: 4px; --zabi-tabbar-radius: 8px;">
+                            "CSS properties, on :root or on any ancestor: one for the corner of the pill behind the active icon, one for that of the tab, which its focus ring and hover fill follow, and one for the colour of the active icon, where it is not the label's. The capsule of a floating bar follows the tab. A square corner is 0px, with the unit. --duration-base: 0s on the bar stops the fade of the active look, and the other colour fades of its tabs",
+                        code: `<div style="--zabi-tabbar-pill-radius: 4px; --zabi-tabbar-radius: 8px; --zabi-tabbar-active-icon-color: var(--color-accent-text);">
     <BottomTabBar {items} active={page.url.pathname} />
 </div>`,
                     },

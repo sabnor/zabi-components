@@ -272,6 +272,16 @@ The capsule of a `floating` bar takes its corner from the tab: the tab's
 radius plus the gap around it, and square when the tab is square. Write a
 square corner as `0px`, with the unit.
 
+**The active icon of the tab bar.** `--zabi-tabbar-active-icon-color`, set in
+the same places, colours the icon on the active pill (that of the "More" tab
+too) apart from the label, which stays `--color-nav-menu-item-active`. Without
+it they are one colour. The pair is not in the contrast check: hold the icon
+to 3:1 against `--color-tabbar-active`.
+
+The active look fades in over `--duration-base`. To switch it at once, set
+`--duration-base: 0s` on the bar itself. That also stops the other colour
+fades of its tabs, on hover and on a press; there is no property for the pill alone.
+
 The shadow tokens are the only ones here with a separate dark value. A
 `:root` override after the imports replaces both; to keep two values, declare
 the dark one under the dark selectors (see

@@ -56,6 +56,56 @@ test.describe("BottomTabBar corners", () => {
     });
 });
 
+test.describe("BottomTabBar's active icon", () => {
+    const colours = (page: Page, id: string) =>
+        page.getByTestId(id).evaluate((group) =>
+            [...group.querySelectorAll("a, button")].map((tab) => ({
+                icon: getComputedStyle(tab.querySelector("svg")!).color,
+                label: getComputedStyle(tab.querySelector(".tabbar-label")!).color,
+            })),
+        );
+    const OWN = "rgb(180, 20, 90)";
+
+    test("is the label's colour, or the one of its property, on a tab and on More", async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await gotoHydrated(page, LAB);
+        for (const active of [0, 3]) {
+            if (active === 3) await page.getByTestId("icon-own").getByRole("button", { name: "More" }).click();
+            await page.mouse.move(0, 0);
+            const plain = await colours(page, "icon-default");
+            const own = await colours(page, "icon-own");
+            for (const [index, tab] of plain.entries()) {
+                expect(tab.icon).toBe(tab.label);
+                expect(own[index]).toEqual({ label: tab.label, icon: index === active ? OWN : tab.icon });
+            }
+        }
+    });
+
+    test("--duration-base: 0s on the bar stops the fade of the pill and of the tabs; without it they fade", async ({ page }) => {
+        await gotoHydrated(page, LAB);
+        /** The transitions that start in the bar when the choice moves to the second tab. */
+        const running = (id: string) =>
+            page.getByTestId(id).evaluate(async (group) => {
+                const names: string[] = [];
+                group.addEventListener("transitionrun", (event) => names.push((event as TransitionEvent).propertyName));
+                group.querySelectorAll<HTMLElement>("a")[1].click();
+                await new Promise((resolve) => setTimeout(resolve, 400));
+                group.querySelectorAll<HTMLElement>("a")[0].click();
+                await new Promise((resolve) => setTimeout(resolve, 400));
+                return names;
+            });
+        expect(await running("icon-default")).toContain("background-color");
+        expect(await running("icon-own")).toEqual([]);
+        // And nothing in the tabs has a time of its own, but the count, which no choice changes.
+        const times = await page.getByTestId("icon-own").evaluate((group) =>
+            [...group.querySelectorAll("li, li *:not(.tabbar-badge)")].flatMap((element) =>
+                ["", "::before", "::after"].map((pseudo) => getComputedStyle(element, pseudo || null).transitionDuration),
+            ),
+        );
+        expect(new Set(times)).toEqual(new Set(["0s"]));
+    });
+});
+
 test.describe("flush rows", () => {
     /** Where a list's text, its last piece and its divider start and end, beside the page's own text. */
     const edges = (page: Page, set: string, kind: string) =>

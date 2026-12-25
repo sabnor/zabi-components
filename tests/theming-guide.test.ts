@@ -118,6 +118,8 @@ const COMPONENT_PROPERTIES: Record<string, string> = {
     "--chip-selected-border-width": "src/app.css",
     // The corners of BottomTabBar's active pill and of the tab around it.
     "--zabi-tabbar-pill-radius": "src/components/molecules/BottomTabBar.svelte",
+    // The icon on that pill, when it is not the label's colour.
+    "--zabi-tabbar-active-icon-color": "src/components/molecules/BottomTabBar.svelte",
     "--zabi-tabbar-radius": "src/components/molecules/BottomTabBar.svelte",
     // One bar's fill and hairline, read by `.material-bar`.
     "--zabi-bar-fill": "src/app.css",

@@ -59,10 +59,10 @@ app it is fixed to the bottom of the screen. -->
         />
     </div>
 {:else if exampleIndex === 2}
-    <!-- The two properties can be set on any ancestor, `:root` included. -->
+    <!-- The properties can be set on any ancestor, `:root` included. -->
     <div
         class="mx-auto overflow-hidden rounded-container border border-border sm:w-96"
-        style="--zabi-tabbar-pill-radius: 4px; --zabi-tabbar-radius: 8px;"
+        style="--zabi-tabbar-pill-radius: 4px; --zabi-tabbar-radius: 8px; --zabi-tabbar-active-icon-color: var(--color-accent-text);"
     >
         <p class="p-4 text-sm text-description">Active: {active}</p>
         <BottomTabBar
