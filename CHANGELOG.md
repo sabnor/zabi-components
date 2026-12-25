@@ -313,9 +313,9 @@ error thrown in the handler all undo the move. A handler that returned one of th
 
 #### Card: a press on a control inside a card with `onclick` is the control's alone
 
-Was: a click on a button, a link or a field inside the card ran the card's `onclick` as well, and Enter or Space on
-it ran the card and never the control. Is: the control gets the click and the key, and the card gets neither. The same
-goes for a label that has a control and for what a control opens, such as a menu.
+`docs/GAPS.md` G66. Was: a click on a button, a link or a field inside the card ran the card's `onclick` as well, and
+Enter or Space on it ran the card and never the control. Is: the control gets the click and the key, and the card gets
+neither. The same goes for a label that has a control and for what a control opens, such as a menu.
 
 - A button without a handler, such as a "Read more" that left the press to the card, now does nothing. Give it the
   handler, or make it plain text: a press on plain content still runs the card.
@@ -525,6 +525,9 @@ component looks, so they are made in 10.0.
   change of the lines does not move the map; the first lines of an empty map are fitted, unless it has been moved.
 - **MapView: a move made before the first fit stays**, such as a `jumpTo` in `onready` or a turn of the wheel while the
   map loads. The fit to the markers took it back.
+- **ListItem** (`docs/GAPS.md` G69): its type takes the `id`, `data-*`, `aria-*` and other attributes the row passes on.
+  `class` is left out: it would replace the row's own.
+- **Chip:** a shadow of your own on a selected chip is drawn. The rule for `--chip-selected-border-width` won over it.
 
 ### Added
 
@@ -941,6 +944,13 @@ component looks, so they are made in 10.0.
 - **`data-app-shell-scroller`** on the element inside AppShell that scrolls is now one of the documented attributes.
   SvelteKit does not restore the scroll position of that element on Back; THEMING.md, "AppShell and the browser's
   Back", has the code that does.
+- **ChipGroup** (`docs/GAPS.md` G68): with `layout="row"` the chosen chip comes into view when the choice changes too, by
+  a press, by `value` or by a chip's own `selected`. Only the row scrolls, and not while a person is scrolling it or has
+  a finger on it. `scrollSelectedIntoView={false}` turns it off, as on load.
+- **Button and IconButton** (`docs/GAPS.md` G70): `--color-action-tonal-border` and `--action-tonal-border-width` draw an
+  edge inside a `tonal` button. Transparent and 0px, so there is none until both are set.
+- **BottomTabBar** (`docs/GAPS.md` G72): `--zabi-tabbar-active-icon-color` colours the icon on the active pill apart from
+  its label.
 
 ### Docs
 
