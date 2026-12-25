@@ -69,3 +69,11 @@ export const PlainRow: Story = {
         item: { id: 'team', label: 'Team plan', description: 'Shared workspace for 8 people' }
     }
 };
+
+/** `flush`: no padding at the sides and square corners, for a list in line with the page's text. */
+export const FlushRow: Story = {
+    args: {
+        item: baseItem,
+        flush: true
+    }
+};

@@ -89,7 +89,7 @@ const GUIDES: Guide[] = [
     { slug: "getting-started", title: "Getting started", summary: "Install, the CSS entry points, with Tailwind or without, light and dark.", body: gettingStarted },
     { slug: "theming", title: "Theming", summary: "Role tokens for colour, radius and shadow, and the zabi-theme generator for a rebrand.", body: theming },
     { slug: "strings", title: "Texts and other languages", summary: "Replacing the built-in English once for the app with ZabiStringsProvider.", body: strings },
-    { slug: "overlays", title: "Overlays", summary: "Modal, Drawer, sheets and menus: the open prop, onclose and which one to use.", body: overlays },
+    { slug: "overlays", title: "Overlays", summary: "Modal, Drawer, sheets and menus: the open prop, onclose, asking before a close, closing on the browser's Back, and which one to use.", body: overlays },
     { slug: "forms", title: "Forms", summary: "Fields with their own label, hint and error, value props, and submitting.", body: forms },
     {
         slug: "form-validation",

@@ -635,10 +635,14 @@ export interface ModalProps
     portal?: boolean;
     /** When false, Escape, a backdrop click and the close button do not close the modal. */
     dismissible?: boolean;
+    /** In a sheet: `false` turns off only the swipe down. */
+    swipeToClose?: boolean;
     /** Fills the screen: `true` at every width, `'mobile'` below 768px only. */
     fullScreen?: boolean | 'mobile';
     /** `dialog` (default), `sheet` (in a BottomSheet), or `auto`: a sheet on a phone, the dialog elsewhere. */
     presentation?: ModalPresentation;
+    /** Asked before it closes itself. `false`, or a promise of `false`, keeps it open. */
+    onbeforeclose?: (detail: { reason: ModalCloseReason }) => unknown;
     /** Fired when the modal closes itself, with what the user did; `swipe` only from the sheet presentation. */
     onclose?: (detail: { reason: ModalCloseReason }) => void;
     /** Hears every keydown in the modal, after the modal has handled Escape. */
@@ -940,6 +944,8 @@ export interface AppBarProps extends Omit<HTMLAttributes<HTMLElement>, 'class' |
     onback?: (event: MouseEvent) => void;
     /** Accessible name of the back control. */
     backLabel?: string;
+    /** Words drawn beside the back arrow, for where it leads. Only with `backHref` or `onback`. */
+    backText?: string;
     /**
      * Hides the bar while the page scrolls down and brings it back when it scrolls up.
      * Keyboard focus inside the bar holds it and brings it back; focus left by a tap does not.
@@ -1272,6 +1278,8 @@ export interface StickyActionBarProps extends Omit<HTMLAttributes<HTMLDivElement
     scrollEdge?: 'auto' | 'always' | 'never';
     /** On a screen wider than tall and at most 30rem tall: `stick`, or `scroll` to stay at the end of the form. Default `stick`. */
     shortScreen?: 'stick' | 'scroll';
+    /** Stands on top of a `BottomTabBar` that is fixed over the page without an `AppShell`. */
+    aboveTabBar?: boolean;
     class?: string;
     /** Added after the offset and margin the bar sets while the keyboard is up. */
     style?: string;
@@ -1307,6 +1315,10 @@ export interface BottomSheetProps
     portal?: boolean;
     /** When false, Escape, the backdrop, the close button and a swipe down do not close it. */
     dismissible?: boolean;
+    /** `false` turns off only the swipe down. */
+    swipeToClose?: boolean;
+    /** Asked before it closes itself. `false`, or a promise of `false`, keeps it open. */
+    onbeforeclose?: (detail: { reason: BottomSheetCloseReason }) => unknown;
     /** Fired when the sheet closes itself, with what the user did. */
     onclose?: (detail: { reason: BottomSheetCloseReason }) => void;
     /** Hears every keydown in the sheet, after the sheet has handled Escape. */

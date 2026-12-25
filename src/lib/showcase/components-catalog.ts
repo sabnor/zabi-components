@@ -1124,6 +1124,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     { name: "leadingShape", type: "'circle' | 'square' | 'rounded'", required: false, defaultValue: "circle", description: "Shape of every row's leading image or picture." },
                     { name: "pressedIds", type: "readonly string[]", required: false, description: "Ids of the pressed rows. Button rows get aria-pressed, a fill and a check." },
                     { name: "descriptionLive", type: "boolean", required: false, defaultValue: "false", description: "Makes every row's description a polite live region." },
+                    { name: "flush", type: "boolean", required: false, defaultValue: "false", description: "Rows without padding at the sides and with square corners, and dividers as wide as they are, so the list lines up with the text of the page. Height and states stay; the focus ring is drawn inside the row. Not inside a list-group. ListItem has the same prop." },
                     {
                         name: "class",
                         type: "string",
@@ -6366,6 +6367,21 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "How it is shown. dialog: the dialog. sheet: in a BottomSheet as tall as its content, with its grip, swipe down to close (when dismissible), safe areas, keyboard handling and reduced motion. auto: a sheet on a phone (a touch screen narrower than 640px), the dialog everywhere else, the rule Select uses. Decided each time it opens and kept while it is open, so a resize does not swap one for the other. On the server auto is the dialog, and a modal that was open in the server's markup stays a dialog until it is closed. In a sheet size does nothing, fullScreen makes the sheet full height, and onclose may report swipe. The type is ModalPresentation.",
                     },
                     {
+                        name: "swipeToClose",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "true",
+                        description:
+                            "In the sheet presentation: when false, a swipe down does not close it. Escape, the backdrop and the close button still do.",
+                    },
+                    {
+                        name: "onbeforeclose",
+                        type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' | 'swipe' }) => unknown",
+                        required: false,
+                        description:
+                            "Asked before the modal closes itself. Return false, or a promise that resolves to false, to keep it open; anything else closes it. Not asked when you set open yourself.",
+                    },
+                    {
                         name: "onclose",
                         type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' | 'swipe' }) => void",
                         required: false,
@@ -6479,6 +6495,13 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         defaultValue: "false",
                         description:
                             "Adds a grip at the top and lets a swipe down close the sheet. A swipe on the content closes only when the content is at its top. Never from a box inside it that scrolls by itself, or from something marked data-sheet-no-drag. The close button, the backdrop and Escape stay.",
+                    },
+                    {
+                        name: "onbeforeclose",
+                        type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' | 'swipe' }) => unknown",
+                        required: false,
+                        description:
+                            "Asked before the sheet closes itself. Return false, or a promise that resolves to false, to keep it open; anything else closes it. Not asked when you set open yourself.",
                     },
                     {
                         name: "onclose",
@@ -9132,6 +9155,13 @@ pushToast({
                             "The cancel button's Button variant: tonal, secondary, ghost or text for an app that has no outline button. Cancel stays the first control and keeps the initial focus.",
                     },
                     {
+                        name: "confirmVariant",
+                        type: "ButtonVariant",
+                        required: false,
+                        description:
+                            "The confirm button's Button variant, for a question where staying is the prominent choice. Without it, danger when variant is danger, else primary.",
+                    },
+                    {
                         name: "onconfirm",
                         type: "() => void | boolean | Promise<void | boolean>",
                         required: false,
@@ -9321,6 +9351,13 @@ pushToast({
                         defaultValue: "true",
                         description:
                             "When false, Escape, a backdrop click and the close button do not close the drawer. Setting open yourself still does.",
+                    },
+                    {
+                        name: "onbeforeclose",
+                        type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' }) => unknown",
+                        required: false,
+                        description:
+                            "Asked before the drawer closes itself. Return false, or a promise that resolves to false, to keep it open; anything else closes it. Not asked when you set open yourself.",
                     },
                     {
                         name: "onclose",
@@ -9708,7 +9745,15 @@ pushToast({
                         required: false,
                         defaultValue: "Back",
                         description:
-                            "Accessible name of the back control.",
+                            "Accessible name of the back control. With backText it is the whole name when it holds those words (Back to Inbox), else it follows it (Inbox, Back).",
+                    },
+                    {
+                        name: "backText",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Words drawn beside the back arrow, for where it leads: Inbox. One line, cut with an ellipsis at 120px, so keep it to a word or two: what it takes, the title loses, and a title left with less than 72px moves to a row of its own. Shown only with backHref or onback.",
                     },
                     {
                         name: "collapseOnScroll",
@@ -9773,6 +9818,12 @@ pushToast({
                         description:
                             "Scroll down and the bar slides away; scroll up a little and it is back. Tab to the back control and it returns too",
                         code: `<AppBar title="Questions" backHref="/quiz" collapseOnScroll />`,
+                    },
+                    {
+                        title: "Says where back leads",
+                        description:
+                            "backText is drawn beside the arrow. The control is then named Quizzes, Back, or by backLabel alone when that holds the text",
+                        code: `<AppBar title="Round 3" backHref="/quizzes" backText="Quizzes" />`,
                     },
                 ],
             },
@@ -9903,6 +9954,14 @@ pushToast({
     badgeLabel={(count) => (count === 1 ? "1 unread" : \`\${count} unread\`)}
 />`,
                     },
+                    {
+                        title: "Corners from the theme",
+                        description:
+                            "Two CSS properties, on :root or on any ancestor: one for the pill behind the active icon, one for the tab, which its focus ring and hover fill follow. The capsule of a floating bar follows the tab. A square corner is 0px, with the unit",
+                        code: `<div style="--zabi-tabbar-pill-radius: 4px; --zabi-tabbar-radius: 8px;">
+    <BottomTabBar {items} active={page.url.pathname} />
+</div>`,
+                    },
                 ],
             },
             {
@@ -10009,6 +10068,21 @@ pushToast({
                         defaultValue: "true",
                         description:
                             "When false, Escape, the backdrop, the close button and a swipe down do not close the sheet. The grip still moves it between snap points, and setting open yourself still closes it.",
+                    },
+                    {
+                        name: "swipeToClose",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "true",
+                        description:
+                            "When false, a swipe down does not close the sheet, for a long form. Escape, the backdrop and the close button still do, and the grip still moves it between snap points.",
+                    },
+                    {
+                        name: "onbeforeclose",
+                        type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' | 'swipe' }) => unknown",
+                        required: false,
+                        description:
+                            "Asked before the sheet closes itself. Return false, or a promise that resolves to false, to keep it open; anything else closes it. Not asked when you set open yourself.",
                     },
                     {
                         name: "onclose",
@@ -10150,6 +10224,36 @@ pushToast({
     <ol>…</ol>
 </BottomSheet>`,
                     },
+                    {
+                        title: "Ask before it closes",
+                        description:
+                            "onbeforeclose returns a promise once something is typed, and a ConfirmDialog answers it. Staying is the prominent choice: confirmVariant makes Leave the quieter button",
+                        code: `<script lang="ts">
+    let answer: (leave: boolean) => void = () => {};
+
+    function mayClose() {
+        if (!note) return true;
+        asking = true;
+        return new Promise<boolean>((resolve) => (answer = resolve));
+    }
+</script>
+
+<BottomSheet bind:open={open} title="Note" onbeforeclose={mayClose} onclose={() => (note = "")}>
+    <Textarea label="Note" bind:value={note} />
+</BottomSheet>
+
+<ConfirmDialog
+    bind:open={asking}
+    title="Leave without saving?"
+    message="What you typed is lost."
+    confirmLabel="Leave"
+    cancelLabel="Keep writing"
+    confirmVariant="ghost"
+    cancelVariant="primary"
+    onconfirm={() => answer(true)}
+    oncancel={() => answer(false)}
+/>`,
+                    },
                 ],
             },
             {
@@ -10173,6 +10277,14 @@ pushToast({
                         defaultValue: "stick",
                         description:
                             "What the bar does on a screen that is wider than it is tall and at most 30rem (480px) tall, such as a phone held sideways. stick keeps it on screen. scroll leaves it at the end of the form, where two large buttons do not cover what is left of the screen.",
+                    },
+                    {
+                        name: "aboveTabBar",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Stands on top of a BottomTabBar that is fixed over the page without an AppShell, and follows it when it hides, comes back or appears later; at the bottom of the screen while there is none. For a page that has such a tab bar: until the page runs in the browser the bar leaves 64px and the safe area for it. The page still needs padding at its end for the tab bar. In an AppShell the bar is above the footer without it, and in a sheet or dialog over the tab bar it does nothing.",
                     },
                     {
                         name: "children",
@@ -10202,7 +10314,7 @@ pushToast({
                         required: false,
                         defaultValue: '""',
                         description:
-                            "Added after the bottom offset and margin the bar sets while the keyboard is up. Where the keyboard covers the page (iOS Safari, Chrome on Android) the bar rises by the part of its scrolling box that the keyboard covers, read from window.visualViewport, never out of that box, and the content gains that much room to scroll.",
+                            "Added after the bottom offset and margin the bar sets while the keyboard is up. Where the keyboard covers the page (iOS Safari, Chrome on Android) the bar rises by the part of its scrolling box that the keyboard covers, read from window.visualViewport, never out of that box, and the content of a scrolling box gains room to scroll, as much for as long as the keyboard is up.",
                     },
                 ],
                 variants: [],
@@ -10259,6 +10371,21 @@ pushToast({
         </StickyActionBar>
     </form>
 </BottomSheet>`,
+                    },
+                    {
+                        title: "Above a tab bar without AppShell",
+                        description:
+                            "A BottomTabBar on its own is fixed over the page. With aboveTabBar the bar sticks to its top edge and follows it when it hides. The page keeps the padding a fixed tab bar asks for",
+                        code: `<main class="pb-[calc(64px+env(safe-area-inset-bottom))]">
+    <form onsubmit={save}>
+        <div class="space-y-4 p-4">…</div>
+        <StickyActionBar aboveTabBar>
+            <Button type="submit" size="lg" fullWidth>Save visit</Button>
+        </StickyActionBar>
+    </form>
+</main>
+
+<BottomTabBar {items} active={page.url.pathname} />`,
                     },
                 ],
             },

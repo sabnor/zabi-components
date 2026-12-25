@@ -5,6 +5,7 @@
     import ArrowLeft from "@lucide/svelte/icons/arrow-left";
     import { findScrollParent, getAppShell, isDevBuild } from "../util/app-shell.js";
     import { cn } from "../util/cn.js";
+    import { holdsWords } from "../util/holds-words.js";
     import { cutTitle } from "../util/cut-title.js";
     import { resolveScrolledUnder, watchScrollEdge, type ScrollEdgeMode } from "../util/scroll-edge.js";
 
@@ -55,8 +56,19 @@
          * followed, and `event.preventDefault()` stops that.
          */
         onback?: (event: MouseEvent) => void;
-        /** Accessible name of the back control. */
+        /**
+         * Accessible name of the back control. With `backText` it is the whole
+         * name when it holds those words ("Back to Inbox"), else it follows it
+         * ("Inbox, Back").
+         */
         backLabel?: string;
+        /**
+         * Words drawn beside the back arrow, for where it leads: "Inbox". One
+         * line, cut with an ellipsis at 120px, so keep it to a word or two:
+         * what it takes, the title loses. Shown only with `backHref` or
+         * `onback`.
+         */
+        backText?: string;
         /**
          * Hides the bar while the page scrolls down and brings it back as
          * soon as it scrolls up. It follows the nearest scrolling ancestor
@@ -147,6 +159,7 @@
         backHref,
         onback,
         backLabel: backLabelGiven,
+        backText = "",
         collapseOnScroll = false,
         titleLines = 1,
         leading,
@@ -161,7 +174,15 @@
 
     /** Words many components share: a `ZabiStringsProvider` above this one may give them; else English. */
     const common = zabiCommonStrings();
-    const backLabel = $derived(backLabelGiven ?? common().back);
+    /**
+     * The name starts with, or holds, the words that are drawn, so a person
+     * who says what they see finds the control (WCAG 2.5.3).
+     */
+    const backLabel = $derived.by(() => {
+        const label = backLabelGiven ?? common().back;
+        if (!backText || holdsWords(label, backText)) return label;
+        return label ? `${backText}, ${label}` : backText;
+    });
 
     let host: HTMLElement | undefined = $state();
 
@@ -342,9 +363,14 @@
         };
     });
 
-    /** A 48px ghost target, the same as `IconButton` at `variant="ghost" size="lg"`. */
+    /**
+     * A 48px ghost target, the same as `IconButton` at `variant="ghost" size="lg"`.
+     * With `backText` it is as wide as that asks, and the arrow stays where it is.
+     */
     const backClasses = $derived(
-        "focus-ring focus-ring--muted inline-flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-control bg-transparent text-headline transition-colors duration-(--duration-base) " +
+        "focus-ring focus-ring--muted inline-flex " +
+            (backText ? "h-12 gap-1 ps-3 pe-2 no-underline " : "size-12 ") +
+            "shrink-0 cursor-pointer items-center justify-center rounded-control bg-transparent text-headline transition-colors duration-(--duration-base) " +
             // The page's hover fills are a dark veil: on the brand fill the on-brand colour is what shows.
             (tone === "brand" || tone === "inherit"
                 ? "hover:bg-[color-mix(in_srgb,var(--color-on-brand)_16%,transparent)] active:bg-[color-mix(in_srgb,var(--color-on-brand)_26%,transparent)]"
@@ -483,6 +509,20 @@
     {/if}
 {/snippet}
 
+{#snippet backContent()}
+    <ArrowLeft size={24} class={backText ? "shrink-0 rtl:rotate-180" : "rtl:rotate-180"} aria-hidden="true" />
+    {#if backText}
+        <!-- The cap is here, not on the control: the row lifts the limits of
+        its own children while it measures them. 1rem, and no more than 1.3
+        times that however large the text is set, as the title. -->
+        <span
+            class="block truncate [max-inline-size:120px] text-[length:min(1rem,20.8px)] leading-[1.34] font-medium"
+            data-appbar-back-text
+            {@attach cutTitle}>{backText}</span
+        >
+    {/if}
+{/snippet}
+
 {#snippet barRow()}
     <!-- `--spacing: 4px`: Tailwind sizes everything from `--spacing`, which
     is 0.25rem, so a 48px button was 96px with the text at 200% and the bar
@@ -506,11 +546,11 @@
     >
         {#if backHref !== undefined}
             <a href={backHref} class={backClasses} aria-label={backLabel} onclick={onback} data-appbar-part="back">
-                <ArrowLeft size={24} class="rtl:rotate-180" aria-hidden="true" />
+                {@render backContent()}
             </a>
         {:else if onback}
             <button type="button" class={backClasses} aria-label={backLabel} onclick={onback} data-appbar-part="back">
-                <ArrowLeft size={24} class="rtl:rotate-180" aria-hidden="true" />
+                {@render backContent()}
             </button>
         {/if}
         {@render leading?.()}

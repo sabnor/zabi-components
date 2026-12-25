@@ -65,7 +65,7 @@ describe("PickerField as a combobox", () => {
     });
 
     it("is a combobox when the app names it: aria-label, aria-labelledby or a label elsewhere", async () => {
-        render(PickerField, { props: { "aria-label": "Project", value: "Quizrundan" } });
+        render(PickerField, { props: { "aria-label": "Project", value: "Quiz Night" } });
         expect(screen.getByRole("combobox", { name: "Project" }).hasAttribute("aria-labelledby")).toBe(false);
         cleanup();
         document.body.insertAdjacentHTML("beforeend", '<span id="outside-name">Team</span><label for="pf-outside">Pub of the week</label>');
@@ -282,7 +282,7 @@ describe("PickerField appearance", () => {
     });
 
     it("drops the field edge and fill as a row, with a hover and pressed fill", () => {
-        render(PickerField, { props: { appearance: "row", "aria-label": "Project", value: "Quizrundan" } });
+        render(PickerField, { props: { appearance: "row", "aria-label": "Project", value: "Quiz Night" } });
         const button = screen.getByRole("combobox", { name: "Project" });
         const list = classes(button);
         expect(list).toEqual(expect.arrayContaining(["border-transparent", "hover:bg-surface-hover", "active:bg-surface-active", "w-full"]));

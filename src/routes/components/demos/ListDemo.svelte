@@ -180,7 +180,7 @@
 {:else if exampleIndex === 4}
     <div class="w-full">
         <div class="list-group">
-            <List items={accountItems} aria-label="Account settings" />
+            <List items={selectedChromeItems} selectedId="security" aria-label="Settings sections" />
         </div>
     </div>
 {:else if exampleIndex === 5}
@@ -206,14 +206,9 @@
         </li>
     </ul>
 {:else if exampleIndex === 7}
-    <div class="w-full">
-        <div class="list-group">
-            <List
-                items={selectedChromeItems}
-                selectedId="security"
-                aria-label="Settings sections"
-            />
-        </div>
+    <div class="w-full space-y-3">
+        <p class="text-body">What we know about you, and who can see it.</p>
+        <List items={accountItems} flush aria-label="Account settings, flush" />
     </div>
 {:else}
     <div class="w-full">

@@ -83,6 +83,158 @@ Use ConfirmDialog, not a hand-built Modal. `onconfirm` may return a promise: the
 />
 ```
 
+On a phone a button of the dialog can land where the button that opened it was. The second tap of a double tap is therefore ignored, on both buttons and on the backdrop: until the dialog has been on the screen for half a second, a press at the opener's spot does nothing, and neither does one that began before the dialog opened. A press anywhere else counts at once, and so do the keyboard, a screen reader and Testing Library's user-event. A test that drives a real pointer (Playwright's `click()` and `tap()`) has to wait that half second only when both buttons are at one spot.
+
+On BottomSheet, and on a Modal shown as a sheet, `swipeToClose={false}` turns off only the swipe down. Use it for a long form, where a scroll that goes too far would close the sheet. The grip still moves it between snap points. SlideUp has the same prop, off by default there.
+
+## Asking before it closes
+
+`onbeforeclose` on Modal, Drawer, BottomSheet and SlideUp is called before the overlay closes itself, with the same `reason` as `onclose`. Return `false` and it stays open: a swiped sheet goes back to where it was. Return a promise to ask first and answer later.
+
+```svelte
+<script lang="ts">
+    import { BottomSheet, Button, ConfirmDialog, Textarea } from "zabi-components";
+
+    let open = $state(false);
+    let note = $state("");
+    let asking = $state(false);
+    let answer: (leave: boolean) => void = () => {};
+
+    function mayClose() {
+        if (!note) return true;
+        asking = true;
+        return new Promise<boolean>((resolve) => (answer = resolve));
+    }
+</script>
+
+<Button onclick={() => (open = true)}>Write a note</Button>
+
+<BottomSheet bind:open title="Note" onbeforeclose={mayClose} onclose={() => (note = "")}>
+    <Textarea label="Note" bind:value={note} />
+</BottomSheet>
+
+<ConfirmDialog
+    bind:open={asking}
+    title="Leave without saving?"
+    message="What you typed is lost."
+    confirmLabel="Leave"
+    cancelLabel="Keep writing"
+    confirmVariant="ghost"
+    cancelVariant="primary"
+    onconfirm={() => answer(true)}
+    oncancel={() => answer(false)}
+/>
+```
+
+- Only `false` keeps it open. An `async` handler that forgets to return `false` closes it.
+- A handler that throws, or whose promise rejects, keeps it open, and the error goes to the page's error handling.
+- While a promise is pending, the overlay stays open and other ways to close it do nothing.
+- It is not asked when the app sets `open` to `false`: a Cancel button of yours calls your own check first. Nor is it asked when the user leaves the page; use SvelteKit's `beforeNavigate` for that.
+- `dismissible={false}` comes first: the overlay does not close, and nothing is asked. Setting it while an answer is awaited does not stop the close that the answer allows.
+
+## The browser's Back
+
+On a phone Back is the usual way out, and by itself it leaves the page with the overlay still open. `createBackToClose` makes it close the overlay instead. It works for everything with an `open` prop. Hand it your router's `pushState`:
+
+```svelte
+<script lang="ts">
+    import { pushState } from "$app/navigation";
+    import { page } from "$app/state";
+    import { BottomSheet, Button, createBackToClose } from "zabi-components";
+
+    const sheet = createBackToClose({ push: () => pushState("", { ...page.state }) });
+</script>
+
+<Button onclick={() => (sheet.open = true)}>Filters</Button>
+
+<BottomSheet bind:open={sheet.open} title="Filters">
+    <Button onclick={() => (sheet.open = false)}>Done</Button>
+</BottomSheet>
+```
+
+Opening makes one more entry in the history. Back takes that entry, and any other way to close the overlay takes it off again.
+
+Taking it off is a step back, and SvelteKit drops whatever it is loading when a step back comes: an `invalidate()`, the `update()` of `use:enhance`, a `goto()`. The page then keeps its old data, and nothing says so. Save, close, and only then read the data again:
+
+```ts
+async function save() {
+    const response = await fetch("/api/notes", { method: "POST", body: note });
+    if (!response.ok) {
+        problem = "The note was not saved. Try again."; // Shown in the sheet, which stays open.
+        return;
+    }
+    await sheet.close();
+    await invalidate("app:notes");
+}
+```
+
+In a form, close only when the action has succeeded. After `fail()` the sheet stays open, with the form and its errors:
+
+```svelte
+<form
+    method="POST"
+    use:enhance={() =>
+        async ({ result, update }) => {
+            if (result.type === "success" || result.type === "redirect") await sheet.close();
+            await update();
+        }}
+>
+```
+
+- A refresh that is already running when the user closes the overlay is dropped too, with Escape as with Back. Where that can happen, start it again: in `onclose` after `await sheet.close()`, and in `onback`.
+
+With a question before it closes, both overlays get a helper. Back closes the question without calling `oncancel`, so `onback` gives the answer. Without that the promise stays open, and the sheet does not close any more:
+
+```svelte
+<script lang="ts">
+    import { pushState } from "$app/navigation";
+    import { page } from "$app/state";
+    import { BottomSheet, ConfirmDialog, Textarea, createBackToClose } from "zabi-components";
+
+    const push = () => pushState("", { ...page.state });
+    const sheet = createBackToClose({ push });
+    const question = createBackToClose({ push, onback: () => answer(false) });
+    let note = $state("");
+    let answer: (leave: boolean) => void = () => {};
+
+    function mayClose() {
+        if (!note) return true;
+        question.open = true;
+        return new Promise<boolean>((resolve) => (answer = resolve));
+    }
+</script>
+
+<BottomSheet bind:open={sheet.open} title="Note" onbeforeclose={mayClose} onclose={() => (note = "")}>
+    <Textarea label="Note" bind:value={note} />
+</BottomSheet>
+
+<ConfirmDialog
+    bind:open={question.open}
+    title="Leave without saving?"
+    confirmLabel="Leave"
+    cancelLabel="Keep writing"
+    confirmVariant="ghost"
+    cancelVariant="primary"
+    onconfirm={() => answer(true)}
+    oncancel={() => answer(false)}
+/>
+```
+
+- Call it once for each overlay, while the component starts. An overlay opened over another needs one of its own: Back then closes the top one first. That goes for a ConfirmDialog too.
+- Back with the list of a Select or the calendar of a DateField open inside the overlay closes both, since those have no `open` to hand over. A Dropdown has one: give it a helper of its own (`bind:open={menu.open}`), and Back closes only the menu.
+- Open the overlay from a press. A browser may pass over an entry that was made without one, and Back then leaves the page.
+- Back cannot be refused: a browser lets the next Back leave the page when an entry is put back without a press. So `onbeforeclose` is not asked, and `onclose` is not called; `onback` is. Back on the sheet above keeps `note`, so the text is there when it is opened again.
+- To go to another page from the overlay, `await sheet.close()` and then `goto()`. Without the wait, the step back stops the navigation.
+- A plain link in the overlay works too, and its entry stays behind: one Back more on the way back. Do not set `open` to `false` in the click handler of the link, for the same reason. An overlay in a layout, which stays through a navigation, is closed in `afterNavigate`.
+- Do not put `data-sveltekit-replacestate` on a link in the overlay, and do not call `goto()` with its replace option while it is open. SvelteKit takes the new page for a part of the one before it, and Back then changes the address and not the page.
+- Do not change the address with `replaceState` from inside the overlay (filters in a sheet, say): the step back undoes it. Keep the choice in a variable, `await sheet.close()`, and change the address then.
+- To scroll the page after closing, `await sheet.close()` first: SvelteKit 2 puts the scroll position back on the step back.
+- Close it with `sheet.open = false` or `sheet.close()`, not with a `history.back()` of your own: the two together can go back twice.
+- In a browser without the Navigation API, two cases leave the overlay open: holding Back and choosing an entry further down than the one before the overlay, and Back when the overlay was opened right after a link to a place on the same page. Close it with its own button there.
+- Forward, or a reload while the overlay is open, shows the page with the overlay closed, and Back is needed once more there.
+- Do not read `open` from `page.state`. `invalidate()` empties it, and the overlay would close when the page's data is read again. Do not call `history.pushState` yourself: SvelteKit then shows the wrong page after Back.
+- SvelteKit 3 writes once in development that `pushState` has a newer form. It works all the same. Before SvelteKit 2.12, take the state from `$app/stores`: `get(page).state`.
+
 ## What the library already does
 
 - Focus moves into the overlay when it opens, stays inside while it is open and returns to the control that opened it. `initialFocus` takes a CSS selector for the control that should take focus first, and `returnFocus` says where focus goes on close when the opener is the wrong place (see below).

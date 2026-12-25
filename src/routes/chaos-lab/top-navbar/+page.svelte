@@ -45,7 +45,7 @@
     let accountOpen = $state(false);
     let outsidePresses = $state(0);
     const brand = $derived(
-        params.get("brand") === "long" ? "Zabi Components for Quizrundan" : "Zabi Components",
+        params.get("brand") === "long" ? "Zabi Components for Quiz Night" : "Zabi Components",
     );
 
     /** The hash stands in for a route, so "the path changed" can be exercised without leaving the page. */

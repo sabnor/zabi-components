@@ -241,6 +241,19 @@ and `font-button-strong` (600, the text variant) both read it, so setting it
 gives every Button one weight. A `rounded-*` class on a Button at the call
 site still wins. There is no preset attribute and no further token.
 
+**The corners of the tab bar.** `BottomTabBar` has two rounded shapes, and
+each reads a property of its own, declared nowhere: set them on `:root`, on
+any ancestor or on the bar.
+
+| Shape | Property | Without it |
+|---|---|---|
+| The pill behind the active icon | `--zabi-tabbar-pill-radius` | `--radius-pill` |
+| The tab: its focus ring and hover fill | `--zabi-tabbar-radius` | `20px` |
+
+The capsule of a `floating` bar takes its corner from the tab: the tab's
+radius plus the gap around it, and square when the tab is square. Write a
+square corner as `0px`, with the unit.
+
 The shadow tokens are the only ones here with a separate dark value. A
 `:root` override after the imports replaces both; to keep two values, declare
 the dark one under the dark selectors (see
@@ -504,7 +517,7 @@ free of those around it.
 
   A scope without `data-theme` that follows the page needs both sets, so give
   it `data-theme`. Without `pin`, the `--zabi-brand-*` steps alone are enough
-  (cms-admin 34).
+  (gap 34).
 - Only declarations with a `var()` are restated, plus the tokens the dark theme
   replaces. A plain value nobody replaces inherits correctly.
 - The scope does not change anything else about the element; give it a

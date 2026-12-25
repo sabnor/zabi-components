@@ -11,6 +11,8 @@
         /** Show the back control. */
         withBack?: boolean;
         backLabel?: string;
+        /** Words beside the back arrow. */
+        backText?: string;
         /** How many actions to put after the title. */
         actionCount?: 0 | 1 | 2;
         /** Put a mark before the title through the leading snippet. */
@@ -26,6 +28,7 @@
         headingLevel = 2,
         withBack = true,
         backLabel,
+        backText,
         actionCount = 2,
         withLeading = false,
         collapseOnScroll = false,
@@ -65,6 +68,7 @@
         {title}
         {headingLevel}
         {backLabel}
+        {backText}
         {collapseOnScroll}
         {titleLines}
         onback={withBack ? () => (note = 'Back pressed.') : undefined}

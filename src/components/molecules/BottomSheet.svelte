@@ -1,5 +1,6 @@
 <script lang="ts">
     import { withoutRemovedProps } from "../util/removed-props.js";
+    import { createCloseGate } from "../util/before-close.js";
     import { topLayerOverlay } from "../util/float.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import type { Snippet } from "svelte";
@@ -77,7 +78,10 @@
         // `onclose` is also a DOM event handler; ours carries a reason instead.
         "class" | "title" | "onclose" | "onkeydown"
     > & {
-        /** Whether it is open. Bindable. */
+        /**
+         * Whether it is open. Bindable. The browser's Back leaves the page
+         * with the sheet open; `createBackToClose` makes it close the sheet.
+         */
         open?: boolean;
         /**
          * Heading of the sheet, and its accessible name. With an empty one
@@ -154,6 +158,24 @@
          * closes it.
          */
         dismissible?: boolean;
+        /**
+         * When false, a swipe down does not close the sheet: for a long form,
+         * where a scroll that goes too far would. Escape, the backdrop and the
+         * close button still do, and the grip still moves the sheet between
+         * snap points. On by default.
+         */
+        swipeToClose?: boolean;
+        /**
+         * Asked before the sheet closes itself, with what the user did. Return
+         * `false` to keep it open, or a promise that resolves to `false`: ask
+         * "Leave without saving?" and answer when the user has. Anything else,
+         * nothing at all included, closes it. While a promise is pending the
+         * sheet stays open and other ways to close it do nothing; one that
+         * rejects, or a handler that throws, keeps it open and is reported.
+         * Not asked with `dismissible={false}`, which closes nothing, or when
+         * you set `open` yourself: a Cancel button of your own does its own asking.
+         */
+        onbeforeclose?: (detail: { reason: BottomSheetCloseReason }) => unknown;
         /** Fired when the sheet closes itself, with what the user did. */
         onclose?: (detail: { reason: BottomSheetCloseReason }) => void;
         /**
@@ -209,6 +231,8 @@
         focusOnOpen = "first",
         portal = true,
         dismissible = true,
+        swipeToClose = true,
+        onbeforeclose,
         onclose,
         onkeydown,
         showClose = true,
@@ -310,8 +334,21 @@
      */
     let arrived = $state(false);
 
+    const gate = createCloseGate();
+
+    /** A way out the user took. The app is asked first, when it wants to be. */
     function close(reason: BottomSheetCloseReason) {
         if (!dismissible) return;
+        gate.request({
+            handler: onbeforeclose,
+            detail: { reason },
+            panel: panel,
+            isOpen: () => !!open,
+            close: () => finishClose(reason),
+        });
+    }
+
+    function finishClose(reason: BottomSheetCloseReason) {
         open = false;
         // With `returnFocus`, focus moves as the panel leaves (the effect
         // below), once the page has been updated: what the close handler
@@ -447,6 +484,7 @@
                 arrived = false;
                 stopRecovery();
                 overlay.leave();
+                gate.forget();
                 unlockScroll();
                 dragging = false;
                 dragHeight = null;
@@ -458,6 +496,9 @@
             };
         }
     });
+
+    /** Whether a drag past the lowest snap point closes the sheet. */
+    const dragCloses = $derived(dismissible && swipeToClose);
 
     $effect(() => {
         const zone = header;
@@ -492,7 +533,7 @@
                     // Below the lowest snap point the sheet keeps its size and
                     // slides off; one that cannot be closed only gives a little.
                     dragHeight = lowest;
-                    dragOffset = (lowest - height) * (dismissible ? 1 : 0.2);
+                    dragOffset = (lowest - height) * (dragCloses ? 1 : 0.2);
                 },
                 onEnd(distance, velocity) {
                     const index = settleSnap({
@@ -501,7 +542,7 @@
                         height: shown(distance),
                         velocity,
                         flick: FLICK_VELOCITY,
-                        canClose: dismissible,
+                        canClose: dragCloses,
                     });
                     dragging = false;
                     dragHeight = null;

@@ -7,6 +7,7 @@
     import Button from "../atoms/Button.svelte";
     import Modal from "./Modal.svelte";
     import { cn } from "../util/cn.js";
+    import { ignoreSecondPress } from "../util/double-press.js";
     import { generateId } from "../util/ssr-safe.js";
     import type { ReturnFocusTarget } from "../util/focus-utils.js";
     import type {
@@ -31,12 +32,19 @@
         message?: string;
         /** Drawn in place of the message text, as `titleContent` is for the title. */
         messageContent?: Snippet;
-        /** `danger` makes the confirm button the danger button. Each variant has its own icon. */
+        /** `danger` makes the confirm button the danger button, unless `confirmVariant` is set. Each variant has its own icon. */
         variant?: ConfirmDialogVariant;
         confirmLabel?: string;
         cancelLabel?: string;
         /** The `Button` variant of the cancel button: `tonal` or `ghost` for an app that has no outline button. */
         cancelVariant?: ButtonVariant;
+        /**
+         * The `Button` variant of the confirm button, for a question where
+         * staying is the prominent choice: "Leave without saving?" with
+         * `confirmVariant="ghost"` and `cancelVariant="primary"`. Without it,
+         * `danger` when `variant` is `danger`, else `primary`.
+         */
+        confirmVariant?: ButtonVariant;
         /**
          * The confirm button shows its loading state, cancel is disabled and
          * the dialog cannot be dismissed. Set by the dialog itself while a
@@ -95,6 +103,7 @@
         confirmLabel: confirmLabelGiven,
         cancelLabel: cancelLabelGiven,
         cancelVariant = "outline",
+        confirmVariant,
         loading = false,
         loadingLabel: loadingLabelGiven,
         onconfirm,
@@ -152,6 +161,17 @@
         open = false;
         oncancel?.({ reason });
     }
+
+    /**
+     * On a phone a button of the dialog, or the backdrop while the sheet
+     * slides up, can land where the opener was: the second tap of a double
+     * tap would answer the question. It does nothing.
+     */
+    $effect(() => {
+        // The layer with the backdrop, around the panel.
+        const layer = bodyElement?.closest('[role="alertdialog"]')?.parentElement;
+        if (open && layer) return ignoreSecondPress(layer);
+    });
 
     async function confirm() {
         if (busy) return;
@@ -276,7 +296,7 @@
             {cancelLabel}
         </Button>
         <Button
-            variant={variant === "danger" ? "danger" : "primary"}
+            variant={confirmVariant ?? (variant === "danger" ? "danger" : "primary")}
             loading={busy}
             onclick={confirm}
             data-confirm-dialog-confirm=""

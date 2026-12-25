@@ -170,7 +170,7 @@ describe("Toggle looks (9.0)", () => {
     });
 });
 
-describe("Button 9.1 additions (music-bingo)", () => {
+describe("Button 9.1 additions (from an app's gaps list)", () => {
     it("tv size is 96px by default and overridable", () => {
         render(Button, { text: "Go", size: "tv" });
         const classes = classesOf(button()).join(" ");

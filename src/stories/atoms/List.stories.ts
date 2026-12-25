@@ -122,3 +122,12 @@ export const WithAvatars: Story = {
         'aria-label': 'People directory'
     }
 };
+
+/** Rows and dividers start and end where the text of the page does. */
+export const Flush: Story = {
+    args: {
+        items: baseItems,
+        flush: true,
+        'aria-label': 'Account navigation'
+    }
+};

@@ -42,7 +42,7 @@ export const TitleOnly: Story = {
     args: {
         withBack: false,
         actionCount: 0,
-        title: 'Quizrundan',
+        title: 'Quiz Night',
     },
     render: (args) => ({
         Component: AppBarStory,
@@ -62,7 +62,7 @@ export const WithLeading: Story = {
         withBack: false,
         withLeading: true,
         actionCount: 1,
-        title: 'Quizrundan',
+        title: 'Quiz Night',
     },
     render: (args) => ({
         Component: AppBarStory,
@@ -146,6 +146,26 @@ export const TitleOnItsOwnRow: Story = {
         docs: {
             description: {
                 story: 'The title never has less than 72px. Where the back control, leading and the actions leave it less, it takes a second row as wide as the bar and they stay together on the first. Narrow the frame, or widen what is in leading, to see it move.'
+            }
+        }
+    }
+};
+
+export const BackWithText: Story = {
+    args: {
+        frameWidth: 390,
+        title: 'Round 3',
+        backText: 'Quizzes',
+        actionCount: 1,
+    },
+    render: (args) => ({
+        Component: AppBarStory,
+        props: args,
+    }),
+    parameters: {
+        docs: {
+            description: {
+                story: 'backText is drawn beside the arrow and says where it leads. The control is named "Quizzes, Back", or by backLabel alone when that holds the text ("Back to Quizzes"). It is one line, cut at 120px.'
             }
         }
     }

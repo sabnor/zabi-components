@@ -28,7 +28,7 @@
      * ```svelte
      * <AppShell>
      *     {#snippet header()}
-     *         <AppBar title="Quizrundan" collapseOnScroll />
+     *         <AppBar title="Quiz Night" collapseOnScroll />
      *     {/snippet}
      *     <div class="p-4">…</div>
      *     {#snippet footer()}
@@ -97,7 +97,7 @@
      *
      * ```svelte
      * <AppShell>
-     *     {#snippet header()}<AppBar title="Quizrundan" largeTitle />{/snippet}
+     *     {#snippet header()}<AppBar title="Quiz Night" largeTitle />{/snippet}
      *     {#snippet navigation()}<AppNavigation {items} active={page.url.pathname} />{/snippet}
      *     <div class="p-4">…</div>
      * </AppShell>

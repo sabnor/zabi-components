@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import MobileFormHarness from "./fixtures/MobileFormHarness.svelte";
-import { readKeyboardInset, watchKeyboardInset } from "../src/components/util/keyboard-inset";
+import { readKeyboardHeight, readKeyboardInset, watchKeyboardInset } from "../src/components/util/keyboard-inset";
 
 /**
  * A visual viewport for jsdom, which has none. `height` is what is left
@@ -189,6 +189,8 @@ describe("StickyActionBar and the keyboard", () => {
         render(MobileFormHarness, { props: { piece: "bar", inScroller: false } });
         keyboard.set({ height: 500 });
         await waitFor(() => expect(bar().style.bottom).toBe("300px"));
+        // No room of its own: the browser can pan to the end of the page.
+        expect(bar().style.marginBottom).toBe("");
         await waitFor(() =>
             expect(document.documentElement.style.scrollPaddingBottom).toBe("360px"),
         );
@@ -251,6 +253,74 @@ describe("StickyActionBar and the keyboard", () => {
         await waitFor(() => expect(bar().style.bottom).toBe("200px"));
     });
 
+    it("keeps the room it made while the browser pans: only the bar follows", async () => {
+        barHeight(72);
+        const keyboard = installVisualViewport({ height: 800 });
+        render(MobileFormHarness, { props: { piece: "bar" } });
+        keyboard.set({ height: 480 });
+        await waitFor(() => expect(bar().style.marginBottom).toBe("320px"));
+        for (const [offsetTop, bottom] of [[24, "296px"], [120, "200px"], [320, ""], [0, "320px"]] as const) {
+            keyboard.set({ offsetTop }, "scroll");
+            await waitFor(() => expect(bar().style.bottom).toBe(bottom));
+            expect(bar().style.marginBottom).toBe("320px");
+            // Panned to the end of the page the keyboard is still up, and the bar as tall as before.
+            expect(bar().getAttribute("data-keyboard-open")).toBe("true");
+            expect(bar().className).toContain("pb-3");
+        }
+        keyboard.set({ height: 800, offsetTop: 0 });
+        await waitFor(() => expect(bar().style.marginBottom).toBe(""));
+    });
+
+    it("a keyboard that changes while the browser has panned leaves the room by its own height", async () => {
+        barHeight(72);
+        const keyboard = installVisualViewport({ height: 800 });
+        render(MobileFormHarness, { props: { piece: "bar" } });
+        keyboard.set({ height: 480 });
+        keyboard.set({ offsetTop: 60 }, "scroll");
+        await waitFor(() => expect(bar().style.bottom).toBe("260px"));
+        keyboard.set({ height: 470 });
+        await waitFor(() => expect(bar().style.bottom).toBe("270px"));
+        expect(bar().style.marginBottom).toBe("330px");
+    });
+
+    it("in a sheet that stands on the keyboard: a pan moves both, and makes no room", async () => {
+        const box = { top: 100, bottom: 480 };
+        barHeight(72, box);
+        const keyboard = installVisualViewport({ height: 800 });
+        render(MobileFormHarness, { props: { piece: "bar" } });
+        keyboard.set({ height: 480 });
+        await waitFor(() => expect(bar().getAttribute("data-keyboard-open")).toBe("true"));
+        box.bottom = 600;
+        keyboard.set({ offsetTop: 120 }, "scroll");
+        await new Promise((done) => setTimeout(done, 20));
+        expect(bar().style.bottom).toBe("");
+        expect(bar().style.marginBottom).toBe("");
+        // Nor does a keyboard that changes meanwhile: the overlay says that it follows it.
+        const overlay = scroller().parentElement!;
+        overlay.dataset.keyboardOpen = "true";
+        box.bottom = 590;
+        keyboard.set({ height: 470 });
+        await new Promise((done) => setTimeout(done, 20));
+        delete overlay.dataset.keyboardOpen;
+        expect(bar().style.marginBottom).toBe("");
+    });
+
+    it("a box that scrolls away from the keyboard keeps the room it had, until the keyboard changes", async () => {
+        const box = { top: 300, bottom: 700 };
+        barHeight(72, box);
+        const keyboard = installVisualViewport({ height: 800 });
+        render(MobileFormHarness, { props: { piece: "bar" } });
+        keyboard.set({ height: 500 });
+        await waitFor(() => expect(bar().style.marginBottom).toBe("200px"));
+        box.top = 150;
+        box.bottom = 550;
+        document.dispatchEvent(new Event("scroll"));
+        await waitFor(() => expect(bar().style.bottom).toBe("50px"));
+        expect(bar().style.marginBottom).toBe("200px");
+        keyboard.set({ height: 510 });
+        await waitFor(() => expect(bar().style.marginBottom).toBe("40px"));
+    });
+
     it("stops listening when it is removed", () => {
         const keyboard = installVisualViewport({ height: 800 });
         const remove = vi.spyOn(keyboard.viewport, "removeEventListener");
@@ -288,6 +358,8 @@ describe("keyboard inset", () => {
         expect(readKeyboardInset()).toBe(300);
         keyboard.set({ height: 500, offsetTop: 100 });
         expect(readKeyboardInset()).toBe(200);
+        // The keyboard is as tall however far the browser has panned.
+        expect(readKeyboardHeight()).toBe(300);
     });
 
     it("is 0 for pinch zoom, for a pixel of rounding and for a taller visual viewport", () => {

@@ -579,7 +579,7 @@ A `strings` key and an older prop for the same text: the prop wins.
 | Component | Prop that carries its texts |
 |-----------|-----------------------------|
 | Alert | `closeLabel` |
-| AppBar | `backLabel` |
+| AppBar | `backLabel`, `backText` |
 | BottomSheet | `closeLabel`, `expandLabel`, `collapseLabel` |
 | BottomTabBar | `label`, `badgeLabel` |
 | Calendar | `strings` |

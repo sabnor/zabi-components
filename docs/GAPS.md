@@ -6,16 +6,6 @@ This repository is public: name the component and the need, not the app, its cus
 
 ## To do
 
-G26 to G32: reported 2026-12-24 by an app on 9.1.0 that is used mostly on a phone, read in `main` at `85b512e5` and the held 10.0.0 branch at `1a44793e`. All seven are open in both.
-
-- [ ] **G26 BottomSheet and Modal:** let the app stop a close, such as `onbeforeclose` that may return `false`. `onclose` runs when it has closed, so what was typed in a form is lost before the app can ask or keep it
-- [ ] **G27 BottomSheet and Modal:** add a way for the browser's Back to close the overlay. On a phone Back is the usual way out, and now it leaves the page with the sheet still open
-- [ ] **G28 StickyActionBar:** let it stand above a `BottomTabBar` that is fixed without an `AppShell`. It sticks to the bottom of the screen, under the tab bar
-- [ ] **G29 BottomTabBar:** let the theme's radius reach the pill of the active tab and the tab itself (`rounded-pill`, `rounded-[20px]`). A theme with square corners gets two round shapes in the bar
-- [ ] **G30 BottomSheet:** add a way to turn off only the swipe down, for a long form. `dismissible={false}` turns off Escape, the backdrop and the close button too
-- [ ] **G31 AppBar:** add a visible label for the back control. `backLabel` is only its accessible name, so the arrow does not show where it leads
-- [ ] **G32 ListItem:** add a flush variant with no side padding, for a list that lines up with the text of the page
-
 G33 to G39: found 2026-12-24 when an app on 9.1.0 was tried on the 10.0.0 branch at `1a44793`. None is a fault that has to be fixed before 10.0.0.
 
 - [ ] **G33 SortableList:** ignore a press on a move button for a moment after the order has changed. The rows change places at once, so a second tap in the same spot moves the neighbour and undoes the first move
@@ -26,7 +16,29 @@ G33 to G39: found 2026-12-24 when an app on 9.1.0 was tried on the 10.0.0 branch
 - [ ] **G38 Alert:** add a way to have a message read out and not drawn. `live="always"` with `class="sr-only"` works, and still takes a gap in a flex column while it is open. As the last child in a `space-y-*` or `divide-y` box, an empty region adds the space or the line of one more item
 - [ ] **G39 Heading and Text:** keep a fixed line height with `fit`. It shrinks with the text, so a name in a tall row sits at the top of it. Refit as well when a loaded `FontFace` is added by script; a stylesheet's `@font-face` is followed already
 
-G1 to G16 were reported 2026-12-22 and G17 to G25 2026-12-24, by two apps on 9.1.0. All are under Done.
+G42 to G46: reported 2026-12-24 by two apps on 9.1.0 and read in the 10.0.0 branch at `0acb72d`. For a later release.
+
+- [ ] **G42 Button:** draw an edge on a button that cannot be used when the app sets a width for it, and give the disabled and the loading state an attribute to select on. `--color-action-disabled-border` has a value in both themes and no component reads it
+- [ ] **G43 Button:** let the app put an edge on the filled button inside `on-fill`, off by default. A button in one brand colour on a block in another can lack contrast to the block
+- [ ] **G44 Toggle:** check whether the switch is still wider inside than out. On 9.1.0 its `scrollWidth` was 42 and its `clientWidth` 40 at 360 and 390px, which trips a test for sideways overflow
+- [ ] **G45 Chip:** a way to show progress along the edge while something loads for that chip. A wrapper does it today
+- [ ] **G46 Chip:** let a long label wrap to a second line, with a height that grows. It is cut with an ellipsis, and the whole label is only in its `title`, which a touch screen does not show: at 200% text a person who sees loses the end of it
+- [ ] **G48 StickyActionBar:** with the keyboard up on a page, the scroll padding counts the keyboard twice where the browser already measures from the visible part, so a field can end with its top 4 to 8px cut off. Same as on 9.1.0. Check on an iPhone before changing it.
+- [ ] **G49 ListItem:** on a `flush` row, a picture first in the row covers the left side of the focus ring. The other three sides show.
+- [ ] **G50 Select, DateField, TimeField and the other pickers:** an `open` that an app can bind, so `createBackToClose` can close only the picker. Until then Back closes the dialog the picker lies in. Decide first whether the helper could do it for every picker by itself.
+- [ ] **G51 New:** a line that says the connection is lost and when it is back. Five apps built their own. Decide between a component and a recipe.
+- [ ] **G52 MapView:** a guide to setting up the MapLibre worker. Three apps worked it out on their own.
+- [ ] **G53 Heading and Text:** let the app choose how small `fit` may go, and allow more than one line. Today it fits one line down to a fixed size. `fit` can take an object besides `true`, so this breaks nothing.
+- [ ] **G54 Button:** a height of 44px with a mouse too, without the larger text of `lg`.
+- [ ] **G55 ListItem and the options of RadioGroup:** unavailable but still focusable, so that the reason can be read, as `unavailable` does on Button.
+- [ ] **G56 SegmentedControl:** keep a short label, such as a number and its unit, on one line.
+- [ ] **G57 Dropdown:** rows that share one `openId` through `bind:open={() => openId === id, (v) => (openId = v ? id : null)}`. Removing the open row and setting `openId` to another row in the same update leaves both menus closed. Since 10.0.0; until then set the other row after a `tick()`.
+- [ ] **G58 ConfirmDialog:** stack the two buttons when they do not fit side by side. At 360px with the text at 200% a longer label takes three lines and the button is nearly round. Measured on 9.1.0.
+- [ ] **G59 PhotoGrid:** with the text at 200% the plate on a `marked` tile is cut to its first letter and covers half the tile. Measured on 9.1.0.
+- [ ] **G60 Form fields:** a way to leave out the asterisk on required fields, for apps that mark the optional ones instead.
+- [ ] **G61 Theme files:** let an app that never uses `.zabi-theme-scope` leave its rules out. One app's client CSS grew by 7.9 KB gzip, 17%, from 9.1.0-alpha.0 to 9.1.0.
+
+G1 to G16 were reported 2026-12-22 and G17 to G32, G40, G41 and G47 2026-12-24, by apps on 9.1.0. All are under Done.
 
 ## Done
 
@@ -55,6 +67,16 @@ G1 to G16 were reported 2026-12-22 and G17 to G25 2026-12-24, by two apps on 9.1
 - [x] **G23 QrCode:** a component of its own, with the encoder in the package (10.0.0)
 - [x] **G24 CopyButton:** a component of its own, which also says when copying failed (10.0.0)
 - [x] **G25 StickyActionBar:** `shortScreen="scroll"` lets go on a short, wide screen (10.0.0)
+- [x] **G26 BottomSheet, Modal, SlideUp and Drawer:** `onbeforeclose` can stop a close, at once or with a promise (10.0.0)
+- [x] **G27 `createBackToClose`:** the browser's Back closes an overlay (10.0.0)
+- [x] **G28 StickyActionBar:** `aboveTabBar` stands on a tab bar that is fixed without an AppShell (10.0.0)
+- [x] **G29 BottomTabBar:** two CSS properties for the corners of the pill and the tab (10.0.0)
+- [x] **G30 BottomSheet and Modal:** `swipeToClose={false}` turns off only the swipe down (10.0.0)
+- [x] **G31 AppBar:** `backText` beside the back arrow (10.0.0)
+- [x] **G32 List and ListItem:** `flush`, in line with the text of the page (10.0.0)
+- [x] **G40 ConfirmDialog:** `confirmVariant` (10.0.0)
+- [x] **G41 StickyActionBar:** a scroll with the keyboard up does not change the page's height (10.0.0)
+- [x] **G47 ConfirmDialog:** the second tap of a double tap does not confirm (10.0.0)
 
 ## Details
 

@@ -350,3 +350,23 @@ describe("BottomTabBar events", () => {
         expect(onclick).toHaveBeenCalledTimes(1);
     });
 });
+
+describe("BottomTabBar corners", () => {
+    it("reads the pill's and the tab's corner from a property each, on the links and on the More button", () => {
+        render(BottomTabBar, {
+            props: {
+                items: items.slice(0, 3),
+                active: "/quiz",
+                more: { label: "More", icon: User, onclick: () => {} },
+            },
+        });
+        const tabs = [...links(), within(nav()).getByRole("button", { name: "More" })];
+        expect(tabs).toHaveLength(4);
+        for (const tab of tabs) {
+            expect(tab.className).toContain("rounded-[var(--zabi-tabbar-radius,20px)]");
+            expect(tab.firstElementChild!.className).toContain(
+                "rounded-[var(--zabi-tabbar-pill-radius,var(--radius-pill))]",
+            );
+        }
+    });
+});

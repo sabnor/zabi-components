@@ -60,7 +60,7 @@ describe("labelContent", () => {
         expect(screen.getByRole("checkbox", { name: "Alan" })).toBeTruthy();
     });
 
-    it("names the box from words with a link, with no label string (cms-admin 29)", () => {
+    it("names the box from words with a link, with no label string (gap 29)", () => {
         const consent = createRawSnippet(() => ({
             render: () => `<span>I accept the <a href="#privacy">Privacy Policy</a></span>`,
         }));

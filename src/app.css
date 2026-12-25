@@ -3065,8 +3065,8 @@ body {
    * It is drawn in the 4px gap `space-y-1` leaves between the `li`s, not on
    * the row, so a row's rounded hover, pressed or selected fill never covers
    * it and the list is no taller than it was. The line is inset by a row's
-   * padding, and next to a selected row (which has its own edge) it is
-   * hidden. `<List />` has this class; a manual `<ul role="list">` gets it
+   * padding, or not at all next to a flush row, and next to a selected row
+   * (which has its own edge) it is hidden. `<List />` has this class; a manual `<ul role="list">` gets it
    * from `.list-group` or by adding `list-dividers` itself.
    * `--zabi-list-divider-color` recolours it (`transparent` removes it).
    */
@@ -3083,6 +3083,10 @@ body {
     height: 1px;
     background-color: var(--zabi-list-divider-color, var(--color-border));
     pointer-events: none;
+  }
+  :is(.list-dividers, .list-group) > li:has(> [data-flush])::before,
+  :is(.list-dividers, .list-group) > li:has(> [data-flush]) + li::before {
+    inset-inline: 0;
   }
   :is(.list-dividers, .list-group) > li:has(> [data-selected="true"])::before,
   :is(.list-dividers, .list-group) > li:has(> [data-selected="true"]) + li::before {
