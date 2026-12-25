@@ -240,7 +240,9 @@
         focused = date;
         showMonth(monthOf(date));
         await tick();
-        grid?.querySelector<HTMLElement>(`[data-date="${date}"]`)?.focus();
+        // `focusVisible`: after a press with the mouse Firefox draws no ring for focus given
+        // a moment after the key, and the arrows would move it unseen.
+        grid?.querySelector<HTMLElement>(`[data-date="${date}"]`)?.focus({ focusVisible: true });
     }
 
     function handleKeydown(event: KeyboardEvent) {

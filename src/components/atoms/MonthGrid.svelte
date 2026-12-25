@@ -118,7 +118,9 @@
         focused = month;
         showYear(parseIsoMonth(month)!.year);
         await tick();
-        grid?.querySelector<HTMLElement>(`[data-month="${month}"]`)?.focus();
+        // `focusVisible`: after a press with the mouse Firefox draws no ring for focus given
+        // a moment after the key, and the arrows would move it unseen.
+        grid?.querySelector<HTMLElement>(`[data-month="${month}"]`)?.focus({ focusVisible: true });
     }
 
     function handleKeydown(event: KeyboardEvent) {
@@ -182,7 +184,7 @@
         bind:this={grid}
         role="grid"
         aria-labelledby={titleId}
-        class="w-full table-fixed border-collapse"
+        class="grid-table w-full table-fixed border-collapse"
         onkeydown={handleKeydown}
     >
         <tbody>
@@ -227,10 +229,15 @@
      * is drawn 2px inside it, so two marked months side by side do not run
      * into each other, and the focus ring follows the face.
      */
-    /* A cell with a height of its own, however small, is what lets the button in it be as tall
-       as the row: when one name of a row is on two lines, all three months are that tall. */
-    .cell {
+    /* A table with a height of its own, however small, and cells that are all of it, is what lets
+       the button in a cell be as tall as the row: when one name of a row is on two lines, all three
+       months are that tall. With the small height on the cell instead, Firefox takes the button for
+       1px tall, and a row does not grow with its names. */
+    .grid-table {
         height: 1px;
+    }
+    .cell {
+        height: 100%;
     }
 
     .month {
