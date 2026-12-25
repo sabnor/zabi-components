@@ -72,13 +72,13 @@ A production build (minified) of each set of imports, with Tailwind 4.1 and noth
 
 | Imports | CSS | gzip |
 |---|---|---|
-| `theme-only` and `theme-dark-only` | 293.7 kB | 34.9 kB |
-| `theme-core` and `theme-dark-core`, no component | 93.7 kB | 12.7 kB |
-| the same with Heading and Text | 100.8 kB | 14.0 kB |
-| the same with 10 components | 149.0 kB | 21.4 kB |
-| the same with `source/atoms` | 179.4 kB | 25.3 kB |
-| the same with the three layers | 211.4 kB | 30.4 kB |
-| the same with the three layers and `theme-scope` | 291.0 kB | 34.5 kB |
+| `theme-only` and `theme-dark-only` | 300.8 kB | 36.2 kB |
+| `theme-core` and `theme-dark-core`, no component | 94.3 kB | 12.8 kB |
+| the same with Heading and Text | 104.4 kB | 14.8 kB |
+| the same with 10 components | 153.3 kB | 22.2 kB |
+| the same with `source/atoms` | 184.8 kB | 26.2 kB |
+| the same with the three layers | 218.6 kB | 31.7 kB |
+| the same with the three layers and `theme-scope` | 298.2 kB | 35.8 kB |
 
 The 10 components are Button, Input, Text, Heading, Card, Modal, Select, Checkbox, Toast and Tabs. The second row is what every app pays: Tailwind's reset, the tokens in light and dark, and the hand-written class rules, which are not split by component. `theme-scope` costs 80 kB, 4 kB gzipped.
 
