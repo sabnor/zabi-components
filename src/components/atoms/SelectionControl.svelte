@@ -269,7 +269,7 @@
         {/if}
         {#if description}
             <span class={cn("flex flex-col gap-1", labelTextClasses)}>
-                <span class="text-sm font-medium text-label">
+                <span class="text-sm font-medium text-label" data-field-label="choice">
                     {@render labelText()}
                 </span>
                 <!-- aria-hidden keeps it out of the name; aria-describedby still reads it,
@@ -282,7 +282,7 @@
                 {/if}
             </span>
         {:else if label || labelContent}
-            <span class={cn("text-sm font-medium text-label", labelTextClasses)}>
+            <span class={cn("text-sm font-medium text-label", labelTextClasses)} data-field-label="choice">
                 {@render labelText()}
             </span>
         {/if}

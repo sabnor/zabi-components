@@ -327,9 +327,9 @@
     {#if label}
         {#if isLink}
             <!-- A link cannot be a label's control. -->
-            <span id={labelId} class={cn("mb-2 block text-sm font-medium text-label", marksRequired && REQUIRED_MARK)}>{label}</span>
+            <span id={labelId} data-field-label class={cn("mb-2 block text-sm font-medium text-label", marksRequired && REQUIRED_MARK)}>{label}</span>
         {:else}
-            <label id={labelId} for={fieldId} class={cn("mb-2 block text-sm font-medium text-label", marksRequired && REQUIRED_MARK)}>{label}</label>
+            <label id={labelId} for={fieldId} data-field-label class={cn("mb-2 block text-sm font-medium text-label", marksRequired && REQUIRED_MARK)}>{label}</label>
         {/if}
     {/if}
 

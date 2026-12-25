@@ -502,7 +502,7 @@
 
 <div bind:this={selectContainer} class={cn("w-full min-w-0 select-container", className)}>
     {#if label}
-        <label for={selectId} class={labelClasses()}>{label}</label>
+        <label for={selectId} data-field-label class={labelClasses()}>{label}</label>
     {/if}
 
     <div class="relative w-full min-w-0">

@@ -238,7 +238,7 @@
 
 <div>
     {#if label && !hideLabel}
-        <label for={textareaId} class={labelClasses()}>{label}</label>
+        <label for={textareaId} data-field-label class={labelClasses()}>{label}</label>
     {/if}
     <div class="relative">
         <textarea

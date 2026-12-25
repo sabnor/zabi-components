@@ -374,7 +374,7 @@
     {#if legendText}
         <!-- Required: the asterisk of Input, drawn by `::after` with an empty alternative text,
              so the legend and the name of the group stay the words alone. -->
-        <legend class={cn("text-sm font-medium text-label mb-1", required && "after:ms-1 after:text-error after:content-['*'_/_'']")}>
+        <legend data-field-label class={cn("text-sm font-medium text-label mb-1", required && "after:ms-1 after:text-error after:content-['*'_/_'']")}>
             {legendText}
         </legend>
     {/if}
@@ -452,9 +452,9 @@
                 {/if}
                 <span class={cn("flex flex-col gap-1", tile && !rowTile && "items-center")}>
                     {#if held}
-                        <span class="text-sm font-medium text-label {HELD_LABEL}">{option.label}</span>
+                        <span class="text-sm font-medium text-label {HELD_LABEL}" data-field-label="choice">{option.label}</span>
                     {:else}
-                        <span class="text-sm font-medium text-label">
+                        <span class="text-sm font-medium text-label" data-field-label="choice">
                             {option.label}
                         </span>
                     {/if}

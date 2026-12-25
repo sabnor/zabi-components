@@ -325,6 +325,7 @@
     <!-- The asterisk is drawn with an empty text alternative, as on Input: the name stays the words alone. -->
     <span
         id={labelId}
+        data-field-label
         class={cn(
             "mb-2 text-sm font-medium text-label",
             required && "after:ms-1 after:text-error after:content-['*'_/_'']",
