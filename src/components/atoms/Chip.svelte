@@ -4,9 +4,12 @@
     import Check from "@lucide/svelte/icons/check";
     import { cn } from "../util/cn.js";
     import { groupBinding } from "../util/hydration.js";
-    import { CHIP_GROUP_CONTEXT_KEY, type ChipGroupContext } from "../util/chip.js";
+    import { CHIP_GROUP_CONTEXT_KEY, CHIP_STRINGS, type ChipGroupContext, type ChipStrings } from "../util/chip.js";
     import { TOUCH_HIT_AREA } from "../util/touch-target.js";
     import { cutTitle } from "../util/cut-title.js";
+    import { mergeStrings } from "../util/ready-made-strings.js";
+    import { generateId } from "../util/ssr-safe.js";
+    import { zabiStringsFor } from "../util/zabi-strings.js";
 
     /**
      * One type for the four forms, as Button has one for the button and the
@@ -66,6 +69,16 @@
          * and by `checkbox` / `radio`, which are not actions.
          */
         loading?: boolean;
+        /**
+         * Something loads for this chip, such as what its filter shows: a line
+         * along the bottom edge, and the words in the chip's description. A
+         * number from 0 to 100 is how much is done, `true` is for when that is
+         * not known. For every form of the chip, which can be used all the
+         * while; for a press that is on its way, use `loading`.
+         */
+        progress?: number | boolean;
+        /** Overrides for the built-in strings, said while `progress` is set. */
+        strings?: Partial<ChipStrings>;
         /** Called with the new `selected` when a person changes it. */
         onchange?: (selected: boolean) => void;
         class?: string;
@@ -91,6 +104,8 @@
         checkmark,
         wrapLabel = false,
         loading = false,
+        progress = false,
+        strings,
         onchange,
         onclick,
         class: className = "",
@@ -145,6 +160,21 @@
         setChosen(next, false);
         if (settling) adopted = true;
     }
+
+    /** The app-wide words for this component, from a `ZabiStringsProvider` above it, if there is one. */
+    const provided = zabiStringsFor("chip");
+    const text = $derived(mergeStrings(CHIP_STRINGS, provided(), strings));
+    const isProgressing = $derived(progress !== false && progress !== null);
+    /** 0 to 100, or undefined while nobody knows. */
+    const share = $derived(typeof progress === "number" && Number.isFinite(progress) ? Math.min(Math.max(progress, 0), 100) : undefined);
+    const progressId = $derived(isProgressing ? generateId("chip-progress") : undefined);
+    /**
+     * The words are the control's description, not part of its name: the name
+     * stays what is on the chip while the number changes.
+     */
+    const describedBy = $derived(
+        progressId ? [restProps["aria-describedby"], progressId].filter(Boolean).join(" ") : restProps["aria-describedby"],
+    );
 
     const NOT_CHOSEN = {};
     /** A radio on its own: its own value while it is checked. */
@@ -227,6 +257,8 @@
         lg: "min-h-10 px-4 py-2 rounded-[min(var(--radius-pill),1.25rem)]",
         xl: "min-h-11 px-5 py-2 rounded-[min(var(--radius-pill),1.375rem)]",
     } as const;
+    /** The line of `progress` is as wide as the content, so the round corners never cut it. */
+    const PROGRESS_INSET = { sm: "inset-x-[10px]", md: "inset-x-3", lg: "inset-x-4", xl: "inset-x-5" } as const;
     const flow = $derived(wrapLabel ? "whitespace-normal text-start hyphens-auto [overflow-wrap:anywhere]" : "whitespace-nowrap rounded-pill");
     const box = $derived(wrapLabel ? (SIZE_WRAP[size] ?? SIZE_WRAP.md) : (SIZE[size] ?? SIZE.md));
     const FORCED = "forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[color:Highlight]";
@@ -287,6 +319,29 @@
     {/if}
 {/snippet}
 
+{#snippet progressLine()}
+    {#if isProgressing}
+        <!-- In the label's own colour, which reads on every fill of the chip.
+        Forced colours outline a selected chip on its edge, so there the line is above it. -->
+        <span
+            class="pointer-events-none absolute bottom-0 h-[3px] overflow-hidden rounded-full bg-current/25 forced-colors:bottom-[3px] forced-colors:bg-[GrayText] {PROGRESS_INSET[size] ?? PROGRESS_INSET.md}"
+            data-chip-progress={share === undefined ? "unknown" : "share"}
+            aria-hidden="true"
+        >
+            {#if share === undefined}
+                <span class="chip-progress-unknown absolute inset-y-0 w-full rounded-full bg-current motion-reduce:animate-pulse forced-colors:bg-[Highlight]"></span>
+            {:else}
+                <span
+                    class="absolute inset-y-0 start-0 rounded-full bg-current transition-[width] duration-(--duration-base) motion-reduce:transition-none forced-colors:bg-[Highlight]"
+                    style="width: {share}%"
+                ></span>
+            {/if}
+        </span>
+        <!-- `hidden` keeps it out of the name; a description reads it all the same. -->
+        <span id={progressId} hidden>{share === undefined ? text.loading : text.loadingShare(Math.round(share))}</span>
+    {/if}
+{/snippet}
+
 {#if isLink}
     <!-- A link that cannot be followed keeps its role and says it is unavailable, as Button's does. -->
     <a
@@ -300,9 +355,11 @@
         aria-disabled={isDisabled ? "true" : undefined}
         aria-current={chosen ? current : undefined}
         {...restProps as unknown as HTMLAnchorAttributes}
+        aria-describedby={describedBy}
         onclick={handleLinkClick}
     >
         {@render inner(chosen ? "" : "hidden")}
+        {@render progressLine()}
     </a>
 {:else if isInput}
     <label class={labelClasses} data-chip-form={type}>
@@ -320,6 +377,7 @@
                 class={INPUT_CLASSES}
                 onchange={handleInputChange}
                 {...restProps as unknown as HTMLInputAttributes}
+                aria-describedby={describedBy}
             />
         {:else if grouped}
             <input
@@ -334,6 +392,7 @@
                 class={INPUT_CLASSES}
                 onchange={handleInputChange}
                 {...restProps as unknown as HTMLInputAttributes}
+                aria-describedby={describedBy}
             />
         {:else}
             <input
@@ -348,9 +407,11 @@
                 class={INPUT_CLASSES}
                 onchange={handleInputChange}
                 {...restProps as unknown as HTMLInputAttributes}
+                aria-describedby={describedBy}
             />
         {/if}
         {@render inner("hidden group-has-checked/chip:block")}
+        {@render progressLine()}
     </label>
 {:else}
     <button
@@ -364,6 +425,7 @@
         aria-busy={isBusy ? "true" : undefined}
         aria-disabled={isBusy ? "true" : undefined}
         {...restProps}
+        aria-describedby={describedBy}
         onclick={handleButtonClick}
     >
         {#if isBusy}
@@ -378,5 +440,6 @@
         {:else}
             {@render inner(chosen ? "" : "hidden")}
         {/if}
+        {@render progressLine()}
     </button>
 {/if}

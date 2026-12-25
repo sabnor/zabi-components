@@ -66,6 +66,7 @@ import type {
     StepperStrings,
 } from '../components/util/stepper.js';
 import type { MonthFieldStrings } from '../components/util/month-field.js';
+import type { ChipStrings } from '../components/util/chip.js';
 import type { CheckboxGroupStrings } from '../components/util/checkbox-group.js';
 import type { PaginationStrings } from '../components/util/pagination.js';
 import type { BreadcrumbItem, BreadcrumbsStrings } from '../components/util/breadcrumbs.js';
@@ -756,6 +757,10 @@ export interface ChipProps
     wrapLabel?: boolean;
     /** A button chip (`submit`, `button` or the toggle) while its action is on its way: `aria-busy` and `aria-disabled`, a spinner, the press swallowed, width and focus kept. Ignored by a link and by `checkbox` / `radio`. */
     loading?: boolean;
+    /** Something loads for this chip: a line along the bottom edge, and the words in the chip's description. 0 to 100 is how much is done, `true` is for when that is not known. The chip can be used all the while. */
+    progress?: number | boolean;
+    /** Overrides for the built-in strings, said while `progress` is set. */
+    strings?: Partial<ChipStrings>;
     /** Called with the new `selected` when a person changes it. */
     onchange?: (selected: boolean) => void;
     class?: string;

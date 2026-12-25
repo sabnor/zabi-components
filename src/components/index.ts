@@ -88,6 +88,7 @@ export { default as ActionPanel } from './atoms/ActionPanel.svelte';
 export { default as Spinner } from './atoms/Spinner.svelte';
 export { default as Rating } from './atoms/Rating.svelte';
 export type { ProgressStrings } from './util/progress.js';
+export type { ChipStrings } from './util/chip.js';
 export type { RatingStrings } from './util/rating.js';
 export { default as FloatingActionButton } from './atoms/FloatingActionButton.svelte';
 export { default as DateField } from './atoms/DateField.svelte';

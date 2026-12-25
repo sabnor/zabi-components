@@ -35,6 +35,19 @@ export interface ChipGroupContext {
 
 export const CHIP_GROUP_CONTEXT_KEY = Symbol("zabi-chip-group");
 
+/** Chip's own words. Pass a partial object to `strings` to translate. */
+export interface ChipStrings {
+    /** Read after the chip's name while `progress` is `true`. */
+    loading: string;
+    /** The same while `progress` is a number: `percent` is a whole number from 0 to 100. */
+    loadingShare: (percent: number) => string;
+}
+
+export const CHIP_STRINGS: ChipStrings = {
+    loading: "Loading",
+    loadingShare: (percent) => `Loading, ${percent}%`,
+};
+
 /** The gap between chips, and the margin that keeps a revealed chip off the edge. */
 export const CHIP_GAP = 8;
 

@@ -1616,6 +1616,21 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "A button chip (submit, button or toggle) while its action is on its way: aria-busy and aria-disabled, a spinner over the label, the press swallowed, the width kept and focus kept. Ignored by a link and by checkbox and radio chips.",
                     },
                     {
+                        name: "progress",
+                        type: "number | boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Something loads for this chip, such as what its filter shows: a line along the bottom edge. A number from 0 to 100 is how much is done, true is for when that is not known. For every form of the chip, links and inputs included, which can be used all the while. A screen reader reads it as the chip's description (Loading, 40%); it is not announced when it starts or ends. For a press that is on its way, use loading.",
+                    },
+                    {
+                        name: "strings",
+                        type: "Partial<ChipStrings>",
+                        required: false,
+                        description:
+                            "Overrides for the built-in strings, said while progress is set: loading (progress is true) and loadingShare(percent).",
+                    },
+                    {
                         name: "disabled",
                         type: "boolean",
                         required: false,
@@ -1652,6 +1667,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "Toggle button",
                         description: "Pressed or not",
                         code: "&lt;Chip bind:selected&gt;Open now&lt;/Chip&gt;",
+                    },
+                    {
+                        title: "While something loads for it",
+                        description: "How much is done, or true when nobody knows; the chip can still be pressed",
+                        code: "&lt;Chip bind:selected progress={40}&gt;Open now&lt;/Chip&gt;\n&lt;Chip bind:selected progress={isFetching}&gt;Near me&lt;/Chip&gt;",
                     },
                     {
                         title: "A long label",
@@ -4145,7 +4165,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "{}",
                         description:
-                            "One optional entry per component that has a strings object (alert, avatarGroup, calendar, codeBlock, colorPicker, componentDemo, contactForm, imageUpload, mediaGrid, photoGrid, photoViewer, propsTable, pullToRefresh, rating, select, sidebarAccountPanel, sidebarBrandHeader, sidebarFooter, sidebarNavigation, sortableList, stepper, swipeableListItem, themeToggle, toast, toaster, topNavbar, unsavedChangesBar; each with that component's own keys), and common for the words many single-text props default to: close, back, expand, collapse, required, showPassword, search, confirm, cancel. A component says its built-in English, then the provider's entry or common word, then its own strings, then its own single-text props; the later wins. A provider inside another replaces only the words it gives. Outside a provider nothing changes.",
+                            "One optional entry per component that has a strings object (alert, avatarGroup, calendar, chip, codeBlock, colorPicker, componentDemo, contactForm, imageUpload, mediaGrid, photoGrid, photoViewer, propsTable, pullToRefresh, rating, select, sidebarAccountPanel, sidebarBrandHeader, sidebarFooter, sidebarNavigation, sortableList, stepper, swipeableListItem, themeToggle, toast, toaster, topNavbar, unsavedChangesBar; each with that component's own keys), and common for the words many single-text props default to: close, back, expand, collapse, required, showPassword, search, confirm, cancel. A component says its built-in English, then the provider's entry or common word, then its own strings, then its own single-text props; the later wins. A provider inside another replaces only the words it gives. Outside a provider nothing changes.",
                     },
                     {
                         name: "children",

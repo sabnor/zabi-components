@@ -99,6 +99,17 @@ export const Loading: Story = {
     }
 };
 
+export const Progress: Story = {
+    args: { scenario: 'progress' },
+    parameters: {
+        docs: {
+            description: {
+                story: 'progress: something loads for the chip, which can still be pressed. A number from 0 to 100 draws how much is done along the bottom edge, true a line that moves while nobody knows. A screen reader reads it as the chip\'s description.'
+            }
+        }
+    }
+};
+
 export const Disabled: Story = {
     args: { scenario: 'disabled' },
     parameters: {

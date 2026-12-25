@@ -2,6 +2,7 @@
 import { render as renderOnServer } from "svelte/server";
 import { describe, expect, it, vi } from "vitest";
 
+import Chip from "../src/components/atoms/Chip.svelte";
 import ChipSsrHarness from "./fixtures/ChipSsrHarness.svelte";
 
 /**
@@ -59,6 +60,25 @@ describe("Chip on the server", () => {
         const label = tags(html("forms"), "label")[0];
         expect(label).toContain("has-[:checked]:bg-chip-selected");
         expect(label).toContain("not-has-[:checked]:bg-chip");
+    });
+});
+
+describe("Chip progress on the server", () => {
+    const draw = (props: Record<string, unknown>) => renderOnServer(Chip, { props }).body;
+
+    it("draws the share and says it as the description, before any script", () => {
+        const body = draw({ type: "checkbox", value: "a", progress: 40 });
+        const id = tags(body, "input")[0].match(/aria-describedby="([^"]+)"/)![1];
+        expect(body).toContain(`<span id="${id}" hidden`);
+        expect(body).toContain("Loading, 40%");
+        expect(body).toContain("width: 40%");
+    });
+
+    it("adds no element, class or attribute without it", () => {
+        for (const props of [{}, { href: "#a" }, { type: "radio", value: "a" }]) {
+            const body = draw(props);
+            expect(body).not.toMatch(/chip-progress|aria-describedby|<span/);
+        }
     });
 });
 

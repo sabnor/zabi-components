@@ -54,6 +54,7 @@ import {
     DEFAULT_ZABI_COMMON_STRINGS,
     type ZabiStrings,
 } from "../src/components/util/zabi-strings";
+import { CHIP_STRINGS } from "../src/components/util/chip";
 import { CHECKBOX_GROUP_STRINGS } from "../src/components/util/checkbox-group";
 import { DEFAULT_COMMAND_PALETTE_STRINGS } from "../src/components/util/command-palette";
 import StringsHarness from "./fixtures/StringsHarness.svelte";
@@ -509,6 +510,7 @@ const ENTRY_DEFAULTS: Record<keyof ZabiStrings, Words> = {
     timeField: TIME_FIELD_STRINGS as unknown as Words,
     monthField: MONTH_FIELD_STRINGS as unknown as Words,
     checkboxGroup: CHECKBOX_GROUP_STRINGS as unknown as Words,
+    chip: CHIP_STRINGS as unknown as Words,
     progress: PROGRESS_STRINGS as unknown as Words,
     rating: RATING_STRINGS as unknown as Words,
     toaster: DEFAULT_TOASTER_STRINGS as unknown as Words,
@@ -614,6 +616,7 @@ const PROVIDED: {
     { kind: "Alert", entries: ["alert"] },
     { kind: "CodeBlock", entries: ["codeBlock"] },
     { kind: "CopyButton", entries: ["copyButton"] },
+    { kind: "Chip", entries: ["chip"] },
     { kind: "CodeField", entries: ["codeField"] },
     { kind: "MultiSelect", entries: ["multiSelect"] },
     { kind: "NumberField", entries: ["numberField"] },

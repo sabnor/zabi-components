@@ -88,3 +88,113 @@ test("touch: a wrapped chip takes a press over its whole box, and at least 44px"
     }
     await context.close();
 });
+
+/** Relative luminance contrast between two colours, painted by the browser (so color-mix and oklch count). */
+const contrasts = (page: Page) =>
+    page.evaluate(() => {
+        const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+        const paint = (...layers: string[]) => {
+            canvas.clearRect(0, 0, 1, 1);
+            for (const layer of layers) {
+                canvas.fillStyle = layer;
+                canvas.fillRect(0, 0, 1, 1);
+            }
+            return [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3);
+        };
+        const luminance = (rgb: number[]) => {
+            const [r, g, b] = rgb.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const ratio = (a: number[], b: number[]) => {
+            const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+            return (hi + 0.05) / (lo + 0.05);
+        };
+        const background = (element: Element) => getComputedStyle(element).backgroundColor;
+        return [...document.querySelectorAll<HTMLElement>("[data-share]")].map((control) => {
+            const chip = control.closest(".chip-edge")!;
+            const track = chip.querySelector("[data-chip-progress]")!;
+            const chipFill = background(chip);
+            const fill = paint(chipFill, background(track), background(track.firstElementChild!));
+            return { name: control.dataset.share!, chip: ratio(fill, paint(chipFill)), track: ratio(fill, paint(chipFill, background(track))) };
+        });
+    });
+
+test.describe("progress", () => {
+    test("the line lies on the bottom edge, clear of the corners, and is as long as the share", async ({ page }) => {
+        await gotoHydrated(page, LAB);
+        const lines = await page.evaluate(() =>
+            [...document.querySelectorAll<HTMLElement>("[data-share]")].map((control) => {
+                const chip = control.closest(".chip-edge")!.getBoundingClientRect();
+                const track = control.querySelector("[data-chip-progress]")!;
+                const line = track.getBoundingClientRect();
+                const fill = track.firstElementChild!.getBoundingClientRect();
+                const label = control.querySelector("span.min-w-0 .min-w-0, span.min-w-0")!.getBoundingClientRect();
+                return { name: control.dataset.share!, share: fill.width / line.width, gap: chip.bottom - line.bottom, inset: line.left - chip.left, overText: line.top < label.bottom - 1, fromRight: Math.abs(fill.right - line.right) < 0.5 };
+            }),
+        );
+        for (const line of lines) {
+            expect(line.share, line.name).toBeCloseTo(0.4, 1);
+            expect(line.gap, line.name).toBeCloseTo(0, 1);
+            expect(line.inset, line.name).toBeGreaterThanOrEqual(10);
+            expect(line.overText, line.name).toBe(false);
+            expect(line.fromRight, line.name).toBe(line.name === "rtl");
+        }
+    });
+
+    test("it takes no room: the chip is as large as without it", async ({ page }) => {
+        await gotoHydrated(page, LAB);
+        for (const [size, height] of Object.entries({ sm: 28, md: 32, lg: 40, xl: 44 })) {
+            expect((await page.locator(`[data-share="${size}"]`).boundingBox())!.height).toBe(height);
+        }
+    });
+
+    for (const dark of [false, true]) {
+        test(`the line reads at 3:1 against the chip and the rest of the line, ${dark ? "dark" : "light"}`, async ({ page }) => {
+            await gotoHydrated(page, LAB);
+            await page.evaluate((on) => document.documentElement.classList.toggle("dark", on), dark);
+            await page.waitForTimeout(400);
+            for (const { name, chip, track } of await contrasts(page)) {
+                expect(chip, `${name}, against the chip`).toBeGreaterThanOrEqual(3);
+                expect(track, `${name}, against the rest of the line`).toBeGreaterThanOrEqual(3);
+            }
+        });
+    }
+
+    test("the unknown one moves, and with reduced motion it is the whole line, still", async ({ page }) => {
+        const share = () =>
+            page.locator('[data-progress] [data-chip-progress="unknown"]').first().evaluate((track) => {
+                const line = track.firstElementChild!;
+                return { width: line.getBoundingClientRect().width / track.getBoundingClientRect().width, animation: getComputedStyle(line).animationName, left: getComputedStyle(line).insetInlineStart };
+            });
+        await gotoHydrated(page, LAB);
+        const moving = await share();
+        expect(moving.animation).toBe("zabi-chip-progress");
+        expect(moving.width).toBeCloseTo(0.4, 1);
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        const still = await share();
+        expect(still.animation).toBe("pulse");
+        expect(still.width).toBeCloseTo(1, 1);
+    });
+
+    test("a press goes through the line, and the description is read by the browser", async ({ page }) => {
+        await gotoHydrated(page, LAB);
+        const toggle = page.locator("[data-toggle]");
+        const box = (await toggle.boundingBox())!;
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height - 1.5);
+        await expect(toggle).toHaveAttribute("aria-pressed", "true");
+        await expect(toggle).toHaveAccessibleName("Toggle");
+        await expect(toggle).toHaveAccessibleDescription("Loading");
+        await expect(page.locator('[data-share="md"]')).toHaveAccessibleDescription("Loading, 40%");
+    });
+
+    test("forced colours: the share is told from the rest of the line", async ({ page }) => {
+        await page.emulateMedia({ forcedColors: "active" });
+        await gotoHydrated(page, LAB);
+        const [track, fill] = await page.locator('[data-share="md"] [data-chip-progress]').evaluate((element) => [
+            getComputedStyle(element).backgroundColor,
+            getComputedStyle(element.firstElementChild!).backgroundColor,
+        ]);
+        expect(track).not.toBe(fill);
+        expect(fill).not.toBe("rgba(0, 0, 0, 0)");
+    });
+});

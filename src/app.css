@@ -3582,6 +3582,24 @@ label:has([data-zabi-focus-visible]:focus) {
     var(--tw-shadow, 0 0 #0000);
 }
 
+/* Chip's `progress` while nobody knows how much is left: a part of the line
+ * that passes from start to end. With reduced motion it is the whole line,
+ * which Chip pulses as Button does its spinner. */
+@media (prefers-reduced-motion: no-preference) {
+  .chip-progress-unknown {
+    inline-size: 40%;
+    animation: zabi-chip-progress 1.4s ease-in-out infinite;
+  }
+}
+@keyframes zabi-chip-progress {
+  from {
+    inset-inline-start: -40%;
+  }
+  to {
+    inset-inline-start: 100%;
+  }
+}
+
 /* Card tint: the brand tint as a surface for content. */
 .bg-card-tint {
   background-color: var(--color-card-tint);

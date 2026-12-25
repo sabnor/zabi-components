@@ -14,6 +14,7 @@
     import CommandPalette from "../../src/components/molecules/CommandPalette.svelte";
     import Skeleton from "../../src/components/atoms/Skeleton.svelte";
     import CodeBlock from "../../src/components/atoms/CodeBlock.svelte";
+    import Chip from "../../src/components/atoms/Chip.svelte";
     import CopyButton from "../../src/components/atoms/CopyButton.svelte";
     import Toast from "../../src/components/atoms/Toast.svelte";
     import Alert from "../../src/components/molecules/Alert.svelte";
@@ -149,6 +150,9 @@
         <CodeBlock code="let a = 1;" />
     {:else if kind === "CopyButton"}
         <CopyButton value="7F3K" />
+    {:else if kind === "Chip"}
+        <Chip progress>1</Chip>
+        <Chip progress={40}>2</Chip>
     {:else if kind === "CodeField"}
         <CodeField name="code" />
     {:else if kind === "MultiSelect"}

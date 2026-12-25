@@ -2,7 +2,9 @@
     import MapPin from "@lucide/svelte/icons/map-pin";
     import { Chip } from "../../../components/index.js";
 
-    /** Chips with `wrapLabel`, for playwright/chip.spec.ts. */
+    let pressed = $state(false);
+
+    /** Chips with `wrapLabel` and `progress`, for playwright/chip.spec.ts. */
     const LONG = "Open late on public holidays and the day before";
     const WORD = "Donaudampfschifffahrtsgesellschaftskapitänsmütze";
     const SIZES = ["sm", "md", "lg", "xl"] as const;
@@ -31,5 +33,18 @@
             <Chip {size} data-short="default-{size}">Short</Chip>
         </div>
     {/each}
+    <div class="flex flex-wrap items-center gap-2" data-progress>
+        {#each SIZES as size (size)}
+            <Chip {size} progress={40} data-share={size}>Open now</Chip>
+            <Chip {size} progress={40} selected data-share="selected-{size}">Open now</Chip>
+            <Chip {size} progress type="radio" value={size} data-unknown={size}>Near me</Chip>
+        {/each}
+        <Chip progress={40} wrapLabel data-share="long">{LONG}</Chip>
+        <Chip progress bind:selected={pressed} data-toggle>Toggle</Chip>
+        <Chip type="submit" loading progress={40} data-share="busy">Being sent</Chip>
+        <Chip disabled progress={40}>Disabled</Chip>
+    </div>
+    <div class="on-brand bg-action-primary p-4"><Chip progress={40} data-share="brand">Open now</Chip></div>
+    <div dir="rtl"><Chip progress={40} data-share="rtl">Open now</Chip></div>
     <div data-cut><Chip data-case-cut>{LONG}, {LONG}, {LONG}, {LONG}</Chip></div>
 </main>
