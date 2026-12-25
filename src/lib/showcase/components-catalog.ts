@@ -41,6 +41,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Cannot be used for a moment, without the spinner: it looks as disabled does and a press does nothing, but it keeps focus and stays a Tab stop (aria-disabled). For a button that may have focus when it turns, or that has a tooltip saying why. disabled and loading win over it.",
                     },
                     {
+                        name: "unavailableLook",
+                        type: "'immediate' | 'delayed'",
+                        required: false,
+                        defaultValue: "immediate",
+                        description:
+                            "When unavailable shows. delayed keeps the ordinary look for a second, for a button that is held for a moment after every press and would flash grey each time; it is aria-disabled and ignores a press from the start all the same. One that is unavailable when it is first drawn shows it at once.",
+                    },
+                    {
                         name: "type",
                         type: "string",
                         required: false,
@@ -202,6 +210,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         defaultValue: "false",
                         description:
                             "Cannot be used for a moment, without the spinner: it looks as disabled does and a press does nothing, a toggle included, but it keeps focus and stays a Tab stop (aria-disabled). For a button that may have focus when it turns, or that has a tooltip saying why. disabled and loading win over it.",
+                    },
+                    {
+                        name: "unavailableLook",
+                        type: "'immediate' | 'delayed'",
+                        required: false,
+                        defaultValue: "immediate",
+                        description:
+                            "When unavailable shows. delayed keeps the ordinary look for a second, for a button that is held for a moment after every press and would flash grey each time; it is aria-disabled and ignores a press from the start all the same. One that is unavailable when it is first drawn shows it at once.",
                     },
                     {
                         name: "type",

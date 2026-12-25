@@ -77,6 +77,15 @@ export const Unavailable: Story = {
     }
 };
 
+/** Turn `unavailable` on in the controls: it refuses a press at once and is grey after a second. */
+export const UnavailableAfterASecond: Story = {
+    args: {
+        unavailable: false,
+        unavailableLook: 'delayed',
+        text: 'Button'
+    }
+};
+
 export const Outline: Story = {
     args: {
         variant: 'outline',

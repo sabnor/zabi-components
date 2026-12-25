@@ -200,6 +200,7 @@
       "text",
       "type",
       "unavailable",
+      "unavailableLook",
       "variant"
     ],
     "Calendar": [
@@ -696,6 +697,7 @@
       "tone",
       "type",
       "unavailable",
+      "unavailableLook",
       "variant"
     ],
     "ImageUpload": [

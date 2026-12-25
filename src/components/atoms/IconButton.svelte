@@ -3,6 +3,7 @@
     import type { HTMLAnchorAttributes, HTMLButtonAttributes } from "svelte/elements";
     import type { ButtonVariant, SizeVariant } from "../types/variants.js";
     import { cn } from "../util/cn.js";
+    import { UNAVAILABLE_LOOK_DELAY, withoutPressed } from "../util/unavailable-look.js";
     import { isDevBuild } from "../util/app-shell.js";
     import { badgeText, defaultBadgeLabel } from "../util/bottom-tab-bar.js";
     import Badge from "./Badge.svelte";
@@ -70,6 +71,15 @@
          * hydrated.
          */
         unavailable?: boolean;
+        /**
+         * When `unavailable` shows. `"immediate"` (default): at once.
+         * `"delayed"`: after a second, for a button that is held for a
+         * moment after every press and would flash grey each time. It is
+         * `aria-disabled` and ignores a press from the start all the same. A
+         * button that is `unavailable` when it is first drawn, or comes from
+         * `loading` or `disabled`, shows it at once.
+         */
+        unavailableLook?: "immediate" | "delayed";
         /** Required for icon-only usage (no visible text). */
         label?: string;
         /**
@@ -97,6 +107,7 @@
         disabled = false,
         loading = false,
         unavailable = false,
+        unavailableLook = "immediate",
         type,
         href,
         label = "",
@@ -156,6 +167,26 @@
             void tick().then(() => (keepsTabStop = false));
         }
     });
+
+    /**
+     * `unavailableLook="delayed"`: whether the disabled look is due. True to
+     * begin with for a button that is drawn unavailable, and while it is
+     * `loading` or `disabled`, so what is grey already does not turn back.
+     */
+    let lookIsDue = $state(untrack(() => isDisabled));
+    $effect.pre(() => {
+        if (unavailableLook !== "delayed") return;
+        if (!unavailable || loading || disabled) {
+            lookIsDue = isDisabled;
+            return;
+        }
+        if (untrack(() => lookIsDue)) return;
+        const timer = setTimeout(() => (lookIsDue = true), UNAVAILABLE_LOOK_DELAY);
+        return () => clearTimeout(timer);
+    });
+    /** Unavailable, and still drawn as if it were not. */
+    const keepsLook = $derived(unavailable && unavailableLook === "delayed" && !lookIsDue && !loading && !disabled);
+    const looksDisabled = $derived(isDisabled && !keepsLook);
 
     /** A disabled link has no `href`, but a pointer can still press it. */
     function handleLinkClick(event: MouseEvent) {
@@ -304,11 +335,12 @@
         // On is still on while it cannot be pressed, as on a disabled toggle.
         const stillOn = isToggle && pressed && !loading ? PRESSED_OUTLINE : "";
         const state =
-            isDisabled && (isLink || isHeld)
+            looksDisabled && (isLink || isHeld)
                 ? `bg-(--color-action-disabled) text-action-disabled-text ${edge} cursor-not-allowed ${FORCED_DISABLED} ${stillOn}`
                 : `${variantClass} ${isLink ? "" : pressedClass} ${disabledClass}`;
         // Relative only for the badge: it is placed against the button's own box.
-        return cn(`${base} ${showCount ? "relative " : ""}${sizeClass.box} ${state} ${className}`);
+        const classes = cn(`${base} ${showCount ? "relative " : ""}${sizeClass.box} ${state} ${className}`);
+        return keepsLook ? withoutPressed(classes) : classes;
     });
 </script>
 

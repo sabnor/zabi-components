@@ -10,6 +10,8 @@
     const VARIANTS: ButtonVariant[] = ["primary", "secondary", "tonal", "outline", "outline-danger", "ghost", "link", "text", "danger", "accent"];
 
     let unavailable = $state(true);
+    /** F4, for the buttons that keep their look for a second. */
+    let held = $state(false);
     let presses = $state(0);
     let submits = $state(0);
     let resets = $state(0);
@@ -22,7 +24,7 @@
     <meta name="robots" content="noindex" />
 </svelte:head>
 
-<svelte:window onkeydown={(event) => { if (event.key === "F2") unavailable = !unavailable; }} />
+<svelte:window onkeydown={(event) => { if (event.key === "F2") unavailable = !unavailable; if (event.key === "F4") held = !held; }} />
 
 <main class="space-y-6 p-4">
     <h1 class="text-lg font-semibold text-headline">Unavailable lab</h1>
@@ -65,6 +67,16 @@
             <DropdownItem>One</DropdownItem>
         </Dropdown>
     </div>
+
+    {#each VARIANTS as variant (variant)}
+        <div class="flex flex-wrap items-center gap-3" data-delayed={variant}>
+            <Button {variant} data-look="ordinary">{variant}</Button>
+            <Button {variant} unavailable={held} unavailableLook="delayed" onclick={() => (presses += 1)}>{variant}</Button>
+            <Button {variant} href="#gone" unavailable={held} unavailableLook="delayed">{variant}</Button>
+            <IconButton {variant} unavailable={held} unavailableLook="delayed" label="Later {variant}"><span aria-hidden="true">I</span></IconButton>
+            <IconButton {variant} pressed unavailable={held} unavailableLook="delayed" label="Later on {variant}"><span aria-hidden="true">I</span></IconButton>
+        </div>
+    {/each}
 
     <form
         id="lab-form"

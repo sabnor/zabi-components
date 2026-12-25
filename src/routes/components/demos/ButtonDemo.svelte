@@ -10,6 +10,17 @@
 
     let ready = $state(false);
     let started = $state(0);
+
+    let waiting = $state(false);
+    let question = $state(1);
+    /** Milliseconds: the first wait is over before the look changes, the second is not. */
+    function next(wait: number) {
+        waiting = true;
+        setTimeout(() => {
+            waiting = false;
+            question += 1;
+        }, wait);
+    }
 </script>
 
 {#if exampleIndex === 0}
@@ -84,6 +95,12 @@
             </Tooltip>
             <span class="text-sm text-description">Started {started} times</span>
         </div>
+    </div>
+{:else if exampleIndex === 6}
+    <div class="flex flex-wrap items-center gap-3" data-testid="button-demo-delayed">
+        <Button unavailable={waiting} unavailableLook="delayed" onclick={() => next(400)}>Next question</Button>
+        <Button variant="outline" unavailable={waiting} unavailableLook="delayed" onclick={() => next(2500)}>Next, on a slow network</Button>
+        <span class="text-sm text-description">Question {question}</span>
     </div>
 {:else}
     <div class="flex flex-wrap items-center gap-2">

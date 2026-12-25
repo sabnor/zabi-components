@@ -145,3 +145,69 @@ for (const scheme of ["light", "dark", "forced colours"] as const) {
         }
     });
 }
+
+for (const scheme of ["light", "dark", "forced colours", "reduced motion"] as const) {
+    test(`unavailableLook="delayed" keeps the look for a short wait, and is grey after a second: ${scheme}`, async ({ page }) => {
+        if (scheme === "dark") await page.evaluate(() => document.documentElement.classList.add("dark"));
+        if (scheme === "forced colours") await page.emulateMedia({ forcedColors: "active" });
+        if (scheme === "reduced motion") await page.emulateMedia({ reducedMotion: "reduce" });
+        await settle(page);
+        const looks = () =>
+            page.evaluate(() =>
+                [...document.querySelectorAll<HTMLElement>("[data-delayed] :is(button, a):not([data-look])")].map((element) => {
+                    const style = getComputedStyle(element);
+                    const box = element.getBoundingClientRect();
+                    return [style.color, style.backgroundColor, style.backgroundImage, style.borderTopWidth, style.borderTopColor, style.outlineStyle, style.textDecorationLine, style.cursor, box.width, box.height].join(" | ");
+                }),
+            );
+        const before = await looks();
+        expect(before).toHaveLength(40);
+        const primary = page.locator('[data-delayed="primary"] button').nth(1);
+
+        // Held and let go within the second, read on every frame in between.
+        const hold = () => page.evaluate(async () => {
+            const press = () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "F4" }));
+            const button = document.querySelectorAll<HTMLElement>('[data-delayed="primary"] button')[1];
+            const seen = new Set<string>();
+            const start = performance.now();
+            press();
+            const end = start + 400;
+            let said = 0;
+            while (performance.now() < end) {
+                await new Promise((resolve) => requestAnimationFrame(resolve));
+                seen.add(getComputedStyle(button).backgroundColor + getComputedStyle(button).color);
+                if (button.getAttribute("aria-disabled") === "true") said += 1;
+            }
+            button.click();
+            press();
+            const held = performance.now() - start;
+            const after = performance.now() + 1000;
+            while (performance.now() < after) {
+                await new Promise((resolve) => requestAnimationFrame(resolve));
+                seen.add(getComputedStyle(button).backgroundColor + getComputedStyle(button).color);
+            }
+            return { looks: [...seen], said, held };
+        });
+        let during = await hold();
+        // A machine that stalled held it past the second, where grey is right: again.
+        for (let again = 0; again < 3 && during.held > 900; again += 1) during = await hold();
+        expect(during.looks, "one look the whole time").toHaveLength(1);
+        expect(during.said).toBeGreaterThan(0);
+        await expect(count(page, "presses")).toHaveText("0");
+        expect(await looks()).toEqual(before);
+
+        // Held for longer: the look `unavailable` has.
+        await page.keyboard.press("F4");
+        await expect(primary).toHaveAttribute("aria-disabled", "true");
+        await expect(primary).toHaveCSS("cursor", "not-allowed");
+        await settle(page);
+        const disabled = page.locator('[data-variant="primary"] [data-look="button"]');
+        for (const property of ["color", "background-color", "background-image", "border-top-width"]) {
+            const value = await disabled.evaluate((element, name) => getComputedStyle(element).getPropertyValue(name), property);
+            await expect(primary, property).toHaveCSS(property, value);
+        }
+        await page.keyboard.press("F4");
+        await settle(page);
+        await expect.poll(looks).toEqual(before);
+    });
+}
