@@ -28,6 +28,10 @@ G42 to G46: reported 2026-12-24 by two apps on 9.1.0 and read in the 10.0.0 bran
 - [ ] **G50 Select, DateField, TimeField and the other pickers:** an `open` that an app can bind, so `createBackToClose` can close only the picker. Until then Back closes the dialog the picker lies in. Decide first whether the helper could do it for every picker by itself.
 - [ ] **G51 New:** a line that says the connection is lost and when it is back. Five apps built their own. Decide between a component and a recipe.
 - [ ] **G52 MapView:** a guide to setting up the MapLibre worker. Three apps worked it out on their own.
+- [ ] **G53 Heading and Text:** let the app choose how small `fit` may go, and allow more than one line. Today it fits one line down to a fixed size. `fit` can take an object besides `true`, so this breaks nothing.
+- [ ] **G54 Button:** a height of 44px with a mouse too, without the larger text of `lg`.
+- [ ] **G55 ListItem and the options of RadioGroup:** unavailable but still focusable, so that the reason can be read, as `unavailable` does on Button.
+- [ ] **G56 SegmentedControl:** keep a short label, such as a number and its unit, on one line.
 
 G1 to G16 were reported 2026-12-22 and G17 to G32, G40, G41 and G47 2026-12-24, by apps on 9.1.0. All are under Done.
 
