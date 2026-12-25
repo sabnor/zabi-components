@@ -4,6 +4,7 @@
     import ToasterToast from './ToasterToast.svelte';
     import { toastStore } from './toast-store.js';
     import { cn } from "../util/cn.js";
+    import { isWebKit } from "../util/webkit.js";
     import { liftOverlay, type LiftedOverlay } from "../util/float.js";
     import { readKeyboardInset } from "../util/keyboard-inset.js";
     import { topOverlayFooter, topOverlayHeader, watchOverlayFooters } from "../util/overlay.js";
@@ -433,6 +434,20 @@
             endAt = endOf(stack);
         }
         shownCount = count;
+    });
+
+    // WebKit does not scroll a box that lets presses through, not even by a wheel over what is in
+    // it: the older toasts were out of a mouse's reach.
+    $effect(() => {
+        const stack = region;
+        if (!stack || !isWebKit()) return;
+        const onWheel = (event: WheelEvent) => {
+            if (event.defaultPrevented || event.ctrlKey || stack.style.overflowY !== "auto") return;
+            event.preventDefault();
+            stack.scrollTop += event.deltaY;
+        };
+        stack.addEventListener("wheel", onWheel, { passive: false });
+        return () => stack.removeEventListener("wheel", onWheel);
     });
 
     $effect(() => {
