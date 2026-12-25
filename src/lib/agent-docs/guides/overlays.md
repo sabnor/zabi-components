@@ -220,8 +220,26 @@ With a question before it closes, both overlays get a helper. Back closes the qu
 />
 ```
 
+### Back with a picker open inside
+
+A date sheet over a form looks like a step of its own, and one Back that closes the form with it can lose what was typed. For an overlay with fields in it, pass `pickersFirst`:
+
+```ts
+const sheet = createBackToClose({ push, pickersFirst: true });
+```
+
+Back then closes the open picker, on a phone and in a pop-over on a wide screen alike, as Escape does. It covers Select, MultiSelect, Combobox, DateField, DateRangeField, TimeField, MonthField, ColorPicker and Dropdown. There is nothing to bind on them. The list or picker that the browser draws itself (`presentation="native"`, `picker="native"`) is the browser's to close.
+
+- The first picker opened makes one more history entry, which stays until the overlay closes. Choosing something therefore takes no step back, and does not stop an `invalidate()` or a `goto()` in your `onchange`. `sheet.close()` takes off both entries.
+- After a navigation with the overlay still open, both entries stay behind: two Backs more on the way back, one of them for the pickers. `await sheet.close()` before `goto()` leaves none.
+- It is not for one picker alone but for all of them in that overlay. A dialog over it has its own `pickersFirst`.
+- A picker that your script opens without a press may have its entry passed over by the browser. Back then closes both.
+- Back closes a Dropdown without calling its `onclose`. A Dropdown can also have a helper of its own (`bind:open={menu.open}`), whether or not the overlay has `pickersFirst`. Each close of that menu is then a step back, so wait for `menu.close()` before you load anything.
+
+### What to know about Back
+
 - Call it once for each overlay, while the component starts. An overlay opened over another needs one of its own: Back then closes the top one first. That goes for a ConfirmDialog too.
-- Back with the list of a Select or the calendar of a DateField open inside the overlay closes both, since those have no `open` to hand over. A Dropdown has one: give it a helper of its own (`bind:open={menu.open}`), and Back closes only the menu.
+- With the list of a Select, the calendar of a DateField or another picker open inside the overlay, Back closes both. With `pickersFirst: true` it closes the picker, and the next Back the overlay (see below).
 - Open the overlay from a press. A browser may pass over an entry that was made without one, and Back then leaves the page.
 - Back cannot be refused: a browser lets the next Back leave the page when an entry is put back without a press. So `onbeforeclose` is not asked, and `onclose` is not called; `onback` is. Back on the sheet above keeps `note`, so the text is there when it is opened again.
 - To go to another page from the overlay, `await sheet.close()` and then `goto()`. Without the wait, the step back stops the navigation.

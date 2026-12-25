@@ -4,6 +4,7 @@ import { onDestroy } from "svelte";
 import { createSubscriber } from "svelte/reactivity";
 
 import { reportUncaught } from "./before-close.js";
+import { listenForPickers } from "./open-picker.js";
 
 export interface BackToCloseOptions {
     /**
@@ -18,6 +19,17 @@ export interface BackToCloseOptions {
      * was typed.
      */
     onback?: () => void;
+    /**
+     * With the list of a Select, the sheet of a DateField or another picker
+     * open inside the overlay, Back closes only the picker, and the next Back
+     * the overlay. Without it one Back closes both.
+     *
+     * The first picker opened makes one more history entry, which stays until
+     * the overlay closes: choosing something never steps back, so it cannot
+     * stop a refresh or a `goto()` of yours. After a navigation out of the
+     * open overlay it costs one more Back. Default `false`.
+     */
+    pickersFirst?: boolean;
 }
 
 export interface BackToClose {
@@ -42,9 +54,9 @@ export interface BackToClose {
     close: () => Promise<void>;
 }
 
-/** One overlay. */
+/** One overlay, or an entry for the pickers inside one. */
 interface Layer {
-    open: boolean;
+    readonly open: boolean;
     /** Tells its history entry from the others. Null until it has been made, and once it is gone. */
     key: string | null;
     /** The entry the page was on when its own was made: arriving there, the user has gone back past it. */
@@ -55,6 +67,15 @@ interface Layer {
     /** Closes it because the user went back. */
     shut: () => void;
     onback: BackToCloseOptions["onback"];
+    pickersFirst: boolean;
+    /**
+     * On an entry for pickers: the overlay they are in. Such an entry is made
+     * when a picker opens and stays when it closes, for the next one: a step
+     * back at every choice would stop whatever the choice made the app load.
+     */
+    owner: Layer | null;
+    /** Closes the picker that is open on this entry. Null while there is none. */
+    picker: (() => void) | null;
 }
 
 /** The key of an overlay whose entry could not be made. No entry has it, so nothing goes back for it. */
@@ -84,6 +105,45 @@ let layers: Layer[] = [];
 let listening = false;
 let steppedBack: (() => void) | null = null;
 let working: Promise<void> | null = null;
+
+/** Whether the page is on the entry of this one. */
+function isOn(layer: Layer): boolean {
+    if (layer.key === null || layer.key === NONE) return false;
+    const name = entryName();
+    return name ? layer.entry === name : layer.key === entryKey();
+}
+
+/** A picker has opened. One in an overlay with `pickersFirst` gets an entry, unless the page is on a free one. */
+function heardPicker(shut: () => void): (() => void) | undefined {
+    prune();
+    const top = layers.findLast((layer) => layer.open);
+    const owner = top?.owner ?? top;
+    if (!top || !owner?.pickersFirst) return undefined;
+    let own = top;
+    if (!top.owner || top.picker || !isOn(top)) {
+        own = {
+            // Open as long as its overlay is, but not worth making once its picker is closed.
+            get open() {
+                return owner.open && (this.key !== null || this.picker !== null);
+            },
+            key: null,
+            from: NONE,
+            entry: "",
+            push: owner.push,
+            shut: () => {},
+            onback: undefined,
+            pickersFirst: false,
+            owner,
+            picker: null,
+        };
+        layers = [...layers, own];
+    }
+    own.picker = shut;
+    void bring();
+    return () => {
+        if (own.picker === shut) own.picker = null;
+    };
+}
 
 /** Drops the overlays that are closed and have no entry. */
 function prune() {
@@ -115,10 +175,29 @@ function popped(event: PopStateEvent) {
         gone = layers.slice(past === -1 ? at + 1 : past);
     }
 
+    const landed = at === -1 ? undefined : layers[at];
     const shut: Layer[] = [];
+    let picker: (() => void) | null = null;
+    /** Back came from an entry for pickers with none open: it was meant for the overlay. */
+    let passed: Layer | null = null;
     // The top one first. One without a key has its entry still being made.
     for (const layer of gone.reverse()) {
         if (layer.key === null) continue;
+        if (layer.owner) {
+            const { owner } = layer;
+            layer.key = null;
+            // A picker in an overlay that goes too goes with it.
+            if (owner.open && !gone.includes(owner)) {
+                if (layer.picker) picker = layer.picker;
+                else if (landed === owner) passed = owner;
+                else if (landed?.owner === owner) {
+                    if (landed.picker) picker = landed.picker;
+                    else passed = owner;
+                }
+            }
+            layer.picker = null;
+            continue;
+        }
         layer.key = null;
         if (!layer.open) continue;
         layer.shut();
@@ -127,14 +206,25 @@ function popped(event: PopStateEvent) {
     // An overlay that closed under another one: its entry stays, and costs
     // one more Back. Going on from here by script could cut off a page the
     // router is loading for this same event.
-    if (at !== -1 && !layers[at].open) layers[at].key = null;
+    if (landed && !landed.open) landed.key = null;
     prune();
-    for (const layer of shut) {
-        try {
-            layer.onback?.();
-        } catch (error) {
-            reportUncaught(error);
-        }
+    picker?.();
+    for (const layer of shut) tellBack(layer);
+    // A step past more than one entry has closed something already.
+    if (passed && !picker && shut.length === 0) {
+        // Its own entry is still there. Taken off first: the step back would
+        // stop what the app loads in `onback`.
+        const overlay = passed;
+        overlay.shut();
+        void bring().then(() => tellBack(overlay));
+    }
+}
+
+function tellBack(layer: Layer) {
+    try {
+        layer.onback?.();
+    } catch (error) {
+        reportUncaught(error);
     }
 }
 
@@ -206,10 +296,17 @@ async function bringInLine(): Promise<void> {
             next.from = before;
             next.entry = entryName();
             next.key = after === before ? NONE : after;
+            // No entry for the pickers: forgotten, so the overlay's own is still found and taken off.
+            if (next.owner && next.key === NONE) next.key = next.picker = null;
         }
     } finally {
         working = null;
     }
+}
+
+function bring(): Promise<void> {
+    working ??= bringInLine();
+    return working;
 }
 
 /**
@@ -248,18 +345,34 @@ async function bringInLine(): Promise<void> {
  * It steps back only when it finds the page on an entry of its own. After a
  * navigation the entry is left in the history instead, and costs one more
  * Back. Back cannot be refused: `onbeforeclose` is not asked and `onclose` is
- * not called; `onback` is. The guide on overlays has the rest.
+ * not called; `onback` is. With a picker open inside, Back closes the overlay
+ * and the picker; with `pickersFirst: true` only the picker. The guide on
+ * overlays has the rest.
  */
-export function createBackToClose({ push, onback }: BackToCloseOptions): BackToClose {
+export function createBackToClose({ push, onback, pickersFirst = false }: BackToCloseOptions): BackToClose {
     let changed: (() => void) | undefined;
     const subscribe = createSubscriber((update) => {
         changed = update;
         return () => (changed = undefined);
     });
-    const layer: Layer = { open: false, key: null, from: NONE, entry: "", push, onback, shut: () => show(false) };
+    let isOpen = false;
+    const layer: Layer = {
+        get open() {
+            return isOpen;
+        },
+        key: null,
+        from: NONE,
+        entry: "",
+        push,
+        onback,
+        shut: () => show(false),
+        pickersFirst,
+        owner: null,
+        picker: null,
+    };
 
     function show(open: boolean) {
-        layer.open = open;
+        isOpen = open;
         changed?.();
     }
 
@@ -272,13 +385,9 @@ export function createBackToClose({ push, onback }: BackToCloseOptions): BackToC
             window.addEventListener("popstate", popped);
             listening = true;
         }
+        if (pickersFirst) listenForPickers(heardPicker);
         if (open && layer.key === null) layers = [...layers.filter((other) => other !== layer), layer];
         void bring();
-    }
-
-    function bring(): Promise<void> {
-        working ??= bringInLine();
-        return working;
     }
 
     // Gone with the page or the block it was in, and nobody to close it.

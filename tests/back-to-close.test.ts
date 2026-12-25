@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { pickerOpened } from "../src/components/util/open-picker";
 import BackToCloseHarness from "./fixtures/BackToCloseHarness.svelte";
 
 /**
@@ -408,6 +409,199 @@ describe.each(cases)("$name", ({ router, navigation }) => {
         expect(onbeforeclose).toHaveBeenCalledTimes(1);
         expect(at()).toBe(base);
     });
+
+    describe("a picker inside (G50)", () => {
+        /** What a Select or a DateField does: says that it is open, and that it is closed. */
+        function picker() {
+            const shut = vi.fn(() => closed?.());
+            const closed = pickerOpened(shut);
+            return { shut, close: () => closed?.() };
+        }
+        async function opened(props: Record<string, unknown> = {}) {
+            const started = start(router, { pickersFirst: true, ...props });
+            started.outer.open = true;
+            await settle();
+            return started;
+        }
+
+        it("without `pickersFirst` it gets no entry, also after an overlay that has it", async () => {
+            await opened();
+            cleanup();
+            await settle();
+            const { push } = await opened({ pickersFirst: undefined });
+            const { shut } = picker();
+            await settle();
+            expect(push).toHaveBeenCalledTimes(1);
+            await travel(-1);
+            expect(shut).not.toHaveBeenCalled();
+            expect(state()).toBe("- -");
+            expect(at()).toBe(base);
+        });
+
+        it("Back closes the picker, the next Back the overlay", async () => {
+            const onback = vi.fn();
+            await opened({ onback });
+            const { shut } = picker();
+            await settle();
+            expect(at()).toBe(base + 2);
+            await travel(-1);
+            expect(shut).toHaveBeenCalledTimes(1);
+            expect(onback).not.toHaveBeenCalled();
+            expect(state()).toBe("outer -");
+            await travel(-1);
+            expect(shut).toHaveBeenCalledTimes(1);
+            expect(onback.mock.calls).toEqual([["outer"]]);
+            expect(state()).toBe("- -");
+            expect(at()).toBe(base);
+        });
+
+        it("closing a picker never steps back, and the next one uses its entry; one Back then closes the overlay", async () => {
+            const onback = vi.fn(() => expect(at()).toBe(base));
+            const { push } = await opened({ onback });
+            const go = vi.spyOn(history, "go");
+            for (let round = 0; round < 3; round += 1) {
+                const { close } = picker();
+                await settle();
+                close();
+                await settle();
+            }
+            expect(go).not.toHaveBeenCalled();
+            expect(push).toHaveBeenCalledTimes(2);
+            await travel(-1);
+            await settle();
+            expect(state()).toBe("- -");
+            // Told once the overlay's own entry is off.
+            expect(onback).toHaveBeenCalledTimes(1);
+            expect(at()).toBe(base);
+        });
+
+        it("closed before its entry is made: none is left; the overlay closed with a picker open: both go", async () => {
+            const { outer } = await opened();
+            picker().close();
+            await outer.close();
+            await settle();
+            expect(at()).toBe(base);
+            outer.open = true;
+            await settle();
+            const { close, shut } = picker();
+            await settle();
+            const go = vi.spyOn(history, "go");
+            close();
+            await outer.close();
+            expect(go.mock.calls).toEqual([[-2]]);
+            expect(shut).not.toHaveBeenCalled();
+            expect(at()).toBe(base);
+        });
+
+        it("two open at once: one Back closes one, the overlay last", async () => {
+            await opened();
+            const first = picker();
+            await settle();
+            const second = picker();
+            await settle();
+            await travel(-1);
+            expect(second.shut).toHaveBeenCalledTimes(1);
+            expect(first.shut).not.toHaveBeenCalled();
+            await travel(-1);
+            expect(first.shut).toHaveBeenCalledTimes(1);
+            expect(state()).toBe("outer -");
+            await travel(-1);
+            expect(state()).toBe("- -");
+            expect(at()).toBe(base);
+        });
+
+        it("the first of two closed: Back closes the second, and the next the overlay", async () => {
+            await opened();
+            const first = picker();
+            await settle();
+            const second = picker();
+            await settle();
+            first.close();
+            await travel(-1);
+            expect(second.shut).toHaveBeenCalledTimes(1);
+            expect(state()).toBe("outer -");
+            await travel(-1);
+            await settle();
+            expect(state()).toBe("- -");
+            expect(at()).toBe(base);
+        });
+
+        it("two Backs at once from a closed picker: the overlay closes, and never more than two entries go", async () => {
+            await opened();
+            picker().close();
+            const { close } = picker();
+            await settle();
+            close();
+            history.go(-1);
+            history.go(-1);
+            await settle();
+            await settle();
+            expect(state()).toBe("- -");
+            // The second may take the overlay's own entry off, or come after the helper has.
+            expect([base, base - 1]).toContain(at());
+        });
+
+        it("a step past the entry for pickers and a dialog over it closes the dialog alone", async () => {
+            const { inner } = await opened();
+            const { close } = picker();
+            await settle();
+            close();
+            inner.open = true;
+            await settle();
+            await travel(-2);
+            expect(state()).toBe("outer -");
+            await travel(-1);
+            expect(state()).toBe("- -");
+            expect(at()).toBe(base);
+        });
+
+        it("the overlay closed and another opened in one handler: one entry is left, for the other", async () => {
+            const { outer, inner } = await opened();
+            const { close } = picker();
+            await settle();
+            close();
+            outer.open = false;
+            inner.open = true;
+            await settle();
+            await settle();
+            expect(state()).toBe("- inner");
+            expect(at()).toBe(base + 1);
+            await travel(-1);
+            expect(state()).toBe("- -");
+            expect(at()).toBe(base);
+        });
+
+        it("after a navigation nothing goes back", async () => {
+            const { outer } = await opened();
+            const { close } = picker();
+            await settle();
+            close();
+            pushEntry();
+            const go = vi.spyOn(history, "go");
+            await outer.close();
+            expect(go).not.toHaveBeenCalled();
+            expect(at()).toBe(count);
+        });
+    });
+});
+
+it("no entry for a picker: the overlay's own is still taken off", async () => {
+    const report = vi.fn();
+    vi.stubGlobal("reportError", report);
+    const push = vi.fn(pushEntry);
+    const { outer } = start(push, { pickersFirst: true });
+    outer.open = true;
+    await settle();
+    push.mockImplementation(() => {
+        throw new Error("no route");
+    });
+    // `start` wraps it: from here on every push fails.
+    const closed = pickerOpened(() => {});
+    await settle();
+    closed?.();
+    await outer.close();
+    expect(at()).toBe(base);
+    expect(report).toHaveBeenCalledTimes(1);
 });
 
 it.each([

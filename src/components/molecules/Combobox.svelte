@@ -6,6 +6,7 @@
     import Input from "../atoms/Input.svelte";
     import { cn } from "../util/cn.js";
     import { DEFAULT_COMBOBOX_STRINGS, type ComboboxItem, type ComboboxStrings } from "../util/combobox.js";
+    import { pickerOpened } from "../util/open-picker.js";
     import { generateId } from "../util/ssr-safe.js";
     import { fitBlock, liftLayer, type BlockFit } from "../util/float.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
@@ -249,6 +250,15 @@
     }
 
     const showList = $derived(open && (loading || searched || items.length > 0));
+    /** Back closes the list before the overlay the field is in, where the app asked for that. */
+    $effect(() =>
+        showList
+            ? pickerOpened(() => {
+                  open = false;
+                  active = -1;
+              })
+            : undefined,
+    );
     const status = $derived(
         !focused
             ? ""

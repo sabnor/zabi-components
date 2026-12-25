@@ -20,6 +20,7 @@
         type MultiSelectStrings,
     } from "../util/multi-select.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
+    import { pickerOpened } from "../util/open-picker.js";
     import { generateId } from "../util/ssr-safe.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
 
@@ -219,6 +220,15 @@
     const editable = $derived(!disabled && !readonly);
     const filtered = $derived(filterOptions(options, query));
     const showList = $derived(open && editable && (filtered.length > 0 || query.trim() !== ""));
+    /** Back closes the list before the overlay the field is in, where the app asked for that. */
+    $effect(() =>
+        showList
+            ? pickerOpened(() => {
+                  open = false;
+                  active = -1;
+              })
+            : undefined,
+    );
     const atMax = $derived(!canAdd(chosen.length, max));
     const isOff = (index: number) => !!filtered[index]?.disabled;
 

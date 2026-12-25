@@ -28,6 +28,7 @@
         type ReturnFocusTarget,
     } from "../util/focus-utils.js";
     import { liftLayer } from "../util/float.js";
+    import { pickerOpened } from "../util/open-picker.js";
     import BottomSheet from './BottomSheet.svelte';
     import DropdownItem from './DropdownItem.svelte';
 
@@ -229,6 +230,10 @@
         open = false;
         onclose?.({ reason });
     }
+
+    // Back closes it before the overlay it is in, where the app asked for that
+    // (`pickersFirst`). Without `onclose`, as for every overlay Back closes.
+    $effect(() => (open ? pickerOpened(() => (open = false)) : undefined));
 
     function handleKeydown(event: KeyboardEvent) {
         if (!open) {

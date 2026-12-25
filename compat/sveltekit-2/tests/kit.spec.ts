@@ -346,6 +346,39 @@ test.describe("createBackToClose with SvelteKit's pushState", () => {
         await expectNothingLeft(page);
     });
 
+    test("pickersFirst: Back closes the list of a Select, then the sheet; one Back once the list is closed", async ({ page }) => {
+        const choose = page.getByTestId("back-picker");
+        const option = page.getByRole("option", { name: "Pear" });
+        for (const listFirst of [true, false]) {
+            await page.getByTestId("open-back-picker").click();
+            await expect(choose).toBeVisible();
+            await page.waitForTimeout(100);
+            await choose.getByRole("combobox", { name: /^Other/ }).click();
+            await expect(option).toBeVisible();
+            await page.waitForTimeout(200);
+            if (listFirst) await page.goBack();
+            else await option.click();
+            await expect(option).toHaveCount(0);
+            await page.waitForTimeout(200);
+            await expect(choose).toBeVisible();
+            await page.goBack();
+            await expect(choose).toHaveCount(0);
+            await page.waitForTimeout(200);
+        }
+        await expectNothingLeft(page);
+    });
+
+    test("pickersFirst: a choice that navigates is followed", async ({ page }) => {
+        await page.getByTestId("open-back-picker").click();
+        await page.waitForTimeout(100);
+        await page.getByTestId("back-picker").getByRole("combobox", { name: /^Kind/ }).click();
+        await page.waitForTimeout(100);
+        await page.getByRole("option", { name: "Pear" }).click();
+        await expect(from(page)).toHaveText("choice");
+        await page.waitForTimeout(200);
+        await expect(from(page)).toHaveText("choice");
+    });
+
     test("invalidateAll() while it is open leaves it open, and Back closes it", async ({ page }) => {
         await open(page);
         await page.getByTestId("back-invalidate").click();
