@@ -116,7 +116,7 @@ export const Tonal: Story = {
     parameters: {
         docs: {
             description: {
-                story: 'A brand-tinted fill with a brand label: the quieter action beside a primary, and a chosen answer.'
+                story: 'A brand-tinted fill with a brand label: the quieter action beside a primary, and a chosen answer. It has no edge unless --color-action-tonal-border and --action-tonal-border-width are set; the edge is drawn inside the button.'
             }
         }
     }

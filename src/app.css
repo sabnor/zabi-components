@@ -778,6 +778,10 @@
   --color-action-tonal-hover: var(--color-action-primary-subtle-hover);
   --color-action-tonal-active: color-mix(in srgb, var(--color-brand-300) 50%, var(--color-brand-200));
   --color-action-tonal-text: var(--color-brand-800);
+  /* The edge of a tonal button: transparent, as a selected chip's. Set it, and
+   * --action-tonal-border-width (0px until then) is drawn inside the button as
+   * an inset ring, so the button does not grow. */
+  --color-action-tonal-border: transparent;
 
   /* Chip - the filter and choice pill (Chip). At rest a quiet neutral fill that
    * shows on the page and on a card without an edge: base-200 is 1.22:1 on the
@@ -1498,6 +1502,7 @@ body {
   --color-action-tonal-hover: var(--color-action-primary-subtle-hover);
   --color-action-tonal-active: color-mix(in srgb, var(--color-brand-300) 50%, var(--color-brand-200));
   --color-action-tonal-text: var(--color-brand-800);
+  --color-action-tonal-border: transparent;
 
   /* Chip, dark - its own steps, not the mirror of light. The ladder rises from
    * the page (base-900, card base-850): rest base-750 is 1.41:1 on the page and
@@ -3494,6 +3499,20 @@ label:has([data-zabi-focus-visible]:focus) {
 
 .text-action-tonal {
   color: var(--color-action-tonal-text);
+}
+
+/* The edge of a tonal button: an inset ring in --color-action-tonal-border,
+ * --action-tonal-border-width wide (0px by default, so nothing is drawn). A
+ * shadow composed with the ring variables, as .chip-edge is, so the button
+ * keeps its size and the focus ring. A disabled one is flat. */
+.action-tonal-edge:not(:disabled) {
+  --tw-inset-ring-shadow: inset 0 0 0 var(--action-tonal-border-width, 0px) var(--color-action-tonal-border);
+  box-shadow:
+    var(--tw-inset-shadow, 0 0 #0000),
+    var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    var(--tw-shadow, 0 0 #0000);
 }
 
 /* Badge, neutral subtle: its fill and text, with a property of their own in front of the

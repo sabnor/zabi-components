@@ -44,6 +44,7 @@
   "--color-action-secondary-text",
   "--color-action-tonal",
   "--color-action-tonal-active",
+  "--color-action-tonal-border",
   "--color-action-tonal-hover",
   "--color-action-tonal-text",
   "--color-background",

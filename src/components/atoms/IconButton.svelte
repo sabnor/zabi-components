@@ -265,7 +265,7 @@
             case "secondary":
                 return "bg-action-secondary text-(color:--color-action-secondary-text,var(--color-headline)) hover:bg-action-secondary-hover active:bg-action-secondary-active active:scale-[0.98] motion-reduce:active:scale-100";
             case "tonal":
-                return "bg-action-tonal text-action-tonal active:scale-[0.98] motion-reduce:active:scale-100";
+                return "bg-action-tonal text-action-tonal action-tonal-edge active:scale-[0.98] motion-reduce:active:scale-100";
             case "danger":
                 return `${veil}bg-action-danger text-action-danger-text hover:bg-action-danger-hover active:bg-action-danger-active active:scale-[0.98] motion-reduce:active:scale-100 focus-ring--danger`;
             case "ghost":

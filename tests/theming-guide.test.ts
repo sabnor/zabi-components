@@ -113,6 +113,9 @@ const COMPONENT_PROPERTIES: Record<string, string> = {
     // Button reads these through `rounded-button` and `font-button`, which are in the stylesheet.
     "--zabi-button-radius": "src/app.css",
     "--zabi-button-font-weight": "src/app.css",
+    // How wide the edge of a tonal button and of a selected chip is; its colour is a token.
+    "--action-tonal-border-width": "src/app.css",
+    "--chip-selected-border-width": "src/app.css",
     // The corners of BottomTabBar's active pill and of the tab around it.
     "--zabi-tabbar-pill-radius": "src/components/molecules/BottomTabBar.svelte",
     "--zabi-tabbar-radius": "src/components/molecules/BottomTabBar.svelte",

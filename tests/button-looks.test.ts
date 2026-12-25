@@ -57,6 +57,24 @@ describe("Button looks (9.0)", () => {
         expect(classes).toContain("text-action-tonal");
     });
 
+    it("tonal, and only tonal, has the edge an app can set, as a button, a link and an IconButton", () => {
+        render(Button, { text: "Go", variant: "tonal" });
+        expect(classesOf(button())).toContain("action-tonal-edge");
+        cleanup();
+        render(Button, { text: "Go", variant: "tonal", href: "#x" });
+        expect(classesOf(screen.getByRole("link", { name: "Go" }))).toContain("action-tonal-edge");
+        cleanup();
+        render(IconButton, { label: "Go", variant: "tonal", pressed: true });
+        expect(classesOf(button())).toContain("action-tonal-edge");
+        cleanup();
+        // Held, it is the flat disabled pair, without the edge.
+        render(Button, { text: "Go", variant: "tonal", unavailable: true });
+        expect(classesOf(button())).not.toContain("action-tonal-edge");
+        cleanup();
+        render(Button, { text: "Go", variant: "secondary" });
+        expect(classesOf(button())).not.toContain("action-tonal-edge");
+    });
+
     it("text is a boxed action in the link colour: no underline, strong label, 44px target", () => {
         render(Button, { text: "Go", variant: "text" });
         const classes = classesOf(button());
