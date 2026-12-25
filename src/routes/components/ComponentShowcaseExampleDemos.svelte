@@ -127,6 +127,7 @@
     let iconButtonItalic = $state(false);
 
     let alertDemoFailed = $state(false);
+    let copyFailed = $state(false);
     let dropdownDemoAOpen = $state(false);
     let dropdownDemoBOpen = $state(false);
     let dropdownDemoCOpen = $state(false);
@@ -1453,8 +1454,16 @@
                             copiedLabel="Link copied"
                         />
                     </p>
-                {:else}
+                {:else if exampleIndex === 1}
                     <CopyButton value="7F3K" showLabel variant="outline" copyLabel="Copy the code" />
+                {:else}
+                    <div class="flex w-full flex-col gap-2">
+                        <p class="flex items-center gap-2">
+                            <span class="font-mono text-sm">7F3K</span>
+                            <CopyButton value="7F3K" copyLabel="Copy the code" onresult={({ copied }) => (copyFailed = !copied)} />
+                        </p>
+                        <Alert variant="warning" live="always" open={copyFailed} message="Select the code and copy it by hand." />
+                    </div>
                 {/if}
             {:else if component.name === "FeatureCard"}
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">

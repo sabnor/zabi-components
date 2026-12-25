@@ -135,6 +135,55 @@ describe("CopyButton", () => {
     });
 });
 
+describe("CopyButton onresult", () => {
+    it("is called once with how it went", async () => {
+        works();
+        const onresult = vi.fn();
+        render(CopyButton, { value: "7F3K", onresult });
+        expect(onresult).not.toHaveBeenCalled();
+        await fireEvent.click(button());
+        await waitFor(() => expect(onresult).toHaveBeenCalledTimes(1));
+        expect(onresult).toHaveBeenCalledWith({ copied: true });
+        expect(button().getAttribute("aria-label")).toBe("Copied");
+    });
+
+    it("says false when the browser refuses, and where there is no clipboard", async () => {
+        const onresult = vi.fn();
+        refuses();
+        render(CopyButton, { value: "7F3K", onresult });
+        await fireEvent.click(button());
+        await waitFor(() => expect(onresult).toHaveBeenLastCalledWith({ copied: false }));
+        expect(button().getAttribute("aria-label")).toBe("Could not copy");
+        vi.stubGlobal("navigator", { ...navigator, clipboard: undefined });
+        await fireEvent.click(button());
+        await waitFor(() => expect(onresult).toHaveBeenCalledTimes(2));
+        expect(onresult).toHaveBeenLastCalledWith({ copied: false });
+    });
+
+    it("answers for the last press only, as the button does, and not after it is gone", async () => {
+        const answers: Array<(ok: boolean) => void> = [];
+        clipboard(() => new Promise((resolve, reject) => answers.push((ok) => (ok ? resolve() : reject(new Error("no"))))));
+        const onresult = vi.fn();
+        const { unmount } = render(CopyButton, { value: "7F3K", onresult });
+        await fireEvent.click(button());
+        await fireEvent.click(button());
+        answers[1](true);
+        answers[0](false);
+        await new Promise((resolve) => setTimeout(resolve));
+        expect(onresult.mock.calls).toEqual([[{ copied: true }]]);
+        await fireEvent.click(button());
+        unmount();
+        answers[2](true);
+        await new Promise((resolve) => setTimeout(resolve));
+        expect(onresult).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not reach the element as an attribute", () => {
+        render(CopyButton, { value: "7F3K", onresult: () => {} });
+        expect(button().hasAttribute("onresult")).toBe(false);
+    });
+});
+
 describe("CodeBlock", () => {
     it("says when the code could not be copied, in the app's words", async () => {
         refuses();

@@ -24,3 +24,8 @@ export const IconOnly: Story = {
 export const WithLabel: Story = {
     args: { value: '7F3K', copyLabel: 'Copy the code', showLabel: true, variant: 'outline' }
 };
+
+/** `onresult` tells the app how it went; see it in the browser's console. */
+export const WithResult: Story = {
+    args: { value: '7F3K', copyLabel: 'Copy the code', onresult: ({ copied }) => console.info(copied ? 'Copied' : 'Refused') }
+};

@@ -2804,6 +2804,13 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Draw the label beside the icon. Without it the button is the icon alone, with the label as its name.",
                     },
                     {
+                        name: "onresult",
+                        type: "(detail: { copied: boolean }) => void",
+                        required: false,
+                        description:
+                            "Called when the browser has answered a press. copied is false when it refused. For a message of the app's own that stays; the button shows and says its own words either way. Of two quick presses only the last one is answered.",
+                    },
+                    {
                         name: "variant",
                         type: "ButtonVariant",
                         required: false,
@@ -2848,6 +2855,21 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "With its label",
                         description: "The words on the button say what happened, as the icon does",
                         code: '<CopyButton value="7F3K" showLabel variant="outline" copyLabel="Copy the code" />',
+                    },
+                    {
+                        title: "A message that stays when it failed",
+                        description:
+                            "onresult says how it went. The button goes back to its own name after five seconds; the alert stays until a copy works",
+                        code: `<script lang="ts">
+    import { Alert, CopyButton } from "zabi-components";
+
+    let failed = $state(false);
+</script>
+
+<div class="flex flex-col gap-2">
+    <p>7F3K <CopyButton value="7F3K" copyLabel="Copy the code" onresult={({ copied }) => (failed = !copied)} /></p>
+    <Alert variant="warning" live="always" open={failed} message="Select the code and copy it by hand." />
+</div>`,
                     },
                 ],
             },

@@ -79,6 +79,10 @@ test("CopyButton copies, and says so when the browser refuses", async ({ page, c
     });
     await group.getByRole("button", { name: "Copy", exact: true }).click();
     await expect(group.getByRole("button", { name: "Could not copy" })).toBeFocused();
+    // `onresult`: the page's own message, which is there after the button has gone back to its name.
+    await expect(page.getByTestId("copy-failed")).toHaveText("Select the code and copy it by hand.");
+    await expect(group.getByRole("button", { name: "Copy", exact: true })).toBeVisible();
+    await expect(page.getByTestId("copy-failed")).toBeVisible();
 });
 
 test("SegmentedControl in the text tone underlines the chosen label, and does not cover it", async ({ page }) => {
