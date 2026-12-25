@@ -86,18 +86,42 @@ function say(region: HTMLElement, message: string): void {
     }, KEEP);
 }
 
+interface Waiting {
+    message: string;
+    politeness: Politeness;
+    /** When its timer has long fired, or never will. */
+    until: number;
+}
+/** What has not been said yet, in the order it was asked for. */
+let waiting: Waiting[] = [];
+
 /**
- * Each message has a timer of its own and nothing is remembered between them:
- * a test that takes its fake timers away drops the message, not the next one.
+ * Whether the timer of `entry` is still to come. Told by the clock and not by
+ * a flag: a test that takes its fake timers away drops the timer, and that
+ * message must not hold up the next one. The clock can jump then too, so a
+ * time further off than a wait can be counts as past.
  */
-function sayLater(message: string, politeness: Politeness): void {
-    const region = regionIn(hearingPlace(), politeness);
+function isWaiting(entry: Waiting): boolean {
+    const left = entry.until - performance.now();
+    return left > 0 && left <= 2 * DELAY;
+}
+
+function sayLater(entry: Waiting): void {
+    const region = regionIn(hearingPlace(), entry.politeness);
+    entry.until = performance.now() + 2 * DELAY;
     setTimeout(() => {
         // A test that ended, and took its page with it.
         if (typeof document === "undefined") return;
+        const earlier = waiting.slice(0, Math.max(0, waiting.indexOf(entry)));
         // The same region is still the one that is heard, and was empty in the page first.
-        if (region.isConnected && region.parentElement === hearingPlace()) say(region, message);
-        else sayLater(message, politeness);
+        const isHeard = region.isConnected && region.parentElement === hearingPlace();
+        if (!isHeard || earlier.some(isWaiting)) {
+            sayLater(entry);
+            return;
+        }
+        // Those before it that are left were dropped.
+        waiting = waiting.filter((other) => other !== entry && !earlier.includes(other));
+        say(region, entry.message);
     }, DELAY);
 }
 
@@ -127,5 +151,7 @@ function sayLater(message: string, politeness: Politeness): void {
 export function announce(message: string, options: { assertive?: boolean } = {}): void {
     if (typeof document === "undefined" || !message.trim()) return;
     const politeness: Politeness = options.assertive ? "assertive" : "polite";
-    sayLater(message, politeness);
+    const entry: Waiting = { message, politeness, until: 0 };
+    waiting.push(entry);
+    sayLater(entry);
 }
