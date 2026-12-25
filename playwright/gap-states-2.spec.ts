@@ -106,3 +106,29 @@ test.describe("PhotoGrid: the plate on the marked tile", () => {
         });
     }
 });
+
+/**
+ * On a touch screen the switch has an invisible layer of 44px around its 40px,
+ * centred (touch-targets.spec.ts holds that), so there the switch itself is 2px
+ * wider inside than out. What holds everywhere is that the row around it is not.
+ */
+for (const touch of [false, true]) {
+    test.describe(`Toggle, ${touch ? "touch" : "mouse"}`, () => {
+        test.use({ hasTouch: touch, isMobile: touch });
+        for (const width of [360, 390]) {
+            test(`does not overflow sideways at ${width}px`, async ({ page }) => {
+                await open(page, width);
+                const sizes = await page
+                    .getByTestId("toggles")
+                    .getByRole("switch")
+                    .evaluateAll((all) =>
+                        all.map((el) => ({
+                            control: el.scrollWidth - el.clientWidth,
+                            row: el.parentElement!.scrollWidth - el.parentElement!.clientWidth,
+                        })),
+                    );
+                expect(sizes).toEqual(Array(4).fill({ control: touch ? 2 : 0, row: 0 }));
+            });
+        }
+    });
+}
