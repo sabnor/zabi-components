@@ -23,6 +23,8 @@ G42 to G46: reported 2026-12-24 by two apps on 9.1.0 and read in the 10.0.0 bran
 - [ ] **G44 Toggle:** check whether the switch is still wider inside than out. On 9.1.0 its `scrollWidth` was 42 and its `clientWidth` 40 at 360 and 390px, which trips a test for sideways overflow
 - [ ] **G45 Chip:** a way to show progress along the edge while something loads for that chip. A wrapper does it today
 - [ ] **G46 Chip:** let a long label wrap to a second line, with a height that grows. It is cut with an ellipsis, and the whole label is only in its `title`, which a touch screen does not show: at 200% text a person who sees loses the end of it
+- [ ] **G48 StickyActionBar:** with the keyboard up on a page, the scroll padding counts the keyboard twice where the browser already measures from the visible part, so a field can end with its top 4 to 8px cut off. Same as on 9.1.0. Check on an iPhone before changing it.
+- [ ] **G49 ListItem:** on a `flush` row, a picture first in the row covers the left side of the focus ring. The other three sides show.
 
 G1 to G16 were reported 2026-12-22 and G17 to G32, G40, G41 and G47 2026-12-24, by apps on 9.1.0. All are under Done.
 

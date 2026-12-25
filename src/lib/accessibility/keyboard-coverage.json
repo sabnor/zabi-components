@@ -145,6 +145,7 @@
         "tests/command-palette.test.ts"
     ],
     "ConfirmDialog": [
+        "playwright/confirm-dialog-double-press.spec.ts",
         "playwright/confirm-dialog.spec.ts",
         "tests/confirm-dialog.test.ts"
     ],
