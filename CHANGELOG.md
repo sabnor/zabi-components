@@ -63,6 +63,14 @@ Additions and fixes for the release after 10.0.0.
   short, one held upright too.
 - **Heading and Text: `fit={{ keepLineHeight: true }}`** (`docs/GAPS.md` G39) keeps the line height while the text
   shrinks on one line. The docs say how to refit after a script has added a font.
+- **Heading and Text: `fit={{ min, lines }}`** (`docs/GAPS.md` G53). `min` sets the smallest size in place of 0.75rem.
+  `lines: 2` lets the text take up to two lines, at the largest size where no word is broken.
+- **SegmentedControl: `wrapLabels={false}`** (`docs/GAPS.md` G56) keeps each label on one line; segments that do not
+  fit go to a row below.
+- **List and ListItem: `unavailable` on an item** (`docs/GAPS.md` G55) refuses a press but keeps focus and the Tab
+  stop, so the reason in its description can be read.
+- **Button:** the docs say how to get 44px with a mouse too, without larger text: `class="min-h-11"`
+  (`docs/GAPS.md` G54).
 
 ### Fixed
 

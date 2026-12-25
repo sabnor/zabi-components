@@ -1231,7 +1231,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     {
                         title: "A row that cannot be used now",
                         description:
-                            "unavailable on an item refuses a press, but the row keeps focus and its Tab stop, so the reason in its description can be read. disabled takes the row out of the Tab order.",
+                            "unavailable on an item refuses a press, but the row keeps focus and its Tab stop, so the reason in its description can be read. A reason put in trailing is dimmed with the row. disabled takes the row out of the Tab order.",
                         code: `<List
   items={[
     { id: "card", label: "Card", description: "Visa ending in 4242" },
