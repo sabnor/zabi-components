@@ -221,7 +221,7 @@ describe("TopNavbar inline phone menu", () => {
 describe("TopNavbar collapseAt", () => {
     const rowAndMenu = () => {
         const holder = menuButton().parentElement!;
-        const row = screen.getAllByRole("list")[0].closest("div")!.parentElement!;
+        const row = screen.getAllByRole("list")[0].closest("div.hidden")!;
         return { holder: holder.className.split(/\s+/), row: row.className.split(/\s+/) };
     };
 

@@ -466,12 +466,17 @@
                 </div>
 
                 <div class={collapse.row}>
-                    <div class="ml-10 flex items-center space-x-4">
-                        {#if nav}
-                            {@render nav()}
-                        {:else if items.length > 0}
-                            {@render defaultNavList("row")}
-                        {/if}
+                    <!-- The gap after the brand is a column of 40px that gives way, down to
+                    8px, before the row is wider than the bar: in a wide font four links at
+                    768px scrolled the page sideways while the gap stayed whole. -->
+                    <div class="grid grid-cols-[minmax(0.5rem,2.5rem)_auto] items-center">
+                        <div class="col-start-2 flex items-center space-x-4">
+                            {#if nav}
+                                {@render nav()}
+                            {:else if items.length > 0}
+                                {@render defaultNavList("row")}
+                            {/if}
+                        </div>
                     </div>
                 </div>
 
