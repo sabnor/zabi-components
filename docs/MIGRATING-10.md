@@ -11,12 +11,17 @@ Textarea that passes `size="sm"` or `size="lg"`, which did nothing in 9, is draw
 [Textarea](#textarea-size-changes-the-field)), and a few components look different with no prop changed (see
 [What looks different](#what-looks-different)).
 
-Four changes were not deprecated in 9.x first: SlideUp's `onclick` is `onclose`
-([SlideUp](#slideup-onclick-is-now-onclose)), Modal and SlideUp are rendered in `document.body`
-([Modal and SlideUp](#modal-and-slideup-are-rendered-in-documentbody)), the seven sign-out and theme props of the
-sidebar are gone, and Textarea `size` changes the field. The first two have no 9.2.0 step: 9.2.0 has no `onclose`
-on SlideUp and no `portal` on it, so they are done after the upgrade. The other two can be done on 9.2.0: remove
-the props.
+Six changes were not deprecated in 9.x first:
+
+| Change | When you can do it |
+|---|---|
+| SlideUp's `onclick` is `onclose` ([SlideUp](#slideup-onclick-is-now-onclose)) | after the upgrade |
+| Modal and SlideUp are rendered in `document.body` ([Modal and SlideUp](#modal-and-slideup-are-rendered-in-documentbody)) | after the upgrade |
+| Seven sign-out and theme props of the sidebar are gone ([sidebar](#sidebarfooter-and-sidebarnavigation-have-no-sign-out-or-theme-props)) | on 9.2.0: remove them |
+| Textarea `size` changes the field ([Textarea](#textarea-size-changes-the-field)) | on 9.2.0: remove `size` where you want the old look |
+| SortableList reads what `onreorder` returns ([SortableList](#sortablelist-reads-what-onreorder-returns)) | on 9.2.0: look at each handler |
+| `--color-action-secondary-text` has no default value ([the token](#--color-action-secondary-text-has-no-default-value)) | on 9.2.0: give your own use of it a fallback |
+
 What can break without a prop being renamed is a test or a stylesheet of your own that finds a component by its
 role or its accessible name: see [Markup and accessible names](#markup-and-accessible-names). The codemod cannot
 see those, and they cannot be done on 9.2.0 first.
@@ -41,7 +46,9 @@ Then, on 10.0 and by hand:
 7. Change each SlideUp `onclick` to `onclose` ([SlideUp](#slideup-onclick-is-now-onclose)). It could not be done
    in step 4: 9.2.0 has no `onclose` on SlideUp.
 8. Go through the checks for a Modal or a SlideUp that is now rendered in `document.body`
-   ([Modal and SlideUp](#modal-and-slideup-are-rendered-in-documentbody)).
+   ([Modal and SlideUp](#modal-and-slideup-are-rendered-in-documentbody)), and through server code that reads a
+   ticked Checkbox without a `value`: it is posted as `on`, not as an empty string
+   ([Markup and accessible names](#markup-and-accessible-names)).
 9. Run your browser tests and fix the ones that looked for a role or a name that changed
    ([Markup and accessible names](#markup-and-accessible-names)), and look at a long Modal and a Textarea
    ([What looks different](#what-looks-different)).
@@ -434,6 +441,7 @@ are made in 10.0.
 - **A required RadioGroup** has the asterisk of a required Input after its legend.
 - **A required Select** with a `label` has that asterisk after it as well.
 - **A required CodeField** has it after its label.
+- **TopNavbar in a right-to-left page** has the space between the brand, the links and the actions on the right sides.
 - **A `readonly` DateField or TimeField** (with `locale` or `picker="library"`) no longer has the pointer cursor
   or the hover fill, and says `aria-readonly`.
 
