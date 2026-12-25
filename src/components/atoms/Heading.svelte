@@ -87,6 +87,11 @@
          * height, as every size here has: `leading-[normal]` in `class` still
          * shrinks with the text.
          *
+         * In a table cell with automatic layout, and beside a float, the text
+         * can take one line more than asked for, with plain `fit` too: the
+         * room there depends on the text itself. `table-layout: fixed` gives
+         * the cell a width of its own.
+         *
          * The browser says when a font has loaded, not when a script adds or
          * removes one that already has. Call `document.fonts.add(face)`
          * before `face.load()`, or follow the change with

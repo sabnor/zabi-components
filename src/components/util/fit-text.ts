@@ -522,10 +522,10 @@ function resizes({ type, target, attributeName, oldValue }: MutationRecord, node
 export const fitText = (node: HTMLElement) => attach(node, false, "", 1);
 const fitTextKeepLine = (node: HTMLElement) => attach(node, true, "", 1);
 
-/** The attachments for the choices with a `min` or `lines`. */
-const attachments = new Map<string, typeof fitText>();
-/** An app that computes its `min` would fill the map without end. Starting over costs each text one more fit. */
-const MOST_ATTACHMENTS = 100;
+/** The attachments for the choices with a `min` or `lines`, and how many texts use each. */
+const attachments = new Map<string, { attachment: typeof fitText; users: number }>();
+/** From this many on, the ones no text uses are dropped: an app that computes its `min` would fill the map without end. */
+const MOST_UNUSED = 100;
 
 /** The attachment for a `fit` prop: the same function for the same choice, so a new object with it in changes nothing. */
 export function fitAttachment(fit: boolean | FitOptions) {
@@ -536,13 +536,27 @@ export function fitAttachment(fit: boolean | FitOptions) {
     const min = fit.min === undefined ? "" : String(fit.min).trim();
     if (!min && lines === 1) return keepLine ? fitTextKeepLine : fitText;
     const key = `${keepLine} ${lines} ${min}`;
-    let attachment = attachments.get(key);
-    if (!attachment) {
-        if (attachments.size >= MOST_ATTACHMENTS) attachments.clear();
-        attachment = (node) => attach(node, keepLine, min, lines);
-        attachments.set(key, attachment);
+    const known = attachments.get(key);
+    if (known) return known.attachment;
+    if (attachments.size >= MOST_UNUSED) {
+        for (const [other, { users }] of attachments) if (users === 0) attachments.delete(other);
     }
-    return attachment;
+    const entry = {
+        users: 0,
+        attachment: (node: HTMLElement) => {
+            const stop = attach(node, keepLine, min, lines);
+            if (!stop) return;
+            entry.users += 1;
+            // It may have been dropped between the render and now.
+            if (!attachments.has(key)) attachments.set(key, entry);
+            return () => {
+                entry.users -= 1;
+                stop();
+            };
+        },
+    };
+    attachments.set(key, entry);
+    return entry.attachment;
 }
 
 function attach(node: HTMLElement, keepLine: boolean, min: string, lines: number): (() => void) | void {

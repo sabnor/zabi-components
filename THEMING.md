@@ -215,6 +215,10 @@ document.fonts.add(loadedFace);
 document.fonts.dispatchEvent(new Event("loadingdone"));
 ```
 
+In a table cell with automatic layout, and beside a float, a text with `fit`
+can take one line more than asked for, because the room there depends on the
+text itself. `table-layout: fixed` works.
+
 Tailwind's own font utilities follow these tokens: `font-sans` is
 `--font-family-sans`, `font-mono` is `--font-family-mono`, and `font-heading`
 is `--font-family-heading`, `font-display` is `--font-family-display`. The theme maps Tailwind's `--font-sans` and

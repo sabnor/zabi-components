@@ -220,6 +220,20 @@ describe("fitText", () => {
         expect(stopped).toHaveBeenCalled();
     });
 
+    it("keeps the function of every choice in use, and lets go of the others", () => {
+        const choices = Array.from({ length: 250 }, (_, i) => ({ min: `${i + 1}.5px` }));
+        // As a page mounts: all are rendered, then all are attached.
+        const used = choices.map((fit) => fitAttachment(fit)!);
+        const stops = used.map((attachment) => attachment(document.createElement("p")) as () => void);
+        for (let render = 0; render < 2; render += 1) {
+            expect(choices.filter((fit, i) => fitAttachment(fit) !== used[i])).toEqual([]);
+            for (let i = 0; i < 300; i += 1) fitAttachment({ min: `${render}.${i + 1}rem` });
+        }
+        for (const stop of stops) stop();
+        for (let i = 0; i < 300; i += 1) fitAttachment({ min: `${i + 1}vw` });
+        expect(choices.filter((fit, i) => fitAttachment(fit) === used[i])).toEqual([]);
+    });
+
     it("lets go of every element when one of them throws", () => {
         let frame: () => void = () => {};
         vi.stubGlobal("requestAnimationFrame", (run: () => void) => {

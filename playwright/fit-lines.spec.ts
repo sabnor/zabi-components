@@ -9,6 +9,9 @@ import { gotoHydrated } from "./helpers/hydration";
  */
 const LAB = "/chaos-lab/fit-lines";
 
+// Playwright hides scrollbars, and one that takes no width decides nothing.
+test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } });
+
 /** Three frames: enough for a change to be measured and its echo reported. */
 const frames = (page: Page, count = 3) =>
     page.evaluate(async (n) => {
@@ -282,6 +285,17 @@ test("keepLineHeight with lines: the lines stay as tall, until the text takes mo
 });
 
 test("lines: settles where the size decides about a scrollbar", async ({ page }) => {
+    // At the full size the text needs a scrollbar, and that takes room from it.
+    const bar = await page.locator('[data-box="scroller"]').evaluate((box) => {
+        const copy = box.cloneNode(true) as HTMLElement;
+        const text = copy.firstElementChild!;
+        for (const { name } of [...text.attributes]) if (name === "style" || name.startsWith("data-")) text.removeAttribute(name);
+        box.after(copy);
+        const width = copy.offsetWidth - copy.clientWidth;
+        copy.remove();
+        return width;
+    });
+    expect(bar).toBeGreaterThan(5);
     for (const width of [300, 320, 285, 410]) {
         await setBox(page, "scroller", width);
         await frames(page, 10);
