@@ -12,6 +12,7 @@
     import { SvelteMap } from "svelte/reactivity";
     import { cn } from "../util/cn.js";
     import { resetValueOf, groupBinding } from "../util/hydration.js";
+    import { keepRadiosReachable } from "../util/radio-reach.js";
     import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired } from "../util/field.js";
     import FieldMessages from "../atoms/FieldMessages.svelte";
     import type { RadioGroupOption, RadioGroupOptionState } from "../util/radio-group.js";
@@ -244,6 +245,12 @@
             lastFocused.name = name;
             lastFocused = undefined;
         }
+    });
+
+    // A chosen option that is disabled: in Safari the others would be out of reach of the keyboard.
+    $effect(() => {
+        void [value, options, disabled];
+        keepRadiosReachable(elementsByValue.values(), groupName, nativeRequired === true);
     });
 
     /** The radios as `value` has it, after a pick that was not taken: `value` did not change, so nothing else redraws them. */

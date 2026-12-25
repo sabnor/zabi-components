@@ -7,6 +7,7 @@
     import FieldMessages from "../atoms/FieldMessages.svelte";
     import { resetValueOf, groupBinding } from "../util/hydration.js";
     import { isRtl, radioKeyIndex } from "../util/radio-keys.js";
+    import { keepRadiosReachable } from "../util/radio-reach.js";
     import type { SegmentedControlOption } from "../util/segmented-control.js";
     import { generateId } from "../util/ssr-safe.js";
     import {
@@ -209,6 +210,13 @@
         );
         if (focused === undefined) return;
         void tick().then(() => inputs[focused]?.focus());
+    });
+
+    // A selected segment that is disabled: in Safari the others would be out of reach of the keyboard.
+    $effect(() => {
+        void [value, disabled];
+        const required = nativeRequired ?? options.some((option) => option.attrs?.required);
+        keepRadiosReachable(options.map((option) => inputs[option.value]), groupName, required);
     });
 
     /** A press on the selected segment is not a change: a single selection never clears. */

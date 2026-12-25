@@ -1,5 +1,6 @@
 <script lang="ts">
     import RadioGroup from "../../../components/molecules/RadioGroup.svelte";
+    import SegmentedControl from "../../../components/molecules/SegmentedControl.svelte";
     import type { RadioGroupOption } from "../../../components/util/radio-group.js";
 
     /** `unavailable` on an option, for playwright/radio-group-unavailable.spec.ts. */
@@ -13,6 +14,14 @@
     let tile = $state<string | undefined>("post");
     /** Set by the test, with a `lab` event: any options and choice, while focus is anywhere. */
     let any = $state<{ options: RadioGroupOption[]; value: string | undefined }>({ options: [], value: undefined });
+    /** The chosen one is disabled. */
+    const plans = [
+        { value: "old", label: "Old plan", disabled: true },
+        { value: "small", label: "Small" },
+        { value: "large", label: "Large" },
+    ];
+    let radioPlan = $state<string | undefined>("old");
+    let segmentPlan = $state<string | undefined>("old");
     $effect(() => {
         const set = (event: Event) => (any = (event as CustomEvent<typeof any>).detail);
         window.addEventListener("lab", set);
@@ -38,4 +47,10 @@
     <button type="button" id="in">In</button>
     <div data-testid="any"><RadioGroup legend="Any" name="any" bind:value={any.value} options={any.options} /></div>
     <button type="button" id="out">Out</button>
+    <form data-testid="stuck">
+        <button type="button" id="stuck-in">In</button>
+        <RadioGroup legend="Plan" name="radio-plan" required bind:value={radioPlan} options={plans} />
+        <button type="button" id="stuck-between">Between</button>
+        <SegmentedControl label="Plan" name="segment-plan" required bind:value={segmentPlan} options={plans} />
+    </form>
 </main>
