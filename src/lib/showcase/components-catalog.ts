@@ -7227,7 +7227,7 @@ pushToast({
                         required: false,
                         defaultValue: '"wrap"',
                         description:
-                            "wrap breaks onto as many lines as it needs. row is one line that scrolls sideways, with the chosen chip brought into view on load. grid lays the chips in equal cells, each chip filling its cell; a radio group moves a row with Up and Down.",
+                            "wrap breaks onto as many lines as it needs. row is one line that scrolls sideways, with the chosen chip kept in view. grid lays the chips in equal cells, each chip filling its cell; a radio group moves a row with Up and Down.",
                     },
                     {
                         name: "columns",
@@ -7290,7 +7290,7 @@ pushToast({
                         type: "boolean",
                         required: false,
                         defaultValue: "true",
-                        description: "With layout row: bring the chosen chip into view when the row appears. Only the row scrolls.",
+                        description: "With layout row: bring the chosen chip into view when the row appears, and again when another is chosen, by a press, by value or by a chip's own selected. Only the row scrolls, and not while a person is scrolling it.",
                     },
                     {
                         name: "hint",

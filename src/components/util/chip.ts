@@ -31,6 +31,8 @@ export interface ChipGroupContext {
     readonly radioValue: string | undefined;
     /** A form reset emptied a radio group. */
     restore(): void;
+    /** A chip became the chosen one, or appeared chosen. `chip` is its control: any form of chip says it. */
+    chose(chip: Element): void;
 }
 
 export const CHIP_GROUP_CONTEXT_KEY = Symbol("zabi-chip-group");
@@ -132,6 +134,51 @@ export function scrollLeftToReveal(
 
 /** The first chosen chip in a row: a link, a toggle button or a checked input. */
 export const SELECTED_CHIP_SELECTOR = '[aria-current]:not([aria-current="false"]), [aria-pressed="true"], input:checked';
+
+/** After the last movement a person gave a row, how long it still counts as being scrolled. */
+const SCROLL_REST = 150;
+
+/**
+ * Whether a person is scrolling `row` now: a finger that has moved it and is
+ * still down, or a wheel or a flick whose movement has not come to rest. The
+ * row's own `scroll` events do not say who caused them, so they count only
+ * when they follow a wheel or a finger closely, one after another.
+ */
+export function watchRowScrolling(row: HTMLElement): { active: () => boolean; stop: () => void } {
+    let handAt = -Infinity;
+    let movedAt = -Infinity;
+    let touching = false;
+    let moved = false;
+    const now = () => performance.now();
+    const listeners: [string, () => void][] = [
+        ["wheel", () => (handAt = now())],
+        [
+            "touchstart",
+            () => {
+                touching = true;
+                moved = false;
+            },
+        ],
+        ["touchmove", () => (handAt = now())],
+        ["touchend", () => (touching = false)],
+        ["touchcancel", () => (touching = false)],
+        [
+            "scroll",
+            () => {
+                if (now() - Math.max(handAt, movedAt) > SCROLL_REST) return;
+                movedAt = now();
+                moved = true;
+            },
+        ],
+    ];
+    for (const [type, listener] of listeners) row.addEventListener(type, listener, { passive: true });
+    return {
+        active: () => (touching && moved) || now() - movedAt < SCROLL_REST,
+        stop: () => {
+            for (const [type, listener] of listeners) row.removeEventListener(type, listener);
+        },
+    };
+}
 
 /** The element to bring into view for a selected chip: the label around an input, else the element. */
 export function chipBox(selected: Element): Element {

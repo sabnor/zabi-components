@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { getContext, onMount, tick, type Snippet } from "svelte";
+    import { getContext, onMount, tick, untrack, type Snippet } from "svelte";
     import type { HTMLAnchorAttributes, HTMLButtonAttributes, HTMLInputAttributes } from "svelte/elements";
     import Check from "@lucide/svelte/icons/check";
     import { cn } from "../util/cn.js";
@@ -146,6 +146,14 @@
     }
 
     let input: HTMLInputElement | undefined = $state();
+    /** The link or the button, where the chip is one. */
+    let control: HTMLElement | undefined = $state();
+
+    // A row brings the chip that was just chosen into view, whatever chose it.
+    $effect(() => {
+        const element = input ?? control;
+        if (chosen && element) untrack(() => group?.chose(element));
+    });
 
     /**
      * The input is bound, so a choice made before the page hydrated is kept:
@@ -375,6 +383,7 @@
 {#if isLink}
     <!-- A link that cannot be followed keeps its role and says it is unavailable, as Button's does. -->
     <a
+        bind:this={control}
         href={isDisabled ? undefined : href}
         {target}
         {rel}
@@ -445,6 +454,7 @@
     </label>
 {:else}
     <button
+        bind:this={control}
         type={typeProp === "submit" ? "submit" : "button"}
         {name}
         {value}

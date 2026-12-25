@@ -787,7 +787,7 @@ export interface ChipGroupProps
     disabled?: boolean;
     /** With `layout="row"`: `fade` (default) or `none`. */
     edge?: 'fade' | 'none';
-    /** With `layout="row"`: bring the chosen chip into view on load. Default `true`. */
+    /** With `layout="row"`: bring the chosen chip into view on load and when another is chosen. Default `true`. */
     scrollSelectedIntoView?: boolean;
     /** Help text under the chips, read out with the group. Not for a group inside a group. */
     hint?: string;
