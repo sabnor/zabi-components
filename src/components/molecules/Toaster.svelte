@@ -496,7 +496,11 @@
         children.observe(stack, { childList: true });
         // A named element moves with the page: follow it, once a frame.
         let frame = 0;
-        const onScroll = () => {
+        const onScroll = (event: Event) => {
+            // The stack's own scrolling moves nothing it is placed by, and placing it takes its
+            // scrolling off and on again: in Firefox, where a wheel scrolls over several frames,
+            // that ended each turn of it on the first.
+            if (event.target === stack) return;
             if (frame || stack.childElementCount === 0) return;
             frame = requestAnimationFrame(() => {
                 frame = 0;
