@@ -45,6 +45,35 @@ Whenever token or CSS import API surface changes, include:
 - mapping rule updates (for example dark semantic mapping)
 - migration guidance when compatibility aliases remain temporarily
 
+## [Unreleased]
+
+Additions and fixes for the release after 10.0.0.
+
+### Added
+
+- **`announce(message)`** (`docs/GAPS.md` G38): a message for a screen reader that is not drawn, also while a dialog is
+  open. `{ assertive: true }` asks for it to be read at once. The guide on overlays says when to use it, a Toast or an
+  Alert with `live="always"`. Not yet tried with a screen reader.
+- **CopyButton: `onresult({ copied })`** (`docs/GAPS.md` G37) says whether the copying worked.
+- **Button and IconButton: `unavailableLook="delayed"`** (`docs/GAPS.md` G36) keeps the ordinary look for the first
+  second, so a short wait does not flash grey. Presses are refused from the start.
+- **SortableList: `unavailable` and `controlSize`** (`docs/GAPS.md` G34). `unavailable` holds the whole list while the
+  app saves, and focus stays. `controlSize` sets the size of the handle and the move buttons.
+- **StickyActionBar: `shortScreen={{ maxHeight: "30rem" }}`** (`docs/GAPS.md` G35) lets the bar go on any screen that
+  short, one held upright too.
+- **Heading and Text: `fit={{ keepLineHeight: true }}`** (`docs/GAPS.md` G39) keeps the line height while the text
+  shrinks on one line. The docs say how to refit after a script has added a font.
+
+### Fixed
+
+- **SortableList** (`docs/GAPS.md` G33): the second half of a double tap on a move button no longer undoes the move.
+  Holding Enter on a move button stops at the end of the list; it used to turn and move the row back. A list or a row
+  that is disabled in the middle of a drag cancels the drag. A drag begun while rows are still sliding lands where it
+  is dropped.
+- **Select** (`docs/GAPS.md` G62): an option with the value `""`, such as "None", is a choice like the others and
+  replaces the placeholder, in every `presentation`. Choosing it in the native list now gives the app `""`, where it
+  gave `undefined`. What a `required` Select refuses is as before, and it keeps its placeholder.
+
 ## [10.0.0] - 2026-12-22
 
 10.0.0 removes what 9.2.0 and earlier versions marked deprecated: the older name of each prop that

@@ -6,16 +6,6 @@ This repository is public: name the component and the need, not the app, its cus
 
 ## To do
 
-G33 to G39: found 2026-12-24 when an app on 9.1.0 was tried on the 10.0.0 branch at `1a44793`. None is a fault that has to be fixed before 10.0.0.
-
-- [ ] **G33 SortableList:** ignore a press on a move button for a moment after the order has changed. The rows change places at once, so a second tap in the same spot moves the neighbour and undoes the first move
-- [ ] **G34 SortableList:** let the app hold the whole list from outside and keep focus (`disabled` drops it), and choose the size of the handle and the move buttons, which are 32px with a mouse
-- [ ] **G35 StickyActionBar:** let the app say how short a screen has to be for `shortScreen="scroll"`, and include one held upright. On 320 by 480 upright the bar still covers what is above it. The orientation is there because a keyboard can shrink the page, so decide how to tell the two apart
-- [ ] **G36 Button and IconButton:** let `unavailable` keep the ordinary look for a wait shorter than about a second. A button held after every press now flashes grey each time
-- [ ] **G37 CopyButton:** tell the app how the copying went, so it can show a message that stays when it failed
-- [ ] **G38 Alert:** add a way to have a message read out and not drawn. `live="always"` with `class="sr-only"` works, and still takes a gap in a flex column while it is open. As the last child in a `space-y-*` or `divide-y` box, an empty region adds the space or the line of one more item
-- [ ] **G39 Heading and Text:** keep a fixed line height with `fit`. It shrinks with the text, so a name in a tall row sits at the top of it. Refit as well when a loaded `FontFace` is added by script; a stylesheet's `@font-face` is followed already
-
 G42 to G46: reported 2026-12-24 by two apps on 9.1.0 and read in the 10.0.0 branch at `0acb72d`. For a later release.
 
 - [ ] **G42 Button:** draw an edge on a button that cannot be used when the app sets a width for it, and give the disabled and the loading state an attribute to select on. `--color-action-disabled-border` has a value in both themes and no component reads it
@@ -37,8 +27,9 @@ G42 to G46: reported 2026-12-24 by two apps on 9.1.0 and read in the 10.0.0 bran
 - [ ] **G59 PhotoGrid:** with the text at 200% the plate on a `marked` tile is cut to its first letter and covers half the tile. Measured on 9.1.0.
 - [ ] **G60 Form fields:** a way to leave out the asterisk on required fields, for apps that mark the optional ones instead.
 - [ ] **G61 Theme files:** let an app that never uses `.zabi-theme-scope` leave its rules out. One app's client CSS grew by 7.9 KB gzip, 17%, from 9.1.0-alpha.0 to 9.1.0.
+- [ ] **G63 Toast:** try with a screen reader whether a toast is read out while a dialog is open. Its region lies outside the dialog, which is `aria-modal`; from the code, not tested. `announce` puts its region inside the dialog.
 
-G1 to G16 were reported 2026-12-22 and G17 to G32, G40, G41 and G47 2026-12-24, by apps on 9.1.0. All are under Done.
+G1 to G16 were reported 2026-12-22 and G17 to G41 and G47 2026-12-24 and G62 2026-12-25, by apps on 9.1.0. All are under Done.
 
 ## Done
 
@@ -74,9 +65,17 @@ G1 to G16 were reported 2026-12-22 and G17 to G32, G40, G41 and G47 2026-12-24, 
 - [x] **G30 BottomSheet and Modal:** `swipeToClose={false}` turns off only the swipe down (10.0.0)
 - [x] **G31 AppBar:** `backText` beside the back arrow (10.0.0)
 - [x] **G32 List and ListItem:** `flush`, in line with the text of the page (10.0.0)
+- [x] **G33 SortableList:** a double tap on a move button does not undo the move (after 10.0.0)
+- [x] **G34 SortableList:** `unavailable` holds the list and keeps focus, `controlSize` sets the size of its controls (after 10.0.0)
+- [x] **G35 StickyActionBar:** `shortScreen={{ maxHeight }}`, upright too (after 10.0.0)
+- [x] **G36 Button and IconButton:** `unavailableLook="delayed"` (after 10.0.0)
+- [x] **G37 CopyButton:** `onresult` (after 10.0.0)
+- [x] **G38 `announce(message)`:** read out and not drawn (after 10.0.0)
+- [x] **G39 Heading and Text:** `fit={{ keepLineHeight: true }}` (after 10.0.0)
 - [x] **G40 ConfirmDialog:** `confirmVariant` (10.0.0)
 - [x] **G41 StickyActionBar:** a scroll with the keyboard up does not change the page's height (10.0.0)
 - [x] **G47 ConfirmDialog:** the second tap of a double tap does not confirm (10.0.0)
+- [x] **G62 Select:** the app's own option with an empty value replaces the placeholder (after 10.0.0)
 
 ## Details
 
