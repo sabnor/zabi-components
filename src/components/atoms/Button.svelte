@@ -32,6 +32,9 @@
         ping?: HTMLAnchorAttributes["ping"];
         variant?: ButtonVariant;
         /**
+         * `sm`, `md` and `lg` are 32, 40 and 48px tall; `sm` and `md` are 44px
+         * on a touch screen. For 44px with a mouse too, keep `md` and add
+         * `class="min-h-11"`: the text stays 14px.
          * `xl` is 56px, for a primary action on a phone. `tv` is 96px with a 32px label,
          * for a screen read from a sofa at 1080p; override `--button-height-tv`,
          * `--button-text-tv` and `--button-padding-x-tv` to scale it. Both are Button sizes only.

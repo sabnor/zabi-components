@@ -1,5 +1,7 @@
 <script lang="ts">
+    import Filter from "@lucide/svelte/icons/funnel";
     import Button from "../../../components/atoms/Button.svelte";
+    import IconButton from "../../../components/atoms/IconButton.svelte";
     import Input from "../../../components/atoms/Input.svelte";
     import Select from "../../../components/atoms/Select.svelte";
     import Toggle from "../../../components/atoms/Toggle.svelte";
@@ -7,6 +9,8 @@
     import type { DemoRendererProps } from "./types";
 
     let { exampleIndex }: DemoRendererProps = $props();
+
+    let place = $state("The Crown");
 
     let ready = $state(false);
     let started = $state(0);
@@ -101,6 +105,14 @@
         <Button unavailable={waiting} unavailableLook="delayed" onclick={() => next(400)}>Next question</Button>
         <Button variant="outline" unavailable={waiting} unavailableLook="delayed" onclick={() => next(2500)}>Next, on a slow network</Button>
         <span class="text-sm text-description">Question {question}</span>
+    </div>
+{:else if exampleIndex === 7}
+    <div class="flex w-full items-center gap-2" data-testid="button-demo-tall">
+        <Input class="h-11" aria-label="Place" bind:value={place} />
+        <Button class="min-h-11">Search</Button>
+        <IconButton class="size-11" variant="outline" label="Filter">
+            <Filter size={16} aria-hidden="true" />
+        </IconButton>
     </div>
 {:else}
     <div class="flex flex-wrap items-center gap-2">

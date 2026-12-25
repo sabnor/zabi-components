@@ -123,6 +123,22 @@ each control is a full touch target. Nothing changes with a mouse. `sm` and
 `md` therefore look alike on a phone; use `lg` (48px) for the main action
 there.
 
+For 44px with a mouse too, without the larger text of `lg`, set the height with
+`class`, which wins over the component's own: `min-h-11` on a Button (it still
+grows when its label wraps), `size-11` on an IconButton and `h-11` on an Input
+that stand in a row with it. The text and the padding stay those of `md`. There
+is no size name for it: `md` with this class looks as `md` does on a touch
+screen. The `class` of a Select or a Slider goes on the box around it and does
+not change its height; beside those, use `lg`.
+
+```svelte
+<div class="flex items-center gap-2">
+    <Input class="h-11" aria-label="Place" bind:value={place} />
+    <Button class="min-h-11">Search</Button>
+    <IconButton class="size-11" variant="outline" label="Filter"><Filter size={16} /></IconButton>
+</div>
+```
+
 A few components have sizes of their own, because the shared three do not fit
 them:
 

@@ -98,6 +98,19 @@ export const doc: ComponentDoc = makeDoc({
 
 <Button unavailable={waiting} unavailableLook="delayed" onclick={next}>Next question</Button>`,
         },
+        {
+            title: "44px tall with a mouse too",
+            description:
+                "sm and md are 44px tall on a touch screen only. class=\"min-h-11\" sets that height for a mouse as well and keeps the text of md; size-11 does it for an IconButton and h-11 for an Input in the same row.",
+            demoId: demoId("Button", "tall"),
+            code: `<div class="flex items-center gap-2">
+  <Input class="h-11" aria-label="Place" bind:value={place} />
+  <Button class="min-h-11">Search</Button>
+  <IconButton class="size-11" variant="outline" label="Filter">
+    <Filter size={16} aria-hidden="true" />
+  </IconButton>
+</div>`,
+        },
     ],
     variantsStates: ["primary", "secondary", "outline", "ghost", "link", "danger", "accent", "disabled", "unavailable"],
     props,

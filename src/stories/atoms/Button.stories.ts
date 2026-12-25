@@ -77,6 +77,14 @@ export const Unavailable: Story = {
     }
 };
 
+/** `sm` and `md` are 44px tall on a touch screen; `min-h-11` makes this one so with a mouse too. */
+export const TallWithAMouse: Story = {
+    args: {
+        class: 'min-h-11',
+        text: 'Button'
+    }
+};
+
 /** Turn `unavailable` on in the controls: it refuses a press at once and is grey after a second. */
 export const UnavailableAfterASecond: Story = {
     args: {

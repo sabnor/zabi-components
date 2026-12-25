@@ -23,7 +23,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "md",
                         description:
-                            "sm, md, lg, xl or tv: 32, 40, 48, 56 or 96px tall (xl and tv are Button only; tv is for TV screens, tune it with --button-height-tv, --button-text-tv and --button-padding-x-tv). On a touch screen sm and md are 44px tall, so a row of controls still lines up. Use lg or xl for the main action on a phone.",
+                            "sm, md, lg, xl or tv: 32, 40, 48, 56 or 96px tall (xl and tv are Button only; tv is for TV screens, tune it with --button-height-tv, --button-text-tv and --button-padding-x-tv). On a touch screen sm and md are 44px tall, so a row of controls still lines up; class=\"min-h-11\" makes them 44px with a mouse too, with the text of md. Use lg or xl for the main action on a phone.",
                     },
                     {
                         name: "disabled",
@@ -179,7 +179,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "md",
                         description:
-                            "Icon button size: xs (24px), sm (32px), md (40px) or lg (48px). On a touch screen sm and md are 44 by 44px. xs stays 24px on every pointer: it is for dense pointer-first layouts, so use sm or larger where the primary input is touch",
+                            "Icon button size: xs (24px), sm (32px), md (40px) or lg (48px). On a touch screen sm and md are 44 by 44px; class=\"size-11\" makes them so with a mouse too. xs stays 24px on every pointer: it is for dense pointer-first layouts, so use sm or larger where the primary input is touch",
                     },
                     {
                         name: "tone",

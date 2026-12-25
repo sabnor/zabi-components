@@ -40,6 +40,8 @@
          * `xs` is a 24px box for dense, pointer-first layouts (card headers,
          * table rows). That is the WCAG 2.2 minimum target size and no more:
          * where the primary input is touch, use `sm` or larger.
+         * `sm` and `md` are 44px on a touch screen; `class="size-11"` makes
+         * the box 44px with a mouse too, beside a Button with `min-h-11`.
          */
         size?: IconButtonSize;
         /**
