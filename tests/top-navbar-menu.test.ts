@@ -229,7 +229,7 @@ describe("TopNavbar collapseAt", () => {
         render(TopNavbar, { props: { brand: "Zabi", items } });
         const { holder, row } = rowAndMenu();
         expect(holder).toContain("md:hidden");
-        expect(row).toEqual(expect.arrayContaining(["hidden", "md:grid"]));
+        expect(row).toEqual(expect.arrayContaining(["hidden", "md:block"]));
     });
 
     it.each([
@@ -247,7 +247,7 @@ describe("TopNavbar collapseAt", () => {
         const { holder, row } = rowAndMenu();
         expect(holder).toContain(`${collapseAt}:hidden`);
         expect(holder).not.toContain("md:hidden");
-        expect(row).toEqual(expect.arrayContaining(["hidden", `${collapseAt}:grid`]));
+        expect(row).toEqual(expect.arrayContaining(["hidden", `${collapseAt}:block`]));
         expect(matchMedia).toHaveBeenCalledWith(query);
     });
 
