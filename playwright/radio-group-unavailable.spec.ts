@@ -189,3 +189,27 @@ test.describe("one Tab stop, in and out both ways", () => {
         expect(wrong).toEqual([]);
     });
 });
+
+test.describe("on a touch screen", () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+    test("the lifted radio of an unavailable option stays under a later bar, and over its own text", async ({ page }) => {
+        await gotoHydrated(page, LAB);
+        const radio = page.getByTestId("list").getByRole("radio", { name: "Courier" });
+        await radio.scrollIntoViewIfNeeded();
+        const read = await radio.evaluate((input) => {
+            const area = input.getBoundingClientRect();
+            const x = area.left + area.width / 2;
+            const y = area.top + area.height / 2;
+            // 2px inside the end of the 44px area: over the label.
+            const overText = document.elementFromPoint(area.right - 2, y) === input;
+            const bar = document.createElement("div");
+            bar.style.cssText = `position: fixed; inset-inline: 0; top: ${area.top}px; height: ${area.height}px; z-index: 1`;
+            document.body.append(bar);
+            const barOnTop = document.elementFromPoint(x, y) === bar;
+            bar.remove();
+            return { size: Math.round(area.width), overText, barOnTop };
+        });
+        expect(read).toEqual({ size: 44, overText: true, barOnTop: true });
+    });
+});

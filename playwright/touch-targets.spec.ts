@@ -391,23 +391,30 @@ test.describe("touch targets on a coarse pointer", () => {
 
     test("a hover style does not stay on after a tap", async ({ page }) => {
         await openPage(page, "Button");
+        // The first frame of a transition still has the colour of rest.
+        await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });
         const samples = ["Primary", "Secondary", "Outline", "Ghost", "Delete"];
         for (const label of samples) {
             const button = page.locator(PREVIEWS).getByRole("button", { name: label, exact: true }).first();
             await button.scrollIntoViewIfNeeded();
-            const look = () =>
+            const read = () =>
                 button.evaluate((element) => {
                     const style = getComputedStyle(element);
-                    return `${style.backgroundColor} ${style.borderColor} ${style.color}`;
+                    return {
+                        hover: element.matches(":hover"),
+                        active: element.matches(":active"),
+                        look: `${style.backgroundColor} ${style.borderColor} ${style.color}`,
+                    };
                 });
-            const rest = await look();
+            const rest = await read();
+            expect(rest.hover, label).toBe(false);
             await button.tap();
-            // The browser leaves `:hover` on the tapped element; no rule may act on it here.
+            // The browser leaves `:hover` on the tapped element; no rule may act on it here. Chromium
+            // sets it for good some 150ms after the tap, so the hover and the look are one reading: a
+            // look read before that is the look of rest whatever the rules say.
             await expect(async () => {
-                expect(await button.evaluate((element) => element.matches(":active"))).toBe(false);
-                expect(await look()).toBe(rest);
+                expect(await read(), label).toEqual({ hover: true, active: false, look: rest.look });
             }).toPass({ timeout: 5_000 });
-            expect(await button.evaluate((element) => element.matches(":hover")), label).toBe(true);
         }
     });
 

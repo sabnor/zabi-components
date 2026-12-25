@@ -67,7 +67,8 @@
         /**
          * Where the links move from the phone menu into the bar: at this
          * breakpoint and wider they sit in the row. Raise it when the row has
-         * more items than fit at 768px.
+         * more items than fit at 768px. A wide font, such as Inter, fits
+         * fewer: try it with your own.
          */
         collapseAt?: TopNavbarCollapseAt;
         /**
@@ -466,7 +467,7 @@
                 </div>
 
                 <div class={collapse.row}>
-                    <div class="ml-10 flex items-center space-x-4">
+                    <div class="ms-10 flex items-center space-x-4">
                         {#if nav}
                             {@render nav()}
                         {:else if items.length > 0}
@@ -476,7 +477,7 @@
                 </div>
 
                 <div class={collapse.row}>
-                    <div class="ml-4 flex items-center space-x-4">
+                    <div class="ms-4 flex items-center space-x-4">
                         {@render actions?.()}
                         {#if showThemeToggle}
                             <ThemeToggle modes={themeModes} storageKey={themeStorageKey} labels={themeLabels} />
