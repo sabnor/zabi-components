@@ -327,6 +327,7 @@
         if (!stack) return;
         // Taking the height off puts a stack that scrolls back at its start.
         const scrolledTo = stack.style.overflowY === "auto" ? stack.scrollTop : null;
+        const cutShort = scrolledTo !== null && scrolledTo >= stack.scrollHeight - stack.clientHeight - 1;
         stack.style.removeProperty("--toaster-overlay-inset");
         stack.style.top = "";
         stack.style.bottom = "";
@@ -401,8 +402,9 @@
             // in, and scrolls the stack back by as much: no reader did that.
             const slack = isWebKit() ? 2 + padding : 2;
             const atEnd = scrolledTo !== null && scrolledTo >= endAt - slack;
-            stack.scrollTop = scrolledTo === null || atEnd ? stack.scrollHeight : scrolledTo;
+            stack.scrollTop = scrolledTo === null || atEnd ? stack.scrollHeight : keptPlace(scrolledTo, cutShort);
             endAt = endOf(stack);
+            readFrom(stack);
         }
     }
 
@@ -422,6 +424,26 @@
         const last = stack.lastElementChild as HTMLElement;
         const padding = parseFloat(getComputedStyle(stack).paddingBottom) || 0;
         return last.offsetTop + last.offsetHeight + padding - stack.clientHeight;
+    }
+
+    /**
+     * WebKit has no scroll anchoring: when a toast above the ones being read leaves, they would
+     * move up by its height. Where the stack was scrolled to, and where the toasts from there on were.
+     */
+    let reading: { from: number; toasts: [HTMLElement, number][] } | undefined;
+
+    function readFrom(stack: HTMLElement): void {
+        if (!isWebKit()) return;
+        const from = stack.scrollTop;
+        const shown = ([...stack.children] as HTMLElement[]).filter((toast) => toast.offsetTop + toast.offsetHeight > from);
+        reading = { from, toasts: shown.map((toast) => [toast, toast.offsetTop]) };
+    }
+
+    /** `scrolledTo`, moved as far as the first toast in view has. `cutShort`: the stack has grown too short for where it was. */
+    function keptPlace(scrolledTo: number, cutShort: boolean): number {
+        const first = reading?.toasts.find(([toast]) => toast.isConnected);
+        if (!reading || !first) return scrolledTo;
+        return (cutShort ? reading.from : scrolledTo) + first[0].offsetTop - first[1];
     }
 
     /** How many toasts were shown at the last layout: a new one is scrolled to. */
@@ -449,8 +471,13 @@
             event.preventDefault();
             stack.scrollTop += event.deltaY;
         };
+        const onScrolled = () => readFrom(stack);
         stack.addEventListener("wheel", onWheel, { passive: false });
-        return () => stack.removeEventListener("wheel", onWheel);
+        stack.addEventListener("scroll", onScrolled, { passive: true });
+        return () => {
+            stack.removeEventListener("wheel", onWheel);
+            stack.removeEventListener("scroll", onScrolled);
+        };
     });
 
     $effect(() => {
