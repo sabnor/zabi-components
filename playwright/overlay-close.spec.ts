@@ -108,6 +108,8 @@ test("Escape in the question goes back to the sheet, with focus in it", async ({
     await sheet(page).locator("textarea").fill("Milk");
     await page.keyboard.press("Escape");
     await expect(question(page)).toBeVisible();
+    // Focus moves in just after it shows, and Escape goes to where focus is.
+    await expect(question(page).locator(":focus")).toHaveCount(1);
     await page.keyboard.press("Escape");
     await expect(question(page)).toHaveCount(0);
     await expect(sheet(page)).toBeVisible();

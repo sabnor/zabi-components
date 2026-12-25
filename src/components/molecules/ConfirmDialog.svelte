@@ -7,6 +7,7 @@
     import Button from "../atoms/Button.svelte";
     import Modal from "./Modal.svelte";
     import { cn } from "../util/cn.js";
+    import { watchSecondPress } from "../util/double-press.js";
     import { generateId } from "../util/ssr-safe.js";
     import type { ReturnFocusTarget } from "../util/focus-utils.js";
     import type {
@@ -161,6 +162,22 @@
         oncancel?.({ reason });
     }
 
+    /**
+     * On a phone the confirm button can land where the opener was, and while
+     * the sheet slides up the backdrop is there: the second tap of a double
+     * tap would confirm, or close the question again. That one is ignored.
+     */
+    let isSecondPress: (() => boolean) | undefined;
+    $effect(() => {
+        if (open) isSecondPress = watchSecondPress();
+    });
+
+    function onConfirmClick(event: MouseEvent) {
+        // A key, a script and a screen reader send a click with `detail` 0.
+        if (event.detail > 0 && isSecondPress?.()) return;
+        return confirm();
+    }
+
     async function confirm() {
         if (busy) return;
         // A synchronous throw is the caller's bug: it propagates, and the
@@ -241,6 +258,7 @@
     {portal}
     {returnFocus}
     dismissible={!busy}
+    onbeforeclose={({ reason }) => !(reason === "backdrop" && isSecondPress?.())}
     onclose={({ reason }) => {
         // `swipe` is the sheet presentation of Modal, which this dialog never uses.
         if (reason !== "swipe") oncancel?.({ reason });
@@ -286,7 +304,7 @@
         <Button
             variant={confirmVariant ?? (variant === "danger" ? "danger" : "primary")}
             loading={busy}
-            onclick={confirm}
+            onclick={onConfirmClick}
             data-confirm-dialog-confirm=""
         >
             {confirmLabel}
