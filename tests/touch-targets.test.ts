@@ -142,7 +142,10 @@ describe("data-touch-targets", () => {
         const branches: string[] = [];
         css.walkAtRules("custom-variant", (rule) => {
             if (rule.params !== "pointer-coarse") return;
-            rule.each((node) => {
+            // Inside one `& { }`, media query first: see the comment in app.css.
+            const wrapper = rule.nodes?.find((node) => node.type === "rule");
+            expect(wrapper?.type === "rule" && wrapper.selector).toBe("&");
+            (wrapper as postcss.Rule).each((node) => {
                 if (node.type === "atrule") branches.push(`@${node.name} ${node.params}`);
                 if (node.type === "rule") branches.push(node.selector);
             });

@@ -9,13 +9,21 @@
  * no specificity: a rule wins and loses as it does on a touch screen. The
  * <style> blocks in the components that ask for a coarse pointer themselves
  * repeat the selector (tests/touch-targets.test.ts holds them to it).
+ *
+ * The outer `& { }` is there for an app's `not-pointer-coarse:` classes.
+ * Tailwind cannot negate a variant with two branches side by side and drops
+ * such a class without a word; inside one block it negates the first branch,
+ * the media query, so the class is what it is without this theme. Keep the
+ * media query first (tests/theme-output.test.js).
  */
 @custom-variant pointer-coarse {
-    @media (pointer: coarse) {
-        @slot;
-    }
-    &:where([data-touch-targets="always"], [data-touch-targets="always"] *) {
-        @slot;
+    & {
+        @media (pointer: coarse) {
+            @slot;
+        }
+        &:where([data-touch-targets="always"], [data-touch-targets="always"] *) {
+            @slot;
+        }
     }
 }
 

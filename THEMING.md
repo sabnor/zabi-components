@@ -1831,7 +1831,17 @@ server's markup and without JavaScript, with `theme`, `theme-only`,
 - **Your own `pointer-coarse:` classes follow it too** when your Tailwind build
   imports a theme file: the theme adds the attribute to that variant. For a
   class that is about the finger and not about size, write
-  `[@media(pointer:coarse)]:` instead.
+  `[@media(pointer:coarse)]:` instead. `not-pointer-coarse:` keeps asking for
+  the real pointer, so with a mouse it applies under the setting as well. Put
+  a pseudo-element after the variant: `pointer-coarse:before:` follows the
+  setting, `before:pointer-coarse:` does not.
+- **An app with its own `@custom-variant pointer-coarse`.** Declared before the
+  theme import it is replaced by the theme's. Declared after, it wins, and the
+  library's classes no longer follow the setting unless it has the same second
+  branch.
+- **There is no way to switch it off inside a marked part.** `always` is the
+  only value; any other value on an element inside is ignored and its controls
+  stay 44px. Put the attribute on the parts that need it instead of on `<html>`.
 
 For one control only, use `class` instead: `min-h-11` on a Button, `size-11` on
 an IconButton.

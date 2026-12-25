@@ -1118,6 +1118,23 @@ test('data-touch-targets: every pointer-coarse class has a second branch with th
   }
 });
 
+test('data-touch-targets: an app\'s not-pointer-coarse: classes compile as they do without the theme, in the same place', async () => {
+  const classes = '@source inline("not-pointer-coarse:p-2 sm:p-3 hover:not-pointer-coarse:p-5 sm:not-pointer-coarse:p-6");';
+  // Without `&:not(*)`, which matches nothing: Tailwind's negation of the wrapper around the two branches.
+  const rules = (css) => {
+    const found = [];
+    postcss.parse(css).walkRules((rule) => {
+      if (!/^\.(not-pointer|sm\\:p-3$|hover\\:not-|sm\\:not-)/.test(rule.selector)) return;
+      rule.walkRules('&:not(*)', (dead) => void dead.remove());
+      found.push(rule.toString().replace(/\s+/g, ' ').replace(/, 0\.25rem/g, ''));
+    });
+    return found;
+  };
+  const plain = rules(await appBuild([TAILWIND, classes]));
+  assert.equal(plain.length, 4);
+  assert.deepEqual(rules(await appBuild([TAILWIND, ...CORE, classes])), plain);
+});
+
 /**
  * The sizes in docs/theme-imports.md, "What it saves": each row is built here,
  * minified as a production build is, and has to be within 5% of the figure
