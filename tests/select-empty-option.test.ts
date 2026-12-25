@@ -82,9 +82,31 @@ describe('Select with an option whose value is ""', () => {
         expect(shown(container).hasAttribute("lang")).toBe(false);
     });
 
-    it("required: first in the list it is still missing to the browser", () => {
-        const { container } = render(Select, { ...base, value: "", required: true });
-        expect(nativeOf(container).validity.valueMissing).toBe(true);
+    it.each([true, false])("required answers as in 10.0.0, with it first: %j", (first) => {
+        const list = first ? options : [...options.slice(1), options[0]];
+        for (const presentation of ["popover", "native"]) {
+            for (const [value, missing, text] of [["", false, "Ingen"], [undefined, true, "Pick"]] as const) {
+                const { container } = render(Select, { ...base, options: list, presentation, value, required: true } as never);
+                const native = nativeOf(container);
+                expect(native.validity.valueMissing, `${presentation} ${value}`).toBe(missing);
+                expect(native.selectedOptions[0].text.trim()).toBe(text);
+                if (presentation === "popover") expect(shown(container).textContent!.trim()).toBe(text);
+                cleanup();
+            }
+        }
+    });
+
+    it("a disabled one leaves the placeholder in its place", () => {
+        const list = [{ value: "", label: "Choose", disabled: true }, ...options.slice(1)];
+        for (const value of ["", undefined]) {
+            const { container } = render(Select, { ...base, options: list, value });
+            expect(listed(container)).toEqual(["Pick", "Choose", "Alpha", "Three"]);
+            expect(shown(container).textContent!.trim()).toBe("Pick");
+            expect(shown(container).className).toContain("text-input-placeholder");
+            cleanup();
+        }
+        const { container } = render(Select, { ...base, options: list });
+        expect(nativeOf(container).selectedOptions[0].text.trim()).toBe("Pick");
     });
 
     it.each([

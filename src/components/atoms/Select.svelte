@@ -56,8 +56,9 @@
          * The choices. One with the value `""`, such as "None", is a choice
          * like the others: it takes the place of the placeholder, is shown
          * while `value` is `""`, `undefined` or `null`, and gives `""` when it
-         * is chosen. To the browser it is still empty: first in the list, it
-         * does not satisfy `required`.
+         * is chosen. With `required` the placeholder stays, for `undefined`
+         * and `null`, which the browser refuses; the value `""` is that option
+         * and is accepted. A disabled one never replaces the placeholder.
          */
         options?: Array<{
             value: string | number;
@@ -258,8 +259,17 @@
         return String(a) === String(b);
     }
 
-    /** The app's own option for "nothing", such as "None". With one, no value (`undefined`, `null`, `""`) is that choice, as in a native select. */
-    const emptyOption = $derived(options.find((option) => option.value === ""));
+    /**
+     * The app's own option for "nothing", such as "None": it takes the place
+     * of the placeholder, and no value (`undefined`, `null`) is that choice.
+     * Not a disabled one, which nobody can choose and a form does not send.
+     * And not with `required`: the browser accepts an empty option only when
+     * another empty one is before it, so without the placeholder it would
+     * give other answers.
+     */
+    const emptyOption = $derived(
+        requiredState.enforced ? undefined : options.find((option) => option.value === "" && !option.disabled),
+    );
 
     /** Whether an option with this value is the one the Select shows as chosen. */
     const isChosen = (optionValue: string | number) => isSameValue(value ?? emptyOption?.value, optionValue);
@@ -267,7 +277,7 @@
     const selectedOption = $derived.by(() => options.find((opt) => isChosen(opt.value)));
 
     /** Nothing is chosen, and no option of the app's says so. */
-    const showsPlaceholder = $derived(isEmpty() && !selectedOption?.label);
+    const showsPlaceholder = $derived(isEmpty() && (!selectedOption?.label || selectedOption.disabled === true));
 
     const nativeClasses = $derived.by(() => {
         const sizeStyles = sizeClass();
@@ -615,7 +625,7 @@
                     {#if isLoading}
                         {text.loading}
                     {:else}
-                        {selectedOption?.label || text.placeholder}
+                        {(!showsPlaceholder && selectedOption?.label) || text.placeholder}
                     {/if}
                 </span>
                 <ChevronDown

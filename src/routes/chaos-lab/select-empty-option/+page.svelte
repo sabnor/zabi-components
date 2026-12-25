@@ -37,6 +37,14 @@
         <div data-testid="without">
             <Select label="without" name="without" options={options.slice(1)} />
         </div>
+        <!-- With `required`, and with one that is disabled. -->
+        {#each [{ id: "first", list: options }, { id: "later", list: last }] as { id, list } (id)}
+            <div data-testid="{id}-empty"><Select label="{id} empty" name="{id}-empty" required options={list} value="" /></div>
+            <div data-testid="{id}-none"><Select label="{id} none" name="{id}-none" required options={list} /></div>
+        {/each}
+        <div data-testid="disabled">
+            <Select label="disabled" name="disabled" options={[{ value: "", label: "Choose", disabled: true }, ...options.slice(1)]} />
+        </div>
         <button type="reset">Reset</button>
         <button type="button" onclick={() => (late = last)}>Load options</button>
     </form>

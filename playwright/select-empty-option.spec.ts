@@ -70,12 +70,16 @@ test("chosen before the scripts arrive, it is the value", async ({ page }) => {
     await expect(page.getByTestId("log")).toHaveText('sheet=""');
 });
 
-test("required is the browser's rule: an empty option that is the first is missing, a later one is an answer", async ({ page }) => {
+test("required, and a disabled empty option, answer and are sent as in 10.0.0", async ({ page }) => {
     await gotoHydrated(page, LAB);
-    const missing = (id: string) =>
-        native(page, id).evaluate((node: HTMLSelectElement) => {
-            node.required = true;
-            return node.validity.valueMissing;
-        });
-    expect([await missing("popover"), await missing("last"), await missing("without")]).toEqual([true, false, true]);
+    const missing = (id: string) => native(page, id).evaluate((node: HTMLSelectElement) => node.validity.valueMissing);
+    for (const id of ["first", "later"]) {
+        expect(await missing(`${id}-empty`), id).toBe(false);
+        await expect(trigger(page, `${id}-empty`)).toHaveText("None");
+        expect(await missing(`${id}-none`), id).toBe(true);
+        await expect(trigger(page, `${id}-none`)).toHaveText("Select an option");
+    }
+    await expect(trigger(page, "disabled")).toHaveText("Select an option");
+    // Sent, all of them: a disabled option that is chosen would leave its field out.
+    expect(await sent(page)).toMatchObject({ "first-empty": "", "first-none": "", "later-empty": "", "later-none": "", disabled: "" });
 });
