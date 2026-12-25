@@ -164,3 +164,18 @@ test("under a finger the row waits until it lifts", async ({ browser }) => {
     await expect.poll(() => room(page, "Links", "Area 24")).toBeGreaterThanOrEqual(3);
     await context.close();
 });
+
+test("a chip that was taken out while chosen, and is put back chosen after another choice, is a new choice", async ({ page }) => {
+    await set(page, "Area 24");
+    await settled(page, "Shorter");
+    const toggle = page.getByRole("button", { name: "Take out or put back Area 24" });
+    await toggle.click();
+    await set(page, "Area 1");
+    await settled(page, "Shorter");
+    // Chosen while it is out, so it comes back chosen.
+    await set(page, "Area 24");
+    expect(await settled(page, "Shorter")).toBe(0);
+    await toggle.click();
+    await settled(page, "Shorter");
+    expect(await room(page, "Shorter", "Area 24")).toBeGreaterThanOrEqual(3);
+});

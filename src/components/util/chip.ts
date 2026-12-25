@@ -43,6 +43,8 @@ export interface ChipGroupContext {
     restore(): void;
     /** A chip was chosen or not when it appeared, or has changed since. Every form of chip says it. */
     choice(change: ChipChoice): void;
+    /** The chip with this control is taken out of the page. */
+    gone(chip: Element): void;
 }
 
 export const CHIP_GROUP_CONTEXT_KEY = Symbol("zabi-chip-group");

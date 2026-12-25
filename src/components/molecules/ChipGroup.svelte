@@ -177,6 +177,10 @@
             if (parent) parent.choice({ ...change, key: `${label} ${change.key}` });
             else takeChoice(change);
         },
+        gone(chip) {
+            if (parent) parent.gone(chip);
+            else forgetChoice(chip);
+        },
     });
 
     const labelId = generateId("chip-group-label");
@@ -276,8 +280,8 @@
     let justChosen: Element[] = [];
     /** A finger is on the row: the choice is followed when it lifts. */
     let waiting = false;
-    /** What is chosen, by key: a chip drawn again with the same choice is no new choice. */
-    const chosenKeys = new Set<string>();
+    /** The chosen chips by key: one drawn again with the same choice is no new choice. */
+    const chosenKeys = new Map<string, Element>();
 
     /** Whether the row has appeared: until then `onMount` places it, at once. */
     let revealed = false;
@@ -285,7 +289,7 @@
     /** Several can be chosen in one update, and only one of them can be followed: the first in the row. */
     function takeChoice({ chip, key, chosen, appeared }: ChipChoice) {
         const known = chosenKeys.has(key);
-        if (chosen) chosenKeys.add(key);
+        if (chosen) chosenKeys.set(key, chip);
         else chosenKeys.delete(key);
         if (!chosen || (appeared && known)) return;
         if (!revealed || !scrolls || !scrollSelectedIntoView) return;
@@ -295,6 +299,16 @@
             justChosen = [];
         }
         if (justChosen.push(chip) === 1) queueMicrotask(followChosen);
+    }
+
+    /**
+     * A chip that goes takes its choice with it, but at the end of the update:
+     * one drawn again in the same update has taken its place by then.
+     */
+    function forgetChoice(chip: Element) {
+        queueMicrotask(() => {
+            for (const [key, owner] of chosenKeys) if (owner === chip) chosenKeys.delete(key);
+        });
     }
 
     function handleLift(moved: boolean) {

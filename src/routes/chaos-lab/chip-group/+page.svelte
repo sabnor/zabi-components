@@ -11,6 +11,8 @@
     let still = $state("Area 1");
 
     let round = $state(0);
+    let last = $state(true);
+    const shown = $derived(last ? names : names.slice(0, -1));
 
     function choose(name: string) {
         link = name;
@@ -47,6 +49,10 @@
     </div>
     <button type="button" onclick={() => (round += 1)}>Draw again</button>
     <button type="button" onclick={() => ((round += 1), (link = "Area 24"))}>Draw again with Area 24</button>
+    <button type="button" onclick={() => (last = !last)}>Take out or put back Area 24</button>
+    <ChipGroup label="Shorter" layout="row">
+        {#each shown as name (name)}<Chip selected={link === name}>{name}</Chip>{/each}
+    </ChipGroup>
     <ChipGroup label="Drawn again" layout="row">{#key round}{@render links(link)}{/key}</ChipGroup>
     <ChipGroup label="Links" layout="row">{@render links(link)}</ChipGroup>
     <div dir="rtl"><ChipGroup label="Right to left" layout="row">{@render links(link)}</ChipGroup></div>

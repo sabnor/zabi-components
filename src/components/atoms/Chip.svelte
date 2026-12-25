@@ -161,6 +161,12 @@
         });
         appeared = false;
     });
+    $effect(() => {
+        const chip = input ?? control;
+        return () => {
+            if (chip) group?.gone(chip);
+        };
+    });
 
     /**
      * The input is bound, so a choice made before the page hydrated is kept:
