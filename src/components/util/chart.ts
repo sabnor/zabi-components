@@ -31,6 +31,11 @@ export interface ChartDatum {
     color?: ChartColor;
     /** `BarChart` only: a second value for the same bar (a target, a budget, last period), drawn as a mark across it. */
     compare?: number;
+    /**
+     * `BarChart` only: how much of `value` is an estimate. It is a part of `value`, not on top of it: 18 with 5 estimated
+     * is 13 measured, in a bar to 18. A value below zero has an estimate below zero.
+     */
+    estimated?: number;
 }
 
 /** A value with a name: a reference line of a `LineChart`, or the `baseline` the bars of a `BarChart` start at. */
@@ -301,6 +306,21 @@ export function linePath(points: Array<{ x: number; y: number } | null>): string
         pen = true;
     }
     return path;
+}
+
+/**
+ * Where the measured part of a bar ends when `estimated` of its `value` is an
+ * estimate; `undefined` for a bar with no estimate in it. The bar runs from
+ * `origin` to `value`, and the measured value is what is left without the
+ * estimate. Where that is not on the bar (nothing but the estimate brought it
+ * past the origin, or the estimate runs against it) no length of the bar is
+ * measured, and it ends where the bar starts.
+ */
+export function measuredEnd(value: number, estimated: number | undefined, origin: number): number | undefined {
+    if (!isValue(value) || !isValue(estimated) || estimated === 0) return undefined;
+    const measured = value - estimated;
+    const on = value > origin ? measured > origin && measured < value : measured < origin && measured > value;
+    return on ? measured : origin;
 }
 
 /** An upright bar from `from` to `to` (y), rounded at the `to` end and square where it stands on the zero line. */

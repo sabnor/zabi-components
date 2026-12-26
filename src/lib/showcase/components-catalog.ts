@@ -12116,10 +12116,10 @@ pushToast({
                 props: [
                     {
                         name: "data",
-                        type: "{ label: string; value: number; color?: ChartColor; compare?: number }[]",
+                        type: "{ label: string; value: number; color?: ChartColor; compare?: number; estimated?: number }[]",
                         required: true,
                         description:
-                            "The bars, in order. compare is a second value for the same bar (a budget, a target, last period): a mark across the bar, a key that says what the mark is, and a column of the data table.",
+                            "The bars, in order. compare is a second value for the same bar (a budget, a target, last period): a mark across the bar, a key that says what the mark is, and a column of the data table. estimated is how much of value is an estimate, a part of it and not on top: 18 with 5 estimated is 13 measured in a bar to 18. The end of the bar is striped for that length, the key names the stripes, and the number is in the tooltip and a column of the data table. A value below zero takes an estimate below zero. With a baseline, a bar that only its estimate brought past the baseline is striped whole, and so is one that would be longer without it.",
                     },
                     {
                         name: "orientation",
@@ -12144,6 +12144,14 @@ pushToast({
                         defaultValue: "\"Comparison\"",
                         description:
                             "What the second value of a bar is (\"Budget\", \"Last month\"): the heading of its table column and the word in the key. Without it, the common word chartCompare from ZabiStringsProvider.",
+                    },
+                    {
+                        name: "estimatedTitle",
+                        type: "string",
+                        required: false,
+                        defaultValue: "\"Estimated part\"",
+                        description:
+                            "What the estimated part of a bar is called (\"Forecast\"): the heading of its table column and the words in the key. Without it, the common word chartEstimated from ZabiStringsProvider.",
                     },
                     {
                         name: "color",
@@ -12272,6 +12280,11 @@ pushToast({
                         title: "Up and down from a baseline",
                         description: "The same props on upright bars: a bar stands on the baseline for more and hangs from it for less, the baseline is named in the key, and the mark is the goal",
                         code: "<BarChart\n    label=\"Poäng mot snittet\"\n    categoryTitle=\"Runda\"\n    valueTitle=\"Poäng\"\n    compareTitle=\"Mål\"\n    baseline={{ value: 6, label: 'Snitt' }}\n    data={[\n        { label: 'R1', value: 7, compare: 8 },\n        { label: 'R2', value: 9, compare: 8 },\n        { label: 'R3', value: 4, compare: 6 },\n        { label: 'R4', value: 8, compare: 7 },\n    ]}\n/>",
+                    },
+                    {
+                        title: "With an estimated part",
+                        description: "Wednesday is half over and the days after it are a forecast: estimated is how much of the value is not measured yet, and that part of the bar is striped. The key names it and the data table has a column for it",
+                        code: "<BarChart\n    label=\"Sålda biljetter per dag\"\n    categoryTitle=\"Dag\"\n    valueTitle=\"Biljetter\"\n    estimatedTitle=\"Varav prognos\"\n    data={[\n        { label: 'Mån', value: 12 },\n        { label: 'Tis', value: 18 },\n        { label: 'Ons', value: 15, estimated: 6 },\n        { label: 'Tors', value: 22, estimated: 22 },\n        { label: 'Fre', value: 19, estimated: 19 },\n    ]}\n    showTable\n/>",
                     },
                 ],
             },

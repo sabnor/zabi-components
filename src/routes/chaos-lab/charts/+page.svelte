@@ -5,7 +5,7 @@
     /**
      * The charts for playwright/charts-additions.spec.ts: what 10.0 added to
      * LineChart (a reference line, a dashed series, a text on a point) and to
-     * BarChart (lying bars, a baseline, a second value), each at the width of
+     * BarChart (lying bars, a baseline, a second value, an estimated part), each at the width of
      * the page and once more in a right-to-left block.
      */
     const months = ["Mar", "Apr", "Maj", "Jun", "Jul"];
@@ -18,6 +18,19 @@
         { label: "Resor till och från jobbet, med buss och tåg och ibland taxi hem på natten", value: 86, compare: 95 },
         { label: "Nöjen", value: 100, compare: 120 },
         { label: "El och värme", value: 93, compare: 90 },
+    ];
+    const tickets = [
+        { label: "Mån", value: 12 },
+        { label: "Tis", value: 18, estimated: 6 },
+        { label: "Ons", value: 15, estimated: 15, color: "accent" },
+        { label: "Tors", value: -8, estimated: -4, color: "success" },
+    ];
+    /** Past the budget by measure and estimate, by the estimate alone, and under it. */
+    const forecast = [
+        { label: "Mat och hushåll", value: 130, estimated: 10, compare: 104 },
+        { label: "Nöjen", value: 120, estimated: 40 },
+        { label: "El och värme", value: 80, estimated: 30, compare: 90 },
+        { label: "Resor", value: 86, compare: 95 },
     ];
 </script>
 
@@ -151,6 +164,40 @@
             series={[cash[0]]}
             references={[{ value: 50000, label: "Golv" }]}
             annotations={[{ index: 4, label: "Sista dagen i prognosen" }]}
+            locale="sv"
+        />
+    </section>
+
+    <!-- Bars with an estimated part: some, all and none of the bar, over and under zero, and from a baseline. -->
+    <section data-lab="bar-estimate">
+        <BarChart
+            label="Sålda biljetter"
+            estimatedTitle="Varav prognos"
+            data={tickets}
+            locale="sv"
+        />
+    </section>
+
+    <section data-lab="bar-estimate-lying">
+        <BarChart
+            orientation="horizontal"
+            label="Utfall mot budget, med prognos"
+            estimatedTitle="Varav prognos"
+            compareTitle="Förra månaden"
+            baseline={{ value: 100, label: "Budget" }}
+            data={forecast}
+            locale="sv"
+        />
+    </section>
+
+    <section data-lab="bar-estimate-rtl" dir="rtl">
+        <BarChart
+            orientation="horizontal"
+            label="Utfall mot budget, med prognos"
+            estimatedTitle="Varav prognos"
+            compareTitle="Förra månaden"
+            baseline={{ value: 100, label: "Budget" }}
+            data={forecast}
             locale="sv"
         />
     </section>

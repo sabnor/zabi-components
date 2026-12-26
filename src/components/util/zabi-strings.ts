@@ -105,6 +105,8 @@ export interface ZabiCommonStrings {
     chartNote: string;
     /** BarChart's heading over the second value of each bar, and the word in its key (`compareTitle`). */
     chartCompare: string;
+    /** BarChart's heading over the estimated part of each value, and the words in its key (`estimatedTitle`). */
+    chartEstimated: string;
 }
 
 export const DEFAULT_ZABI_COMMON_STRINGS: ZabiCommonStrings = {
@@ -124,6 +126,7 @@ export const DEFAULT_ZABI_COMMON_STRINGS: ZabiCommonStrings = {
     chartShare: "Share",
     chartNote: "Note",
     chartCompare: "Comparison",
+    chartEstimated: "Estimated part",
 };
 
 /*

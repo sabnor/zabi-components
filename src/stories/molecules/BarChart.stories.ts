@@ -136,3 +136,27 @@ export const LongLabels: Story = {
         ]
     }
 };
+
+const forecast = [
+    { label: 'Mån', value: 12 },
+    { label: 'Tis', value: 18 },
+    { label: 'Ons', value: 15, estimated: 6 },
+    { label: 'Tor', value: 22, estimated: 22 }
+];
+
+/** `estimated` is how much of `value` is an estimate: that part of the bar is striped, and the key and the table name it. */
+export const WithAnEstimatedPart: Story = {
+    args: { label: 'Sålda biljetter per dag', categoryTitle: 'Dag', valueTitle: 'Biljetter', estimatedTitle: 'Varav prognos', data: forecast, showTable: true }
+};
+
+/** The same bars lying, in tracks up to `yMax`, with a goal marked across each. */
+export const WithAnEstimatedPartLying: Story = {
+    args: {
+        orientation: 'horizontal',
+        label: 'Sålda biljetter per dag',
+        estimatedTitle: 'Varav prognos',
+        compareTitle: 'Mål',
+        yMax: 25,
+        data: forecast.map((bar) => ({ ...bar, compare: 16 }))
+    }
+};

@@ -20,7 +20,8 @@
         label="Bars"
         categoryTitle="Post"
         valueTitle="Spent"
-        data={[{ label: "A", value: 1, compare: 2 }]}
+        data={[{ label: "A", value: 3, compare: 2, estimated: 1 }]}
+        estimatedTitle={own ? "Own estimate" : undefined}
         compareTitle={own ? "Own comparison" : undefined}
         showTable
     />

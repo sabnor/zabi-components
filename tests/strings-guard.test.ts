@@ -797,6 +797,7 @@ describe("ZabiStringsProvider", () => {
             chartShare: "Share",
             chartNote: "Note",
             chartCompare: "Comparison",
+            chartEstimated: "Estimated part",
         });
     });
 
