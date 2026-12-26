@@ -46,7 +46,7 @@ export default defineConfig({
         ...(webkit ? [{ name: "webkit", use: { ...devices["Desktop Safari"] } }] : []),
         // The same for Firefox: PLAYWRIGHT_FIREFOX=1, after `npx playwright install firefox`.
         // In both, tests that drive the browser through CDP fail: only Chromium has it.
-        ...(firefox ? [{ name: "firefox", use: { ...devices["Desktop Firefox"] } }] : []),
+        ...(firefox ? [{ name: "firefox", use: { ...devices["Desktop Firefox"] }, testIgnore: ["**/*-webkit.spec.ts"] }] : []),
     ],
     webServer: {
         command: `npx vite dev --host 127.0.0.1 --port ${port}`,

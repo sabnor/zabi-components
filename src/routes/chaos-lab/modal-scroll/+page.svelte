@@ -11,6 +11,8 @@
     let shown = $state("");
     /** The text of "grows": a picture that arrives late makes it long. */
     let late = $state(false);
+    /** The only field of "fields" can be disabled. */
+    let locked = $state(false);
     const cases = ["text", "text-footer", "no-header", "short", "fields", "grows", "nested", "slide", "slide-short", "slide-fields"];
     const close = () => (shown = "");
 </script>
@@ -36,6 +38,7 @@
         <Button data-testid="open-{name}" onclick={() => (shown = name)}>Open {name}</Button>
     {/each}
     <button type="button" data-testid="late" onclick={() => (late = true)}>The picture arrives</button>
+    <button type="button" data-testid="lock" onclick={() => (locked = !locked)}>Disable the field, or enable it</button>
 </main>
 
 <Modal bind:open={() => shown === "text", close} title="Terms of play">{@render text(30)}</Modal>
@@ -44,7 +47,7 @@
 <Modal bind:open={() => shown === "short", close} title="Terms of play" {footer}>{@render text(1)}</Modal>
 <Modal bind:open={() => shown === "fields", close} title="Terms of play" {footer}>
     {@render text(30)}
-    <Input label="Name" />
+    <Input label="Name" disabled={locked} />
 </Modal>
 <Modal bind:open={() => shown === "grows", close} title="Terms of play" {footer}>
     <div style:height={late ? "2000px" : "40px"}>A picture</div>

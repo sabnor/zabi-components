@@ -79,7 +79,14 @@ export function watchScrollerNeedsFocus(
         watchSizes();
         measure();
     });
-    mutation.observe(box, { childList: true, subtree: true, characterData: true });
+    mutation.observe(box, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+        // A control that is disabled no longer takes focus.
+        attributes: true,
+        attributeFilter: ["disabled"],
+    });
     return () => {
         resize?.disconnect();
         mutation.disconnect();

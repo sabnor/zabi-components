@@ -107,6 +107,16 @@ test("text that grows after the dialog has opened becomes a stop", async ({ page
     await readsByKeyboard(page);
 });
 
+test("the only field of a long body is disabled, and enabled again: a stop only meanwhile", async ({ page }) => {
+    await open(page, "fields");
+    await expect(body(page)).not.toHaveAttribute("tabindex");
+    const lock = () => page.getByTestId("lock").evaluate((el) => (el as HTMLElement).click());
+    await lock();
+    await expect(body(page)).toHaveAttribute("tabindex", "0");
+    await lock();
+    await expect(body(page)).not.toHaveAttribute("tabindex");
+});
+
 test("a box of the app's own that scrolls after the last control is reached where the browser stops at one", async ({
     page,
     browserName,

@@ -1024,8 +1024,9 @@ component looks, so they are made in 10.0.
   rule is reported for the initials in the avatar of the SidebarFooter account button. Both are on the
   accessibility page as rules left out, with the reasons.
 - The axe scan ran in Chromium only. The other browser tests were also run in Playwright's WebKit and Firefox, on
-  Linux. No component has been tested in Safari itself, with a screen reader or on a real phone, and no map has been
-  seen drawn in Firefox: the one the tests ran in has no WebGL2.
+  Linux, except those that need Chromium's own protocol, such as touch drags and safe-area insets. No component has
+  been tested in Safari itself, with a screen reader or on a real phone, and no map has been seen drawn in Firefox:
+  the one the tests ran in has no WebGL2.
 - **Table in Firefox**: with the text at 200%, Shift+Tab to a row that is partly in view does not scroll the rest of
   it into view. Firefox leaves a control it can partly see where it is.
 - **ListItem and MapView are not in the axe scan as components of their own**: neither has a page. ListItem is
