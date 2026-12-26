@@ -2,6 +2,7 @@
     import type { HTMLInputAttributes } from "svelte/elements";
     import type { SemanticVariant, SizeVariant } from "../types/variants.js";
     import { generateId } from "../util/ssr-safe.js";
+    import { defaultControlSize } from "../util/control-size.js";
     import { cn } from "../util/cn.js";
     import { isRtl } from "../util/radio-keys.js";
     import { isWebKit } from "../util/webkit.js";
@@ -25,7 +26,7 @@
         /** True when FormField supplies the visible `<label>`. */
         hideLabel?: boolean;
         disabled?: boolean;
-        /** Height of the row, on the scale Input and Button use. */
+        /** Height of the row, on the scale Input and Button use. Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
         size?: SizeVariant;
         /** Colours the message; `error` also marks the input invalid. */
         variant?: SemanticVariant;
@@ -56,7 +57,7 @@
         label = "",
         hideLabel = false,
         disabled = false,
-        size = "md",
+        size: sizeGiven,
         variant = "default",
         message = "",
         showValue = false,
@@ -66,6 +67,9 @@
         onkeydown,
         ...restProps
     }: Props = $props();
+
+    const defaultSize = defaultControlSize();
+    const size = $derived(sizeGiven ?? defaultSize());
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws

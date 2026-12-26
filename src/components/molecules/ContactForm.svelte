@@ -161,7 +161,7 @@
                     />
                 </div>
                 <div class="pt-4">
-                    <Button type="submit" variant="primary" size="md">
+                    <Button type="submit" variant="primary">
                         {text.submit}
                     </Button>
                 </div>

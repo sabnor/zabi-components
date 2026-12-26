@@ -134,7 +134,7 @@
         readonly?: boolean;
         /** Id of the form the two fields belong to, when they are not inside it. */
         form?: string;
-        /** Height of the fields, on the scale Input and Button use. */
+        /** Height of the fields, on the scale Input and Button use. Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
         size?: SizeVariant;
         /** Extra classes for the `<fieldset>`. */
         class?: string;
@@ -168,7 +168,7 @@
         disabled = false,
         readonly = false,
         form,
-        size = "md",
+        size,
         class: className = "",
         locale,
         format,

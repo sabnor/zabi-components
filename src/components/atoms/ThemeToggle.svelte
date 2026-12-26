@@ -7,6 +7,7 @@
     import Moon from "@lucide/svelte/icons/moon";
     import Monitor from "@lucide/svelte/icons/monitor";
     import { FOCUS_BRAND_CLASS } from "../util/focus-utils.js";
+    import { defaultControlSize } from "../util/control-size.js";
     import { cn } from "../util/cn.js";
     import {
         DEFAULT_THEME_STORAGE_KEY,
@@ -28,6 +29,7 @@
     > & {
         /** Extra classes for the host element. */
         class?: string;
+        /** Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
         size?: "sm" | "md" | "lg";
         variant?: "default" | "ghost" | "outline";
         disabled?: boolean;
@@ -56,7 +58,7 @@
 
     let {
         class: className = "",
-        size = "md",
+        size: sizeGiven,
         variant = "default",
         disabled = false,
         modes = "two",
@@ -67,6 +69,9 @@
         onclick,
         ...restProps
     }: Props = $props();
+
+    const defaultSize = defaultControlSize();
+    const size = $derived(sizeGiven ?? defaultSize());
 
     const DEFAULT_LABELS: ThemeToggleLabels = {
         auto: "system",

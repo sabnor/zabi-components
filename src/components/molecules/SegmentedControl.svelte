@@ -2,6 +2,7 @@
     import { tick, untrack } from "svelte";
     import type { HTMLAttributes } from "svelte/elements";
     import type { SizeVariant } from "../types/variants.js";
+    import { defaultControlSize } from "../util/control-size.js";
     import { cn } from "../util/cn.js";
     import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired } from "../util/field.js";
     import FieldMessages from "../atoms/FieldMessages.svelte";
@@ -34,7 +35,7 @@
         "aria-label"?: string;
         /** Id of a visible element that names the group, in place of `label`. */
         "aria-labelledby"?: string;
-        /** Height, on the scale Input and Button use. At least 44px on a touch screen. */
+        /** Height, on the scale Input and Button use. At least 44px on a touch screen. Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
         size?: SizeVariant;
         /**
          * On (the default): equal-width segments that fill the width of the
@@ -105,7 +106,7 @@
         label = "",
         "aria-label": ariaLabel,
         "aria-labelledby": ariaLabelledby,
-        size = "md",
+        size: sizeGiven,
         fullWidth = true,
         wrapLabels = true,
         name = "",
@@ -117,6 +118,9 @@
         onchange,
         ...restProps
     }: Props = $props();
+
+    const defaultSize = defaultControlSize();
+    const size = $derived(sizeGiven ?? defaultSize());
 
     /** The one message shown: `error`, or the first of a list. */
     const error = $derived(firstFieldError(errorGiven));

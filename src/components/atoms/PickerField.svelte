@@ -2,6 +2,7 @@
     import ChevronDown from "@lucide/svelte/icons/chevron-down";
     import type { Snippet } from "svelte";
     import type { HTMLAnchorAttributes, HTMLButtonAttributes } from "svelte/elements";
+    import { defaultControlSize } from "../util/control-size.js";
     import { cn } from "../util/cn.js";
     import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired } from "../util/field.js";
     import { FIELD_CONTROL_TRIGGER, fieldControlEdge, fieldControlSize } from "../util/field-control.js";
@@ -92,6 +93,7 @@
          * Default `"all"`.
          */
         lines?: 1 | 2 | "all";
+        /** Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
         size?: "sm" | "md" | "lg";
         /** `"field"` is the boxed field; `"row"` has no edge, fill or shadow at rest and fills on hover and press, as a navigation row. Default `"field"`. */
         appearance?: "field" | "row";
@@ -143,7 +145,7 @@
         trailing,
         children,
         lines = "all",
-        size = "md",
+        size: sizeGiven,
         appearance = "field",
         disabled = false,
         required = false,
@@ -164,6 +166,9 @@
         onclick,
         ...restProps
     }: Props = $props();
+
+    const defaultSize = defaultControlSize();
+    const size = $derived(sizeGiven ?? defaultSize());
 
     /** The one message shown: `error`, or the first of a list. */
     const error = $derived(firstFieldError(errorGiven));

@@ -107,6 +107,7 @@
       "color",
       "compareTitle",
       "data",
+      "estimatedTitle",
       "glass",
       "height",
       "label",
@@ -1687,6 +1688,10 @@
       "saveLabel",
       "saving"
     ],
+    "ZabiSizeProvider": [
+      "children",
+      "size"
+    ],
     "ZabiStringsProvider": [
       "children",
       "strings"
@@ -2030,6 +2035,7 @@
     ". UnsavedChangesBar",
     ". UnsavedChangesBarTexts",
     ". ZabiCommonStrings",
+    ". ZabiSizeProvider",
     ". ZabiStrings",
     ". ZabiStringsContext",
     ". ZabiStringsProvider",
@@ -2153,6 +2159,7 @@
     "./atoms Tooltip",
     "./atoms UnsavedChangesBarTexts",
     "./atoms ZabiCommonStrings",
+    "./atoms ZabiSizeProvider",
     "./atoms ZabiStrings",
     "./atoms ZabiStringsContext",
     "./atoms ZabiStringsProvider",
@@ -2741,6 +2748,7 @@
     "Tooltip",
     "TopNavbar",
     "UnsavedChangesBar",
+    "ZabiSizeProvider",
     "ZabiStringsProvider",
     "atoms",
     "molecules",
@@ -2794,6 +2802,7 @@
     "common.cancel",
     "common.chartCategory",
     "common.chartCompare",
+    "common.chartEstimated",
     "common.chartNote",
     "common.chartShare",
     "common.chartValue",

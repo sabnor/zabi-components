@@ -72,6 +72,21 @@
                 { label: "R4", value: 8, compare: 7 },
             ]}
         />
+    {:else if exampleIndex === 6}
+        <BarChart
+            label="Sålda biljetter per dag"
+            categoryTitle="Dag"
+            valueTitle="Biljetter"
+            estimatedTitle="Varav prognos"
+            data={[
+                { label: "Mån", value: 12 },
+                { label: "Tis", value: 18 },
+                { label: "Ons", value: 15, estimated: 6 },
+                { label: "Tors", value: 22, estimated: 22 },
+                { label: "Fre", value: 19, estimated: 19 },
+            ]}
+            showTable
+        />
     {:else}
         <BarChart
             label="Spelade per dag"

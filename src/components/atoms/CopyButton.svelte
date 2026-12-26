@@ -38,6 +38,7 @@
          */
         onresult?: (detail: { copied: boolean }) => void;
         variant?: ButtonVariant;
+        /** Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
         size?: SizeVariant;
         class?: string;
     };
@@ -50,7 +51,7 @@
         showLabel = false,
         onresult,
         variant = "ghost",
-        size = "md",
+        size,
         ...restProps
     }: Props = $props();
 

@@ -77,4 +77,17 @@ describe("charts (server render)", () => {
         expect(rtl).toMatch(/class="bar[^"]*"[^>]*d="M300 \d+h-\d/);
         for (const body of [ltr, rtl]) expect(body).not.toContain("NaN");
     });
+
+    it("BarChart sends the estimated part of a bar, and nothing of it without one", () => {
+        const data = [{ label: "Mon", value: 8 }, { label: "Tue", value: 10, estimated: 4 }];
+        for (const orientation of ["vertical", "horizontal"] as const) {
+            const { body } = renderOnServer(BarChart, { props: { label: "Sold", locale: "en", orientation, data } });
+            expect(body.match(/<path class="estimate[^"]*"[^>]*><title>/g)).toHaveLength(1);
+            expect(body).toContain("<title>Tue: 10, Estimated part: 4</title>");
+            expect(body).toMatch(/<th[^>]*scope="col"[^>]*>Estimated part<\/th>/);
+            expect(body).not.toContain("NaN");
+            const none = renderOnServer(BarChart, { props: { label: "Sold", locale: "en", orientation, data: data.map(({ label, value }) => ({ label, value })) } }).body;
+            expect(none).not.toMatch(/estimate|<mask|Estimated/);
+        }
+    });
 });

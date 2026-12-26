@@ -5,7 +5,8 @@ import { gotoHydrated } from "./helpers/hydration";
 /**
  * What 10.0 added to the charts, where only a browser can say: G4 on
  * LineChart (a reference line, a dashed series, a text on a point) and G5 on
- * BarChart (lying bars, a baseline, a second value per bar).
+ * BarChart (lying bars, a baseline, a second value per bar). And G77: the estimated
+ * part of a bar.
  *
  * The unit tests read the numbers the components write into the SVG. These
  * read what the browser makes of them: that no text is cut at the edge of
@@ -67,7 +68,7 @@ for (const viewport of [PHONE, DESKTOP]) {
             expect(await sideways(page)).toBe(0);
             // Right to left too: the upright drawings are laid out left to right wherever they stand, so the
             // numbers of the scale end at the plot there as well, and are not drawn over it.
-            for (const name of ["line", "line-edges", "line-crowded", "line-rtl", "bar", "bar-rtl", "bar-upright", "bar-upright-near", "bar-upright-rtl"]) {
+            for (const name of ["line", "line-edges", "line-crowded", "line-rtl", "bar", "bar-rtl", "bar-upright", "bar-upright-near", "bar-upright-rtl", "bar-estimate", "bar-estimate-lying", "bar-estimate-rtl"]) {
                 // A pixel of slack for the rounding of a glyph's box.
                 expect(await cut(lab(page, name)), `${name}: text outside the drawing`).toBeLessThanOrEqual(1);
             }
@@ -160,7 +161,7 @@ test.describe("dashes and marks", () => {
     test("nothing in a chart moves, with or without reduced motion", async ({ page }) => {
         await page.emulateMedia({ reducedMotion: "reduce" });
         await gotoHydrated(page, LAB);
-        expect(await page.evaluate(() => document.querySelectorAll("figure.zabi-chart").length)).toBe(9);
+        expect(await page.evaluate(() => document.querySelectorAll("figure.zabi-chart").length)).toBe(12);
         const moving = await page.evaluate(() =>
             document.getAnimations().filter((animation) => (animation.effect as KeyframeEffect | null)?.target?.closest("figure.zabi-chart")).length,
         );
@@ -322,5 +323,72 @@ test.describe("forced colours", () => {
         expect(await paint(line.locator("svg.plot text.note"), "fill")).toBe(canvasText);
         expect(await paint(line.locator("svg.plot text.reference-label"), "fill")).toBe(canvasText);
         expect(await paint(lab(page, "bar").locator("svg.plot text.baseline"), "fill")).toBe(canvasText);
+    });
+});
+
+/** How often the paint along the middle of an element changes between its lightest and its darkest: stripes do, a solid bar does not. */
+async function changes(page: Page, locator: Locator, along: "x" | "y") {
+    await locator.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
+    const place = (await locator.boundingBox())!;
+    const inset = 4;
+    const clip =
+        along === "x"
+            ? { x: Math.ceil(place.x + inset), y: Math.round(place.y + place.height / 2), width: Math.floor(place.width - 2 * inset), height: 1 }
+            : { x: Math.round(place.x + place.width / 2), y: Math.ceil(place.y + inset), width: 1, height: Math.floor(place.height - 2 * inset) };
+    const shot = await page.screenshot({ clip });
+    return page.evaluate(async (url) => {
+        const image = await createImageBitmap(await (await fetch(url)).blob());
+        const canvas = new OffscreenCanvas(image.width, image.height);
+        const context = canvas.getContext("2d")!;
+        context.drawImage(image, 0, 0);
+        const { data } = context.getImageData(0, 0, image.width, image.height);
+        const levels: number[] = [];
+        for (let at = 0; at < data.length; at += 4) levels.push(data[at] + data[at + 1] + data[at + 2]);
+        const [low, high] = [Math.min(...levels), Math.max(...levels)];
+        // A sheen or a gradient on a solid bar is not a stripe.
+        if (high - low < 120) return 0;
+        const middle = (low + high) / 2;
+        return levels.filter((level, index) => index > 0 && level > middle !== levels[index - 1] > middle).length;
+    }, `data:image/png;base64,${shot.toString("base64")}`);
+}
+
+test.describe("an estimated part", () => {
+    test.use({ viewport: DESKTOP });
+
+    for (const mode of ["light", "dark", "forced"] as const) {
+        test(`is striped where the measured part is solid, and starts where that ends (${mode})`, async ({ page }) => {
+            await page.emulateMedia({ colorScheme: mode === "dark" ? "dark" : "light", forcedColors: mode === "forced" ? "active" : "none" });
+            await gotoHydrated(page, LAB);
+            await page.evaluate((dark) => document.documentElement.classList.toggle("dark", dark), mode === "dark");
+            for (const [name, along] of [["bar-estimate", "y"], ["bar-estimate-lying", "x"], ["bar-estimate-rtl", "x"]] as const) {
+                const plot = lab(page, name).locator("svg.plot");
+                const solid = plot.locator("path.bar").nth(name === "bar-estimate" ? 1 : 0);
+                const striped = plot.locator("path.estimate").first();
+                const [one, two] = [await box(solid), await box(striped)];
+                if (along === "y") expect(Math.abs(two.bottom - one.top)).toBeLessThanOrEqual(1);
+                else if (name.endsWith("rtl")) expect(Math.abs(two.right - one.left)).toBeLessThanOrEqual(1);
+                else expect(Math.abs(two.left - one.right)).toBeLessThanOrEqual(1);
+                expect(await changes(page, striped, along), `${name}: stripes`).toBeGreaterThan(4);
+            }
+            // A bar with nothing estimated, next to them: one fill from end to end. The system's highlight
+            // is see-through, so with forced colours the two grid lines behind the bar show in it.
+            const solid = await changes(page, lab(page, "bar-estimate").locator("svg.plot path.bar").first(), "y");
+            expect(solid).toBeLessThanOrEqual(mode === "forced" ? 4 : 0);
+        });
+    }
+
+    test("is named in the key, and the pointer gets the number", async ({ page }) => {
+        await gotoHydrated(page, LAB);
+        const section = lab(page, "bar-estimate");
+        await expect(section.locator(".key")).toHaveText(/^\s*Varav prognos\s*$/);
+        const striped = section.locator("svg.plot path.estimate").first();
+        await striped.scrollIntoViewIfNeeded();
+        const place = (await striped.boundingBox())!;
+        const title = await page.evaluate(
+            ([x, y]) => document.elementFromPoint(x, y)?.querySelector("title")?.textContent,
+            [place.x + place.width / 2, place.y + place.height / 2],
+        );
+        expect(title).toBe("Tis: 18, Varav prognos: 6");
+        await expect(section.getByRole("row", { name: /Tis/ })).toContainText(/18\s*6/);
     });
 });

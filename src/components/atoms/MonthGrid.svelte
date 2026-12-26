@@ -150,6 +150,7 @@
 <div class="zabi-month-grid w-full" data-year={viewYear}>
     <div class="flex items-center justify-between gap-[8px] pb-2">
         <IconButton
+            size="md"
             variant="ghost"
             label={strings.previousYear}
             aria-disabled={canGoPrevious ? undefined : "true"}
@@ -169,6 +170,7 @@
             {title}
         </div>
         <IconButton
+            size="md"
             variant="ghost"
             label={strings.nextYear}
             aria-disabled={canGoNext ? undefined : "true"}

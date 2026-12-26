@@ -5,6 +5,7 @@
     import { tick, type Snippet } from "svelte";
     import type { HTMLInputAttributes } from "svelte/elements";
     import type { SemanticVariant, SizeVariant } from "../types/variants.js";
+    import { defaultControlSize } from "../util/control-size.js";
     import { cn } from "../util/cn.js";
     import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired, fieldRequiredState } from "../util/field.js";
     import { generateId } from "../util/ssr-safe.js";
@@ -45,6 +46,7 @@
         required?: FieldRequired;
         disabled?: boolean;
         loading?: boolean;
+        /** Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
         size?: SizeVariant;
         variant?: SemanticVariant;
         /** Status text under the field. Shown with a `success`, `warning` or `error` variant; for neutral help, use `hint`. */
@@ -90,7 +92,7 @@
         required = false,
         disabled = false,
         loading = false,
-        size = "md",
+        size: sizeGiven,
         variant = "default",
         message = "",
         hint = "",
@@ -104,6 +106,9 @@
         "aria-describedby": describedBy,
         ...restProps
     }: Props = $props();
+
+    const defaultSize = defaultControlSize();
+    const size = $derived(sizeGiven ?? defaultSize());
 
     /** `required` (true) is the native attribute; `"mark"` only says so. */
     const requiredState = $derived(fieldRequiredState(required));

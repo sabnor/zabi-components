@@ -17,6 +17,7 @@
     } from "../util/select.js";
     import { generateId } from "../util/ssr-safe.js";
     import { isInsideToastRegion } from "../util/focus-utils.js";
+    import { defaultControlSize } from "../util/control-size.js";
     import { cn } from "../util/cn.js";
     import { FIELD_CONTROL_SURFACE, fieldControlEdge, fieldControlSize } from "../util/field-control.js";
     import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired, fieldRequiredState } from "../util/field.js";
@@ -121,6 +122,7 @@
          */
         required?: FieldRequired;
         disabled?: boolean;
+        /** Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
         size?: "sm" | "md" | "lg";
         variant?: "default" | "success" | "warning" | "error";
         /** Status text under the field. Shown with a `success`, `warning` or `error` variant; for neutral help, use `hint`. */
@@ -159,7 +161,7 @@
         name = "",
         required = false,
         disabled = false,
-        size = "md",
+        size: sizeGiven,
         variant = "default",
         message = "",
         hint = "",
@@ -169,6 +171,9 @@
         "aria-describedby": describedBy,
         ...restProps
     }: Props = $props();
+
+    const defaultSize = defaultControlSize();
+    const size = $derived(sizeGiven ?? defaultSize());
 
     /** `required` (true) is the native attribute; `"mark"` only says so. */
     const requiredState = $derived(fieldRequiredState(required));

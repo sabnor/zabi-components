@@ -516,8 +516,8 @@ reports them instead of renaming, because the new name would start to do somethi
 The codemod reports the member names. It does not look at values, so the four `variant` values are left to
 `svelte-check`.
 
-`ZabiCommonStrings` has two new keys, `chartNote` and `chartCompare`. `ZabiStringsProvider` takes any part of it, so
-nothing changes there. An object of your own that must have every key (`satisfies ZabiCommonStrings`, or typed as it)
+`ZabiCommonStrings` has three new keys, `chartNote`, `chartCompare` and `chartEstimated`. `ZabiStringsProvider` takes any
+part of it, so nothing changes there. An object of your own that must have every key (`satisfies ZabiCommonStrings`, or typed as it)
 needs them. Coming from 9.1 or earlier it needs the five that came in 9.2.0 as well: `working`, `signOut`,
 `chartCategory`, `chartValue` and `chartShare`.
 

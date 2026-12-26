@@ -1878,6 +1878,30 @@ server's markup and without JavaScript, with `theme`, `theme-only`,
 For one control only, use `class` instead: `min-h-11` on a Button, `size-11` on
 an IconButton.
 
+#### One size for every control
+
+`ZabiSizeProvider` sets the size of the controls that do not name one, for the whole app or a part of it:
+
+```svelte
+<ZabiSizeProvider size="lg">
+    {@render children()}
+</ZabiSizeProvider>
+```
+
+It reaches the controls on the height scale above: Button, IconButton, CopyButton, ThemeToggle, Input, Textarea,
+Select, Combobox, MultiSelect, NumberField, DateField, TimeField, MonthField, DateRangeField, PickerField,
+SegmentedControl, Slider and the button of an ImageUpload. The buttons a ConfirmDialog, an UnsavedChangesBar, a
+ContactForm and a date or time sheet draw follow it too, as do the theme and menu buttons of a TopNavbar.
+
+- A control's own `size` wins. A provider inside another wins for what is in it.
+- A dialog or a sheet follows the provider it is written under, though it is drawn in `<body>`.
+- It is a component and not an attribute on `<html>`: put it in the root layout, where the server renders it too.
+- These keep their own default: Chip (28 to 44px) and CodeField (44 to 56px), whose `size` is another scale; Rating,
+  Stepper, Progress, Badge, Avatar, Icon, Spinner, Stat, Text and Heading, which nobody lines up with a field; Card,
+  Section, EmptyState, Modal, Drawer, QrCode and PieChart, where `size` is the room something takes. So do the small
+  parts a component sizes to fit itself, such as the arrows of a Calendar and the pages of a Pagination.
+- Checkbox, Radio, Toggle, ColorPicker, FileUpload and FloatingActionButton have no `size` and stay as they are.
+
 ### The look of labels and hints
 
 Every form field that draws a label marks it with `data-field-label`, and its

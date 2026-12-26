@@ -591,7 +591,7 @@ export interface TextareaProps
     rows?: number;
     /** The resize grip: `auto` (default) is vertical with a mouse and none on a touch screen. */
     resize?: 'auto' | 'none' | 'vertical';
-    /** The padding and the text size, as on Input. Default `md`. The height comes from `rows` or `autogrow`. */
+    /** The padding and the text size, as on Input. Without it, that of the nearest `ZabiSizeProvider`, or `md`. The height comes from `rows` or `autogrow`. */
     size?: SizeVariant;
     /** The field grows with its content, from `rows` up to `maxRows`. */
     autogrow?: boolean;
@@ -1870,7 +1870,7 @@ export interface LineChartProps extends Omit<HTMLAttributes<HTMLElement>, 'class
 
 // BarChart component props
 export interface BarChartProps extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
-    /** The bars, in order. A `compare` on one is a second value, drawn as a mark across the bar. */
+    /** The bars, in order. A `compare` on one is a second value, drawn as a mark across the bar; an `estimated` is how much of its `value` is an estimate, drawn striped at the end of the bar. */
     data: ChartDatum[];
     /** `vertical` (default) stands the bars up, `horizontal` lays them in rows, each under its label. */
     orientation?: 'vertical' | 'horizontal';
@@ -1878,6 +1878,8 @@ export interface BarChartProps extends Omit<HTMLAttributes<HTMLElement>, 'class'
     baseline?: ChartReference;
     /** What the second value of a bar is: the heading of its table column and the word in the key. */
     compareTitle?: string;
+    /** What the estimated part of a bar is called: the heading of its table column and the words in the key. */
+    estimatedTitle?: string;
     /** The colour of the bars. Without it, the first series colour. */
     color?: ChartColor;
     /** The top of the value axis. */

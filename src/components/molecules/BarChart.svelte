@@ -21,6 +21,7 @@
         type ChartFormat,
         type ChartReference,
         isValue,
+        measuredEnd,
     } from "../util/chart.js";
 
     /**
@@ -43,11 +44,20 @@
      * bar, with a key that says what the mark is. The baseline is a sentence
      * next to the table, and the second value a column of it.
      *
+     * A datum with `estimated` says how much of its value is an estimate. It
+     * is a part of `value`, not on top of it: the bar, the number over it and
+     * the axis are those of the whole value, and the last part of the bar, of
+     * the estimated length, is striped inside an outline where the measured
+     * part is solid. The stripes are named in the key, the number is in the
+     * tooltip and in a column of the table. With a `baseline`, a bar that only
+     * its estimate brought past the baseline is striped whole, and so is one
+     * that would be longer without it.
+     *
      * Lying bars follow the reading direction: in a right-to-left page a
      * higher value is further left, and the labels start at the right.
      */
     type Props = Omit<HTMLAttributes<HTMLElement>, "class"> & {
-        /** The bars, in order: a `label`, a `value`, a `color` of its own if it needs one, and a `compare` (a second value, drawn as a mark across the bar). */
+        /** The bars, in order: a `label`, a `value`, a `color` of its own if it needs one, a `compare` (a second value, drawn as a mark across the bar), and an `estimated` (how much of `value` is an estimate, drawn striped at the end of the bar). */
         data: ChartDatum[];
         /** Which way the bars go: `vertical` (default) stands them up, `horizontal` lays them in rows, each under its label. */
         orientation?: "vertical" | "horizontal";
@@ -55,6 +65,8 @@
         baseline?: ChartReference;
         /** What the second value of a bar is ("Budget"): the heading of its table column and the word in the key. */
         compareTitle?: string;
+        /** What the estimated part of a bar is called ("Forecast"): the heading of its table column and the words in the key. */
+        estimatedTitle?: string;
         /** The colour of the bars: a theme colour by name or any CSS colour. Without it, the first series colour. */
         color?: ChartColor;
         /** The top of the value axis (its far end when the bars lie), and the ceiling each bar is measured against: with it every bar stands in a track that reaches it. Without it, the highest value rounded up to a tick, and no tracks. With a `baseline` above it, the axis ends at the baseline instead. */
@@ -87,6 +99,7 @@
         orientation = "vertical",
         baseline,
         compareTitle: compareTitleGiven,
+        estimatedTitle: estimatedTitleGiven,
         color,
         yMax,
         yFormat = "number",
@@ -107,6 +120,7 @@
     const categoryTitle = $derived(categoryTitleGiven ?? common().chartCategory);
     const valueTitle = $derived(valueTitleGiven ?? common().chartValue);
     const compareTitle = $derived(compareTitleGiven ?? common().chartCompare);
+    const estimatedTitle = $derived(estimatedTitleGiven ?? common().chartEstimated);
     const height = $derived(heightGiven ?? 240);
     const horizontal = $derived(orientation === "horizontal");
 
@@ -121,6 +135,9 @@
     const shineId = `${uid}-shine`;
     const streakId = `${uid}-streak`;
     const softId = `${uid}-soft`;
+    const stripesId = `${uid}-stripes`;
+    const stripedId = `${uid}-striped`;
+    const estimateClipId = `${uid}-estimates`;
 
     let measured = $state(0);
     let tickWidth = $state(0);
@@ -139,6 +156,8 @@
     const origin = $derived(baseline && isValue(baseline.value) ? baseline.value : undefined);
     /** Whether any bar has a second value: then there is a key, and a column for it in the table. */
     const compared = $derived(data.some((datum) => isValue(datum.compare)));
+    /** Whether any bar has an estimated part: then the same. */
+    const estimates = $derived(data.some((datum) => measuredEnd(datum.value, datum.estimated, 0) !== undefined));
     /**
      * The end of the axis the app asked for. One below the baseline is raised
      * to it: the axis always holds the line the bars start at, or they would
@@ -181,6 +200,11 @@
             const value = isValue(datum.value) ? Math.min(Math.max(datum.value, scale.min), scale.max) : 0;
             const from = y(zero);
             const to = y(value);
+            const measured = measuredEnd(datum.value, datum.estimated, origin ?? 0);
+            // Where the solid part ends: at the end of the bar when nothing of it is an estimate.
+            const split = measured === undefined ? to : y(Math.min(Math.max(measured, scale.min), scale.max));
+            const x = left + band * (index + 0.5) - barWidth / 2;
+            const estimated = isValue(datum.value) && isValue(datum.estimated) ? format(datum.estimated) : "";
             return {
                 label: datum.label,
                 text: isValue(datum.value) ? format(datum.value) : "",
@@ -188,8 +212,13 @@
                 centre: left + band * (index + 0.5),
                 top: Math.min(from, to),
                 height: Math.abs(from - to),
-                path: barPath(left + band * (index + 0.5) - barWidth / 2, barWidth, from, to, barWidth / 2),
-                track: barPath(left + band * (index + 0.5) - barWidth / 2, barWidth, from, y(scale.max), barWidth / 2),
+                solidTop: Math.min(from, split),
+                solidHeight: Math.abs(from - split),
+                path: barPath(x, barWidth, from, split, split === to ? barWidth / 2 : 0),
+                estimate: barPath(x, barWidth, split, to, barWidth / 2),
+                estimated,
+                title: `${datum.label}: ${isValue(datum.value) ? format(datum.value) : ""}${measured === undefined ? "" : `, ${estimatedTitle}: ${estimated}`}`,
+                track: barPath(x, barWidth, from, y(scale.max), barWidth / 2),
                 below: value < zero,
                 compare: isValue(datum.compare) ? format(datum.compare) : "",
                 /** The mark is drawn only where the second value is on the axis; the table has it either way. */
@@ -267,15 +296,19 @@
             const barTop = rowTop + lines.length * lineHeight;
             const from = across(zero);
             const to = across(value);
+            const measured = measuredEnd(datum.value, datum.estimated, origin ?? 0);
+            const split = measured === undefined ? to : across(Math.min(Math.max(measured, scale.min), scale.max));
             return {
                 label: bar.label,
+                title: bar.title,
                 lines,
                 text: bar.text,
                 color: bar.color,
                 textY: rowTop + 14 * rem,
                 top: barTop,
-                length: Math.abs(to - from),
-                path: barPathAcross(barTop, rod, from, to, rod / 2),
+                length: Math.abs(split - from),
+                path: barPathAcross(barTop, rod, from, split, split === to ? rod / 2 : 0),
+                estimate: barPathAcross(barTop, rod, split, to, rod / 2),
                 track: barPathAcross(barTop, rod, from, across(scale.max), rod / 2),
                 compare: bar.compare,
                 // At either end of the axis the mark is half outside the drawing: held half its stroke inside.
@@ -299,6 +332,37 @@
     );
 </script>
 
+<!-- The estimated part of each bar: stripes of the bar's colour inside an outline of it, so it is told from the
+     solid part by its shape. The stripes are cut out by a mask, which holds in any colour, forced ones too. -->
+{#snippet estimated(parts: { estimate: string; color: string; title: string }[], tall: number)}
+    <defs>
+        <pattern id={stripesId} patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
+            <rect width="2" height="5" />
+        </pattern>
+        <mask id={stripedId} class="stripes" maskUnits="userSpaceOnUse" x="0" y="0" {width} height={tall}>
+            <rect {width} height={tall} fill="url(#{stripesId})" />
+        </mask>
+        <clipPath id={estimateClipId}>
+            {#each parts as part, index (index)}<path d={part.estimate} />{/each}
+        </clipPath>
+    </defs>
+    <g mask="url(#{stripedId})">
+        {#each parts as part, index (index)}
+            {#if part.estimate}
+                <path class="estimate" style:--_c={part.color} d={part.estimate}>
+                    <title>{part.title}</title>
+                </path>
+            {/if}
+        {/each}
+    </g>
+    <!-- Drawn twice as wide and clipped to the bar: the outline is inside it, and the bar no longer for it. -->
+    <g clip-path="url(#{estimateClipId})">
+        {#each parts as part, index (index)}
+            {#if part.estimate}<path class="estimate-edge" style:--_c={part.color} d={part.estimate} />{/if}
+        {/each}
+    </g>
+{/snippet}
+
 <figure class={cn("zabi-chart relative m-0 flex flex-col gap-3", glass && CHART_GLASS, className)} {...restProps}>
     <figcaption class={cn("text-label text-sm font-medium", labelHidden && "sr-only")}>{label}</figcaption>
 
@@ -317,7 +381,7 @@
                 {#each rows as row, index (index)}
                     {#if tracks}<path class="track" d={row.track} />{/if}
                     <path class="bar" style:--_c={row.color} d={row.path}>
-                        <title>{row.label}: {row.text}</title>
+                        <title>{row.title}</title>
                     </path>
                     <!-- One line, or two: the second a line under the first, from the same start. -->
                     <text class="label" x={rtl ? width : 0} y={row.textY} text-anchor="start"
@@ -350,6 +414,8 @@
                         {/if}
                     {/each}
                 </g>
+
+                {#if estimates}{@render estimated(rows, acrossHeight)}{/if}
 
                 <!-- The second value of a bar: a mark across it, longer than the bar is thick, so it shows on the bar and past its end. -->
                 {#each rows as row, index (index)}
@@ -384,7 +450,7 @@
             {#each bars as bar, index (index)}
                 {#if tracks}<path class="track" d={bar.track} />{/if}
                 <path class="bar" style:--_c={bar.color} d={bar.path}>
-                    <title>{bar.label}: {bar.text}</title>
+                    <title>{bar.title}</title>
                 </path>
                 {#if valuesFit && bar.text}
                     <text
@@ -428,23 +494,25 @@
             </defs>
             <g class="glass" clip-path="url(#{clipId})">
                 {#each bars as bar, index (index)}
-                    {#if bar.height > 0}
+                    {#if bar.solidHeight > 0}
                         <path class="veil" d={bar.path} fill="url(#{veilId})" />
                         <path class="rim" d={bar.path} stroke="url(#{shineId})" />
-                        {#if barWidth >= 12 && bar.height > barWidth}
+                        {#if barWidth >= 12 && bar.solidHeight > barWidth}
                             <line
                                 class="sheen"
                                 filter="url(#{softId})"
                                 x1={bar.centre - barWidth / 2 + 4.5}
                                 x2={bar.centre - barWidth / 2 + 4.5}
-                                y1={bar.top + barWidth / 2}
-                                y2={bar.top + bar.height - barWidth / 2}
+                                y1={bar.solidTop + barWidth / 2}
+                                y2={bar.solidTop + bar.solidHeight - barWidth / 2}
                                 stroke="url(#{streakId})"
                             />
                         {/if}
                     {/if}
                 {/each}
             </g>
+
+            {#if estimates}{@render estimated(bars, plotHeight)}{/if}
 
             <!-- The second value of a bar: a mark across it, wider than the bar, so it shows on the bar and over its end. -->
             {#each bars as bar, index (index)}
@@ -461,7 +529,7 @@
         {/if}
     </div>
 
-    <!-- The key: what the mark is, and under upright bars what the line they start at is (over lying bars that
+    <!-- The key: what the stripes and the mark are, and under upright bars what the line they start at is (over lying bars that
          is written at the line, where a row is kept for it; between upright bars there is no place a text is clear
          of every bar). The table below says the same to assistive technology. Then the baseline, said: the drawing
          is hidden from assistive technology, and the baseline is not a row of the table. Then the library's own
@@ -469,8 +537,18 @@
          the Table with no space between, so a chart with neither has the same text nodes it always had.)
          Hidden from view, the table is clipped and has nothing to scroll: `overflow-hidden` takes the place of
          the box's own sideways scrolling. -->
-    {#if compared || (named && !horizontal)}
+    {#if compared || estimates || (named && !horizontal)}
         <div class="key text-description text-sm" aria-hidden="true">
+            {#if estimates}
+                <span class="entry">
+                    <!-- In the colour of the text, not of a bar: bars may each have their own, and the stripes are what is named. -->
+                    <svg class="swatch" viewBox="0 0 12 12" width="12" height="12">
+                        <path class="estimate sample" d="M1 1H11V11H1Z" mask="url(#{stripedId})" />
+                        <path class="estimate-edge sample" d="M0.75 0.75H11.25V11.25H0.75Z" />
+                    </svg>
+                    <span>{estimatedTitle}</span>
+                </span>
+            {/if}
             {#if compared}
                 <span class="entry">
                     <svg class="swatch" viewBox="0 0 12 12" width="12" height="12">
@@ -497,6 +575,7 @@
             <tr>
                 <th class="text-headline px-4 py-3 text-start font-medium" scope="col">{categoryTitle}</th>
                 <th class="text-headline px-4 py-3 text-end font-medium" scope="col">{valueTitle}</th>
+                {#if estimates}<th class="text-headline px-4 py-3 text-end font-medium" scope="col">{estimatedTitle}</th>{/if}
                 {#if compared}<th class="text-headline px-4 py-3 text-end font-medium" scope="col">{compareTitle}</th>{/if}
             </tr>
         </thead>
@@ -505,6 +584,7 @@
                 <tr>
                     <th class="text-body px-4 py-3 text-start font-normal" scope="row">{bar.label}</th>
                     <td class="text-body px-4 py-3 text-end tabular-nums">{bar.text}</td>
+                    {#if estimates}<td class="text-body px-4 py-3 text-end tabular-nums">{bar.estimated}</td>{/if}
                     {#if compared}<td class="text-body px-4 py-3 text-end tabular-nums">{bar.compare}</td>{/if}
                 </tr>
             {/each}
@@ -619,6 +699,32 @@
         opacity: 0.45;
     }
 
+    /* The estimated part of a bar: stripes, and an edge that keeps the end of the bar as sharp as a solid one. */
+    .stripes {
+        /* What the pattern covers is kept, whatever colour it is painted in. */
+        mask-type: alpha;
+    }
+
+    .estimate {
+        fill: var(--_c);
+    }
+
+    .estimate-edge {
+        fill: none;
+        stroke: var(--_c);
+        stroke-width: 3;
+        pointer-events: none;
+    }
+
+    .estimate.sample {
+        fill: var(--color-headline);
+    }
+
+    .estimate-edge.sample {
+        stroke: var(--color-headline);
+        stroke-width: 1.5;
+    }
+
     /* A second value: a short line across the bar, in the colour of the numbers. Its shape says what it is;
        the bar under it keeps its own colour. */
     .mark {
@@ -706,8 +812,21 @@
             stroke: CanvasText;
         }
 
-        .bar {
+        .bar,
+        .estimate {
             fill: Highlight;
+        }
+
+        .estimate-edge {
+            stroke: Highlight;
+        }
+
+        .estimate.sample {
+            fill: CanvasText;
+        }
+
+        .estimate-edge.sample {
+            stroke: CanvasText;
         }
     }
 </style>

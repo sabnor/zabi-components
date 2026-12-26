@@ -126,7 +126,7 @@
         required = false,
         disabled = false,
         readonly = false,
-        size = "md",
+        size,
         class: className = "",
         locale,
         format,
