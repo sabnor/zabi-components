@@ -16,7 +16,7 @@
     let locked = $state(false);
     const cases = ["text", "text-footer", "no-header", "short", "fields", "fieldset", "inert", "hidden", "grows", "nested", "slide", "slide-short", "slide-fields"];
     /** Short dialogs, for the order Tab goes in: what comes last, or before the last button. */
-    const orders = ["svg", "collapsible", "collapsible-last", "radios", "radios-empty", "radios-empty-z", "fieldset-last", "inert-last", "hidden-last", "editable", "radio-first", "radios-behind", "radios-hidden", "radios-inert", "hands-on", "editable-nested"];
+    const orders = ["svg", "collapsible", "collapsible-last", "radios", "radios-empty", "radios-empty-z", "fieldset-last", "inert-last", "hidden-last", "editable", "radio-first", "radios-behind", "radios-hidden", "radios-inert", "radios-inert-z", "hands-on", "editable-nested"];
     const close = () => (shown = "");
 </script>
 
@@ -101,10 +101,10 @@
             <input type="radio" name={name} data-testid="r2" aria-label="Two" />
             {#if name === "radios-hidden"}
                 <div class="hidden"><input type="radio" {name} aria-label="Three" checked /></div>
-            {:else if name === "radios-inert"}
+            {:else if name.startsWith("radios-inert")}
                 <div inert><input type="radio" {name} aria-label="Three" checked /></div>
             {/if}
-            {#if name === "radios-empty-z"}{@render last()}{/if}
+            {#if name.endsWith("-z")}{@render last()}{/if}
         {:else if name === "fieldset-last"}
             <fieldset disabled>{@render field("off")}</fieldset>
         {:else if name === "inert-last"}

@@ -169,6 +169,7 @@ const ORDERS: Record<string, string[]> = {
     "radios-behind": ["Close", "a"],
     "radios-hidden": ["Close", "a", "r1"],
     "radios-inert": ["Close", "a", "r1"],
+    "radios-inert-z": ["Close", "a", "r1", "z"],
 };
 
 const focused = (page: Page) =>
