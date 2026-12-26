@@ -47,7 +47,8 @@ Whenever token or CSS import API surface changes, include:
 
 ## [Unreleased]
 
-For apps packaged for a phone. In a browser nothing changes for an app that does not use the new provider.
+For apps packaged for a phone. An app that does not use the new provider sees one change: a Drawer keeps clear of the
+status bar and the notch, where `env(safe-area-inset-*)` is not 0.
 
 ### Added
 
@@ -68,9 +69,12 @@ For apps packaged for a phone. In a browser nothing changes for an app that does
 ### Fixed
 
 - **Drawer:** in an app that draws under the status bar (`viewport-fit=cover`), the title and the close button lay under
-  it. The panel now has `env(safe-area-inset-top)` of padding, as a BottomSheet has. On a phone on its side what is
-  inside keeps clear of the notch, and the panel is wider by that much, so its content is as wide as it was. Where the
-  insets are 0, as in a browser window, nothing changes (G79). **If you made room yourself, take it away:** a
+  it. The panel now has `env(safe-area-inset-top)` of padding, as a BottomSheet has. On a phone on its side the
+  header, the content and the footer keep clear of the notch, and the panel is wider by that much where the screen has
+  the room, so they are as wide as they were. A Drawer with a width of its own in `class` keeps that width, so what is
+  inside is narrower by the notch; one so wide that it reaches the other edge of the screen makes its own room there.
+  This also holds for a web page in a phone's browser with `viewport-fit=cover`. Where the insets are 0, nothing
+  changes (G79). **If you made room yourself, take it away:** a
   `pt-[env(safe-area-inset-top)]` in the Drawer's `class` replaces the new padding and does no harm, but room you made
   on something inside the Drawer, or with your own CSS for its header, is now there twice.
 

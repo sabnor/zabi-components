@@ -20,27 +20,31 @@
     }
 </script>
 
-<div class="flex flex-col gap-3 text-body">
-    <p>This deletes the account {account?.email} and everything in it:</p>
-    <ul class="list-disc space-y-1 ps-5">
-        <li>your notes, on every device</li>
-        <li>notes you have shared with others</li>
-        <li>your name and email address</li>
-    </ul>
-    <p>The account is deleted at once, and you cannot get it back. We keep receipts for seven years, because the law says so.</p>
-</div>
+{#if account}
+    <div class="flex flex-col gap-3 text-body">
+        <p>This deletes the account {account.email} and everything in it:</p>
+        <ul class="list-disc space-y-1 ps-5">
+            <li>your notes, on every device</li>
+            <li>notes you have shared with others</li>
+            <li>your name and email address</li>
+        </ul>
+        <p>The account is deleted at once, and you cannot get it back. We keep receipts for seven years, because the law says so.</p>
+    </div>
 
-{#if account?.hasSubscription}
-    <Alert
-        variant="warning"
-        title="Your subscription goes on"
-        message="Apple bills it, and deleting the account does not stop it. Cancel it first."
-        live={false}
-    />
-    <Button variant="outline" href="https://apps.apple.com/account/subscriptions">Manage the subscription</Button>
+    {#if account.hasSubscription}
+        <Alert
+            variant="warning"
+            title="Your subscription goes on"
+            message="Apple bills it, and deleting the account does not stop it. Cancel it first."
+            live={false}
+        />
+        <Button variant="outline" href="https://apps.apple.com/account/subscriptions">Manage the subscription</Button>
+    {/if}
+
+    <Button variant="danger" onclick={() => (asking = true)}>Delete account…</Button>
+{:else}
+    <p class="text-body">You are not signed in, so there is no account to delete here.</p>
 {/if}
-
-<Button variant="danger" onclick={() => (asking = true)}>Delete account…</Button>
 
 <ConfirmDialog
     bind:open={asking}

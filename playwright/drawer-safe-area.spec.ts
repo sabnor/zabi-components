@@ -5,7 +5,7 @@ import { gotoHydrated } from "./helpers/hydration";
 /**
  * Drawer in an app that draws under the status bar, from every side it opens
  * from (G79). The insets are set with CDP, so only Chromium runs this. The lab
- * is /chaos-lab/drawer-safe-area; `side`, `size`, `dir` and `own` (padding of
+ * is /chaos-lab/drawer-safe-area; `side`, `size`, `dir` and `class` (one of
  * the app's own) are in the address.
  */
 
@@ -25,7 +25,9 @@ async function open(page: Page, query: string, insets: typeof NONE) {
             const { top, right, bottom, left } = target.getBoundingClientRect();
             return { top, right, bottom, left };
         };
+        const { paddingTop, paddingRight, paddingBottom, paddingLeft } = getComputedStyle(el);
         return {
+            padding: [paddingTop, paddingRight, paddingBottom, paddingLeft].map(parseFloat),
             panel: box(el),
             title: box(el.querySelector("h2")!),
             close: box(el.querySelector('button[aria-label="Close"]')!),
@@ -81,6 +83,27 @@ test("padding an app put on the panel for the status bar takes the place of the 
     await page.setViewportSize({ width: 390, height: 844 });
     const insets = { ...NONE, top: 59 };
     const plain = await open(page, "side=left", insets);
-    const own = await open(page, "side=left&own", insets);
+    const own = await open(page, `side=left&class=${encodeURIComponent("pt-[env(safe-area-inset-top)]")}`, insets);
     expect(own.title.top).toBe(plain.title.top);
 });
+
+for (const side of ["left", "right", "start", "end"]) {
+    for (const dir of ["ltr", "rtl"]) {
+        test(`side=${side}, ${dir}: padding in the app's class is what the panel has, and moves the content by as much, with and without a notch`, async ({ page }) => {
+            await page.setViewportSize({ width: 844, height: 390 });
+            const query = `side=${side}&dir=${dir}`;
+            const start = dir === "ltr" ? "left" : "right";
+            for (const insets of [NONE, { top: 0, bottom: 21, left: 47, right: 59 }]) {
+                const plain = await open(page, query, insets);
+                expect(plain.padding).toEqual([0, 0, insets.bottom, 0]);
+                for (const [name, edge, size] of [["ps-4", start, 16], ["pe-6", start === "left" ? "right" : "left", 24], ["pl-4", "left", 16], ["pr-4", "right", 16]] as const) {
+                    const own = await open(page, `${query}&class=${name}`, insets);
+                    expect(own.padding, name).toEqual([0, edge === "right" ? size : 0, insets.bottom, edge === "left" ? size : 0]);
+                    expect(own.panel, name).toEqual(plain.panel);
+                    const moved = edge === "left" ? own.text.left - plain.text.left : plain.text.right - own.text.right;
+                    expect(moved, name).toBe(size);
+                }
+            }
+        });
+    }
+}

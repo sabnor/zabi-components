@@ -13,8 +13,9 @@ import { gotoHydrated } from "./helpers/hydration";
 const LAB = "/chaos-lab/unavailable";
 const count = (page: Page, id: "presses" | "submits" | "resets") => page.getByTestId(id);
 
-/** Pointer, Enter and Space, with focus on the control. */
 /**
+ * Pointer, Enter and Space, with focus on the control.
+ *
  * Space on a link scrolls the page, as it does on any link, and the browser
  * animates that. `force` (without it Playwright waits for the control to be
  * enabled) also skips the wait for the control to lie still, so the next press
