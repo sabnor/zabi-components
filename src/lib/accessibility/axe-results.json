@@ -2421,7 +2421,7 @@
                     "excluded": [
                         {
                             "rule": "label-content-name-mismatch",
-                            "nodes": 126
+                            "nodes": 127
                         }
                     ]
                 },
@@ -2432,7 +2432,7 @@
                     "excluded": [
                         {
                             "rule": "label-content-name-mismatch",
-                            "nodes": 126
+                            "nodes": 127
                         }
                     ]
                 }
