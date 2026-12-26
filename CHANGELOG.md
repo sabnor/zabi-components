@@ -991,7 +991,8 @@ component looks, so they are made in 10.0.
 - **BottomTabBar** (`docs/GAPS.md` G72): `--zabi-tabbar-active-icon-color` colours the icon on the active pill apart from
   its label.
 - **ChipGroup** (`docs/GAPS.md` G73): `clearable`, with `type="radio"`: a press on the chosen chip leaves none chosen.
-  The chips are then checkboxes, of which one at most is ticked. `value` is still a string or `undefined`.
+  The chips are then checkboxes, of which one at most is ticked. `value` is still a string or `undefined`, and
+  `required` is ignored.
 - **Button** (`docs/GAPS.md` G74): `flush`, for `text` and `ghost`: the label starts and ends where the text of the
   column does.
 - **ListItem** (`docs/GAPS.md` G75): `labelContent` and `descriptionContent`: your own markup in place of the label and

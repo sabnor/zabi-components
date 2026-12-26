@@ -60,6 +60,8 @@ test.describe("with a mouse", () => {
             const picker = page.locator(`[data-bare="${size}"]`);
             const [field, square] = [(await picker.locator("input").first().boundingBox())!, (await picker.locator("[data-color-picker-open]").boundingBox())!];
             expect(Math.abs(square.y + square.height - field.y - field.height), size).toBeLessThanOrEqual(1);
+            const row = (await picker.boundingBox())!;
+            expect(Math.abs(row.height - field.height), `${size}: no space under it`).toBeLessThanOrEqual(1);
         }
     });
 
@@ -99,6 +101,15 @@ test.describe("with a mouse", () => {
 
 test.describe("on a phone", () => {
     test.use({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true });
+
+    test("the swatch of a ColorPicker ends where its field does, with a label and without", async ({ page }) => {
+        await gotoHydrated(page, LAB);
+        for (const where of ['[data-lab="sm"]', '[data-lab="md"]', '[data-lab="lg"]', '[data-bare="sm"]', '[data-bare="md"]', '[data-bare="lg"]']) {
+            const picker = page.locator(where.includes("lab") ? `${where} [data-control="ColorPicker"]` : where);
+            const [field, square] = [(await picker.locator("input").first().boundingBox())!, (await picker.locator("[data-color-picker-open]").boundingBox())!];
+            expect(Math.abs(square.y + square.height - field.y - field.height), where).toBeLessThanOrEqual(1);
+        }
+    });
 
     test("sm is still 44px for a finger, lg is 48, and the page is no wider than the screen", async ({ page }) => {
         await gotoHydrated(page, LAB);

@@ -29,7 +29,7 @@
         {/each}
     </div>
 
-    <section class="flex gap-4">
+    <section class="flex flex-wrap items-start gap-4">
         {#each ["sm", "md", "lg"] as const as size (size)}
             <div data-bare={size}><ColorPicker {size} value="#336699" /></div>
         {/each}
