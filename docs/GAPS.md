@@ -6,7 +6,7 @@ This repository is public: name the component and the need, not the app, its cus
 
 ## To do
 
-G48, G63 and G64 need an iPhone or a screen reader to try them on. G42 to G65 were reported from 2026-12-24 on, by apps on 9.1.0; G66 to G78 on 2026-12-25, and G79 on 2026-12-26.
+G48, G63 and G64 need an iPhone or a screen reader to try them on. G42 to G65 were reported from 2026-12-24 on, by apps on 9.1.0; G66 to G78 on 2026-12-25, and G79 and G80 on 2026-12-26.
 
 - [ ] **G48 StickyActionBar:** with the keyboard up on a page, the scroll padding counts the keyboard twice where the browser already measures from the visible part, so a field can end with its top 4 to 8px cut off. Same as on 9.1.0. Check on an iPhone before changing it.
 - [ ] **G63 Modal and BottomSheet:** try on an iPhone whether the keyboard comes up when a dialog opens with focus in a text field (`initialFocus`). Focus moves in a `setTimeout(…, 0)`, and Safari on iOS may open the keyboard only when focus moves within the tap itself; the person would then have to tap the field again. If so, move focus directly in the effect that opens the dialog, and try that on the phone too
@@ -92,6 +92,7 @@ G1 to G16 were reported 2026-12-22 and G17 to G41 and G47 2026-12-24 and G62 202
 - [x] **G77 BarChart:** `estimated`, a striped part of a bar (10.0.0)
 - [x] **G78 Modal and the other overlays:** one that is open in the server's HTML loses focus, and what is typed after it, when it moves to `document.body`; documented, with `portal={false}` as the way out (10.0.0)
 - [x] **G79 Drawer:** the title and the close button lie below the status bar, and what is inside clears the notch on a phone on its side (10.0.0)
+- [x] **G80 TopNavbar:** on its own at the top of an app that draws under the status bar, it keeps clear of it and of the notch (10.0.0)
 
 ## Details
 

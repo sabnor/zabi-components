@@ -483,6 +483,10 @@ are made in 10.0.
   For one as wide as the screen, write `[--drawer-size:100vw]` in place of `w-full`. Without `viewport-fit=cover`
   nothing changes, with one exception: padding in its `class` from a step your theme named (`p-gutter`), or from CSS in a
   layer, is lost at the top. Set `pt-*` as well.
+- **A TopNavbar in a page with `viewport-fit=cover`** keeps clear of the status bar and the notch. A
+  `pt-[env(safe-area-inset-top)]` in its `class` can stay. Room made above or around the bar (`padding-top` on `<body>`,
+  say) is now there twice: take it away, or give the bar `class="pt-0"`. Take away a `pl-[env(safe-area-inset-left)]` or
+  `pr-[env(safe-area-inset-right)]` in its `class` too. The exception for padding named by your theme is as for a Drawer.
 - **A ColorPicker without a `label`** has its swatch beside the field. It was 24px lower.
 - **A Modal with more content than fits.** As a dialog, the content now scrolls between the header and the footer,
   which stay where they are. In 9 the whole dialog scrolled, and the title, the close button and the footer went

@@ -377,6 +377,15 @@ component looks, so they are made in 10.0.
   - **A width in the Drawer's `class`** is kept, so what is inside is narrower by the notch on the edge it opens from.
     The other edge is worked out from `size`: for a Drawer as wide as the screen, write `[--drawer-size:100vw]` and
     not `w-full`, and what is inside clears the notch on both.
+- **TopNavbar clear of the status bar and the notch** (`docs/GAPS.md` G80). On its own at the top of such a page, the
+  brand and the menu button lay under the status bar. The bar now has `env(safe-area-inset-top)` of padding, and its
+  gutters are wider by the notch on a phone on its side, as AppBar's are. In an AppShellHeaderPart, which makes the room
+  at the top itself, it adds none there. `embedded` is as it was. Where the insets are 0, nothing changes, but for
+  padding of your own as under Drawer above.
+  - **If you made room yourself:** a `pt-[env(safe-area-inset-top)]` in its `class` can stay. Room made above or around
+    the bar, such as `padding-top` on `<body>`, is now there twice: take it away, or give the bar `class="pt-0"`. A
+    `pl-[env(safe-area-inset-left)]` or `pr-[…]` in its `class` is there twice too: take it away.
+  - What you place under the bar by its height, 4rem, needs the inset added.
 - **ColorPicker without a `label`:** the swatch stands beside its field. It was 24px lower, as if there were a label.
 - **SegmentedControl `tone="text"`** underlines the chosen segment. The line was drawn as tall as the segment and
   covered its label.
