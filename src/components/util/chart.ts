@@ -34,6 +34,8 @@ export interface ChartDatum {
     /**
      * `BarChart` only: how much of `value` is an estimate. It is a part of `value`, not on top of it: 18 with 5 estimated
      * is 13 measured, in a bar to 18. A value below zero has an estimate below zero.
+     * With an estimate larger than the value, or of the opposite sign, the whole bar is striped, and the tooltip and the table
+     * show the numbers as given.
      */
     estimated?: number;
 }

@@ -50,12 +50,12 @@
     <div data-control="SegmentedControl"><SegmentedControl {size} label="SegmentedControl" {options} value="a" /></div>
     <div data-control="Slider"><Slider {size} aria-label="Slider" value={5} /></div>
     <div data-control="ImageUpload"><ImageUpload buttonSize={size} variant="button" label="ImageUpload" /></div>
+    <div data-control="ColorPicker"><ColorPicker {size} label="Colour" value="#336699" /></div>
 </div>
 <div data-stays>
     <div data-control="Chip"><Chip>Chip</Chip></div>
     <div data-control="CodeField"><CodeField label="Code" /></div>
     <div data-control="Rating"><Rating label="Rating" value={3} /></div>
-    <div data-control="ColorPicker"><ColorPicker label="Colour" value="#336699" /></div>
     <div data-control="Calendar"><Calendar selected="2026-03-10" month="2026-03" locale="en" /></div>
     <div data-control="Pagination"><Pagination page={2} pageCount={5} /></div>
 </div>

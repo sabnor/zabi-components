@@ -156,7 +156,7 @@
     const origin = $derived(baseline && isValue(baseline.value) ? baseline.value : undefined);
     /** Whether any bar has a second value: then there is a key, and a column for it in the table. */
     const compared = $derived(data.some((datum) => isValue(datum.compare)));
-    /** Whether any bar has an estimated part: then the same. */
+    /** Whether any bar has an estimated part: then there is a column for it in the table. */
     const estimates = $derived(data.some((datum) => measuredEnd(datum.value, datum.estimated, 0) !== undefined));
     /**
      * The end of the axis the app asked for. One below the baseline is raised
@@ -226,6 +226,8 @@
             };
         }),
     );
+    /** Whether any stripes are drawn: an estimate that lies wholly past a `yMax` is in the tooltip and the table only. */
+    const striped = $derived(bars.some((bar) => bar.estimate !== ""));
     /** Under a bar that hangs from a baseline, unless that is where the labels are: then over the line it hangs from. */
     const valueY = (bar: { below: boolean; top: number; height: number; mark: number | null }) => {
         const under = bar.top + bar.height + 16 * rem;
@@ -415,7 +417,7 @@
                     {/each}
                 </g>
 
-                {#if estimates}{@render estimated(rows, acrossHeight)}{/if}
+                {#if striped}{@render estimated(rows, acrossHeight)}{/if}
 
                 <!-- The second value of a bar: a mark across it, longer than the bar is thick, so it shows on the bar and past its end. -->
                 {#each rows as row, index (index)}
@@ -512,7 +514,7 @@
                 {/each}
             </g>
 
-            {#if estimates}{@render estimated(bars, plotHeight)}{/if}
+            {#if striped}{@render estimated(bars, plotHeight)}{/if}
 
             <!-- The second value of a bar: a mark across it, wider than the bar, so it shows on the bar and over its end. -->
             {#each bars as bar, index (index)}
@@ -537,9 +539,9 @@
          the Table with no space between, so a chart with neither has the same text nodes it always had.)
          Hidden from view, the table is clipped and has nothing to scroll: `overflow-hidden` takes the place of
          the box's own sideways scrolling. -->
-    {#if compared || estimates || (named && !horizontal)}
+    {#if compared || striped || (named && !horizontal)}
         <div class="key text-description text-sm" aria-hidden="true">
-            {#if estimates}
+            {#if striped}
                 <span class="entry">
                     <!-- In the colour of the text, not of a bar: bars may each have their own, and the stripes are what is named. -->
                     <svg class="swatch" viewBox="0 0 12 12" width="12" height="12">

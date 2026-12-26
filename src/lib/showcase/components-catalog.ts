@@ -1075,6 +1075,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Placeholder for the hex input.",
                     },
                     {
+                        name: "size",
+                        type: "'sm' | 'md' | 'lg'",
+                        required: false,
+                        defaultValue: "md",
+                        description:
+                            "Height of the field, as Input: 32, 40 or 48px, and of the swatch beside it (32, 44 or 48px). On a touch screen sm and md are 44px. Without it, that of the nearest ZabiSizeProvider, or md.",
+                    },
+                    {
                         name: "disabled",
                         type: "boolean",
                         required: false,
@@ -4199,7 +4207,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "—",
                         description:
-                            "The size of the controls inside that have no size of their own. Followed by the controls on one height scale (32, 40 and 48px): Button, IconButton, CopyButton, ThemeToggle, Input, Textarea, Select, Combobox, MultiSelect, NumberField, DateField, TimeField, MonthField, DateRangeField, PickerField, SegmentedControl, Slider and the button of an ImageUpload. Not by a component whose size is another scale or another thing: Chip, CodeField, Rating, Stepper, Progress, Badge, Avatar, Card, Modal, Drawer, Text and the rest keep their own default. Without it, the size of the provider outside, or md.",
+                            "The size of the controls inside that have no size of their own. Followed by the controls on one height scale (32, 40 and 48px): Button, IconButton, CopyButton, ThemeToggle, Input, Textarea, Select, Combobox, MultiSelect, NumberField, DateField, TimeField, MonthField, DateRangeField, PickerField, SegmentedControl, Slider, ColorPicker and the button of an ImageUpload. Not by a component whose size is another scale or another thing: Chip, CodeField, Rating, Stepper, Progress, Badge, Avatar, Card, Modal, Drawer, Text and the rest keep their own default. Without it, the size of the provider outside, or md.",
                     },
                     {
                         name: "children",
