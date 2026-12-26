@@ -3,6 +3,7 @@
     import { tick, untrack, type Snippet } from "svelte";
     import type { HTMLAnchorAttributes, HTMLButtonAttributes } from "svelte/elements";
     import type { ButtonSize, ButtonVariant } from "../types/variants.js";
+    import { defaultControlSize } from "../util/control-size.js";
     import { cn } from "../util/cn.js";
     import { UNAVAILABLE_LOOK_DELAY, withoutPressed } from "../util/unavailable-look.js";
 
@@ -40,6 +41,7 @@
          * `xl` is 56px, for a primary action on a phone. `tv` is 96px with a 32px label,
          * for a screen read from a sofa at 1080p; override `--button-height-tv`,
          * `--button-text-tv` and `--button-padding-x-tv` to scale it. Both are Button sizes only.
+         * Without it, that of the nearest `ZabiSizeProvider`, or `md`.
          */
         size?: ButtonSize;
         /**
@@ -112,7 +114,7 @@
 
     let {
         variant = "primary",
-        size = "md",
+        size: sizeGiven,
         disabled = false,
         loading = false,
         unavailable = false,
@@ -131,6 +133,9 @@
         gradient = true,
         ...restProps
     }: Props = $props();
+
+    const defaultSize = defaultControlSize();
+    const size = $derived(sizeGiven ?? defaultSize());
 
     // Unknown props for the DOM, without the names 10.0 removed.
     const domProps = $derived(withoutRemovedProps("Button", restProps));

@@ -5,6 +5,7 @@
     import X from "@lucide/svelte/icons/x";
     import type { SemanticVariant } from "../types/variants.js";
     import FieldMessages from "../atoms/FieldMessages.svelte";
+    import { defaultControlSize } from "../util/control-size.js";
     import { cn } from "../util/cn.js";
     import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired } from "../util/field.js";
     import { fieldControlEdge, fieldControlSize } from "../util/field-control.js";
@@ -117,6 +118,7 @@
         readonly?: boolean;
         /** The most options that can be chosen. Choosing one more says so; taking one off is always possible. */
         max?: number;
+        /** Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
         size?: "sm" | "md" | "lg";
         variant?: SemanticVariant;
         message?: string;
@@ -150,7 +152,7 @@
         disabled = false,
         readonly = false,
         max,
-        size = "md",
+        size: sizeGiven,
         variant = "default",
         message = "",
         hint = "",
@@ -167,6 +169,9 @@
         oninvalid,
         ...restProps
     }: Props = $props();
+
+    const defaultSize = defaultControlSize();
+    const size = $derived(sizeGiven ?? defaultSize());
 
     /** The one message shown: `error`, or the first of a list. */
     const error = $derived(firstFieldError(errorGiven));

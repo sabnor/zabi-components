@@ -499,7 +499,7 @@
                     {/snippet}
                 </Input>
             </div>
-            <IconButton variant="ghost" label={common().close} onclick={closeFromButton}>
+            <IconButton size="md" variant="ghost" label={common().close} onclick={closeFromButton}>
                 <X size={20} aria-hidden="true" />
             </IconButton>
         </div>

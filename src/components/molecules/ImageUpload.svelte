@@ -49,7 +49,7 @@
         variant?: ImageUploadVariant;
         /** `variant="button"`: the trigger's `Button` variant. */
         buttonVariant?: ButtonVariant;
-        /** `variant="button"`: the trigger's `Button` size. */
+        /** `variant="button"`: the trigger's `Button` size. Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
         buttonSize?: ButtonSize;
         /** The largest file taken, in bytes. A larger one goes to `onfilereject` with `"size"`. */
         maxSize?: number;
@@ -120,7 +120,7 @@
         class: className = "",
         variant = "dropzone",
         buttonVariant = "secondary",
-        buttonSize = "md",
+        buttonSize,
         maxSize,
         multiple = false,
         maxFiles,

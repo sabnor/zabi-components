@@ -786,6 +786,23 @@
                 }
             ]
         },
+        "ZabiSizeProvider": {
+            "category": "atoms",
+            "scans": [
+                {
+                    "state": "page",
+                    "scheme": "light",
+                    "violations": [],
+                    "excluded": []
+                },
+                {
+                    "state": "page",
+                    "scheme": "dark",
+                    "violations": [],
+                    "excluded": []
+                }
+            ]
+        },
         "ZabiStringsProvider": {
             "category": "atoms",
             "scans": [

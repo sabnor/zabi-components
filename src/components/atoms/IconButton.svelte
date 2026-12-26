@@ -2,6 +2,7 @@
     import { tick, untrack, type Snippet } from "svelte";
     import type { HTMLAnchorAttributes, HTMLButtonAttributes } from "svelte/elements";
     import type { ButtonVariant, SizeVariant } from "../types/variants.js";
+    import { defaultControlSize } from "../util/control-size.js";
     import { cn } from "../util/cn.js";
     import { UNAVAILABLE_LOOK_DELAY, withoutPressed } from "../util/unavailable-look.js";
     import { isDevBuild } from "../util/app-shell.js";
@@ -42,6 +43,7 @@
          * where the primary input is touch, use `sm` or larger.
          * `sm` and `md` are 44px on a touch screen; `class="size-11"` makes
          * the box 44px with a mouse too, beside a Button with `min-h-11`.
+         * Without it, that of the nearest `ZabiSizeProvider`, or `md`.
          */
         size?: IconButtonSize;
         /**
@@ -110,7 +112,7 @@
 
     let {
         variant = "primary",
-        size = "md",
+        size: sizeGiven,
         tone = "default",
         pressed = $bindable(),
         disabled = false,
@@ -128,6 +130,9 @@
         children,
         ...restProps
     }: Props = $props();
+
+    const defaultSize = defaultControlSize();
+    const size = $derived(sizeGiven ?? defaultSize());
 
     const isDisabled = $derived(!!disabled || loading || unavailable);
 

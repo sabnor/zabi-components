@@ -172,6 +172,7 @@
         disabled?: boolean;
         /** Shows the number without letting it be changed; it is still submitted. */
         readonly?: boolean;
+        /** Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
         size?: SizeVariant;
         variant?: SemanticVariant;
         /** Status text under the field. Shown with a `success`, `warning` or `error` variant; for neutral help, use `hint`. */
@@ -216,7 +217,7 @@
         required = false,
         disabled = false,
         readonly = false,
-        size = "md",
+        size,
         variant = "default",
         message = "",
         hint = "",

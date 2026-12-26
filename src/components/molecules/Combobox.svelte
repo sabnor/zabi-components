@@ -49,6 +49,7 @@
         required?: FieldRequired;
         "aria-label"?: string;
         "aria-describedby"?: string | null;
+        /** Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
         size?: SizeVariant;
         variant?: SemanticVariant;
         message?: string;
@@ -79,7 +80,7 @@
         placeholder = "",
         disabled = false,
         required = false,
-        size = "md",
+        size,
         variant = "default",
         message = "",
         hint = "",

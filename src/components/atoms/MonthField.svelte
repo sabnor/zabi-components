@@ -80,7 +80,7 @@
         disabled?: boolean;
         /** Shows the value without letting it be changed; it is still submitted. */
         readonly?: boolean;
-        /** Height, on the scale Input and Button use. At least 44px on a touch screen. */
+        /** Height, on the scale Input and Button use. At least 44px on a touch screen. Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
         size?: SizeVariant;
         /** Extra classes for the `<input>`. */
         class?: string;
@@ -126,7 +126,7 @@
         required = false,
         disabled = false,
         readonly = false,
-        size = "md",
+        size,
         class: className = "",
         locale,
         format,

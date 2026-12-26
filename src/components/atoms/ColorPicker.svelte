@@ -510,6 +510,7 @@
     <div class="flex items-start gap-2">
         <div class="flex-1">
             <Input
+                size="md"
                 bind:value
                 {label}
                 {placeholder}

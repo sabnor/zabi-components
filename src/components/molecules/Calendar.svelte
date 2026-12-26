@@ -278,6 +278,7 @@
 <div class={cn("zabi-calendar w-full", className)} data-month={viewMonth} {...restProps}>
     <div class="flex items-center justify-between gap-[8px] pb-2">
         <IconButton
+            size="md"
             variant="ghost"
             label={text.previousMonth}
             aria-disabled={canGoPrevious ? undefined : "true"}
@@ -297,6 +298,7 @@
             {title}
         </div>
         <IconButton
+            size="md"
             variant="ghost"
             label={text.nextMonth}
             aria-disabled={canGoNext ? undefined : "true"}

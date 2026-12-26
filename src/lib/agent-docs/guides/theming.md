@@ -75,6 +75,8 @@ On `:root`, after the imports: the `--zabi-brand-*`, `--zabi-accent-*` and `--za
 
 `sm`, `md` and `lg` are 32, 40 and 48px tall in every form control, so a row of one size lines up. On a touch screen `sm` and `md` are 44px and every control takes a press across 44 by 44px; that needs nothing from the app. For the same with a mouse, put `data-touch-targets="always"` on `<html>` or on a part of the page. Do not add `min-h-11` to one control after another for that. IconButton `xs` stays 24px either way.
 
+For another size in the whole app, wrap it once in a [ZabiSizeProvider](component:ZabiSizeProvider), `<ZabiSizeProvider size="lg">`, in place of `size` on every control. A control's own `size` still wins, and a provider inside another wins for its own part of the page. Chip and CodeField have heights of their own and do not follow it.
+
 ## Dark mode
 
 Every role has a dark value; there is nothing to write per component. The mode is chosen on `<html>` with `data-theme="light"`, `"dark"` or `"auto"`, or the `dark` class. Tailwind's own `dark:` variant does not read `data-theme`; prefer role classes, which need no variant.

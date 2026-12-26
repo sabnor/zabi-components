@@ -2,6 +2,7 @@
     import type { HTMLTextareaAttributes } from 'svelte/elements';
     import type { SemanticVariant, SizeVariant } from '../types/variants.js';
     import { generateId } from "../util/ssr-safe.js";
+    import { defaultControlSize } from "../util/control-size.js";
     import { cn } from "../util/cn.js";
     import { fieldDescribedBy, fieldMessageState, type TextareaCount, type FieldError, firstFieldError, type FieldRequired, fieldRequiredState } from "../util/field.js";
     import FieldMessages from "./FieldMessages.svelte";
@@ -42,10 +43,11 @@
          */
         resize?: 'auto' | 'none' | 'vertical';
         /**
-         * The padding and the text size, as on Input: `sm`, `md` (default) or `lg`.
+         * The padding and the text size, as on Input: `sm`, `md` or `lg`.
          * The height still comes from `rows`, or from `autogrow`; a one-row field is
          * 34, 42 and 50px tall, and at least 44px on a touch screen. Below the `sm`
          * breakpoint the text is 16px at every size.
+         * Without it, that of the nearest `ZabiSizeProvider`, or `md`.
          */
         size?: SizeVariant;
         /** The field grows with its content, from `rows` up to `maxRows`, and scrolls after that. */
@@ -87,7 +89,7 @@
         loading = false,
         rows = 4,
         resize = 'auto',
-        size = 'md',
+        size: sizeGiven,
         autogrow = false,
         maxRows,
         variant = 'default',
@@ -101,6 +103,9 @@
         'aria-describedby': describedBy,
         ...restProps
     }: Props = $props();
+
+    const defaultSize = defaultControlSize();
+    const size = $derived(sizeGiven ?? defaultSize());
 
     /** `required` (true) is the native attribute; `"mark"` only says so. */
     const requiredState = $derived(fieldRequiredState(required));

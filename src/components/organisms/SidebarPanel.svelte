@@ -159,6 +159,7 @@
                 <Search size={17} />
             </span>
             <Input
+                size="md"
                 type="search"
                 bind:value={searchValue}
                 placeholder={searchPlaceholder}

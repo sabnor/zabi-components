@@ -429,6 +429,7 @@
                             <Search size={17} class={getTextToneClass(true)} />
                         </span>
                         <Input
+                            size="md"
                             type="search"
                             bind:value={searchValue}
                             placeholder={searchPlaceholder}

@@ -24,7 +24,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "md",
                         description:
-                            "sm, md, lg, xl or tv: 32, 40, 48, 56 or 96px tall (xl and tv are Button only; tv is for TV screens, tune it with --button-height-tv, --button-text-tv and --button-padding-x-tv). On a touch screen sm and md are 44px tall, so a row of controls still lines up; class=\"min-h-11\" makes them 44px with a mouse too, with the text of md, and data-touch-targets=\"always\" on <html> does that for every control (THEMING.md, \"44px controls with a mouse too\"). Use lg or xl for the main action on a phone.",
+                            "sm, md, lg, xl or tv: 32, 40, 48, 56 or 96px tall (xl and tv are Button only; tv is for TV screens, tune it with --button-height-tv, --button-text-tv and --button-padding-x-tv). On a touch screen sm and md are 44px tall, so a row of controls still lines up; class=\"min-h-11\" makes them 44px with a mouse too, with the text of md, and data-touch-targets=\"always\" on <html> does that for every control (THEMING.md, \"44px controls with a mouse too\"). Use lg or xl for the main action on a phone. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "disabled",
@@ -181,7 +181,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "md",
                         description:
-                            "Icon button size: xs (24px), sm (32px), md (40px) or lg (48px). On a touch screen sm and md are 44 by 44px; class=\"size-11\" makes them so with a mouse too. xs stays 24px on every pointer: it is for dense pointer-first layouts, so use sm or larger where the primary input is touch",
+                            "Icon button size: xs (24px), sm (32px), md (40px) or lg (48px). On a touch screen sm and md are 44 by 44px; class=\"size-11\" makes them so with a mouse too. xs stays 24px on every pointer: it is for dense pointer-first layouts, so use sm or larger where the primary input is touch. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "tone",
@@ -368,7 +368,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "md",
                         description:
-                            "32, 40 or 48px tall, as Button and Select. On a touch screen sm and md are 44px tall, so a row of controls still lines up.",
+                            "32, 40 or 48px tall, as Button and Select. On a touch screen sm and md are 44px tall, so a row of controls still lines up. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "hint",
@@ -697,7 +697,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: "'sm' | 'md' | 'lg'",
                         required: false,
                         defaultValue: "md",
-                        description: "Height on the scale Input and Button use. At least 44px on a touch screen.",
+                        description: "Height on the scale Input and Button use. At least 44px on a touch screen. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "required",
@@ -2031,7 +2031,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "md",
                         description:
-                            "Height of the trigger: 32, 40 or 48px, as Button and Input. On a touch screen sm and md are 44px tall, so a row of controls still lines up. The options are 44px rows there too.",
+                            "Height of the trigger: 32, 40 or 48px, as Button and Input. On a touch screen sm and md are 44px tall, so a row of controls still lines up. The options are 44px rows there too. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "placeholder",
@@ -2197,7 +2197,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "md",
                         description:
-                            "Height of the field: 32, 40 or 48px, as Select, Input and Button. 44px on a touch screen for sm and md.",
+                            "Height of the field: 32, 40 or 48px, as Select, Input and Button. 44px on a touch screen for sm and md. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "disabled",
@@ -2396,7 +2396,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "md",
                         description:
-                            "Height of the row, on the scale Input and Button use. The thumb takes a touch across 44px at every size.",
+                            "Height of the row, on the scale Input and Button use. The thumb takes a touch across 44px at every size. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "disabled",
@@ -2895,7 +2895,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "md",
                         description:
-                            "As on Button. Without showLabel, the sizes of IconButton.",
+                            "As on Button. Without showLabel, the sizes of IconButton. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "class",
@@ -3776,7 +3776,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "md",
                         description:
-                            "The padding and the text size, as on Input: a one-row field is 34, 42 and 50px tall. The height comes from rows or autogrow. sm is at least 44px tall on a touch screen, and the text is 16px on a phone at every size.",
+                            "The padding and the text size, as on Input: a one-row field is 34, 42 and 50px tall. The height comes from rows or autogrow. sm is at least 44px tall on a touch screen, and the text is 16px on a phone at every size. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "autogrow",
@@ -4100,7 +4100,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: "'sm' | 'md' | 'lg'",
                         required: false,
                         defaultValue: "md",
-                        description: "Control size",
+                        description: "Control size. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "variant",
@@ -4159,6 +4159,57 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "Divider",
                         description: "Separate sections",
                         code: '<Divider label="Or" />',
+                    },
+                ],
+            },
+            {
+                name: "ZabiSizeProvider",
+                category: "atoms",
+                description:
+                    "Sets the size of the controls inside it that name none, once for a whole app or a part of it; renders no element.",
+                props: [
+                    {
+                        name: "size",
+                        type: "'sm' | 'md' | 'lg'",
+                        required: false,
+                        defaultValue: "—",
+                        description:
+                            "The size of the controls inside that have no size of their own. Followed by the controls on one height scale (32, 40 and 48px): Button, IconButton, CopyButton, ThemeToggle, Input, Textarea, Select, Combobox, MultiSelect, NumberField, DateField, TimeField, MonthField, DateRangeField, PickerField, SegmentedControl, Slider and the button of an ImageUpload. Not by a component whose size is another scale or another thing: Chip, CodeField, Rating, Stepper, Progress, Badge, Avatar, Card, Modal, Drawer, Text and the rest keep their own default. Without it, the size of the provider outside, or md.",
+                    },
+                    {
+                        name: "children",
+                        type: "Snippet",
+                        required: false,
+                        defaultValue: "—",
+                        description:
+                            "What the size applies to. A dialog or sheet drawn in body follows the provider it was written under.",
+                    },
+                ],
+                variants: [],
+                examples: [
+                    {
+                        title: "Once, for the whole app",
+                        description:
+                            "No control inside has a size: the fields and the buttons are 48px tall because the provider says lg.",
+                        code: `<ZabiSizeProvider size="lg">
+  <Input label="Name" />
+  <Select label="Pub" options={pubs} bind:value={pub} />
+  <Button variant="secondary">Cancel</Button>
+  <Button>Save</Button>
+</ZabiSizeProvider>`,
+                    },
+                    {
+                        title: "A dense toolbar in a large app",
+                        description:
+                            "A provider inside another wins for its own part of the page, and a control's own size wins over both.",
+                        code: `<ZabiSizeProvider size="lg">
+  <Input label="Search" type="search" />
+  <ZabiSizeProvider size="sm">
+    <SegmentedControl label="View" options={views} bind:value={view} />
+    <Button variant="secondary">Filter</Button>
+    <Button size="md">New</Button>
+  </ZabiSizeProvider>
+</ZabiSizeProvider>`,
                     },
                 ],
             },
@@ -4601,7 +4652,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "md",
                         description:
-                            "Height, on the scale Input and Button use: 32, 40 and 48px, and at least 44px on a touch screen.",
+                            "Height, on the scale Input and Button use: 32, 40 and 48px, and at least 44px on a touch screen. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "name",
@@ -4842,7 +4893,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "md",
                         description:
-                            "Height, on the scale Input and Button use: 32, 40 and 48px, and at least 44px on a touch screen.",
+                            "Height, on the scale Input and Button use: 32, 40 and 48px, and at least 44px on a touch screen. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "name",
@@ -5072,7 +5123,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "md",
                         description:
-                            "Height, on the scale Input and Button use: 32, 40 and 48px, and at least 44px on a touch screen.",
+                            "Height, on the scale Input and Button use: 32, 40 and 48px, and at least 44px on a touch screen. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "name",
@@ -5914,7 +5965,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: "ButtonSize",
                         required: false,
                         defaultValue: "md",
-                        description: "With variant=\"button\": the trigger's Button size.",
+                        description: "With variant=\"button\": the trigger's Button size. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "accept",
@@ -7481,7 +7532,7 @@ pushToast({
                         required: false,
                         defaultValue: "md",
                         description:
-                            "Height, on the scale Input and Button use. At least 44px on a touch screen.",
+                            "Height, on the scale Input and Button use. At least 44px on a touch screen. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "fullWidth",
@@ -7796,7 +7847,7 @@ pushToast({
                         type: "'sm' | 'md' | 'lg'",
                         required: false,
                         defaultValue: "md",
-                        description: "Height, as Input.",
+                        description: "Height, as Input. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "variant",
@@ -7982,7 +8033,7 @@ pushToast({
                         required: false,
                         defaultValue: "\"md\"",
                         description:
-                            "Height of the field, on the scale of Input and Select; 44px tall on a coarse pointer at sm and md.",
+                            "Height of the field, on the scale of Input and Select; 44px tall on a coarse pointer at sm and md. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "variant",
@@ -10783,7 +10834,7 @@ pushToast({
                         type: "'sm' | 'md' | 'lg'",
                         required: false,
                         defaultValue: "md",
-                        description: "Height of both fields, on the scale Input and Button use.",
+                        description: "Height of both fields, on the scale Input and Button use. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "locale",
