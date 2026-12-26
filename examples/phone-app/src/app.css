@@ -1,0 +1,24 @@
+@import "tailwindcss";
+@import "zabi-components/theme-only";
+@import "zabi-components/theme-dark-only";
+
+/* A long press on a button or a tab opens no menu and selects no label. The text of the page can still be selected. */
+:where(a, button, label, summary, [role="button"], [role="tab"]) {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/*
+ * The text size the person chose in the phone's settings. Only Safari and the
+ * web views of Apple's systems know this font; its size becomes the root size,
+ * and the components are sized in rem. The font shorthand resets the family
+ * and the line height, so they are set again.
+ */
+@supports (font: -apple-system-body) {
+    html {
+        font: -apple-system-body;
+        font-family: var(--font-sans);
+        line-height: 1.5;
+    }
+}

@@ -11,6 +11,8 @@ G48, G63 and G64 need an iPhone or a screen reader to try them on. G42 to G65 we
 - [ ] **G48 StickyActionBar:** with the keyboard up on a page, the scroll padding counts the keyboard twice where the browser already measures from the visible part, so a field can end with its top 4 to 8px cut off. Same as on 9.1.0. Check on an iPhone before changing it.
 - [ ] **G63 Modal and BottomSheet:** try on an iPhone whether the keyboard comes up when a dialog opens with focus in a text field (`initialFocus`). Focus moves in a `setTimeout(…, 0)`, and Safari on iOS may open the keyboard only when focus moves within the tap itself; the person would then have to tap the field again. If so, move focus directly in the effect that opens the dialog, and try that on the phone too
 - [ ] **G64 Toast:** try with a screen reader whether a toast is read out while a dialog is open. Its region lies outside the dialog, which is `aria-modal`; from the code, not tested. `announce` puts its region inside the dialog.
+- [ ] **G79 Drawer:** in an app that draws under the status bar (`viewport-fit=cover`), the title and the close button lie under it. The panel reaches the top of the screen and its header has 24px of padding and no `env(safe-area-inset-top)`: with an inset of 59px both are at 24 to 56px (measured in Chromium with the inset set). BottomSheet and a full-screen Modal have it.
+- [ ] **G80 TopNavbar:** on its own at the top of such an app it adds no room for the status bar, though the height of its open phone menu counts the inset. An app gives it `class="pt-[env(safe-area-inset-top)]"` today; one that does so must not get the room twice.
 
 G1 to G16 were reported 2026-12-22 and G17 to G41 and G47 2026-12-24 and G62 2026-12-25, by apps on 9.1.0. All are under Done.
 

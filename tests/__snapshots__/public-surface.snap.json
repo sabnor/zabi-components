@@ -1689,6 +1689,12 @@
       "saveLabel",
       "saving"
     ],
+    "ZabiPlatformProvider": [
+      "children",
+      "copy",
+      "haptic",
+      "openLink"
+    ],
     "ZabiSizeProvider": [
       "children",
       "size"
@@ -2036,6 +2042,9 @@
     ". UnsavedChangesBar",
     ". UnsavedChangesBarTexts",
     ". ZabiCommonStrings",
+    ". ZabiHapticMoment",
+    ". ZabiPlatform",
+    ". ZabiPlatformProvider",
     ". ZabiSizeProvider",
     ". ZabiStrings",
     ". ZabiStringsContext",
@@ -2160,6 +2169,9 @@
     "./atoms Tooltip",
     "./atoms UnsavedChangesBarTexts",
     "./atoms ZabiCommonStrings",
+    "./atoms ZabiHapticMoment",
+    "./atoms ZabiPlatform",
+    "./atoms ZabiPlatformProvider",
     "./atoms ZabiSizeProvider",
     "./atoms ZabiStrings",
     "./atoms ZabiStringsContext",
@@ -2749,6 +2761,7 @@
     "Tooltip",
     "TopNavbar",
     "UnsavedChangesBar",
+    "ZabiPlatformProvider",
     "ZabiSizeProvider",
     "ZabiStringsProvider",
     "atoms",

@@ -45,6 +45,24 @@ Whenever token or CSS import API surface changes, include:
 - mapping rule updates (for example dark semantic mapping)
 - migration guidance when compatibility aliases remain temporarily
 
+## [Unreleased]
+
+For apps packaged for a phone. Nothing changes for an app that does not use the new provider.
+
+### Added
+
+- **`ZabiPlatformProvider`** hands the library an app's own functions, each optional: `haptic({ moment })` for a
+  vibration, `copy({ text })` for CopyButton and CodeBlock, and `openLink({ url })` for a press of any link to another
+  site. What is left out stays the browser's, and nothing vibrates without `haptic`. The library depends on no wrapper.
+  `haptic` is called for five things a person does: another segment of a SegmentedControl (`selection`), a Toggle
+  (`toggle`), an action of a SwipeableListItem (`swipe-action`), a PullToRefresh pulled far enough (`pull-to-refresh`)
+  and the confirm button of a ConfirmDialog with `variant="danger"` (`destructive-confirm`). A minor release may add
+  one. The types are `ZabiPlatform` and `ZabiHapticMoment`.
+- **The guide [Phone apps](https://github.com/sabnor/zabi-components/blob/main/docs/PHONE-APPS.md)**, also `dist/docs/guides/phone-apps.md` and `/docs/phone-apps.md` on the site: a static
+  SvelteKit build in Capacitor, which component keeps clear of which edge, what differs from a browser, a page to
+  delete an account, a purchase screen with "Restore purchases", and what to try on an iPhone. Its code is
+  `examples/phone-app` in the repository.
+
 ## [10.0.0] - 2026-12-22
 
 10.0.0 removes what 9.2.0 and earlier versions marked deprecated: the older name of each prop that

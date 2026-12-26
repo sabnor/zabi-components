@@ -4,6 +4,7 @@
     import type { SizeVariant } from "../types/variants.js";
     import { defaultControlSize } from "../util/control-size.js";
     import { cn } from "../util/cn.js";
+    import { playHaptic, zabiPlatform } from "../util/platform.js";
     import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired } from "../util/field.js";
     import FieldMessages from "../atoms/FieldMessages.svelte";
     import { resetValueOf, groupBinding } from "../util/hydration.js";
@@ -223,10 +224,13 @@
         keepRadiosReachable(options.map((option) => inputs[option.value]), groupName, required);
     });
 
+    const platform = zabiPlatform();
+
     /** A press on the selected segment is not a change: a single selection never clears. */
     function select(next: string) {
         if (disabled || next === value) return;
         value = next;
+        playHaptic(platform, "selection");
         onchange?.(next);
     }
 

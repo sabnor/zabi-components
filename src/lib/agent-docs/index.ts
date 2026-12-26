@@ -48,6 +48,9 @@ const keyboard = import.meta.glob<string>("/docs/KEYBOARD_NAVIGATION.md", { quer
 /** Written for 10.0. A glob, so the docs build with or without the file. */
 const migration = import.meta.glob<string>("/docs/MIGRATING-10.md", { query: "?raw", import: "default", eager: true });
 
+/** Read as a document in the repository too, so it is written in `docs/`. */
+const phoneApps = import.meta.glob<string>("/docs/PHONE-APPS.md", { query: "?raw", import: "default", eager: true });
+
 /** The one-sentence summary under the H1 of `llms.txt`. */
 export const SUMMARY =
     "A Svelte 5 component library styled with Tailwind CSS v4 design tokens: accessible components with TypeScript types, light and dark themes, and server-side rendering in SvelteKit.";
@@ -104,6 +107,12 @@ const GUIDES: Guide[] = [
         summary: "MapView in SvelteKit with Vite: handing maplibre-gl its worker, in dev and in a build, the security policy, and how to see that it works.",
         body: mapWorker,
     },
+    {
+        slug: "phone-apps",
+        title: "Phone apps",
+        summary: "A static SvelteKit build in Capacitor: setup, ZabiPlatformProvider, deleting an account, a purchase screen, and what to try on an iPhone.",
+        body: Object.values(phoneApps)[0] ?? "",
+    },
 ];
 
 export const MIGRATION_SLUG = "migrating-10";
@@ -144,9 +153,12 @@ function entryMarkdown(version: string, migration: "guide" | "file"): string {
         .replace("{{migrationRow}}", hasMigration ? row : "");
 }
 
-/** The migration notes are copied from `docs/`, so their relative links are re-pointed. */
+/** The guides written in `docs/`. */
+const FROM_DOCS = new Set(["phone-apps", MIGRATION_SLUG]);
+
+/** One written in `docs/` has links relative to that folder, which are re-pointed. */
 function guideBody(guide: Guide, links: ReturnType<typeof siteLinks>): string {
-    return guide.slug === MIGRATION_SLUG ? `${rebaseLinks(guide.body, "docs", links).trimEnd()}\n` : renderGuide(guide, links);
+    return FROM_DOCS.has(guide.slug) ? `${rebaseLinks(guide.body, "docs", links).trimEnd()}\n` : renderGuide(guide, links);
 }
 
 export interface PackageDocsOptions {
