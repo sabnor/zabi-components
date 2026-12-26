@@ -54,6 +54,15 @@ test.describe("with a mouse", () => {
         }
     });
 
+    test("without a label the swatch of a ColorPicker ends where its field does too", async ({ page }) => {
+        await gotoHydrated(page, LAB);
+        for (const size of ["sm", "md", "lg"]) {
+            const picker = page.locator(`[data-bare="${size}"]`);
+            const [field, square] = [(await picker.locator("input").first().boundingBox())!, (await picker.locator("[data-color-picker-open]").boundingBox())!];
+            expect(Math.abs(square.y + square.height - field.y - field.height), size).toBeLessThanOrEqual(1);
+        }
+    });
+
     test("a dialog in body follows, an own size wins, and an inner provider wins", async ({ page }) => {
         const errors: string[] = [];
         page.on("console", (message) => /hydrat/i.test(message.text()) && errors.push(message.text()));

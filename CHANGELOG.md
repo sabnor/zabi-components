@@ -362,6 +362,7 @@ Found by the axe scan of the component pages, by a review of the components in a
 No prop changed, and nothing to rewrite: these are to look at. 10.x promises no intentional change to how a
 component looks, so they are made in 10.0.
 
+- **ColorPicker without a `label`:** the swatch stands beside its field. It was 24px lower, as if there were a label.
 - **SegmentedControl `tone="text"`** underlines the chosen segment. The line was drawn as tall as the segment and
   covered its label.
 - **FileUpload's drop area has a visible edge** (`docs/GAPS.md` G18). It was drawn in `--color-border`, 1.48:1 on

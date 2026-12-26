@@ -477,6 +477,7 @@ A handler on the inner button that called `stopPropagation()` to keep the card f
 By hand, and only to look: no prop changed. 10.x promises no further change to how a component looks, so these
 are made in 10.0.
 
+- **A ColorPicker without a `label`** has its swatch beside the field. It was 24px lower.
 - **A Modal with more content than fits.** As a dialog, the content now scrolls between the header and the footer,
   which stay where they are. In 9 the whole dialog scrolled, and the title, the close button and the footer went
   with it. A Modal that fits is unchanged. CSS of your own that set a height or `overflow` on the inside of the

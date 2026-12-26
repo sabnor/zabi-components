@@ -1,5 +1,6 @@
 <script lang="ts">
     import Button from "../../../components/atoms/Button.svelte";
+    import ColorPicker from "../../../components/atoms/ColorPicker.svelte";
     import Input from "../../../components/atoms/Input.svelte";
     import ZabiSizeProvider from "../../../components/atoms/ZabiSizeProvider.svelte";
     import ConfirmDialog from "../../../components/molecules/ConfirmDialog.svelte";
@@ -27,6 +28,12 @@
             <section data-lab={size}><ZabiSizeProvider {size}><ControlRow /></ZabiSizeProvider></section>
         {/each}
     </div>
+
+    <section class="flex gap-4">
+        {#each ["sm", "md", "lg"] as const as size (size)}
+            <div data-bare={size}><ColorPicker {size} value="#336699" /></div>
+        {/each}
+    </section>
 
     <ZabiSizeProvider size={live}>
         <section data-lab="live" class="flex flex-wrap items-center gap-2">

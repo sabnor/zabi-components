@@ -73,7 +73,7 @@
     const swatch = $derived.by(() => {
         if (size === "sm") return { box: "size-8 pointer-coarse:size-11", frame: label ? "mt-7" : "", panel: "top-9 pointer-coarse:top-12" };
         if (size === "lg") return { box: "size-12", frame: label ? "mt-7" : "", panel: "top-13" };
-        return { box: "w-11 h-11", frame: "mt-6", panel: "top-12" };
+        return { box: "w-11 h-11", frame: label ? "mt-6" : "-mt-1 pointer-coarse:mt-0", panel: "top-12" };
     });
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
