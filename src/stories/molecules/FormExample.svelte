@@ -6,7 +6,7 @@
     let email = $state('');
 </script>
 
-<Form className="w-[360px] rounded-lg border border-border p-4">
+<Form class="w-[360px] rounded-lg border border-border p-4">
     <Input
         name="email"
         label="Email Address"

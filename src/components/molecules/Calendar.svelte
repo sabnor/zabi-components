@@ -240,7 +240,9 @@
         focused = date;
         showMonth(monthOf(date));
         await tick();
-        grid?.querySelector<HTMLElement>(`[data-date="${date}"]`)?.focus();
+        // `focusVisible`: after a press with the mouse Firefox draws no ring for focus given
+        // a moment after the key, and the arrows would move it unseen.
+        grid?.querySelector<HTMLElement>(`[data-date="${date}"]`)?.focus({ focusVisible: true });
     }
 
     function handleKeydown(event: KeyboardEvent) {
@@ -276,6 +278,7 @@
 <div class={cn("zabi-calendar w-full", className)} data-month={viewMonth} {...restProps}>
     <div class="flex items-center justify-between gap-[8px] pb-2">
         <IconButton
+            size="md"
             variant="ghost"
             label={text.previousMonth}
             aria-disabled={canGoPrevious ? undefined : "true"}
@@ -295,6 +298,7 @@
             {title}
         </div>
         <IconButton
+            size="md"
             variant="ghost"
             label={text.nextMonth}
             aria-disabled={canGoNext ? undefined : "true"}

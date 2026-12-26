@@ -4,6 +4,7 @@ import { createRawSnippet } from "svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import BottomSheet from "../src/components/molecules/BottomSheet.svelte";
+import Modal from "../src/components/molecules/Modal.svelte";
 import BottomSheetHarness from "./fixtures/BottomSheetHarness.svelte";
 import { nextSnap, normaliseSnapPoints, settleSnap } from "../src/components/util/bottom-sheet";
 
@@ -528,6 +529,42 @@ describe("BottomSheet dragging the grip", () => {
         expect(onclose).toHaveBeenCalledWith({ reason: "swipe" });
     });
 
+    it("swipeToClose false: neither a slow drag nor a flick closes it, and everything else does as before", async () => {
+        const onclose = vi.fn();
+        const user = await openSheet({ swipeToClose: false, onclose });
+        layOut();
+        await dragGrip(300);
+        await dragGrip(60, { duration: 60, hold: 0 });
+        expect(maybeSheet()).not.toBeNull();
+        expect(sheet().getAttribute("data-snap")).toBe("half");
+        expect(sheet().style.transform, "back at rest").toBe("");
+
+        // Between the snap points it moves as it did.
+        await dragGrip(-300);
+        expect(sheet().getAttribute("data-snap")).toBe("full");
+        await dragGrip(700);
+        expect(sheet().getAttribute("data-snap")).toBe("half");
+        expect(onclose).not.toHaveBeenCalled();
+
+        // The button is not marked as one that does nothing, and closes.
+        const close = within(sheet()).getByRole("button", { name: "Close" });
+        expect(close.getAttribute("aria-disabled")).toBeNull();
+        await user.click(close);
+        expect(maybeSheet()).toBeNull();
+        expect(onclose).toHaveBeenCalledExactlyOnceWith({ reason: "close-button" });
+    });
+
+    it.each([
+        [true, 0],
+        [false, 1],
+    ])("a Modal shown as a sheet passes swipeToClose %s on", async (swipeToClose, left) => {
+        render(Modal, { props: { open: true, title: "Filters", presentation: "sheet", swipeToClose } });
+        await waitFor(() => expect(maybeSheet()).not.toBeNull());
+        layOut();
+        await dragGrip(700);
+        expect(screen.queryAllByRole("dialog")).toHaveLength(left);
+    });
+
     it("a drag is not a press of the grip, and a press without movement is", async () => {
         const user = await openSheet();
         layOut();
@@ -947,7 +984,7 @@ describe("BottomSheet: a picture before the title (Z-142)", () => {
     }));
 
     it("draws titlePicture before the title, aria-hidden, and the title alone names the sheet", async () => {
-        render(BottomSheet, { props: { isOpen: true, title: "Kvarnen", titlePicture: picture } });
+        render(BottomSheet, { props: { open: true, title: "Kvarnen", titlePicture: picture } });
         const dialog = await screen.findByRole("dialog", { name: "Kvarnen" });
         const box = dialog.querySelector<HTMLElement>("[data-sheet-title-picture]")!;
         expect(box).not.toBeNull();
@@ -961,7 +998,7 @@ describe("BottomSheet: a picture before the title (Z-142)", () => {
     });
 
     it("draws no picture box without it", async () => {
-        render(BottomSheet, { props: { isOpen: true, title: "Kvarnen" } });
+        render(BottomSheet, { props: { open: true, title: "Kvarnen" } });
         const dialog = await screen.findByRole("dialog", { name: "Kvarnen" });
         expect(dialog.querySelector("[data-sheet-title-picture]")).toBeNull();
     });
@@ -969,7 +1006,7 @@ describe("BottomSheet: a picture before the title (Z-142)", () => {
 
 describe("BottomSheet: titleClass", () => {
     it("styles the title and keeps the aria-labelledby link", async () => {
-        render(BottomSheet, { props: { isOpen: true, title: "Spela", titleClass: "font-mono" } });
+        render(BottomSheet, { props: { open: true, title: "Spela", titleClass: "font-mono" } });
         const dialog = await screen.findByRole("dialog", { name: "Spela" });
         const heading = within(dialog).getByRole("heading", { name: "Spela" });
         expect(heading.className).toContain("font-mono");

@@ -18,7 +18,8 @@
      * hydrated the choice must still be shown, be the bound value, and have
      * been reported once.
      *
-     * Each control has an output beside it with the bound value, and the
+     * Each control has an output beside it with the bound value (kept out of the
+     * form by an empty `form`: a reset replaces the text of an output), and the
      * number of times its change callback has run.
      */
     const sizes = [
@@ -71,19 +72,19 @@
     <form class="space-y-6" data-testid="lab-form" onsubmit={(event) => event.preventDefault()}>
         <section data-lab="native">
             <label><input type="checkbox" bind:checked={native} data-testid="native" /> Native, bound</label>
-            <output data-testid="native-value">{native}</output>
+            <output form="" data-testid="native-value">{native}</output>
         </section>
 
         <section data-lab="checkbox">
             <Checkbox label="Terms" bind:checked={terms} onchange={() => count("checkbox")} />
-            <output data-testid="checkbox-value">{terms}</output>
-            <output data-testid="checkbox-calls">{calls.checkbox ?? 0}</output>
+            <output form="" data-testid="checkbox-value">{terms}</output>
+            <output form="" data-testid="checkbox-calls">{calls.checkbox ?? 0}</output>
         </section>
 
         <section data-lab="checkbox-on">
             <Checkbox label="Newsletter" bind:checked={news} onchange={() => count("checkbox-on")} />
-            <output data-testid="checkbox-on-value">{news}</output>
-            <output data-testid="checkbox-on-calls">{calls["checkbox-on"] ?? 0}</output>
+            <output form="" data-testid="checkbox-on-value">{news}</output>
+            <output form="" data-testid="checkbox-on-calls">{calls["checkbox-on"] ?? 0}</output>
         </section>
 
         <section data-lab="checkbox-listened">
@@ -95,37 +96,37 @@
                     count("checkbox-listened");
                 }}
             />
-            <output data-testid="checkbox-listened-value">{listened}</output>
-            <output data-testid="checkbox-listened-calls">{calls["checkbox-listened"] ?? 0}</output>
+            <output form="" data-testid="checkbox-listened-value">{listened}</output>
+            <output form="" data-testid="checkbox-listened-calls">{calls["checkbox-listened"] ?? 0}</output>
         </section>
 
         <section data-lab="radio">
             <Radio label="Option A" name="lab-radio" value="a" bind:checked={radioA} onchange={() => count("radio")} />
             <Radio label="Option B" name="lab-radio" value="b" bind:checked={radioB} onchange={() => count("radio")} />
-            <output data-testid="radio-value">{radioA ? "a" : radioB ? "b" : "none"}</output>
-            <output data-testid="radio-calls">{calls.radio ?? 0}</output>
+            <output form="" data-testid="radio-value">{radioA ? "a" : radioB ? "b" : "none"}</output>
+            <output form="" data-testid="radio-calls">{calls.radio ?? 0}</output>
         </section>
 
         <section data-lab="radio-group">
             <RadioGroup legend="Answer" options={answers} bind:value={answer} />
-            <output data-testid="radio-group-value">{answer || "none"}</output>
+            <output form="" data-testid="radio-group-value">{answer || "none"}</output>
         </section>
 
         <section data-lab="radio-group-preset">
             <RadioGroup legend="Preset answer" name="preset-answer" options={answers} bind:value={preset} />
-            <output data-testid="radio-group-preset-value">{preset || "none"}</output>
+            <output form="" data-testid="radio-group-preset-value">{preset || "none"}</output>
         </section>
 
         <section data-lab="rating">
             <Rating label="Quiz" bind:value={stars} onchange={() => count("rating")} />
-            <output data-testid="rating-value">{stars ?? "none"}</output>
-            <output data-testid="rating-calls">{calls.rating ?? 0}</output>
+            <output form="" data-testid="rating-value">{stars ?? "none"}</output>
+            <output form="" data-testid="rating-calls">{calls.rating ?? 0}</output>
         </section>
 
         <section data-lab="rating-preset">
             <Rating label="Food" name="food" bind:value={starsPreset} onchange={() => count("rating-preset")} />
-            <output data-testid="rating-preset-value">{starsPreset ?? "none"}</output>
-            <output data-testid="rating-preset-calls">{calls["rating-preset"] ?? 0}</output>
+            <output form="" data-testid="rating-preset-value">{starsPreset ?? "none"}</output>
+            <output form="" data-testid="rating-preset-calls">{calls["rating-preset"] ?? 0}</output>
         </section>
 
         <section data-lab="rating-listened">
@@ -137,14 +138,14 @@
                     count("rating-listened");
                 }}
             />
-            <output data-testid="rating-listened-value">{listenedStars ?? "none"}</output>
-            <output data-testid="rating-listened-calls">{calls["rating-listened"] ?? 0}</output>
+            <output form="" data-testid="rating-listened-value">{listenedStars ?? "none"}</output>
+            <output form="" data-testid="rating-listened-calls">{calls["rating-listened"] ?? 0}</output>
         </section>
 
         <section data-lab="segmented">
             <SegmentedControl label="Size" options={sizes} bind:value={size} onchange={() => count("segmented")} />
-            <output data-testid="segmented-value">{size ?? "none"}</output>
-            <output data-testid="segmented-calls">{calls.segmented ?? 0}</output>
+            <output form="" data-testid="segmented-value">{size ?? "none"}</output>
+            <output form="" data-testid="segmented-calls">{calls.segmented ?? 0}</output>
         </section>
 
         <section data-lab="segmented-preset">
@@ -155,50 +156,50 @@
                 bind:value={sizePreset}
                 onchange={() => count("segmented-preset")}
             />
-            <output data-testid="segmented-preset-value">{sizePreset ?? "none"}</output>
-            <output data-testid="segmented-preset-calls">{calls["segmented-preset"] ?? 0}</output>
+            <output form="" data-testid="segmented-preset-value">{sizePreset ?? "none"}</output>
+            <output form="" data-testid="segmented-preset-calls">{calls["segmented-preset"] ?? 0}</output>
         </section>
 
         <!-- Without a `name`, and with a selection from the start: the radios still have to be one group. -->
         <section data-lab="segmented-loose">
             <SegmentedControl label="Loose size" options={sizes} bind:value={sizeLoose} />
-            <output data-testid="segmented-loose-value">{sizeLoose ?? "none"}</output>
+            <output form="" data-testid="segmented-loose-value">{sizeLoose ?? "none"}</output>
         </section>
 
         <section data-lab="rating-loose">
             <Rating label="Loose score" bind:value={starsLoose} />
-            <output data-testid="rating-loose-value">{starsLoose ?? "none"}</output>
+            <output form="" data-testid="rating-loose-value">{starsLoose ?? "none"}</output>
         </section>
 
         <!-- Select brings its own way of keeping a choice: a native select in the server markup. -->
         <section data-lab="select">
             <Select label="Team" options={answers} bind:value={team} searchable={false} />
-            <output data-testid="select-value">{team ?? "none"}</output>
+            <output form="" data-testid="select-value">{team ?? "none"}</output>
         </section>
 
         <section data-lab="input">
             <Input label="Name" bind:value={name} data-testid="input" />
-            <output data-testid="input-value">{name}</output>
+            <output form="" data-testid="input-value">{name}</output>
         </section>
 
         <section data-lab="textarea">
             <Textarea label="Notes" bind:value={notes} data-testid="textarea" />
-            <output data-testid="textarea-value">{notes}</output>
+            <output form="" data-testid="textarea-value">{notes}</output>
         </section>
 
         <section data-lab="slider">
-            <Slider label="Volume" min={0} max={100} bind:value={volume} data-testid="slider" />
-            <output data-testid="slider-value">{volume}</output>
+            <Slider label="Volume" showValue min={0} max={100} bind:value={volume} data-testid="slider" />
+            <output form="" data-testid="slider-value">{volume}</output>
         </section>
 
         <section data-lab="date">
             <DateField label="Date" bind:value={date} data-testid="date" />
-            <output data-testid="date-value">{date || "none"}</output>
+            <output form="" data-testid="date-value">{date || "none"}</output>
         </section>
 
         <section data-lab="time">
             <TimeField label="Time" bind:value={time} data-testid="time" />
-            <output data-testid="time-value">{time || "none"}</output>
+            <output form="" data-testid="time-value">{time || "none"}</output>
         </section>
 
         <button type="reset" data-testid="lab-reset">Reset</button>

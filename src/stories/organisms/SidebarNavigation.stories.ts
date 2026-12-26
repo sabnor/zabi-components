@@ -63,7 +63,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'Sidebar navigation with Daybridge-inspired optional card layout, section labels, optional brand row, and collapsed/expanded modes. **Search:** `searchMode="input"` shows an inline field with a magnifying glass (`Search` icon). `searchMode="button"` (or collapsed / `onSearchClick`) uses an **outlined** trigger with the **Command** icon by default—pair with `SidebarPanel` or a command palette via `onSearchClick`. Override with `searchTriggerIcon` and `searchTriggerVariant`.'
+                    'Sidebar navigation with Daybridge-inspired optional card layout, section labels, optional brand row, and collapsed/expanded modes. **Search:** `searchMode="input"` shows an inline field with a magnifying glass (`Search` icon). `searchMode="button"` (or collapsed / `onsearchclick`) uses an **outlined** trigger with the **Command** icon by default—pair with `SidebarPanel` or a command palette via `onsearchclick`. Override with `searchTriggerIcon` and `searchTriggerVariant`.'
             }
         }
     },
@@ -73,8 +73,6 @@ const meta = {
         currentPath: '/revenue',
         showProfile: true,
         showSearch: true,
-        showThemeToggle: true,
-        showLogout: true,
         layout: 'rail',
         mode: 'expanded',
         searchMode: 'input',
@@ -117,7 +115,7 @@ const meta = {
             description:
                 'The words the sidebar says by itself, for another language. See the Swedish story.'
         },
-        onSearchClick: {
+        onsearchclick: {
             description:
                 'Handler when the Command/outline trigger is pressed—open `SidebarPanel` or command UI. Ignored for UI when `searchMode` is `input` (inline field always shows).'
         }
@@ -162,7 +160,7 @@ export const PanelSearchTrigger: Story = {
         docs: {
             description: {
                 story:
-                    'Default **outline** button with **Command** icon; label shows `searchPlaceholder` or `searchValue`. Wire `onSearchClick` in your app to open `SidebarPanel` or a command palette.'
+                    'Default **outline** button with **Command** icon; label shows `searchPlaceholder` or `searchValue`. Wire `onsearchclick` in your app to open `SidebarPanel` or a command palette.'
             }
         }
     },
@@ -187,8 +185,7 @@ export const Collapsed: Story = {
     args: {
         mode: 'collapsed',
         searchMode: 'button',
-        searchTriggerVariant: 'outline',
-        showThemeToggle: false
+        searchTriggerVariant: 'outline'
     }
 };
 
@@ -199,7 +196,7 @@ export const DaybridgeCard: Story = {
     args: {
         mode: 'expanded',
         layout: 'card',
-        className: 'm-4 min-h-[min(520px,calc(100vh-2rem))]',
+        class: 'm-4 min-h-[min(520px,calc(100vh-2rem))]',
         searchMode: 'input',
         brandName: 'Daybridge',
         logoSrc: '/favicon.png',
@@ -224,13 +221,13 @@ export const Swedish: Story = {
         docs: {
             description: {
                 story:
-                    'The sidebar in Swedish. `strings` holds what it says by itself: the names of its lists, the two lines shown when a search finds nothing (shown here: the search is for "xyz"), and the words of the footer and the brand header. The labels of the links, `ariaLabel`, `searchPlaceholder`, `logoutLabel` and `lightModeLabel` are props of their own.'
+                    'The sidebar in Swedish. `strings` holds what it says by itself: the names of its lists, the two lines shown when a search finds nothing (shown here: the search is for "xyz"), and the words of the footer and the brand header. The labels of the links, `aria-label` and `searchPlaceholder` are props of their own.'
             }
         }
     },
     args: {
         mode: 'expanded',
-        ariaLabel: 'Sidomeny',
+        'aria-label': 'Sidomeny',
         items: [
             { id: 'dashboard', label: 'Översikt', href: '/dashboard', icon: House, section: 'Arbetsyta' },
             { id: 'revenue', label: 'Intäkter', href: '/revenue', icon: BarChart3, section: 'Arbetsyta' },
@@ -248,8 +245,6 @@ export const Swedish: Story = {
         searchMode: 'input',
         searchPlaceholder: 'Sök i menyn…',
         searchValue: 'xyz',
-        logoutLabel: 'Logga ut',
-        lightModeLabel: 'Ljust läge',
         strings: {
             primaryNavigation: 'Huvudmeny',
             secondaryNavigation: 'Övrigt',

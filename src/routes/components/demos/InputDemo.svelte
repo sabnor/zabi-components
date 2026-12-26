@@ -1,6 +1,7 @@
 <script lang="ts">
     import Search from "@lucide/svelte/icons/search";
     import X from "@lucide/svelte/icons/x";
+    import Button from "../../../components/atoms/Button.svelte";
     import IconButton from "../../../components/atoms/IconButton.svelte";
     import Input from "../../../components/atoms/Input.svelte";
     import type { DemoRendererProps } from "./types";
@@ -13,6 +14,18 @@
     let weight = $state("72");
     let secret = $state("correct horse");
     const tooShort = $derived(password.length > 0 && password.length < 8);
+
+    let checked = $state("");
+    let errors = $state<string[]>([]);
+    /** Every rule that fails, as a validation library gives them: the field shows the first. */
+    function check() {
+        const text = checked.trim();
+        errors = [
+            ...(text ? [] : ["Enter an email address."]),
+            ...(text.includes("@") ? [] : ["Include an @ in the address."]),
+            ...(text.length <= 80 ? [] : ["Use 80 characters or fewer."]),
+        ];
+    }
 </script>
 
 {#if exampleIndex === 0}
@@ -95,6 +108,19 @@
                 <span class="text-sm">kg</span>
             {/snippet}
         </Input>
+    </div>
+{:else if exampleIndex === 4}
+    <div class="w-full space-y-4">
+        <Input
+            label="Email address"
+            type="email"
+            autocomplete="off"
+            required="mark"
+            bind:value={checked}
+            error={errors}
+            data-testid="input-demo-required-mark"
+        />
+        <Button variant="secondary" onclick={check}>Check</Button>
     </div>
 {:else}
     <div class="w-full">

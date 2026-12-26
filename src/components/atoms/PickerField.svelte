@@ -2,8 +2,9 @@
     import ChevronDown from "@lucide/svelte/icons/chevron-down";
     import type { Snippet } from "svelte";
     import type { HTMLAnchorAttributes, HTMLButtonAttributes } from "svelte/elements";
+    import { defaultControlSize } from "../util/control-size.js";
     import { cn } from "../util/cn.js";
-    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired } from "../util/field.js";
     import { FIELD_CONTROL_TRIGGER, fieldControlEdge, fieldControlSize } from "../util/field-control.js";
     import { generateId } from "../util/ssr-safe.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
@@ -26,22 +27,33 @@
      * A `success`, `warning` or `error` status keeps its edge colour on the
      * row, which reads as a ring around it, and its message below.
      *
-     * With an error the control has `data-invalid="true"`. A button has no
-     * `aria-invalid` (it belongs to the roles of fields), so a form that moves
-     * focus to its first wrong field looks for both:
+     * It is a select-only combobox, as Select's trigger is: a control that
+     * shows a value and opens something to choose another from. That is the
+     * role when it opens a dialog or a listbox (`haspopup`, `"dialog"` by
+     * default) and has a name of its own: `label`, `aria-label`,
+     * `aria-labelledby` or a `<label for>` elsewhere, FormField's say. The
+     * name is then the label alone and the value is what the control shows,
+     * so a screen reader says "Start date, combobox, 6 Oct 2026". As a
+     * combobox it can say what a button cannot: `aria-invalid` with an
+     * `error`, `aria-required` with `required`, and `aria-expanded` always
+     * (false while `expanded` is not given). The Down arrow opens it, as
+     * Enter and Space do: it presses the control.
+     *
+     * It stays a plain button when it opens a menu (`haspopup="menu"` or
+     * `"true"`), which a combobox cannot, and when nothing names it: a
+     * combobox is not named by its content, so the value would be all there
+     * is and the control would have no name. A button is named by its label
+     * and its value together, cannot be invalid or required, and says
+     * "(required)", the shared word (`common.required`), in its name
+     * instead: "Start date, (required), 6 Oct 2026". With `href` it is a link.
+     *
+     * With an error the control has `data-invalid="true"` whatever it is, so
+     * a form that moves focus to its first wrong field can look for
      * `[aria-invalid="true"], [data-invalid="true"]`. The message is in the
      * control's description either way.
      *
-     * `required` is for a control the field owns the label of. A button has no
-     * `aria-required` (that belongs to the roles of fields), so the shared
-     * word (`common.required`, as FormField says it) is in the name, between
-     * the label and the value, with a break at each: "Start date, (required),
-     * 6 Oct 2026". The name is one `aria-label` string, so it cannot run the
-     * three together, and no hidden text sits in the page before or after the
-     * label. It also draws the label's asterisk, as Input does. Without a
-     * `label` it does nothing: the name is then the caller's (`aria-label`,
-     * or a label elsewhere), and it says the word there. A caller's own
-     * `aria-label` wins.
+     * `required` also draws the label's asterisk, as Input does, when the
+     * field owns the label.
      */
     type Props = Omit<
         HTMLButtonAttributes,
@@ -81,28 +93,30 @@
          * Default `"all"`.
          */
         lines?: 1 | 2 | "all";
+        /** Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
         size?: "sm" | "md" | "lg";
         /** `"field"` is the boxed field; `"row"` has no edge, fill or shadow at rest and fills on hover and press, as a navigation row. Default `"field"`. */
         appearance?: "field" | "row";
         disabled?: boolean;
-        /** Reads "(required)" in the name, between the label and the value, and draws the label's asterisk. Needs a `label`. */
-        required?: boolean;
+        /** Sets `aria-required` on the combobox and draws the asterisk of the label. A plain button (see above) reads "(required)" in its name instead, which needs a `label`. `"mark"` is the same here: the field has no native `required`. */
+        required?: FieldRequired;
         /** Status text under the field. Shown with a `success`, `warning` or `error` variant; for neutral help, use `hint`. */
         message?: string;
         variant?: "default" | "success" | "warning" | "error";
         /** Help text under the field, read out with it. */
         hint?: string;
         /**
-         * An error under the field, announced. A button cannot take
-         * `aria-invalid`, so the error is the error edge colour and the
-         * described-by message; it wins over `variant` and `message`.
+         * An error under the field, announced: the error edge colour, the
+         * described-by message, `aria-invalid` on the combobox and
+         * `data-invalid` on the control. It wins over `variant` and `message`.
+         * One message, or a list, of which the first is shown; an empty list is no error.
          */
-        error?: string;
-        /** What the control opens: `aria-haspopup`. Default `"dialog"`. Not put on a link. */
+        error?: FieldError;
+        /** What the control opens: `aria-haspopup`. Default `"dialog"`. A dialog or a listbox makes the control a combobox; a menu leaves it a button. Not put on a link. */
         haspopup?: "dialog" | "listbox" | "menu" | "true";
-        /** Whether what it opens is open now: `aria-expanded`, and the chevron turns. Leave it out and neither is set. Not put on a link. */
+        /** Whether what it opens is open now: `aria-expanded`, and the chevron turns. Left out, a combobox says it is closed and a plain button says nothing. Not put on a link. */
         expanded?: boolean;
-        /** Id of what it opens: `aria-controls`. */
+        /** Id of what it opens: `aria-controls`. Give it while `expanded` is true: an open combobox has to say what it opened. */
         controls?: string;
         /** Makes the control a link to this address, which works without scripts: a page that does the picking. With scripts, `onclick` may call `preventDefault()` and open a sheet instead. */
         href?: string;
@@ -131,14 +145,14 @@
         trailing,
         children,
         lines = "all",
-        size = "md",
+        size: sizeGiven,
         appearance = "field",
         disabled = false,
         required = false,
         variant = "default",
         message = "",
         hint = "",
-        error = "",
+        error: errorGiven = "",
         haspopup = "dialog",
         expanded,
         controls,
@@ -153,18 +167,46 @@
         ...restProps
     }: Props = $props();
 
+    const defaultSize = defaultControlSize();
+    const size = $derived(sizeGiven ?? defaultSize());
+
+    /** The one message shown: `error`, or the first of a list. */
+    const error = $derived(firstFieldError(errorGiven));
+
     const fallbackId = generateId("picker-field");
     const fieldId = $derived(idProp ?? fallbackId);
     const labelId = $derived(`${fieldId}-label`);
     const valueId = $derived(`${fieldId}-value`);
     const common = zabiCommonStrings();
-    const saysRequired = $derived(required && !!label);
+    const isLink = $derived(href !== undefined && href !== null);
+
+    /**
+     * A `<label for>` that is not this component's own: FormField's. It is
+     * only known in the browser, so the control is a button in the server's
+     * markup and becomes a combobox once the page runs.
+     */
+    let labelledOutside = $state(false);
+    $effect(() => {
+        const control = element;
+        labelledOutside = !!control && "labels" in control && (control.labels?.length ?? 0) > 0;
+    });
+
+    /** See the note at the top: a combobox needs a popup a combobox may have, and a name. */
+    const isCombobox = $derived(
+        !isLink &&
+            (haspopup === "dialog" || haspopup === "listbox") &&
+            !!(label || restProps["aria-label"] || restProps["aria-labelledby"] || labelledOutside),
+    );
+
+    /** The asterisk is drawn where the field owns the label. */
+    const marksRequired = $derived(required && !!label);
+    /** A button and a link cannot be required, so the word goes in the name. */
+    const saysRequired = $derived(marksRequired && !isCombobox);
     /** The name with the word in it: label, word and value, set apart by commas as a hidden label's name is. */
     const requiredName = $derived(
         saysRequired ? [label, common().required, value === "" ? placeholder : value].filter(Boolean).join(", ") : undefined,
     );
 
-    const isLink = $derived(href !== undefined && href !== null);
     const status = $derived(fieldMessageState({ variant, message, hint, error }));
     const isEmpty = $derived(value === "");
     const sizeClass = $derived(fieldControlSize(size));
@@ -173,6 +215,19 @@
     const REQUIRED_MARK = "after:ms-1 after:text-error after:content-['*'_/_'']";
 
     const isRow = $derived(appearance === "row");
+
+    /**
+     * `data-readonly` on the control (DateField, TimeField and MonthField put
+     * it there for `readonly`): a value that is shown and cannot be changed.
+     * A combobox says so (`aria-readonly`); a plain button has no way to. It
+     * keeps its Tab stop, so the value can be read, and loses the pointer
+     * cursor and the hover and pressed fills.
+     */
+    const readOnly = $derived(
+        (restProps as Record<string, unknown>)["data-readonly"] !== undefined &&
+            (restProps as Record<string, unknown>)["data-readonly"] !== false &&
+            (restProps as Record<string, unknown>)["data-readonly"] !== null,
+    );
 
     /** A row has no field surface: the edge is transparent unless a status colours it, and the fills are a navigation row's. */
     const ROW_TRIGGER =
@@ -194,15 +249,37 @@
                   fieldControlEdge(status.variant),
                   // `disabled:` does not match an `<a>`: a disabled link wears the pair itself.
                   isLink && disabled && "cursor-not-allowed border-input-border bg-input-disabled text-action-disabled-text hover:bg-input-disabled active:bg-input-disabled",
+                  // Shown, not changed: nothing about it says a press does something.
+                  readOnly && "cursor-default hover:bg-input active:bg-input",
+                  readOnly && status.variant === "default" && "enabled:hover:border-input-border",
               ),
     );
 
     /**
-     * The name is the label and the value (the placeholder while there is
-     * none), as a Select's is. Without a label the content names it. A
-     * caller's own `aria-label` or `aria-labelledby` wins.
+     * A combobox is named by the label alone: the value is its value, and in
+     * the name too it would be said twice. A button or a link is named by the
+     * label and the value (the placeholder while there is none); without a
+     * label the content names it. A caller's own `aria-label` or
+     * `aria-labelledby` wins.
      */
-    const labelledBy = $derived(label ? (saysRequired ? undefined : `${labelId} ${valueId}`) : undefined);
+    const labelledBy = $derived(
+        !label || saysRequired
+            ? undefined
+            : isCombobox
+              ? restProps["aria-label"]
+                  ? undefined
+                  : labelId
+              : `${labelId} ${valueId}`,
+    );
+
+    /** The Down arrow opens a combobox (Alt with it too), as the ARIA practices have it. It presses the control, so the app's `onclick` does the opening. */
+    function handleKeydown(event: KeyboardEvent & { currentTarget: EventTarget & HTMLButtonElement }) {
+        (restProps.onkeydown as ((event: KeyboardEvent) => void) | undefined)?.(event);
+        if (!isCombobox || event.defaultPrevented || event.key !== "ArrowDown" || expanded) return;
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        event.currentTarget.click();
+    }
 
     /** A disabled link has no `href`, but a pointer can still press it. */
     function handleLinkClick(event: MouseEvent) {
@@ -255,9 +332,9 @@
     {#if label}
         {#if isLink}
             <!-- A link cannot be a label's control. -->
-            <span id={labelId} class={cn("mb-2 block text-sm font-medium text-label", saysRequired && REQUIRED_MARK)}>{label}</span>
+            <span id={labelId} data-field-label class={cn("mb-2 block text-sm font-medium text-label", marksRequired && REQUIRED_MARK)}>{label}</span>
         {:else}
-            <label id={labelId} for={fieldId} class={cn("mb-2 block text-sm font-medium text-label", saysRequired && REQUIRED_MARK)}>{label}</label>
+            <label id={labelId} for={fieldId} data-field-label class={cn("mb-2 block text-sm font-medium text-label", marksRequired && REQUIRED_MARK)}>{label}</label>
         {/if}
     {/if}
 
@@ -276,6 +353,7 @@
             aria-disabled={disabled ? "true" : undefined}
             aria-labelledby={labelledBy}
             aria-describedby={fieldDescribedBy(fieldId, status, describedBy)}
+            data-invalid={status.variant === "error" ? "true" : undefined}
             {...(restProps as unknown as HTMLAnchorAttributes)}
             aria-label={restProps["aria-label"] ?? requiredName}
             onclick={handleLinkClick}
@@ -289,15 +367,20 @@
             id={fieldId}
             {disabled}
             class={controlClasses}
+            role={isCombobox ? "combobox" : undefined}
             aria-haspopup={haspopup}
-            aria-expanded={expanded}
+            aria-expanded={isCombobox ? (expanded ?? false) : expanded}
             aria-controls={controls}
             aria-labelledby={labelledBy}
             aria-describedby={fieldDescribedBy(fieldId, status, describedBy)}
+            aria-invalid={isCombobox && status.variant === "error" ? "true" : undefined}
+            aria-required={isCombobox && required ? "true" : undefined}
+            aria-readonly={isCombobox && readOnly ? "true" : undefined}
             data-invalid={status.variant === "error" ? "true" : undefined}
             {...restProps}
             aria-label={restProps["aria-label"] ?? requiredName}
             {onclick}
+            onkeydown={handleKeydown}
         >
             {@render content()}
         </button>

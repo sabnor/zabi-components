@@ -58,7 +58,12 @@
     {breadcrumbs}
 />
 
-<Page className="max-w-4xl">
+<svelte:head>
+    <!-- The same page as Markdown, for a reader that is a program: /llms.txt lists them all. -->
+    <link rel="alternate" type="text/markdown" href={`/components/${component.name}.md`} />
+</svelte:head>
+
+<Page class="max-w-4xl">
     <Header
         title={component.name}
         description={component.description}
@@ -72,7 +77,7 @@
         padding="none"
         background="transparent"
         maxWidth="none"
-        className="pt-2"
+        class="pt-2"
     >
         <ComponentShowcaseExampleDemos
             {component}

@@ -1,7 +1,7 @@
 {
   "name": "zabi-components",
-  "version": "9.1.0",
-  "description": "Svelte 5 UI component library: accessible components with TypeScript types, Tailwind CSS v4 design tokens, light and dark themes, and SSR support for SvelteKit.",
+  "version": "10.0.0",
+  "description": "Svelte component library for SvelteKit apps used on phones. Svelte UI components written for Svelte 5: safe areas and 44px touch targets handled inside the components, built-in words you can replace from one place, light and dark themes from design tokens with a contrast check, TypeScript types and server rendering.",
   "type": "module",
   "main": "dist/index.js",
   "module": "dist/index.js",
@@ -66,12 +66,19 @@
     "./theme-only": "./dist/zabi-components-theme-only.css",
     "./theme-dark": "./dist/zabi-components-theme-dark.css",
     "./theme-dark-only": "./dist/zabi-components-theme-dark-only.css",
+    "./theme-core": "./dist/zabi-components-theme-core.css",
+    "./theme-dark-core": "./dist/zabi-components-theme-dark-core.css",
+    "./theme-scope": "./dist/zabi-components-theme-scope.css",
+    "./source/*": "./dist/source/*.css",
     "./colors": "./dist/zabi-components-colors.css",
     "./css": "./dist/zabi-components.css",
+    "./catalog.json": "./dist/docs/catalog.json",
     "./package.json": "./package.json"
   },
   "bin": {
-    "zabi-theme": "./dist/create-theme/cli.js"
+    "zabi-theme": "./dist/create-theme/cli.js",
+    "zabi-codemod": "./dist/codemod/cli.js",
+    "zabi-mcp": "./dist/mcp/cli.js"
   },
   "sideEffects": [
     "**/*.css"
@@ -83,7 +90,8 @@
     "THEME.md",
     "THEMING.md",
     "docs/theme-imports.md",
-    "docs/lucide-icons.md"
+    "docs/lucide-icons.md",
+    "docs/MIGRATING-10.md"
   ],
   "keywords": [
     "svelte",
@@ -91,6 +99,8 @@
     "svelte-5",
     "sveltekit",
     "svelte-components",
+    "svelte-ui",
+    "svelte-component-library",
     "components",
     "component-library",
     "ui",
@@ -105,27 +115,38 @@
     "accessibility",
     "a11y",
     "dark-mode",
-    "theming"
+    "theming",
+    "mobile",
+    "bottom-sheet",
+    "safe-area"
   ],
   "author": "Zabi Components Team",
   "license": "MIT",
+  "homepage": "https://zabi-components.vercel.app",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/sabnor/zabi-components.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sabnor/zabi-components/issues"
   },
   "scripts": {
     "dev": "vite dev",
     "build": "vite build && npm run build:types",
     "build:components": "svelte-package -o dist --input src/components",
     "build:lib-files": "mkdir -p dist/types && cp src/components/types/variants.ts dist/types/ && cp src/components/types/page.types.ts dist/types/",
-    "build:lib": "npm run sync:tokens && npm run check:design && npm run build:components && npm run build:lib-files && npm run build:types && node scripts/build-css.js && node scripts/validate-theme.js && npm run build:create-theme && node scripts/verify-build.js",
+    "build:lib": "npm run sync:tokens && npm run check:design && npm run build:components && npm run build:lib-files && npm run build:types && node scripts/build-css.js && node scripts/validate-theme.js && npm run build:create-theme && npm run build:codemod && npm run build:mcp && npm run build:agent-docs && node scripts/verify-build.js",
     "build:create-theme": "node scripts/build-create-theme.js",
+    "build:codemod": "node scripts/build-codemod.js",
+    "build:mcp": "node scripts/build-mcp.js",
+    "build:agent-docs": "node scripts/build-agent-docs.js",
+    "sync:keyboard-coverage": "node scripts/build-keyboard-coverage.js",
     "sync:tokens": "node scripts/sync-theme-tokens.js && node scripts/generate-ramps.js && node scripts/generate-surfaces.js",
     "build:css": "npm run sync:tokens && node scripts/build-css.js && node scripts/validate-theme.js && npm run check:design",
     "check:tokens": "node scripts/check-token-violations.js",
     "build:types": "tsc --project tsconfig.lib.json && node scripts/emit-components-types-runtime.js",
     "preview": "vite preview",
-    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && node scripts/check-component-imports.js && node scripts/check-layout-width.js && npm run check:design",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --config ./vite.config.ts && node scripts/check-component-imports.js && node scripts/check-layout-width.js && npm run check:design",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "build:storybook-site": "rm -rf static/storybook && storybook build -o storybook-static --quiet && cp -R storybook-static static/storybook",
@@ -138,8 +159,14 @@
     "test:playwright": "npm run test:e2e",
     "size:css": "node scripts/report-css-size.js",
     "test:themes": "node --test --test-concurrency=1 tests/theme-output.test.js tests/create-theme.test.js",
+    "test:codemod": "node --test tests/codemod.test.js",
+    "test:mcp": "node --test tests/mcp.test.js",
+    "version": "node scripts/sync-versions.js --stage",
+    "test:compat": "node compat/run.js",
+    "snapshot:surface": "UPDATE_SNAPSHOTS=1 vitest run tests/public-surface.test.ts",
     "fix:lucide-types": "node scripts/fix-lucide-svelte-icon-dts.js",
-    "prepublishOnly": "npm run build:lib",
+    "check:clean-tree": "node scripts/check-clean-tree.js",
+    "prepublishOnly": "npm run check:clean-tree && npm run check && npm run build:lib && npm test && npm run test:themes && npm run test:codemod && npm run test:mcp && npm run check:clean-tree",
     "publish:npm": "npm publish --access public --registry https://registry.npmjs.org/",
     "check:ramps": "node scripts/check-ramp-lightness.js",
     "check:contrast": "node scripts/check-contrast.js",
@@ -148,13 +175,14 @@
     "check:design": "npm run check:ramps && npm run check:contrast && npm run check:geometry && npm run check:tokens && npm run check:states"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.63.0",
     "@storybook/addon-docs": "^10.2.19",
     "@storybook/sveltekit": "^10.2.19",
-    "@sveltejs/adapter-auto": "^7.0.0",
-    "@sveltejs/kit": "^2.47.2",
-    "@sveltejs/package": "^2.5.4",
-    "@sveltejs/vite-plugin-svelte": "^6.2.0",
+    "@sveltejs/adapter-auto": "^10.0.0",
+    "@sveltejs/kit": "^3.7.0",
+    "@sveltejs/package": "^3.0.3",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tailwindcss/postcss": "^4.1.13",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/svelte": "^5.3.1",
@@ -167,11 +195,11 @@
     "postcss": "^8.4.35",
     "storybook": "^10.2.19",
     "svelte": "^5.43.8",
-    "svelte-check": "^4.3.1",
+    "svelte-check": "^4.8.2",
     "tailwindcss": "^4.1.13",
-    "typescript": "~5.8.3",
-    "vite": "^7.1.6",
-    "vitest": "^3.2.4"
+    "typescript": "~6.0.3",
+    "vite": "^8.4.5",
+    "vitest": "^4.1.12"
   },
   "dependencies": {
     "@lucide/svelte": ">=0.544.0 <1.0.0",
@@ -193,9 +221,6 @@
     "@sveltejs/kit": {
       "optional": true
     }
-  },
-  "overrides": {
-    "cookie": "^0.7.0"
   },
   "svelte": "./dist/index.js",
   "ssr": true

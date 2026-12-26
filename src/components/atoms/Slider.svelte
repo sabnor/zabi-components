@@ -2,7 +2,10 @@
     import type { HTMLInputAttributes } from "svelte/elements";
     import type { SemanticVariant, SizeVariant } from "../types/variants.js";
     import { generateId } from "../util/ssr-safe.js";
+    import { defaultControlSize } from "../util/control-size.js";
     import { cn } from "../util/cn.js";
+    import { isRtl } from "../util/radio-keys.js";
+    import { isWebKit } from "../util/webkit.js";
 
     /** Other attributes (`data-*`, `aria-*`, `list`, ...) land on the `<input>`. */
     type Props = Omit<
@@ -23,7 +26,7 @@
         /** True when FormField supplies the visible `<label>`. */
         hideLabel?: boolean;
         disabled?: boolean;
-        /** Height of the row, on the scale Input and Button use. */
+        /** Height of the row, on the scale Input and Button use. Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
         size?: SizeVariant;
         /** Colours the message; `error` also marks the input invalid. */
         variant?: SemanticVariant;
@@ -54,15 +57,19 @@
         label = "",
         hideLabel = false,
         disabled = false,
-        size = "md",
+        size: sizeGiven,
         variant = "default",
         message = "",
         showValue = false,
         formatValue,
         oninput,
         onchange,
+        onkeydown,
         ...restProps
     }: Props = $props();
+
+    const defaultSize = defaultControlSize();
+    const size = $derived(sizeGiven ?? defaultSize());
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws
@@ -97,6 +104,26 @@
         return Math.max(0, Math.min(1, (value - min) / (max - min)));
     });
 
+    /**
+     * In a right-to-left page the thumb moves left for a larger value, and
+     * Left is the key for it. WebKit draws and drags it so, and still takes
+     * Left for less, which moves the thumb the wrong way.
+     */
+    function handleKeydown(event: KeyboardEvent & { currentTarget: EventTarget & HTMLInputElement }) {
+        onkeydown?.(event);
+        const input = event.currentTarget;
+        const left = event.key === "ArrowLeft";
+        if (!(left || event.key === "ArrowRight") || !isWebKit() || !isRtl(input)) return;
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+        event.preventDefault();
+        const before = input.value;
+        if (left) input.stepUp();
+        else input.stepDown();
+        if (input.value === before) return;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
     const valueText = $derived(formatValue ? formatValue(value) : String(value));
     const labelVisible = $derived(!!label && !hideLabel);
 
@@ -111,8 +138,11 @@
 </script>
 
 {#snippet valueOutput()}
+    <!-- An empty `form` keeps it out of the form around it. A reset replaces the text of an
+         output that is in one (Safari), and the number shown then never moved again. -->
     <output
         for={inputId}
+        form=""
         class={cn(
             "shrink-0 text-sm tabular-nums",
             disabled ? "text-action-disabled-text" : "text-description",
@@ -126,7 +156,7 @@
 <div class={cn(className)}>
     {#if labelVisible}
         <div class="mb-2 flex items-baseline justify-between gap-3">
-            <label for={inputId} class="block text-sm font-medium text-label">{label}</label>
+            <label for={inputId} data-field-label class="block text-sm font-medium text-label">{label}</label>
             {#if showValue}
                 {@render valueOutput()}
             {/if}
@@ -149,6 +179,7 @@
             {disabled}
             {oninput}
             {onchange}
+            onkeydown={handleKeydown}
             aria-valuetext={formatValue ? valueText : undefined}
             aria-invalid={variant === "error" ? "true" : undefined}
             aria-describedby={message ? `${inputId}-message` : undefined}
@@ -161,6 +192,7 @@
     {#if message}
         <p
             id={`${inputId}-message`}
+            data-field-hint={variant === "default" ? "" : undefined}
             class={messageClasses}
             role={variant === "error" ? "alert" : undefined}
         >

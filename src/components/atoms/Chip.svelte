@@ -1,12 +1,17 @@
 <script lang="ts">
-    import { getContext, onMount, tick, type Snippet } from "svelte";
+    import { getContext, onMount, tick, untrack, type Snippet } from "svelte";
     import type { HTMLAnchorAttributes, HTMLButtonAttributes, HTMLInputAttributes } from "svelte/elements";
     import Check from "@lucide/svelte/icons/check";
     import { cn } from "../util/cn.js";
     import { groupBinding } from "../util/hydration.js";
-    import { CHIP_GROUP_CONTEXT_KEY, type ChipGroupContext } from "../util/chip.js";
+    import { CHIP_GROUP_CONTEXT_KEY, CHIP_STRINGS, type ChipGroupContext, type ChipStrings } from "../util/chip.js";
     import { TOUCH_HIT_AREA } from "../util/touch-target.js";
+    import { isDevBuild } from "../util/app-shell.js";
+    import { leaveRadioGroup } from "../util/radio-reach.js";
     import { cutTitle } from "../util/cut-title.js";
+    import { mergeStrings } from "../util/ready-made-strings.js";
+    import { generateId } from "../util/ssr-safe.js";
+    import { zabiStringsFor } from "../util/zabi-strings.js";
 
     /**
      * One type for the four forms, as Button has one for the button and the
@@ -52,13 +57,35 @@
         /** A check icon before the label while selected. On for a checkbox and a toggle button, off for a link and a radio. */
         checkmark?: boolean;
         /**
+         * A label too long for the chip goes on to as many lines as it needs
+         * and the chip grows with it; `size` is then the height of one line.
+         * Without it the label stays on one line and is cut with an ellipsis.
+         * No effect in a group inside a ChipGroup with `layout="row"`: that row
+         * scrolls sideways, so the whole label is there on one line.
+         * Default false.
+         */
+        wrapLabel?: boolean;
+        /**
          * A button chip (`type="submit"`, `"button"` or a toggle) while its
          * action is on its way, as Button's: `aria-busy` and `aria-disabled`,
-         * a spinner over the label, the press swallowed. The chip keeps its
-         * width and stays a Tab stop, so focus is not lost. Ignored by a link
+         * a spinner over the label, the press swallowed. The label is hidden
+         * from sight only: the chip keeps its name and its width, and stays a
+         * Tab stop, so focus is not lost. To keep the label in view and the
+         * chip in use, take `progress`. Ignored by a link
          * and by `checkbox` / `radio`, which are not actions.
          */
         loading?: boolean;
+        /**
+         * Something loads for this chip, such as what its filter shows: a line
+         * along the bottom edge, and the words in the chip's description. The
+         * label stays in view and a press still works. A
+         * number from 0 to 1 is how much is done (0.4 is 40%), `true` is for
+         * when that is not known. For every form of the chip, which can be used all the
+         * while; for a press that is on its way, use `loading`.
+         */
+        progress?: number | boolean;
+        /** Overrides for the built-in strings, said while `progress` is set. */
+        strings?: Partial<ChipStrings>;
         /** Called with the new `selected` when a person changes it. */
         onchange?: (selected: boolean) => void;
         class?: string;
@@ -82,7 +109,10 @@
         size = "md",
         leading,
         checkmark,
+        wrapLabel = false,
         loading = false,
+        progress = false,
+        strings,
         onchange,
         onclick,
         class: className = "",
@@ -120,6 +150,27 @@
     }
 
     let input: HTMLInputElement | undefined = $state();
+    /** The link or the button, where the chip is one. */
+    let control: HTMLElement | undefined = $state();
+
+    // A row brings the chip that was just chosen into view, whatever chose it.
+    let appeared = true;
+    $effect(() => {
+        const chip = input ?? control;
+        const now = chosen;
+        if (!chip) return;
+        untrack(() => {
+            const key = `${name ?? ""} ${href ?? value ?? chip.textContent?.trim() ?? ""}`;
+            group?.choice({ chip, key, chosen: now, appeared });
+        });
+        appeared = false;
+    });
+    $effect(() => {
+        const chip = input ?? control;
+        return () => {
+            if (chip) group?.gone(chip);
+        };
+    });
 
     /**
      * The input is bound, so a choice made before the page hydrated is kept:
@@ -137,6 +188,42 @@
         setChosen(next, false);
         if (settling) adopted = true;
     }
+
+    // Disabled: chosen, or where focus was last, it would keep Tab from the other radios.
+    $effect(() => {
+        void [name, chosen];
+        if (type === "radio" && isDisabled && input) return leaveRadioGroup(input);
+    });
+
+    /** The app-wide words for this component, from a `ZabiStringsProvider` above it, if there is one. */
+    const provided = zabiStringsFor("chip");
+    const text = $derived(mergeStrings(CHIP_STRINGS, provided(), strings));
+    const isProgressing = $derived(progress !== false && progress !== null);
+    /** 0 to 1, or undefined while nobody knows. */
+    const share = $derived(typeof progress === "number" && Number.isFinite(progress) ? Math.min(Math.max(progress, 0), 1) : undefined);
+    /** Rounded down, so only what is done says 100. The small term is for 0.29 * 100, which is 28.999999999999996. */
+    const percent = $derived(share === undefined || share === 1 ? 100 : Math.min(Math.floor(share * 100 + 1e-9), 99));
+    $effect(() => {
+        if (!isDevBuild() || typeof progress !== "number" || !(progress > 1)) return;
+        console.warn(`[zabi-components] Chip: \`progress\` is from 0 to 1, and it is ${progress}. For 40% give 0.4.`);
+    });
+    /**
+     * `aria-describedby` hides a description given as `aria-description` or
+     * `title`, so while the line is there that one is said first.
+     */
+    const ownDescription = $derived(
+        isProgressing && !restProps["aria-describedby"]
+            ? (restProps as { "aria-description"?: string | null })["aria-description"] || restProps.title || undefined
+            : undefined,
+    );
+    const progressId = $derived(isProgressing ? generateId("chip-progress") : undefined);
+    /**
+     * The words are the control's description, not part of its name: the name
+     * stays what is on the chip while the number changes.
+     */
+    const describedBy = $derived(
+        progressId ? [restProps["aria-describedby"], ownDescription && `${progressId}-own`, progressId].filter(Boolean).join(" ") : restProps["aria-describedby"],
+    );
 
     const NOT_CHOSEN = {};
     /** A radio on its own: its own value while it is checked. */
@@ -201,17 +288,41 @@
     }
 
     /**
-     * 28 / 32 / 40 / 44px, a fixed height: a chip never wraps its label, so
-     * one line is all it ever holds. The padding is 10 / 12 / 16 / 20px.
+     * 28 / 32 / 40 / 44px, a fixed height: without `wrapLabel` one line is all
+     * a chip ever holds. The padding is 10 / 12 / 16 / 20px.
      * `[max-inline-size:100%]`: never wider than the row or cell it is in, so a label
      * longer than that is cut with an ellipsis (its `title` then holds the
      * whole label) instead of making the page scroll sideways.
      */
     const SIZE = { sm: "h-7 px-[10px]", md: "h-8 px-3", lg: "h-10 px-4", xl: "h-11 px-5" } as const;
+    /**
+     * `wrapLabel`: the same height as a minimum, with the padding that leaves
+     * exactly one line in it. The corners stop at half of one line's height: a
+     * full pill around five lines would cut into the first and the last.
+     */
+    const SIZE_WRAP = {
+        sm: "min-h-7 px-[10px] py-1 rounded-[min(var(--radius-pill),0.875rem)]",
+        md: "min-h-8 px-3 py-[6px] rounded-[min(var(--radius-pill),1rem)]",
+        lg: "min-h-10 px-4 py-2 rounded-[min(var(--radius-pill),1.25rem)]",
+        xl: "min-h-11 px-5 py-2 rounded-[min(var(--radius-pill),1.375rem)]",
+    } as const;
+    /**
+     * The line of `progress` starts where the bottom edge is straight, just
+     * short of the corner's radius (half the height), and in rem, as the height
+     * is. A chip of a letter or two keeps a third of its width for it.
+     */
+    const PROGRESS_INSET = {
+        sm: "inset-x-[min(0.75rem,33%)]",
+        md: "inset-x-[min(0.875rem,33%)]",
+        lg: "inset-x-[min(1.125rem,33%)]",
+        xl: "inset-x-[min(1.25rem,33%)]",
+    } as const;
+    const flow = $derived(wrapLabel ? "whitespace-normal text-start hyphens-auto [overflow-wrap:anywhere]" : "whitespace-nowrap rounded-pill");
+    const box = $derived(wrapLabel ? (SIZE_WRAP[size] ?? SIZE_WRAP.md) : (SIZE[size] ?? SIZE.md));
     const FORCED = "forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[color:Highlight]";
 
     const base = $derived(
-        `group/chip chip-edge relative inline-flex [max-inline-size:100%] shrink-0 cursor-pointer select-none items-center justify-center gap-[6px] whitespace-nowrap rounded-pill text-sm transition-colors duration-(--duration-base) motion-reduce:transition-none ${SIZE[size] ?? SIZE.md} ${TOUCH_HIT_AREA} ${isDisabled ? "pointer-events-none cursor-not-allowed opacity-50" : ""}`,
+        `group/chip chip-edge relative inline-flex [max-inline-size:100%] shrink-0 cursor-pointer select-none items-center justify-center gap-[6px] ${flow} text-sm transition-colors duration-(--duration-base) motion-reduce:transition-none ${box} ${TOUCH_HIT_AREA} ${isDisabled ? "pointer-events-none cursor-not-allowed opacity-50" : ""}`,
     );
 
     /**
@@ -260,15 +371,42 @@
         <span class="inline-flex shrink-0 items-center">{@render leading()}</span>
     {/if}
     {#if children}
-        <!-- Cut with an ellipsis when the chip has no more room; the whole
-        label is then this span's `title`, which is not part of the chip's name. -->
-        <span class="min-w-0 truncate" {@attach cutTitle}>{@render children()}</span>
+        <!-- Without `wrapLabel` cut with an ellipsis when the chip has no more room; the
+        whole label is then this span's `title`, which is not part of the chip's name. -->
+        <span class={wrapLabel ? "min-w-0" : "min-w-0 truncate"} {@attach wrapLabel ? undefined : cutTitle}>{@render children()}</span>
+    {/if}
+{/snippet}
+
+{#snippet progressLine()}
+    {#if isProgressing}
+        <!-- In the label's own colour, which reads on every fill of the chip.
+        Forced colours outline a selected chip on its edge, so there the line is above it. -->
+        <span
+            class="pointer-events-none absolute bottom-0 h-[3px] overflow-hidden rounded-full bg-current/25 forced-colors:bottom-[3px] forced-colors:bg-[GrayText] {PROGRESS_INSET[size] ?? PROGRESS_INSET.md}"
+            data-chip-progress={share === undefined ? "unknown" : "share"}
+            aria-hidden="true"
+        >
+            {#if share === undefined}
+                <span class="chip-progress-unknown absolute inset-y-0 w-full rounded-full bg-current motion-reduce:animate-pulse forced-colors:bg-[Highlight]"></span>
+            {:else}
+                <span
+                    class="absolute inset-y-0 start-0 rounded-full bg-current transition-[width] duration-(--duration-base) motion-reduce:transition-none forced-colors:bg-[Highlight]"
+                    style="width: {share * 100}%"
+                ></span>
+            {/if}
+        </span>
+        <!-- `hidden` keeps it out of the name; a description reads it all the same. -->
+        <span id={progressId} hidden>{share === undefined ? text.loading : text.loadingShare(percent)}</span>
+        {#if ownDescription}
+            <span id="{progressId}-own" hidden>{ownDescription}</span>
+        {/if}
     {/if}
 {/snippet}
 
 {#if isLink}
     <!-- A link that cannot be followed keeps its role and says it is unavailable, as Button's does. -->
     <a
+        bind:this={control}
         href={isDisabled ? undefined : href}
         {target}
         {rel}
@@ -279,9 +417,11 @@
         aria-disabled={isDisabled ? "true" : undefined}
         aria-current={chosen ? current : undefined}
         {...restProps as unknown as HTMLAnchorAttributes}
+        aria-describedby={describedBy}
         onclick={handleLinkClick}
     >
         {@render inner(chosen ? "" : "hidden")}
+        {@render progressLine()}
     </a>
 {:else if isInput}
     <label class={labelClasses} data-chip-form={type}>
@@ -299,6 +439,7 @@
                 class={INPUT_CLASSES}
                 onchange={handleInputChange}
                 {...restProps as unknown as HTMLInputAttributes}
+                aria-describedby={describedBy}
             />
         {:else if grouped}
             <input
@@ -313,6 +454,7 @@
                 class={INPUT_CLASSES}
                 onchange={handleInputChange}
                 {...restProps as unknown as HTMLInputAttributes}
+                aria-describedby={describedBy}
             />
         {:else}
             <input
@@ -327,12 +469,15 @@
                 class={INPUT_CLASSES}
                 onchange={handleInputChange}
                 {...restProps as unknown as HTMLInputAttributes}
+                aria-describedby={describedBy}
             />
         {/if}
         {@render inner("hidden group-has-checked/chip:block")}
+        {@render progressLine()}
     </label>
 {:else}
     <button
+        bind:this={control}
         type={typeProp === "submit" ? "submit" : "button"}
         {name}
         {value}
@@ -343,6 +488,7 @@
         aria-busy={isBusy ? "true" : undefined}
         aria-disabled={isBusy ? "true" : undefined}
         {...restProps}
+        aria-describedby={describedBy}
         onclick={handleButtonClick}
     >
         {#if isBusy}
@@ -357,5 +503,6 @@
         {:else}
             {@render inner(chosen ? "" : "hidden")}
         {/if}
+        {@render progressLine()}
     </button>
 {/if}

@@ -10,6 +10,7 @@
 
     import { cn } from "../util/cn.js";
     import type { OnFillTone } from "../types/variants.js";
+    import { fitAttachment, fitClasses, fitInlineClasses } from "../util/fit-text.js";
     type Tone = 'body' | 'description' | 'caption' | 'headline' | 'label' | 'error' | OnFillTone;
     type Size = 'xs' | 'sm' | 'md' | 'lg';
     type Weight = 'normal' | 'medium' | 'semibold' | 'bold';
@@ -24,6 +25,58 @@
          * every other tone sets `normal`.
          */
         weight?: Weight;
+        /**
+         * Steps the text down until it fits on one line, for a name that
+         * should not wrap or be cut. `size` is the largest, and it follows
+         * the width it has, new text and late fonts. It goes no lower than
+         * 0.75rem (so `xs` never changes): text that is still too wide there
+         * wraps, or is cut if you pass `truncate` or `line-clamp-*` in
+         * `class`. A `span` becomes an inline block. The server renders the
+         * full size.
+         *
+         * `fit={{ min: "1rem" }}` sets another smallest size, any CSS length
+         * above 0. In rem it grows with the text size of the browser; text
+         * under 0.75rem is hard to read for many. One that is larger than the
+         * text leaves the text as it is.
+         *
+         * `fit={{ lines: 2 }}` lets the text take up to that many lines: it
+         * gets the largest size at which it does, and at which no word has to
+         * be broken. Text that takes more lines at the smallest size wraps
+         * on, as on one line. It takes about ten measurements instead of two,
+         * so prefer plain `fit` in a list of hundreds.
+         *
+         * Put an icon beside it in a flex parent rather than making this the
+         * flex box: with `flex` or `grid` in `class`, or a `::before` of your
+         * own, a box that is as wide as its text may stay small when its
+         * parent grows, until the window or the text changes. A box that
+         * keeps changing by itself is followed a few times and then left.
+         * Do not put one `fit` inside another.
+         *
+         * The line height shrinks with the text, a fixed one too: center the
+         * text in its parent where the room is taller, or pass
+         * `fit={{ keepLineHeight: true }}`. The line height then stays what
+         * it is at the full size while the text is on one line, so a name
+         * keeps its row's height and its place in it. With `lines` it stays
+         * so while the text takes at most that many. Text that wraps past
+         * that at the smallest size gets the smaller line height. It needs a set line
+         * height, as every size here has: `leading-[normal]` in `class` still
+         * shrinks with the text.
+         *
+         * In a table cell with automatic layout, and beside a float, the text
+         * can take one line more than asked for, with plain `fit` too: the
+         * room there depends on the text itself. `table-layout: fixed` gives
+         * the cell a width of its own.
+         *
+         * The browser says when a font has loaded, not when a script adds or
+         * removes one that already has. Call `document.fonts.add(face)`
+         * before `face.load()`, or follow the change with
+         * `document.fonts.dispatchEvent(new Event("loadingdone"))`.
+         *
+         * A custom property set on something inside the text is not measured,
+         * so an animation can set one in every frame; do not size the text by
+         * one there.
+         */
+        fit?: boolean | { min?: string; lines?: number; keepLineHeight?: boolean };
         class?: string;
         children?: Snippet;
     };
@@ -33,6 +86,7 @@
         tone = 'body',
         size = 'md',
         weight,
+        fit = false,
         class: className = '',
         children,
         ...restProps
@@ -77,7 +131,7 @@
     const defaultWeight: Weight = $derived(tone === 'label' ? 'medium' : 'normal');
     const resolvedWeight = $derived(weight ?? defaultWeight);
     const classes = $derived(
-        cn(toneClass[tone], sizeClass[size], weightClass[resolvedWeight], className),
+        cn(toneClass[tone], sizeClass[size], weightClass[resolvedWeight], fit && fitClasses(fit), fit && Tag === 'span' && fitInlineClasses, className),
     );
 </script>
 
@@ -85,9 +139,9 @@
 element out and puts it back, which blurs a link or a field inside it that the
 user had already tabbed to. -->
 {#if Tag === 'span'}
-    <span class={classes} {...restProps}>{@render children?.()}</span>
+    <span class={classes} {...restProps} {@attach fitAttachment(fit)}>{@render children?.()}</span>
 {:else if Tag === 'div'}
-    <div class={classes} {...restProps}>{@render children?.()}</div>
+    <div class={classes} {...restProps} {@attach fitAttachment(fit)}>{@render children?.()}</div>
 {:else}
-    <p class={classes} {...restProps}>{@render children?.()}</p>
+    <p class={classes} {...restProps} {@attach fitAttachment(fit)}>{@render children?.()}</p>
 {/if}

@@ -407,6 +407,7 @@
         overflow: hidden;
     }
     :global([dir="rtl"]) .an-side {
+        width: calc(var(--an-width) + env(safe-area-inset-right, 0px));
         padding-inline: var(--an-pad-x) calc(env(safe-area-inset-right, 0px) + var(--an-pad-x));
     }
 
@@ -562,6 +563,10 @@
         .an-link {
             min-height: var(--an-min-h-coarse);
         }
+    }
+    /* The same with a mouse, where the app asks for it (`data-touch-targets`, THEMING.md). */
+    .an-link:global(:where([data-touch-targets="always"], [data-touch-targets="always"] *)) {
+        min-height: var(--an-min-h-coarse);
     }
 
     /* Behind the icon and the label: the pill in the rail, the row in the sidebar. */

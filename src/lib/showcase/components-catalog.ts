@@ -6,16 +6,17 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 name: "Button",
                 category: "atoms",
                 description:
-                    "Nine variants, from primary to link, including tonal and text for quieter actions; four sizes up to 56px, with loading and disabled states.",
+                    "Nine variants, from primary to link, including tonal and text for quieter actions; four sizes up to 56px, with loading, disabled and unavailable states.",
                 props: [
-                    { name: "gradient", type: "boolean", required: false, defaultValue: "true", description: "The gradient and top highlight on a solid fill. false draws it flat." },
+                    { name: "gradient", type: "boolean", required: false, defaultValue: "true", description: "The gradient and top highlight on a solid fill. false draws it flat. For a whole app, set --gradient-control: none, --gradient-control-accent: none and --shadow-control-highlight: 0 0 #0000." },
+                    { name: "loading", type: "boolean", required: false, defaultValue: "false", description: "Shows a spinner, and a press does nothing, without taking focus from the button (aria-disabled and aria-busy). Do not pass disabled for the same wait: disabled wins, and the button loses the focus it had." },
                     {
                         name: "variant",
                         type: "string",
                         required: false,
                         defaultValue: "primary",
                         description:
-                            "primary | secondary | danger | ghost | outline | link | accent | tonal | text. accent is the fill --color-accent with the label --color-on-accent. primary, accent and danger carry a soft gradient and top highlight. tonal is a brand-tinted fill with a brand label, for secondary actions and chosen answers. outline has a 3:1 edge. text is a standalone text action in the link colour with no underline; link is the underlined one for sentences. Corner and label weight follow --zabi-button-radius and --zabi-button-font-weight.",
+                            "primary | secondary | danger | ghost | outline | link | accent | tonal | text. accent is the fill --color-accent with the label --color-on-accent. primary, accent and danger carry a soft gradient and top highlight. tonal is a brand-tinted fill with a brand label, for secondary actions and chosen answers; it can have an edge: set --color-action-tonal-border and --action-tonal-border-width (transparent and 0px by default). outline has a 3:1 edge. text is a standalone text action in the link colour with no underline; link is the underlined one for sentences. Corner and label weight follow --zabi-button-radius and --zabi-button-font-weight.",
                     },
                     {
                         name: "size",
@@ -23,7 +24,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "md",
                         description:
-                            "sm, md, lg, xl or tv: 32, 40, 48, 56 or 96px tall (xl and tv are Button only; tv is for TV screens, tune it with --button-height-tv, --button-text-tv and --button-padding-x-tv). On a touch screen sm and md are 44px tall, so a row of controls still lines up. Use lg or xl for the main action on a phone.",
+                            "sm, md, lg, xl or tv: 32, 40, 48, 56 or 96px tall (xl and tv are Button only; tv is for TV screens, tune it with --button-height-tv, --button-text-tv and --button-padding-x-tv). On a touch screen sm and md are 44px tall, so a row of controls still lines up; class=\"min-h-11\" makes them 44px with a mouse too, with the text of md, and data-touch-targets=\"always\" on <html> does that for every control (THEMING.md, \"44px controls with a mouse too\"). Use lg or xl for the main action on a phone. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "disabled",
@@ -31,6 +32,30 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "false",
                         description: "Disable the button",
+                    },
+                    {
+                        name: "unavailable",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Cannot be used for a moment, without the spinner: it looks as disabled does and a press does nothing, but it keeps focus and stays a Tab stop (aria-disabled). For a button that may have focus when it turns, or that has a tooltip saying why. disabled and loading win over it.",
+                    },
+                    {
+                        name: "flush",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "For the text and ghost variants: the label starts where the text of the column does, and ends there when the button is at the end of a row. The hover fill reaches 8px past the label at both sides, so give the column that much margin; the focus ring is drawn inside it. With fullWidth the label is at the start. Other variants ignore it.",
+                    },
+                    {
+                        name: "unavailableLook",
+                        type: "'immediate' | 'delayed'",
+                        required: false,
+                        defaultValue: "immediate",
+                        description:
+                            "When unavailable shows. delayed keeps the ordinary look for a second, for a button that is held for a moment after every press and would flash grey each time; it is aria-disabled and ignores a press from the start all the same. One that is unavailable when it is first drawn shows it at once.",
                     },
                     {
                         name: "type",
@@ -44,7 +69,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: "string",
                         required: false,
                         description:
-                            "Makes this a link: an a element with the same look. While disabled or loading it has no href, is aria-disabled and cannot be followed. With variant link it is a text link that flows with its sentence.",
+                            "Makes this a link: an a element with the same look. While disabled, loading or unavailable it has no href, is aria-disabled and cannot be followed. With variant link it is a text link that flows with its sentence.",
                     },
                     {
                         name: "target",
@@ -149,6 +174,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 description:
                     "Icon-only button for compact actions and toolbars.",
                 props: [
+                    { name: "loading", type: "boolean", required: false, defaultValue: "false", description: "Shows a spinner in place of the icon, and a press does nothing, without taking focus from the button (aria-disabled and aria-busy). Do not pass disabled for the same wait: disabled wins, and the button loses the focus it had." },
                     {
                         name: "variant",
                         type: "string",
@@ -163,7 +189,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "md",
                         description:
-                            "Icon button size: xs (24px), sm (32px), md (40px) or lg (48px). On a touch screen sm and md are 44 by 44px. xs stays 24px on every pointer: it is for dense pointer-first layouts, so use sm or larger where the primary input is touch",
+                            "Icon button size: xs (24px), sm (32px), md (40px) or lg (48px). On a touch screen sm and md are 44 by 44px; class=\"size-11\" makes them so with a mouse too. xs stays 24px on every pointer: it is for dense pointer-first layouts, so use sm or larger where the primary input is touch. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "tone",
@@ -186,6 +212,22 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "false",
                         description: "Disable the icon button",
+                    },
+                    {
+                        name: "unavailable",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Cannot be used for a moment, without the spinner: it looks as disabled does and a press does nothing, a toggle included, but it keeps focus and stays a Tab stop (aria-disabled). For a button that may have focus when it turns, or that has a tooltip saying why. disabled and loading win over it.",
+                    },
+                    {
+                        name: "unavailableLook",
+                        type: "'immediate' | 'delayed'",
+                        required: false,
+                        defaultValue: "immediate",
+                        description:
+                            "When unavailable shows. delayed keeps the ordinary look for a second, for a button that is held for a moment after every press and would flash grey each time; it is aria-disabled and ignores a press from the start all the same. One that is unavailable when it is first drawn shows it at once.",
                     },
                     {
                         name: "type",
@@ -229,7 +271,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: "string",
                         required: false,
                         description:
-                            "Makes this a link: an a element with the same look. While disabled or loading it has no href, is aria-disabled and cannot be followed. A link is not a toggle: pressed is ignored.",
+                            "Makes this a link: an a element with the same look. While disabled, loading or unavailable it has no href, is aria-disabled and cannot be followed. A link is not a toggle: pressed is ignored.",
                     },
                     {
                         name: "target",
@@ -334,7 +376,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "md",
                         description:
-                            "32, 40 or 48px tall, as Button and Select. On a touch screen sm and md are 44px tall, so a row of controls still lines up.",
+                            "32, 40 or 48px tall, as Button and Select. On a touch screen sm and md are 44px tall, so a row of controls still lines up. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "hint",
@@ -346,11 +388,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the field. It sets the error variant, marks the field invalid and is announced. It wins over variant and message.",
+                            "An error under the field. It sets the error variant, marks the field invalid and is announced. It wins over variant and message. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "leading",
@@ -474,10 +516,10 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: "''",
-                        description: "An error under the field. It marks the field invalid and is announced; it wins over variant and message.",
+                        description: "An error under the field. It marks the field invalid and is announced; it wins over variant and message. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "variant",
@@ -495,10 +537,10 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "required",
-                        type: "boolean",
+                        type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
-                        description: "Marks the input required.",
+                        description: "Marks the input required. \"mark\" only says so, with aria-required and the asterisk on the label: no native required, and the app does the checking.",
                     },
                     {
                         name: "disabled",
@@ -639,10 +681,10 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: "''",
-                        description: "An error under the field. It marks the field invalid and is announced; it wins over variant, message and the field's own.",
+                        description: "An error under the field. It marks the field invalid and is announced; it wins over variant, message and the field's own. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "variant",
@@ -663,14 +705,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: "'sm' | 'md' | 'lg'",
                         required: false,
                         defaultValue: "md",
-                        description: "Height on the scale Input and Button use. At least 44px on a touch screen.",
+                        description: "Height on the scale Input and Button use. At least 44px on a touch screen. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "required",
-                        type: "boolean",
+                        type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
-                        description: "Marks the input required. An empty field then stops a native submit, and says so once it has. Check on the server as well: without scripts the amount is not sent at all.",
+                        description: "Marks the input required. An empty field then stops a native submit, and says so once it has. Check on the server as well: without scripts the amount is not sent at all. \"mark\" only says so, with aria-required and the asterisk on the label: no native required, and the app does the checking.",
                     },
                     {
                         name: "disabled",
@@ -912,7 +954,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: "(event: MouseEvent) => void",
                         required: false,
                         description:
-                            "Makes the card clickable. Pair it with aria-label.",
+                            "Makes the whole card a control (role button, a Tab stop, Enter and Space), for content that is only read. Pair it with aria-label. A card with actions takes neither href nor onclick: put a link or a button in it, on its title for instance, beside the others. A press on a control that is inside all the same is that control's alone.",
                     },
                     {
                         name: "aria-label",
@@ -920,13 +962,6 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         description:
                             "Accessible name. Required when onclick is set.",
-                    },
-                    {
-                        name: "ariaLabel",
-                        type: "string",
-                        required: false,
-                        description:
-                            "Deprecated: use `aria-label`. Removed in the next major.",
                     },
                     {
                         name: "reveal",
@@ -963,7 +998,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     {
                         title: "Card variants, link and tones",
                         description:
-                            "The three surface treatments, a card that is one link, and the tint, brand and accent fills.",
+                            "The three surface treatments, a card that is one link, a card with actions, and the tint, brand and accent fills.",
                         code: `<Card>
   <CardHeader title="Default" />
   <CardContent><p>A hairline edge and no shadow.</p></CardContent>
@@ -976,6 +1011,12 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
 <Card href="/pubs/42">
   <CardHeader title="Link" />
   <CardContent><p>Hover, pressed and focus states.</p></CardContent>
+</Card>
+
+<!-- A card with actions is not a control itself -->
+<Card>
+  <h3><a href="/pubs/42">The Anchor</a></h3>
+  <Button size="sm" onclick={save}>Save</Button>
 </Card>
 
 <!-- Fills: text and controls inside take the fill's label colour -->
@@ -1034,6 +1075,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Placeholder for the hex input.",
                     },
                     {
+                        name: "size",
+                        type: "'sm' | 'md' | 'lg'",
+                        required: false,
+                        defaultValue: "md",
+                        description:
+                            "Height of the field, as Input: 32, 40 or 48px, and of the swatch beside it (32, 44 or 48px). On a touch screen sm and md are 44px. Without it, that of the nearest ZabiSizeProvider, or md.",
+                    },
+                    {
                         name: "disabled",
                         type: "boolean",
                         required: false,
@@ -1089,7 +1138,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: true,
                         defaultValue: "[]",
                         description:
-                            "Array of ListItemData: id, label, optional description, href, icon, avatar, avatarAlt, avatarPicture (a snippet: an inline drawing in the round, wins over avatar), disabled, link target / rel",
+                            "Array of ListItemData: id, label, optional description, href, icon, avatar, avatarAlt, avatarPicture (a snippet: an inline drawing in the round, wins over avatar), disabled, unavailable (refuses a press and is aria-disabled, but keeps focus and its Tab stop; put the reason in description), link target / rel",
                     },
                     {
                         name: "aria-label",
@@ -1097,13 +1146,6 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "List items",
                         description: "Accessible label for the list container",
-                    },
-                    {
-                        name: "ariaLabel",
-                        type: "string",
-                        required: false,
-                        defaultValue: "List items",
-                        description: "Deprecated: use `aria-label`. Removed in the next major.",
                     },
                     {
                         name: "selectedId",
@@ -1122,6 +1164,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     { name: "leadingShape", type: "'circle' | 'square' | 'rounded'", required: false, defaultValue: "circle", description: "Shape of every row's leading image or picture." },
                     { name: "pressedIds", type: "readonly string[]", required: false, description: "Ids of the pressed rows. Button rows get aria-pressed, a fill and a check." },
                     { name: "descriptionLive", type: "boolean", required: false, defaultValue: "false", description: "Makes every row's description a polite live region." },
+                    { name: "flush", type: "boolean", required: false, defaultValue: "false", description: "Rows without padding at the sides and with square corners, and dividers as wide as they are, so the list lines up with the text of the page. Height and states stay; the focus ring is drawn inside the row. Not inside a list-group. ListItem has the same prop." },
                     {
                         name: "class",
                         type: "string",
@@ -1173,6 +1216,70 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
   items={items}
   showArrow={false}
   aria-label="Options"
+/>`,
+                    },
+                    {
+                        title: "A row that opens, with actions beside it",
+                        description:
+                            "ListItem takes an actions snippet for controls of the row's own: a switch, a remove button. They sit beside the row's link or button, never inside it, so each is its own Tab stop after the row and a press on one does not open the row. Name each for its row. Other attributes of ListItem (id, data-*, aria-*) land on that link or button.",
+                        code: `<script lang="ts">
+  import { IconButton, ListItem, Toggle } from "zabi-components";
+  import Trash2 from "@lucide/svelte/icons/trash-2";
+
+  let posts = $state([
+    { id: "rent", label: "Rent", description: "Due on the 1st", href: "/budget/rent", paid: true },
+    { id: "power", label: "Electricity", description: "Due on the 15th", href: "/budget/power", paid: false },
+  ]);
+</script>
+
+<ul class="list-group" role="list" aria-label="Budget posts">
+  {#each posts as post (post.id)}
+    <li>
+      <ListItem item={post}>
+        {#snippet actions()}
+          <Toggle bind:checked={post.paid} aria-label={\`\${post.label} paid\`} />
+          <IconButton
+            label={\`Remove \${post.label}\`}
+            variant="ghost"
+            size="sm"
+            onclick={() => (posts = posts.filter((item) => item.id !== post.id))}
+          >
+            <Trash2 size={16} aria-hidden="true" />
+          </IconButton>
+        {/snippet}
+      </ListItem>
+    </li>
+  {/each}
+</ul>`,
+                    },
+                    {
+                        title: "More than plain text in a row",
+                        description:
+                            "ListItem takes labelContent and descriptionContent, drawn in place of the item's label and description in the same style. Their text is part of the row's accessible name. They are inside the row's link or button, so use inline elements and put links and controls in actions.",
+                        code: `<ul class="list-group" role="list" aria-label="Messages">
+  <li>
+    <ListItem item={{ id: "mira", label: "Mira", href: "/messages/mira" }}>
+      {#snippet labelContent()}
+        <bdi translate="no">Mira</bdi> <span class="font-normal text-description">sent a photo</span>
+      {/snippet}
+      {#snippet descriptionContent()}
+        <strong class="font-semibold text-headline">New</strong> · <time datetime="2026-12-24T18:05">24 December</time>
+      {/snippet}
+    </ListItem>
+  </li>
+</ul>`,
+                    },
+                    {
+                        title: "A row that cannot be used now",
+                        description:
+                            "unavailable on an item refuses a press, but the row keeps focus and its Tab stop, so the reason in its description can be read. A reason put in trailing is dimmed with the row. disabled takes the row out of the Tab order.",
+                        code: `<List
+  items={[
+    { id: "card", label: "Card", description: "Visa ending in 4242" },
+    { id: "invoice", label: "Invoice", description: "From the second order", unavailable: true },
+  ]}
+  aria-label="Ways to pay"
+  onclick={(item) => choose(item.id)}
 />`,
                     },
                 ],
@@ -1411,6 +1518,61 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 ],
             },
             {
+                name: "QrCode",
+                category: "atoms",
+                description:
+                    "A QR code as an SVG, dark on light in every theme. Give the address as text or a link beside it too, for whoever cannot scan the code.",
+                props: [
+                    {
+                        name: "value",
+                        type: "string",
+                        required: true,
+                        description:
+                            "What the code says when it is scanned: an address with its https://, or any text. Nothing is drawn when it is empty, or longer than a code holds (2331 bytes at the default level).",
+                    },
+                    {
+                        name: "label",
+                        type: "string",
+                        required: true,
+                        description:
+                            "What the image is called. Say what scanning it does.",
+                    },
+                    {
+                        name: "errorCorrection",
+                        type: "'L' | 'M' | 'Q' | 'H'",
+                        required: false,
+                        defaultValue: "M",
+                        description:
+                            "How much of the code can be dirty or covered and still scan: about 7, 15, 25 and 30 %. More takes more modules, so each one is smaller.",
+                    },
+                    {
+                        name: "size",
+                        type: "'sm' | 'md' | 'lg'",
+                        required: false,
+                        defaultValue: "md",
+                        description:
+                            "Side of the square, margin included: 8, 12 and 16rem. For another size pass a width through class.",
+                    },
+                ],
+                variants: [],
+                examples: [
+                    {
+                        title: "With the address beside it",
+                        description:
+                            "The link is for whoever has the page open on their only phone, and for whoever cannot see or scan the code",
+                        code: `<QrCode value="https://example.com/join" label="QR code: join the quiz" />
+<p>Or go to <a href="https://example.com/join">example.com/join</a></p>`,
+                    },
+                    {
+                        title: "Sizes and error correction",
+                        description:
+                            "A higher level still scans with more of the code covered, and has smaller modules",
+                        code: `<QrCode size="sm" value={url} label="QR code: menu, small" />
+<QrCode size="sm" errorCorrection="H" value={url} label="QR code: menu, for a printed table sign" />`,
+                    },
+                ],
+            },
+            {
                 name: "Chip",
                 category: "atoms",
                 description:
@@ -1479,12 +1641,35 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "A check icon before the label while selected. On for a checkbox and a toggle button, off for a link and a radio.",
                     },
                     {
+                        name: "wrapLabel",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "A label too long for the chip goes on to as many lines as it needs and the chip grows with it; size is then the height of one line. Without it the label stays on one line and is cut with an ellipsis, the whole of it only in its title. No effect in a group inside a ChipGroup with layout row: that row scrolls sideways, so the whole label is there on one line.",
+                    },
+                    {
                         name: "loading",
                         type: "boolean",
                         required: false,
                         defaultValue: "false",
                         description:
-                            "A button chip (submit, button or toggle) while its action is on its way: aria-busy and aria-disabled, a spinner over the label, the press swallowed, the width kept and focus kept. Ignored by a link and by checkbox and radio chips.",
+                            "A button chip (submit, button or toggle) while its action is on its way: aria-busy and aria-disabled, a spinner over the label, the press swallowed. The label is hidden from sight only, so the name and the width stay, and focus is kept. progress keeps the label in view and lets presses through. Ignored by a link and by checkbox and radio chips.",
+                    },
+                    {
+                        name: "progress",
+                        type: "number | boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Something loads for this chip, such as what its filter shows: a line along the bottom edge, with the label in view and presses let through. A number from 0 to 1 is how much is done (0.4 is 40%), true is for when that is not known. For every form of the chip, links and inputs included, which can be used all the while. A screen reader reads it as the chip's description (Loading, 40%); it is not announced when it starts or ends. For a press that is on its way, use loading.",
+                    },
+                    {
+                        name: "strings",
+                        type: "Partial<ChipStrings>",
+                        required: false,
+                        description:
+                            "Overrides for the built-in strings, said while progress is set: loading (progress is true) and loadingShare(percent).",
                     },
                     {
                         name: "disabled",
@@ -1523,6 +1708,16 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "Toggle button",
                         description: "Pressed or not",
                         code: "&lt;Chip bind:selected&gt;Open now&lt;/Chip&gt;",
+                    },
+                    {
+                        title: "While something loads for it",
+                        description: "How much is done, from 0 to 1, or true when nobody knows; the chip can still be pressed",
+                        code: "&lt;Chip bind:selected progress={0.4}&gt;Open now&lt;/Chip&gt;\n&lt;Chip bind:selected progress={isFetching}&gt;Near me&lt;/Chip&gt;",
+                    },
+                    {
+                        title: "A long label",
+                        description: "Goes on to more lines instead of being cut, and the chip grows",
+                        code: "&lt;Chip wrapLabel bind:selected&gt;Open late on public holidays and the day before&lt;/Chip&gt;",
                     },
                 ],
             },
@@ -1601,11 +1796,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the box: announced as an alert and tied to the input. On a checkbox it also sets aria-invalid. It wins over variant and message.",
+                            "An error under the box: announced as an alert and tied to the input. On a checkbox it also sets aria-invalid. It wins over variant and message. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "name",
@@ -1618,8 +1813,8 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         name: "value",
                         type: "string",
                         required: false,
-                        defaultValue: "",
-                        description: "Input value submitted with forms",
+                        defaultValue: "on",
+                        description: "What a ticked box is posted as, under name. Default on, as a native checkbox without a value.",
                     },
                     {
                         name: "disabled",
@@ -1705,7 +1900,8 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: "string",
                         required: false,
                         defaultValue: "",
-                        description: "Radio group name (native HTML grouping)",
+                        description:
+                            "Radio group name (native HTML grouping). In Safari a checked radio has no name while it is disabled, so that Tab reaches the others: [name=x]:checked finds nothing, and the value in form.elements is empty. FormData, validity and a reset are as elsewhere. Read the choice from checked.",
                     },
                     {
                         name: "value",
@@ -1776,11 +1972,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the radio: announced as an alert and tied to the input. On a checkbox it also sets aria-invalid. It wins over variant and message.",
+                            "An error under the radio: announced as an alert and tied to the input. On a checkbox it also sets aria-invalid. It wins over variant and message. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "checked",
@@ -1853,7 +2049,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: true,
                         defaultValue: "[]",
                         description:
-                            "Select options: { value, label, disabled?, lang? }. lang is the label's language (BCP 47, \"en\") when it is not the page's, set on the option's row, on the trigger's text while it is chosen and on the native <option>.",
+                            "Select options: { value, label, disabled?, lang? }. lang is the label's language (BCP 47, \"en\") when it is not the page's, set on the option's row, on the trigger's text while it is chosen and on the native <option>. An option with the value \"\", such as None, is a choice like the others: it takes the place of the placeholder, is shown while value is \"\", undefined or null, and gives \"\" when chosen. With required the placeholder stays for undefined and null, which the browser refuses, while the value \"\" is that option and is accepted. A disabled one never replaces the placeholder.",
                     },
                     {
                         name: "value",
@@ -1868,7 +2064,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "md",
                         description:
-                            "Height of the trigger: 32, 40 or 48px, as Button and Input. On a touch screen sm and md are 44px tall, so a row of controls still lines up. The options are 44px rows there too.",
+                            "Height of the trigger: 32, 40 or 48px, as Button and Input. On a touch screen sm and md are 44px tall, so a row of controls still lines up. The options are 44px rows there too. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "placeholder",
@@ -1932,11 +2128,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the field. It sets the error variant, marks the field invalid and is announced. It wins over variant and message.",
+                            "An error under the field. It sets the error variant, marks the field invalid and is announced. It wins over variant and message. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "aria-describedby",
@@ -1975,7 +2171,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 name: "PickerField",
                 category: "atoms",
                 description:
-                    "A Select-like field that opens whatever the app gives it, such as a sheet. One button named by its label and value. Set appearance row for a sidebar row.",
+                    "A Select-like field that opens whatever the app gives it, such as a sheet. One combobox named by its label. Set appearance row for a sidebar row.",
                 props: [
                     {
                         name: "appearance",
@@ -1990,7 +2186,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: "string",
                         required: false,
                         description:
-                            "The label above the field. It is part of the control's name.",
+                            "The label above the field, and the name of the combobox. Without a label, aria-label or a label element the control is a plain button.",
                     },
                     {
                         name: "value",
@@ -2034,7 +2230,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "md",
                         description:
-                            "Height of the field: 32, 40 or 48px, as Select, Input and Button. 44px on a touch screen for sm and md.",
+                            "Height of the field: 32, 40 or 48px, as Select, Input and Button. 44px on a touch screen for sm and md. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "disabled",
@@ -2068,10 +2264,10 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         description:
-                            "An error under the field, announced. A button has no aria-invalid, so the error is the edge colour and the described-by message.",
+                            "An error under the field, announced. The control has aria-invalid and data-invalid, so a form can find it. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "haspopup",
@@ -2079,21 +2275,21 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "\"dialog\"",
                         description:
-                            "What it opens: aria-haspopup. Not put on a link.",
+                            "What it opens: aria-haspopup. With dialog or listbox the control is a combobox; with menu or true it is a button. Not put on a link.",
                     },
                     {
                         name: "expanded",
                         type: "boolean",
                         required: false,
                         description:
-                            "Whether what it opens is open: aria-expanded, and the chevron turns. Not set unless given. Not put on a link.",
+                            "Whether what it opens is open: aria-expanded, and the chevron turns. Left out, a combobox says false. Not put on a link.",
                     },
                     {
                         name: "controls",
                         type: "string",
                         required: false,
                         description:
-                            "Id of what it opens: aria-controls.",
+                            "Id of what it opens: aria-controls. Give it while expanded is true.",
                     },
                     {
                         name: "href",
@@ -2233,7 +2429,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "md",
                         description:
-                            "Height of the row, on the scale Input and Button use. The thumb takes a touch across 44px at every size.",
+                            "Height of the row, on the scale Input and Button use. The thumb takes a touch across 44px at every size. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "disabled",
@@ -2487,19 +2683,19 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the stars, announced as an alert. It marks the group aria-invalid and is tied to it with aria-describedby. Not shown when readonly or compact.",
+                            "An error under the stars, announced as an alert. It marks the group aria-invalid and is tied to it with aria-describedby. Not shown when readonly or compact. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "required",
-                        type: "boolean",
+                        type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
                         description:
-                            "A rating has to be given. The group says so (aria-required); with a name the radios are required too, so the form does not submit without one. Ignored when readonly or compact.",
+                            "A rating has to be given. The group says so (aria-required); with a name the radios are required too, so the form does not submit without one. Ignored when readonly or compact. \"mark\" only says so: no native required, and the app does the checking. Either way the label, when it is shown, has the asterisk.",
                     },
                     {
                         name: "onchange",
@@ -2592,6 +2788,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Its name for the two seconds after the code was copied.",
                     },
                     {
+                        name: "failedLabel",
+                        type: "string",
+                        required: false,
+                        defaultValue: "Could not copy the code",
+                        description:
+                            "Its name for the five seconds after the browser refused to copy.",
+                    },
+                    {
                         name: "code",
                         type: "string",
                         required: true,
@@ -2640,9 +2844,9 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         code: '&lt;CodeBlock code="console.log(\'Hello World\');" language="javascript" /&gt;',
                     },
                     {
-                        title: "With Line Numbers",
-                        description: "Code block with line numbers",
-                        code: '&lt;CodeBlock code="function example() {\n  return \'Hello\';\n}" language="javascript" showLineNumbers={true} /&gt;',
+                        title: "Without the copy button",
+                        description: "A sample that is only shown",
+                        code: '&lt;CodeBlock code="function example() {\n  return \'Hello\';\n}" language="javascript" showCopyButton={false} /&gt;',
                     },
                     {
                         title: "Compact",
@@ -2655,6 +2859,121 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         description:
                             "Pass trustHtml when code contains markup from your highlighter",
                         code: '&lt;CodeBlock trustHtml code={highlightedHtml} language="typescript" /&gt;',
+                    },
+                ],
+            },
+            {
+                name: "CopyButton",
+                category: "atoms",
+                description:
+                    "Button that copies a text to the clipboard, and says whether it worked.",
+                props: [
+                    {
+                        name: "value",
+                        type: "string",
+                        required: true,
+                        description:
+                            "The text put on the clipboard.",
+                    },
+                    {
+                        name: "copyLabel",
+                        type: "string",
+                        required: false,
+                        defaultValue: "Copy",
+                        description:
+                            "The button's name. Say what is copied when a page has more than one, such as Copy the link.",
+                    },
+                    {
+                        name: "copiedLabel",
+                        type: "string",
+                        required: false,
+                        defaultValue: "Copied",
+                        description:
+                            "Its name for the two seconds after the text was copied. It is also read out from a status region.",
+                    },
+                    {
+                        name: "failedLabel",
+                        type: "string",
+                        required: false,
+                        defaultValue: "Could not copy",
+                        description:
+                            "Its name for the five seconds after the browser refused, read out in the same way. A browser has no clipboard on a page served without HTTPS, and a user can deny it.",
+                    },
+                    {
+                        name: "showLabel",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Draw the label beside the icon. Without it the button is the icon alone, with the label as its name.",
+                    },
+                    {
+                        name: "onresult",
+                        type: "(detail: { copied: boolean }) => void",
+                        required: false,
+                        description:
+                            "Called when the browser has answered a press. copied is false when it refused. For a message of the app's own that stays; the button shows and says its own words either way. Of two quick presses only the last one is answered, and it is not called once the button is gone from the page.",
+                    },
+                    {
+                        name: "variant",
+                        type: "ButtonVariant",
+                        required: false,
+                        defaultValue: "ghost",
+                        description:
+                            "As on Button.",
+                    },
+                    {
+                        name: "size",
+                        type: "'sm' | 'md' | 'lg'",
+                        required: false,
+                        defaultValue: "md",
+                        description:
+                            "As on Button. Without showLabel, the sizes of IconButton. Without it, that of the nearest ZabiSizeProvider, or md.",
+                    },
+                    {
+                        name: "class",
+                        type: "string",
+                        required: false,
+                        description:
+                            "Extra classes for the button.",
+                    },
+                ],
+                variants: [],
+                examples: [
+                    {
+                        title: "Beside a link or a code",
+                        description:
+                            "The text stays in view next to the button, so it can be selected by hand where the browser refuses",
+                        code: `<script lang="ts">
+    import { CopyButton } from "zabi-components";
+
+    const invite = "https://example.com/join/7F3K";
+</script>
+
+<p>
+    {invite}
+    <CopyButton value={invite} copyLabel="Copy the invite link" copiedLabel="Link copied" />
+</p>`,
+                    },
+                    {
+                        title: "With its label",
+                        description: "The words on the button say what happened, as the icon does",
+                        code: '<CopyButton value="7F3K" showLabel variant="outline" copyLabel="Copy the code" />',
+                    },
+                    {
+                        title: "A message that stays when it failed",
+                        description:
+                            "onresult says how it went. The button goes back to its own name after five seconds; the alert stays until a copy works",
+                        code: `<script lang="ts">
+    import { Alert, CopyButton } from "zabi-components";
+
+    let failed = $state(false);
+</script>
+
+<div class="flex flex-col gap-2">
+    <p>7F3K <CopyButton value="7F3K" copyLabel="Copy the code" onresult={({ copied }) => (failed = !copied)} /></p>
+    <Alert variant="warning" live="always" open={failed} message="Select the code and copy it by hand." />
+</div>`,
                     },
                 ],
             },
@@ -2770,6 +3089,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         description:
                             "With variant display: levels 1-3 grow smoothly with the viewport between the phone step and the desktop step (24rem to 64rem wide) instead of jumping at sm. Levels 4-6 have one step and stay as they are. Ignored with variant heading.",
                     },
+                    {
+                        name: "fit",
+                        type: "boolean | { min?: string; lines?: number; keepLineHeight?: boolean }",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Steps the text down until it fits on one line, and follows the width it has, new text and late fonts. The size it has without fit (fluid included) is the largest. It goes no lower than 0.75rem: text that is still too wide there wraps, or is cut with truncate or line-clamp-* in class. The line height shrinks with the text; { keepLineHeight: true } keeps it while the text is on one line, or on at most lines of them, for a name in a row with a fixed line height. It needs a set line height: normal still shrinks with the text. { min: '1rem' } sets another smallest size, any CSS length above 0. { lines: 2 } allows up to that many lines: the text gets the largest size at which it takes no more and no word is broken, and wraps on when it takes more at the smallest size. In a table cell with automatic layout, and beside a float, the text can take one line more than asked for, with plain fit too; table-layout: fixed works. A font that a script adds or removes after it has loaded is followed once the script calls document.fonts.dispatchEvent(new Event('loadingdone')). A custom property changed on something inside the text is not measured. The server renders the full size.",
+                    },
                 ],
 
                 examples: [
@@ -2787,6 +3114,21 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "Fluid display",
                         description: "A hero that scales with the viewport",
                         code: '&lt;Heading level={1} variant="display" fluid&gt;Built for the web&lt;/Heading&gt;',
+                    },
+                    {
+                        title: "Fit on one line",
+                        description: "A name that should not wrap or be cut steps down to the width it has",
+                        code: "&lt;Heading level={2} size={1} text={name} fit /&gt;",
+                    },
+                    {
+                        title: "Fit with a fixed line height",
+                        description: "The text gets smaller and the row stays as tall, with the name in its middle",
+                        code: "&lt;Heading level={2} size={1} text={name} fit={{ keepLineHeight: true }} /&gt;",
+                    },
+                    {
+                        title: "Fit on two lines",
+                        description: "The largest size at which a title takes at most two lines, no smaller than 1rem",
+                        code: '&lt;Heading level={2} size={1} text={title} fit={{ min: "1rem", lines: 2 }} /&gt;',
                     },
                     {
                         title: "Motion attachment",
@@ -3417,11 +3759,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the switch, announced as an alert. It marks the switch aria-invalid and is tied to it with aria-describedby.",
+                            "An error under the switch, announced as an alert. It marks the switch aria-invalid and is tied to it with aria-describedby. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                 ],
                 variants: [],
@@ -3462,6 +3804,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "The resize grip. auto: the browser's vertical grip with a mouse or trackpad, none on a touch screen. vertical shows it everywhere, none never. An autogrow field has no grip.",
                     },
                     {
+                        name: "size",
+                        type: "'sm' | 'md' | 'lg'",
+                        required: false,
+                        defaultValue: "md",
+                        description:
+                            "The padding and the text size, as on Input: a one-row field is 34, 42 and 50px tall. The height comes from rows or autogrow. sm is at least 44px tall on a touch screen, and the text is 16px on a phone at every size. Without it, that of the nearest ZabiSizeProvider, or md.",
+                    },
+                    {
                         name: "autogrow",
                         type: "boolean",
                         required: false,
@@ -3500,11 +3850,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the field. It sets the error variant, marks the field invalid and is announced. It wins over variant and message.",
+                            "An error under the field. It sets the error variant, marks the field invalid and is announced. It wins over variant and message. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "aria-describedby",
@@ -3548,6 +3898,12 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "Grows with its content",
                         description: "From two rows to six, then it scrolls; no resize grip",
                         code: '<Textarea label="Note" rows={2} maxRows={6} autogrow bind:value={note} />',
+                    },
+                    {
+                        title: "Sizes",
+                        description:
+                            "size sets the padding and the text size as on Input, so a Textarea beside an Input of the same size lines up. The height still comes from rows.",
+                        code: '<Textarea label="Small" size="sm" rows={2} />\n<Textarea label="Medium" rows={2} />\n<Textarea label="Large" size="lg" rows={2} />',
                     },
                 ],
             },
@@ -3777,7 +4133,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: "'sm' | 'md' | 'lg'",
                         required: false,
                         defaultValue: "md",
-                        description: "Control size",
+                        description: "Control size. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "variant",
@@ -3840,6 +4196,57 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 ],
             },
             {
+                name: "ZabiSizeProvider",
+                category: "atoms",
+                description:
+                    "Sets the size of the controls inside it that name none, once for a whole app or a part of it; renders no element.",
+                props: [
+                    {
+                        name: "size",
+                        type: "'sm' | 'md' | 'lg'",
+                        required: false,
+                        defaultValue: "—",
+                        description:
+                            "The size of the controls inside that have no size of their own. Followed by the controls on one height scale (32, 40 and 48px): Button, IconButton, CopyButton, ThemeToggle, Input, Textarea, Select, Combobox, MultiSelect, NumberField, DateField, TimeField, MonthField, DateRangeField, PickerField, SegmentedControl, Slider, ColorPicker and the button of an ImageUpload. Not by a component whose size is another scale or another thing: Chip, CodeField, Rating, Stepper, Progress, Badge, Avatar, Card, Modal, Drawer, Text and the rest keep their own default. Without it, the size of the provider outside, or md.",
+                    },
+                    {
+                        name: "children",
+                        type: "Snippet",
+                        required: false,
+                        defaultValue: "—",
+                        description:
+                            "What the size applies to. A dialog or sheet drawn in body follows the provider it was written under.",
+                    },
+                ],
+                variants: [],
+                examples: [
+                    {
+                        title: "Once, for the whole app",
+                        description:
+                            "No control inside has a size: the fields and the buttons are 48px tall because the provider says lg.",
+                        code: `<ZabiSizeProvider size="lg">
+  <Input label="Name" />
+  <Select label="Pub" options={pubs} bind:value={pub} />
+  <Button variant="secondary">Cancel</Button>
+  <Button>Save</Button>
+</ZabiSizeProvider>`,
+                    },
+                    {
+                        title: "A dense toolbar in a large app",
+                        description:
+                            "A provider inside another wins for its own part of the page, and a control's own size wins over both.",
+                        code: `<ZabiSizeProvider size="lg">
+  <Input label="Search" type="search" />
+  <ZabiSizeProvider size="sm">
+    <SegmentedControl label="View" options={views} bind:value={view} />
+    <Button variant="secondary">Filter</Button>
+    <Button size="md">New</Button>
+  </ZabiSizeProvider>
+</ZabiSizeProvider>`,
+                    },
+                ],
+            },
+            {
                 name: "ZabiStringsProvider",
                 category: "atoms",
                 description:
@@ -3851,7 +4258,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "{}",
                         description:
-                            "One optional entry per component that has a strings object (alert, avatarGroup, calendar, codeBlock, colorPicker, componentDemo, contactForm, imageUpload, mediaGrid, photoGrid, photoViewer, propsTable, pullToRefresh, rating, select, sidebarAccountPanel, sidebarBrandHeader, sidebarFooter, sidebarNavigation, sortableList, stepper, swipeableListItem, themeToggle, toast, toaster, topNavbar, unsavedChangesBar; each with that component's own keys), and common for the words many single-text props default to: close, back, expand, collapse, required, showPassword, search, confirm, cancel. A component says its built-in English, then the provider's entry or common word, then its own strings, then its own single-text props; the later wins. A provider inside another replaces only the words it gives. Outside a provider nothing changes.",
+                            "One optional entry per component that has a strings object (alert, avatarGroup, calendar, chip, codeBlock, colorPicker, componentDemo, contactForm, imageUpload, mediaGrid, photoGrid, photoViewer, propsTable, pullToRefresh, rating, select, sidebarAccountPanel, sidebarBrandHeader, sidebarFooter, sidebarNavigation, sortableList, stepper, swipeableListItem, themeToggle, toast, toaster, topNavbar, unsavedChangesBar; each with that component's own keys), and common for the words many single-text props default to: close, back, expand, collapse, required, showPassword, search, confirm, cancel. A component says its built-in English, then the provider's entry or common word, then its own strings, then its own single-text props; the later wins. A provider inside another replaces only the words it gives. Outside a provider nothing changes.",
                     },
                     {
                         name: "children",
@@ -3966,6 +4373,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         defaultValue: "normal (medium for tone=\"label\")",
                         description: "Font weight; overrides the weight the tone implies",
                     },
+                    {
+                        name: "fit",
+                        type: "boolean | { min?: string; lines?: number; keepLineHeight?: boolean }",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Steps the text down until it fits on one line, and follows the width it has, new text and late fonts. size is the largest. It goes no lower than 0.75rem, so xs never changes: text that is still too wide there wraps, or is cut with truncate or line-clamp-* in class. The line height shrinks with the text; { keepLineHeight: true } keeps it while the text is on one line, or on at most lines of them, for a name in a row with a fixed line height. It needs a set line height: normal still shrinks with the text. { min: '1rem' } sets another smallest size, any CSS length above 0. { lines: 2 } allows up to that many lines: the text gets the largest size at which it takes no more and no word is broken, and wraps on when it takes more at the smallest size. In a table cell with automatic layout, and beside a float, the text can take one line more than asked for, with plain fit too; table-layout: fixed works. A font that a script adds or removes after it has loaded is followed once the script calls document.fonts.dispatchEvent(new Event('loadingdone')). A custom property changed on something inside the text is not measured. A span becomes an inline block. The server renders the full size.",
+                    },
                 ],
                 variants: [],
                 examples: [
@@ -3973,6 +4388,16 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "Text",
                         description: "Semantic body copy",
                         code: '<Text tone="description">Supporting copy.</Text>',
+                    },
+                    {
+                        title: "Fit on one line",
+                        description: "A name that should not wrap or be cut steps down to the width it has",
+                        code: '<Text size="lg" fit>{name}</Text>',
+                    },
+                    {
+                        title: "Fit on two lines",
+                        description: "The largest size at which a title takes at most two lines, no smaller than 0.875rem",
+                        code: '<Text size="lg" fit={{ min: "0.875rem", lines: 2 }}>{title}</Text>',
                     },
                 ],
             },
@@ -4205,11 +4630,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the field. It marks the field invalid and is announced.",
+                            "An error under the field. It marks the field invalid and is announced. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "min",
@@ -4234,10 +4659,10 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "required",
-                        type: "boolean",
+                        type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
-                        description: "The field must be filled in.",
+                        description: "The field must be filled in. \"mark\" only says so, with aria-required and the asterisk on the label: no native required, and the app does the checking.",
                     },
                     {
                         name: "disabled",
@@ -4260,7 +4685,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "md",
                         description:
-                            "Height, on the scale Input and Button use: 32, 40 and 48px, and at least 44px on a touch screen.",
+                            "Height, on the scale Input and Button use: 32, 40 and 48px, and at least 44px on a touch screen. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "name",
@@ -4446,11 +4871,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the field. It marks the field invalid and is announced.",
+                            "An error under the field. It marks the field invalid and is announced. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "min",
@@ -4475,10 +4900,10 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "required",
-                        type: "boolean",
+                        type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
-                        description: "The field must be filled in.",
+                        description: "The field must be filled in. \"mark\" only says so, with aria-required and the asterisk on the label: no native required, and the app does the checking.",
                     },
                     {
                         name: "disabled",
@@ -4501,7 +4926,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "md",
                         description:
-                            "Height, on the scale Input and Button use: 32, 40 and 48px, and at least 44px on a touch screen.",
+                            "Height, on the scale Input and Button use: 32, 40 and 48px, and at least 44px on a touch screen. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "name",
@@ -4650,6 +5075,243 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 ],
             },
             {
+                name: "MonthField",
+                category: "atoms",
+                description:
+                    "A month and a year, without a day: a field that opens a grid of months in a sheet, in every browser. The value is YYYY-MM.",
+                props: [
+                    {
+                        name: "value",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "The month as YYYY-MM, or an empty string while empty. Bindable. It is this format whatever the field shows: what an input of type month reads and writes. A value that is not a month (2026-13, a whole date, a word) is shown as an empty field, with no Clear, and is left as you set it until a month is chosen.",
+                    },
+                    {
+                        name: "label",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Label above the field. It names the sheet too.",
+                    },
+                    {
+                        name: "hint",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Help text under the field, read out with it.",
+                    },
+                    {
+                        name: "error",
+                        type: "string | string[]",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "An error under the field. It marks the field invalid and is announced. One message, or a list of them, of which the first is shown; an empty list is no error.",
+                    },
+                    {
+                        name: "min",
+                        type: "string",
+                        required: false,
+                        description:
+                            "Earliest month that can be picked, as YYYY-MM. Earlier months of its year are struck through and say unavailable; earlier years cannot be reached, with the button or the keys.",
+                    },
+                    {
+                        name: "max",
+                        type: "string",
+                        required: false,
+                        description:
+                            "Latest month that can be picked, as YYYY-MM. Later months of its year say unavailable; later years cannot be reached. With min after max no month can be picked, and a dev build warns.",
+                    },
+                    {
+                        name: "required",
+                        type: 'boolean | "mark"',
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "The field must be filled in. The sheet then has no Clear, and the field says it is required. \"mark\" only says so, with aria-required and the asterisk on the label: no native required, and the app does the checking.",
+                    },
+                    {
+                        name: "disabled",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Cannot be changed, and is not submitted.",
+                    },
+                    {
+                        name: "readonly",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Shows the value without letting it be changed, and does not open; it is still submitted.",
+                    },
+                    {
+                        name: "size",
+                        type: "'sm' | 'md' | 'lg'",
+                        required: false,
+                        defaultValue: "md",
+                        description:
+                            "Height, on the scale Input and Button use: 32, 40 and 48px, and at least 44px on a touch screen. Without it, that of the nearest ZabiSizeProvider, or md.",
+                    },
+                    {
+                        name: "name",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Name the value is submitted under in a form. The form control is a native month input that stays in the form, out of sight once the page has run.",
+                    },
+                    {
+                        name: "id",
+                        type: "string",
+                        required: false,
+                        defaultValue: "generated",
+                        description:
+                            "Id of the field. Inside FormField, spread the props it hands to its control.",
+                    },
+                    {
+                        name: "hideLabel",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "True when FormField supplies the visible label.",
+                    },
+                    {
+                        name: "class",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Extra classes for the input. Other attributes land on the input too.",
+                    },
+                    {
+                        name: "locale",
+                        type: "string | string[]",
+                        required: false,
+                        description:
+                            "Language of the month names, as a BCP 47 tag such as sv or en-GB, or a list of them. Left out, it is the language of the page (the lang of the html element), then of the browser. The field opens the library's picker with or without it: a native month input has a picker in some browsers only.",
+                    },
+                    {
+                        name: "format",
+                        type: "Intl.DateTimeFormatOptions",
+                        required: false,
+                        description:
+                            "How the value is shown. Default: the long month and the year, October 2026. The value itself stays YYYY-MM.",
+                    },
+                    {
+                        name: "placeholder",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Shown in the placeholder colour while the field is empty.",
+                    },
+                    {
+                        name: "strings",
+                        type: "Partial<MonthFieldStrings>",
+                        required: false,
+                        description:
+                            "The words the field says: clear, chooseMonth (the sheet's name when the field has no label), previousYear, nextYear, and thisMonth, selected and unavailable, which are added to a month's name. A ZabiStringsProvider can set them once as monthField. The month names are not among them: they come from Intl in the locale.",
+                    },
+                    {
+                        name: "openAt",
+                        type: "string",
+                        required: false,
+                        description:
+                            "While the field is empty: the month whose year the grid opens in, as YYYY-MM, kept within min and max. Only where to look: nothing is chosen and value stays empty. A value wins; left out: this year.",
+                    },
+                    {
+                        name: "onpick",
+                        type: "(value: string) => void",
+                        required: false,
+                        description:
+                            "Runs with the month a person chose in the sheet, just before onchange; \"\" when Clear is pressed.",
+                    },
+                ],
+                variants: [
+                    "sm",
+                    "md",
+                    "lg",
+                    "disabled",
+                    "readonly",
+                ],
+                examples: [
+                    {
+                        title: "A month and a year",
+                        description:
+                            "The field shows the month in words and opens a sheet with the twelve months of a year and a button to the year before and after. The value is YYYY-MM; formatMonth turns it into text in the language you name. Without scripts it is a native month input",
+                        code: `<script lang="ts">
+    import { MonthField, formatMonth } from "zabi-components";
+
+    let value = $state("2026-10");
+</script>
+
+<MonthField label="Expires" name="expires" bind:value required />
+
+<!-- October 2026 -->
+<p>{formatMonth(value, "en-GB")}</p>`,
+                    },
+                    {
+                        title: "A language, limits and where to open",
+                        description:
+                            "locale sets the language of the month names; left out, it is the page's. Months outside min and max cannot be chosen and years outside them cannot be reached. openAt is the year an empty field opens in",
+                        code: `<MonthField label="Månad" name="month" locale="sv" bind:value placeholder="Välj månad" />
+
+<MonthField label="Report for" locale="en-GB" min="2024-01" max="2026-12" bind:value />
+
+<MonthField label="Started" locale="en-GB" openAt="2019-06" max="2026-12" bind:value />`,
+                    },
+                    {
+                        title: "A hint, an error, and inside FormField",
+                        description:
+                            "The hint and the error are read out with the field. In a FormField, hide the field's own label and spread the props the FormField hands over",
+                        code: `<MonthField
+    label="Expires"
+    hint="Printed on the front of the card."
+    error={error}
+    min="2026-12"
+    bind:value
+/>
+
+<FormField label="Start month" required>
+    {#snippet control(props)}
+        <MonthField hideLabel bind:value {...props} />
+    {/snippet}
+</FormField>`,
+                    },
+                    {
+                        title: "Sizes and states",
+                        description:
+                            "The three sizes of Input, read only and disabled. On a touch screen sm and md are both 44px tall",
+                        code: `<MonthField label="Small" size="sm" bind:value />
+<MonthField label="Medium" size="md" bind:value />
+<MonthField label="Large" size="lg" bind:value />
+<MonthField label="Read only" readonly bind:value />
+<MonthField label="Disabled" disabled bind:value />`,
+                    },
+                    {
+                        title: "Another way to show it, and the app's own words",
+                        description:
+                            "format takes the options of Intl.DateTimeFormat. strings replaces the words the field adds; the month names follow locale",
+                        code: `<MonthField label="Period" locale="en-GB" format={{ month: "short", year: "2-digit" }} bind:value />
+
+<MonthField
+    label="Månad"
+    locale="sv"
+    strings={{ clear: "Rensa", previousYear: "Föregående år", nextYear: "Nästa år", selected: "vald" }}
+    onpick={(month) => console.log(month)}
+    bind:value
+/>`,
+                    },
+                ],
+            },
+            {
                 name: "Avatar",
                 category: "atoms",
                 description:
@@ -4787,11 +5449,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     },
                     {
                         name: "live",
-                        type: "boolean",
+                        type: "boolean | 'always'",
                         required: false,
                         defaultValue: "true",
                         description:
-                            "Whether the alert is a live region of its own (role and aria-atomic). false leaves both off, for a page that speaks the same words from a region it already has.",
+                            "Whether the alert is a live region of its own (role and aria-atomic). false leaves both off, for a page that speaks the same words from a region it already has. always keeps the region in the page, empty, while open is false: use it with open for an alert that answers something the user did, since a region added together with its text is often not read. For words that are only read out and not drawn, call announce(message) instead.",
                     },
                     {
                         name: "bordered",
@@ -4807,6 +5469,12 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "Basic Alert",
                         description: "Simple alert with message",
                         code: '&lt;Alert variant="info" message="This is an info alert" /&gt;',
+                    },
+                    {
+                        title: "In answer to something",
+                        description:
+                            "live=\"always\" with open: the live region is in the page before there is anything to say",
+                        code: '&lt;Alert variant="error" live="always" bind:open={failed} title="Not saved" message="Check your connection and try again." closable /&gt;',
                     },
                 ],
             },
@@ -4849,7 +5517,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "With Custom Handler",
                         description:
                             "Contact form with custom submission handler",
-                        code: "&lt;ContactForm onSubmit={handleSubmit} /&gt;",
+                        code: "&lt;ContactForm onsubmit={handleSubmit} /&gt;",
                     },
                 ],
             },
@@ -4880,15 +5548,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "false",
                         description:
-                            "Open state. Bindable.",
-                    },
-                    {
-                        name: "isOpen",
-                        type: "boolean",
-                        required: false,
-                        defaultValue: "false",
-                        description:
-                            "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
+                            "Open state. Bindable. Rows that share one openId read it in the binding itself: bind:open={() => openId === id, (v) => (openId = v ? id : null)}. With a $derived of the row in its place, removing the open row sets openId to null, also when it was just given to another row, and Svelte may warn derived_inert in development.",
                     },
                     {
                         name: "menuRole",
@@ -4918,9 +5578,9 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         name: "sheetTitle",
                         type: "string",
                         required: false,
-                        defaultValue: "ariaLabel",
+                        defaultValue: "aria-label",
                         description:
-                            "Heading of the sheet, and its accessible name. Without it, ariaLabel is.",
+                            "Heading of the sheet, and its accessible name. Without it, aria-label is.",
                     },
                     {
                         name: "sheetSnap",
@@ -4970,11 +5630,18 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Runs when an option is chosen.",
                     },
                     {
-                        name: "onOptionClick",
-                        type: "(value: string | number) => void",
+                        name: "onclose",
+                        type: "(detail: { reason: 'escape' | 'outside' | 'tab' | 'backdrop' | 'close-button' | 'swipe' | 'back' }) => void",
                         required: false,
                         description:
-                            "Deprecated: use `onoptionclick`. Removed in the next major.",
+                            "Called when the menu closes itself, with what the user did: Escape, a press outside, Tab out of the list, or in a sheet the backdrop, the close button or a swipe; and back, the browser's Back, only inside an overlay whose createBackToClose has pickersFirst. Not called when you set open yourself, which is what the handler of an item does. With a one-way open={value}, write the close back here. The type of reason is DropdownCloseReason.",
+                    },
+                    {
+                        name: "returnFocus",
+                        type: "HTMLElement | string | (() => HTMLElement | string | false | null | undefined) | false | null",
+                        required: false,
+                        description:
+                            "Where focus goes when the menu closes with focus in it, instead of back to the trigger: an element, a CSS selector, or a function returning either, called once the menu has closed and the page has been updated. false leaves focus alone. A target that cannot take focus falls back to the trigger. Focus the handler of an item has already moved is left where it is.",
                     },
                     {
                         name: "topLayer",
@@ -4990,13 +5657,23 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     {
                         title: "Basic Dropdown",
                         description: "Simple dropdown with options",
-                        code: '&lt;Dropdown bind:isOpen options={[{ value: "1", label: "Option 1" }]} onOptionClick={choose}&gt;\n  {#snippet trigger(aria)}\n    &lt;Button text="Open" onclick={() => (isOpen = !isOpen)} {...aria} /&gt;\n  {/snippet}\n&lt;/Dropdown&gt;',
+                        code: '&lt;Dropdown bind:open={isOpen} options={[{ value: "1", label: "Option 1" }]} onoptionclick={choose}&gt;\n  {#snippet trigger(aria)}\n    &lt;Button text="Open" onclick={() => (isOpen = !isOpen)} {...aria} /&gt;\n  {/snippet}\n&lt;/Dropdown&gt;',
                     },
                     {
                         title: "Icons, a danger item and a disabled reason",
                         description:
                             "Options with an icon, a danger tone, and a description that explains a disabled item",
-                        code: 'const options = [\n  { value: "edit", label: "Edit", icon: Pencil },\n  { value: "archive", label: "Archive", icon: Archive, disabled: true, description: "Only an owner can archive a project." },\n  { value: "delete", label: "Delete", icon: Trash2, tone: "danger" },\n];\n\n&lt;Dropdown bind:isOpen {options} onOptionClick={choose}&gt;\n  {#snippet trigger(aria)}\n    &lt;Button text="Project actions" onclick={() => (isOpen = !isOpen)} {...aria} /&gt;\n  {/snippet}\n&lt;/Dropdown&gt;',
+                        code: 'const options = [\n  { value: "edit", label: "Edit", icon: Pencil },\n  { value: "archive", label: "Archive", icon: Archive, disabled: true, description: "Only an owner can archive a project." },\n  { value: "delete", label: "Delete", icon: Trash2, tone: "danger" },\n];\n\n&lt;Dropdown bind:open={isOpen} {options} onoptionclick={choose}&gt;\n  {#snippet trigger(aria)}\n    &lt;Button text="Project actions" onclick={() => (isOpen = !isOpen)} {...aria} /&gt;\n  {/snippet}\n&lt;/Dropdown&gt;',
+                    },
+                    {
+                        title: "Knowing that it closed",
+                        description:
+                            "onclose is called when the menu closes itself; with a one-way open it is where the close is written back",
+                        code: `<Dropdown open={isOpen} aria-label="Row actions" {options} onoptionclick={run} onclose={() => (isOpen = false)}>
+    {#snippet trigger(aria)}
+        <Button onclick={() => (isOpen = !isOpen)} {...aria}>Actions</Button>
+    {/snippet}
+</Dropdown>`,
                     },
                 ],
             },
@@ -5063,7 +5740,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: "(event: MouseEvent) => void",
                         required: false,
                         description:
-                            "Runs when the item is chosen. Not called while disabled. The Dropdown does not close itself; set isOpen.",
+                            "Runs when the item is chosen. Not called while disabled. The Dropdown does not close itself; set open.",
                     },
                 ],
                 variants: ["default", "danger"],
@@ -5072,7 +5749,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "Custom children",
                         description:
                             "DropdownItem inside the children snippet of a Dropdown",
-                        code: '&lt;Dropdown bind:isOpen ariaLabel="Project actions"&gt;\n  {#snippet trigger(aria)}\n    &lt;Button text="Project actions" onclick={() => (isOpen = !isOpen)} {...aria} /&gt;\n  {/snippet}\n  {#snippet children()}\n    &lt;DropdownItem label="Edit" icon={Pencil} onclick={edit} /&gt;\n    &lt;DropdownItem label="Delete" icon={Trash2} tone="danger" onclick={remove} /&gt;\n  {/snippet}\n&lt;/Dropdown&gt;',
+                        code: '&lt;Dropdown bind:open={isOpen} aria-label="Project actions"&gt;\n  {#snippet trigger(aria)}\n    &lt;Button text="Project actions" onclick={() => (isOpen = !isOpen)} {...aria} /&gt;\n  {/snippet}\n  {#snippet children()}\n    &lt;DropdownItem label="Edit" icon={Pencil} onclick={edit} /&gt;\n    &lt;DropdownItem label="Delete" icon={Trash2} tone="danger" onclick={remove} /&gt;\n  {/snippet}\n&lt;/Dropdown&gt;',
                     },
                 ],
             },
@@ -5117,13 +5794,121 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 examples: [
                     {
                         title: "Basic Form",
-                        description: "Simple form with fields",
-                        code: "&lt;Form fields={formFields} onSubmit={handleSubmit} /&gt;",
+                        description:
+                            "The fields are its children; onsubmit gets the submit event. preventDefault keeps the browser on the page: without it the form is posted to its action",
+                        code: `<script lang="ts">
+  import { Button, Form, Input } from "zabi-components";
+
+  let saved = $state("");
+
+  function save(event: SubmitEvent) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget as HTMLFormElement);
+    saved = String(data.get("name") ?? "").trim();
+  }
+</script>
+
+<Form onsubmit={save}>
+  <Input label="Name" name="name" />
+  <Button type="submit">Save</Button>
+</Form>
+<p role="status">{saved ? \`Saved: \${saved}\` : "Nothing saved yet."}</p>`,
                     },
                     {
-                        title: "With Validation",
-                        description: "Form with validation rules",
-                        code: "&lt;Form fields={fields} validation={rules} /&gt;",
+                        title: "Your own validation",
+                        description: "novalidate turns the browser's messages off; show yours through each field's error",
+                        code: `<script lang="ts">
+  import { Button, Form, Input } from "zabi-components";
+
+  let email = $state("");
+  let emailError = $state("");
+
+  function validate(event: SubmitEvent) {
+    event.preventDefault();
+    emailError = /^\\S+@\\S+\\.\\S+$/.test(email.trim()) ? "" : "Enter an email address, for example ada@example.com.";
+    if (!emailError) {
+      // Send the address.
+    }
+  }
+</script>
+
+<Form novalidate onsubmit={validate}>
+  <Input label="Email" name="email" type="email" bind:value={email} error={emailError} />
+  <Button type="submit">Send</Button>
+</Form>`,
+                    },
+                    {
+                        title: "Focus the first field with an error",
+                        description:
+                            "After a failed submit, focusFirstInvalid moves focus to the first field that shows an error and scrolls it into view. Call it after tick(), when the messages are in the page. A field's error takes the list of messages a validation library gives and shows the first. required=\"mark\" says a field is required, with the asterisk and aria-required, and leaves the checking to the submit.",
+                        code: `<script lang="ts">
+  import { tick } from "svelte";
+  import { Button, Form, Input, focusFirstInvalid } from "zabi-components";
+
+  let values = $state({ name: "", email: "" });
+  let errors = $state<{ name?: string[]; email?: string[] }>({});
+
+  async function submit(event: SubmitEvent) {
+    event.preventDefault();
+    // Read before the await: currentTarget is null after it.
+    const form = event.currentTarget as HTMLFormElement;
+    errors = {
+      name: values.name.trim() ? [] : ["Enter your name."],
+      email: values.email.includes("@") ? [] : ["Enter an email address, for example ada@example.com.", "Use 80 characters or fewer."],
+    };
+    await tick();
+    if (!focusFirstInvalid(form)) {
+      // No field shows an error: send the values.
+    }
+  }
+</script>
+
+<Form novalidate onsubmit={submit}>
+  <Input label="Name" name="name" required="mark" bind:value={values.name} error={errors.name} />
+  <Input label="Email" name="email" type="email" required="mark" bind:value={values.email} error={errors.email} />
+  <Button type="submit">Send</Button>
+</Form>`,
+                    },
+                    {
+                        title: "A SvelteKit form action, enhanced",
+                        description:
+                            "use:enhance cannot be put on a component. An attachment is passed on to the form element: this one runs SvelteKit's enhance action on it. The action's answer is the form prop of the page. Shown as code: it needs a form action on the server",
+                        code: `<script lang="ts">
+  import { enhance } from "$app/forms";
+  import { tick } from "svelte";
+  import { Button, Form, Input, focusFirstInvalid } from "zabi-components";
+  import type { PageProps, SubmitFunction } from "./$types";
+
+  let { form }: PageProps = $props();
+  let sending = $state(false);
+
+  const submit: SubmitFunction = ({ formElement }) => {
+    sending = true;
+    return async ({ result, update }) => {
+      await update();
+      sending = false;
+      if (result.type === "failure") {
+        await tick();
+        focusFirstInvalid(formElement);
+      }
+    };
+  };
+</script>
+
+<Form novalidate {@attach (element) => enhance(element, submit).destroy}>
+  <Input label="Email" name="email" type="email" required value={form?.values?.email ?? ""} error={form?.errors?.email} />
+  <Button type="submit" loading={sending}>Send</Button>
+</Form>`,
+                    },
+                    {
+                        title: "Mark the optional fields instead",
+                        description:
+                            "data-required-marks=\"none\" on a form, on any part of the page or on the html element leaves out the asterisk of every required field in it. required and aria-required stay. Say which fields are optional in their labels",
+                        code: `<Form data-required-marks="none">
+  <Input label="Name" name="name" required />
+  <Input label="Phone (optional)" name="phone" type="tel" />
+  <Button type="submit">Send</Button>
+</Form>`,
                     },
                 ],
             },
@@ -5142,13 +5927,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     { name: "maxFiles", type: "number", required: false, description: "With multiple: how many files are taken from one choice, 1 or more (a fraction is dropped). Left out, below 1 or NaN means no limit (0 is a mistake, not a way to turn files away; development warns)" },
                     { name: "locale", type: "string", required: false, description: "Language of the sizes in the default messages, such as sv for 1,5 MB. English or none gives 1.5 MB" },
                     { name: "disabled", type: "boolean", required: false, defaultValue: "false", description: "Turns the control off" },
-                    { name: "required", type: "boolean", required: false, defaultValue: "false", description: "A file must be chosen before the form is submitted" },
+                    { name: "required", type: 'boolean | "mark"', required: false, defaultValue: "false", description: "A file must be chosen before the form is submitted. \"mark\" only says so, with the asterisk and the word in the input's name: no native required, and the app does the checking." },
                     { name: "hint", type: "string", required: false, description: "Help under the drop area" },
-                    { name: "error", type: "string", required: false, description: "Error under the drop area; marks the input invalid and shows instead of a rejection" },
+                    { name: "error", type: "string | string[]", required: false, description: "Error under the drop area; marks the input invalid and shows instead of a rejection. One message, or a list of them, of which the first is shown; an empty list is no error." },
                     { name: "showRejections", type: "boolean", required: false, defaultValue: "true", description: "Says under the drop area why files were turned away; false when the app says it" },
                     { name: "aria-describedby", type: "string | null", required: false, description: "Ids of other elements that describe the input" },
                     { name: "strings", type: "Partial<FileUploadStrings>", required: false, description: "Replaces the default texts" },
-                    { name: "onfiles", type: "(files: File[]) => void", required: false, description: "The files that passed" },
+                    { name: "files", type: "File[]", required: false, description: "The files the field holds: those of the last choice that passed, while it has a name or is required. Empty after clear() and a form reset. Bindable; set it to [] to empty the field" },
+                    { name: "onfiles", type: "(files: File[]) => void", required: false, description: "The files that passed. Called for a choice, never with an empty list" },
                     { name: "onfilereject", type: "(file, reason) => void", required: false, description: "Each file turned away, with type, size or count" },
                 ],
                 examples: [
@@ -5212,7 +5998,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: "ButtonSize",
                         required: false,
                         defaultValue: "md",
-                        description: "With variant=\"button\": the trigger's Button size.",
+                        description: "With variant=\"button\": the trigger's Button size. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "accept",
@@ -5652,7 +6438,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "Picker in a Modal",
                         description:
                             "The grid as the body of a Modal, closing on the first choice",
-                        code: `<Modal bind:isOpen={pickerOpen} title="Media library">
+                        code: `<Modal bind:open={pickerOpen} title="Media library">
     <MediaGrid
         {items}
         getKey={(item) => item.id}
@@ -5673,7 +6459,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 name: "Modal",
                 category: "molecules",
                 description:
-                    "Dialog that keeps focus inside while open and returns it to the trigger, in three widths.",
+                    "Dialog that keeps focus inside while open and returns it to the trigger, in three widths; a sheet on a phone with presentation.",
                 props: [
                     {
                         name: "open",
@@ -5682,14 +6468,6 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         defaultValue: "false",
                         description:
                             "Open state. Bindable.",
-                    },
-                    {
-                        name: "isOpen",
-                        type: "boolean",
-                        required: false,
-                        defaultValue: "false",
-                        description:
-                            "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
                     },
                     {
                         name: "title",
@@ -5744,6 +6522,13 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "CSS selector, looked up inside the panel, of the control that takes focus on open. Without it, or with no match, the first control does. A control inside that has already taken focus when the overlay opens (a search field that focuses itself) keeps it.",
                     },
                     {
+                        name: "returnFocus",
+                        type: "HTMLElement | string | (() => HTMLElement | string | false | null | undefined) | false | null",
+                        required: false,
+                        description:
+                            "Where focus goes when the modal closes, instead of back to what opened it: an element, a CSS selector, or a function returning either, called as it closes, once the page has been updated, so a row that was just added can be found. false leaves focus alone, for you to place. A target that is missing, hidden, disabled or inert falls back to the opener, then to the element with the opener's id, then to the nearest ancestor of the opener that can hold focus (a region with tabindex=-1); while another modal overlay is open, focus stays inside it. The type is ReturnFocusTarget.",
+                    },
+                    {
                         name: "role",
                         type: "'dialog' | 'alertdialog'",
                         required: false,
@@ -5755,9 +6540,9 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         name: "portal",
                         type: "boolean",
                         required: false,
-                        defaultValue: "false",
+                        defaultValue: "true",
                         description:
-                            "Render the overlay in document.body, so an ancestor with a transform, filter or clipped overflow cannot trap it. The theme class belongs on html or body; set lower, it does not reach a portalled modal.",
+                            "Render the overlay in document.body, so an ancestor with a transform, filter or clipped overflow cannot trap it; false renders it in place. On by default from 10.0, as on Drawer, BottomSheet and PhotoViewer. The theme class belongs on html or body; set lower, it does not reach a portalled modal. The sheet presentation uses the same prop and the same default.",
                     },
                     {
                         name: "dismissible",
@@ -5765,7 +6550,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "true",
                         description:
-                            "When false, Escape, a backdrop click and the close button do not close the modal; the close button stays focusable and is marked aria-disabled. Setting isOpen yourself still closes it.",
+                            "When false, Escape, a backdrop click and the close button do not close the modal; the close button stays focusable and is marked aria-disabled. Setting open yourself still closes it.",
                     },
                     {
                         name: "fullScreen",
@@ -5776,18 +6561,41 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Fills the screen (100dvh, no rounding) for a long form on a phone: true at every width, 'mobile' below 768px with the usual dialog from there up. The title and close button stay at the top and the footer at the bottom, inside the safe areas, and the content scrolls between them.",
                     },
                     {
-                        name: "onclose",
-                        type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' }) => void",
+                        name: "presentation",
+                        type: "'auto' | 'dialog' | 'sheet'",
                         required: false,
+                        defaultValue: "dialog",
                         description:
-                            "Called when the modal closes itself, with what the user did.",
+                            "How it is shown. dialog: the dialog. sheet: in a BottomSheet as tall as its content, with its grip, swipe down to close (when dismissible), safe areas, keyboard handling and reduced motion. auto: a sheet on a phone (a touch screen narrower than 640px), the dialog everywhere else, the rule Select uses. Decided each time it opens and kept while it is open, so a resize does not swap one for the other. On the server auto is the dialog, and a modal that was open in the server's markup stays a dialog until it is closed. In a sheet size does nothing, fullScreen makes the sheet full height, and onclose may report swipe. The type is ModalPresentation.",
                     },
                     {
-                        name: "onclick",
-                        type: "(event: Event) => void",
+                        name: "swipeToClose",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "true",
+                        description:
+                            "In the sheet presentation: when false, a swipe down does not close it. Escape, the backdrop and the close button still do.",
+                    },
+                    {
+                        name: "onbeforeclose",
+                        type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' | 'swipe' }) => unknown",
                         required: false,
                         description:
-                            "Deprecated for close reporting; use onclose. Still called with the event on Escape, a backdrop click and the close button.",
+                            "Asked before the modal closes itself. Return false, or a promise that resolves to false, to keep it open; anything else closes it. Not asked when you set open yourself.",
+                    },
+                    {
+                        name: "onclose",
+                        type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' | 'swipe' }) => void",
+                        required: false,
+                        description:
+                            "Called when the modal closes itself, with what the user did. swipe comes only from the sheet presentation. The type of reason is ModalCloseReason.",
+                    },
+                    {
+                        name: "onkeydown",
+                        type: "(event: KeyboardEvent) => void",
+                        required: false,
+                        description:
+                            "Hears every keydown in the modal, after the modal has handled Escape. The Tab cycle is kept either way.",
                     },
                 ],
                 variants: [
@@ -5799,12 +6607,35 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     {
                         title: "Basic Modal",
                         description: "Simple modal dialog",
-                        code: "&lt;Modal bind:isOpen={isOpen}&gt;\n  &lt;p&gt;Modal content&lt;/p&gt;\n&lt;/Modal&gt;",
+                        code: "&lt;Modal bind:open={isOpen}&gt;\n  &lt;p&gt;Modal content&lt;/p&gt;\n&lt;/Modal&gt;",
                     },
                     {
                         title: "With Title",
                         description: "Modal with title and close button",
-                        code: '&lt;Modal bind:isOpen={isOpen} title="Confirm Action" onclose={({ reason }) => handleClose(reason)}&gt;\n  &lt;p&gt;Are you sure?&lt;/p&gt;\n&lt;/Modal&gt;',
+                        code: '&lt;Modal bind:open={isOpen} title="Confirm Action" onclose={({ reason }) => handleClose(reason)}&gt;\n  &lt;p&gt;Are you sure?&lt;/p&gt;\n&lt;/Modal&gt;',
+                    },
+                    {
+                        title: "Focus on the row that was added",
+                        description:
+                            "returnFocus is called as the modal closes, once the page has been updated: the new row is there to take focus. If it is not, focus goes back to the opener",
+                        code: `<Modal bind:open={isOpen} title="New trip" returnFocus={() => document.querySelector("[data-trip]:last-child a")}>
+    <Input label="Name" bind:value={name} />
+    {#snippet footer()}
+        <Button onclick={addTripAndClose}>Add trip</Button>
+    {/snippet}
+</Modal>`,
+                    },
+                    {
+                        title: "A sheet on a phone, a dialog on a desktop",
+                        description:
+                            "One short form for both. On a touch screen narrower than 640px it is a BottomSheet as tall as its content; everywhere else it is the dialog",
+                        code: `<Modal bind:open={isOpen} title="Rename trip" presentation="auto" onclose={({ reason }) => track("rename closed", reason)}>
+    <Input label="Name" bind:value={name} />
+    {#snippet footer()}
+        <Button variant="secondary" onclick={() => (isOpen = false)}>Cancel</Button>
+        <Button onclick={save}>Save</Button>
+    {/snippet}
+</Modal>`,
                     },
                 ],
             },
@@ -5821,14 +6652,6 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         defaultValue: "false",
                         description:
                             "Open state. Bindable.",
-                    },
-                    {
-                        name: "isOpen",
-                        type: "boolean",
-                        required: false,
-                        defaultValue: "false",
-                        description:
-                            "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
                     },
                     {
                         name: "title",
@@ -5853,6 +6676,21 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "CSS selector, looked up inside the sheet, of the control that takes focus on open. Without it, or with no match, the first control does. A control inside that has already taken focus when the overlay opens (a search field that focuses itself) keeps it.",
                     },
                     {
+                        name: "returnFocus",
+                        type: "HTMLElement | string | (() => HTMLElement | string | false | null | undefined) | false | null",
+                        required: false,
+                        description:
+                            "Where focus goes when the sheet closes, instead of back to what opened it: an element, a CSS selector, or a function returning either, called as it closes, once the page has been updated, so a row that was just added can be found. false leaves focus alone, for you to place. A target that is missing, hidden, disabled or inert falls back to the opener, then to the element with the opener's id, then to the nearest ancestor of the opener that can hold focus (a region with tabindex=-1); while another modal overlay is open, focus stays inside it. The type is ReturnFocusTarget.",
+                    },
+                    {
+                        name: "portal",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "true",
+                        description:
+                            "Render the overlay in document.body, so an ancestor with a transform, filter or clipped overflow cannot trap it; false renders it in place. On by default from 10.0, as on Modal, Drawer, BottomSheet and PhotoViewer; until 10.0 a SlideUp was always rendered in place. The theme class belongs on html or body; set lower, it does not reach a portalled sheet.",
+                    },
+                    {
                         name: "swipeToClose",
                         type: "boolean",
                         required: false,
@@ -5861,11 +6699,25 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Adds a grip at the top and lets a swipe down close the sheet. A swipe on the content closes only when the content is at its top. Never from a box inside it that scrolls by itself, or from something marked data-sheet-no-drag. The close button, the backdrop and Escape stay.",
                     },
                     {
-                        name: "onclick",
-                        type: "(event: Event) => void",
+                        name: "onbeforeclose",
+                        type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' | 'swipe' }) => unknown",
                         required: false,
                         description:
-                            "Runs when the sheet closes itself, with the event that closed it: the click on the close button or the backdrop, the Escape keydown, or the end of a swipe.",
+                            "Asked before the sheet closes itself. Return false, or a promise that resolves to false, to keep it open; anything else closes it. Not asked when you set open yourself.",
+                    },
+                    {
+                        name: "onclose",
+                        type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' | 'swipe' }) => void",
+                        required: false,
+                        description:
+                            "Called when the sheet closes itself, with what the user did. swipe needs swipeToClose. The type of reason is SlideUpCloseReason.",
+                    },
+                    {
+                        name: "onkeydown",
+                        type: "(event: KeyboardEvent) => void",
+                        required: false,
+                        description:
+                            "Hears every keydown in the sheet, after the sheet has handled Escape. The Tab cycle is kept either way.",
                     },
                     {
                         name: "footer",
@@ -5880,19 +6732,19 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     {
                         title: "Basic SlideUp",
                         description: "Simple slide-up panel",
-                        code: '&lt;SlideUp bind:isOpen title="Filters"&gt;\n  &lt;p&gt;Panel content&lt;/p&gt;\n&lt;/SlideUp&gt;',
+                        code: '&lt;SlideUp bind:open={isOpen} title="Filters"&gt;\n  &lt;p&gt;Panel content&lt;/p&gt;\n&lt;/SlideUp&gt;',
                     },
                     {
                         title: "Translated close button and first focus",
                         description:
                             "A close label in the app's own words, and focus starting on a field",
-                        code: '&lt;SlideUp bind:isOpen title="Filter" closeLabel="Dismiss filters" initialFocus="#filter-search"&gt;\n  &lt;Input id="filter-search" label="Search" /&gt;\n&lt;/SlideUp&gt;',
+                        code: '&lt;SlideUp bind:open={isOpen} title="Filter" closeLabel="Dismiss filters" initialFocus="#filter-search"&gt;\n  &lt;Input id="filter-search" label="Search" /&gt;\n&lt;/SlideUp&gt;',
                     },
                     {
                         title: "Swipe down to close",
                         description:
                             "A grip at the top; drag it down, or swipe down on the content while it is at its top. The sheet keeps clear of the home indicator",
-                        code: `<SlideUp bind:isOpen title="Release notes" swipeToClose>
+                        code: `<SlideUp bind:open={isOpen} title="Release notes" swipeToClose>
     …
 </SlideUp>`,
                     },
@@ -5900,13 +6752,21 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "A form with its buttons in a footer",
                         description:
                             "With a footer the fields scroll and the buttons stay: above the on-screen keyboard, and clear of a toast",
-                        code: `<SlideUp bind:isOpen title="Edit note">
+                        code: `<SlideUp bind:open={isOpen} title="Edit note">
     <Input label="Title" />
     <Textarea label="Note" />
     {#snippet footer()}
         <Button variant="secondary" onclick={() => (isOpen = false)}>Cancel</Button>
         <Button onclick={save}>Save note</Button>
     {/snippet}
+</SlideUp>`,
+                    },
+                    {
+                        title: "Knowing how it was closed",
+                        description:
+                            "onclose is called when the sheet closes itself, with the reason and no event",
+                        code: `<SlideUp bind:open={isOpen} title="Filters" swipeToClose onclose={({ reason }) => track("filters closed", reason)}>
+    …
 </SlideUp>`,
                     },
                 ],
@@ -5964,12 +6824,12 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     {
                         title: "Basic Tabs",
                         description: "Simple tabbed interface",
-                        code: '&lt;Tabs tabs={[{id: "tab1", label: "Tab 1", content: "Content 1"}]} /&gt;',
+                        code: '&lt;Tabs tabs={[{ id: "overview", label: "Overview" }, { id: "activity", label: "Activity" }]}&gt;\n  {#snippet children({ activeTab })}\n    {#if activeTab === "overview"}&lt;p&gt;The overview panel&lt;/p&gt;{:else}&lt;p&gt;The activity panel&lt;/p&gt;{/if}\n  {/snippet}\n&lt;/Tabs&gt;',
                     },
                     {
-                        title: "With Handler",
-                        description: "Tabs with change handler",
-                        code: "&lt;Tabs tabs={tabs} onTabChange={handleTabChange} /&gt;",
+                        title: "Bound",
+                        description: "bind:activeTab holds the id of the open tab",
+                        code: "&lt;Tabs tabs={tabs} bind:activeTab={active} /&gt;",
                     },
                 ],
             },
@@ -6252,19 +7112,19 @@ pushToast({
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the options, announced as an alert and tied to the group with aria-describedby. The fieldset is a radiogroup while it has an error or is required, so it can carry aria-invalid.",
+                            "An error under the options, announced as an alert and tied to the group with aria-describedby. The fieldset is a radiogroup while it has an error or is required, so it can carry aria-invalid. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "required",
-                        type: "boolean",
+                        type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
                         description:
-                            "One of the options has to be chosen. The group says so (aria-required); with a name the radios are required too, so the form does not submit without a choice.",
+                            "One of the options has to be chosen. The group says so (aria-required); with a name the radios are required too, so the form does not submit without a choice. \"mark\" only says so, with aria-required and the asterisk on the label: no native required, and the app does the checking.",
                     },
                     {
                         name: "optionVisual",
@@ -6278,11 +7138,166 @@ pushToast({
                 examples: [
                     {
                         title: "Radio group",
-                        description: "Choose one option",
+                        description: "Choose one option; for several, use CheckboxGroup",
                         code: `<RadioGroup
   legend="Plan"
   options={[{ value: 'a', label: 'Basic' }, { value: 'b', label: 'Pro' }]}
   bind:value
+/>`,
+                    },
+                ],
+            },
+            {
+                name: "CheckboxGroup",
+                category: "molecules",
+                description:
+                    "Fieldset of checkboxes with a legend, a hint and an error; the value is an array of the ticked options.",
+                props: [
+                    {
+                        name: "options",
+                        type: "CheckboxGroupOption[]",
+                        required: true,
+                        defaultValue: "[]",
+                        description:
+                            "value, label, optional description/descriptionSpoken/disabled. A description is tied to the box with aria-describedby and is not part of its name. Each option needs a value of its own; a dev build warns about a repeated one. The types CheckboxGroupOption and CheckboxGroupChangeDetail are exported from the package.",
+                    },
+                    {
+                        name: "value",
+                        type: "string[] | undefined",
+                        required: false,
+                        defaultValue: "[]",
+                        description:
+                            "The values of the ticked options, in the order they were ticked (bind:value). undefined may be bound and becomes an empty array.",
+                    },
+                    {
+                        name: "defaultValue",
+                        type: "string[] | undefined",
+                        required: false,
+                        description: "What is ticked while value is undefined, on the server too.",
+                    },
+                    {
+                        name: "name",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Name every box is submitted under in a form: one field per ticked option, as native checkboxes that share a name. Without it the group submits nothing.",
+                    },
+                    {
+                        name: "legend",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description: "The group name, shown as the legend. label is the same prop under the name the fields use; legend wins.",
+                    },
+                    {
+                        name: "label",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description: "The same as legend.",
+                    },
+                    {
+                        name: "aria-label",
+                        type: "string",
+                        required: false,
+                        description: "The group name when no legend is shown. aria-labelledby works too.",
+                    },
+                    {
+                        name: "disabled",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description: "Disables every box in the group.",
+                    },
+                    {
+                        name: "hint",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description: "Help text under the options, read out with the group (aria-describedby).",
+                    },
+                    {
+                        name: "error",
+                        type: "string | string[]",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            'An error under the options, announced as an alert and tied to the group with aria-describedby. Every box has aria-invalid and the fieldset data-invalid="true". One message, or a list of them, of which the first is shown; an empty list is no error.',
+                    },
+                    {
+                        name: "required",
+                        type: 'boolean | "mark"',
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "At least one option has to be ticked; the same as min 1. A group of boxes cannot say required, so while none is ticked each box that can be ticked does: required with a name (the form does not submit), aria-required without. In the markup of the server it is aria-required for both, since native required would ask for every box: a form posted before the page has run is not held, so the server that receives it checks the count. \"mark\" only says so, with aria-required and the asterisk on the label: no native required, and the app does the checking.",
+                    },
+                    {
+                        name: "min",
+                        type: "number",
+                        required: false,
+                        description:
+                            "The least number of options that have to be ticked, said and held as required is. The words that explain it are yours, in error or hint.",
+                    },
+                    {
+                        name: "max",
+                        type: "number",
+                        required: false,
+                        description: "The most options that can be ticked. At that number the boxes that are not ticked are disabled until one is unticked, and a sentence under the options says why: strings.maxHint, by default You can choose up to 3.",
+                    },
+                    {
+                        name: "strings",
+                        type: "Partial<CheckboxGroupStrings>",
+                        required: false,
+                        description: "The words the group says. maxHint is a function of the limit, (max) => string: the sentence shown, as part of the group's description, while max holds a box back. Return an empty string to say nothing. A ZabiStringsProvider can set it once as checkboxGroup.",
+                    },
+                    {
+                        name: "onchange",
+                        type: "(detail: { value: string[] }) => void",
+                        required: false,
+                        description: "Called with the new value when a person changes it. Not called when the parent sets the value or a form is reset.",
+                    },
+                ],
+                variants: [],
+                examples: [
+                    {
+                        title: "Checkbox group",
+                        description: "Choose any number. Each box is its own Tab stop and Space ticks it; for one choice only use RadioGroup, and for a row of compact choices use ChipGroup",
+                        code: `<CheckboxGroup
+  legend="Days"
+  name="days"
+  options={[
+    { value: 'mon', label: 'Monday' },
+    { value: 'tue', label: 'Tuesday' },
+    { value: 'wed', label: 'Wednesday', description: 'Half day' },
+    { value: 'thu', label: 'Thursday', disabled: true },
+  ]}
+  bind:value
+/>`,
+                    },
+                    {
+                        title: "Required, with a hint and an error",
+                        description: "At least one has to be ticked. The error is yours to set, here after a first try to save",
+                        code: `<CheckboxGroup
+  legend="Reach me by"
+  name="channels"
+  options={channels}
+  bind:value
+  required
+  hint="You can change this later."
+  error={tried && value.length === 0 ? "Choose at least one way to reach you." : ""}
+/>`,
+                    },
+                    {
+                        title: "At most two",
+                        description: "At the limit the other boxes are disabled until one is unticked",
+                        code: `<CheckboxGroup
+  legend="Toppings"
+  options={toppings}
+  bind:value
+  max={2}
+  hint="Included in the price."
 />`,
                     },
                 ],
@@ -6299,7 +7314,7 @@ pushToast({
                         required: false,
                         defaultValue: '"wrap"',
                         description:
-                            "wrap breaks onto as many lines as it needs. row is one line that scrolls sideways, with the chosen chip brought into view on load. grid lays the chips in equal cells, each chip filling its cell; a radio group moves a row with Up and Down.",
+                            "wrap breaks onto as many lines as it needs. row is one line that scrolls sideways, with the chosen chip kept in view. grid lays the chips in equal cells, each chip filling its cell; a radio group moves a row with Up and Down.",
                     },
                     {
                         name: "columns",
@@ -6330,10 +7345,19 @@ pushToast({
                             "The chips are inputs that share this group's name and value. Without it the group only lays out its chips (links, toggle buttons). A radio group has the radiogroup role.",
                     },
                     {
+                        name: "clearable",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "For type radio: a press on the chosen chip leaves none chosen, and value is then undefined. A radio cannot be cleared by a press, so the chips are checkboxes, of which one at most is ticked: each is a Tab stop, Space ticks and clears it, and the group has the group role. A form gets the one value under name, or nothing. required is ignored.",
+                    },
+                    {
                         name: "name",
                         type: "string",
                         required: false,
-                        description: "Name the inputs submit under.",
+                        description:
+                            "Name the inputs submit under. In Safari the input of a chosen radio chip has no name while that chip is disabled, so that Tab reaches the others: [name=x]:checked finds nothing, and the value in form.elements is empty. FormData, validity and a reset are as elsewhere. Read the choice from value.",
                     },
                     {
                         name: "value",
@@ -6362,7 +7386,7 @@ pushToast({
                         type: "boolean",
                         required: false,
                         defaultValue: "true",
-                        description: "With layout row: bring the chosen chip into view when the row appears. Only the row scrolls.",
+                        description: "With layout row: bring the chosen chip into view when the row appears, and again when another is chosen, by a press, by value or by a chip's own selected. Only the row scrolls, and not while a person is scrolling it.",
                     },
                     {
                         name: "hint",
@@ -6374,19 +7398,19 @@ pushToast({
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the chips, announced as an alert and tied to the group with aria-describedby. A radio group is also marked aria-invalid; a checkbox group's role does not take it. Placed as hint is; not for a group inside a group.",
+                            "An error under the chips, announced as an alert and tied to the group with aria-describedby. A radio group is also marked aria-invalid; the role of a checkbox or clearable group does not take it. Placed as hint is; not for a group inside a group. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "required",
-                        type: "boolean",
+                        type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
                         description:
-                            "For type radio: one chip has to be chosen. The group says so (aria-required); with a name the radios are required too. A checkbox group cannot say at least one and ignores it.",
+                            "For type radio: one chip has to be chosen. The group says so (aria-required); with a name the radios are required too. A checkbox group cannot say at least one and ignores it, and so does a clearable one. \"mark\" only says so: no native required, and the app does the checking. Either way the label, with showLabel, has the asterisk.",
                     },
                     {
                         name: "onchange",
@@ -6399,10 +7423,18 @@ pushToast({
                 examples: [
                     {
                         title: "Radio group",
-                        description: "Choose one",
+                        description: "Choose one; with type checkbox, several. For a list of rows with a legend and an error use CheckboxGroup",
                         code: `<ChipGroup label="Plan" type="radio" name="plan" bind:value>
   <Chip value="basic">Basic</Chip>
   <Chip value="pro">Pro</Chip>
+</ChipGroup>`,
+                    },
+                    {
+                        title: "One choice, or none",
+                        description: "With clearable a press on the chosen chip clears it, as a filter does. The chips are checkboxes, of which one at most is ticked, and value is a string or undefined. A screen reader does not say that one at most can be ticked, so hint does",
+                        code: `<ChipGroup label="Distance" hint="Choose one at most" type="radio" clearable name="distance" bind:value={distance}>
+  <Chip value="1">1 km</Chip>
+  <Chip value="5">5 km</Chip>
 </ChipGroup>`,
                     },
                     {
@@ -6438,10 +7470,10 @@ pushToast({
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
-                        description: "Validation message",
+                        description: "Validation message. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "control",
@@ -6549,7 +7581,7 @@ pushToast({
                         required: false,
                         defaultValue: "md",
                         description:
-                            "Height, on the scale Input and Button use. At least 44px on a touch screen.",
+                            "Height, on the scale Input and Button use. At least 44px on a touch screen. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "fullWidth",
@@ -6558,6 +7590,14 @@ pushToast({
                         defaultValue: "true",
                         description:
                             "Equal-width segments that fill the container, for a form or a card. Off: each segment is as wide as its label; use it beside other items in a flex row or toolbar, where on takes the whole row. Either way the control keeps one row, 3.5rem a segment at the least, and folds into rows only in a container narrower than that, as with zoomed text.",
+                    },
+                    {
+                        name: "wrapLabels",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "true",
+                        description:
+                            "false keeps each label on one line, for a number and its unit such as 30 min. A segment is then at least as wide as its label, and the segments that do not fit go to a row below. Only a label wider than the whole control still wraps.",
                     },
                     {
                         name: "name",
@@ -6593,19 +7633,19 @@ pushToast({
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the control, announced as an alert. It marks the group aria-invalid and is tied to it with aria-describedby.",
+                            "An error under the control, announced as an alert. It marks the group aria-invalid and is tied to it with aria-describedby. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "required",
-                        type: "boolean",
+                        type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
                         description:
-                            "One of the segments has to be chosen. The group says so (aria-required); with a name the radios are required too, so the form does not submit without a choice.",
+                            "One of the segments has to be chosen. The group says so (aria-required); with a name the radios are required too, so the form does not submit without a choice. \"mark\" only says so: no native required, and the app does the checking. No asterisk is drawn either way: the control has no label that is shown, so mark the text you put beside it.",
                     },
                     {
                         name: "onchange",
@@ -6708,6 +7748,23 @@ pushToast({
     <h3>Bookings</h3>
     <SegmentedControl label="Period" fullWidth={false} options={periods} bind:value={period} />
 </div>`,
+                    },
+                    {
+                        title: "Labels on one line",
+                        description:
+                            "wrapLabels={false} for short labels that should not break, such as a number and its unit: where they do not all fit, the last ones go to a row below",
+                        code: `<SegmentedControl
+    label="Length"
+    wrapLabels={false}
+    options={[
+        { value: "5", label: "5 min" },
+        { value: "10", label: "10 min" },
+        { value: "15", label: "15 min" },
+        { value: "30", label: "30 min" },
+        { value: "60", label: "60 min" },
+    ]}
+    bind:value={minutes}
+/>`,
                     },
                 ],
             },
@@ -6815,10 +7872,10 @@ pushToast({
                     },
                     {
                         name: "required",
-                        type: "boolean",
+                        type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
-                        description: "Marks the field as required.",
+                        description: "Marks the field as required. \"mark\" only says so, with aria-required and the asterisk on the label: no native required, and the app does the checking.",
                     },
                     {
                         name: "aria-label",
@@ -6839,7 +7896,7 @@ pushToast({
                         type: "'sm' | 'md' | 'lg'",
                         required: false,
                         defaultValue: "md",
-                        description: "Height, as Input.",
+                        description: "Height, as Input. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "variant",
@@ -6864,11 +7921,11 @@ pushToast({
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "Error text under the field. Sets the error state.",
+                            "Error text under the field. Sets the error state. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "strings",
@@ -6990,11 +8047,11 @@ pushToast({
                     },
                     {
                         name: "required",
-                        type: "boolean",
+                        type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
                         description:
-                            "At least one choice is needed to send the form. The browser holds the form back and the field says so in strings.required.",
+                            "At least one choice is needed to send the form. The browser holds the form back and the field says so in strings.required. \"mark\" only says so, with aria-required and the asterisk on the label: no native required, and the app does the checking.",
                     },
                     {
                         name: "disabled",
@@ -7025,7 +8082,7 @@ pushToast({
                         required: false,
                         defaultValue: "\"md\"",
                         description:
-                            "Height of the field, on the scale of Input and Select; 44px tall on a coarse pointer at sm and md.",
+                            "Height of the field, on the scale of Input and Select; 44px tall on a coarse pointer at sm and md. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "variant",
@@ -7053,11 +8110,11 @@ pushToast({
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: "\"\"",
                         description:
-                            "Error text under the field. Sets the error state.",
+                            "Error text under the field. Sets the error state. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "onchange",
@@ -7542,14 +8599,14 @@ pushToast({
                         type: "Snippet<[T, SortableListRow]>",
                         required: true,
                         description:
-                            "Content of one row. The second argument carries index, dragging, disabled, and the handle and moveButtons snippets.",
+                            "Content of one row. The second argument carries index, dragging, disabled, busy, held (true on every row while any move waits; pass it to a button of your own as unavailable), moveTo(index), and the handle and moveButtons snippets.",
                     },
                     {
                         name: "onreorder",
-                        type: "(detail: { item: T; from: number; to: number; items: T[] }) => void",
+                        type: "(detail: { item: T; from: number; to: number; items: T[] }) => unknown",
                         required: false,
                         description:
-                            "Runs once per move, after items has the new order.",
+                            "Runs once per move, after items has the new order. Return false, or a promise that resolves to false or rejects, to refuse the move: the previous order comes back and the refusal is announced. While a promise is pending the row is busy and the list takes no other move.",
                     },
                     {
                         name: "controls",
@@ -7565,7 +8622,15 @@ pushToast({
                         required: false,
                         defaultValue: "true",
                         description:
-                            "Shows the move up and move down buttons when controls is auto.",
+                            "Shows the move up and move down buttons when controls is auto. A second tap at the same spot within half a second is ignored: the neighbour's button is there after a move, and it would undo the move.",
+                    },
+                    {
+                        name: "controlSize",
+                        type: "'sm' | 'md' | 'lg'",
+                        required: false,
+                        defaultValue: "sm",
+                        description:
+                            "Size of the handle and the move buttons, on the scale of Button and IconButton: 32, 40 and 48px. On a touch screen sm and md are 44px. On the narrowest screens with large text, md and lg leave no room for the row's content.",
                     },
                     {
                         name: "disabled",
@@ -7573,7 +8638,15 @@ pushToast({
                         required: false,
                         defaultValue: "false",
                         description:
-                            "Disables every handle and move button.",
+                            "Disables every handle and move button. Focus on one of them is lost: use unavailable for a moment.",
+                    },
+                    {
+                        name: "unavailable",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Holds the whole list for a moment, for example while the app saves. No move starts and every row is held, but the handles and move buttons keep focus and stay Tab stops, as aria-disabled. A drag under way is cancelled. The list does this by itself while the promise of onreorder runs. disabled wins over it.",
                     },
                     {
                         name: "isItemDisabled",
@@ -7587,7 +8660,7 @@ pushToast({
                         type: "Partial<SortableListStrings>",
                         required: false,
                         description:
-                            "Overrides for the built-in strings: handleLabel, handleDescription, moveUp, moveDown, moved, cancelled, atStart and atEnd.",
+                            "Overrides for the built-in strings: handleLabel, handleDescription, moveUp, moveDown, moved, refused, cancelled, atStart and atEnd.",
                     },
                     {
                         name: "listClass",
@@ -7670,6 +8743,94 @@ pushToast({
         </Card>
     {/snippet}
 </SortableList>`,
+                    },
+                    {
+                        title: "An order the server decides",
+                        description:
+                            "The move waits for an answer and goes back when it is refused. A button in the row moves it to the first place",
+                        code: `<script lang="ts">
+    import { Button, SortableList } from "zabi-components";
+
+    let songs = $state([
+        { id: "one", title: "Morning train" },
+        { id: "two", title: "Paper boats" },
+        { id: "three", title: "Long way home" },
+    ]);
+
+    async function saveOrder(ids: string[]) {
+        const response = await fetch("/api/queue", {
+            method: "PUT",
+            body: JSON.stringify(ids),
+        });
+        return response.ok;
+    }
+</script>
+
+<SortableList
+    bind:items={songs}
+    getKey={(song) => song.id}
+    getLabel={(song) => song.title}
+    onreorder={({ items }) => saveOrder(items.map((song) => song.id))}
+    aria-label="Queue"
+>
+    {#snippet item(song, row)}
+        <div class="flex flex-wrap items-center gap-x-2">
+            <span class="grow py-1 text-sm">{song.title}</span>
+            {#if row.busy}<span class="text-sm text-description">Saving</span>{/if}
+            <Button
+                size="sm"
+                variant="ghost"
+                disabled={row.index === 0} unavailable={row.held}
+                aria-label="Move {song.title} to first"
+                onclick={() => row.moveTo(0)}
+            >
+                To first
+            </Button>
+        </div>
+    {/snippet}
+</SortableList>`,
+                    },
+                    {
+                        title: "Held while the app saves",
+                        description:
+                            "The app saves the whole order at once. unavailable holds the list meanwhile, and focus stays where it is",
+                        code: `<script lang="ts">
+    import { Button, SortableList } from "zabi-components";
+
+    let chapters = $state([
+        { id: "one", title: "The harbour" },
+        { id: "two", title: "A letter" },
+        { id: "three", title: "Going home" },
+    ]);
+    let saving = $state(false);
+
+    async function save() {
+        saving = true;
+        try {
+            await fetch("/api/chapters", {
+                method: "PUT",
+                body: JSON.stringify(chapters.map((chapter) => chapter.id)),
+            });
+        } finally {
+            saving = false;
+        }
+    }
+</script>
+
+<SortableList
+    bind:items={chapters}
+    getKey={(chapter) => chapter.id}
+    getLabel={(chapter) => chapter.title}
+    unavailable={saving}
+    aria-label="Chapters"
+>
+    {#snippet item(chapter)}
+        <div class="rounded-control border border-border bg-surface-raised px-3 py-1 text-sm">
+            {chapter.title}
+        </div>
+    {/snippet}
+</SortableList>
+<Button text="Save order" loading={saving} onclick={save} />`,
                     },
                 ],
             },
@@ -8023,6 +9184,208 @@ pushToast({
                 ],
             },
             {
+                name: "CommandPalette",
+                category: "molecules",
+                description:
+                    "A dialog with a search field over a grouped list of commands: type to filter, move with the arrow keys, run with Enter. A sheet on a phone.",
+                props: [
+                    {
+                        name: "items",
+                        type: "CommandPaletteItem[]",
+                        required: true,
+                        description:
+                            "The commands, in the order they are listed. The fields of a CommandPaletteItem: id (string, required; each command needs its own). label (string, required; the text of the command, and what the default filter searches). group (string; the heading it is listed under; commands without one come first, under no heading). keywords (string[]; other words the default filter finds it by, not shown). hint (string; a short plain text at the end of the row, such as where the command leads; it is not searched, takes at most two fifths of the row and wraps). icon (a component, as the @lucide/svelte icons are; drawn before the label at 16px, decorative). href (string; makes the command a real link; running it follows the link, and also calls onselect and closes the palette). disabled (boolean; shown, but it cannot be run and the arrow keys pass it). onselect (({ item }) => void; called when the user runs this command, before the palette's own onselect). Fields of your own are kept: onselect gets the object you gave. Arrow Down and Arrow Up move through the list, pass a disabled command and wrap at the ends; Home and End go to the first and the last command that can be run; Enter runs the active one.",
+                    },
+                    {
+                        name: "open",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description: "Whether the palette is open. Bindable.",
+                    },
+                    {
+                        name: "query",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "The text in the search field. Bindable: read it to load commands for what is typed. Escape clears it and keeps the palette open; Escape with no text closes the palette. It is cleared when the palette closes.",
+                    },
+                    {
+                        name: "filter",
+                        type: "(item: T, query: string) => boolean",
+                        required: false,
+                        description:
+                            "Decides whether a command is listed for the text in the field, which it is given as typed. The default looks for the text, without the spaces around it, as a part of the label or of a keyword, and ignores case and accents; a minor release may make it match more. Pass a function of your own for matching that has to stay as it is, and () => true when items is already the answer to query.",
+                    },
+                    {
+                        name: "loading",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Set while commands are being loaded. The palette says so under the list, and does not say that nothing was found. While it is set no command is the active one: what is listed is the answer to an earlier text, so Enter and the arrow keys do nothing and the field has no aria-activedescendant; a press on a command still runs it. When it is cleared, the first command that can be run becomes the active one. Its live region speaks once the list has been still for half a second, so a screen reader hears that it is loading only when that lasts.",
+                    },
+                    {
+                        name: "shortcut",
+                        type: "string",
+                        required: false,
+                        description:
+                            "A key that opens the palette from anywhere on the page and closes it again: modifiers and one key joined with +, as in mod+k. The modifiers are mod (Command on an Apple device, Control elsewhere), ctrl, meta, alt and shift, and no other name. The key is the character it types, or space; + alone or last, as in ctrl++, is the plus key. A letter or a digit is also matched by its place on the keyboard where the layout types something else there. A shortcut without Control, Command or Alt, such as /, is left alone while focus is in a text field, and none is taken while another modal overlay is open. None by default; undefined takes it away.",
+                    },
+                    {
+                        name: "presentation",
+                        type: "'auto' | 'dialog' | 'sheet'",
+                        required: false,
+                        defaultValue: "auto",
+                        description:
+                            "How it is shown, as on Modal. auto is a sheet on a touch screen narrower than 640px and the dialog everywhere else.",
+                    },
+                    {
+                        name: "portal",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "true",
+                        description: "Render it in document.body, as on Modal.",
+                    },
+                    {
+                        name: "returnFocus",
+                        type: "ReturnFocusTarget",
+                        required: false,
+                        description:
+                            "Where focus goes when it closes, as on Modal: an element, a CSS selector, a function returning either, or false to leave focus alone. Without it focus goes back to what had it when the palette opened.",
+                    },
+                    {
+                        name: "strings",
+                        type: "Partial<CommandPaletteStrings>",
+                        required: false,
+                        description:
+                            "Every word the palette says by itself: label (the dialog's name), searchLabel, placeholder, listLabel, empty, loading and results(count). empty and loading are plain texts, as the no-matches texts of MultiSelect and Combobox are; results is the one that is given a number. Set once for the app with ZabiStringsProvider under the key commandPalette. The close button says the common word close.",
+                    },
+                    {
+                        name: "onselect",
+                        type: "(detail: { item: T }) => void",
+                        required: false,
+                        description:
+                            "Called with the command the user ran, after the command's own onselect. The palette then closes. A command with an href calls it too, and the link is followed.",
+                    },
+                    {
+                        name: "onclose",
+                        type: "(detail: { reason: CommandPaletteCloseReason }) => void",
+                        required: false,
+                        description:
+                            "Called when the palette closes itself for another reason than a command: escape, backdrop, close-button, swipe (the sheet) or shortcut.",
+                    },
+                ],
+                variants: [],
+                examples: [
+                    {
+                        title: "Commands and pages",
+                        description:
+                            "Grouped commands with icons, hints and a disabled one, pages as links, and a shortcut to open it: Control K, or Command K on an Apple device",
+                        code: `<script lang="ts">
+    import { Button, CommandPalette, type CommandPaletteItem } from "zabi-components";
+    import FileDown from "@lucide/svelte/icons/file-down";
+    import Plus from "@lucide/svelte/icons/plus";
+    import UserPlus from "@lucide/svelte/icons/user-plus";
+
+    let open = $state(false);
+    let last = $state("Nothing yet.");
+
+    const items: CommandPaletteItem[] = [
+        { id: "new-trip", label: "New trip", group: "Trips", icon: Plus, keywords: ["create", "add"], hint: "Starts empty" },
+        { id: "invite", label: "Invite a traveller", group: "Trips", icon: UserPlus, keywords: ["share"] },
+        { id: "export", label: "Export as PDF", group: "Trips", icon: FileDown, disabled: true, hint: "No trips yet" },
+        { id: "theming", label: "Theming", group: "Go to", href: "/theming" },
+        { id: "accessibility", label: "Accessibility", group: "Go to", href: "/accessibility" },
+        { id: "sign-out", label: "Sign out" },
+    ];
+</script>
+
+<Button onclick={() => (open = true)}>Open command palette</Button>
+<p>Last command: {last}</p>
+
+<CommandPalette
+    bind:open
+    {items}
+    shortcut="mod+k"
+    onselect={({ item }) => (last = item.label)}
+/>`,
+                    },
+                    {
+                        title: "Commands that are loaded",
+                        description:
+                            "The app loads the list for the text typed: query is bound, loading is set while the request runs, and the filter keeps what came back",
+                        code: `<script lang="ts">
+    import { Button, CommandPalette, type CommandPaletteItem } from "zabi-components";
+
+    let open = $state(false);
+    let query = $state("");
+    let items = $state<CommandPaletteItem[]>([]);
+    let loading = $state(false);
+
+    $effect(() => {
+        if (!open) return;
+        const controller = new AbortController();
+        loading = true;
+        fetch(\`/api/places?q=\${encodeURIComponent(query)}\`, { signal: controller.signal })
+            .then((response) => response.json())
+            .then((found: CommandPaletteItem[]) => {
+                items = found;
+                loading = false;
+            })
+            .catch(() => {
+                // An aborted request was replaced by a newer one, and \`loading\` is that one's now.
+                if (!controller.signal.aborted) loading = false;
+            });
+        return () => controller.abort();
+    });
+</script>
+
+<Button onclick={() => (open = true)}>Find a place</Button>
+
+<CommandPalette
+    bind:open
+    bind:query
+    {items}
+    {loading}
+    filter={() => true}
+    strings={{
+        label: "Find a place",
+        searchLabel: "Search places",
+        placeholder: "Search places…",
+        listLabel: "Places",
+        empty: "No places found",
+        loading: "Loading places…",
+        results: (count) => (count === 1 ? "1 place" : \`\${count} places\`),
+    }}
+    onselect={({ item }) => goToPlace(item.id)}
+/>`,
+                    },
+                    {
+                        title: "Swedish strings",
+                        description:
+                            "Every word the palette says, in another language, given once with ZabiStringsProvider: its own words under commandPalette, and the close button's under common. The palette is drawn in document.body, so it takes lang itself",
+                        code: `<ZabiStringsProvider
+    strings={{
+        common: { close: "Stäng" },
+        commandPalette: {
+            label: "Kommandon",
+            searchLabel: "Sök kommando",
+            placeholder: "Sök kommando…",
+            listLabel: "Kommandon",
+            empty: "Inga kommandon hittades",
+            loading: "Hämtar kommandon…",
+            results: (count) => (count === 1 ? "1 kommando" : \`\${count} kommandon\`),
+        },
+    }}
+>
+    <CommandPalette bind:open {items} lang="sv" />
+</ZabiStringsProvider>`,
+                    },
+                ],
+            },
+            {
                 name: "ConfirmDialog",
                 category: "molecules",
                 description:
@@ -8094,6 +9457,13 @@ pushToast({
                             "The cancel button's Button variant: tonal, secondary, ghost or text for an app that has no outline button. Cancel stays the first control and keeps the initial focus.",
                     },
                     {
+                        name: "confirmVariant",
+                        type: "ButtonVariant",
+                        required: false,
+                        description:
+                            "The confirm button's Button variant, for a question where staying is the prominent choice. Without it, danger when variant is danger, else primary.",
+                    },
+                    {
                         name: "onconfirm",
                         type: "() => void | boolean | Promise<void | boolean>",
                         required: false,
@@ -8137,6 +9507,13 @@ pushToast({
                         defaultValue: "true",
                         description:
                             "Renders in document.body so a transformed or clipped ancestor cannot trap the dialog. Pass false to render in place. The theme class belongs on html or body; set lower, it does not reach a portalled dialog.",
+                    },
+                    {
+                        name: "returnFocus",
+                        type: "HTMLElement | string | (() => HTMLElement | string | false | null | undefined) | false | null",
+                        required: false,
+                        description:
+                            "Where focus goes when the dialog closes, instead of back to what opened it: an element, a CSS selector, or a function returning either, called as it closes, once the page has been updated, so a row that was just added can be found. false leaves focus alone, for you to place. A target that is missing, hidden, disabled or inert falls back to the opener, then to the element with the opener's id, then to the nearest ancestor of the opener that can hold focus (a region with tabindex=-1); while another modal overlay is open, focus stays inside it. The type is ReturnFocusTarget. For a confirmation that removes the row its opener was in.",
                     },
                 ],
                 variants: ["danger", "warning", "info", "loading"],
@@ -8196,6 +9573,88 @@ pushToast({
     {/if}
 </ConfirmDialog>`,
                     },
+                    {
+                        title: "Deleting the row the dialog was opened from",
+                        description:
+                            "The opener is gone when the dialog closes, so returnFocus names where focus goes: the next row, or the list",
+                        code: `<ConfirmDialog
+    bind:open={isOpen}
+    variant="danger"
+    title="Delete this trip?"
+    confirmLabel="Delete"
+    onconfirm={removeTrip}
+    returnFocus={() => document.querySelector("[data-trip] a") ?? "#trips"}
+/>`,
+                    },
+                ],
+            },
+            {
+                name: "ConnectionStatus",
+                category: "molecules",
+                description:
+                    "A line at the top of the screen that says the connection is lost, and for a few seconds that it is back.",
+                props: [
+                    {
+                        name: "online",
+                        type: "boolean",
+                        required: false,
+                        description:
+                            "Whether there is a connection, as the app knows it: the state of a realtime channel, or whether the last request came through. What is given here is the whole answer, and the browser is not asked. Without it, or with undefined, the browser's own state (navigator.onLine), which knows whether there is a network and not whether it works.",
+                    },
+                    {
+                        name: "delay",
+                        type: "number",
+                        required: false,
+                        defaultValue: "3000",
+                        description:
+                            "How long the connection has to be gone before it is told, in milliseconds. A shorter drop is not told, and neither is the return from it. Time the page spends in the background does not count, and a return there is told when the page is seen again. Infinity never tells.",
+                    },
+                    {
+                        name: "strings",
+                        type: "Partial<ConnectionStatusStrings>",
+                        required: false,
+                        description:
+                            "The two texts: lost (No connection) and restored (Connected again). Each is shown, and read out once. Set once for the app with ZabiStringsProvider under the key connectionStatus.",
+                    },
+                    {
+                        name: "class",
+                        type: "string",
+                        required: false,
+                        description:
+                            "Extra classes for the line. It lies over the page and lets every press through. Below a sticky bar outside an AppShell, set --connection-status-top-offset to the bar's height without the safe area, on the line or any ancestor, in the bar's own unit: 3.5rem for h-14. While a control under the line has focus, the line is drawn below that control.",
+                    },
+                ],
+                variants: [],
+                examples: [
+                    {
+                        title: "In the root layout",
+                        description:
+                            "One for the whole app, and only one: two lie on each other and are both read out. It goes by the browser. The words here are Swedish; without strings they are English",
+                        code: `<script lang="ts">
+    import { ConnectionStatus } from "zabi-components";
+
+    let { children } = $props();
+</script>
+
+<ConnectionStatus strings={{ lost: "Ingen anslutning", restored: "Ansluten igen" }} />
+{@render children()}`,
+                    },
+                    {
+                        title: "The app says it itself",
+                        description:
+                            "A realtime channel can be down while the browser has a network. The app passes the channel's state, and the line sits under a sticky bar of 3.5rem",
+                        code: `<script lang="ts">
+    import { Button, ConnectionStatus } from "zabi-components";
+
+    // In an app: set by the channel when it joins, drops or fails.
+    let joined = $state(true);
+</script>
+
+<header class="sticky top-0 h-14">Game 4</header>
+
+<ConnectionStatus online={joined} style="--connection-status-top-offset: 3.5rem" />
+<Button onclick={() => (joined = !joined)}>{joined ? "Drop the channel" : "Join again"}</Button>`,
+                    },
                 ],
             },
             {
@@ -8210,13 +9669,6 @@ pushToast({
                         required: false,
                         defaultValue: "false",
                         description: "Whether the drawer is shown. Bindable.",
-                    },
-                    {
-                        name: "isOpen",
-                        type: "boolean",
-                        required: false,
-                        defaultValue: "false",
-                        description: "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
                     },
                     {
                         name: "title",
@@ -8269,7 +9721,14 @@ pushToast({
                         required: false,
                         defaultValue: "true",
                         description:
-                            "When false, Escape, a backdrop click and the close button do not close the drawer. Setting isOpen yourself still does.",
+                            "When false, Escape, a backdrop click and the close button do not close the drawer. Setting open yourself still does.",
+                    },
+                    {
+                        name: "onbeforeclose",
+                        type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' }) => unknown",
+                        required: false,
+                        description:
+                            "Asked before the drawer closes itself. Return false, or a promise that resolves to false, to keep it open; anything else closes it. Not asked when you set open yourself.",
                     },
                     {
                         name: "onclose",
@@ -8291,6 +9750,13 @@ pushToast({
                         required: false,
                         description:
                             "CSS selector, inside the panel, of the control that takes focus on open. Without a match the first control does: the close button. A control inside that has already taken focus when the overlay opens (a search field that focuses itself) keeps it.",
+                    },
+                    {
+                        name: "returnFocus",
+                        type: "HTMLElement | string | (() => HTMLElement | string | false | null | undefined) | false | null",
+                        required: false,
+                        description:
+                            "Where focus goes when the drawer closes, instead of back to what opened it: an element, a CSS selector, or a function returning either, called as it closes, once the page has been updated, so a row that was just added can be found. false leaves focus alone, for you to place. A target that is missing, hidden, disabled or inert falls back to the opener, then to the element with the opener's id, then to the nearest ancestor of the opener that can hold focus (a region with tabindex=-1); while another modal overlay is open, focus stays inside it. The type is ReturnFocusTarget.",
                     },
                     {
                         name: "onkeydown",
@@ -8315,7 +9781,7 @@ pushToast({
 <Button onclick={() => (open = true)}>Choose project</Button>
 
 <Drawer
-    bind:isOpen={open}
+    bind:open={open}
     title="Choose a project"
     description="The page moves to the project you pick."
     initialFocus="#project-search"
@@ -8332,7 +9798,7 @@ pushToast({
                         title: "From the start edge",
                         description:
                             "A narrow drawer on the side where reading starts: the left, or the right in a right-to-left page",
-                        code: `<Drawer bind:isOpen={open} title="Filters" side="start" size="sm">
+                        code: `<Drawer bind:open={open} title="Filters" side="start" size="sm">
     <Checkbox label="Published" checked />
     <Checkbox label="Drafts" />
     <Checkbox label="Archived" />
@@ -8345,14 +9811,14 @@ pushToast({
                         title: "With other overlays",
                         description:
                             "Opened from a modal, and opening a modal of its own: Escape closes the topmost one and focus goes back a step at a time",
-                        code: `<Modal bind:isOpen={editOpen} title="Edit page" portal>
+                        code: `<Modal bind:open={editOpen} title="Edit page" portal>
     <Button onclick={() => (pickerOpen = true)}>Move to project</Button>
 </Modal>
 
-<Drawer bind:isOpen={pickerOpen} title="Choose a project">
+<Drawer bind:open={pickerOpen} title="Choose a project">
     <ProjectList />
     <Button variant="outline" onclick={() => (newOpen = true)}>New project</Button>
-    <Modal bind:isOpen={newOpen} title="New project" portal>
+    <Modal bind:open={newOpen} title="New project" portal>
         <Input label="Project name" />
     </Modal>
 </Drawer>`,
@@ -8361,11 +9827,19 @@ pushToast({
                         title: "Text that scrolls",
                         description:
                             "With nothing to focus in the content, the scrolling area itself takes focus so the arrow keys can scroll it",
-                        code: `<Drawer bind:isOpen={open} title="Release notes" size="sm">
+                        code: `<Drawer bind:open={open} title="Release notes" size="sm">
     {#each notes as note (note.version)}
         <h3 class="mt-4 text-sm font-medium text-headline">{note.version}</h3>
         <p class="mt-1 text-sm text-description">{note.text}</p>
     {/each}
+</Drawer>`,
+                    },
+                    {
+                        title: "Focus somewhere else on close",
+                        description:
+                            "returnFocus takes an element, a selector or a function; false leaves focus for you to place",
+                        code: `<Drawer bind:open={isOpen} title="Narrow the results" returnFocus="#results-heading">
+    …
 </Drawer>`,
                     },
                 ],
@@ -8642,7 +10116,15 @@ pushToast({
                         required: false,
                         defaultValue: "Back",
                         description:
-                            "Accessible name of the back control.",
+                            "Accessible name of the back control. With backText it is the whole name when it holds those words (Back to Inbox), else it follows it (Inbox, Back).",
+                    },
+                    {
+                        name: "backText",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Words drawn beside the back arrow, for where it leads: Inbox. One line, cut with an ellipsis at 120px, so keep it to a word or two: what it takes, the title loses, and a title left with less than 72px moves to a row of its own. Shown only with backHref or onback.",
                     },
                     {
                         name: "collapseOnScroll",
@@ -8707,6 +10189,12 @@ pushToast({
                         description:
                             "Scroll down and the bar slides away; scroll up a little and it is back. Tab to the back control and it returns too",
                         code: `<AppBar title="Questions" backHref="/quiz" collapseOnScroll />`,
+                    },
+                    {
+                        title: "Says where back leads",
+                        description:
+                            "backText is drawn beside the arrow. The control is then named Quizzes, Back, or by backLabel alone when that holds the text",
+                        code: `<AppBar title="Round 3" backHref="/quizzes" backText="Quizzes" />`,
                     },
                 ],
             },
@@ -8837,6 +10325,14 @@ pushToast({
     badgeLabel={(count) => (count === 1 ? "1 unread" : \`\${count} unread\`)}
 />`,
                     },
+                    {
+                        title: "Corners and icon colour from the theme",
+                        description:
+                            "CSS properties, on :root or on any ancestor: one for the corner of the pill behind the active icon, one for that of the tab, which its focus ring and hover fill follow, and one for the colour of the active icon, where it is not the label's. The capsule of a floating bar follows the tab. A square corner is 0px, with the unit. --duration-base: 0s on the bar stops the fade of the active look, and the other colour fades of its tabs",
+                        code: `<div style="--zabi-tabbar-pill-radius: 4px; --zabi-tabbar-radius: 8px; --zabi-tabbar-active-icon-color: var(--color-accent-text);">
+    <BottomTabBar {items} active={page.url.pathname} />
+</div>`,
+                    },
                 ],
             },
             {
@@ -8853,18 +10349,18 @@ pushToast({
                         description: "Open state. Bindable.",
                     },
                     {
-                        name: "isOpen",
-                        type: "boolean",
-                        required: false,
-                        defaultValue: "false",
-                        description: "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
-                    },
-                    {
                         name: "title",
                         type: "string",
                         required: true,
                         description:
                             "Heading of the sheet, and its accessible name. It wraps; with the text enlarged, a long word is hyphenated by the page's lang before it is cut. It grows with the reader's text size up to 1.3 times (26px); the gutters and the close button of the header stay as they are.",
+                    },
+                    {
+                        name: "titleContent",
+                        type: "Snippet",
+                        required: false,
+                        description:
+                            "Drawn in place of the title text, for markup of your own such as a name in bdi translate=no. It is still the sheet's name. With an empty title and no titleContent there is no heading: name the sheet with aria-label.",
                     },
                     {
                         name: "titlePicture",
@@ -8942,7 +10438,22 @@ pushToast({
                         required: false,
                         defaultValue: "true",
                         description:
-                            "When false, Escape, the backdrop, the close button and a swipe down do not close the sheet. The grip still moves it between snap points, and setting isOpen yourself still closes it.",
+                            "When false, Escape, the backdrop, the close button and a swipe down do not close the sheet. The grip still moves it between snap points, and setting open yourself still closes it.",
+                    },
+                    {
+                        name: "swipeToClose",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "true",
+                        description:
+                            "When false, a swipe down does not close the sheet, for a long form. Escape, the backdrop and the close button still do, and the grip still moves it between snap points.",
+                    },
+                    {
+                        name: "onbeforeclose",
+                        type: "(detail: { reason: 'escape' | 'backdrop' | 'close-button' | 'swipe' }) => unknown",
+                        required: false,
+                        description:
+                            "Asked before the sheet closes itself. Return false, or a promise that resolves to false, to keep it open; anything else closes it. Not asked when you set open yourself.",
                     },
                     {
                         name: "onclose",
@@ -8967,12 +10478,27 @@ pushToast({
                             "CSS selector, looked up inside the sheet, of the control that takes focus on open. Without it, or with no match, the first control does: the grip, or the close button. For a form or a picker, point it at the first field. A control inside that has already taken focus when the overlay opens (a search field that focuses itself) keeps it.",
                     },
                     {
+                        name: "returnFocus",
+                        type: "HTMLElement | string | (() => HTMLElement | string | false | null | undefined) | false | null",
+                        required: false,
+                        description:
+                            "Where focus goes when the sheet closes, instead of back to what opened it: an element, a CSS selector, or a function returning either, called as it closes, once the page has been updated, so a row that was just added can be found. false leaves focus alone, for you to place. A target that is missing, hidden, disabled or inert falls back to the opener, then to the element with the opener's id, then to the nearest ancestor of the opener that can hold focus (a region with tabindex=-1); while another modal overlay is open, focus stays inside it. The type is ReturnFocusTarget.",
+                    },
+                    {
                         name: "closeLabel",
                         type: "string",
                         required: false,
                         defaultValue: "Close",
                         description:
                             "Accessible name of the close button, for translation.",
+                    },
+                    {
+                        name: "showClose",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "true",
+                        description:
+                            "false leaves the close button out, for a sheet whose own buttons close it. Escape, the backdrop and the swipe stay.",
                     },
                     {
                         name: "expandLabel",
@@ -9032,7 +10558,7 @@ pushToast({
 <Button onclick={() => (open = true)}>Choose a team</Button>
 
 <BottomSheet
-    bind:isOpen={open}
+    bind:open={open}
     bind:snap
     title="Choose a team"
     onclose={({ reason }) => console.log(reason)}
@@ -9048,7 +10574,7 @@ pushToast({
                         description:
                             "One snap point, so the grip only drags. Focus starts in the field, and the buttons stay pinned under it",
                         code: `<BottomSheet
-    bind:isOpen={open}
+    bind:open={open}
     title="Rename team"
     snapPoints={["half"]}
     initialFocus="#team-name"
@@ -9065,9 +10591,39 @@ pushToast({
                         title: "Text to read",
                         description:
                             "As tall as its content, up to 85% of the screen. Focus starts on the panel, so its title is read first, and a line shows under the header while the text is scrolled",
-                        code: `<BottomSheet bind:isOpen={open} title="Rules" fit fitMax={0.85} headerHairline focusOnOpen="panel">
+                        code: `<BottomSheet bind:open={open} title="Rules" fit fitMax={0.85} headerHairline focusOnOpen="panel">
     <ol>…</ol>
 </BottomSheet>`,
+                    },
+                    {
+                        title: "Ask before it closes",
+                        description:
+                            "onbeforeclose returns a promise once something is typed, and a ConfirmDialog answers it. Staying is the prominent choice: confirmVariant makes Leave the quieter button",
+                        code: `<script lang="ts">
+    let answer: (leave: boolean) => void = () => {};
+
+    function mayClose() {
+        if (!note) return true;
+        asking = true;
+        return new Promise<boolean>((resolve) => (answer = resolve));
+    }
+</script>
+
+<BottomSheet bind:open={open} title="Note" onbeforeclose={mayClose} onclose={() => (note = "")}>
+    <Textarea label="Note" bind:value={note} />
+</BottomSheet>
+
+<ConfirmDialog
+    bind:open={asking}
+    title="Leave without saving?"
+    message="What you typed is lost."
+    confirmLabel="Leave"
+    cancelLabel="Keep writing"
+    confirmVariant="ghost"
+    cancelVariant="primary"
+    onconfirm={() => answer(true)}
+    oncancel={() => answer(false)}
+/>`,
                     },
                 ],
             },
@@ -9084,6 +10640,22 @@ pushToast({
                         defaultValue: "auto",
                         description:
                             "When the bar shows the glass and the hairline. auto follows the scroll position (flush at the end of the content, glass while content is under it; inside an AppShell the shell says when); always is glass all the time, never is flush all the time. The bar writes the result as data-scrolled-under on itself.",
+                    },
+                    {
+                        name: "shortScreen",
+                        type: "'stick' | 'scroll' | { maxHeight: string }",
+                        required: false,
+                        defaultValue: "stick",
+                        description:
+                            "What the bar does on a screen that is wider than it is tall and at most 30rem (480px) tall, such as a phone held sideways. stick keeps it on screen. scroll leaves it at the end of the form, where two large buttons do not cover what is left of the screen. { maxHeight: \"30rem\" } is scroll on every screen at most that tall, one held upright too. A page that an on-screen keyboard has shrunk does not count as short: while a text field has focus the bar does what it did before, and sticks where that cannot be told. In a split screen, for example, it can stick until the field loses focus. It also sticks until the page runs in the browser.",
+                    },
+                    {
+                        name: "aboveTabBar",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "Stands on top of a BottomTabBar that is fixed over the page without an AppShell, and follows it when it hides, comes back or appears later; at the bottom of the screen while there is none. For a page that has such a tab bar: until the page runs in the browser the bar leaves 64px and the safe area for it. The page still needs padding at its end for the tab bar. In an AppShell the bar is above the footer without it, and in a sheet or dialog over the tab bar it does nothing.",
                     },
                     {
                         name: "children",
@@ -9113,7 +10685,7 @@ pushToast({
                         required: false,
                         defaultValue: '""',
                         description:
-                            "Added after the bottom offset and margin the bar sets while the keyboard is up. Where the keyboard covers the page (iOS Safari, Chrome on Android) the bar rises by the part of its scrolling box that the keyboard covers, read from window.visualViewport, never out of that box, and the content gains that much room to scroll.",
+                            "Added after the bottom offset and margin the bar sets while the keyboard is up. Where the keyboard covers the page (iOS Safari, Chrome on Android) the bar rises by the part of its scrolling box that the keyboard covers, read from window.visualViewport, never out of that box, and the content of a scrolling box gains room to scroll, as much for as long as the keyboard is up.",
                     },
                 ],
                 variants: [],
@@ -9161,7 +10733,7 @@ pushToast({
                         title: "In a scrolling box of its own",
                         description:
                             "The bar belongs to the nearest box that scrolls, here the content of a sheet, and stays inside it: with the keyboard up it rises only by the part of that box the keyboard covers. Use one bar per scrolling box. For a sheet's own buttons its footer is simpler",
-                        code: `<BottomSheet bind:isOpen={open} title="Add a visit" snapPoints={["half"]}>
+                        code: `<BottomSheet bind:open={open} title="Add a visit" snapPoints={["half"]}>
     <form class="flex min-h-full flex-col" onsubmit={save}>
         <div class="space-y-4 pb-4">…</div>
         <!-- The negative side margins undo the sheet's padding. -->
@@ -9170,6 +10742,33 @@ pushToast({
         </StickyActionBar>
     </form>
 </BottomSheet>`,
+                    },
+                    {
+                        title: "Above a tab bar without AppShell",
+                        description:
+                            "A BottomTabBar on its own is fixed over the page. With aboveTabBar the bar sticks to its top edge and follows it when it hides. The page keeps the padding a fixed tab bar asks for",
+                        code: `<main class="pb-[calc(64px+env(safe-area-inset-bottom))]">
+    <form onsubmit={save}>
+        <div class="space-y-4 p-4">…</div>
+        <StickyActionBar aboveTabBar>
+            <Button type="submit" size="lg" fullWidth>Save visit</Button>
+        </StickyActionBar>
+    </form>
+</main>
+
+<BottomTabBar {items} active={page.url.pathname} />`,
+                    },
+                    {
+                        title: "On a short screen",
+                        description:
+                            "On a screen at most 32rem tall, upright or sideways, the bar lets go and is the end of the form. Make the window that short to see it",
+                        code: `<form onsubmit={save}>
+    <div class="space-y-4 p-4">…</div>
+    <StickyActionBar label="Visit" shortScreen={{ maxHeight: "32rem" }}>
+        <Button variant="ghost" size="lg" onclick={saveDraft}>Save draft</Button>
+        <Button type="submit" size="lg">Save visit</Button>
+    </StickyActionBar>
+</form>`,
                     },
                 ],
             },
@@ -9234,11 +10833,11 @@ pushToast({
                     },
                     {
                         name: "required",
-                        type: "boolean",
+                        type: 'boolean | "mark"',
                         required: false,
                         defaultValue: "false",
                         description:
-                            "Both dates are needed to send the form; there is no requiring just one. Without it, one date is a range with an open end.",
+                            "Both dates are needed to send the form; there is no requiring just one. Without it, one date is a range with an open end. \"mark\" only says so, with aria-required and the asterisk on the label: no native required, and the app does the checking.",
                     },
                     {
                         name: "disabled",
@@ -9265,11 +10864,11 @@ pushToast({
                     },
                     {
                         name: "error",
-                        type: "string",
+                        type: "string | string[]",
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error for the range, from the app. It marks both fields invalid and is announced once; it wins over the end-before-start message.",
+                            "An error for the range, from the app. It marks both fields invalid and is announced once; it wins over the end-before-start message. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "hideLabel",
@@ -9284,7 +10883,7 @@ pushToast({
                         type: "'sm' | 'md' | 'lg'",
                         required: false,
                         defaultValue: "md",
-                        description: "Height of both fields, on the scale Input and Button use.",
+                        description: "Height of both fields, on the scale Input and Button use. Without it, that of the nearest ZabiSizeProvider, or md.",
                     },
                     {
                         name: "locale",
@@ -9707,7 +11306,7 @@ pushToast({
     onadd={() => picker.click()}
 />
 
-<PhotoViewer {photos} bind:index bind:isOpen={open} />`,
+<PhotoViewer {photos} bind:index bind:open={open} />`,
                     },
                     {
                         title: "Choosing photos to delete",
@@ -9762,13 +11361,6 @@ pushToast({
                         description: "Open state. Bindable.",
                     },
                     {
-                        name: "isOpen",
-                        type: "boolean",
-                        required: false,
-                        defaultValue: "false",
-                        description: "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
-                    },
-                    {
                         name: "actions",
                         type: "PhotoViewerAction[]",
                         required: false,
@@ -9782,6 +11374,13 @@ pushToast({
                         required: false,
                         description:
                             "Runs when the viewer closes itself. reason is escape, close-button or swipe.",
+                    },
+                    {
+                        name: "returnFocus",
+                        type: "HTMLElement | string | (() => HTMLElement | string | false | null | undefined) | false | null",
+                        required: false,
+                        description:
+                            "Where focus goes when the viewer closes, instead of back to the tile of the photo that was showing: an element, a CSS selector, or a function returning either, called as it closes, once the page has been updated, so a row that was just added can be found. false leaves focus alone, for you to place. A target that is missing, hidden, disabled or inert falls back to the opener, then to the element with the opener's id, then to the nearest ancestor of the opener that can hold focus (a region with tabindex=-1); while another modal overlay is open, focus stays inside it. The type is ReturnFocusTarget.",
                     },
                     {
                         name: "label",
@@ -9863,7 +11462,7 @@ pushToast({
 </script>
 
 <PhotoGrid {photos} onopen={(at) => { index = at; open = true; }} />
-<PhotoViewer {photos} bind:index bind:isOpen={open} {actions} />
+<PhotoViewer {photos} bind:index bind:open={open} {actions} />
 
 <ConfirmDialog
     open={toDelete !== null}
@@ -9881,7 +11480,7 @@ pushToast({
                         title: "Captions, and no actions",
                         description:
                             "A caption sits on a plate under the photo, two lines at most; a longer one gets a More button that unfolds it. The second photo here has a long one",
-                        code: `<PhotoViewer {photos} bind:index bind:isOpen={open} label="Photos with captions" />`,
+                        code: `<PhotoViewer {photos} bind:index bind:open={open} label="Photos with captions" />`,
                     },
                 ],
             },
@@ -9893,10 +11492,10 @@ pushToast({
                 props: [
                     {
                         name: "steps",
-                        type: "(string | { label: string; description?: string })[]",
+                        type: "(string | { label: string; description?: string; href?: string })[]",
                         required: true,
                         description:
-                            "The steps, in order: labels, or objects with a label and a description. Nothing is rendered without steps.",
+                            "The steps, in order: labels, or objects with a label, a description and an href. A step with an href is a link while it is completed or current, and plain text while it is upcoming; on the current step the link has aria-current=\"step\". A link only goes to its address: it does not change current or call onstepchange. Nothing is rendered without steps.",
                     },
                     {
                         name: "current",
@@ -9923,12 +11522,20 @@ pushToast({
                             "full draws every step with its marker and label; compact draws one line of text under a segmented bar. auto is compact while the Stepper itself is narrower than 30rem, or than its labels need to keep every word whole when that is more, and full from there, whatever the width of the screen.",
                     },
                     {
+                        name: "orientation",
+                        type: "'horizontal' | 'vertical'",
+                        required: false,
+                        defaultValue: "horizontal",
+                        description:
+                            "vertical puts the steps under each other, each with its description under its label and a line down to the next. It is the full drawing at every width, down to a 320px screen, so layout is not read. Right-to-left mirrors it.",
+                    },
+                    {
                         name: "interactive",
                         type: "boolean",
                         required: false,
                         defaultValue: "false",
                         description:
-                            "Makes the completed steps buttons that go back to that step. The current step and the ones after it are never buttons. Without it the Stepper only shows progress.",
+                            "Makes the completed steps buttons that go back to that step. The current step and the ones after it are never buttons. A step with an href is a link instead. Without it the Stepper only shows progress.",
                     },
                     {
                         name: "label",
@@ -9960,6 +11567,8 @@ pushToast({
                     "auto",
                     "full",
                     "compact",
+                    "horizontal",
+                    "vertical",
                     "interactive",
                 ],
                 examples: [
@@ -10062,6 +11671,34 @@ pushToast({
     }}
 />`,
                     },
+                    {
+                        title: "Vertical",
+                        description:
+                            "The steps under each other, each with its description under its label: for a side column, or steps that need a sentence each. The same on a phone as on a wide screen",
+                        code: `<Stepper
+    steps={[
+        { label: "Details", description: "Place and date of the visit" },
+        { label: "Ratings", description: "Quiz, food and mood, one to five" },
+        { label: "Result + notes", description: "The score, and what happened" },
+    ]}
+    current={1}
+    orientation="vertical"
+/>`,
+                    },
+                    {
+                        title: "Steps that are pages",
+                        description:
+                            "A step with an href is a link while it is completed or current; an upcoming one is plain text. Each page of the flow renders the Stepper with its own current",
+                        code: `<Stepper
+    steps={[
+        { label: "Cart", href: "/checkout/cart" },
+        { label: "Delivery", href: "/checkout/delivery" },
+        { label: "Payment", href: "/checkout/payment" },
+    ]}
+    current={1}
+    orientation="vertical"
+/>`,
+                    },
                 ],
             },
             {
@@ -10097,7 +11734,7 @@ pushToast({
                         type: "(page: number) => string",
                         required: false,
                         description:
-                            "Gives the address of a page. Every page, Previous and Next is then a real link: Cmd-click works, and so does the row without JavaScript. Left out, they are buttons. A plain click follows the link and calls onpagechange, but leaves page to the app, so a cancelled, refused or failed navigation leaves the row on the page that is really shown. Keep filters and sorting in the address too. With href, bind:page does not change page on a press: the address decides. Focus stays on the pressed link after a SvelteKit navigation (the nav carries data-sveltekit-keepfocus; pass data-sveltekit-keepfocus=\"off\" to opt out). Loading: once navigating.to has been set for about 300 ms, put aria-busy and a skeleton on the list and show your own status text such as Loading page 3; Pagination announces Page 3 of 10 when the page has changed. A page title that includes the page number may be announced as well as our status: set strings.status to return an empty string (a title with the page number is good practice), or else leave the number out of the title.",
+                            "Gives the address of a page. Every page, Previous and Next is then a real link: Cmd-click works, and so does the row without JavaScript. Left out, they are buttons. A plain click follows the link and calls onpagechange, but leaves page to the app, so a cancelled, refused or failed navigation leaves the row on the page that is really shown. Keep filters and sorting in the address too. With href, bind:page does not change page on a press: the address decides. Focus stays on the pressed link after a navigation: the nav carries data-sveltekit-keepfocus, which SvelteKit 2 reads, and when a router has moved focus to the body after a press (SvelteKit 3 does) the component puts it back without scrolling. Pass data-sveltekit-keepfocus=\"off\" to opt out of both. Loading: once navigating.to has been set for about 300 ms, put aria-busy and a skeleton on the list and show your own status text such as Loading page 3; Pagination announces Page 3 of 10 when the page has changed. A page title that includes the page number may be announced as well as our status: set strings.status to return an empty string (a title with the page number is good practice), or else leave the number out of the title.",
                     },
                     {
                         name: "siblings",
@@ -10398,10 +12035,34 @@ pushToast({
                 props: [
                     {
                         name: "series",
-                        type: "{ name: string; points: (number | null)[]; color?: ChartColor }[]",
+                        type: "{ name: string; points: (number | null)[]; color?: ChartColor; dashed?: boolean }[]",
                         required: true,
                         description:
-                            "The lines: a name and one value per x label; null leaves a gap. Up to six keep a colour of their own.",
+                            "The lines: a name and one value per x label; null leaves a gap. Up to six keep a colour of their own. dashed draws a line dashed, in the plot and in the key, so a second scenario is told from the first without colour.",
+                    },
+                    {
+                        name: "references",
+                        type: "{ value: number; label: string }[]",
+                        required: false,
+                        defaultValue: "[]",
+                        description:
+                            "Level lines across the plot, for a floor or a target: thin and short-dashed, with the label and the value written at the end of the line. The y axis grows to hold them; one that a given yMin or yMax leaves off the axis is not drawn. Each is also a sentence next to the data table (\"Floor: 50,000\"), so it is said to assistive technology.",
+                    },
+                    {
+                        name: "annotations",
+                        type: "{ series?: string; index: number; label: string }[]",
+                        required: false,
+                        defaultValue: "[]",
+                        description:
+                            "Texts on single points, for a lowest or a highest value: index is the point counted from 0, series the name of its line (the first line without it). The point gets a ring and keeps its marker, and the text stands over it, moved inwards at the sides of the plot so it is not cut. Each text is in the data table too, on the row of its point.",
+                    },
+                    {
+                        name: "noteTitle",
+                        type: "string",
+                        required: false,
+                        defaultValue: "\"Note\"",
+                        description:
+                            "The heading of the table column that holds the texts of annotations. Without it, the common word chartNote from ZabiStringsProvider.",
                     },
                     {
                         name: "xLabels",
@@ -10540,20 +12201,57 @@ pushToast({
                         description: "The same chart on a tint card, without and with glass. Point at either: the values come up in a pane of the same material, which is there with or without glass",
                         code: "<Card tone=\"tint\">\n    <div class=\"grid gap-6 md:grid-cols-2\">\n        <LineChart label=\"Utan glas\" {xLabels} {series} yMin={0} yMax={100} yFormat=\"percent\" height={200} />\n        <LineChart glass label=\"Med glas\" {xLabels} {series} yMin={0} yMax={100} yFormat=\"percent\" height={200} />\n    </div>\n</Card>",
                     },
+                    {
+                        title: "A floor, a second scenario and the lowest point",
+                        description: "A cash forecast: references draws the floor, dashed tells the worse scenario from the expected one without colour, and annotations names the lowest point. All three are in the data table as well: the floor as a sentence, the text on the row of its point",
+                        code: "<LineChart\n    label=\"Kassa per månad\"\n    xTitle=\"Månad\"\n    xLabels={['Mar', 'Apr', 'Maj', 'Jun', 'Jul']}\n    series={[\n        { name: 'Väntat', points: [82000, 61000, 14200, 38000, 70000] },\n        { name: 'Sämsta fall', points: [82000, 52000, 30000, 21000, 44000], dashed: true },\n    ]}\n    references={[{ value: 50000, label: 'Golv' }]}\n    annotations={[{ series: 'Väntat', index: 2, label: 'Lägst, 25 maj' }]}\n    noteTitle=\"Anmärkning\"\n    showTable\n/>",
+                    },
                 ],
             },
             {
                 name: "BarChart",
                 category: "molecules",
                 description:
-                    "A bar chart of one set of values, drawn as plain SVG: upright bars from a zero line, each with its label and value, and a data table behind it.",
+                    "A bar chart of one set of values in plain SVG: upright or lying bars from zero or a baseline, a mark for a second value, and a data table behind it.",
                 props: [
                     {
                         name: "data",
-                        type: "{ label: string; value: number; color?: ChartColor }[]",
+                        type: "{ label: string; value: number; color?: ChartColor; compare?: number; estimated?: number }[]",
                         required: true,
                         description:
-                            "The bars, in order.",
+                            "The bars, in order. compare is a second value for the same bar (a budget, a target, last period): a mark across the bar, a key that says what the mark is, and a column of the data table. estimated is how much of value is an estimate, a part of it and not on top: 18 with 5 estimated is 13 measured in a bar to 18. The end of the bar is striped for that length, the key names the stripes, and the number is in the tooltip and a column of the data table. A value below zero takes an estimate below zero. With a baseline, a bar that only its estimate brought past the baseline is striped whole, and so is one that would be longer without it.",
+                    },
+                    {
+                        name: "orientation",
+                        type: "\"vertical\" | \"horizontal\"",
+                        required: false,
+                        defaultValue: "\"vertical\"",
+                        description:
+                            "Which way the bars go. horizontal lays them in rows, each under its own label, so a long label has the width of the chart; the value is at the end of the row and the value axis along the bottom. The drawing is then as tall as its rows unless a height is given. Lying bars follow the reading direction: in a right-to-left page a higher value is further left.",
+                    },
+                    {
+                        name: "baseline",
+                        type: "{ value: number; label: string }",
+                        required: false,
+                        defaultValue: "\u2014",
+                        description:
+                            "The value the bars start at instead of zero, and what it is called. A bar goes one way from it for more and the other for less, in either orientation, and the axis grows to hold it. Its label and value are written over its line where the bars lie and in the key where they stand, and as a sentence next to the data table.",
+                    },
+                    {
+                        name: "compareTitle",
+                        type: "string",
+                        required: false,
+                        defaultValue: "\"Comparison\"",
+                        description:
+                            "What the second value of a bar is (\"Budget\", \"Last month\"): the heading of its table column and the word in the key. Without it, the common word chartCompare from ZabiStringsProvider.",
+                    },
+                    {
+                        name: "estimatedTitle",
+                        type: "string",
+                        required: false,
+                        defaultValue: "\"Estimated part\"",
+                        description:
+                            "What the estimated part of a bar is called (\"Forecast\"): the heading of its table column and the words in the key. Without it, the common word chartEstimated from ZabiStringsProvider.",
                     },
                     {
                         name: "color",
@@ -10569,7 +12267,7 @@ pushToast({
                         required: false,
                         defaultValue: "\u2014",
                         description:
-                            "The top of the value axis, and the ceiling each bar is measured against: with it every bar stands in a track that reaches it, as a Progress does. Without it, the highest value rounded up to a tick and no tracks. Zero is always on the axis.",
+                            "The top of the value axis, and the ceiling each bar is measured against: with it every bar stands in a track that reaches it, as a Progress does. Without it, the highest value rounded up to a tick and no tracks. Zero is always on the axis, unless a baseline takes its place: then the baseline is, and there are no tracks.",
                     },
                     {
                         name: "yFormat",
@@ -10585,7 +12283,7 @@ pushToast({
                         required: false,
                         defaultValue: "240",
                         description:
-                            "Height of the drawing in px. The width is the container's.",
+                            "Height of the drawing in px. The width is the container's. With orientation=\"horizontal\" and no height given, the drawing is as tall as its rows, and 240 does not apply.",
                     },
                     {
                         name: "label",
@@ -10672,6 +12370,21 @@ pushToast({
                         title: "Glass and flat",
                         description: "The bars are glass by default, as the slices of a PieChart are. Inside data-materials=\"opaque\", as with reduced transparency, more contrast or forced colours, they are the flat fill of a Progress",
                         code: "<div class=\"grid gap-6 md:grid-cols-2\">\n    <BarChart label=\"Glas\" data={rounds} yMax={10} height={200} />\n    <div data-materials=\"opaque\">\n        <BarChart label=\"Platt\" data={rounds} yMax={10} height={200} />\n    </div>\n</div>",
+                    },
+                    {
+                        title: "Against a budget",
+                        description: "Each post as a share of its budget: the bars lie under their labels, start at the budget and go either way from it, and the mark is last month. The baseline and the second value are in the data table too",
+                        code: "<BarChart\n    orientation=\"horizontal\"\n    label=\"Utfall mot budget\"\n    categoryTitle=\"Post\"\n    valueTitle=\"Utfall\"\n    compareTitle=\"Förra månaden\"\n    yFormat=\"percent\"\n    baseline={{ value: 100, label: 'Budget' }}\n    data={[\n        { label: 'Mat och hushåll', value: 112, compare: 104 },\n        { label: 'Resor till och från jobbet', value: 86, compare: 95 },\n        { label: 'Nöjen', value: 100, compare: 120 },\n        { label: 'El och värme', value: 93, compare: 90 },\n    ]}\n    showTable\n/>",
+                    },
+                    {
+                        title: "Up and down from a baseline",
+                        description: "The same props on upright bars: a bar stands on the baseline for more and hangs from it for less, the baseline is named in the key, and the mark is the goal",
+                        code: "<BarChart\n    label=\"Poäng mot snittet\"\n    categoryTitle=\"Runda\"\n    valueTitle=\"Poäng\"\n    compareTitle=\"Mål\"\n    baseline={{ value: 6, label: 'Snitt' }}\n    data={[\n        { label: 'R1', value: 7, compare: 8 },\n        { label: 'R2', value: 9, compare: 8 },\n        { label: 'R3', value: 4, compare: 6 },\n        { label: 'R4', value: 8, compare: 7 },\n    ]}\n/>",
+                    },
+                    {
+                        title: "With an estimated part",
+                        description: "Wednesday is half over and the days after it are a forecast: estimated is how much of the value is not measured yet, and that part of the bar is striped. The key names it and the data table has a column for it",
+                        code: "<BarChart\n    label=\"Sålda biljetter per dag\"\n    categoryTitle=\"Dag\"\n    valueTitle=\"Biljetter\"\n    estimatedTitle=\"Varav prognos\"\n    data={[\n        { label: 'Mån', value: 12 },\n        { label: 'Tis', value: 18 },\n        { label: 'Ons', value: 15, estimated: 6 },\n        { label: 'Tors', value: 22, estimated: 22 },\n        { label: 'Fre', value: 19, estimated: 19 },\n    ]}\n    showTable\n/>",
                     },
                 ],
             },
@@ -10939,7 +12652,7 @@ pushToast({
                     {
                         title: "Embedded link list",
                         description: "Link row inside your own header layout",
-                        code: '&lt;TopNavbar embedded ariaLabel="Primary" navVariant="header" items={navItems} /&gt;',
+                        code: '&lt;TopNavbar embedded aria-label="Primary" navVariant="header" items={navItems} /&gt;',
                     },
                 ],
             },
@@ -11008,26 +12721,18 @@ pushToast({
                             "Whether the drawer is open. Bindable.",
                     },
                     {
-                        name: "isOpen",
-                        type: "boolean",
-                        required: false,
-                        defaultValue: "false",
-                        description:
-                            "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
-                    },
-                    {
                         name: "trigger",
-                        type: "Snippet<[{ isOpen, toggle, props }]>",
+                        type: "Snippet<[{ open, toggle, props }]>",
                         required: false,
                         defaultValue: "—",
                         description:
-                            "The button that opens the drawer, rendered in the place of the rail below lg. Optional: a button of your own that sets isOpen does the same.",
+                            "The button that opens the drawer, rendered in the place of the rail below lg. It gets open (whether the drawer is open), toggle and props; isOpen is the same value as open under its older name. Spread props on it for aria-haspopup and aria-expanded. Optional: a button of your own that sets open does the same.",
                     },
                     {
                         name: "drawerTitle",
                         type: "string",
                         required: false,
-                        defaultValue: "ariaLabel",
+                        defaultValue: "aria-label",
                         description:
                             "Heading of the drawer, and its accessible name.",
                     },
@@ -11063,25 +12768,11 @@ pushToast({
                         description: "Accessible name for the nav landmark",
                     },
                     {
-                        name: "ariaLabel",
-                        type: "string",
-                        required: false,
-                        defaultValue: "Sidebar navigation",
-                        description: "Deprecated: use `aria-label`. Removed in the next major.",
-                    },
-                    {
                         name: "class",
                         type: "string",
                         required: false,
                         defaultValue: "\u2014",
                         description: "Extra classes, merged last so they win",
-                    },
-                    {
-                        name: "className",
-                        type: "string",
-                        required: false,
-                        defaultValue: "\u2014",
-                        description: "Deprecated alias for class",
                     },
                     {
                         name: "logoSrc",
@@ -11182,41 +12873,6 @@ pushToast({
                         description: "Button size for the search trigger",
                     },
                     {
-                        name: "showLogout",
-                        type: "boolean",
-                        required: false,
-                        defaultValue: "true",
-                        description: "Render the logout row",
-                    },
-                    {
-                        name: "logoutLabel",
-                        type: "string",
-                        required: false,
-                        defaultValue: "Sign out",
-                        description: "Logout row label",
-                    },
-                    {
-                        name: "showThemeToggle",
-                        type: "boolean",
-                        required: false,
-                        defaultValue: "true",
-                        description: "Render the light/dark toggle",
-                    },
-                    {
-                        name: "lightModeLabel",
-                        type: "string",
-                        required: false,
-                        defaultValue: "Light mode",
-                        description: "Theme toggle label",
-                    },
-                    {
-                        name: "isLightMode",
-                        type: "boolean",
-                        required: false,
-                        defaultValue: "false",
-                        description: "Bindable theme toggle state",
-                    },
-                    {
                         name: "emptyStateTitle",
                         type: "string",
                         required: false,
@@ -11245,53 +12901,11 @@ pushToast({
                         description: "Fires on item click; call preventDefault for client routing",
                     },
                     {
-                        name: "onNavigate",
-                        type: "(item, event) => void",
-                        required: false,
-                        defaultValue: "\u2014",
-                        description: "Deprecated: use `onnavigate`. Removed in the next major.",
-                    },
-                    {
                         name: "onsearchclick",
                         type: "() => void",
                         required: false,
                         defaultValue: "\u2014",
                         description: "Fires when the search trigger is pressed (button mode)",
-                    },
-                    {
-                        name: "onSearchClick",
-                        type: "() => void",
-                        required: false,
-                        defaultValue: "\u2014",
-                        description: "Deprecated: use `onsearchclick`. Removed in the next major.",
-                    },
-                    {
-                        name: "onlogout",
-                        type: "() => void",
-                        required: false,
-                        defaultValue: "\u2014",
-                        description: "Fires when logout is pressed",
-                    },
-                    {
-                        name: "onLogout",
-                        type: "() => void",
-                        required: false,
-                        defaultValue: "\u2014",
-                        description: "Deprecated: use `onlogout`. Removed in the next major.",
-                    },
-                    {
-                        name: "onthemetoggle",
-                        type: "(next: boolean) => void",
-                        required: false,
-                        defaultValue: "\u2014",
-                        description: "Fires with the next light-mode value",
-                    },
-                    {
-                        name: "onThemeToggle",
-                        type: "(next: boolean) => void",
-                        required: false,
-                        defaultValue: "\u2014",
-                        description: "Deprecated: use `onthemetoggle`. Removed in the next major.",
                     },
                     {
                         name: "onemptystateaction",
@@ -11301,25 +12915,11 @@ pushToast({
                         description: "Fires when the empty-state action is pressed",
                     },
                     {
-                        name: "onEmptyStateAction",
-                        type: "() => void",
-                        required: false,
-                        defaultValue: "\u2014",
-                        description: "Deprecated: use `onemptystateaction`. Removed in the next major.",
-                    },
-                    {
                         name: "onprofileclick",
                         type: "(event?) => void",
                         required: false,
                         defaultValue: "\u2014",
                         description: "Fires when the account row is pressed",
-                    },
-                    {
-                        name: "onProfileClick",
-                        type: "(event?) => void",
-                        required: false,
-                        defaultValue: "\u2014",
-                        description: "Deprecated: use `onprofileclick`. Removed in the next major.",
                     },
                     {
                         name: "profilePanelOpen",
@@ -11355,7 +12955,19 @@ pushToast({
                         title: "Trigger Button Mode",
                         description:
                             "Use a search trigger button to open an adjacent picker panel.",
-                        code: "&lt;SidebarNavigation mode=&quot;expanded&quot; searchMode=&quot;button&quot; onSearchClick={() =&gt; (panelOpen = true)} /&gt;",
+                        code: "&lt;SidebarNavigation mode=&quot;expanded&quot; searchMode=&quot;button&quot; onsearchclick={() =&gt; (panelOpen = true)} /&gt;",
+                    },
+                    {
+                        title: "A menu button for the drawer",
+                        description:
+                            "The trigger snippet gets open, toggle and props, as SidebarShell's does",
+                        code: `<SidebarNavigation {items} mobile="drawer" bind:open={menuOpen} drawerTitle="Menu">
+    {#snippet trigger({ open, toggle, props })}
+        <IconButton label={open ? "Close menu" : "Menu"} onclick={toggle} {...props}>
+            <Menu size={20} />
+        </IconButton>
+    {/snippet}
+</SidebarNavigation>`,
                     },
                 ],
             },
@@ -11387,13 +12999,6 @@ pushToast({
                         description: "Accessible name for the nav landmark",
                     },
                     {
-                        name: "ariaLabel",
-                        type: "string",
-                        required: false,
-                        defaultValue: "Sidebar navigation",
-                        description: "Deprecated: use `aria-label`. Removed in the next major.",
-                    },
-                    {
                         name: "label",
                         type: "string",
                         required: false,
@@ -11418,26 +13023,18 @@ pushToast({
                             "Whether the drawer is open. Bindable. Only used with mobile drawer.",
                     },
                     {
-                        name: "isOpen",
-                        type: "boolean",
-                        required: false,
-                        defaultValue: "false",
-                        description:
-                            "Deprecated: use `open`. The same switch under its older name, still bindable; removed in the next major.",
-                    },
-                    {
                         name: "trigger",
-                        type: "Snippet<[{ isOpen, toggle, props }]>",
+                        type: "Snippet<[{ open, toggle, props }]>",
                         required: false,
                         defaultValue: "—",
                         description:
-                            "The button that opens the drawer, rendered in the place of the rail below lg. Spread props on it for aria-haspopup and aria-expanded. Optional: a button of your own that sets isOpen does the same.",
+                            "The button that opens the drawer, rendered in the place of the rail below lg. It gets open (whether the drawer is open), toggle and props; isOpen is the same value as open under its older name. Spread props on it for aria-haspopup and aria-expanded. Optional: a button of your own that sets open does the same.",
                     },
                     {
                         name: "drawerTitle",
                         type: "string",
                         required: false,
-                        defaultValue: "ariaLabel",
+                        defaultValue: "aria-label",
                         description:
                             "Heading of the drawer, and its accessible name.",
                     },
@@ -11504,6 +13101,19 @@ pushToast({
   {#snippet footer({ collapsed, insetX })}
     <SidebarFooter {collapsed} class={insetX} />
   {/snippet}
+</SidebarShell>`,
+                    },
+                    {
+                        title: "A menu button that knows whether the drawer is open",
+                        description:
+                            "The trigger snippet gets open, toggle and props. open is the drawer's state, for the label or the icon; props carries aria-haspopup and aria-expanded",
+                        code: `<SidebarShell mobile="drawer" bind:open={menuOpen} drawerTitle="Menu" aria-label="Main">
+    {#snippet trigger({ open, toggle, props })}
+        <IconButton label={open ? "Close menu" : "Menu"} onclick={toggle} {...props}>
+            <Menu size={20} />
+        </IconButton>
+    {/snippet}
+    …
 </SidebarShell>`,
                     },
                 ],
@@ -11575,7 +13185,7 @@ pushToast({
                         required: false,
                         defaultValue: "two",
                         description:
-                            "two: the theme row flips isLightMode and calls onThemeToggle, and the app switches the page. three: the row steps through system, light and dark, switches the page itself (data-theme on html, as ThemeToggle does) and calls onThemeModeChange.",
+                            "two: the theme row flips isLightMode and calls onthemetoggle, and the app switches the page. three: the row steps through system, light and dark, switches the page itself (data-theme on html, as ThemeToggle does) and calls onthememodechange.",
                     },
                     {
                         name: "onthememodechange",
@@ -11583,13 +13193,6 @@ pushToast({
                         required: false,
                         description:
                             "With themeModes three: called with the mode the row has switched to.",
-                    },
-                    {
-                        name: "onThemeModeChange",
-                        type: "(mode: ThemeMode) => void",
-                        required: false,
-                        description:
-                            "Deprecated: use `onthememodechange`. Removed in the next major.",
                     },
                     {
                         name: "themeStorageKey",
@@ -11663,7 +13266,7 @@ pushToast({
                         type: "Snippet",
                         required: false,
                         description:
-                            "The scrolling content, rendered in the element contentElement names.",
+                            "The scrolling content, rendered in the element contentElement names. It scrolls its own element, not the window, so SvelteKit does not bring back the scroll position on Back: see AppShell and the browser's Back in THEMING.md.",
                     },
                     {
                         name: "contentElement",

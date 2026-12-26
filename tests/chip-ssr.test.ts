@@ -2,6 +2,7 @@
 import { render as renderOnServer } from "svelte/server";
 import { describe, expect, it, vi } from "vitest";
 
+import Chip from "../src/components/atoms/Chip.svelte";
 import ChipSsrHarness from "./fixtures/ChipSsrHarness.svelte";
 
 /**
@@ -62,6 +63,25 @@ describe("Chip on the server", () => {
     });
 });
 
+describe("Chip progress on the server", () => {
+    const draw = (props: Record<string, unknown>) => renderOnServer(Chip, { props }).body;
+
+    it("draws the share and says it as the description, before any script", () => {
+        const body = draw({ type: "checkbox", value: "a", progress: 0.4 });
+        const id = tags(body, "input")[0].match(/aria-describedby="([^"]+)"/)![1];
+        expect(body).toContain(`<span id="${id}" hidden`);
+        expect(body).toContain("Loading, 40%");
+        expect(body).toContain("width: 40%");
+    });
+
+    it("adds no element, class or attribute without it", () => {
+        for (const props of [{}, { href: "#a" }, { type: "radio", value: "a" }]) {
+            const body = draw(props);
+            expect(body).not.toMatch(/chip-progress|aria-describedby|<span/);
+        }
+    });
+});
+
 describe("ChipGroup on the server", () => {
     it("a radio group has the radiogroup role, its name, and the chosen chip checked", () => {
         const body = html("radio-group");
@@ -79,6 +99,15 @@ describe("ChipGroup on the server", () => {
         const inputs = tags(body, "input");
         expect(inputs.find((input) => input.includes('value="ham"'))).toContain("checked");
         expect(inputs.find((input) => input.includes('value="cheese"'))).not.toContain("checked");
+    });
+
+    it("a clearable group sends checkboxes with one ticked, in a group that asks for nothing", () => {
+        const body = html("clearable");
+        expect(body).toMatch(/role="group"/);
+        expect(body).not.toMatch(/radiogroup|aria-required| required/);
+        const inputs = tags(body, "input");
+        expect(inputs.every((input) => input.includes('type="checkbox"') && input.includes('name="distance"'))).toBe(true);
+        expect(inputs.map((input) => input.includes("checked"))).toEqual([false, true]);
     });
 
     it("a row group renders one line: no wrap, a scroll box, and no fade before it is measured", () => {

@@ -5,8 +5,9 @@
     import X from "@lucide/svelte/icons/x";
     import type { SemanticVariant } from "../types/variants.js";
     import FieldMessages from "../atoms/FieldMessages.svelte";
+    import { defaultControlSize } from "../util/control-size.js";
     import { cn } from "../util/cn.js";
-    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired } from "../util/field.js";
     import { fieldControlEdge, fieldControlSize } from "../util/field-control.js";
     import { fitBlock, liftLayer, type BlockFit } from "../util/float.js";
     import {
@@ -20,7 +21,9 @@
         type MultiSelectStrings,
     } from "../util/multi-select.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
+    import { pickerOpened } from "../util/open-picker.js";
     import { generateId } from "../util/ssr-safe.js";
+    import { isGecko } from "../util/webkit.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
 
     /**
@@ -108,18 +111,20 @@
         hideLabel?: boolean;
         /** Shown in the text field while nothing is chosen. */
         placeholder?: string;
-        /** At least one choice is needed to send the form. */
-        required?: boolean;
+        /** At least one choice is needed to send the form. `"mark"` only says so, with `aria-required` and the asterisk on the label: no native `required`, and the app does the checking. */
+        required?: FieldRequired;
         disabled?: boolean;
         /** Shows the choice without letting it be changed; it is still submitted. */
         readonly?: boolean;
         /** The most options that can be chosen. Choosing one more says so; taking one off is always possible. */
         max?: number;
+        /** Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
         size?: "sm" | "md" | "lg";
         variant?: SemanticVariant;
         message?: string;
         hint?: string;
-        error?: string;
+        /** An error under the field. One message, or a list, of which the first is shown; an empty list is no error. */
+        error?: FieldError;
         "aria-label"?: string;
         "aria-describedby"?: string | null;
         /** The words the field says; replace any of them to translate. */
@@ -147,11 +152,11 @@
         disabled = false,
         readonly = false,
         max,
-        size = "md",
+        size: sizeGiven,
         variant = "default",
         message = "",
         hint = "",
-        error = "",
+        error: errorGiven = "",
         "aria-label": ariaLabel,
         "aria-describedby": describedBy,
         strings,
@@ -164,6 +169,12 @@
         oninvalid,
         ...restProps
     }: Props = $props();
+
+    const defaultSize = defaultControlSize();
+    const size = $derived(sizeGiven ?? defaultSize());
+
+    /** The one message shown: `error`, or the first of a list. */
+    const error = $derived(firstFieldError(errorGiven));
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`). The default is applied
@@ -215,11 +226,20 @@
     const editable = $derived(!disabled && !readonly);
     const filtered = $derived(filterOptions(options, query));
     const showList = $derived(open && editable && (filtered.length > 0 || query.trim() !== ""));
+    /** Back closes the list before the overlay the field is in, where the app asked for that. */
+    $effect(() =>
+        showList
+            ? pickerOpened(() => {
+                  open = false;
+                  active = -1;
+              })
+            : undefined,
+    );
     const atMax = $derived(!canAdd(chosen.length, max));
     const isOff = (index: number) => !!filtered[index]?.disabled;
 
     $effect(() => {
-        if (!required || disabled || readonly || chosen.length > 0) missing = false;
+        if (required !== true || disabled || readonly || chosen.length > 0) missing = false;
     });
     $effect(() => {
         if (!atMax) limitHit = false;
@@ -236,7 +256,21 @@
      * choice, because the text field itself is empty.
      */
     $effect(() => {
-        input?.setCustomValidity(required && editable && chosen.length === 0 ? text.required : "");
+        input?.setCustomValidity(required === true && editable && chosen.length === 0 ? text.required : "");
+    });
+
+    /**
+     * Firefox shows its message over the page until the field is typed in or
+     * left. A choice is neither, and the message lay over what is under the
+     * field and took the presses meant for it, the submit button's too. An
+     * `input` event is what tells Firefox to look again. It does not bubble,
+     * which is how `handleInput` knows it from typing.
+     */
+    let refused = false;
+    $effect(() => {
+        if (chosen.length === 0 || !refused) return;
+        refused = false;
+        if (isGecko()) void tick().then(() => input?.dispatchEvent(new Event("input")));
     });
 
     /**
@@ -349,6 +383,7 @@
     }
 
     function handleInput(event: Event) {
+        if (!event.bubbles) return;
         query = (event.target as HTMLInputElement).value;
         if (!editable) return;
         open = true;
@@ -444,7 +479,7 @@
 
     function handleInvalid(event: Event) {
         (oninvalid as ((event: Event) => void) | null | undefined)?.(event);
-        if (required && chosen.length === 0) missing = true;
+        if (required === true && chosen.length === 0) missing = refused = true;
     }
 
     let leaveTimer: ReturnType<typeof setTimeout> | undefined;
@@ -554,6 +589,7 @@
     {#if label}
         <label
             for={inputId}
+            data-field-label
             class={cn(
                 "mb-2 block text-sm font-medium text-label",
                 required && "after:ms-1 after:text-error after:content-['*'_/_'']",
@@ -626,7 +662,7 @@
                 autocapitalize="off"
                 spellcheck="false"
                 placeholder={chosen.length === 0 ? placeholder : ""}
-                required={required && chosen.length === 0}
+                required={required === true && chosen.length === 0}
                 {disabled}
                 {readonly}
                 {form}
@@ -651,7 +687,9 @@
             <div
                 bind:this={popup}
                 class={cn(
-                    "absolute inset-x-0 z-20 max-h-64 overflow-y-auto rounded-control border border-border bg-surface-overlay shadow-lg forced-colors:border-[CanvasText]",
+                    // The list inside scrolls, not this box: the listbox is then the
+                    // scrolling element, which the arrow keys of the field move through.
+                    "absolute inset-x-0 z-20 flex max-h-64 flex-col overflow-hidden rounded-control border border-border bg-surface-overlay shadow-lg forced-colors:border-[CanvasText]!",
                     fit.block === "top" ? "bottom-full mb-1" : "top-full mt-1",
                 )}
                 style:max-height={fit.maxHeight !== null ? `${fit.maxHeight}px` : undefined}
@@ -666,7 +704,7 @@
                     aria-multiselectable="true"
                     aria-label={label || ariaLabel || undefined}
                     hidden={filtered.length === 0}
-                    class="m-0 list-none p-0"
+                    class="m-0 min-h-0 flex-1 list-none overflow-y-auto p-0"
                 >
                     {#each filtered as option, index (option.value)}
                         {@const picked = chosen.includes(option.value)}
@@ -680,8 +718,15 @@
                             class={cn(
                                 "flex min-h-9 cursor-pointer items-center gap-2 px-3 py-2 text-sm text-headline pointer-coarse:min-h-11",
                                 picked && "font-medium",
-                                index === active && "bg-surface-overlay-hover forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]",
-                                blocked && "cursor-not-allowed text-action-disabled-text",
+                                // Forced colours: the active option is Highlight with HighlightText, and one
+                                // that cannot be chosen is GrayText. Important, because the role classes
+                                // (`text-headline`) are outside the layers and would win.
+                                // `forced-color-adjust-none`: Chromium paints a box of the page's colour
+                                // behind text, which covered the fill behind the label. The option opts
+                                // out, as the active row of CommandPalette does.
+                                blocked && "cursor-not-allowed text-action-disabled-text forced-colors:text-[color:GrayText]!",
+                                index === active &&
+                                    "bg-surface-overlay-hover forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[color:HighlightText]!",
                             )}
                             onmousedown={(event) => event.preventDefault()}
                             onclick={() => toggle(option)}

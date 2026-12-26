@@ -5,8 +5,8 @@
     import { cn } from "../util/cn.js";
     import {
         attributionText,
-        boundsOf,
         clusterMarkers,
+        fitBoundsOf,
         fitPadding,
         insetOffset,
         MAP_FIT_MAX_ZOOM,
@@ -71,20 +71,26 @@
      * `load`, the page must be reloaded instead.
      *
      * MapLibre 6 keeps its worker in a file of its own, which a bundler does
-     * not move with the module, so the default `load` finds no worker in a
-     * built app (`status` is then `library-error`). With Vite, pass a `load`
-     * that hands the library the worker's address:
+     * not move with the module, so the default `load` finds no worker, with
+     * Vite neither in dev nor in a built app (`status` is then
+     * `library-error`). Pass a `load` that hands the library the worker's
+     * address:
      *
      * ```ts
      * const load = async () => {
      *     const [library, worker] = await Promise.all([
      *         import("maplibre-gl"),
-     *         import("maplibre-gl/dist/maplibre-gl-worker.mjs?url"),
+     *         import("maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"),
      *     ]);
      *     library.setWorkerUrl(worker.default);
      *     return library;
      * };
      * ```
+     *
+     * `?worker&url`, not `?url`: up to MapLibre 6.12 the worker imports a
+     * second file, which `?url` leaves behind in a build. The guide "Setting
+     * up the map worker" (`dist/docs/guides/map-worker.md`) has the security
+     * policy and how to see that it works.
      *
      * A `marker` snippet draws the app's own picture inside a point's mark:
      * zabi draws the frame, the snippet only a 20px box in its middle, which
@@ -123,12 +129,12 @@
          * answers nothing, the count marker is a plain count.
          */
         clusterPoint?: (points: T[]) => T | undefined;
-        /** The closest the fit to the markers zooms in. */
+        /** The closest the fit to the markers and lines zooms in. */
         fitMaxZoom?: number;
         /**
          * The middle of the map; supports `bind:center`. Given with `zoom`
          * when the map is made, it opens there and is not fitted to the
-         * markers; set later, the map jumps there.
+         * markers and lines; set later, the map jumps there.
          */
         center?: MapLngLat;
         /** The zoom; supports `bind:zoom`. */
@@ -149,6 +155,13 @@
          * component's own layers, so they survive a change of theme and cost
          * no reload of the style: give a line the same `id` and only its
          * data and paint change. Without it, no line.
+         *
+         * The opening view shows them all, with the markers. A later change
+         * of the lines does not move the map; call `fit()` for that. One
+         * exception: a map that opened with no markers and no lines is fitted
+         * to the first lines it gets, unless it has been moved before. A line
+         * over the date line goes on past 180 (`[178, 0]`, `[182, 0]`), as
+         * MapLibre draws it.
          */
         lines?: MapLine[];
         /**
@@ -175,7 +188,7 @@
         /**
          * Loads the map library, called with the attempt's number (1, then 2
          * after a `retry()`, ...). Default: `() => import("maplibre-gl")`, which
-         * in a built app finds no MapLibre 6 worker, and which a `retry()`
+         * with Vite finds no MapLibre 6 worker, and which a `retry()`
          * cannot load again after it failed: see above.
          */
         load?: (attempt: number) => Promise<unknown>;
@@ -338,7 +351,7 @@
         if (!map || !host) return;
         const inside =
             marker.x >= 0 && marker.y >= 0 && marker.x <= host.clientWidth && marker.y <= host.clientHeight;
-        if (!inside) map.jumpTo({ center: map.unproject([marker.x, marker.y]) });
+        if (!inside) jump(map, { center: map.unproject([marker.x, marker.y]) });
     }
 
     function handleMarkerBlur(event: FocusEvent) {
@@ -400,24 +413,76 @@
 
     // --- Moving ----------------------------------------------------------------
 
+    /** The map stands somewhere on purpose: fitted, or put there by the page or a person. */
+    let placed = false;
+    /** Someone other than this component has moved it. */
+    let moved = false;
+    /** This component is moving it now. */
+    let own = false;
+    /** What `placed` and `moved` were before the move under way; null when none is. */
+    let beforeMove: { placed: boolean; moved: boolean } | null = null;
+
+    function jump(map: MapLibreMapLike, to: Parameters<MapLibreMapLike["jumpTo"]>[0]) {
+        own = true;
+        try {
+            map.jumpTo(to);
+        } finally {
+            own = false;
+        }
+    }
+
+    /** The library waits a moment before a notch of the wheel becomes a move. */
+    function handleWheel() {
+        placed = true;
+        moved = true;
+    }
+
+    function handleMoveStart(event: { originalEvent?: unknown }) {
+        // Before it has loaded, the library goes to the style's own centre by itself.
+        if (!loaded && !event.originalEvent) return;
+        beforeMove = { placed, moved };
+        placed = true;
+        if (!own) moved = true;
+    }
+
+    /** Where the map stood when it last came to rest. */
+    let stood = "";
+    const standing = (map: MapLibreMapLike) => `${map.getCenter().lng}:${map.getCenter().lat}:${map.getZoom()}`;
+
+    function handleMoveEnd(event: { originalEvent?: unknown }) {
+        const map = instance;
+        if (!map || !loaded) return;
+        const at = standing(map);
+        // The library tells of a move that goes nowhere when a new style is in: nobody moved it.
+        if (beforeMove && !own && !event.originalEvent && at === stood) ({ placed, moved } = beforeMove);
+        stood = at;
+        beforeMove = null;
+    }
+
+    /** A change of size is told as a move too, with `resize` between its start and its end. */
+    function handleResize() {
+        if (!beforeMove || instance?.isMoving?.()) return;
+        ({ placed, moved } = beforeMove);
+    }
+
     /** How far the credit reaches up from the bottom edge, its 4px gap included; 0 while it is not drawn. */
     function creditReach(): number {
         const height = creditPlate?.offsetHeight ?? 0;
         return height > 0 ? height + 4 : 0;
     }
 
-    /** Fits the map to the markers, no closer than `fitMaxZoom`. A jump. */
+    /** Fits the map to the markers and the lines, no closer than `fitMaxZoom`. A jump. */
     export function fit() {
         const map = instance;
-        const box = boundsOf(points);
+        const box = fitBoundsOf(points, lines);
         if (!map || !box) return;
         if (box[0][0] === box[1][0] && box[0][1] === box[1][1]) {
-            map.jumpTo({ center: box[0], zoom: fitMaxZoom });
+            jump(map, { center: box[0], zoom: fitMaxZoom });
             return;
         }
         // Room for a marker at each edge, so none is cut by it, and none under the credit.
         const camera = map.cameraForBounds(box, { padding: fitPadding(creditReach()), maxZoom: fitMaxZoom });
-        if (camera) map.jumpTo(camera as { center?: MapLngLat; zoom?: number });
+        if (camera) jump(map, camera as { center?: MapLngLat; zoom?: number });
     }
 
     /**
@@ -428,12 +493,12 @@
     export function showPlace(place: MapLngLat, options: { inset?: MapInset; zoom?: number } = {}) {
         const map = instance;
         if (!map) return;
-        map.jumpTo({ center: [place.lng, place.lat], zoom: options.zoom });
+        jump(map, { center: [place.lng, place.lat], zoom: options.zoom });
         const bottom = Math.max(options.inset?.bottom ?? 0, creditReach());
         const offset = insetOffset({ ...options.inset, bottom });
         if (offset.x === 0 && offset.y === 0) return;
         const middle = map.project([place.lng, place.lat]);
-        map.jumpTo({ center: map.unproject([middle.x - offset.x, middle.y - offset.y]) });
+        jump(map, { center: map.unproject([middle.x - offset.x, middle.y - offset.y]) });
     }
 
     /** The same for one of `points`, by its id. Nothing happens for an id that is not there. */
@@ -467,21 +532,30 @@
                 reported !== null &&
                 (!to || (to.lng === reported.center.lng && to.lat === reported.center.lat)) &&
                 (level === undefined || level === reported.zoom);
-            if (!same) map.jumpTo({ center: to ? [to.lng, to.lat] : undefined, zoom: level });
+            if (same) return;
+            jump(map, { center: to ? [to.lng, to.lat] : undefined, zoom: level });
         });
     });
 
     /** The list the map was last fitted to. */
     let fitted: string | null = null;
+    /** The list the map was made with: its opening view showed those. */
+    let madeWith = "";
+    const hasLines = $derived(lines.some((line) => line.coordinates.length > 0));
 
     $effect(() => {
         const signature = pointsSignature(points);
+        // Not the lines themselves: a route that grows must not move the map.
+        const firstLines = hasLines;
         if (!loaded) return;
         untrack(() => {
             if (signature !== fitted) {
+                // Moved before its first fit, in `onready` or by a finger: it stays there,
+                // unless other points have come since it was made.
+                const leave = fitted === null && moved && signature === madeWith;
                 fitted = signature;
-                fit();
-            }
+                if (!leave) fit();
+            } else if (firstLines && !placed) fit();
             // A name or a check may have changed without anything moving.
             reproject();
         });
@@ -496,7 +570,7 @@
             const signature = at ? `${at.lng}:${at.lat}` : "";
             if (signature !== viewerShown) {
                 viewerShown = signature;
-                if (at) instance?.jumpTo({ center: [at.lng, at.lat] });
+                if (at && instance) jump(instance, { center: [at.lng, at.lat] });
             }
             reproject();
         });
@@ -677,11 +751,12 @@
         }
         if (gone || mine !== attempt || !surface) return;
         // Opened where the page says, if it says both. Else made at the fit
-        // to the markers, so that the first view drawn is the one that is
+        // to the markers and lines, so that the first view drawn is the one that is
         // seen, and fitted again once it has drawn, with the credit measured.
         const restored = !!center && zoom !== undefined;
         try {
             appliedStyle = style;
+            madeWith = pointsSignature(points);
             instance = new library.Map({
                 container: surface,
                 style,
@@ -714,12 +789,20 @@
         map.on("move", reproject);
         map.on("resize", reproject);
         map.on("moveend", reportPosition);
+        map.on("wheel", handleWheel);
+        map.on("movestart", handleMoveStart);
+        map.on("moveend", handleMoveEnd);
+        map.on("resize", handleResize);
         map.on("load", () => {
             if (gone || map !== instance) return;
             // Also here: a map that fired no `style.load` before `load`.
             if (!styleReady) handleStyleLoad();
-            if (restored) fitted = pointsSignature(points);
+            if (restored) {
+                fitted = pointsSignature(points);
+                placed = true;
+            }
             loaded = true;
+            stood = standing(map);
             if (!workerFailed && (tilesArrived > 0 || tileErrors === 0)) setStatus("ready");
             readCredit();
             reproject();
@@ -727,9 +810,9 @@
         });
     }
 
-    /** The map's opening view as options of its constructor: the fit, as `fit()` makes it. None with no markers. */
+    /** The map's opening view as options of its constructor: the fit, as `fit()` makes it. None with no markers and no lines. */
     function openingFit(): Record<string, unknown> {
-        const box = boundsOf(points);
+        const box = fitBoundsOf(points, lines);
         if (!box) return {};
         if (box[0][0] === box[1][0] && box[0][1] === box[1][1]) return { center: box[0], zoom: fitMaxZoom };
         return { bounds: box, fitBoundsOptions: { padding: fitPadding(creditReach()), maxZoom: fitMaxZoom } };
@@ -755,6 +838,8 @@
         workerFailed = false;
         painted = false;
         fitted = null;
+        placed = false;
+        moved = false;
         viewerShown = "";
         reported = null;
         setStatus("loading");

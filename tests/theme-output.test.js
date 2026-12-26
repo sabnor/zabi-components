@@ -13,6 +13,10 @@ import {
   resolveTokenValue,
 } from '../scripts/resolve-tokens.js';
 import { generateSurfaceLadder } from '../tokens/surface-ladder.js';
+import os from 'node:os';
+import zlib from 'node:zlib';
+import { createRequire } from 'node:module';
+import { componentSources, SOURCE_LAYERS, HELPER_SOURCES } from '../scripts/component-sources.js';
 
 /** `p`% of `a` over `b`, in sRGB, the way `color-mix(in srgb, a p%, b)` rounds. */
 function mixHex(a, p, b) {
@@ -30,6 +34,10 @@ const targetFiles = [
   'dist/zabi-components-theme-only.css',
   'dist/zabi-components-theme-dark-only.css',
   'dist/zabi-components-colors.css',
+  // G8: new in 10.0. The four above are what they were.
+  'dist/zabi-components-theme-core.css',
+  'dist/zabi-components-theme-dark-core.css',
+  'dist/zabi-components-theme-scope.css',
 ];
 
 function hashFile(absolutePath) {
@@ -245,6 +253,8 @@ test('dark is published under .dark, [data-theme="dark"] and an opt-in [data-the
     root.walkRules((rule) => {
       // The page's rules; what a `.zabi-theme-scope` sets is checked in tests/theme-scope.test.ts.
       if (rule.selector.includes('.zabi-theme-scope')) return;
+      // QrCode's own class: light for that one image, not for the page.
+      if (rule.selector === String.raw`:where(.\[color-scheme\:only_light\])`) return;
       if (rule.some((node) => node.type === 'decl' && node.prop === 'color-scheme')) {
         order.push(`${rule.selectors.map((s) => s.trim()).join(', ')} = ${schemeOf(rule).join('/')}`);
       }
@@ -732,6 +742,18 @@ test('no published token has been removed or renamed', () => {
   assert.deepEqual(unrecorded, [], 'new tokens not recorded yet: run UPDATE_SNAPSHOTS=1 npm run test:themes');
 });
 
+test('--color-action-secondary-text is published without a value, in both modes and in a scope', () => {
+  // With a value it would be resolved on the root, and be the page's headline on a brand block.
+  const { light, darkOnly } = readThemeMaps(read('dist/zabi-components-colors.css'));
+  assert.equal(light['--color-action-secondary-text'], 'initial');
+  assert.equal(darkOnly['--color-action-secondary-text'], 'initial');
+  assert.equal(read('dist/zabi-components-theme-scope.css').match(/--color-action-secondary-text: initial;/g)?.length, 3);
+  // The app's own value is never replaced by the prebuilt file's light half.
+  postcss.parse(read('dist/zabi-components.css')).walkAtRules('layer', (layer) => {
+    if (layer.params === 'theme') layer.walkDecls('--color-action-secondary-text', () => assert.fail('declared in the theme layer'));
+  });
+});
+
 /* ------------------------------------------------------------------
  * The prebuilt `zabi-components/css` next to an app's own Tailwind.
  *
@@ -803,4 +825,439 @@ test('prebuilt css: tokens that are not Tailwind defaults sit at specificity 0',
   assert.deepEqual(selectorOf('--font-family-sans'), [':where(:root, :host)']);
   assert.deepEqual(selectorOf('--font-sans'), [':root, :host']);
   assert.deepEqual(selectorOf('--color-red-500'), [':root, :host']);
+});
+
+/* ------------------------------------------------------------------
+ * G8 (#5): an app leaves out the classes of the components it does not use.
+ *
+ *   @import "tailwindcss";
+ *   @import "zabi-components/theme-core";
+ *   @import "zabi-components/theme-dark-core";
+ *   @import "zabi-components/source/Button";
+ *
+ * Everything docs/theme-imports.md says under "Only the components you use"
+ * is held here, by building what an app would: a folder with the package in
+ * node_modules (a symlink, as under pnpm) and Tailwind compiling its CSS.
+ * ------------------------------------------------------------------ */
+
+const SOURCE_LINE = '@source "./**/*.{svelte,js}";';
+const sources = componentSources();
+const componentNames = Object.keys(sources.components);
+
+/** The compiled components. `build:css` does not make them; `build:lib` does. */
+function ensureBuiltComponents() {
+  if (fs.existsSync(path.join(projectRoot, 'dist/atoms/Button.svelte'))) return;
+  const result = spawnSync('npm', ['run', 'build:components'], { cwd: projectRoot, encoding: 'utf8' });
+  if (result.status !== 0) throw new Error(`build:components failed:\n${result.stdout}\n${result.stderr}`);
+}
+
+let appDir = null;
+/** An app folder whose node_modules holds this package and Tailwind, both as symlinks. */
+function appFolder() {
+  if (appDir) return appDir;
+  ensureBuiltComponents();
+  appDir = fs.mkdtempSync(path.join(os.tmpdir(), 'zabi-g8-app-'));
+  fs.mkdirSync(path.join(appDir, 'node_modules'));
+  fs.mkdirSync(path.join(appDir, 'src'));
+  const tailwindDir = path.dirname(createRequire(import.meta.url).resolve('tailwindcss/package.json'));
+  fs.symlinkSync(projectRoot, path.join(appDir, 'node_modules', 'zabi-components'), 'dir');
+  fs.symlinkSync(tailwindDir, path.join(appDir, 'node_modules', 'tailwindcss'), 'dir');
+  // The app's own page: it names two tokens no component of the test uses.
+  fs.writeFileSync(
+    path.join(appDir, 'src', 'page.svelte'),
+    '<p style="color: var(--color-citron-50); background: var(--color-pine-300)">x</p>\n',
+  );
+  process.on('exit', () => fs.rmSync(appDir, { recursive: true, force: true }));
+  return appDir;
+}
+
+const TAILWIND = '@import "tailwindcss" source(none);';
+const CORE = ['@import "zabi-components/theme-core";', '@import "zabi-components/theme-dark-core";'];
+const ONLY = ['@import "zabi-components/theme-only";', '@import "zabi-components/theme-dark-only";'];
+const SCOPE = '@import "zabi-components/theme-scope";';
+const sourceImports = (names) => names.map((name) => `@import "zabi-components/source/${name}";`);
+const TEN = ['Button', 'Input', 'Text', 'Heading', 'Card', 'Modal', 'Select', 'Checkbox', 'Toast', 'Tabs'];
+
+const appBuilds = new Map();
+/** What the app's Tailwind build gives for these lines. `minify` is the production build. */
+async function appBuild(lines, { minify = false } = {}) {
+  const key = `${minify}\n${lines.join('\n')}`;
+  if (!appBuilds.has(key)) {
+    const { default: tailwindcss } = await import('@tailwindcss/postcss');
+    const app = appFolder();
+    const from = path.join(app, 'src', `app-${appBuilds.size}.css`);
+    const result = await postcss([tailwindcss({ base: app, optimize: minify })]).process(lines.join('\n'), { from });
+    appBuilds.set(key, result.css);
+  }
+  return appBuilds.get(key);
+}
+
+const gzipSize = (text) => zlib.gzipSync(Buffer.from(text), { level: 9 }).length;
+
+/** `.sm\:flex-row` -> `sm:flex-row`: the class as it is written in markup. */
+const unescapeClass = (name) => name.replace(/\\([0-9a-f]{1,6}) ?/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16))).replace(/\\(.)/g, '$1');
+
+/** The classes Tailwind generated: the first class of every selector in `@layer utilities`. */
+function generatedClasses(css) {
+  const names = new Set();
+  postcss.parse(css).walkRules((rule) => {
+    if (layerOf(rule) !== 'utilities') return;
+    for (let up = rule.parent; up; up = up.parent) if (up.type === 'rule') return; // nested: its parent has the class
+    for (const selector of rule.selectors) {
+      const match = /^\.((?:\\.|[^\s.:>+~,\[\]()#])+)/.exec(selector.trim());
+      if (match) names.add(unescapeClass(match[1]));
+    }
+  });
+  return names;
+}
+
+/** Every declaration with the selectors and at-rules around it, outside `@layer theme`. */
+function declarationKeys(css) {
+  const keys = new Set();
+  postcss.parse(css).walkDecls((decl) => {
+    const context = [];
+    for (let up = decl.parent; up && up.type !== 'root'; up = up.parent) {
+      context.unshift(up.type === 'rule' ? up.selector.replace(/\s+/g, ' ') : `@${up.name} ${up.params}`);
+    }
+    if (context[0] === '@layer theme') return;
+    keys.add(`${context.join(' | ')} { ${decl.prop}: ${decl.value.replace(/\s+/g, ' ')} }`);
+  });
+  return keys;
+}
+
+/** The theme variables Tailwind declared on `:root`. */
+function declaredTokens(css) {
+  const names = new Set();
+  postcss.parse(css).walkAtRules('layer', (layer) => {
+    if (layer.params === 'theme') layer.walkDecls((decl) => names.add(decl.prop));
+  });
+  return names;
+}
+
+/** Not the ones published without a value (`initial`): Tailwind declares nothing for those. */
+const themeTokens = () => {
+  const names = new Set();
+  postcss.parse(read('dist/zabi-components-theme-core.css')).walkAtRules('theme', (theme) =>
+    theme.walkDecls((decl) => decl.value.trim() !== 'initial' && names.add(decl.prop)),
+  );
+  return names;
+};
+
+test('G8: theme-core and theme-dark-core are the -only files without the @source line and the scope', () => {
+  const only = read('dist/zabi-components-theme-only.css');
+  const core = read('dist/zabi-components-theme-core.css');
+  const darkOnly = read('dist/zabi-components-theme-dark-only.css');
+  const darkCore = read('dist/zabi-components-theme-dark-core.css');
+  const scope = read('dist/zabi-components-theme-scope.css');
+
+  assert.ok(only.startsWith(`${SOURCE_LINE}\n\n`));
+  assert.ok(!core.includes('@source'), 'theme-core scans nothing');
+  for (const [file, css] of [['theme-core', core], ['theme-dark-core', darkCore]]) {
+    assert.ok(!css.includes('.zabi-theme-scope'), `${file} has no scope rules`);
+    assert.ok(!css.includes('@import'), `${file} does not import Tailwind`);
+  }
+  // Byte for byte: the -only file is the core file plus those two parts.
+  const body = core.slice(0, -1);
+  const lightScope = only.slice(`${SOURCE_LINE}\n\n`.length + body.length);
+  assert.equal(only, `${SOURCE_LINE}\n\n${body}${lightScope}`);
+  assert.ok(only.slice(`${SOURCE_LINE}\n\n`.length).startsWith(body));
+  assert.match(lightScope, /^\n\n\/\* \.zabi-theme-scope/);
+
+  // The dark files open with two comment lines; the second says what to import first.
+  const comment = (css) => css.split('\n').slice(0, 2).join('\n');
+  const afterComment = (css) => css.split('\n').slice(2).join('\n');
+  assert.match(comment(darkCore), /Import this file after zabi-components\/theme-core/);
+  assert.ok(afterComment(darkCore).startsWith('[data-theme="light"] {'));
+  const darkBody = afterComment(darkCore).slice(0, -1);
+  assert.ok(afterComment(darkOnly).startsWith(darkBody));
+  const darkScope = afterComment(darkOnly).slice(darkBody.length);
+  // And the scope file is the two halves that were cut, light first.
+  assert.equal(scope, `${lightScope.trimStart().trimEnd()}\n\n${darkScope.trimStart().trimEnd()}\n`);
+  assert.ok(scope.includes('.zabi-theme-scope[data-theme="light"]') && scope.includes(':where(.dark, [data-theme="dark"]) .zabi-theme-scope'));
+});
+
+test('G8: every component has a source file, and each names files that are in dist', () => {
+  ensureBuiltComponents();
+  const dir = path.join(projectRoot, 'dist/source');
+  const expected = [...componentNames, ...SOURCE_LAYERS, ...Object.keys(HELPER_SOURCES)].sort();
+  assert.deepEqual(fs.readdirSync(dir).map((name) => name.replace(/\.css$/, '')).sort(), expected);
+  // Every `.svelte` file of a layer is an exported component with a file, or an internal one without.
+  const internalNames = Object.keys(sources.internal);
+  for (const layer of SOURCE_LAYERS) {
+    for (const file of fs.readdirSync(path.join(projectRoot, 'src/components', layer))) {
+      if (!file.endsWith('.svelte')) continue;
+      const name = file.slice(0, -7);
+      assert.ok(componentNames.includes(name) !== internalNames.includes(name), `${layer}/${file} is neither exported nor internal, or both`);
+    }
+  }
+  // `source/<Name>` is a path an app writes: none for a file that is not exported.
+  assert.deepEqual(internalNames.sort(), [
+    'FieldMessages', 'ListItemLeading', 'MonthGrid', 'PropsTable', 'SelectionControl',
+    'TemporalField', 'TimeColumn', 'ToasterToast', 'TopNavbarSheetContent',
+  ]);
+  assert.ok(componentNames.length >= 118, 'the component list shrank');
+  for (const name of expected) {
+    const css = read(`dist/source/${name}.css`);
+    const root = postcss.parse(css);
+    root.walkComments((comment) => comment.remove());
+    // `@source` lines and nothing else: no rule, no import.
+    assert.ok(root.nodes.length > 0, `${name}: empty`);
+    for (const node of root.nodes) {
+      assert.equal(node.type === 'atrule' && node.name, 'source', `${name}: ${node.toString()}`);
+      const target = /^"(\.\.\/[^"*]+)"$/.exec(node.params)?.[1];
+      assert.ok(target, `${name}: ${node.params} is not one file`);
+      assert.ok(fs.existsSync(path.join(dir, target)), `${name}: ${target} is not in dist`);
+    }
+  }
+});
+
+test('G8: a source file follows imports: the component itself, what it draws, and what those import', () => {
+  const layerOfComponent = (name) => SOURCE_LAYERS.find((layer) => fs.existsSync(path.join(projectRoot, 'src/components', layer, `${name}.svelte`)));
+  for (const name of componentNames) {
+    const paths = sources.components[name];
+    assert.ok(paths.includes(`${layerOfComponent(name)}/${name}.svelte`), `${name} lists itself`);
+    for (const item of paths) {
+      const drawn = /^(?:atoms|molecules|organisms)\/(\w+)\.svelte$/.exec(item)?.[1];
+      if (!drawn || drawn === name) continue;
+      for (const inner of sources.components[drawn] ?? sources.internal[drawn]) assert.ok(paths.includes(inner), `${name} draws ${drawn} but does not list ${inner}`);
+    }
+  }
+  // The example in the docs: Modal draws a Card.
+  assert.ok(sources.components.Modal.includes('atoms/Card.svelte'));
+  // A type-only import is not followed, and no barrel is: either would list files that add nothing or everything.
+  for (const name of componentNames) {
+    assert.ok(!sources.components[name].some((item) => /(^|\/)index\.js$/.test(item)), `${name} lists a barrel`);
+  }
+  // Each layer is the union of its components.
+  for (const layer of SOURCE_LAYERS) {
+    const all = { ...sources.components, ...sources.internal };
+    const union = new Set(Object.keys(all).filter((name) => layerOfComponent(name) === layer).flatMap((name) => all[name]));
+    assert.deepEqual(sources.layers[layer], [...union].sort());
+  }
+});
+
+test('G8: an app that lists two components gets the classes of those two and no others', async () => {
+  const two = await appBuild([TAILWIND, ...CORE, ...sourceImports(['Heading', 'Text'])]);
+  const everything = await appBuild([TAILWIND, ...ONLY]);
+  const handWritten = read('dist/zabi-components-theme-core.css');
+  const scanned = [...new Set([...sources.components.Heading, ...sources.components.Text])].map((item) => read(`dist/${item}`)).join('\n');
+
+  const classes = generatedClasses(two);
+  assert.ok(classes.size > 20, `only ${classes.size} classes: the source files were not scanned`);
+  const strays = [...classes].filter((name) => !scanned.includes(name) && !handWritten.includes(`.${name.replace(/[:[\]/.%]/g, '\\$&')}`) && !handWritten.includes(`.${name}`));
+  assert.deepEqual(strays, [], 'classes no listed file names');
+
+  // What the full scan generates and this build does not: most of it.
+  const all = generatedClasses(everything);
+  for (const name of classes) assert.ok(all.has(name), `${name} is not in the theme-only build`);
+  assert.ok(classes.size < all.size / 4, `${classes.size} of ${all.size} classes`);
+  // Modal is not listed: the classes it needs beyond those of the two are not there. Listed, they are.
+  const withModal = generatedClasses(await appBuild([TAILWIND, ...CORE, ...sourceImports(['Heading', 'Text', 'Modal'])]));
+  const modalNeeds = [...withModal].filter((name) => !classes.has(name));
+  assert.ok(modalNeeds.length > 50, `Modal adds only ${modalNeeds.length} classes: the control is too weak`);
+  for (const name of classes) assert.ok(withModal.has(name), `${name} went away when Modal was added`);
+  for (const name of withModal) assert.ok(all.has(name), `${name} is not in the theme-only build`);
+
+  // The hand-written rules are there whatever is listed; the scope is not.
+  assert.match(two, /\.focus-ring\b/);
+  assert.ok(!two.includes('.zabi-theme-scope'));
+  assert.ok(two.includes('[data-theme="dark"]'), 'the dark tokens are there');
+});
+
+test('G8: the three layers, variant-utils and theme-scope give what theme-only and theme-dark-only give', async () => {
+  const lean = await appBuild([TAILWIND, ...CORE, SCOPE, ...sourceImports([...SOURCE_LAYERS, ...Object.keys(HELPER_SOURCES)])]);
+  const full = await appBuild([TAILWIND, ...ONLY]);
+  const [leanKeys, fullKeys] = [declarationKeys(lean), declarationKeys(full)];
+  assert.ok(fullKeys.size > 3000, 'the check compared nothing');
+  assert.deepEqual([...fullKeys].filter((key) => !leanKeys.has(key)), [], 'in the theme-only build and not in this one');
+  assert.deepEqual([...leanKeys].filter((key) => !fullKeys.has(key)), [], 'in this build and not in the theme-only one');
+  // The scope comes after the dark tokens, light half first, as in `css` and `colors`.
+  const order = ['[data-theme="dark"] {', '.zabi-theme-scope,', ':where(.dark, [data-theme="dark"]) .zabi-theme-scope'].map((text) => lean.indexOf(text));
+  assert.ok(order.every((at) => at > 0) && order[0] < order[1] && order[1] < order[2], `order ${order}`);
+});
+
+test('G8: Tailwind declares the tokens something uses; theme(static) declares them all', async () => {
+  const tokens = themeTokens();
+  const two = declaredTokens(await appBuild([TAILWIND, ...CORE, ...sourceImports(['Heading', 'Text'])]));
+  assert.ok(two.has('--color-headline') && two.has('--color-action-primary'));
+  assert.ok(!two.has('--color-citron-50') && !two.has('--color-pine-300'), 'a token nothing names is left out');
+  // The app's own page names them: scanned, they are declared.
+  const withPage = declaredTokens(await appBuild([TAILWIND, '@source "./page.svelte";', ...CORE, ...sourceImports(['Heading', 'Text'])]));
+  assert.ok(withPage.has('--color-citron-50') && withPage.has('--color-pine-300'));
+  // The scan of the whole package finds a use for every token of theme-only.
+  const full = declaredTokens(await appBuild([TAILWIND, ...ONLY]));
+  assert.deepEqual([...tokens].filter((name) => !full.has(name)), [], 'the docs say theme-only declares every token that has a value');
+  assert.ok([...tokens].filter((name) => !full.has(name)).length < [...tokens].filter((name) => !two.has(name)).length);
+  // theme(static): every token of the @theme block.
+  const fixed = declaredTokens(
+    await appBuild([TAILWIND, '@import "zabi-components/theme-core" theme(static);', CORE[1], ...sourceImports(['Heading', 'Text'])]),
+  );
+  assert.deepEqual([...tokens].filter((name) => !fixed.has(name)), []);
+});
+
+test('data-touch-targets: every pointer-coarse class has a second branch with the same declarations, in each way to import the theme', async () => {
+  const SETTING = /:where\(\[data-touch-targets="?always"?\], ?\[data-touch-targets="?always"?\] \*\)/;
+  const builds = {
+    'theme-only': await appBuild([TAILWIND, ...ONLY]),
+    'theme-core with Button and Toggle': await appBuild([TAILWIND, ...CORE, ...sourceImports(['Button', 'Toggle'])]),
+    css: read('dist/zabi-components.css'),
+  };
+  const body = (node) => node.nodes.map((child) => child.toString().replace(/\s+/g, ' ')).join(';');
+  for (const [name, css] of Object.entries(builds)) {
+    let compared = 0;
+    postcss.parse(css).walkRules((rule) => {
+      if (!/^\.pointer-coarse\\:/.test(rule.selector)) return;
+      const coarse = rule.nodes.filter((node) => node.type === 'atrule' && node.params === '(pointer: coarse)');
+      const always = rule.nodes.filter((node) => node.type === 'rule' && SETTING.test(node.selector));
+      assert.equal(coarse.length, 1, `${name}: ${rule.selector}`);
+      assert.equal(always.length, 1, `${name}: ${rule.selector}`);
+      assert.equal(body(always[0]), body(coarse[0]), `${name}: ${rule.selector}`);
+      compared += 1;
+    });
+    assert.ok(compared >= 10, `${name}: only ${compared} classes compared`);
+  }
+});
+
+test('data-required-marks: the rules are in each way to import the theme, stronger than the class that draws the asterisk', async () => {
+  const builds = {
+    'theme-only': await appBuild([TAILWIND, ...ONLY]),
+    'theme-core with Input and FormField': await appBuild([TAILWIND, ...CORE, ...sourceImports(['Input', 'FormField'])]),
+    css: read('dist/zabi-components.css'),
+  };
+  for (const [name, css] of Object.entries(builds)) {
+    const found = [];
+    postcss.parse(css).walkRules((rule) => {
+      if (!/data-required-marks/.test(rule.selector)) return;
+      assert.equal(rule.parent.type === 'atrule' && rule.parent.params, 'utilities', `${name}: ${rule.selector}`);
+      found.push(`${rule.selector.startsWith('.after\\:text-error.after\\:content-') ? 'label' : 'FormField'} ${rule.nodes.map(String).join(';')}`);
+    });
+    // Two classes against the utility's one, so the order in the layer does not decide.
+    assert.deepEqual(found, ['label content: none', 'FormField display: none'], name);
+  }
+});
+
+test('data-touch-targets: an app\'s not-pointer-coarse: classes compile as they do without the theme, in the same place', async () => {
+  const classes = '@source inline("not-pointer-coarse:p-2 sm:p-3 hover:not-pointer-coarse:p-5 sm:not-pointer-coarse:p-6");';
+  // Without `&:not(*)`, which matches nothing: Tailwind's negation of the wrapper around the two branches.
+  const rules = (css) => {
+    const found = [];
+    postcss.parse(css).walkRules((rule) => {
+      if (!/^\.(not-pointer|sm\\:p-3$|hover\\:not-|sm\\:not-)/.test(rule.selector)) return;
+      rule.walkRules('&:not(*)', (dead) => void dead.remove());
+      found.push(rule.toString().replace(/\s+/g, ' ').replace(/, 0\.25rem/g, ''));
+    });
+    return found;
+  };
+  const plain = rules(await appBuild([TAILWIND, classes]));
+  assert.equal(plain.length, 4);
+  assert.deepEqual(rules(await appBuild([TAILWIND, ...CORE, classes])), plain);
+});
+
+/**
+ * The sizes in docs/theme-imports.md, "What it saves": each row is built here,
+ * minified as a production build is, and has to be within 5% of the figure
+ * printed (a Tailwind patch release moves them a little).
+ */
+test('G8: the sizes in docs/theme-imports.md are the sizes of these builds', async () => {
+  const doc = fs.readFileSync(path.join(projectRoot, 'docs/theme-imports.md'), 'utf8');
+  const rows = {
+    '`theme-only` and `theme-dark-only`': [TAILWIND, ...ONLY],
+    '`theme-core` and `theme-dark-core`, no component': [TAILWIND, ...CORE],
+    'the same with Heading and Text': [TAILWIND, ...CORE, ...sourceImports(['Heading', 'Text'])],
+    'the same with 10 components': [TAILWIND, ...CORE, ...sourceImports(TEN)],
+    'the same with `source/atoms`': [TAILWIND, ...CORE, ...sourceImports(['atoms'])],
+    'the same with the three layers': [TAILWIND, ...CORE, ...sourceImports(SOURCE_LAYERS)],
+    'the same with the three layers and `theme-scope`': [TAILWIND, ...CORE, SCOPE, ...sourceImports(SOURCE_LAYERS)],
+  };
+  const near = (actual, printedKb, what) =>
+    assert.ok(Math.abs(actual / 1000 - printedKb) <= printedKb * 0.05, `${what}: the docs say ${printedKb} kB, the build is ${(actual / 1000).toFixed(1)} kB`);
+  const measured = {};
+  for (const [label, lines] of Object.entries(rows)) {
+    const row = new RegExp(`^\\| ${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\| ([\\d.]+) kB \\| ([\\d.]+) kB \\|$`, 'm').exec(doc);
+    assert.ok(row, `docs/theme-imports.md has no row "${label}"`);
+    const css = await appBuild(lines, { minify: true });
+    measured[label] = [css.length, gzipSize(css)];
+    near(css.length, Number(row[1]), `${label}, raw`);
+    near(gzipSize(css), Number(row[2]), `${label}, gzip`);
+  }
+  assert.ok(doc.includes(`The 10 components are ${TEN.slice(0, -1).join(', ')} and ${TEN.at(-1)}.`));
+  const size = (label) => measured[label];
+  const [fullRaw, fullGzip] = size('`theme-only` and `theme-dark-only`');
+  // The claim itself, not only the figures: two components under half, ten under two thirds, gzipped.
+  assert.ok(size('the same with Heading and Text')[1] < fullGzip * 0.5);
+  assert.ok(size('the same with 10 components')[1] < fullGzip * 0.67);
+  assert.ok(size('the same with 10 components')[0] < fullRaw * 0.55);
+
+  // "theme-scope costs 80 kB, 4 kB gzipped."
+  assert.match(doc, /`theme-scope` costs 80 kB, 4 kB gzipped\./);
+  const scoped = await appBuild([TAILWIND, ...CORE, SCOPE], { minify: true });
+  const [baseRaw, baseGzip] = size('`theme-core` and `theme-dark-core`, no component');
+  near(scoped.length - baseRaw, 80, 'theme-scope, raw');
+  assert.ok(Math.abs((gzipSize(scoped) - baseGzip) / 1000 - 4) < 0.5);
+
+  // "That adds about 6 kB (0.8 kB gzipped) to the build with Heading and Text."
+  assert.match(doc, /That adds about 6 kB \(0\.8 kB gzipped\) to the build with Heading and Text\./);
+  const fixed = await appBuild([TAILWIND, '@import "zabi-components/theme-core" theme(static);', CORE[1], ...sourceImports(['Heading', 'Text'])], { minify: true });
+  const [twoRaw, twoGzip] = size('the same with Heading and Text');
+  assert.ok(Math.abs((fixed.length - twoRaw) / 1000 - 6) < 1, `theme(static) adds ${fixed.length - twoRaw} bytes`);
+  assert.ok(Math.abs((gzipSize(fixed) - twoGzip) / 1000 - 0.8) < 0.3, `theme(static) adds ${gzipSize(fixed) - twoGzip} bytes gzipped`);
+
+  // "Against zabi-components/css (397.7 kB, 44.9 kB gzipped), the file for the 10 components above is 158.0 kB, 22.6 kB gzipped."
+  const sentence = /Against `zabi-components\/css` \(([\d.]+) kB, ([\d.]+) kB gzipped\), the file for the 10 components above is ([\d.]+) kB, ([\d.]+) kB gzipped\./.exec(doc);
+  assert.ok(sentence, 'the sentence on zabi-components/css is gone');
+  const prebuilt = read('dist/zabi-components.css');
+  near(prebuilt.length, Number(sentence[1]), 'zabi-components/css, raw');
+  near(gzipSize(prebuilt), Number(sentence[2]), 'zabi-components/css, gzip');
+  near(size('the same with 10 components')[0], Number(sentence[3]), 'ten components, raw');
+  near(size('the same with 10 components')[1], Number(sentence[4]), 'ten components, gzip');
+});
+
+/* ------------------------------------------------------------------
+ * What Tailwind reads for dist/zabi-components.css (scripts/css-scan-folders.js).
+ * ------------------------------------------------------------------ */
+
+test('every top-level folder is either scanned for dist/zabi-components.css or named as left out', async () => {
+  const { UNSCANNED_FOLDERS, SCANNED_FOLDERS } = await import('../scripts/css-scan-folders.js');
+  const listed = spawnSync('git', ['ls-tree', '-d', '--name-only', 'HEAD'], { cwd: projectRoot, encoding: 'utf8' });
+  // Outside a git checkout there is no list of tracked folders to hold the two lists to.
+  const tracked = listed.status === 0 ? listed.stdout.split('\n').filter(Boolean) : [...UNSCANNED_FOLDERS, ...SCANNED_FOLDERS];
+  const known = new Set([...UNSCANNED_FOLDERS, ...SCANNED_FOLDERS]);
+  assert.deepEqual(
+    tracked.filter((folder) => !known.has(folder)),
+    [],
+    'a new top-level folder: add it to UNSCANNED_FOLDERS in scripts/css-scan-folders.js unless it is library or site source',
+  );
+  assert.deepEqual(UNSCANNED_FOLDERS.filter((folder) => SCANNED_FOLDERS.includes(folder)), []);
+  for (const folder of UNSCANNED_FOLDERS) {
+    assert.ok(fs.existsSync(path.join(projectRoot, folder)), `${folder} is left out of the scan and does not exist: remove it from the list`);
+  }
+});
+
+test('a class that only the example app uses is not in dist/zabi-components.css', async () => {
+  const { SCANNED_FOLDERS } = await import('../scripts/css-scan-folders.js');
+  // The marker is read from the example and never written here: Tailwind scans this folder,
+  // and a class spelled out in this file would be in the built CSS because of it.
+  const layout = read('examples/form-validation/src/routes/+layout.svelte');
+  const marker = /<main class="([^"]*)"/.exec(layout)?.[1].split(/\s+/).find((name) => name.startsWith('max-w-['));
+  assert.ok(marker, 'the <main> of the example layout has an arbitrary max-w class, which is the marker of this test');
+
+  const holds = (directory) =>
+    fs.readdirSync(directory, { withFileTypes: true }).some((entry) => {
+      if (entry.name === 'node_modules' || entry.name === '.svelte-kit') return false;
+      const full = path.join(directory, entry.name);
+      if (entry.isDirectory()) return holds(full);
+      return entry.isFile() && fs.statSync(full).size < 2_000_000 && fs.readFileSync(full, 'utf8').includes(marker);
+    });
+  const rootFiles = fs.readdirSync(projectRoot, { withFileTypes: true }).filter((entry) => entry.isFile());
+  const elsewhere = [
+    ...SCANNED_FOLDERS.filter((folder) => fs.existsSync(path.join(projectRoot, folder)) && holds(path.join(projectRoot, folder))),
+    ...rootFiles.filter((entry) => fs.readFileSync(path.join(projectRoot, entry.name), 'utf8').includes(marker)).map((entry) => entry.name),
+  ];
+  assert.deepEqual(elsewhere, [], `${marker} has to be used in examples/ only for this test to say anything`);
+
+  const width = /\[(.+)\]/.exec(marker)[1];
+  const built = read('dist/zabi-components.css');
+  assert.ok(!built.includes(`max-width: ${width}`) && !built.includes(`max-width:${width}`), `dist/zabi-components.css has a rule for ${marker}, a class of examples/`);
+  // The check can fail: a class of the scanned folders that is written the same way is in the file.
+  assert.match(built, /\.max-w-\\\[[^{]*\{\s*max-width:/);
 });

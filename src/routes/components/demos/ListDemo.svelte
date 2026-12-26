@@ -1,8 +1,12 @@
 <script lang="ts">
     import Bell from "@lucide/svelte/icons/bell";
     import CreditCard from "@lucide/svelte/icons/credit-card";
+    import ReceiptText from "@lucide/svelte/icons/receipt-text";
     import Shield from "@lucide/svelte/icons/shield";
+    import Trash2 from "@lucide/svelte/icons/trash-2";
     import Badge from "../../../components/atoms/Badge.svelte";
+    import IconButton from "../../../components/atoms/IconButton.svelte";
+    import Toggle from "../../../components/atoms/Toggle.svelte";
     import List from "../../../components/atoms/List.svelte";
     import { ListItem } from "../../../components/atoms/index.js";
     import type { ListItemData } from "../../../components/atoms/ListItem.svelte";
@@ -11,6 +15,21 @@
     let { exampleIndex }: DemoRendererProps = $props();
 
     let opened = $state("nothing yet");
+
+    const posts = [
+        { id: "rent", label: "Rent", description: "Due on the 1st", href: "/components/List", amount: "9 500 kr" },
+        { id: "power", label: "Electricity", description: "Due on the 15th", href: "/components/List", amount: "640 kr" },
+    ];
+    let paysWith = $state("nothing yet");
+    const payItems: ListItemData[] = [
+        { id: "card", label: "Card", description: "Visa ending in 4242", icon: CreditCard },
+        { id: "invoice", label: "Invoice", description: "From the second order", icon: ReceiptText, unavailable: true },
+    ];
+    let paid = $state<string[]>(["rent"]);
+    let removed = $state("nothing yet");
+    function togglePaid(id: string) {
+        paid = paid.includes(id) ? paid.filter((item) => item !== id) : [...paid, id];
+    }
 
     const basicItems: ListItemData[] = [
         { id: "notifications", label: "Notifications" },
@@ -129,12 +148,48 @@
         </div>
     </div>
 {:else if exampleIndex === 3}
-    <div class="w-full">
-        <div class="list-group">
-            <List items={accountItems} aria-label="Account settings" />
-        </div>
+    <!-- A row that opens something, with two controls of its own beside it.
+    They are next to the row's link, not inside it: a control inside a link
+    or a button is not valid, and a press on it would also open the row. -->
+    <div class="w-full space-y-2">
+        <ul class="list-group" role="list" aria-label="Budget posts">
+            {#each posts as post (post.id)}
+                <li>
+                    <ListItem item={post}>
+                        {#snippet trailing()}
+                            <span class="text-sm font-medium tabular-nums text-headline">{post.amount}</span>
+                        {/snippet}
+                        {#snippet actions()}
+                            <Toggle
+                                checked={paid.includes(post.id)}
+                                onchange={() => togglePaid(post.id)}
+                                aria-label={`${post.label} paid`}
+                            />
+                            <IconButton
+                                label={`Remove ${post.label}`}
+                                variant="ghost"
+                                size="sm"
+                                onclick={() => (removed = post.label)}
+                            >
+                                <Trash2 size={16} aria-hidden="true" />
+                            </IconButton>
+                        {/snippet}
+                    </ListItem>
+                </li>
+            {/each}
+        </ul>
+        <p class="text-sm text-description">
+            Paid: <span data-testid="list-demo-paid">{paid.length}</span> of {posts.length}. Last removed:
+            <span data-testid="list-demo-removed">{removed}</span>
+        </p>
     </div>
 {:else if exampleIndex === 4}
+    <div class="w-full">
+        <div class="list-group">
+            <List items={selectedChromeItems} selectedId="security" aria-label="Settings sections" />
+        </div>
+    </div>
+{:else if exampleIndex === 5}
     <ul class="list-group" role="list" aria-label="Plans">
         <li>
             <ListItem item={planItem}>
@@ -144,7 +199,7 @@
             </ListItem>
         </li>
     </ul>
-{:else if exampleIndex === 5}
+{:else if exampleIndex === 6}
     <ul class="list-group" role="list" aria-label="Recent invoices">
         <li>
             <ListItem item={invoiceItem}>
@@ -156,15 +211,30 @@
             </ListItem>
         </li>
     </ul>
-{:else if exampleIndex === 6}
-    <div class="w-full">
+{:else if exampleIndex === 7}
+    <div class="w-full space-y-3">
+        <p class="text-body">What we know about you, and who can see it.</p>
+        <List items={accountItems} flush aria-label="Account settings, flush" />
+    </div>
+{:else if exampleIndex === 8}
+    <ul class="list-group" role="list" aria-label="Messages">
+      <li>
+        <ListItem item={{ id: "mira", label: "Mira", href: "#mira" }}>
+          {#snippet labelContent()}
+            <bdi translate="no">Mira</bdi> <span class="font-normal text-description">sent a photo</span>
+          {/snippet}
+          {#snippet descriptionContent()}
+            <strong class="font-semibold text-headline">New</strong> · <time datetime="2026-12-24T18:05">24 December</time>
+          {/snippet}
+        </ListItem>
+      </li>
+    </ul>
+{:else if exampleIndex === 9}
+    <div class="w-full space-y-2" data-testid="list-demo-unavailable">
         <div class="list-group">
-            <List
-                items={selectedChromeItems}
-                selectedId="security"
-                aria-label="Settings sections"
-            />
+            <List items={payItems} aria-label="Ways to pay" onclick={(item) => (paysWith = item.label)} />
         </div>
+        <p class="text-sm text-description">Pays with: {paysWith}</p>
     </div>
 {:else}
     <div class="w-full">

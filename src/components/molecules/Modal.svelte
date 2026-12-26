@@ -1,12 +1,15 @@
 <script lang="ts">
-    import { createOpenAlias } from "../util/open-alias.js";
+    import { withoutRemovedProps } from "../util/removed-props.js";
+    import { createCloseGate } from "../util/before-close.js";
     import { topLayerOverlay } from "../util/float.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
-    import type { Snippet } from 'svelte';
+    import { onMount, untrack, type Snippet } from 'svelte';
     import type { HTMLAttributes } from 'svelte/elements';
     import {
+        isOpenOverlay,
         saveFocus,
-        returnFocus,
+        restoreFocus,
+        type ReturnFocusTarget,
         focusFirstElement,
         joinOverlayStack,
         recoverStrayFocus,
@@ -22,6 +25,12 @@
     import { TOUCH_HIT_AREA } from '../util/touch-target.js';
     import { generateId } from "../util/ssr-safe.js";
     import { portal as portalTo } from "../util/portal.js";
+    import {
+        modalOpensAsSheet,
+        type ModalCloseReason,
+        type ModalPresentation,
+    } from "../util/modal.js";
+    import BottomSheet from './BottomSheet.svelte';
     import Card from '../atoms/Card.svelte';
     import CardHeader from '../atoms/CardHeader.svelte';
     import CardContent from '../atoms/CardContent.svelte';
@@ -37,7 +46,6 @@
         textIsEnlarged,
     } from "../util/overlay-chrome.js";
     type Size = 'sm' | 'md' | 'lg';
-    type CloseReason = 'escape' | 'backdrop' | 'close-button';
 
     /**
      * Anything else is an attribute of the dialog panel (`aria-describedby`,
@@ -47,10 +55,11 @@
         HTMLAttributes<HTMLDivElement>,
         'class' | 'title' | 'role' | 'onclick' | 'onkeydown' | 'onclose' | 'children'
     > & {
-        /** Whether it is open. Bindable. The name going forward; wins if `isOpen` is given too. */
+        /**
+         * Whether it is open. Bindable. The browser's Back leaves the page
+         * with the modal open; `createBackToClose` makes it close the modal.
+         */
         open?: boolean;
-        /** @deprecated Use `open`. Still bindable, and removed in the next major. */
-        isOpen?: boolean;
         title?: string;
         /**
          * Drawn in place of the title text, for markup of your own: a
@@ -76,18 +85,34 @@
          */
         initialFocus?: string;
         /**
-         * Render the overlay in `document.body` instead of in place, so an
-         * ancestor with a transform, filter or clipped overflow cannot trap it.
-         * The theme class belongs on `<html>` or `<body>`; set lower, it does
-         * not reach a portalled modal.
+         * Where focus goes when it closes, instead of back to what opened it:
+         * an element, a CSS selector, or a function returning either, called
+         * as it closes, once the page has been updated (so a row that was
+         * added can be found). `false` leaves focus alone, for you to place.
+         * A target that is missing, hidden, disabled or inert falls back to
+         * the opener, then to the nearest ancestor of it that can hold focus.
+         */
+        returnFocus?: ReturnFocusTarget;
+        /**
+         * Render the overlay in `document.body`, so an ancestor with a
+         * transform, filter or clipped overflow cannot trap it; pass `false`
+         * to render in place. On by default from 10.0, as on Drawer,
+         * BottomSheet and PhotoViewer. The theme class belongs on `<html>` or
+         * `<body>`; set lower, it does not reach a portalled modal.
          */
         portal?: boolean;
         /**
          * When false, Escape, a backdrop click and the close button do not
          * close the modal (a pending confirm, say). Focus stays trapped, and
-         * setting `isOpen` yourself still closes it.
+         * setting `open` yourself still closes it.
          */
         dismissible?: boolean;
+        /**
+         * In a sheet (`presentation`): when false, a swipe down does not close
+         * it, as on BottomSheet. Escape, the backdrop and the close button
+         * still do. A dialog has no swipe. On by default.
+         */
+        swipeToClose?: boolean;
         /**
          * Fills the screen instead of floating over it: for a long form on a
          * phone. `true` at every width; `"mobile"` below 768px only, with the
@@ -97,14 +122,39 @@
          * dialog: focus, Escape, `dismissible`, `portal`.
          */
         fullScreen?: boolean | 'mobile';
-        /** Fired when the modal closes itself, with what the user did. */
-        onclose?: (detail: { reason: CloseReason }) => void;
         /**
-         * @deprecated for close reporting: use `onclose`. Still called with the
-         * event on Escape, a backdrop click and the close button.
+         * How it is shown. `dialog` (the default): the dialog. `sheet`: in a
+         * BottomSheet, as tall as its content, with the grip, the swipe down
+         * to close (when `dismissible`), the safe areas and the keyboard
+         * handling of one. `auto`: a sheet on a phone (a touch screen narrower
+         * than 640px), the dialog everywhere else; the rule Select uses.
+         * Decided each time it opens and kept while it is open, so turning
+         * the phone or resizing the window does not swap one for the other.
+         * On the server `auto` is the dialog, and a modal that was open in
+         * the markup of the server stays one until it is closed. In a sheet,
+         * `size` does nothing, `fullScreen` makes the sheet full height, and
+         * `onclose` may report `swipe`. `portal` is the same prop, with
+         * the same default, in both.
          */
-        onclick?: (event: Event) => void;
-        onkeydown?: (event: Event) => void;
+        presentation?: ModalPresentation;
+        /**
+         * Asked before the modal closes itself, with what the user did. Return
+         * `false` to keep it open, or a promise that resolves to `false`: ask
+         * "Leave without saving?" and answer when the user has. Anything else,
+         * nothing at all included, closes it. While a promise is pending the
+         * modal stays open and other ways to close it do nothing; one that
+         * rejects, or a handler that throws, keeps it open and is reported.
+         * Not asked with `dismissible={false}`, which closes nothing, or when
+         * you set `open` yourself: a Cancel button of your own does its own asking.
+         */
+        onbeforeclose?: (detail: { reason: ModalCloseReason }) => unknown;
+        /** Fired when the modal closes itself, with what the user did. */
+        onclose?: (detail: { reason: ModalCloseReason }) => void;
+        /**
+         * Hears every keydown in the modal, after the modal has handled
+         * Escape. The Tab cycle is kept either way.
+         */
+        onkeydown?: (event: KeyboardEvent) => void;
         /** On the `role="dialog"` panel (testing, analytics). */
         "data-testid"?: string;
         /** Extra classes for the dialog panel. */
@@ -114,8 +164,7 @@
     };
 
     let {
-        isOpen: isOpenProp = $bindable<Exclude<Props["isOpen"], undefined>>(),
-        open: openProp = $bindable<Exclude<Props["open"], undefined>>(),
+        open = $bindable<Exclude<Props["open"], undefined>>(),
         title = '',
         titleContent,
         description = '',
@@ -124,18 +173,26 @@
         showClose = true,
         closeLabel: closeLabelGiven,
         initialFocus,
-        portal = false,
+        returnFocus: returnFocusTo,
+        portal = true,
         dismissible = true,
+        swipeToClose = true,
         fullScreen = false,
+        presentation = 'dialog',
         class: className = "",
+        onbeforeclose,
         onclose,
-        onclick,
         onkeydown,
         "data-testid": dataTestId = undefined,
         children,
         footer,
         ...restProps
     }: Props = $props();
+
+    // Without the names 10.0 removed. `onclick` reported a close until then;
+    // it is kept off the panel, where a callback written for the close would
+    // run on every click inside the dialog.
+    const panelProps = $derived(withoutRemovedProps("Modal", restProps));
 
     /** Words many components share: a `ZabiStringsProvider` above this one may give them; else English. */
     const common = zabiCommonStrings();
@@ -146,26 +203,73 @@
     // while it hydrates never becomes interactive. The default is applied
     // here instead: at once, for the server and the first render, and again
     // whenever a parent hands back `undefined`.
-    // `open` and `isOpen` are one switch, and the state is kept here: see util/open-alias.ts.
-    const openAlias = createOpenAlias();
-    // svelte-ignore state_referenced_locally
-    let isOpen = $state(openAlias.start(openProp, isOpenProp));
-    const syncOpen = () => {
-        const value = openAlias.next(openProp, isOpenProp, isOpen);
-        if (isOpen !== value) isOpen = value;
-        if (isOpenProp !== value) isOpenProp = value;
-        if (openProp !== value) openProp = value;
-    };
-    /** A change the component makes itself reaches a bound variable of the parent at once. */
-    const setOpen = (value: boolean) => {
-        isOpen = value;
-        syncOpen();
-    };
     const applyDefaults = () => {
-        syncOpen();
+        if (open === undefined) open = false;
     };
     applyDefaults();
     $effect.pre(applyDefaults);
+
+    /**
+     * Whether this opening is in a sheet. Decided as `open` turns true and
+     * kept until it closes: a resize across the breakpoint changes nothing
+     * under the hands of the user, and focus stays where it is.
+     *
+     * The first render is the exception. The server cannot know the screen,
+     * and the browser has to render what the server sent, so `auto` is the
+     * dialog there and only `sheet` is a sheet.
+     */
+    let asSheet = $state(false);
+    let presentationChosen = false;
+    /**
+     * The dialog panels of Modals in the document before this component
+     * rendered, when it starts open as `auto`: a panel found among them came
+     * from the server.
+     */
+    let renderedBefore: Set<Element> | null = null;
+    function choosePresentation(firstRender: boolean) {
+        if (!open) {
+            presentationChosen = false;
+            return;
+        }
+        if (presentationChosen) return;
+        presentationChosen = true;
+        if (!firstRender) {
+            asSheet = modalOpensAsSheet(presentation);
+            return;
+        }
+        asSheet = presentation === 'sheet';
+        if (presentation === 'auto' && typeof document !== 'undefined') {
+            // A page that is being hydrated has the dialog the server sent
+            // for this modal in it, and it is not on the stack of open
+            // overlays yet. With no such dialog in the document there is no
+            // server markup to match: this is a mount in the browser, and
+            // `auto` is decided now, so the content mounts once. Only the
+            // panels of Modals are looked at (the server renders the marker
+            // too): a dialog of the app, or another component with the
+            // dialog role, is never the markup of this modal.
+            const panels = Array.from(document.querySelectorAll('[data-zabi-modal]'));
+            if (panels.every(isOpenOverlay)) asSheet = modalOpensAsSheet(presentation);
+            else renderedBefore = new Set(panels);
+        }
+    }
+    choosePresentation(true);
+    $effect.pre(() => {
+        void open;
+        untrack(() => choosePresentation(false));
+    });
+    // Only when the first render could not tell (the dialog panel of a
+    // Modal that is not an open overlay was in the document: server markup).
+    // Mounted open in the browser after all, `auto` is looked up now,
+    // before anything is painted; the content is rendered a second time.
+    // Hydrated, the panel is the one the server sent, and it stays a dialog:
+    // swapping it would be a flash for the visitor who is reading it.
+    onMount(() => {
+        const before = renderedBefore;
+        renderedBefore = null;
+        if (!before || !open || asSheet) return;
+        if (modalContainer && before.has(modalContainer)) return;
+        if (modalOpensAsSheet(presentation)) asSheet = true;
+    });
 
     const modalTitleId = generateId('modal-title');
     const hasTitle = $derived(!!title || !!titleContent);
@@ -215,19 +319,19 @@
         },
         content: {
             all: 'flex min-h-[120px] flex-col',
-            mobile: 'max-md:flex max-md:min-h-[120px] max-md:flex-col',
+            mobile: 'flex flex-col max-md:min-h-[120px] md:min-h-0',
         },
-        /** From `md` up, `mobile` restates the padding of the usual dialog. */
+        /** From `md` up, `mobile` restates the padding of the usual dialog, whose content scrolls as well. */
         scroller: {
             all: 'min-h-0 flex-1 overflow-y-auto overscroll-contain pr-[max(24px,env(safe-area-inset-right,0px))] pl-[max(24px,env(safe-area-inset-left,0px))]',
-            mobile: 'max-md:min-h-0 max-md:flex-1 max-md:overflow-y-auto max-md:overscroll-contain max-md:pr-[max(24px,env(safe-area-inset-right,0px))] max-md:pl-[max(24px,env(safe-area-inset-left,0px))] md:px-[24px]',
+            mobile: 'min-h-0 flex-1 overflow-y-auto overscroll-contain max-md:pr-[max(24px,env(safe-area-inset-right,0px))] max-md:pl-[max(24px,env(safe-area-inset-left,0px))] md:px-[24px]',
         },
-        scrollerBelowHeader: { all: 'pt-[16px]', mobile: 'max-md:pt-[16px]' },
+        scrollerBelowHeader: { all: 'pt-[16px]', mobile: 'max-md:pt-[16px] md:-mt-[4px] md:pt-[4px]' },
         scrollerAtTop: {
             all: 'pt-[max(24px,calc(env(safe-area-inset-top,0px)_+_8px))]',
             mobile: 'max-md:pt-[max(24px,calc(env(safe-area-inset-top,0px)_+_8px))] md:pt-[24px]',
         },
-        scrollerAboveFooter: { all: 'pb-[16px]', mobile: 'max-md:pb-[16px]' },
+        scrollerAboveFooter: { all: 'pb-[16px]', mobile: 'max-md:pb-[16px] md:-mb-[4px] md:pb-[4px]' },
         scrollerAtBottom: {
             all: 'pb-[max(24px,calc(env(safe-area-inset-bottom,0px)_+_8px))]',
             mobile: 'max-md:pb-[max(24px,calc(env(safe-area-inset-bottom,0px)_+_8px))] md:pb-[24px]',
@@ -245,11 +349,11 @@
         fullScreenMode ? FULL_SCREEN[part][fullScreenMode] : '';
 
     /**
-     * The scrolling content of a full-screen modal. With nothing in it that
-     * takes focus (a long text), the keyboard could not scroll it, so it is a
-     * Tab stop itself for as long as that is true.
+     * The content, which scrolls when it is longer than there is room for.
+     * With nothing in it that takes focus (a long text), the keyboard could
+     * not scroll it, so it is a Tab stop itself for as long as that is true.
      */
-    let scroller = $state<HTMLDivElement>();
+    let scroller = $state<HTMLElement>();
     let scrollerNeedsFocus = $state(false);
 
     /**
@@ -258,35 +362,49 @@
      */
     let enlargedText = $state(false);
     $effect(() => {
-        if (isOpen) enlargedText = textIsEnlarged();
+        if (open) enlargedText = textIsEnlarged();
     });
 
     $effect(() => {
         const box = scroller;
-        if (!isOpen || !box) {
+        if (!open || !box) {
             scrollerNeedsFocus = false;
             return;
         }
         return watchScrollerNeedsFocus(box, (needsFocus) => (scrollerNeedsFocus = needsFocus));
     });
 
-    function closeModal(reason: CloseReason, event?: Event) {
+    const gate = createCloseGate();
+
+    /** A way out the user took. The app is asked first, when it wants to be. */
+    function closeModal(reason: ModalCloseReason) {
         if (!dismissible) return;
-        setOpen(false);
-        if (focusActive) {
+        gate.request({
+            handler: onbeforeclose,
+            detail: { reason },
+            panel: modalContainer,
+            isOpen: () => !!open,
+            close: () => finishClose(reason),
+        });
+    }
+
+    function finishClose(reason: ModalCloseReason) {
+        open = false;
+        // With `returnFocus`, focus moves as the panel leaves (the effect
+        // below), once the page has been updated: what the close handler
+        // adds is there to be found.
+        if (focusActive && returnFocusTo === undefined) {
             focusActive = false;
-            returnFocus();
-        }
-        if (onclick && event) {
-            onclick(event);
+            restoreFocus(undefined, modalContainer);
         }
         onclose?.({ reason });
     }
 
     $effect(() => {
         const container = modalContainer;
-        if (isOpen && container) {
-            saveFocus();
+        // In a sheet, the BottomSheet does all of this.
+        if (open && container && !asSheet) {
+            saveFocus(container);
             focusActive = true;
             const unlockScroll = lockBodyScroll();
             const overlay = joinOverlayStack(container);
@@ -298,13 +416,13 @@
                 const active = document.activeElement;
                 const inside = !!active && active !== container && container.contains(active);
                 if (inside && !(initialFocus && container.querySelector(initialFocus))) return;
-                focusFirstElement(container, initialFocus);
+                focusFirstElement(container, initialFocus, fullScreenMode ? undefined : scroller);
             }, 0);
             // Focus can leave the dialog without a Tab (a confirm that starts
             // loading disables the focused button); the topmost dialog takes
             // Tab and Escape back from `<body>`.
             const stopRecovery = recoverStrayFocus(container, {
-                onEscape: (event) => closeModal('escape', event),
+                onEscape: () => closeModal('escape'),
             });
             // Where the on-screen keyboard covers the page, the overlay
             // keeps to what is left above it.
@@ -327,10 +445,11 @@
                 forgetFooter?.();
                 forgetHeader?.();
                 overlay.leave();
+                gate.forget();
                 unlockScroll();
                 if (focusActive) {
                     focusActive = false;
-                    returnFocus();
+                    restoreFocus(returnFocusTo, container);
                 }
             };
         }
@@ -338,23 +457,57 @@
 
     function handleBackdropClick(event: Event) {
         if (event.target === event.currentTarget) {
-            closeModal('backdrop', event);
+            closeModal('backdrop');
         }
     }
 
-    function handleKeydown(event: Event) {
-        const keyboardEvent = event as KeyboardEvent;
+    function handleKeydown(keyboardEvent: KeyboardEvent) {
         // `defaultPrevented` means a nested dialog already handled the key:
         // it closed itself, or it is not dismissible and must keep its parent open.
         if (keyboardEvent.key === 'Escape' && !keyboardEvent.defaultPrevented) {
             keyboardEvent.preventDefault();
-            closeModal('escape', event);
+            closeModal('escape');
         }
-        onkeydown?.(event);
+        onkeydown?.(keyboardEvent);
     }
 </script>
 
-{#if isOpen}
+{#if asSheet}
+    <!-- The same modal in a BottomSheet: its title, description, content and
+    footer, the dialog role and name, `dismissible`, `initialFocus`,
+    `returnFocus` and `onclose`. The sheet brings the grip, the swipe, the
+    safe areas, the keyboard handling and the reduced motion. It is as tall
+    as its content, up to the status bar; `fullScreen` makes it that tall
+    whatever it holds. -->
+    <BottomSheet
+        bind:open
+        {title}
+        {titleContent}
+        {description}
+        {showClose}
+        closeLabel={closeLabelGiven}
+        {initialFocus}
+        returnFocus={returnFocusTo}
+        {portal}
+        {dismissible}
+        {swipeToClose}
+        fit={!fullScreen}
+        fitMax="full"
+        snapPoints={["full"]}
+        snap="full"
+        {role}
+        class={className}
+        data-testid={dataTestId}
+        data-modal-presentation="sheet"
+        {onbeforeclose}
+        onclose={({ reason }) => onclose?.({ reason })}
+        onkeydown={(event) => onkeydown?.(event)}
+        {footer}
+        {...panelProps}
+    >
+        {@render children?.()}
+    </BottomSheet>
+{:else if open}
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <div
         class={cn(
@@ -392,7 +545,8 @@
             data-testid={dataTestId}
             data-full-screen={fullScreenMode === 'all' ? 'true' : (fullScreenMode ?? undefined)}
             onkeydown={(event) => trapTabKey(modalContainer, event)}
-            {...restProps}
+            {...panelProps}
+            data-zabi-modal=""
         >
             <!-- The panel owns padding: Card's own p-6 would stack with the header's px-6/pt-6 and indent the title 24px past the body. -->
             <!-- And the corners: the Card fills the panel (the material's rim is
@@ -403,8 +557,13 @@
             <Card
                 variant="flat"
                 fullWidth={false}
-                className={cn(
-                    "bg-transparent! p-0! min-h-0 overflow-y-auto rounded-b-none rounded-t-overlay md:rounded-overlay",
+                class={cn(
+                    // A column: the header and the footer keep their height and
+                    // the content between them scrolls, so the title, the close
+                    // button and the actions stay in view. The Card itself only
+                    // scrolls when the header and the footer alone are taller
+                    // than the panel.
+                    "bg-transparent! p-0! flex min-h-0 flex-col overflow-y-auto rounded-b-none rounded-t-overlay md:rounded-overlay",
                     full('card'),
                 )}
             >
@@ -415,7 +574,7 @@
                     <CardHeader
                         {description}
                         descriptionId={description ? modalDescriptionId : undefined}
-                        className={cn("px-6 pt-6 pb-4", OVERLAY_CHROME, full('header'))}
+                        class={cn("shrink-0 px-6 pt-6 pb-4", OVERLAY_CHROME, full('header'))}
                     >
                         <!-- 12px between a long title and the button: the title wraps, the button keeps its size. -->
                         <div class="flex items-center gap-[12px] {hasTitle ? 'justify-between' : 'justify-end'}">
@@ -435,7 +594,7 @@
                                 <!-- `aria-disabled`, not `disabled` or removed: the button may hold focus when `dismissible` turns false, and a disabled or missing element would drop focus out of the trap. -->
                                 <button
                                     type="button"
-                                    onclick={(event) => closeModal('close-button', event)}
+                                    onclick={() => closeModal('close-button')}
                                     class="focus-ring pointer-coarse:relative flex size-8 shrink-0 items-center justify-center rounded-control {OVERLAY_CLOSE_GLYPH} text-description transition-colors {TOUCH_HIT_AREA} {dismissible
                                         ? 'cursor-pointer hover:bg-surface-overlay-hover hover:text-headline active:bg-surface-active'
                                         : 'cursor-not-allowed opacity-50'}"
@@ -451,7 +610,7 @@
 
                 {#if children && fullScreenMode}
                     <!-- The padding is on the box that scrolls, so its scrollbar is at the edge of the screen. -->
-                    <CardContent className={cn("flex-1", full('content'))}>
+                    <CardContent class={cn("flex-1", full('content'))}>
                         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
                         <div
                             bind:this={scroller}
@@ -471,15 +630,39 @@
                         </div>
                     </CardContent>
                 {:else if children}
+                    <!-- What scrolls when the dialog is taller than the screen allows. A box
+                    that scrolls clips, and the focus ring of a first or last control reaches
+                    past it: 4px of padding at an end that meets the header or the footer,
+                    taken back by the margin, keeps the ring whole and moves nothing. -->
                     <CardContent
-                        className="flex-1 px-[24px] {hasTitle || description || showClose ? '' : 'pt-[24px]'} {footer ? '' : 'pb-[24px]'}"
+                        {...{
+                            "data-modal-body": "",
+                            tabindex: scrollerNeedsFocus ? 0 : undefined,
+                            role: scrollerNeedsFocus && hasTitle ? "group" : undefined,
+                            "aria-labelledby": scrollerNeedsFocus && hasTitle ? modalTitleId : undefined,
+                        }}
+                        {@attach (node: HTMLElement) => {
+                            scroller = node;
+                            return () => {
+                                if (scroller === node) scroller = undefined;
+                            };
+                        }}
+                        class={cn(
+                            "min-h-0 flex-1 overflow-y-auto overscroll-contain px-[24px]",
+                            hasTitle || description || showClose ? "-mt-[4px] pt-[4px]" : "pt-[24px]",
+                            footer ? "-mb-[4px] pb-[4px]" : "pb-[24px]",
+                            // At the end of the panel the ring follows its corners.
+                            !footer && "md:rounded-b-overlay",
+                            scrollerNeedsFocus &&
+                                "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring",
+                        )}
                     >
                         {@render children?.()}
                     </CardContent>
                 {/if}
 
                 {#if footer}
-                    <CardFooter className={cn("flex justify-end gap-[12px] p-[24px] pt-[16px]", full('footer'))}>
+                    <CardFooter class={cn("flex shrink-0 justify-end gap-[12px] p-[24px] pt-[16px]", full('footer'))}>
                         {@render footer?.()}
                     </CardFooter>
                 {/if}

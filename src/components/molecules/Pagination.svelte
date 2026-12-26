@@ -3,7 +3,7 @@
     import { zabiStringsFor } from "../util/zabi-strings.js";
     import ChevronLeft from "@lucide/svelte/icons/chevron-left";
     import ChevronRight from "@lucide/svelte/icons/chevron-right";
-    import { untrack } from "svelte";
+    import { onDestroy, untrack } from "svelte";
     import type { HTMLAttributes } from "svelte/elements";
     import { cn } from "../util/cn.js";
     import { inSkeletonGroup } from "../util/skeleton.js";
@@ -75,11 +75,26 @@
          * `href={(n) => { const q = new URLSearchParams(url.searchParams); q.set("page", String(n)); return "?" + q; }}`.
          *
          * Focus stays where it is (on the link that was pressed, which becomes
-         * the current page) after a SvelteKit navigation: the `<nav>` carries
-         * `data-sveltekit-keepfocus` while `href` is given, so focus is not
-         * thrown to the top of the page on every press. To let SvelteKit
-         * reset focus instead, pass `data-sveltekit-keepfocus="off"` (other
-         * attributes land on the `<nav>`, and win).
+         * the current page) after a navigation, so it is not thrown to the
+         * top of the page on every press. Two things do that. The `<nav>`
+         * carries `data-sveltekit-keepfocus` while `href` is given, which
+         * SvelteKit 2 reads. And when a router has moved focus to `<body>`
+         * after a press (SvelteKit 3 does, it no longer reads that
+         * attribute), the component puts it back on the control that was
+         * pressed, or on the current page when that control is no longer
+         * available, without scrolling. Where the page scrolls to stays the
+         * router's decision. To let the router reset focus instead, pass
+         * `data-sveltekit-keepfocus="off"` (other attributes land on the
+         * `<nav>`, and win): SvelteKit 2 then resets it, and the component
+         * leaves it where it was put, on any router.
+         *
+         * Only the navigation the press started is mended. The press is over
+         * once the page it asked for is shown, when the person presses a
+         * pointer or a key (other than a bare modifier such as Shift), or
+         * after 10 seconds without a new page (a cancelled or failed
+         * navigation). Focus a router resets after that is left where the
+         * router put it: after the browser's Back button, for instance, or
+         * after a navigation that took longer than 10 seconds.
          *
          * Loading. The page changes only when the new data has arrived, so
          * show that something is loading yourself, and say it, but only
@@ -168,6 +183,7 @@
         const next = clampPage(target, total);
         if (next === shown) return;
         if (!href) page = next;
+        else if (event.currentTarget instanceof HTMLElement) watchFocus(event.currentTarget);
         onpagechange?.(next);
     }
 
@@ -217,6 +233,132 @@
             movedFocus = true;
         }
     });
+
+    /**
+     * Focus after a link was followed (`href`). The app's router draws the
+     * next page, and a router that resets focus takes it off the link first
+     * and leaves it on `<body>`. SvelteKit 2 does not, because of
+     * `data-sveltekit-keepfocus` on the `<nav>`. SvelteKit 3 no longer reads
+     * that attribute, and the one it reads instead also keeps the scroll
+     * position, which is not wanted here. So the component puts focus back
+     * itself, whatever the router is.
+     *
+     * While a press is watched: when focus leaves the row and lands on
+     * `<body>`, it goes back to the control that was pressed, or to the
+     * current page when that control is gone or unavailable (Next, on the
+     * last page). Without scrolling: where the page scrolls to is the
+     * router's to decide. Focus that went to anything else is left there, and
+     * so is focus on `<body>` when the app opted out
+     * (`data-sveltekit-keepfocus="off"`).
+     *
+     * A plain press on a link is watched until the first of:
+     * - the person presses a pointer anywhere, or a key that moves focus or
+     *   does something (not a bare modifier): what happens next is theirs;
+     * - focus was put back, or went elsewhere;
+     * - the navigation has landed: the shown page changed, and the router has
+     *   had the rest of that task and the next one to reset focus (SvelteKit
+     *   draws the page first and resets focus after it, in the same task; a
+     *   router that resets first was mended already). A reset later than
+     *   that with no input in between, such as the one after the browser's
+     *   Back button, belongs to another navigation: the pressed link is not
+     *   the current page then;
+     * - `PRESS_LIMIT` has passed and the page never changed: the navigation
+     *   was cancelled or failed, and a blur long afterwards is not its doing.
+     */
+    let pressed: HTMLElement | null = null;
+    /** The page shown when the press was made: another one means the navigation has landed. */
+    let pressedOn = 0;
+    let pressTimer: ReturnType<typeof setTimeout> | undefined;
+    /** How long a press waits for its page. A navigation slower than this leaves focus where the router put it. */
+    const PRESS_LIMIT = 10_000;
+
+    /** Keys that leave focus and the page as they are: held for a shortcut, or doing nothing here. */
+    function isInput(event: KeyboardEvent) {
+        const key = event.key;
+        // A character, with or without a modifier held.
+        if (key.length === 1) return true;
+        return (
+            key === "Tab" ||
+            key === "Enter" ||
+            key === "Escape" ||
+            key === "Home" ||
+            key === "End" ||
+            key === "PageUp" ||
+            key === "PageDown" ||
+            key === "Spacebar" ||
+            key.startsWith("Arrow")
+        );
+    }
+
+    function unwatchOnKey(event: KeyboardEvent) {
+        if (isInput(event)) unwatchFocus();
+    }
+
+    function unwatchFocus() {
+        if (!pressed) return;
+        pressed = null;
+        clearTimeout(pressTimer);
+        pressTimer = undefined;
+        document.removeEventListener("pointerdown", unwatchFocus, true);
+        document.removeEventListener("keydown", unwatchOnKey, true);
+    }
+
+    function watchFocus(control: HTMLElement) {
+        unwatchFocus();
+        pressed = control;
+        pressedOn = shown;
+        pressTimer = setTimeout(unwatchFocus, PRESS_LIMIT);
+        // What the person does next is theirs: a press elsewhere or Tab moves focus on purpose.
+        document.addEventListener("pointerdown", unwatchFocus, true);
+        document.addEventListener("keydown", unwatchOnKey, true);
+    }
+
+    $effect(() => {
+        // After the new page is drawn. `pressed` is not state: only the page brings this here.
+        const now = shown;
+        if (!pressed || now === pressedOn) return;
+        pressedOn = now;
+        clearTimeout(pressTimer);
+        // Two timers, not one: a reset the router left for the next task was queued after this
+        // effect ran, so it comes after the first timer and before the second.
+        const landedFor = pressed;
+        pressTimer = setTimeout(() => {
+            if (pressed === landedFor) pressTimer = setTimeout(unwatchFocus, 0);
+        }, 0);
+    });
+
+    onDestroy(unwatchFocus);
+
+    function focusLeft() {
+        if (!pressed) return;
+        // After the event: `document.activeElement` is then where focus went.
+        queueMicrotask(() => {
+            const control = pressed;
+            if (!control) return;
+            if (!root?.isConnected) return unwatchFocus();
+            const active = document.activeElement;
+            if (active && active !== document.body) {
+                // Still in the row (moved to the current page, above): keep watching.
+                if (!root.contains(active)) unwatchFocus();
+                return;
+            }
+            unwatchFocus();
+            const optedOut = root.getAttribute("data-sveltekit-keepfocus");
+            if (optedOut === "off" || optedOut === "false") return;
+            const available =
+                root.contains(control) &&
+                !(control as HTMLButtonElement).disabled &&
+                control.getAttribute("aria-disabled") !== "true";
+            const target = available ? control : root.querySelector<HTMLElement>('[aria-current="page"]');
+            if (!target) return;
+            target.focus({ preventScroll: true });
+            if (target !== control) {
+                // As above: focus reads the current page out, so the status does not.
+                movedFocus = true;
+                announced = "";
+            }
+        });
+    }
 
     /** Inside a `SkeletonGroup` the group is the one status; a second one in it would be a live region in a live region. */
     const inGroup = inSkeletonGroup();
@@ -276,6 +418,10 @@
         data-sveltekit-keepfocus={href ? "" : undefined}
         aria-label={restProps["aria-labelledby"] ? undefined : (label ?? text.label)}
         {...restProps}
+        onfocusout={(event) => {
+            restProps.onfocusout?.(event);
+            focusLeft();
+        }}
     >
         <!-- `role`, because a list without bullets loses its role in Safari.
         The row wraps instead of overflowing: at 320px the nine controls of

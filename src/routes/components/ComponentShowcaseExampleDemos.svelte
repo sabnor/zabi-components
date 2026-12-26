@@ -20,6 +20,7 @@
     import Tabs from "../../components/molecules/Tabs.svelte";
     import ColorPicker from "../../components/atoms/ColorPicker.svelte";
     import CodeBlock from "../../components/atoms/CodeBlock.svelte";
+    import CopyButton from "../../components/atoms/CopyButton.svelte";
     import FeatureCard from "../../components/atoms/FeatureCard.svelte";
     import OptimizedImage from "../../components/atoms/OptimizedImage.svelte";
     import Skeleton from "../../components/atoms/Skeleton.svelte";
@@ -110,7 +111,6 @@
 
     /** Local state for the SidebarNavigation “app shell” demo only. */
     let appShellPath = $state("/workspace/overview");
-    let appShellLightMode = $state(false);
     let appShellSearchValue = $state("");
 
     /** SidebarNavigation profile-panel demo (matches project picker behavior). */
@@ -126,6 +126,8 @@
     let iconButtonBold = $state(true);
     let iconButtonItalic = $state(false);
 
+    let alertDemoFailed = $state(false);
+    let copyFailed = $state(false);
     let dropdownDemoAOpen = $state(false);
     let dropdownDemoBOpen = $state(false);
     let dropdownDemoCOpen = $state(false);
@@ -324,6 +326,13 @@
                         <IconButton variant="danger" disabled label="Remove">
                             <Heart />
                         </IconButton>
+                        <IconButton
+                            variant="outline"
+                            unavailable
+                            label="Favorite, not right now"
+                        >
+                            <Heart />
+                        </IconButton>
                     </div>
                     <div class="flex flex-wrap gap-4 items-end">
                         <div class="flex flex-col items-center gap-1">
@@ -473,7 +482,7 @@
                             </p>
                         </CardContent>
                     </Card>
-                    <Card href="#card-link" aria-label="Link card">
+                    <Card href="#card-link">
                         <CardHeader title="Link" />
                         <CardContent>
                             <p class="text-description">
@@ -506,6 +515,18 @@
                             </p>
                         </CardContent>
                     </Card>
+                </div>
+            {:else if component.name === "Alert" && exampleIndex === 1}
+                <div class="w-full space-y-4">
+                    <Button text="Save" onclick={() => (alertDemoFailed = true)} />
+                    <Alert
+                        variant="error"
+                        live="always"
+                        bind:open={alertDemoFailed}
+                        title="Not saved"
+                        message="Check your connection and try again."
+                        closable
+                    />
                 </div>
             {:else if component.name === "Alert"}
                 <div class="space-y-4">
@@ -620,24 +641,6 @@
                             />
                         {/snippet}
                     </Dropdown>
-                </div>
-            {:else if component.name === "Form"}
-                <div class="w-full">
-                    <Form>
-                        <div class="space-y-4">
-                            <Input label="Name" placeholder="Enter your name" />
-                            <Input
-                                label="Email"
-                                type="email"
-                                placeholder="Enter your email"
-                            />
-                            <Textarea
-                                label="Message"
-                                placeholder="Enter your message"
-                            />
-                            <Button type="submit" text="Submit" />
-                        </div>
-                    </Form>
                 </div>
             {:else if component.name === "ImageUpload"}
                 <div class="w-full">
@@ -949,7 +952,7 @@
                                             <li>
                                                 <NavigationMenuLink
                                                     href="#"
-                                                    className="flex flex-row items-center gap-2"
+                                                    class="flex flex-row items-center gap-2"
                                                 >
                                                     <CircleQuestionMark
                                                         class="h-4 w-4"
@@ -958,14 +961,14 @@
                                                 </NavigationMenuLink>
                                                 <NavigationMenuLink
                                                     href="#"
-                                                    className="flex flex-row items-center gap-2"
+                                                    class="flex flex-row items-center gap-2"
                                                 >
                                                     <Circle class="h-4 w-4" />
                                                     To Do
                                                 </NavigationMenuLink>
                                                 <NavigationMenuLink
                                                     href="#"
-                                                    className="flex flex-row items-center gap-2"
+                                                    class="flex flex-row items-center gap-2"
                                                 >
                                                     <CircleCheck
                                                         class="h-4 w-4"
@@ -1156,7 +1159,7 @@
                             {/snippet}
                             <SidebarNavigation
                                 layout="card"
-                                className="min-h-[min(480px,60vh)] shrink-0 md:min-h-0 md:max-w-[280px]"
+                                class="min-h-[min(480px,60vh)] shrink-0 md:min-h-0 md:max-w-[280px]"
                                 brandName="Northwind"
                                 logoSrc="/favicon.png"
                                 logoAlt="Northwind"
@@ -1168,7 +1171,6 @@
                                 profileName="Alex Rivera"
                                 profileEmail="alex@northwind.app"
                                 profileInitials="AR"
-                                bind:isLightMode={appShellLightMode}
                                 onprofileclick={toggleAppShellAccountPanel}
                                 profilePanelOpen={appShellAccountPanelOpen}
                                 profilePanelControlsId={appShellAccountPanelId}
@@ -1442,6 +1444,27 @@
                         showLineNumbers={true}
                     />
                 </div>
+            {:else if component.name === "CopyButton"}
+                {#if exampleIndex === 0}
+                    <p class="flex flex-wrap items-center gap-2">
+                        <span class="font-mono text-sm [overflow-wrap:anywhere]">https://example.com/join/7F3K</span>
+                        <CopyButton
+                            value="https://example.com/join/7F3K"
+                            copyLabel="Copy the invite link"
+                            copiedLabel="Link copied"
+                        />
+                    </p>
+                {:else if exampleIndex === 1}
+                    <CopyButton value="7F3K" showLabel variant="outline" copyLabel="Copy the code" />
+                {:else}
+                    <div class="flex w-full flex-col gap-2">
+                        <p class="flex items-center gap-2">
+                            <span class="font-mono text-sm">7F3K</span>
+                            <CopyButton value="7F3K" copyLabel="Copy the code" onresult={({ copied }) => (copyFailed = !copied)} />
+                        </p>
+                        <Alert variant="warning" live="always" open={copyFailed} message="Select the code and copy it by hand." />
+                    </div>
+                {/if}
             {:else if component.name === "FeatureCard"}
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FeatureCard
@@ -1466,6 +1489,21 @@
                     <Heading level={2} text="Section Heading" />
                     <Heading level={3} text="Subtitle Heading" />
                     <Heading level={4} text="Subsection" />
+                    <!-- `fit`: the same size in both, stepped down in the narrow one. -->
+                    <div class="w-64 rounded-container border border-border p-4">
+                        <Heading level={3} size={1} text="Alexandra Lindqvist" fit />
+                    </div>
+                    <div class="w-44 rounded-container border border-border p-4">
+                        <Heading level={3} size={1} text="Alexandra Lindqvist" fit />
+                    </div>
+                    <!-- And with the line as tall as in the wide one. -->
+                    <div class="w-44 rounded-container border border-border p-4">
+                        <Heading level={3} size={1} text="Alexandra Lindqvist" fit={{ keepLineHeight: true }} />
+                    </div>
+                    <!-- On up to two lines, no smaller than 1rem. -->
+                    <div class="w-64 rounded-container border border-border p-4">
+                        <Heading level={3} size={1} text="The history of the archipelago ferries" fit={{ min: "1rem", lines: 2 }} />
+                    </div>
                 </div>
             {:else if component.name === "OptimizedImage"}
                 <div class="w-full space-y-4">
@@ -1683,17 +1721,25 @@
                     <Toggle label="Disabled" disabled />
                 </div>
             {:else if component.name === "Textarea"}
-                <div class="space-y-3">
-                    <Textarea
-                        label="Project notes"
-                        placeholder="Add context for your team…"
-                        rows={4}
-                    />
-                </div>
+                {#if exampleIndex === 2}
+                    <div class="w-full space-y-3">
+                        <Textarea label="Small" size="sm" rows={2} placeholder="Padding and text as on a small Input" />
+                        <Textarea label="Medium" rows={2} placeholder="The default" />
+                        <Textarea label="Large" size="lg" rows={2} placeholder="Padding and text as on a large Input" />
+                    </div>
+                {:else}
+                    <div class="space-y-3">
+                        <Textarea
+                            label="Project notes"
+                            placeholder="Add context for your team…"
+                            rows={4}
+                        />
+                    </div>
+                {/if}
             {:else if component.name === "Progress"}
                 <div class="space-y-4">
                     <Progress value={62} max={100} label="Storage used" />
-                    <Progress value={20} max={100} size="sm" />
+                    <Progress value={20} max={100} size="sm" aria-label="Upload" />
                 </div>
             {:else if component.name === "CardHeader" || component.name === "CardContent" || component.name === "CardFooter"}
                 <div class="">
@@ -1744,6 +1790,9 @@
                 <Text tone="description">
                     Supporting body copy uses the description tone.
                 </Text>
+                <div class="mt-4 w-44 rounded-container border border-border p-4">
+                    <Text size="lg" fit>Alexandra Lindqvist</Text>
+                </div>
             {:else if component.name === "ActionPanel"}
                 <ActionPanel
                     title="Webhooks"
@@ -1872,10 +1921,10 @@
                     />
                 </div>
             {:else if component.name === "Page"}
-                <Page className="max-w-lg">
+                <Page class="max-w-lg">
                     <p class="text-sm text-description">
                         Wrap <code class="font-mono text-xs">Page</code> or pass
-                        <code class="font-mono text-xs">className</code> so the route
+                        <code class="font-mono text-xs">class</code> so the route
                         sets reading width (<code class="font-mono text-xs"
                             >max-w-4xl</code
                         >

@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { createOpenAlias } from "../util/open-alias.js";
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { cutTitle } from "../util/cut-title.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { zabiStringsFor, zabiCommonStrings } from "../util/zabi-strings.js";
@@ -42,8 +42,6 @@
         items?: SidebarNavigationItem[];
         currentPath?: string;
         "aria-label"?: string;
-        /** @deprecated Use `aria-label`. Removed in the next major. */
-        ariaLabel?: string;
         /**
          * The words the sidebar says by itself, for another language: the
          * names of its lists, the two lines shown when a search finds
@@ -51,8 +49,6 @@
          */
         strings?: Partial<SidebarNavigationStrings>;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
         logoSrc?: string;
         logoAlt?: string;
         brandName?: string;
@@ -68,32 +64,13 @@
         searchTriggerIcon?: Component<{ size?: number; class?: string }>;
         searchTriggerVariant?: ButtonVariant;
         searchTriggerSize?: SizeVariant;
-        showLogout?: boolean;
-        logoutLabel?: string;
-        showThemeToggle?: boolean;
-        lightModeLabel?: string;
-        isLightMode?: boolean;
         emptyStateTitle?: string;
         emptyStateDescription?: string;
         emptyStateActionLabel?: string;
         onnavigate?: (item: SidebarNavigationItem, event: MouseEvent) => void;
-        /** @deprecated Use `onnavigate`. Removed in the next major. */
-        onNavigate?: (item: SidebarNavigationItem, event: MouseEvent) => void;
         onsearchclick?: () => void;
-        /** @deprecated Use `onsearchclick`. Removed in the next major. */
-        onSearchClick?: () => void;
-        onlogout?: () => void;
-        /** @deprecated Use `onlogout`. Removed in the next major. */
-        onLogout?: () => void;
-        onthemetoggle?: (nextIsLightMode: boolean) => void;
-        /** @deprecated Use `onthemetoggle`. Removed in the next major. */
-        onThemeToggle?: (nextIsLightMode: boolean) => void;
         onemptystateaction?: () => void;
-        /** @deprecated Use `onemptystateaction`. Removed in the next major. */
-        onEmptyStateAction?: () => void;
         onprofileclick?: (event?: MouseEvent) => void;
-        /** @deprecated Use `onprofileclick`. Removed in the next major. */
-        onProfileClick?: (event?: MouseEvent) => void;
         profilePanelOpen?: boolean;
         profilePanelControlsId?: string;
         profilePanel?: Snippet;
@@ -105,13 +82,11 @@
          * This and the six props after it are SidebarShell's; see there.
          */
         mobile?: "none" | "drawer";
-        /** Whether the drawer is open. Bindable. The name going forward; wins if `isOpen` is given too. */
+        /** Whether the drawer is open. Bindable. */
         open?: boolean;
-        /** @deprecated Use `open`. Still bindable, and removed in the next major. */
-        isOpen?: boolean;
         /** The button that opens the drawer, rendered in the rail's place below `lg`. */
         trigger?: Snippet<[SidebarTriggerContext]>;
-        /** Heading of the drawer. Without it, `ariaLabel` is. */
+        /** Heading of the drawer. Without it, `aria-label` is. */
         drawerTitle?: string;
         /** Accessible name of the drawer's close button. */
         closeLabel?: string;
@@ -127,11 +102,9 @@
         items = [],
         currentPath = "",
         activePrimaryHref = "",
-        ariaLabel: ariaLabelGiven,
         "aria-label": ariaLabelAttr,
         strings,
         class: classAttr = "",
-        className: legacyClass = "",
         logoSrc = "",
         logoAlt = "",
         brandName = "",
@@ -146,32 +119,18 @@
         searchTriggerIcon = Command,
         searchTriggerVariant = "outline",
         searchTriggerSize = "sm",
-        showLogout = true,
-        logoutLabel,
-        showThemeToggle = true,
-        lightModeLabel = "Light mode",
-        isLightMode = $bindable<Exclude<Props["isLightMode"], undefined>>(),
         emptyStateTitle = "Create your first navigation item",
         emptyStateDescription = "Add your first sidebar item so users can start navigating your product.",
         emptyStateActionLabel = "Add navigation item",
-        onNavigate: onNavigateDeprecated,
         onnavigate,
-        onSearchClick: onSearchClickDeprecated,
         onsearchclick,
-        onLogout: onLogoutDeprecated,
-        onlogout,
-        onThemeToggle: onThemeToggleDeprecated,
-        onthemetoggle,
-        onEmptyStateAction: onEmptyStateActionDeprecated,
         onemptystateaction,
-        onProfileClick: onProfileClickDeprecated,
         onprofileclick,
         profilePanelOpen = false,
         profilePanelControlsId = "",
         profilePanel,
         mobile = "none",
-        isOpen: isOpenProp = $bindable<Exclude<Props["isOpen"], undefined>>(),
-        open: openProp = $bindable<Exclude<Props["open"], undefined>>(),
+        open = $bindable<Exclude<Props["open"], undefined>>(),
         trigger,
         drawerTitle,
         closeLabel,
@@ -180,42 +139,20 @@
         ...restProps
     }: Props = $props();
 
-    // `aria-label` is the name going forward; `ariaLabel` is the older prop the code below reads.
-    // An empty name is no name: it falls through to the next, and last to the default.
-    const ariaLabel = $derived(ariaLabelAttr || ariaLabelGiven || "Sidebar navigation");
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("SidebarNavigation", restProps));
 
-    // The lowercase names are the props going forward; the code below reads the older ones.
-    const onNavigate = $derived(onnavigate ?? onNavigateDeprecated);
-    const onSearchClick = $derived(onsearchclick ?? onSearchClickDeprecated);
-    const onLogout = $derived(onlogout ?? onLogoutDeprecated);
-    const onThemeToggle = $derived(onthemetoggle ?? onThemeToggleDeprecated);
-    const onEmptyStateAction = $derived(onemptystateaction ?? onEmptyStateActionDeprecated);
-    const onProfileClick = $derived(onprofileclick ?? onProfileClickDeprecated);
+    // An empty name is no name: it falls back to the default.
+    const ariaLabel = $derived(ariaLabelAttr || "Sidebar navigation");
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws
     // while it hydrates never becomes interactive. The default is applied
     // here instead: at once, for the server and the first render, and again
     // whenever a parent hands back `undefined`.
-    // `open` and `isOpen` are one switch, and the state is kept here: see util/open-alias.ts.
-    const openAlias = createOpenAlias();
-    // svelte-ignore state_referenced_locally
-    let isOpen = $state(openAlias.start(openProp, isOpenProp));
-    const syncOpen = () => {
-        const value = openAlias.next(openProp, isOpenProp, isOpen);
-        if (isOpen !== value) isOpen = value;
-        if (isOpenProp !== value) isOpenProp = value;
-        if (openProp !== value) openProp = value;
-    };
-    /** A change the component makes itself reaches a bound variable of the parent at once. */
-    const setOpen = (value: boolean) => {
-        isOpen = value;
-        syncOpen();
-    };
     const applyDefaults = () => {
         if (searchValue === undefined) searchValue = "";
-        if (isLightMode === undefined) isLightMode = false;
-        syncOpen();
+        if (open === undefined) open = false;
     };
     applyDefaults();
     $effect.pre(applyDefaults);
@@ -224,8 +161,6 @@
     const common = zabiCommonStrings();
     const searchPlaceholder = $derived(searchPlaceholderGiven ?? common().search);
 
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
 
     /** The app-wide words for this component, from a `ZabiStringsProvider` above it, if there is one. */
     const provided = zabiStringsFor("sidebarNavigation");
@@ -300,11 +235,11 @@
     const iconContainerClasses = $derived(
         "flex size-5 shrink-0 items-center justify-center leading-none text-current",
     );
-    /** With `searchMode: "input"`, the field stays visible even if `onSearchClick` is set (e.g. Storybook). */
+    /** With `searchMode: "input"`, the field stays visible even if `onsearchclick` is set (e.g. Storybook). */
     const shouldRenderSearchButton = $derived(
         isCollapsed ||
             searchMode === "button" ||
-            (Boolean(onSearchClick) && searchMode !== "input"),
+            (Boolean(onsearchclick) && searchMode !== "input"),
     );
 
     function getTextToneClass(isMuted = false): string {
@@ -349,20 +284,20 @@
     }
 
     function handleNavigate(item: SidebarNavigationItem, event: MouseEvent) {
-        if (onNavigate) {
-            onNavigate(item, event);
+        if (onnavigate) {
+            onnavigate(item, event);
         }
     }
 
     function handleSearchClick() {
-        if (onSearchClick) {
-            onSearchClick();
+        if (onsearchclick) {
+            onsearchclick();
         }
     }
 
     function handleEmptyStateAction() {
-        if (onEmptyStateAction) {
-            onEmptyStateAction();
+        if (onemptystateaction) {
+            onemptystateaction();
         }
     }
 
@@ -425,15 +360,14 @@
     {layout}
     aria-label={ariaLabel}
     class={classAttr}
-    className={legacyClass}
     {mobile}
-    bind:open={() => isOpen, setOpen}
+    bind:open
     {trigger}
     {drawerTitle}
     {closeLabel}
     {onclose}
     {label}
-    {...restProps}
+    {...domProps}
 >
     {#snippet header()}
             {#if showBrandRow}
@@ -495,6 +429,7 @@
                             <Search size={17} class={getTextToneClass(true)} />
                         </span>
                         <Input
+                            size="md"
                             type="search"
                             bind:value={searchValue}
                             placeholder={searchPlaceholder}
@@ -671,18 +606,11 @@
         {profileName}
         {profileEmail}
         {profileInitials}
-        {showLogout}
-        {logoutLabel}
-        {showThemeToggle}
-        {lightModeLabel}
-        bind:isLightMode
-        onlogout={onLogout}
-        onthemetoggle={onThemeToggle}
-        onprofileclick={onProfileClick}
+        onprofileclick={onprofileclick}
         {profilePanelOpen}
         {profilePanelControlsId}
         {profilePanel}
-            className={insetX}
+            class={insetX}
         />
     {/snippet}
 </SidebarShell>

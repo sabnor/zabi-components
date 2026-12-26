@@ -1,24 +1,22 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import type { Snippet } from "svelte";
     import { cn } from "../util/cn.js";
 
     interface Props {
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
         children?: Snippet;
     }
 
     let {
-        class: classAttr = "",
-        className: legacyClass = "",
+        class: className = "",
         children,
         ...restProps
     }: Props = $props();
 
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(cn(`${classAttr} ${legacyClass}`));
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("NavigationMenuList", restProps));
+
 </script>
 
 <!-- A list of links and disclosure buttons inside the `<nav>`, which is what
@@ -33,7 +31,7 @@ to run out of its container (310px of items in a 215px box at 375px). -->
     class={cn("flex flex-row flex-wrap items-center gap-1 list-none m-0 p-0", className)}
     role="list"
     data-navigation-menu-list
-    {...restProps}
+    {...domProps}
 >
     {@render children?.()}
 </ul>

@@ -210,7 +210,9 @@
     </div>
 
     <!-- The library's own Table, so the numbers look like every other table in the app. -->
-    <Table class={showTable ? "" : "sr-only"}>
+    <!-- Hidden from view, the table is clipped and has nothing to scroll:
+    `overflow-hidden` takes the place of the box's own sideways scrolling. -->
+    <Table class={showTable ? "" : "sr-only overflow-hidden"}>
         <thead class="border-border bg-surface-elevated border-b">
             <tr>
                 <th class="text-headline px-4 py-3 text-start font-medium" scope="col">{categoryTitle}</th>

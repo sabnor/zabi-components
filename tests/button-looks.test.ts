@@ -1,4 +1,5 @@
 import { cleanup, render, screen } from "@testing-library/svelte";
+import { createRawSnippet } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 
 import Button from "../src/components/atoms/Button.svelte";
@@ -37,11 +38,47 @@ describe("Button looks (9.0)", () => {
         }
     });
 
+    it("secondary writes with its own label token, and the headline where that is unset", () => {
+        const label = "text-(color:--color-action-secondary-text,var(--color-headline))";
+        render(Button, { text: "Go", variant: "secondary" });
+        expect(classesOf(button())).toContain(label);
+        cleanup();
+        render(IconButton, { label: "Go", variant: "secondary" });
+        expect(classesOf(button())).toContain(label);
+        cleanup();
+        // A colour from the call site still replaces it.
+        render(Button, { text: "Go", variant: "secondary", class: "text-error" });
+        expect(classesOf(button())).not.toContain(label);
+    });
+
     it("tonal is the tonal fill and label, flat", () => {
         render(Button, { text: "Go", variant: "tonal" });
         const classes = classesOf(button());
         expect(classes).toContain("bg-action-tonal");
         expect(classes).toContain("text-action-tonal");
+    });
+
+    it("tonal, and only tonal, has the edge an app can set, as a button, a link and an IconButton", () => {
+        render(Button, { text: "Go", variant: "tonal" });
+        expect(classesOf(button())).toContain("action-tonal-edge");
+        cleanup();
+        render(Button, { text: "Go", variant: "tonal", href: "#x" });
+        expect(classesOf(screen.getByRole("link", { name: "Go" }))).toContain("action-tonal-edge");
+        cleanup();
+        render(IconButton, { label: "Go", variant: "tonal", pressed: true });
+        expect(classesOf(button())).toContain("action-tonal-edge");
+        cleanup();
+        // Held, it is the flat disabled pair, without the edge.
+        render(Button, { text: "Go", variant: "tonal", unavailable: true });
+        expect(classesOf(button())).not.toContain("action-tonal-edge");
+        cleanup();
+        render(Button, { text: "Go", variant: "secondary" });
+        expect(classesOf(button())).not.toContain("action-tonal-edge");
+        cleanup();
+        // With a background layer it is drawn once, over that layer.
+        render(Button, { text: "Go", variant: "tonal", background: createRawSnippet(() => ({ render: () => "<i></i>" })) });
+        expect(classesOf(button())).not.toContain("action-tonal-edge");
+        expect(classesOf(button().children[1])).toContain("action-tonal-edge");
     });
 
     it("text is a boxed action in the link colour: no underline, strong label, 44px target", () => {
@@ -157,7 +194,7 @@ describe("Toggle looks (9.0)", () => {
     });
 });
 
-describe("Button 9.1 additions (music-bingo)", () => {
+describe("Button 9.1 additions (from an app's gaps list)", () => {
     it("tv size is 96px by default and overridable", () => {
         render(Button, { text: "Go", size: "tv" });
         const classes = classesOf(button()).join(" ");

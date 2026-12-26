@@ -39,6 +39,10 @@ dist-ssr
 /static/storybook/
 /.lib-tmp/
 
+# The SvelteKit 2 compatibility gate (`npm run test:compat`): the packed tarball, the app of each
+# profile with its node_modules and generated pages, and the logs. Removed after a run that passes.
+/compat/.work/
+
 # Agent definitions, skills and worktrees (also keeps Tailwind from scanning them)
 /.claude/
 
@@ -48,3 +52,12 @@ dist-ssr
 /docs/DESIGN_REVIEW*.md
 /docs/DESIGN_SYSTEM_*.md
 /docs/AUDIT_*.md
+
+# The .npmrc at the root is tracked (it pins the public registry) and stays tracked.
+# This line keeps any other .npmrc, such as one written in a placeholder package
+# folder while publishing, out of a commit. Git still shows changes to the tracked one:
+# no token belongs in it.
+.npmrc
+
+# Editor assistant settings stay local
+/.cursor/

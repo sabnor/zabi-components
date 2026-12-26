@@ -1,5 +1,58 @@
 @import "tailwindcss";
 
+/*
+ * 44px targets with a mouse too, where an app asks for it with
+ * data-touch-targets="always" on <html> or on a part of the page (THEMING.md,
+ * "44px controls with a mouse too"). Tailwind's own `pointer-coarse` variant
+ * with a second branch, so every control that grows on a touch screen grows
+ * there by the same classes, and a new one needs nothing more. `:where()` adds
+ * no specificity: a rule wins and loses as it does on a touch screen. The
+ * <style> blocks in the components that ask for a coarse pointer themselves
+ * repeat the selector (tests/touch-targets.test.ts holds them to it).
+ *
+ * The outer `& { }` is there for an app's `not-pointer-coarse:` classes.
+ * Tailwind cannot negate a variant with two branches side by side and drops
+ * such a class without a word; inside one block it negates the first branch,
+ * the media query, so the class is what it is without this theme. Keep the
+ * media query first (tests/theme-output.test.js).
+ */
+@custom-variant pointer-coarse {
+    & {
+        @media (pointer: coarse) {
+            @slot;
+        }
+        &:where([data-touch-targets="always"], [data-touch-targets="always"] *) {
+            @slot;
+        }
+    }
+}
+
+/* The one touch class that is not about size: a finger cannot drag the corner of a Textarea, a mouse can. */
+@layer utilities {
+    @media (pointer: fine) {
+        .resize-y.pointer-coarse\:resize-none:where([data-touch-targets="always"], [data-touch-targets="always"] *) {
+            resize: vertical;
+        }
+    }
+}
+
+/*
+ * No asterisk on required fields, for an app that marks the optional ones in
+ * words instead: data-required-marks="none" on <html> or on a part of the page
+ * (THEMING.md, "Required fields without an asterisk"). The first rule is the
+ * mark every field draws after its label, the second FormField's, which is a
+ * character of its own. `required` and `aria-required` are the markup's and
+ * stay. tests/required-marks-setting.test.ts holds the selectors to every field.
+ */
+@layer utilities {
+    .after\:text-error.after\:content-\[\'\*\'_\/_\'\'\]:where([data-required-marks="none"], [data-required-marks="none"] *)::after {
+        content: none;
+    }
+    [data-field-asterisk]:where([data-required-marks="none"] *) {
+        display: none;
+    }
+}
+
 /* Default ring offset was white; keep separation via ring-offset-width only. */
 @layer base {
     :root {
@@ -706,7 +759,11 @@
   --color-action-secondary-active: rgba(9, 9, 11, 0.2);
   --color-action-secondary-subtle: var(--color-base-100);
   --color-action-secondary-subtle-hover: var(--color-base-200);
-  --color-action-secondary-text: var(--color-headline);
+  /* What is written on the secondary fill: unset here and in .dark, so each component falls back to
+   * the role it writes with (the headline on a Button). The fallback resolves on the component, so it
+   * follows a scope that moves that role; `var(--color-headline)` here would be resolved once, on the
+   * root, and be the page's headline on a brand block. */
+  --color-action-secondary-text: initial;
 
   /* Tonal Actions - Used by bg-action-tonal utility class.
    * A brand-tinted fill with the brand as its label: the quieter action beside
@@ -721,6 +778,10 @@
   --color-action-tonal-hover: var(--color-action-primary-subtle-hover);
   --color-action-tonal-active: color-mix(in srgb, var(--color-brand-300) 50%, var(--color-brand-200));
   --color-action-tonal-text: var(--color-brand-800);
+  /* The edge of a tonal button: transparent, as a selected chip's. Set it, and
+   * --action-tonal-border-width (0px until then) is drawn inside the button as
+   * an inset ring, so the button does not grow. */
+  --color-action-tonal-border: transparent;
 
   /* Chip - the filter and choice pill (Chip). At rest a quiet neutral fill that
    * shows on the page and on a card without an edge: base-200 is 1.22:1 on the
@@ -1430,6 +1491,8 @@ body {
   --color-action-secondary: rgba(250, 250, 250, 0.09);
   --color-action-secondary-hover: rgba(250, 250, 250, 0.15);
   --color-action-secondary-active: rgba(250, 250, 250, 0.21);
+  /* With the fill above: a dark scope takes the theme's fill, so it takes the theme's label too. */
+  --color-action-secondary-text: initial;
 
   /* Tonal Actions - the deep brand tint (brand-100 in dark is the deep end of
    * the mirrored ramp) with a light brand label. Restated: the root values are
@@ -1439,6 +1502,7 @@ body {
   --color-action-tonal-hover: var(--color-action-primary-subtle-hover);
   --color-action-tonal-active: color-mix(in srgb, var(--color-brand-300) 50%, var(--color-brand-200));
   --color-action-tonal-text: var(--color-brand-800);
+  --color-action-tonal-border: transparent;
 
   /* Chip, dark - its own steps, not the mirror of light. The ladder rises from
    * the page (base-900, card base-850): rest base-750 is 1.41:1 on the page and
@@ -2908,6 +2972,7 @@ body {
     --zabi-inv-secondary: var(--color-action-secondary);
     --zabi-inv-secondary-hover: var(--color-action-secondary-hover);
     --zabi-inv-secondary-active: var(--color-action-secondary-active);
+    --zabi-inv-secondary-text: var(--color-action-secondary-text);
   }
   /* The secondary wash on a brand block is the dark one in dark mode too. The dark theme's
    * wash is white, and the brand block keeps its hue in dark under a white label: a white
@@ -2916,6 +2981,8 @@ body {
     --zabi-inv-secondary: rgba(9, 9, 11, 0.1);
     --zabi-inv-secondary-hover: rgba(9, 9, 11, 0.15);
     --zabi-inv-secondary-active: rgba(9, 9, 11, 0.2);
+    /* The fill is not the app's here, so the label is not either: it is the block's. */
+    --zabi-inv-secondary-text: initial;
   }
   :where(.on-brand) {
     --zabi-inv-primary: var(--color-on-brand);
@@ -2960,6 +3027,7 @@ body {
     --color-action-secondary: var(--zabi-inv-secondary);
     --color-action-secondary-hover: var(--zabi-inv-secondary-hover);
     --color-action-secondary-active: var(--zabi-inv-secondary-active);
+    --color-action-secondary-text: var(--zabi-inv-secondary-text);
   }
   :where(.bg-accent:not(.on-brand, .on-accent, .on-fill)):where(.on-brand *, .on-accent *, .on-fill *) {
     --color-accent: var(--zabi-inv-accent);
@@ -3008,6 +3076,7 @@ body {
     --zabi-inv-secondary: var(--color-action-secondary);
     --zabi-inv-secondary-hover: var(--color-action-secondary-hover);
     --zabi-inv-secondary-active: var(--color-action-secondary-active);
+    --zabi-inv-secondary-text: var(--color-action-secondary-text);
     --zabi-inv-star: initial;
   }
 
@@ -3054,8 +3123,8 @@ body {
    * It is drawn in the 4px gap `space-y-1` leaves between the `li`s, not on
    * the row, so a row's rounded hover, pressed or selected fill never covers
    * it and the list is no taller than it was. The line is inset by a row's
-   * padding, and next to a selected row (which has its own edge) it is
-   * hidden. `<List />` has this class; a manual `<ul role="list">` gets it
+   * padding, or not at all next to a flush row, and next to a selected row
+   * (which has its own edge) it is hidden. `<List />` has this class; a manual `<ul role="list">` gets it
    * from `.list-group` or by adding `list-dividers` itself.
    * `--zabi-list-divider-color` recolours it (`transparent` removes it).
    */
@@ -3072,6 +3141,10 @@ body {
     height: 1px;
     background-color: var(--zabi-list-divider-color, var(--color-border));
     pointer-events: none;
+  }
+  :is(.list-dividers, .list-group) > li:has(> [data-flush])::before,
+  :is(.list-dividers, .list-group) > li:has(> [data-flush]) + li::before {
+    inset-inline: 0;
   }
   :is(.list-dividers, .list-group) > li:has(> [data-selected="true"])::before,
   :is(.list-dividers, .list-group) > li:has(> [data-selected="true"]) + li::before {
@@ -3205,6 +3278,25 @@ body {
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }
+}
+
+/* ========================================
+   THE RING OF A FIELD THAT `focusFirstInvalid` GAVE FOCUS TO
+   ========================================
+   After a submit pressed with a mouse or a finger, a browser does not match
+   `:focus-visible` on a control that is not a text field, so the field that
+   was given focus showed nothing. The helper asks for the ring with
+   `focus({ focusVisible: true })`; where the browser does not take that, it
+   sets `data-zabi-focus-visible` on the control until focus leaves it, and
+   this one rule draws the ring: on the control, or on the `<label>` around a
+   control that is not itself drawn (a tick box, a star, a segment, a chip,
+   the input of a FileUpload). An outline, so forced colours keep it, in the
+   geometry of `.focus-ring`: 2px, 2px out. Outside the layers, like the
+   forced-colours rule above: the controls carry `outline-none` utilities. */
+[data-zabi-focus-visible]:focus,
+label:has([data-zabi-focus-visible]:focus) {
+  outline: 2px solid var(--zabi-focus-ring-color, var(--color-focus-ring));
+  outline-offset: 2px;
 }
 
 /* A selected row of a table with `TableRowSelect`: a tint, with the tick in
@@ -3409,6 +3501,24 @@ body {
   color: var(--color-action-tonal-text);
 }
 
+/* The edge of a tonal button: an inset ring in --color-action-tonal-border,
+ * --action-tonal-border-width wide (0px by default, so nothing is drawn). A
+ * shadow composed with the ring variables, as .chip-edge is, so the button
+ * keeps its size and the focus ring. A disabled one is flat, also
+ * where the edge is a layer inside it, over its background. In a cascade layer, so
+ * a shadow the app gives the button wins, whether a utility or a rule of its own. */
+@layer components {
+  .action-tonal-edge:not(:disabled, button:disabled > *) {
+    --tw-inset-ring-shadow: inset 0 0 0 var(--action-tonal-border-width, 0px) var(--color-action-tonal-border);
+    box-shadow:
+      var(--tw-inset-shadow, 0 0 #0000),
+      var(--tw-inset-ring-shadow, 0 0 #0000),
+      var(--tw-ring-offset-shadow, 0 0 #0000),
+      var(--tw-ring-shadow, 0 0 #0000),
+      var(--tw-shadow, 0 0 #0000);
+  }
+}
+
 /* Badge, neutral subtle: its fill and text, with a property of their own in front of the
  * neutral tokens (`--zabi-badge-neutral-fill`, `--zabi-badge-neutral-text`), declared nowhere
  * so any ancestor or the theme can set them. In `@layer utilities` like the generated
@@ -3497,19 +3607,40 @@ body {
  * --chip-selected-border-width wide (0px by default, so nothing is drawn).
  * Written on the selected states themselves: a link says aria-current, a
  * button aria-pressed, an input chip has the checked input inside. It is a
- * shadow, not a border, so the chip keeps its size and the focus ring. */
-.chip-edge[aria-pressed="true"],
-.chip-edge[aria-current]:not([aria-current="false"]),
-.chip-edge:has(> input:checked) {
-  /* Composed with the ring variables, so the focus ring (.focus-ring:focus-visible
-   * sets --tw-ring-offset-shadow) still draws on a selected chip. */
-  --tw-inset-ring-shadow: inset 0 0 0 var(--chip-selected-border-width, 0px) var(--color-chip-selected-border);
-  box-shadow:
-    var(--tw-inset-shadow, 0 0 #0000),
-    var(--tw-inset-ring-shadow, 0 0 #0000),
-    var(--tw-ring-offset-shadow, 0 0 #0000),
-    var(--tw-ring-shadow, 0 0 #0000),
-    var(--tw-shadow, 0 0 #0000);
+ * shadow, not a border, so the chip keeps its size and the focus ring. In a
+ * layer, so a shadow the app gives the chip wins. */
+@layer components {
+  .chip-edge[aria-pressed="true"],
+  .chip-edge[aria-current]:not([aria-current="false"]),
+  .chip-edge:has(> input:checked) {
+    /* Composed with the ring variables, so the focus ring (.focus-ring:focus-visible
+     * sets --tw-ring-offset-shadow) still draws on a selected chip. */
+    --tw-inset-ring-shadow: inset 0 0 0 var(--chip-selected-border-width, 0px) var(--color-chip-selected-border);
+    box-shadow:
+      var(--tw-inset-shadow, 0 0 #0000),
+      var(--tw-inset-ring-shadow, 0 0 #0000),
+      var(--tw-ring-offset-shadow, 0 0 #0000),
+      var(--tw-ring-shadow, 0 0 #0000),
+      var(--tw-shadow, 0 0 #0000);
+  }
+}
+
+/* Chip's `progress` while nobody knows how much is left: a part of the line
+ * that passes from start to end. With reduced motion it is the whole line,
+ * which Chip pulses as Button does its spinner. */
+@media (prefers-reduced-motion: no-preference) {
+  .chip-progress-unknown {
+    inline-size: 40%;
+    animation: zabi-chip-progress 1.4s ease-in-out infinite;
+  }
+}
+@keyframes zabi-chip-progress {
+  from {
+    inset-inline-start: -40%;
+  }
+  to {
+    inset-inline-start: 100%;
+  }
 }
 
 /* Card tint: the brand tint as a surface for content. */

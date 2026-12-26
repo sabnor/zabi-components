@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { warnRemovedProps } from "../util/removed-props.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
     import type { Snippet } from "svelte";
@@ -22,25 +23,10 @@
          * the first two words of `profileName`, and a person icon with no name.
          */
         profileInitials?: string;
-        showLogout?: boolean;
-        logoutLabel?: string;
-        showThemeToggle?: boolean;
-        lightModeLabel?: string;
-        isLightMode?: boolean;
-        onlogout?: () => void;
-        /** @deprecated Use `onlogout`. Removed in the next major. */
-        onLogout?: () => void;
-        onthemetoggle?: (nextIsLightMode: boolean) => void;
-        /** @deprecated Use `onthemetoggle`. Removed in the next major. */
-        onThemeToggle?: (nextIsLightMode: boolean) => void;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
         profilePanelOpen?: boolean;
         profilePanelControlsId?: string;
         onprofileclick?: (event?: MouseEvent) => void;
-        /** @deprecated Use `onprofileclick`. Removed in the next major. */
-        onProfileClick?: (event?: MouseEvent) => void;
         profilePanel?: Snippet;
     }
 
@@ -51,48 +37,23 @@
         profileName = "",
         profileEmail = "",
         profileInitials = "",
-        showLogout = true,
-        showThemeToggle = true,
-        lightModeLabel = "Light mode",
-        isLightMode = $bindable<Exclude<Props["isLightMode"], undefined>>(),
-        onLogout: onLogoutDeprecated,
-        onlogout,
-        onThemeToggle: onThemeToggleDeprecated,
-        onthemetoggle,
-        class: classAttr = "",
-        className: legacyClass = "",
+        class: className = "",
         profilePanelOpen = false,
         profilePanelControlsId = "",
-        onProfileClick: onProfileClickDeprecated,
         onprofileclick,
         profilePanel,
+        ...unknownProps
     }: Props = $props();
 
-    // The lowercase names are the props going forward; the code below reads the older ones.
-    const onLogout = $derived(onlogout ?? onLogoutDeprecated);
-    const onThemeToggle = $derived(onthemetoggle ?? onThemeToggleDeprecated);
-    const onProfileClick = $derived(onprofileclick ?? onProfileClickDeprecated);
-
-    // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
-    // one that has a fallback (`props_invalid_value`), and a page that throws
-    // while it hydrates never becomes interactive. The default is applied
-    // here instead: at once, for the server and the first render, and again
-    // whenever a parent hands back `undefined`.
-    const applyDefaults = () => {
-        if (isLightMode === undefined) isLightMode = false;
-    };
-    applyDefaults();
-    $effect.pre(applyDefaults);
-
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(cn(`${classAttr} ${legacyClass}`));
+    // Nothing unknown is spread here; a name 10.0 removed is only reported, in a dev build.
+    warnRemovedProps("SidebarFooter", () => unknownProps);
 
     /** The app-wide words for this component, from a `ZabiStringsProvider` above it, if there is one. */
     const provided = zabiStringsFor("sidebarFooter");
     const text = $derived(mergeStrings(DEFAULT_SIDEBAR_FOOTER_STRINGS, provided(), strings));
 
-    const showFooter = $derived(showProfile || showLogout || showThemeToggle);
+    // The profile button is all the footer draws, so without it there is no footer.
+    const showFooter = $derived(showProfile);
     const showPanelLauncher = $derived(showProfile);
 
     // Nested corners: the avatar sits 0.5rem (`px-2 py-2`) inside the profile
@@ -125,14 +86,14 @@
     }
 
     function handleProfileClick(event: MouseEvent): void {
-        onProfileClick?.(event);
+        onprofileclick?.(event);
     }
 </script>
 
 {#if showFooter}
     <div class="w-full shrink-0" data-sidebar-flyout-root>
         <footer
-            class={cn(`flex w-full shrink-0 flex-col gap-3 border-t border-border-weak pt-3 pb-1 ${className}`)}
+            class={cn(`flex w-full shrink-0 flex-col gap-3 border-t border-border-weak pt-3 pb-1`, className)}
             aria-label={text.accountAndSettings}
         >
             {#if showPanelLauncher}
@@ -147,7 +108,7 @@
                         : undefined}
                     aria-label={collapsed || !(name || email)
                         ? text.openAccountPanel
-                        : text.openAccountPanelFor(name || email)}
+                        : text.openAccountPanelFor([name, email].filter(Boolean).join(", "))}
                     onclick={handleProfileClick}
                 >
                     <span class="flex w-full items-center gap-3 text-left">

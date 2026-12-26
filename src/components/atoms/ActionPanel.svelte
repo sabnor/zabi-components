@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import Badge from "./Badge.svelte";
     import type { ExtendedSemanticVariant } from "../types/variants.js";
 
@@ -14,13 +15,13 @@
         loading?: boolean;
         badgeText?: string;
         badgeVariant?: ExtendedSemanticVariant;
-        /** Overrides the default accessible name for the clickable region. */
+        /**
+         * Names the panel in place of its content. Without it the name is what
+         * the panel shows: the title, the description and the badge. A name
+         * given here should start with the title (WCAG 2.5.3).
+         */
         "aria-label"?: string;
-        /** @deprecated Use `aria-label`. Removed in the next major. */
-        ariaLabel?: string;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
         target?: HTMLAnchorElement["target"];
         rel?: string;
     }
@@ -34,27 +35,18 @@
         loading = false,
         badgeText,
         badgeVariant = "neutral",
-        ariaLabel: ariaLabelGiven,
-        "aria-label": ariaLabelAttr,
-        class: classAttr = "",
-        className: legacyClass = "",
+        "aria-label": ariaLabel,
+        class: className = "",
         target,
         rel,
         ...restProps
     }: Props = $props();
 
-    // `aria-label` is the name going forward; `ariaLabel` is the older prop the code below reads.
-    const ariaLabel = $derived(ariaLabelAttr ?? ariaLabelGiven);
-
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(`${classAttr} ${legacyClass}`.trim());
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("ActionPanel", restProps));
 
     const isDisabled = $derived(disabled || loading);
 
-    const computedAriaLabel = $derived(
-        ariaLabel ?? (href ? `Open ${title}` : title),
-    );
 
     const baseClasses =
         "group focus-ring focus-ring--muted block rounded-container border border-border bg-card p-6 text-left transition-colors duration-(--duration-base)";
@@ -113,13 +105,13 @@
     <a
         class={panelClasses}
         href={isDisabled ? undefined : href}
-        aria-label={computedAriaLabel}
+        aria-label={ariaLabel}
         aria-disabled={isDisabled ? "true" : undefined}
         aria-busy={loading ? "true" : undefined}
         tabindex={isDisabled ? -1 : undefined}
         target={target}
         rel={rel}
-        {...restProps}
+        {...domProps}
     >
         {@render body()}
     </a>
@@ -127,12 +119,12 @@
     <button
         type="button"
         class={panelClasses}
-        aria-label={computedAriaLabel}
+        aria-label={ariaLabel}
         aria-busy={loading ? "true" : undefined}
         disabled={isDisabled}
         onclick={onclick}
         onkeydown={handleKeydown}
-        {...restProps}
+        {...domProps}
     >
         {@render body()}
     </button>

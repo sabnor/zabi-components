@@ -19,7 +19,21 @@
         type StepperStrings,
     } from "../util/stepper.js";
 
-    /** Other attributes (`data-*`, `id`, `aria-labelledby`, ...) land on the host element. */
+    /**
+     * Where someone is in a flow of steps: one ordered list in a navigation
+     * landmark.
+     *
+     * `orientation="vertical"` puts the steps under each other, each with
+     * its description under its label and a line down to the next: for a
+     * side column, or a flow whose steps need a sentence each. It is the full
+     * drawing at every width, down to a 320px screen, so `layout` is not
+     * read.
+     *
+     * A step with an `href` is a link while it is completed or current, for a
+     * flow whose steps are pages. See `StepperStep`.
+     *
+     * Other attributes (`data-*`, `id`, `aria-labelledby`, ...) land on the host element.
+     */
     type Props = Omit<HTMLAttributes<HTMLElement>, "class"> & {
         /** Extra classes for the host element. */
         class?: string;
@@ -43,6 +57,12 @@
          */
         layout?: "auto" | "full" | "compact";
         /**
+         * `horizontal` (default) is a row of steps. `vertical` is a column:
+         * the description under each label, the line between steps drawn
+         * downwards. A vertical Stepper is always the full drawing.
+         */
+        orientation?: "horizontal" | "vertical";
+        /**
          * Makes the completed steps buttons that go back to that step. The
          * current step and the ones after it are never buttons.
          */
@@ -61,6 +81,7 @@
         current = $bindable<Exclude<Props["current"], undefined>>(),
         size = "md",
         layout = "auto",
+        orientation = "horizontal",
         interactive = false,
         label = "Progress",
         strings,
@@ -91,9 +112,13 @@
      * is more. Six long labels would otherwise break inside their words at
      * 600px. Only `auto` reads it.
      */
-    const fullFrom = $derived(layout === "auto" ? stepperFullWidth(items, size) : 30);
+    const vertical = $derived(orientation === "vertical");
+    const fullFrom = $derived(layout === "auto" && !vertical ? stepperFullWidth(items, size) : 30);
+    /** A step that is a link: it has an address, and is completed or current. An upcoming step is never one. */
+    const isLink = (step: StepperStep, index: number) => !!step.href && index <= shown;
+    const hasLinks = $derived(items.some(isLink));
 
-    /** What a step is drawn in: a button while it can be pressed, a span otherwise. */
+    /** What a step is drawn in: a button while it can be pressed, a link while it has an address to go to, a span otherwise. */
     const bodies: (HTMLElement | undefined)[] = $state([]);
 
     /**
@@ -157,7 +182,9 @@
         class={cn("stepper", className)}
         data-stepper
         data-size={size}
-        data-layout={layout}
+        data-layout={vertical ? "full" : layout}
+        data-orientation={vertical ? "vertical" : undefined}
+        data-links={hasLinks ? "" : undefined}
         data-interactive={interactive ? "" : undefined}
         aria-label={restProps["aria-labelledby"] ? undefined : label}
         {...restProps}
@@ -173,12 +200,13 @@
                 <ol class="stepper-list" role="list">
                     {#each items as step, index (index)}
                         {@const state = stepState(index, shown)}
+                        {@const linked = isLink(step, index)}
                         <li
                             class="stepper-step"
                             data-state={state}
-                            aria-current={state === "current" ? "step" : undefined}
+                            aria-current={state === "current" && !linked ? "step" : undefined}
                         >
-                            {#if interactive && state === "completed"}
+                            {#if interactive && state === "completed" && !linked}
                                 <button
                                     bind:this={bodies[index]}
                                     type="button"
@@ -187,6 +215,19 @@
                                 >
                                     {@render content(step, index, state)}
                                 </button>
+                            {:else if linked}
+                                <!-- The step is a page: the link goes there, and the
+                                page it leads to says which step is current. On the
+                                current step the link is what says so, not the item,
+                                so it is read once. -->
+                                <a
+                                    bind:this={bodies[index]}
+                                    href={step.href}
+                                    class="stepper-body focus-ring"
+                                    aria-current={state === "current" ? "step" : undefined}
+                                >
+                                    {@render content(step, index, state)}
+                                </a>
                             {:else}
                                 <!-- Never a Tab stop: -1, so that a step can take
                                 focus from the button that was pressed to reach it. -->
@@ -267,15 +308,23 @@
         font-size: 1rem;
     }
 
-    .stepper[data-interactive] {
+    .stepper[data-interactive],
+    .stepper[data-links] {
         --zabi-stepper-min-row: 24px;
     }
 
     /* A finger is the same size whatever the text size is, so the target is in px. */
     @media (pointer: coarse) {
-        .stepper[data-interactive] {
+        .stepper[data-interactive],
+        .stepper[data-links] {
             --zabi-stepper-min-row: 44px;
         }
+    }
+
+    /* The same with a mouse, where the app asks for it (`data-touch-targets`, THEMING.md). */
+    .stepper[data-interactive]:global(:where([data-touch-targets="always"], [data-touch-targets="always"] *)),
+    .stepper[data-links]:global(:where([data-touch-targets="always"], [data-touch-targets="always"] *)) {
+        --zabi-stepper-min-row: 44px;
     }
 
     /*
@@ -403,10 +452,22 @@
 
     /* A segment of the bar is as wide as its share of the bar, and no wider:
        a least width there would lay the segments over each other. */
-    button.stepper-body {
+    button.stepper-body,
+    a.stepper-body {
         min-width: var(--zabi-stepper-body-least);
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
+    }
+
+    /* A step that is a link says so at rest, on every pointer: its label is underlined, the marker is not. */
+    a.stepper-body {
+        text-decoration: none;
+    }
+
+    a.stepper-body .stepper-label {
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.2em;
     }
 
     /*
@@ -538,22 +599,85 @@
         margin: 2px 0 0;
     }
 
+    /*
+     * VERTICAL: the same list as a column. Each step keeps its marker at the
+     * start with its label and description beside it; the line to the next
+     * step is drawn down from under the marker, in the room the step leaves
+     * below itself. Every offset is logical, so right-to-left mirrors it.
+     */
+    .stepper[data-orientation="vertical"] {
+        /* A column asks for less than a row of steps does. */
+        contain-intrinsic-inline-size: 16rem;
+    }
+
+    .stepper[data-orientation="vertical"] .stepper-list {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .stepper[data-orientation="vertical"] .stepper-step {
+        flex: none;
+        /* The line's room: 16px of line, and 4px clear of each marker. */
+        padding-block-end: 24px;
+    }
+
+    .stepper[data-orientation="vertical"] .stepper-step:last-child {
+        padding-block-end: 0;
+    }
+
+    /* Several lines of text: a pill would cut the corners of the focus ring. */
+    .stepper[data-orientation="vertical"] .stepper-body {
+        border-radius: var(--radius-control);
+    }
+
+    /* The focus ring of a link step is drawn round its box: 8px keeps it clear of the last letter. */
+    .stepper[data-orientation="vertical"] a.stepper-body {
+        padding-inline-end: 8px;
+    }
+
+    /* From 4px under this marker to 4px over the next one, which stands
+       half the difference between the row and the marker into its own step. */
+    .stepper[data-orientation="vertical"] .stepper-connector {
+        position: absolute;
+        inset-block-start: calc((var(--zabi-stepper-row) + var(--zabi-stepper-marker)) / 2 + 4px);
+        inset-block-end: calc(4px - (var(--zabi-stepper-row) - var(--zabi-stepper-marker)) / 2);
+        inset-inline-start: calc(var(--zabi-stepper-marker) / 2 - 1px);
+        flex: none;
+        min-width: 0;
+        margin: 0;
+        border-block-start: 0;
+        border-inline-start: 2px dashed var(--color-control-border);
+    }
+
+    .stepper[data-orientation="vertical"] .stepper-step[data-state="completed"] > .stepper-connector {
+        border-block-start: 0;
+        border-inline-start: 2px solid var(--color-action-primary);
+    }
+
     @media (hover: hover) {
-        button.stepper-body:hover {
+        button.stepper-body:hover,
+        a.stepper-body:hover {
             --zabi-stepper-fill: var(--color-action-primary-hover);
         }
 
         button.stepper-body:hover .stepper-label {
             text-decoration: underline;
         }
+
+        /* Underlined already: under the pointer the line is heavier. */
+        a.stepper-body:hover .stepper-label {
+            text-decoration-thickness: 2px;
+        }
     }
 
     /* Pressed, on every pointer. */
-    button.stepper-body:active {
+    button.stepper-body:active,
+    a.stepper-body:active {
         --zabi-stepper-fill: var(--color-action-primary-active);
     }
 
-    button.stepper-body:active .stepper-marker {
+    button.stepper-body:active .stepper-marker,
+    a.stepper-body:active .stepper-marker {
         transform: scale(0.92);
     }
 
@@ -584,7 +708,8 @@
             transition: none;
         }
 
-        button.stepper-body:active .stepper-marker {
+        button.stepper-body:active .stepper-marker,
+        a.stepper-body:active .stepper-marker {
             transform: none;
         }
     }

@@ -29,6 +29,32 @@ export interface ChartDatum {
     value: number;
     /** Without it, the series colour of its place in the list. */
     color?: ChartColor;
+    /** `BarChart` only: a second value for the same bar (a target, a budget, last period), drawn as a mark across it. */
+    compare?: number;
+    /**
+     * `BarChart` only: how much of `value` is an estimate. It is a part of `value`, not on top of it: 18 with 5 estimated
+     * is 13 measured, in a bar to 18. A value below zero has an estimate below zero.
+     * With an estimate larger than the value, or of the opposite sign, the whole bar is striped, and the tooltip and the table
+     * show the numbers as given.
+     */
+    estimated?: number;
+}
+
+/** A value with a name: a reference line of a `LineChart`, or the `baseline` the bars of a `BarChart` start at. */
+export interface ChartReference {
+    value: number;
+    /** What the value is ("Floor"). The chart writes the value after it. */
+    label: string;
+}
+
+/** A text on one point of a `LineChart`. */
+export interface ChartAnnotation {
+    /** The `name` of the series the point is on. Without it, the first series. */
+    series?: string;
+    /** Which point, counted from 0 along the x labels. */
+    index: number;
+    /** What is written at the point ("Lowest: 14 200"). */
+    label: string;
 }
 
 /** One line of a `LineChart`. */
@@ -38,6 +64,8 @@ export interface ChartSeries {
     points: Array<number | null>;
     /** Without it, the series colour of its place in the list. */
     color?: ChartColor;
+    /** Draws the line dashed, so a second scenario is told from the first without colour. */
+    dashed?: boolean;
 }
 
 const NAMED: Record<ChartColorName, string> = {
@@ -169,6 +197,9 @@ export function niceStep(range: number, target = 4): number {
     return (unit < 1.5 ? 1 : unit < 3.5 ? 2 : unit < 7.5 ? 5 : 10) * magnitude;
 }
 
+/** The most lines a value axis is given. `niceStep` aims at four intervals and never needs more than ten. */
+const MAX_TICKS = 12;
+
 export interface ChartScale {
     min: number;
     max: number;
@@ -198,12 +229,24 @@ export function chartScale(
         if (fixedMax && !fixedMin) low = high - 1;
         else high = low + 1;
     }
+    if (!(high > low)) {
+        // From 2^53 up a number plus one is the same number, so the lines
+        // above made no range. A millionth of the value is a range it has.
+        const span = Math.abs(low) * 1e-6 || 1;
+        if (Number.isFinite(high + span) && !(fixedMax && !fixedMin)) high = low + span;
+        else low = high - span;
+    }
     const step = niceStep(high - low);
     if (!fixedMin) low = Math.floor(low / step) * step;
     if (!fixedMax) high = Math.ceil(high / step) * step;
     const ticks: number[] = [];
     for (let tick = Math.ceil(low / step - 1e-9) * step; tick <= high + step * 1e-9; tick += step) {
-        ticks.push(Number(tick.toPrecision(12)));
+        const next = Number(tick.toPrecision(12));
+        // A step too small to move the number would never reach the end, and
+        // no axis has room for more lines than this.
+        if (ticks.length >= MAX_TICKS || next === ticks[ticks.length - 1]) break;
+        ticks.push(next);
+        if (tick + step === tick) break;
     }
     return { min: Number(low.toPrecision(12)), max: Number(high.toPrecision(12)), ticks };
 }
@@ -230,6 +273,26 @@ export function labelShown(index: number, count: number, every: number): boolean
     return (last - index) % every === 0 && index >= every;
 }
 
+/**
+ * A label on at most `maxLines` lines (one or two), each a number of
+ * characters wide: `first` for the first line, `rest` for the second. It is
+ * broken between words, and inside a word only when the word is longer than
+ * the line. The space it was broken at stays at the end of the first line,
+ * so the lines put together are the label. What the last line cannot hold is
+ * cut, with an ellipsis in its place.
+ */
+export function wrapLabel(text: string, first: number, rest: number, maxLines: 1 | 2 = 2): string[] {
+    const cut = (line: string, room: number) =>
+        line.length > room ? `${line.slice(0, room - 1).trimEnd()}…` : line;
+    const firstRoom = Math.max(1, Math.floor(first));
+    if (text.length <= firstRoom) return [text];
+    if (maxLines === 1) return [cut(text, firstRoom)];
+    // The last space the first line can end on: at its end, or one past it.
+    const space = text.lastIndexOf(" ", firstRoom);
+    const end = space > 0 ? space + 1 : firstRoom;
+    return [text.slice(0, end), cut(text.slice(end).trimStart(), Math.max(1, Math.floor(rest)))];
+}
+
 const round = (value: number) => Math.round(value * 100) / 100;
 
 /** A line through the points, broken where one is missing. */
@@ -247,6 +310,21 @@ export function linePath(points: Array<{ x: number; y: number } | null>): string
     return path;
 }
 
+/**
+ * Where the measured part of a bar ends when `estimated` of its `value` is an
+ * estimate; `undefined` for a bar with no estimate in it. The bar runs from
+ * `origin` to `value`, and the measured value is what is left without the
+ * estimate. Where that is not on the bar (nothing but the estimate brought it
+ * past the origin, or the estimate runs against it) no length of the bar is
+ * measured, and it ends where the bar starts.
+ */
+export function measuredEnd(value: number, estimated: number | undefined, origin: number): number | undefined {
+    if (!isValue(value) || !isValue(estimated) || estimated === 0) return undefined;
+    const measured = value - estimated;
+    const on = value > origin ? measured > origin && measured < value : measured < origin && measured > value;
+    return on ? measured : origin;
+}
+
 /** An upright bar from `from` to `to` (y), rounded at the `to` end and square where it stands on the zero line. */
 export function barPath(x: number, width: number, from: number, to: number, radius: number): string {
     const height = Math.abs(to - from);
@@ -256,6 +334,28 @@ export function barPath(x: number, width: number, from: number, to: number, radi
     const side = round(height - r);
     if (!(height > 0)) return "";
     return `M${left} ${base}v${up * side}a${r} ${r} 0 0 ${up < 0 ? 1 : 0} ${r} ${up * r}h${round(w - 2 * r)}a${r} ${r} 0 0 ${up < 0 ? 1 : 0} ${r} ${-up * r}v${-up * side}Z`;
+}
+
+/** A lying bar from `from` to `to` (x), rounded at the `to` end and square where it starts, whichever way it goes. */
+export function barPathAcross(y: number, thickness: number, from: number, to: number, radius: number): string {
+    const length = Math.abs(to - from);
+    if (!(length > 0)) return "";
+    const r = round(Math.max(0, Math.min(radius, thickness / 2, length)));
+    const [top, base, t] = [round(y), round(from), round(thickness)];
+    const along = to < from ? -1 : 1;
+    const side = round(length - r);
+    return `M${base} ${top}h${along * side}a${r} ${r} 0 0 ${along < 0 ? 0 : 1} ${along * r} ${r}v${round(t - 2 * r)}a${r} ${r} 0 0 ${along < 0 ? 0 : 1} ${-along * r} ${r}h${-along * side}Z`;
+}
+
+/**
+ * Where a text of `textWidth` goes so that it stays between `from` and `to`:
+ * centred on `at` while it fits, moved inwards when it would cross an edge,
+ * and in the middle when it is wider than the room.
+ */
+export function keepInside(at: number, textWidth: number, from: number, to: number): number {
+    const half = textWidth / 2;
+    if (to - from <= textWidth) return (from + to) / 2;
+    return Math.min(Math.max(at, from + half), to - half);
 }
 
 export const CHART_MARKERS = ["circle", "square", "diamond", "triangle"] as const;
@@ -374,6 +474,44 @@ export function measureWidth(node: HTMLElement, onwidth: (width: number) => void
     const observer = new ResizeObserver(() => onwidth(node.clientWidth));
     observer.observe(node);
     return { destroy: () => observer.disconnect() };
+}
+
+/**
+ * Reports whether the element reads right to left, now and whenever that may
+ * have changed: a `dir` on it or on something around it, or the `direction`
+ * a style sheet gives it. A drawing is laid out in pixels, so a chart whose
+ * bars lie along the reading direction has to be told.
+ *
+ * What is watched after the first read: a `dir` attribute anywhere in the
+ * document, a `class` or `style` attribute on the element or on anything
+ * around it (a class is how a style sheet's `direction` is usually switched),
+ * and the size of the element.
+ */
+export function readDirection(node: HTMLElement, onrtl: (rtl: boolean) => void) {
+    const read = () => {
+        const given = node.closest("[dir]")?.getAttribute("dir")?.toLowerCase();
+        if (given === "rtl" || given === "ltr") return onrtl(given === "rtl");
+        onrtl(typeof getComputedStyle === "function" && getComputedStyle(node).direction === "rtl");
+    };
+    read();
+    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(read);
+    resize?.observe(node);
+    const attribute = typeof MutationObserver === "undefined" ? null : new MutationObserver(read);
+    attribute?.observe(node.ownerDocument.documentElement, { attributes: true, attributeFilter: ["dir"], subtree: true });
+    // A class or a style up the tree may carry `direction`. Each ancestor is
+    // watched by itself, without `subtree`: a class changing somewhere else
+    // in the page costs nothing.
+    const styled = typeof MutationObserver === "undefined" ? null : new MutationObserver(read);
+    for (let up: Element | null = node; up; up = up.parentElement) {
+        styled?.observe(up, { attributes: true, attributeFilter: ["class", "style"] });
+    }
+    return {
+        destroy() {
+            resize?.disconnect();
+            attribute?.disconnect();
+            styled?.disconnect();
+        },
+    };
 }
 
 /** Reports the element's height (its border box) now and whenever it changes, as `measureWidth` does the width. */

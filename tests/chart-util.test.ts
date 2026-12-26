@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
     chartColor,
@@ -10,6 +10,8 @@ import {
     linePath,
     niceStep,
     barPath,
+    barPathAcross,
+    keepInside,
     chartColors,
     CHART_SERIES_COLORS,
     pieSlices,
@@ -76,6 +78,42 @@ describe("chartFormatter", () => {
 
     it("does not throw on a locale that is not one", () => {
         expect(() => chartFormatter("number", "not a locale")(1)).not.toThrow();
+    });
+});
+
+describe("chartScale with numbers a step of one cannot move", () => {
+    // At 2^53 and above, `x + 1 === x`: the axis got no range, the step was 1 and the tick loop never ended.
+    it.each([
+        ["two equal values", [1e17, 1e17]],
+        ["one value", [1e17]],
+        ["the largest safe integer and beyond", [2 ** 53, 2 ** 53]],
+        ["a huge negative", [-1e20, -1e20]],
+        ["the largest number there is", [Number.MAX_VALUE]],
+    ])("%s: returns, with a range and a handful of ticks", (_name, values) => {
+        const scale = chartScale(values);
+        expect(scale.max).toBeGreaterThan(scale.min);
+        expect(scale.ticks.length).toBeGreaterThan(1);
+        expect(scale.ticks.length).toBeLessThanOrEqual(12);
+        for (const value of values) {
+            if (!Number.isFinite(value * 2)) continue;
+            expect(scale.min).toBeLessThanOrEqual(value);
+            expect(scale.max).toBeGreaterThanOrEqual(value);
+        }
+        expect(new Set(scale.ticks).size).toBe(scale.ticks.length);
+    });
+
+    it("a fixed min and max that are the same huge number return too", () => {
+        const scale = chartScale([1e17], { min: 1e17, max: 1e17 });
+        expect(scale.ticks.length).toBeLessThanOrEqual(12);
+    });
+
+    it("never more than a fixed number of ticks, whatever it is given", () => {
+        expect(chartScale([0, 1], { min: 0, max: 1e300 }).ticks.length).toBeLessThanOrEqual(12);
+        expect(chartScale([1e-300, 2e-300]).ticks.length).toBeLessThanOrEqual(12);
+    });
+
+    it("small equal values are as before: a range of one above", () => {
+        expect(chartScale([5, 5])).toEqual({ min: 5, max: 6, ticks: [5, 5.2, 5.4, 5.6, 5.8, 6] });
     });
 });
 
@@ -214,5 +252,129 @@ describe("pie slices", () => {
         expect(whole).not.toContain("NaN");
         expect(slicePath(50, 50, 50, 30, 0, Math.PI * 2).match(/A/g)).toHaveLength(4);
         expect(slicePath(50, 50, 50, 0, 1, 1)).toBe("");
+    });
+});
+
+describe("a bar that lies", () => {
+    it("runs from where it starts to its value, round at the far end and square at the near one", () => {
+        expect(barPathAcross(10, 12, 100, 300, 6)).toBe("M100 10h194a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-194Z");
+    });
+
+    it("runs the other way for a value before where it starts, round at that end", () => {
+        expect(barPathAcross(10, 12, 100, 40, 6)).toBe("M100 10h-54a6 6 0 0 0 -6 6v0a6 6 0 0 0 6 6h54Z");
+    });
+
+    it("is nothing when it has no length, and never rounder than it is long", () => {
+        expect(barPathAcross(10, 12, 100, 100, 6)).toBe("");
+        expect(barPathAcross(0, 12, 0, 2, 6)).toBe("M0 0h0a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h0Z");
+    });
+});
+
+describe("a text kept inside the plot", () => {
+    it("is centred on its point while it fits", () => {
+        expect(keepInside(300, 100, 50, 600)).toBe(300);
+    });
+
+    it("is moved inwards by as much as it would cross either edge", () => {
+        expect(keepInside(60, 100, 50, 600)).toBe(100);
+        expect(keepInside(590, 100, 50, 600)).toBe(550);
+    });
+
+    it("is in the middle when it is wider than the room", () => {
+        expect(keepInside(60, 800, 50, 600)).toBe(325);
+        expect(keepInside(60, 550, 50, 600)).toBe(325);
+    });
+});
+
+describe("readDirection", () => {
+    it("reads again when a class or a style changes on the element or above it, and when dir changes anywhere", async () => {
+        const { readDirection } = await import("../src/components/util/chart");
+        const wrapper = document.createElement("div");
+        const node = document.createElement("div");
+        wrapper.append(node);
+        document.body.append(wrapper);
+        // jsdom applies no style sheet: the direction a class would give is answered here.
+        const computed = vi
+            .spyOn(window, "getComputedStyle")
+            .mockImplementation(() => ({ direction: wrapper.classList.contains("arabic") || node.style.direction === "rtl" ? "rtl" : "ltr" }) as CSSStyleDeclaration);
+        const seen: boolean[] = [];
+        const action = readDirection(node, (rtl) => seen.push(rtl));
+        expect(seen).toEqual([false]);
+
+        wrapper.classList.add("arabic");
+        await Promise.resolve();
+        expect(seen[seen.length - 1]).toBe(true);
+
+        wrapper.classList.remove("arabic");
+        await Promise.resolve();
+        expect(seen[seen.length - 1]).toBe(false);
+
+        node.style.direction = "rtl";
+        await Promise.resolve();
+        expect(seen[seen.length - 1]).toBe(true);
+        node.style.direction = "";
+        await Promise.resolve();
+
+        document.documentElement.setAttribute("dir", "rtl");
+        await Promise.resolve();
+        expect(seen[seen.length - 1]).toBe(true);
+        document.documentElement.removeAttribute("dir");
+        await Promise.resolve();
+        expect(seen[seen.length - 1]).toBe(false);
+
+        // A class changing somewhere else in the page is not looked at.
+        const count = seen.length;
+        const elsewhere = document.createElement("p");
+        document.body.append(elsewhere);
+        elsewhere.className = "anything";
+        await Promise.resolve();
+        expect(seen.length).toBe(count);
+
+        action.destroy();
+        wrapper.classList.add("arabic");
+        await Promise.resolve();
+        expect(seen.length).toBe(count);
+        computed.mockRestore();
+        wrapper.remove();
+        elsewhere.remove();
+    });
+});
+
+describe("a label on at most two lines", () => {
+    it("is one line while it fits", async () => {
+        const { wrapLabel } = await import("../src/components/util/chart");
+        expect(wrapLabel("Rent", 10, 12)).toEqual(["Rent"]);
+        expect(wrapLabel("Exactly ten", 11, 12)).toEqual(["Exactly ten"]);
+        expect(wrapLabel("", 10, 12)).toEqual([""]);
+    });
+
+    it("breaks between words, keeping the space so the two lines read as the label", async () => {
+        const { wrapLabel } = await import("../src/components/util/chart");
+        expect(wrapLabel("Groceries and food", 12, 20)).toEqual(["Groceries ", "and food"]);
+        expect(wrapLabel("Groceries and food", 13, 20).join("")).toBe("Groceries and food");
+    });
+
+    it("breaks a word that is longer than a line where the line ends", async () => {
+        const { wrapLabel } = await import("../src/components/util/chart");
+        expect(wrapLabel("Donaudampfschifffahrt", 10, 20)).toEqual(["Donaudampf", "schifffahrt"]);
+    });
+
+    it("cuts the second line with an ellipsis only when two lines do not hold it", async () => {
+        const { wrapLabel } = await import("../src/components/util/chart");
+        const [first, second] = wrapLabel("one two three four five six seven", 8, 10);
+        expect(first).toBe("one two ");
+        expect(second).toBe("three fou…");
+        expect(second.length).toBeLessThanOrEqual(10);
+    });
+
+    it("on one line only, it is cut as it always was", async () => {
+        const { wrapLabel } = await import("../src/components/util/chart");
+        expect(wrapLabel("one two three four", 8, 10, 1)).toEqual(["one two…"]);
+    });
+
+    it("never an empty first line or a room below one character", async () => {
+        const { wrapLabel } = await import("../src/components/util/chart");
+        expect(wrapLabel("abc def", 0, 0)).toEqual(["a", "…"]);
+        expect(wrapLabel(" leading space", 3, 20)[0]).not.toBe("");
     });
 });

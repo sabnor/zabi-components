@@ -10,6 +10,7 @@
     import { cn } from "../util/cn.js";
     import type { OnFillTone } from "../types/variants.js";
     import { displayVoice } from "../util/display-voice.js";
+    import { fitAttachment, fitClasses } from "../util/fit-text.js";
 
     /** Semantic heading level — also the default visual size. */
     type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
@@ -49,6 +50,58 @@
          * `variant="heading"`.
          */
         fluid?: boolean;
+        /**
+         * Steps the text down until it fits on one line, for a name that
+         * should not wrap or be cut. The size it has without `fit` (`level`,
+         * `size`, `variant`, `fluid`) is the largest, and it follows the
+         * width it has, new text and late fonts. It goes no lower than
+         * 0.75rem: text that is still too wide there wraps, or is cut if you
+         * pass `truncate` or `line-clamp-*` in `class`. The server renders
+         * the full size.
+         *
+         * `fit={{ min: "1rem" }}` sets another smallest size, any CSS length
+         * above 0. In rem it grows with the text size of the browser; text
+         * under 0.75rem is hard to read for many. One that is larger than the
+         * text leaves the text as it is.
+         *
+         * `fit={{ lines: 2 }}` lets the text take up to that many lines: it
+         * gets the largest size at which it does, and at which no word has to
+         * be broken. Text that takes more lines at the smallest size wraps
+         * on, as on one line. It takes about ten measurements instead of two,
+         * so prefer plain `fit` in a list of hundreds.
+         *
+         * Put an icon beside it in a flex parent rather than making this the
+         * flex box: with `flex` or `grid` in `class`, or a `::before` of your
+         * own, a box that is as wide as its text may stay small when its
+         * parent grows, until the window or the text changes. A box that
+         * keeps changing by itself is followed a few times and then left.
+         * Do not put one `fit` inside another.
+         *
+         * The line height shrinks with the text, a fixed one too: center the
+         * text in its parent where the room is taller, or pass
+         * `fit={{ keepLineHeight: true }}`. The line height then stays what
+         * it is at the full size while the text is on one line, so a name
+         * keeps its row's height and its place in it. With `lines` it stays
+         * so while the text takes at most that many. Text that wraps past
+         * that at the smallest size gets the smaller line height. It needs a set line
+         * height, as every size here has: `leading-[normal]` in `class` still
+         * shrinks with the text.
+         *
+         * In a table cell with automatic layout, and beside a float, the text
+         * can take one line more than asked for, with plain `fit` too: the
+         * room there depends on the text itself. `table-layout: fixed` gives
+         * the cell a width of its own.
+         *
+         * The browser says when a font has loaded, not when a script adds or
+         * removes one that already has. Call `document.fonts.add(face)`
+         * before `face.load()`, or follow the change with
+         * `document.fonts.dispatchEvent(new Event("loadingdone"))`.
+         *
+         * A custom property set on something inside the text is not measured,
+         * so an animation can set one in every frame; do not size the text by
+         * one there.
+         */
+        fit?: boolean | { min?: string; lines?: number; keepLineHeight?: boolean };
         class?: string;
         children?: Snippet;
     };
@@ -60,6 +113,7 @@
         tone = "headline",
         variant = "heading",
         fluid = false,
+        fit = false,
         class: className = "",
         children,
         ...restProps
@@ -117,12 +171,14 @@
         (fluid ? fluidDisplaySizeClasses[visualSize] : undefined) ?? displaySizeClasses[visualSize] ?? displaySizeClasses[6],
     );
 
+    const fitPart = $derived(fit ? `${fitClasses(fit)} ` : "");
+
     const headingClasses = $derived(
         variant === "display"
             ? cn(
-                  `${toneClasses[tone] ?? toneClasses.headline} font-display text-balance ${displayVoice} ${displaySize} ${className}`,
+                  `${toneClasses[tone] ?? toneClasses.headline} font-display text-balance ${displayVoice} ${displaySize} ${fitPart}${className}`,
               )
-            : cn(`${toneClasses[tone] ?? toneClasses.headline} ${sizeClasses[visualSize] ?? sizeClasses[6]} ${className}`),
+            : cn(`${toneClasses[tone] ?? toneClasses.headline} ${sizeClasses[visualSize] ?? sizeClasses[6]} ${fitPart}${className}`),
     );
 </script>
 
@@ -145,15 +201,15 @@
 element out and puts it back, which blurs a control inside it that the user
 had already tabbed to. -->
 {#if level === 1}
-    <h1 class={headingClasses} {...restProps}>{@render content()}</h1>
+    <h1 class={headingClasses} {...restProps} {@attach fitAttachment(fit)}>{@render content()}</h1>
 {:else if level === 2}
-    <h2 class={headingClasses} {...restProps}>{@render content()}</h2>
+    <h2 class={headingClasses} {...restProps} {@attach fitAttachment(fit)}>{@render content()}</h2>
 {:else if level === 3}
-    <h3 class={headingClasses} {...restProps}>{@render content()}</h3>
+    <h3 class={headingClasses} {...restProps} {@attach fitAttachment(fit)}>{@render content()}</h3>
 {:else if level === 4}
-    <h4 class={headingClasses} {...restProps}>{@render content()}</h4>
+    <h4 class={headingClasses} {...restProps} {@attach fitAttachment(fit)}>{@render content()}</h4>
 {:else if level === 5}
-    <h5 class={headingClasses} {...restProps}>{@render content()}</h5>
+    <h5 class={headingClasses} {...restProps} {@attach fitAttachment(fit)}>{@render content()}</h5>
 {:else}
-    <h6 class={headingClasses} {...restProps}>{@render content()}</h6>
+    <h6 class={headingClasses} {...restProps} {@attach fitAttachment(fit)}>{@render content()}</h6>
 {/if}

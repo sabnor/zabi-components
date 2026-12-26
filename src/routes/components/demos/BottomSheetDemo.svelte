@@ -1,7 +1,9 @@
 <script lang="ts">
     import Button from "../../../components/atoms/Button.svelte";
     import Input from "../../../components/atoms/Input.svelte";
+    import Textarea from "../../../components/atoms/Textarea.svelte";
     import BottomSheet from "../../../components/molecules/BottomSheet.svelte";
+    import ConfirmDialog from "../../../components/molecules/ConfirmDialog.svelte";
     import type { BottomSheetSnap } from "../../../components/util/bottom-sheet.js";
     import type { DemoRendererProps } from "./types";
 
@@ -20,6 +22,18 @@
     let formOpen = $state(false);
     let teamName = $state("");
     let savedName = $state("none yet");
+
+    let noteOpen = $state(false);
+    let note = $state("");
+    let asking = $state(false);
+    let answer: (leave: boolean) => void = () => {};
+
+    /** Asks once something is typed; the ConfirmDialog answers. */
+    function mayClose() {
+        if (!note) return true;
+        asking = true;
+        return new Promise<boolean>((resolve) => (answer = resolve));
+    }
 
     function choose(team: string) {
         chosen = team;
@@ -90,7 +104,7 @@
             {/snippet}
         </BottomSheet>
     </div>
-{:else}
+{:else if exampleIndex === 2}
     <div class="w-full">
         <Button onclick={() => (termsOpen = true)} data-testid="bottom-sheet-demo-terms-open">
             Read the rules
@@ -110,5 +124,30 @@
                 {/each}
             </ol>
         </BottomSheet>
+    </div>
+{:else}
+    <div class="w-full">
+        <Button onclick={() => (noteOpen = true)} data-testid="bottom-sheet-demo-note-open">Write a note</Button>
+        <BottomSheet
+            bind:open={noteOpen}
+            title="Note"
+            initialFocus="#bottom-sheet-demo-note"
+            onbeforeclose={mayClose}
+            onclose={() => (note = "")}
+            data-testid="bottom-sheet-demo-note-sheet"
+        >
+            <Textarea id="bottom-sheet-demo-note" label="Note" bind:value={note} />
+        </BottomSheet>
+        <ConfirmDialog
+            bind:open={asking}
+            title="Leave without saving?"
+            message="What you typed is lost."
+            confirmLabel="Leave"
+            cancelLabel="Keep writing"
+            confirmVariant="ghost"
+            cancelVariant="primary"
+            onconfirm={() => answer(true)}
+            oncancel={() => answer(false)}
+        />
     </div>
 {/if}

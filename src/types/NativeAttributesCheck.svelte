@@ -12,10 +12,12 @@
      * global attributes, so the button-based controls (Select's trigger,
      * Toggle, ThemeToggle) and the plain elements (Text, Table) take them too.
      */
+    import type { ComponentProps } from "svelte";
     import Button from "../components/atoms/Button.svelte";
     import Checkbox from "../components/atoms/Checkbox.svelte";
     import IconButton from "../components/atoms/IconButton.svelte";
     import Input from "../components/atoms/Input.svelte";
+    import ListItem from "../components/atoms/ListItem.svelte";
     import Radio from "../components/atoms/Radio.svelte";
     import Rating from "../components/atoms/Rating.svelte";
     import Select from "../components/atoms/Select.svelte";
@@ -25,6 +27,7 @@
     import ThemeToggle from "../components/atoms/ThemeToggle.svelte";
     import Toggle from "../components/atoms/Toggle.svelte";
     import RadioGroup from "../components/molecules/RadioGroup.svelte";
+    import CheckboxGroup from "../components/molecules/CheckboxGroup.svelte";
     import SegmentedControl from "../components/molecules/SegmentedControl.svelte";
     import type {
         ButtonProps,
@@ -85,8 +88,10 @@
         "data-testid": "size",
         "aria-describedby": "elsewhere",
     };
-    // `variant` aside: the exported type still lists deprecated values the component never took.
-    const link: Omit<ButtonProps, "variant"> = { href: "/login", target: "_blank", rel: "noopener", download: true };
+    const link: ButtonProps = { href: "/login", target: "_blank", rel: "noopener", download: true };
+    // A row passes attributes on, but not `class`: it would replace the row's own.
+    // @ts-expect-error
+    const row: ComponentProps<typeof ListItem> = { item: { id: "a", label: "A" }, class: "p-0" };
 </script>
 
 <Input {...input} />
@@ -149,6 +154,14 @@
     enterkeyhint="done"
     form="visit"
 />
+<CheckboxGroup
+    aria-label="Dagar"
+    options={[{ value: "mon", label: "Måndag" }]}
+    id="days"
+    data-testid="days"
+    aria-describedby="elsewhere"
+    form="visit"
+/>
 
 <!-- A link takes a link's attributes, and a button still takes a button's. -->
 <Button {...link} />
@@ -156,3 +169,7 @@
 <Button type="submit" form="visit" formnovalidate>Spara</Button>
 <IconButton href="/settings" target="_blank" rel="noopener" label="Inställningar" />
 <IconButton type="submit" form="visit" label="Spara" />
+
+<!-- A row passes them to its link, button or plain box. -->
+<ListItem {...row} />
+<ListItem item={{ id: "a", label: "A", href: "/a" }} data-testid="row" data-sveltekit-preload-data="hover" aria-describedby="elsewhere" aria-label="A" id="a" title="A" />

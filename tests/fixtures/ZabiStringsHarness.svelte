@@ -10,8 +10,13 @@
     import CodeField from "../../src/components/atoms/CodeField.svelte";
     import NumberField from "../../src/components/atoms/NumberField.svelte";
     import MultiSelect from "../../src/components/molecules/MultiSelect.svelte";
+    import CheckboxGroup from "../../src/components/molecules/CheckboxGroup.svelte";
+    import CommandPalette from "../../src/components/molecules/CommandPalette.svelte";
+    import ConnectionStatus from "../../src/components/molecules/ConnectionStatus.svelte";
     import Skeleton from "../../src/components/atoms/Skeleton.svelte";
     import CodeBlock from "../../src/components/atoms/CodeBlock.svelte";
+    import Chip from "../../src/components/atoms/Chip.svelte";
+    import CopyButton from "../../src/components/atoms/CopyButton.svelte";
     import Toast from "../../src/components/atoms/Toast.svelte";
     import Alert from "../../src/components/molecules/Alert.svelte";
     import AvatarGroup from "../../src/components/molecules/AvatarGroup.svelte";
@@ -29,6 +34,7 @@
     import type { ZabiStrings } from "../../src/components/util/zabi-strings.js";
     import AppBarHarness from "./AppBarHarness.svelte";
     import ConfirmDialogHarness from "./ConfirmDialogHarness.svelte";
+    import MonthHarness from "./MonthHarness.svelte";
     import DateHarness from "./DateHarness.svelte";
     import DateRangeHarness from "./DateRangeHarness.svelte";
     import DropdownOptionsHarness from "./DropdownOptionsHarness.svelte";
@@ -107,7 +113,7 @@
     {:else if kind === "PasswordField"}
         <Input label="Lösenord" type="password" revealable />
     {:else if kind === "SidebarPanel"}
-        <SidebarPanel items={[{ id: "a", label: "Alfa" }]} title="Projekt" subtitle="Välj" ariaLabel="Projekt" closeLabel="Stäng panelen" selectLabel="Välj" />
+        <SidebarPanel items={[{ id: "a", label: "Alfa" }]} title="Projekt" subtitle="Välj" aria-label="Projekt" closeLabel="Stäng panelen" selectLabel="Välj" />
     {:else if kind === "ConfirmDialog"}
         <ConfirmDialogHarness initialOpen />
     {:else if kind === "DropdownSheet"}
@@ -117,13 +123,13 @@
     {:else if kind === "SelectSheet"}
         <Select label="Ark" options={[{ value: "a", label: "Alfa" }]} presentation="sheet" />
     {:else if kind === "Modal"}
-        <Modal isOpen title="Dialog" portal>Innehåll</Modal>
+        <Modal open title="Dialog" portal>Innehåll</Modal>
     {:else if kind === "Drawer"}
-        <Drawer isOpen title="Låda">Innehåll</Drawer>
+        <Drawer open title="Låda">Innehåll</Drawer>
     {:else if kind === "SlideUp"}
-        <SlideUp isOpen title="Panel">Innehåll</SlideUp>
+        <SlideUp open title="Panel">Innehåll</SlideUp>
     {:else if kind === "BottomSheet"}
-        <BottomSheet isOpen title="Ark">Innehåll</BottomSheet>
+        <BottomSheet open title="Ark">Innehåll</BottomSheet>
     {:else if kind === "Toaster"}
         <!-- Mounted under the provider, as an app mounts it once at its root. -->
         <Toaster />
@@ -143,6 +149,11 @@
         <Alert variant="info" title="Obs" message="Läs detta" closable />
     {:else if kind === "CodeBlock"}
         <CodeBlock code="let a = 1;" />
+    {:else if kind === "CopyButton"}
+        <CopyButton value="7F3K" />
+    {:else if kind === "Chip"}
+        <Chip progress>1</Chip>
+        <Chip progress={0.4}>2</Chip>
     {:else if kind === "CodeField"}
         <CodeField name="code" />
     {:else if kind === "MultiSelect"}
@@ -168,15 +179,40 @@
         <DateRangeHarness locale="sv" required label="Period" initialStart="2026-10-20" initialEnd="2026-10-06" />
     {:else if kind === "TimeField"}
         <DateHarness piece="time" locale="sv" initialValue="18:30" label="" />
+    {:else if kind === "MonthField"}
+        <!-- A value, so Clear and "selected" show; a min in its year, so "unavailable" does. -->
+        <MonthHarness locale="sv" initialValue="2026-10" min="2026-03" label="" />
+    {:else if kind === "CheckboxGroup"}
+        <!-- At its limit, with a box left over: the sentence that says why that box is disabled. -->
+        <CheckboxGroup
+            legend="Dagar"
+            max={1}
+            value={["a"]}
+            options={[
+                { value: "a", label: "Alfa" },
+                { value: "b", label: "Beta" },
+            ]}
+        />
+    {:else if kind === "CommandPalette"}
+        <!-- Open, with commands: the names of the dialog, the field and the list, the placeholder and the count. -->
+        <CommandPalette
+            open
+            items={[
+                { id: "a", label: "Alfa" },
+                { id: "b", label: "Beta" },
+            ]}
+        />
+    {:else if kind === "ConnectionStatus"}
+        <ConnectionStatus online={false} delay={0} />
     {:else if kind === "Portals"}
         <!-- App code inside overlays that are rendered in <body>: each still reads the provider it was written under. -->
-        <Modal isOpen title="Dialog" portal>
+        <Modal open title="Dialog" portal>
             <ZabiStringsProbe id="in-modal" />
         </Modal>
-        <Drawer isOpen title="Låda">
+        <Drawer open title="Låda">
             <ZabiStringsProbe id="in-drawer" />
         </Drawer>
-        <BottomSheet isOpen title="Ark">
+        <BottomSheet open title="Ark">
             <ZabiStringsProbe id="in-sheet" />
         </BottomSheet>
         <ZabiStringsProbe id="in-page" />

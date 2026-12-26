@@ -37,7 +37,7 @@
 <div data-testid="host">
     <button type="button" data-testid="opener" onclick={() => (open = true)}>Open</button>
     <Modal
-        bind:isOpen={open}
+        bind:open={open}
         {title}
         {fullScreen}
         {dismissible}

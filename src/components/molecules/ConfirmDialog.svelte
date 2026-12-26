@@ -7,7 +7,9 @@
     import Button from "../atoms/Button.svelte";
     import Modal from "./Modal.svelte";
     import { cn } from "../util/cn.js";
+    import { ignoreSecondPress } from "../util/double-press.js";
     import { generateId } from "../util/ssr-safe.js";
+    import type { ReturnFocusTarget } from "../util/focus-utils.js";
     import type {
         ConfirmDialogCancelReason,
         ConfirmDialogResult,
@@ -30,12 +32,19 @@
         message?: string;
         /** Drawn in place of the message text, as `titleContent` is for the title. */
         messageContent?: Snippet;
-        /** `danger` makes the confirm button the danger button. Each variant has its own icon. */
+        /** `danger` makes the confirm button the danger button, unless `confirmVariant` is set. Each variant has its own icon. */
         variant?: ConfirmDialogVariant;
         confirmLabel?: string;
         cancelLabel?: string;
         /** The `Button` variant of the cancel button: `tonal` or `ghost` for an app that has no outline button. */
         cancelVariant?: ButtonVariant;
+        /**
+         * The `Button` variant of the confirm button, for a question where
+         * staying is the prominent choice: "Leave without saving?" with
+         * `confirmVariant="ghost"` and `cancelVariant="primary"`. Without it,
+         * `danger` when `variant` is `danger`, else `primary`.
+         */
+        confirmVariant?: ButtonVariant;
         /**
          * The confirm button shows its loading state, cancel is disabled and
          * the dialog cannot be dismissed. Set by the dialog itself while a
@@ -66,6 +75,16 @@
          * a portalled dialog.
          */
         portal?: boolean;
+        /**
+         * Where focus goes when the dialog closes, instead of back to what
+         * opened it: for a confirmation that removes the row its opener was
+         * in. An element, a CSS selector, or a function returning either,
+         * called as it closes, once the page has been updated. `false`
+         * leaves focus alone, for you to place. A target that is missing,
+         * hidden, disabled or inert falls back to the opener, then to the
+         * nearest ancestor of it that can hold focus.
+         */
+        returnFocus?: ReturnFocusTarget;
         /** On the dialog panel (testing, analytics). */
         "data-testid"?: string;
         /** Extra classes for the dialog panel. */
@@ -84,12 +103,14 @@
         confirmLabel: confirmLabelGiven,
         cancelLabel: cancelLabelGiven,
         cancelVariant = "outline",
+        confirmVariant,
         loading = false,
         loadingLabel: loadingLabelGiven,
         onconfirm,
         oncancel,
         onerror,
         portal = true,
+        returnFocus,
         "data-testid": dataTestId = undefined,
         class: className = "",
         children,
@@ -135,11 +156,47 @@
               : "text-info-text",
     );
 
+    /**
+     * The buttons go under each other when they do not fit side by side: a
+     * long label, or enlarged text on a phone, used to be squeezed into a
+     * narrow column of three lines. Cancel stays first, as in the Tab order.
+     */
+    const STACKS = "*:*:[&:is(footer)]:flex-wrap";
+
+    /**
+     * Side by side as loading began, they stay so: the spinner makes the
+     * confirm button wider, and a button that moves under a finger is worse
+     * than a label on two lines. Read before the page is updated.
+     */
+    let staysInRow = $state(false);
+    $effect.pre(() => {
+        if (!busy || !open) {
+            staysInRow = false;
+            return;
+        }
+        const panel = untrack(() => bodyElement)?.closest('[role="alertdialog"]');
+        const cancelButton = panel?.querySelector<HTMLElement>("[data-confirm-dialog-cancel]");
+        const confirmButton = panel?.querySelector<HTMLElement>("[data-confirm-dialog-confirm]");
+        staysInRow =
+            !!cancelButton && !!confirmButton && confirmButton.offsetTop < cancelButton.offsetTop + cancelButton.offsetHeight;
+    });
+
     function cancel(reason: ConfirmDialogCancelReason) {
         if (busy) return;
         open = false;
         oncancel?.({ reason });
     }
+
+    /**
+     * On a phone a button of the dialog, or the backdrop while the sheet
+     * slides up, can land where the opener was: the second tap of a double
+     * tap would answer the question. It does nothing.
+     */
+    $effect(() => {
+        // The layer with the backdrop, around the panel.
+        const layer = bodyElement?.closest('[role="alertdialog"]')?.parentElement;
+        if (open && layer) return ignoreSecondPress(layer);
+    });
 
     async function confirm() {
         if (busy) return;
@@ -210,6 +267,8 @@
   No `aria-busy` on the panel: assistive technology may hold back changes
   inside a busy element, and the status message below is such a change. The
   confirm button carries `aria-busy` itself.
+
+  `STACKS`: the footer is the Modal's, so its class is set from the panel.
 -->
 <Modal
     bind:open={open}
@@ -219,10 +278,14 @@
     size="sm"
     showClose={false}
     {portal}
+    {returnFocus}
     dismissible={!busy}
-    onclose={({ reason }) => oncancel?.({ reason })}
+    onclose={({ reason }) => {
+        // `swipe` is the sheet presentation of Modal, which this dialog never uses.
+        if (reason !== "swipe") oncancel?.({ reason });
+    }}
     data-testid={dataTestId}
-    class={cn("outline-none", className)}
+    class={cn("outline-none", !staysInRow && STACKS, className)}
     aria-describedby={messageId}
     data-variant={variant}
 >
@@ -260,7 +323,7 @@
             {cancelLabel}
         </Button>
         <Button
-            variant={variant === "danger" ? "danger" : "primary"}
+            variant={confirmVariant ?? (variant === "danger" ? "danger" : "primary")}
             loading={busy}
             onclick={confirm}
             data-confirm-dialog-confirm=""

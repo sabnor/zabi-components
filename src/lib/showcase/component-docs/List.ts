@@ -203,6 +203,50 @@ export const doc: ComponentDoc = makeDoc({
   </li>
 </ul>`,
         },
+        {
+            title: "In line with the page's text",
+            description:
+                "flush takes away the padding at the sides and the rounded corners, so the rows start and end where the text around them does and the dividers are as wide. For a list straight on the page, not inside list-group. ListItem has the same prop.",
+            demoId: demoId("List", "flush"),
+            code: `<h2>Account</h2>
+<p>What we know about you, and who can see it.</p>
+
+<List items={items} flush aria-label="Account settings" />`,
+        },
+        {
+            title: "More than plain text in a row",
+            description:
+                "ListItem takes labelContent and descriptionContent, drawn in place of the item's label and description in the same style. Their text is part of the row's accessible name. They are inside the row's link or button, so use inline elements and put links and controls in actions.",
+            demoId: demoId("List", "content"),
+            code: `<ul class="list-group" role="list" aria-label="Messages">
+  <li>
+    <ListItem item={{ id: "mira", label: "Mira", href: "/messages/mira" }}>
+      {#snippet labelContent()}
+        <bdi translate="no">Mira</bdi> <span class="font-normal text-description">sent a photo</span>
+      {/snippet}
+      {#snippet descriptionContent()}
+        <strong class="font-semibold text-headline">New</strong> · <time datetime="2026-12-24T18:05">24 December</time>
+      {/snippet}
+    </ListItem>
+  </li>
+</ul>`,
+        },
+        {
+            title: "A row that cannot be used now",
+            description:
+                "unavailable on an item refuses a press, but the row keeps focus and its place in the Tab order, so the reason in its description can be read. The label is dimmed and the description is not. disabled takes the row out of the Tab order.",
+            demoId: demoId("List", "unavailable"),
+            code: `<div class="list-group">
+  <List
+    items={[
+      { id: "card", label: "Card", description: "Visa ending in 4242" },
+      { id: "invoice", label: "Invoice", description: "From the second order", unavailable: true },
+    ]}
+    aria-label="Ways to pay"
+    onclick={(item) => choose(item.id)}
+  />
+</div>`,
+        },
     ],
     props,
     guidelines: {
@@ -211,6 +255,8 @@ export const doc: ComponentDoc = makeDoc({
             "Use ListItem inside your own `<ul>` when you need trailing snippets, bespoke markup, or controls that do not belong on the shared data type.",
             "Use `selectedId` with linked rows to reflect the current route or active section.",
             "Wrap lists in `list-group` (or `class` on List) when you want grouped chrome.",
+            "Use `flush` when the list stands straight on the page and its rows should line up with the text around it.",
+            "Use `unavailable` on an item that cannot be used now, with the reason in its `description`. Use `disabled` for one nobody has to find.",
         ],
         whenToAvoid: [
             "Avoid long paragraphs in `description`; keep helper lines short so rows stay scannable.",

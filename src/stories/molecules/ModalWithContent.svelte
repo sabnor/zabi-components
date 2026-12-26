@@ -1,25 +1,30 @@
 <script lang="ts">
+    import type { ReturnFocusTarget } from "../../components/util/focus-utils.js";
     import { untrack } from 'svelte';
     import Modal from '../../components/molecules/Modal.svelte';
     import Button from '../../components/atoms/Button.svelte';
     import Checkbox from '../../components/atoms/Checkbox.svelte';
 
     interface Props {
-        isOpen?: boolean;
+        open?: boolean;
         title?: string;
         size?: 'sm' | 'md' | 'lg';
         portal?: boolean;
         dismissible?: boolean;
         fullScreen?: boolean | 'mobile';
+        presentation?: 'auto' | 'dialog' | 'sheet';
+        returnFocus?: ReturnFocusTarget;
     }
 
     let {
-        isOpen: initialOpen = true,
+        open: initialOpen = true,
         title = 'Dialog title',
         size = 'md',
-        portal = false,
+        portal = true,
         dismissible = true,
         fullScreen = false,
+        presentation = 'dialog',
+        returnFocus = undefined,
     }: Props = $props();
 
     // Initial value only; the effect below syncs later prop changes.
@@ -47,6 +52,11 @@
         {#if lastClose}
             <p class="text-sm text-description">Closed by: {lastClose}</p>
         {/if}
+        {#if returnFocus}
+            <a id="modal-story-target" href="#modal-story-target" class="focus-ring rounded-control text-sm text-body underline">
+                Where focus goes on close
+            </a>
+        {/if}
     </div>
 {/if}
 
@@ -57,6 +67,8 @@
     {portal}
     {dismissible}
     {fullScreen}
+    {presentation}
+    {returnFocus}
     onclose={({ reason }) => (lastClose = reason)}
 >
     <p class="mb-4 text-sm leading-5 text-body">

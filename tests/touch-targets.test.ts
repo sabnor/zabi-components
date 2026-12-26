@@ -16,6 +16,7 @@ import Toast from "../src/components/atoms/Toast.svelte";
 import Toggle from "../src/components/atoms/Toggle.svelte";
 import Alert from "../src/components/molecules/Alert.svelte";
 import Tabs from "../src/components/molecules/Tabs.svelte";
+import { portal } from "../src/components/util/portal";
 import { TOUCH_HIT_AREA } from "../src/components/util/touch-target";
 
 /**
@@ -125,6 +126,91 @@ describe("touch targets", () => {
         }
         expect(TOUCH_HIT_AREA).toContain("pointer-coarse:before:min-h-11");
         expect(TOUCH_HIT_AREA).toContain("pointer-coarse:before:min-w-11");
+    });
+});
+
+describe("data-touch-targets", () => {
+    const SETTING = '[data-touch-targets="always"], [data-touch-targets="always"] *';
+
+    it.each(["xl", "tv"] as const)("Button %s has no touch rule, so the setting does not change it", (size) => {
+        render(Button, { props: { text: "Save", size } });
+        expect(screen.getByRole("button", { name: "Save" }).className).not.toContain("pointer-coarse:");
+    });
+
+    it("is a second branch of the pointer-coarse variant, at no specificity of its own", () => {
+        const css = postcss.parse(fs.readFileSync(path.join(projectRoot, "src/app.css"), "utf-8"));
+        const branches: string[] = [];
+        css.walkAtRules("custom-variant", (rule) => {
+            if (rule.params !== "pointer-coarse") return;
+            // Inside one `& { }`, media query first: see the comment in app.css.
+            const wrapper = rule.nodes?.find((node) => node.type === "rule");
+            expect(wrapper?.type === "rule" && wrapper.selector).toBe("&");
+            (wrapper as postcss.Rule).each((node) => {
+                if (node.type === "atrule") branches.push(`@${node.name} ${node.params}`);
+                if (node.type === "rule") branches.push(node.selector);
+            });
+        });
+        expect(branches).toEqual(["@media (pointer: coarse)", `&:where(${SETTING})`]);
+    });
+
+    it("every coarse-pointer block in a component's <style> has the same rule under the setting", () => {
+        // Those do not go through Tailwind's variant, so the setting has to be repeated in them.
+        const folder = path.join(projectRoot, "src/components");
+        let blocks = 0;
+        for (const file of fs.readdirSync(folder, { recursive: true, encoding: "utf-8" })) {
+            if (!file.endsWith(".svelte")) continue;
+            const style = /<style[^>]*>([\s\S]*?)<\/style>/.exec(fs.readFileSync(path.join(folder, file), "utf-8"))?.[1];
+            if (!style?.includes("pointer: coarse")) continue;
+            const root = postcss.parse(style);
+            const declarations = (rule: postcss.Rule) => rule.nodes.filter((node) => node.type === "decl").map(String);
+            const underSetting = new Map<string, string[]>();
+            root.walkRules((rule) => {
+                for (const selector of rule.selectors) {
+                    if (selector.includes("data-touch-targets")) underSetting.set(selector, declarations(rule));
+                }
+            });
+            root.walkAtRules("media", (media) => {
+                if (!media.params.includes("pointer: coarse")) return;
+                blocks += 1;
+                media.walkRules((rule) => {
+                    for (const selector of rule.selectors) {
+                        expect(underSetting.get(`${selector}:global(:where(${SETTING}))`), `${file} ${selector}`).toEqual(
+                            declarations(rule),
+                        );
+                    }
+                });
+            });
+        }
+        expect(blocks).toBeGreaterThanOrEqual(3);
+    });
+
+    it("goes with an overlay moved to <body> from a part of the page that has it, and comes off again", () => {
+        const part = document.createElement("div");
+        const node = document.createElement("div");
+        part.append(node);
+        document.body.append(part);
+        try {
+            const plain = portal(node, true)!;
+            expect(node.parentElement).toBe(document.body);
+            expect(node.hasAttribute("data-touch-targets")).toBe(false);
+            plain.update!(false);
+
+            part.setAttribute("data-touch-targets", "always");
+            const action = portal(node, true)!;
+            expect(node.getAttribute("data-touch-targets")).toBe("always");
+            action.update!(false);
+            expect(node.parentElement).toBe(part);
+            expect(node.hasAttribute("data-touch-targets")).toBe(false);
+
+            // On <html> it reaches <body> by itself: nothing is written.
+            document.documentElement.setAttribute("data-touch-targets", "always");
+            action.update!(true);
+            expect(node.hasAttribute("data-touch-targets")).toBe(false);
+        } finally {
+            document.documentElement.removeAttribute("data-touch-targets");
+            node.remove();
+            part.remove();
+        }
     });
 });
 

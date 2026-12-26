@@ -33,6 +33,9 @@ import type {
     PhotoViewerCloseReason,
     PhotoViewerStrings,
 } from '../components/util/photo.js';
+import type { ReturnFocusTarget } from '../components/util/focus-utils.js';
+import type { FieldError, FieldRequired } from '../components/util/field.js';
+import type { ModalCloseReason, ModalPresentation } from '../components/util/modal.js';
 import type {
     BottomSheetCloseReason,
     BottomSheetSnap,
@@ -49,7 +52,7 @@ import type {
     SizeVariant,
 } from './variants.js';
 import type { AvatarGroupStrings, AvatarPerson, AvatarSize } from '../components/util/avatar.js';
-import type { ChartColor, ChartDatum, ChartFormat, ChartSeries } from '../components/util/chart.js';
+import type { ChartAnnotation, ChartColor, ChartDatum, ChartFormat, ChartReference, ChartSeries } from '../components/util/chart.js';
 import type { ProgressStrings } from '../components/util/progress.js';
 import type { SkeletonStrings } from '../components/util/skeleton.js';
 import type { CodeFieldMode, CodeFieldStrings } from '../components/util/code-field.js';
@@ -59,8 +62,12 @@ import type { RatingStrings } from '../components/util/rating.js';
 import type {
     StepperItem,
     StepperLayout,
+    StepperOrientation,
     StepperStrings,
 } from '../components/util/stepper.js';
+import type { MonthFieldStrings } from '../components/util/month-field.js';
+import type { ChipStrings } from '../components/util/chip.js';
+import type { CheckboxGroupStrings } from '../components/util/checkbox-group.js';
 import type { PaginationStrings } from '../components/util/pagination.js';
 import type { BreadcrumbItem, BreadcrumbsStrings } from '../components/util/breadcrumbs.js';
 import type { SegmentedControlOption } from '../components/util/segmented-control.js';
@@ -71,28 +78,25 @@ export type ZabiComponent<T extends Record<string, any> = Record<string, any>, E
  * The `*Props` interfaces below describe what each component accepts today;
  * `tests/exported-types.test.ts` compares them with the component's own
  * `Props`, so they cannot drift again.
- *
- * Members marked `@deprecated` were exported by earlier versions but were
- * never props of the component. They stay so existing code keeps compiling,
- * and do nothing when passed.
  */
 
 // Button component props and events
 export interface ButtonProps extends Omit<HTMLButtonAttributes, 'class'> {
-    /**
-     * `success`, `warning`, `info` and `neutral` are deprecated: Button never
-     * styled them, and they render as `primary`.
-     */
-    variant?: ButtonVariant | 'success' | 'warning' | 'info' | 'neutral';
+    variant?: ButtonVariant;
     size?: ButtonSize;
     disabled?: boolean;
     loading?: boolean;
+    /** Looks as `disabled` does and ignores a press, but keeps focus and stays a Tab stop. */
+    unavailable?: boolean;
+    /** `'delayed'` keeps the ordinary look for the first second of `unavailable`. Default `'immediate'`. */
+    unavailableLook?: 'immediate' | 'delayed';
     /** Replaces the built-in spinner while `loading`; drawn `aria-hidden`. */
     loadingIcon?: Snippet;
     type?: 'button' | 'submit' | 'reset';
     /**
      * Where the link goes. Makes this an `<a>` that looks the same. While
-     * `disabled` or `loading` it has no `href` and is `aria-disabled`.
+     * `disabled`, `loading` or `unavailable` it has no `href` and is
+     * `aria-disabled`.
      */
     href?: string;
     /** With `href`: where the link opens. */
@@ -107,14 +111,17 @@ export interface ButtonProps extends Omit<HTMLButtonAttributes, 'class'> {
     text?: string;
     /** Stretch to the width of the container. */
     fullWidth?: boolean;
-    /** @deprecated use `fullWidth`. */
-    isFullWidth?: boolean;
+    /**
+     * For `text` and `ghost`: the label starts, and at the end of a row ends, where
+     * the text of the column does. The hover fill reaches 8px past it at both sides.
+     */
+    flush?: boolean;
     class?: string;
     children?: Snippet;
     /**
      * A layer drawn behind the label and inside the button's shape, such as
      * a texture or an image (`aria-hidden`, no pointer events). Hidden while
-     * the button is disabled or loading. The app checks the label's contrast
+     * the button is disabled, loading or unavailable. The app checks the label's contrast
      * over it.
      */
     background?: Snippet;
@@ -124,22 +131,6 @@ export interface ButtonProps extends Omit<HTMLButtonAttributes, 'class'> {
     backgroundWhileLoading?: boolean;
     /** `false` draws a solid fill flat, without the gradient and top highlight. Default true. */
     gradient?: boolean;
-    /** @deprecated never accepted by the component; use `class`. */
-    className?: string;
-    /** @deprecated never accepted by the component; render the icon in `children`. */
-    iconLeft?: string | any;
-    /** @deprecated never accepted by the component; render the icon in `children`. */
-    iconRight?: string | any;
-    /** @deprecated never accepted by the component; use `aria-label`. */
-    ariaLabel?: string;
-    /** @deprecated never accepted by the component; use `aria-describedby`. */
-    ariaDescribedBy?: string;
-    /** @deprecated never accepted by the component; use `aria-expanded`. */
-    ariaExpanded?: boolean;
-    /** @deprecated never accepted by the component; use `aria-controls`. */
-    ariaControls?: string;
-    /** @deprecated never accepted by the component; use `aria-pressed`. */
-    ariaPressed?: boolean;
 }
 
 export interface ButtonEvents {
@@ -162,10 +153,16 @@ export interface HeadingProps extends Omit<HTMLAttributes<HTMLHeadingElement>, '
      * between the phone step and the desktop step, instead of jumping at `sm`.
      */
     fluid?: boolean;
+    /**
+     * Steps the text down until it fits on one line, no lower than 0.75rem,
+     * where it wraps. The size it has without `fit` is the largest. With
+     * `{ keepLineHeight: true }` the line height does not shrink with it.
+     * `min` is another smallest size (a CSS length), `lines` the most lines
+     * the text may take before it gets smaller.
+     */
+    fit?: boolean | { min?: string; lines?: number; keepLineHeight?: boolean };
     class?: string;
     children?: Snippet;
-    /** @deprecated never accepted by the component; use `class`. */
-    className?: string;
 }
 
 // Icon component props
@@ -212,7 +209,7 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'class'>
     fill?: string;
     /** The label colour on `fill`. */
     onFill?: string;
-    /** The card is an `<a>`. A link card must not contain other interactive elements. */
+    /** The card is an `<a>`. A link card must not contain other interactive elements; a card with actions takes neither `href` nor `onclick`. */
     href?: string;
     target?: HTMLAnchorAttributes['target'];
     rel?: string;
@@ -231,13 +228,10 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'class'>
     size?: SizeVariant;
     fullWidth?: boolean;
     class?: string;
-    /** @deprecated use `class`. */
-    className?: string;
+    /** The whole card is a control. For content that is only read; a press on a control inside is that control's alone. */
     onclick?: (event: MouseEvent) => void | Promise<void>;
     /** Names the card when it is interactive and its content does not. */
     "aria-label"?: string | null;
-    /** @deprecated Use `aria-label`. Removed in the next major. */
-    ariaLabel?: string;
     /** The card arrives with motion: `true` or `"rise"`, `"fade"`, `"scale"`. Off by default; nothing is left on the card once it has arrived. */
     reveal?: boolean | RevealEffect;
     /** With `reveal`: `"scroll"` (default, as it scrolls into view) or `"load"` (once, when first drawn). */
@@ -274,7 +268,7 @@ export interface InputProps
     /** True when a FormField supplies the visible label. */
     hideLabel?: boolean;
     placeholder?: string;
-    required?: boolean;
+    required?: FieldRequired;
     disabled?: boolean;
     loading?: boolean;
     size?: SizeVariant;
@@ -284,7 +278,7 @@ export interface InputProps
     /** Help text under the field, read out with it. */
     hint?: string;
     /** An error under the field. It marks the field invalid and is announced; it wins over `variant` and `message`. */
-    error?: string;
+    error?: FieldError;
     /** Ids of other elements that describe the field. The hint and the message are added after them. */
     'aria-describedby'?: string | null;
     /** Drawn inside the field, before the text. */
@@ -299,8 +293,6 @@ export interface InputProps
     onblur?: (event: Event) => void;
     'aria-label'?: string;
     class?: string;
-    /** @deprecated never accepted by the component; use `class`. */
-    className?: string;
 }
 
 export interface InputEvents {
@@ -343,13 +335,11 @@ export interface CheckboxProps
     /** Help text under the control, read out with it. */
     hint?: string;
     /** An error under the control: an alert, tied to the input; a checkbox also gets `aria-invalid`. It wins over `variant` and `message`. */
-    error?: string;
+    error?: FieldError;
     onchange?: (event: Event) => void;
     /** Same as `onchange`; both are called. */
     onChange?: (event: Event) => void;
     class?: string;
-    /** @deprecated never accepted by the component; use `class`. */
-    className?: string;
 }
 
 export interface CheckboxEvents {
@@ -393,13 +383,11 @@ export interface SelectProps
     emptyStateDescription?: string;
     emptyStateActionLabel?: string;
     onemptystateaction?: () => void;
-    /** @deprecated Use `onemptystateaction`. Removed in the next major. */
-    onEmptyStateAction?: () => void;
     placeholder?: string;
     label?: string;
     /** When set, a hidden input submits the selected value with native forms. */
     name?: string;
-    required?: boolean;
+    required?: FieldRequired;
     disabled?: boolean;
     size?: SizeVariant;
     variant?: 'default' | 'success' | 'warning' | 'error';
@@ -408,13 +396,11 @@ export interface SelectProps
     /** Help text under the field, read out with it. */
     hint?: string;
     /** An error under the field. It marks the field invalid and is announced; it wins over `variant` and `message`. */
-    error?: string;
+    error?: FieldError;
     /** Ids of other elements that describe the field. The hint and the message are added after them. */
     'aria-describedby'?: string | null;
     onchange?: (event: Event) => void;
     class?: string;
-    /** @deprecated never accepted by the component; use `class`. */
-    className?: string;
 }
 
 // RadioGroup component props
@@ -457,9 +443,54 @@ export interface RadioGroupProps extends Omit<HTMLFieldsetAttributes, 'class' | 
     /** Help text under the options, read out with the group (`aria-describedby`). */
     hint?: string;
     /** An error under the options: an alert, tied to the group with `aria-describedby`; the fieldset is a `radiogroup` with `aria-invalid` while it has one. */
-    error?: string;
+    error?: FieldError;
     /** One of the options has to be chosen: `aria-required` on the group, and `required` radios when there is a `name`. */
-    required?: boolean;
+    required?: FieldRequired;
+}
+
+// CheckboxGroup component props
+export interface CheckboxGroupOption {
+    value: string;
+    label: string;
+    disabled?: boolean;
+    description?: string;
+    /** What a screen reader says for the description, in its place; it is not drawn. */
+    descriptionSpoken?: string;
+}
+
+/** What `CheckboxGroupProps.onchange` is called with. */
+export interface CheckboxGroupChangeDetail {
+    value: string[];
+}
+
+export interface CheckboxGroupProps extends Omit<HTMLFieldsetAttributes, 'class' | 'name' | 'disabled' | 'onchange'> {
+    class?: string;
+    options: CheckboxGroupOption[];
+    /** The values of the ticked options, in the order they were ticked; `bind:value`. `undefined` becomes an empty array. */
+    value?: string[] | undefined;
+    /** What is ticked while `value` is `undefined`. */
+    defaultValue?: string[] | undefined;
+    /** Name every box is submitted under: one field per ticked option. */
+    name?: string;
+    disabled?: boolean;
+    legend?: string;
+    label?: string;
+    /** The group name when no legend is shown. */
+    'aria-label'?: string;
+    /** Help text under the options, read out with the group (`aria-describedby`). */
+    hint?: string;
+    /** An error under the options: an alert, tied to the group with `aria-describedby`; every box has `aria-invalid` and the fieldset `data-invalid`. */
+    error?: FieldError;
+    /** At least one option has to be ticked; the same as `min={1}`. */
+    required?: FieldRequired;
+    /** The least number of ticked options. While fewer are ticked, each box that can still be ticked is required: `required` with a `name`, `aria-required` without. */
+    min?: number;
+    /** The most ticked options. At that number the boxes that are not ticked are disabled, and `strings.maxHint` says why. */
+    max?: number;
+    /** The words the group says: `maxHint`, a function of the limit. */
+    strings?: Partial<CheckboxGroupStrings>;
+    /** Called with the new `value` when a person changes it. */
+    onchange?: (detail: CheckboxGroupChangeDetail) => void;
 }
 
 // PickerField component props
@@ -480,7 +511,7 @@ export interface PickerFieldProps
     > {
     /** Id of the control. Omit to auto-generate. */
     id?: string;
-    /** The label above the field. It is part of the control's name. */
+    /** The label above the field. As a combobox the control is named by it alone; as a plain button its name is the label and the value. */
     label?: string;
     /** The text of what is chosen. It is display text; `formValue` is what a form sends. */
     value?: string;
@@ -498,20 +529,20 @@ export interface PickerFieldProps
     children?: Snippet;
     size?: 'sm' | 'md' | 'lg';
     disabled?: boolean;
-    /** Reads "(required)" (the shared word) in the name, between the label and the value, and draws the label's asterisk. Needs a `label`. */
-    required?: boolean;
+    /** Draws the label's asterisk and sets `aria-required` on the combobox. Where the control is a plain button, "(required)" (the shared word) is read in its name instead. Needs a `label`. */
+    required?: FieldRequired;
     /** Status text under the field. Shown with a `success`, `warning` or `error` variant; for neutral help, use `hint`. */
     message?: string;
     variant?: 'default' | 'success' | 'warning' | 'error';
     /** Help text under the field, read out with it. */
     hint?: string;
-    /** An error under the field, announced. A button cannot take `aria-invalid`, so the error is the error edge colour and the described-by message; it wins over `variant` and `message`. */
-    error?: string;
-    /** What the control opens: `aria-haspopup`. Default `"dialog"`. Not put on a link. */
+    /** An error under the field, announced. The combobox has `aria-invalid="true"` and `data-invalid="true"`; a plain button or a link has `data-invalid` only. It wins over `variant` and `message`. */
+    error?: FieldError;
+    /** What the control opens: `aria-haspopup`. Default `"dialog"`. With `"dialog"` or `"listbox"` and a name, the button is a select-only combobox; with `"menu"` or `"true"` it stays a button. Not put on a link. */
     haspopup?: 'dialog' | 'listbox' | 'menu' | 'true';
-    /** Whether what it opens is open now: `aria-expanded`, and the chevron turns. Leave it out and neither is set. Not put on a link. */
+    /** Whether what it opens is open now: `aria-expanded`, and the chevron turns. Left out, a combobox says `false` and a plain button says nothing. Not put on a link. */
     expanded?: boolean;
-    /** Id of what it opens: `aria-controls`. */
+    /** Id of what it opens: `aria-controls`. Give it while `expanded` is true: an open combobox has to say what it opened. */
     controls?: string;
     /** Makes the control a link to this address, which works without scripts: a page that does the picking. With scripts, `onclick` may call `preventDefault()` and open a sheet instead. */
     href?: string;
@@ -556,24 +587,25 @@ export interface TextareaProps
     label?: string;
     hideLabel?: boolean;
     placeholder?: string;
-    required?: boolean;
+    required?: FieldRequired;
     rows?: number;
     /** The resize grip: `auto` (default) is vertical with a mouse and none on a touch screen. */
     resize?: 'auto' | 'none' | 'vertical';
+    /** The padding and the text size, as on Input. Without it, that of the nearest `ZabiSizeProvider`, or `md`. The height comes from `rows` or `autogrow`. */
+    size?: SizeVariant;
     /** The field grows with its content, from `rows` up to `maxRows`. */
     autogrow?: boolean;
     /** The tallest an `autogrow` field gets, in rows. */
     maxRows?: number;
     disabled?: boolean;
     loading?: boolean;
-    size?: SizeVariant;
     variant?: SemanticVariant;
     /** Status text under the field. Shown with a `success`, `warning` or `error` variant; for neutral help, use `hint`. */
     message?: string;
     /** Help text under the field, read out with it. */
     hint?: string;
     /** An error under the field. It marks the field invalid and is announced; it wins over `variant` and `message`. */
-    error?: string;
+    error?: FieldError;
     /** A character count under the field. It needs `maxlength`, and is part of the field's description. */
     count?: boolean;
     /** The count is shown from this many characters on. `0` (default): always. */
@@ -584,8 +616,6 @@ export interface TextareaProps
     'aria-describedby'?: string | null;
     oninput?: (event: Event) => void;
     class?: string;
-    /** @deprecated never accepted by the component; use `class`. */
-    className?: string;
 }
 
 export interface TextareaEvents {
@@ -599,10 +629,8 @@ export interface ModalProps
         HTMLAttributes<HTMLDivElement>,
         'class' | 'title' | 'role' | 'onclick' | 'onkeydown' | 'onclose' | 'children'
     > {
-    /** Open state. Bindable. The name going forward; wins if `isOpen` is given too. */
+    /** Open state. Bindable. */
     open?: boolean;
-    /** @deprecated Use `open`. Still bindable, and removed in the next major. */
-    isOpen?: boolean;
     title?: string;
     /** Drawn in place of the title text: a name in `<bdi translate=no>`, say. */
     titleContent?: Snippet;
@@ -613,27 +641,31 @@ export interface ModalProps
     closeLabel?: string;
     /** CSS selector, inside the panel, of the control that takes focus on open. */
     initialFocus?: string;
-    /** Render the overlay in `document.body`. */
+    /** Where focus goes on close: an element, a selector, a function returning either, or `false` to leave it alone. */
+    returnFocus?: ReturnFocusTarget;
+    /** Render the overlay in `document.body` (default `true`); `false` renders in place. */
     portal?: boolean;
     /** When false, Escape, a backdrop click and the close button do not close the modal. */
     dismissible?: boolean;
+    /** In a sheet: `false` turns off only the swipe down. */
+    swipeToClose?: boolean;
     /** Fills the screen: `true` at every width, `'mobile'` below 768px only. */
     fullScreen?: boolean | 'mobile';
-    onclose?: (detail: { reason: 'escape' | 'backdrop' | 'close-button' }) => void;
-    /** @deprecated for close reporting: use `onclose`. Still called on close. */
-    onclick?: (event: Event) => void;
-    onkeydown?: (event: Event) => void;
+    /** `dialog` (default), `sheet` (in a BottomSheet), or `auto`: a sheet on a phone, the dialog elsewhere. */
+    presentation?: ModalPresentation;
+    /** Asked before it closes itself. `false`, or a promise of `false`, keeps it open. */
+    onbeforeclose?: (detail: { reason: ModalCloseReason }) => unknown;
+    /** Fired when the modal closes itself, with what the user did; `swipe` only from the sheet presentation. */
+    onclose?: (detail: { reason: ModalCloseReason }) => void;
+    /** Hears every keydown in the modal, after the modal has handled Escape. */
+    onkeydown?: (event: KeyboardEvent) => void;
     'data-testid'?: string;
     class?: string;
     children?: Snippet;
     footer?: Snippet;
-    /** @deprecated never accepted by the component; use `class`. */
-    className?: string;
 }
 
-export interface ModalEvents {
-    // Modal now uses onclick prop instead of dispatching close events
-}
+export interface ModalEvents {}
 
 // Alert component props. Other attributes (`data-*`, `id`, `aria-*`) land on the host.
 export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class' | 'onclick' | 'children'> {
@@ -647,17 +679,13 @@ export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'
     open?: boolean;
     /** Shrink to content instead of filling the container. */
     inline?: boolean;
-    /** `false` leaves `role` and `aria-atomic` off, for a page that speaks the words from a region of its own. Default `true`. */
-    live?: boolean;
+    /** `false` leaves `role` and `aria-atomic` off, for a page that speaks the words from a region of its own; `'always'` keeps the region in the page while the alert is closed. Default `true`. */
+    live?: boolean | 'always';
     /** Draws the tinted edge (default `true`). `false` keeps the 1px and makes it transparent; `--zabi-alert-border-width: 0px` on any ancestor removes it for every alert under it. */
     bordered?: boolean;
     onclick?: (event: Event) => void;
     class?: string;
-    /** @deprecated use `class`. */
-    className?: string;
     children?: Snippet;
-    /** @deprecated never accepted by the component; use `variant`. */
-    type?: 'success' | 'error' | 'warning' | 'info';
 }
 
 // Stat component props
@@ -704,8 +732,6 @@ export interface BadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'class
     showIcon?: boolean;
     class?: string;
     children?: Snippet;
-    /** @deprecated never accepted by the component; use `class`. */
-    className?: string;
 }
 
 // Chip component props
@@ -727,14 +753,20 @@ export interface ChipProps
     selected?: boolean;
     required?: boolean;
     form?: string;
-    /** 28, 32 or 40px tall. Default `md`. */
-    size?: 'sm' | 'md' | 'lg';
+    /** 28, 32, 40 or 44px tall. Default `md`. */
+    size?: 'sm' | 'md' | 'lg' | 'xl';
     /** An icon or an avatar before the label. */
     leading?: Snippet;
     /** A check icon before the label while selected. On for a checkbox and a toggle button, off for a link and a radio. */
     checkmark?: boolean;
+    /** A label too long for the chip goes on to as many lines as it needs and the chip grows; `size` is then the height of one line. Without it the label is cut with an ellipsis. No effect in a group inside a ChipGroup with `layout="row"`, which scrolls sideways. Default false. */
+    wrapLabel?: boolean;
     /** A button chip (`submit`, `button` or the toggle) while its action is on its way: `aria-busy` and `aria-disabled`, a spinner, the press swallowed, width and focus kept. Ignored by a link and by `checkbox` / `radio`. */
     loading?: boolean;
+    /** Something loads for this chip: a line along the bottom edge, and the words in the chip's description. 0 to 1 is how much is done (0.4 is 40%), `true` is for when that is not known. The chip can be used all the while. */
+    progress?: number | boolean;
+    /** Overrides for the built-in strings, said while `progress` is set. */
+    strings?: Partial<ChipStrings>;
     /** Called with the new `selected` when a person changes it. */
     onchange?: (selected: boolean) => void;
     class?: string;
@@ -754,20 +786,25 @@ export interface ChipGroupProps
     showLabel?: boolean;
     /** `radio` or `checkbox`: the chips are inputs sharing this group's `name` and `value`. */
     type?: 'radio' | 'checkbox';
+    /**
+     * For `type="radio"`: a press on the chosen chip leaves none chosen. The chips
+     * are then checkboxes, of which one at most is ticked. `required` is ignored.
+     */
+    clearable?: boolean;
     name?: string;
     /** Bindable: a string (or `undefined`) for `radio`, an array of strings for `checkbox`. */
     value?: string | string[] | undefined;
     disabled?: boolean;
     /** With `layout="row"`: `fade` (default) or `none`. */
     edge?: 'fade' | 'none';
-    /** With `layout="row"`: bring the chosen chip into view on load. Default `true`. */
+    /** With `layout="row"`: bring the chosen chip into view on load and when another is chosen. Default `true`. */
     scrollSelectedIntoView?: boolean;
     /** Help text under the chips, read out with the group. Not for a group inside a group. */
     hint?: string;
-    /** An error under the chips: an alert, tied to the group with `aria-describedby`; a `radio` group is also `aria-invalid`. */
-    error?: string;
-    /** For `type="radio"`: one chip has to be chosen. A `checkbox` group ignores it. */
-    required?: boolean;
+    /** An error under the chips: an alert, tied to the group with `aria-describedby`; a `radio` group is also `aria-invalid`, a `checkbox` or `clearable` one is not. */
+    error?: FieldError;
+    /** For `type="radio"`: one chip has to be chosen. A `checkbox` or `clearable` group ignores it. */
+    required?: FieldRequired;
     onchange?: (value: string | string[] | undefined) => void;
     children?: Snippet;
 }
@@ -801,8 +838,6 @@ export interface ProgressProps
     /** Points the progressbar at another element's id for its name. */
     'aria-labelledby'?: string;
     class?: string;
-    /** @deprecated never accepted by the component; use `class`. */
-    className?: string;
 }
 
 // Skeleton component props
@@ -864,12 +899,10 @@ export interface ToggleProps
     /** Help text under the switch, read out with it (`aria-describedby`). */
     hint?: string;
     /** An error under the switch: an alert, `aria-invalid` on the switch, and tied to it with `aria-describedby`. */
-    error?: string;
+    error?: FieldError;
     onclick?: (event: MouseEvent) => void;
     onchange?: (event: { checked: boolean }) => void;
     class?: string;
-    /** @deprecated never accepted by the component; use `class`. */
-    className?: string;
 }
 
 export interface ToggleEvents {
@@ -894,10 +927,6 @@ export interface TooltipProps extends Omit<HTMLAttributes<HTMLDivElement>, 'clas
     topLayer?: boolean;
     class?: string;
     children?: Snippet;
-    /** @deprecated never accepted by the component; use `placement`. */
-    position?: 'top' | 'bottom' | 'left' | 'right';
-    /** @deprecated never accepted by the component; use `class`. */
-    className?: string;
 }
 
 // BottomTabBar component props
@@ -938,6 +967,8 @@ export interface AppBarProps extends Omit<HTMLAttributes<HTMLElement>, 'class' |
     onback?: (event: MouseEvent) => void;
     /** Accessible name of the back control. */
     backLabel?: string;
+    /** Words drawn beside the back arrow, for where it leads. Only with `backHref` or `onback`. */
+    backText?: string;
     /**
      * Hides the bar while the page scrolls down and brings it back when it scrolls up.
      * Keyboard focus inside the bar holds it and brings it back; focus left by a tap does not.
@@ -1025,13 +1056,13 @@ export interface CodeBlockProps {
     code: string;
     language?: string;
     class?: string;
-    /** @deprecated use `class`. */
-    className?: string;
     showCopyButton?: boolean;
     /** Accessible name of the copy button. */
     copyLabel?: string;
     /** Its name for the two seconds after the code was copied. */
     copiedLabel?: string;
+    /** Its name for five seconds after the browser refused to copy. */
+    failedLabel?: string;
     /** If true, `{@html code}`; only trusted, sanitized input. */
     trustHtml?: boolean;
     /** No title bar and less padding, for a one-line snippet. The copy button stays, in the corner. */
@@ -1075,7 +1106,7 @@ export interface CodeFieldProps
     label?: string;
     /** Keeps the label for assistive technology and takes it off the screen. */
     labelHidden?: boolean;
-    required?: boolean;
+    required?: FieldRequired;
     disabled?: boolean;
     readonly?: boolean;
     variant?: SemanticVariant;
@@ -1084,7 +1115,7 @@ export interface CodeFieldProps
     /** Help text under the field, read out with it. */
     hint?: string;
     /** An error under the field: marks it invalid and is announced; wins over `variant` and `message`. */
-    error?: string;
+    error?: FieldError;
     /** Called with the code when the last place is filled. It does not submit anything. */
     oncomplete?: (value: string) => void;
     /** Overrides for the built-in strings: label, description. */
@@ -1132,7 +1163,7 @@ export interface NumberFieldProps
     /** True when FormField supplies the visible `<label>`. */
     hideLabel?: boolean;
     placeholder?: string;
-    required?: boolean;
+    required?: FieldRequired;
     disabled?: boolean;
     /** Shows the number without letting it be changed; it is still submitted. */
     readonly?: boolean;
@@ -1143,7 +1174,7 @@ export interface NumberFieldProps
     /** Help text under the field, read out with it. */
     hint?: string;
     /** An error under the field. It marks the field invalid and is announced; it wins over `variant` and `message` and over the field's own. */
-    error?: string;
+    error?: FieldError;
     /** The least the number may be. Never applied to what is typed: a smaller one is an error. */
     min?: number;
     /** The most the number may be. */
@@ -1205,9 +1236,9 @@ export interface RatingProps
     /** Help text under the stars, read out with the group. Not shown when `readonly` or `compact`. */
     hint?: string;
     /** An error under the stars: an alert, `aria-invalid` on the group, and tied to it with `aria-describedby`. Not shown when `readonly` or `compact`. */
-    error?: string;
+    error?: FieldError;
     /** A rating has to be given: `aria-required` on the group, and `required` radios when there is a `name`. */
-    required?: boolean;
+    required?: FieldRequired;
     onchange?: (value: number | null) => void;
 }
 
@@ -1234,6 +1265,8 @@ export interface SegmentedControlProps
      * the container is narrower than 3.5rem a segment.
      */
     fullWidth?: boolean;
+    /** `false` keeps each label on one line; the segments that do not fit go to a row below. Default `true`. */
+    wrapLabels?: boolean;
     name?: string;
     /** Look of the selected segment: a card-coloured thumb (`neutral`, default) or the solid primary fill. */
     tone?: 'neutral' | 'primary' | 'text';
@@ -1241,9 +1274,9 @@ export interface SegmentedControlProps
     /** Help text under the control, read out with the group (`aria-describedby`). */
     hint?: string;
     /** An error under the control: an alert, `aria-invalid` on the group, and tied to it with `aria-describedby`. */
-    error?: string;
+    error?: FieldError;
     /** One of the segments has to be chosen: `aria-required` on the group, and `required` radios when there is a `name`. */
-    required?: boolean;
+    required?: FieldRequired;
     onchange?: (value: string) => void;
 }
 
@@ -1268,6 +1301,13 @@ export interface StickyActionBarProps extends Omit<HTMLAttributes<HTMLDivElement
     label?: string;
     /** When the bar shows the glass and the hairline: `auto` follows the scroll position, `always`, `never`. Default `auto`. */
     scrollEdge?: 'auto' | 'always' | 'never';
+    /**
+     * On a screen wider than tall and at most 30rem tall: `stick`, or `scroll` to stay at the end of the form. Default `stick`.
+     * `{ maxHeight: '30rem' }` is `scroll` on every screen at most that tall, one held upright too.
+     */
+    shortScreen?: 'stick' | 'scroll' | { maxHeight: string };
+    /** Stands on top of a `BottomTabBar` that is fixed over the page without an `AppShell`. */
+    aboveTabBar?: boolean;
     class?: string;
     /** Added after the offset and margin the bar sets while the keyboard is up. */
     style?: string;
@@ -1278,12 +1318,12 @@ export interface StickyActionBarProps extends Omit<HTMLAttributes<HTMLDivElement
 // BottomSheet component props
 export interface BottomSheetProps
     extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'title' | 'onclose' | 'onkeydown'> {
-    /** Open state. Bindable. The name going forward; wins if `isOpen` is given too. */
+    /** Open state. Bindable. */
     open?: boolean;
-    /** @deprecated Use `open`. Still bindable, and removed in the next major. */
-    isOpen?: boolean;
     /** Heading of the sheet, and its accessible name. */
     title: string;
+    /** Drawn in place of the title text; still the name of the sheet. */
+    titleContent?: Snippet;
     /** A picture before the title, up to 40 × 40px, centred on its first line; `aria-hidden`. */
     titlePicture?: Snippet;
     /** Extra classes on the title heading (e.g. a mono face); merged after the defaults. */
@@ -1303,10 +1343,16 @@ export interface BottomSheetProps
     portal?: boolean;
     /** When false, Escape, the backdrop, the close button and a swipe down do not close it. */
     dismissible?: boolean;
+    /** `false` turns off only the swipe down. */
+    swipeToClose?: boolean;
+    /** Asked before it closes itself. `false`, or a promise of `false`, keeps it open. */
+    onbeforeclose?: (detail: { reason: BottomSheetCloseReason }) => unknown;
     /** Fired when the sheet closes itself, with what the user did. */
     onclose?: (detail: { reason: BottomSheetCloseReason }) => void;
     /** Hears every keydown in the sheet, after the sheet has handled Escape. */
     onkeydown?: (event: KeyboardEvent) => void;
+    /** `false` leaves the close button out. */
+    showClose?: boolean;
     /** Accessible name of the close button. */
     closeLabel?: string;
     /** Accessible name of the grip while its button takes the sheet up a step. */
@@ -1315,6 +1361,8 @@ export interface BottomSheetProps
     collapseLabel?: string;
     /** CSS selector of the control that takes focus when the sheet opens. */
     initialFocus?: string;
+    /** Where focus goes on close: an element, a selector, a function returning either, or `false` to leave it alone. */
+    returnFocus?: ReturnFocusTarget;
     class?: string;
     children?: Snippet;
     /** Pinned to the bottom of the panel, below the scrolling content. */
@@ -1339,14 +1387,14 @@ export interface DateFieldProps
     /** Help text under the field, read out with it. */
     hint?: string;
     /** An error under the field. It marks the field invalid and is announced. */
-    error?: string;
+    error?: FieldError;
     /** Earliest value that can be picked, in the format of `value`. */
     min?: string;
     /** Latest value that can be picked, in the format of `value`. */
     max?: string;
     /** Steps between dates that can be picked, in days. */
     step?: number | 'any';
-    required?: boolean;
+    required?: FieldRequired;
     disabled?: boolean;
     /** Shows the value without letting it be changed; it is still submitted. */
     readonly?: boolean;
@@ -1385,7 +1433,7 @@ export interface DateRangeFieldProps
     /** Help text under the fields, read out once, with the group. */
     hint?: string;
     /** An error for the range, from the app. It marks both fields invalid and is announced; it wins over the field's own words. */
-    error?: string;
+    error?: FieldError;
     /** The first date as `YYYY-MM-DD`, or `""` while it is not chosen. Supports `bind:start`. */
     start?: string;
     /** The last date as `YYYY-MM-DD`, or `""` while it is not chosen. Supports `bind:end`. */
@@ -1399,7 +1447,7 @@ export interface DateRangeFieldProps
     /** Latest date either can be, as `YYYY-MM-DD`. */
     max?: string;
     /** Both dates are needed to send the form. There is no requiring just one. */
-    required?: boolean;
+    required?: FieldRequired;
     disabled?: boolean;
     /** Shows the dates without letting them be changed; they are still submitted. */
     readonly?: boolean;
@@ -1463,7 +1511,7 @@ export interface MultiSelectProps
     /** Shown in the text field while nothing is chosen. */
     placeholder?: string;
     /** At least one choice is needed to send the form. */
-    required?: boolean;
+    required?: FieldRequired;
     disabled?: boolean;
     /** Shows the choice without letting it be changed; it is still submitted. */
     readonly?: boolean;
@@ -1473,7 +1521,7 @@ export interface MultiSelectProps
     variant?: SemanticVariant;
     message?: string;
     hint?: string;
-    error?: string;
+    error?: FieldError;
     'aria-label'?: string;
     'aria-describedby'?: string | null;
     /** The words the field says; replace any of them to translate. A `ZabiStringsProvider` above may give them as `multiSelect`. */
@@ -1502,14 +1550,14 @@ export interface TimeFieldProps
     /** Help text under the field, read out with it. */
     hint?: string;
     /** An error under the field. It marks the field invalid and is announced. */
-    error?: string;
+    error?: FieldError;
     /** Earliest value that can be picked, in the format of `value`. */
     min?: string;
     /** Latest value that can be picked, in the format of `value`. */
     max?: string;
     /** Steps between times that can be picked, in seconds. */
     step?: number | 'any';
-    required?: boolean;
+    required?: FieldRequired;
     disabled?: boolean;
     /** Shows the value without letting it be changed; it is still submitted. */
     readonly?: boolean;
@@ -1530,6 +1578,51 @@ export interface TimeFieldProps
     /** With `locale`, while the field is empty: the time the columns stand at when the sheet opens, as `HH:mm`. Not chosen; `value` stays empty. Left out: now, on the step. */
     openAt?: string;
     /** With `locale`: runs with the value a person chose in the library's picker or the platform's, just before `onchange`; `""` when Clear was pressed (nothing chosen). Not for a time typed into a native input. */
+    onpick?: (value: string) => void;
+}
+
+// MonthField component props
+export interface MonthFieldProps
+    extends Omit<
+        HTMLInputAttributes,
+        'class' | 'type' | 'value' | 'size' | 'min' | 'max' | 'step' | 'required' | 'disabled' | 'readonly' | 'id' | 'name'
+    > {
+    /** Omit to auto-generate; pair with FormField's `id` when used inside FormField. */
+    id?: string;
+    /** The month as `YYYY-MM`, or `""` while empty. Supports `bind:value`. */
+    value?: string;
+    /** Name the value is submitted under in a form. */
+    name?: string;
+    label?: string;
+    /** True when FormField supplies the visible `<label>`. */
+    hideLabel?: boolean;
+    /** Help text under the field, read out with it. */
+    hint?: string;
+    /** An error under the field. It marks the field invalid and is announced. */
+    error?: FieldError;
+    /** Earliest month that can be picked, as `YYYY-MM`. */
+    min?: string;
+    /** Latest month that can be picked, as `YYYY-MM`. */
+    max?: string;
+    required?: FieldRequired;
+    disabled?: boolean;
+    /** Shows the value without letting it be changed; it is still submitted. */
+    readonly?: boolean;
+    /** Height, on the scale Input and Button use. At least 44px on a touch screen. */
+    size?: SizeVariant;
+    /** Extra classes for the `<input>`. */
+    class?: string;
+    /** Language of the month names, as a BCP 47 tag or a list of them. Left out: the language of the page, then of the browser. */
+    locale?: string | string[];
+    /** How the value is shown, as options of `Intl.DateTimeFormat`. Default: the long month and the year. */
+    format?: Intl.DateTimeFormatOptions;
+    /** Shown in the placeholder colour while the field is empty. */
+    placeholder?: string;
+    /** The words the field says; replace any of them to translate. */
+    strings?: Partial<MonthFieldStrings>;
+    /** While the field is empty: the month whose year the grid opens in, as `YYYY-MM`. Not chosen; `value` stays empty. Left out: this year. */
+    openAt?: string;
+    /** Runs with the value a person chose in the sheet, just before `onchange`; `""` when Clear was pressed (nothing chosen). */
     onpick?: (value: string) => void;
 }
 
@@ -1603,10 +1696,8 @@ export interface PhotoViewerProps extends Omit<HTMLAttributes<HTMLDivElement>, '
     photos: Photo[];
     /** Place in `photos` of the photo that is showing. Supports `bind:index`. */
     index?: number;
-    /** Open state. Bindable. The name going forward; wins if `isOpen` is given too. */
+    /** Open state. Bindable. */
     open?: boolean;
-    /** @deprecated Use `open`. Still bindable, and removed in the next major. */
-    isOpen?: boolean;
     /** Things to do with the photo that is showing. */
     actions?: PhotoViewerAction[];
     /** Render the overlay in `document.body`; `false` renders in place. */
@@ -1617,6 +1708,8 @@ export interface PhotoViewerProps extends Omit<HTMLAttributes<HTMLDivElement>, '
     onloaderror?: (photo: Photo, index: number) => void;
     /** Called when "Try again" is pressed, before the image is asked for again; a returned promise is waited for. */
     onretry?: (photo: Photo, index: number) => void | Promise<void>;
+    /** Where focus goes on close: an element, a selector, a function returning either, or `false` to leave it alone. */
+    returnFocus?: ReturnFocusTarget;
     /** Accessible name of the dialog. */
     label?: string;
     /** Overrides for the built-in strings. */
@@ -1628,7 +1721,10 @@ export interface PhotoViewerProps extends Omit<HTMLAttributes<HTMLDivElement>, '
 // Stepper component props
 export interface StepperProps extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
     class?: string;
-    /** The steps, in order: labels, or objects with a label and a description. */
+    /**
+     * The steps, in order: labels, or objects with a label, a description and
+     * an `href`. A step with an `href` is a link while it is completed or current.
+     */
     steps: StepperItem[];
     /**
      * Index of the current step, counted from 0. Bindable. A value outside
@@ -1639,6 +1735,8 @@ export interface StepperProps extends Omit<HTMLAttributes<HTMLElement>, 'class'>
     size?: SizeVariant;
     /** `auto` is compact while the Stepper itself is narrower than 30rem, or than its labels need, if more. */
     layout?: StepperLayout;
+    /** `vertical` puts the steps under each other, the description under each label. Always the full drawing. */
+    orientation?: StepperOrientation;
     /** Makes the completed steps buttons that go back to that step. */
     interactive?: boolean;
     /** Accessible name of the navigation landmark. */
@@ -1731,8 +1829,14 @@ export interface AvatarGroupProps extends Omit<HTMLAttributes<HTMLUListElement>,
 
 // LineChart component props
 export interface LineChartProps extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
-    /** The lines: a `name` and one value per x label (`null` leaves a gap). */
+    /** The lines: a `name` and one value per x label (`null` leaves a gap). `dashed` draws a line dashed. */
     series: ChartSeries[];
+    /** Level lines across the plot, each a `value` and a `label`. Each is a sentence next to the table. */
+    references?: ChartReference[];
+    /** Texts on single points: an `index`, a `label`, and the `series` by name. Each is in the table too. */
+    annotations?: ChartAnnotation[];
+    /** The heading of the table column that holds the texts of `annotations`. */
+    noteTitle?: string;
     /** The labels along the x axis, one per point. */
     xLabels?: string[];
     /** The bottom of the y axis. Without it, the lowest value rounded down to a tick. */
@@ -1766,8 +1870,16 @@ export interface LineChartProps extends Omit<HTMLAttributes<HTMLElement>, 'class
 
 // BarChart component props
 export interface BarChartProps extends Omit<HTMLAttributes<HTMLElement>, 'class'> {
-    /** The bars, in order. */
+    /** The bars, in order. A `compare` on one is a second value, drawn as a mark across the bar; an `estimated` is how much of its `value` is an estimate, drawn striped at the end of the bar. */
     data: ChartDatum[];
+    /** `vertical` (default) stands the bars up, `horizontal` lays them in rows, each under its label. */
+    orientation?: 'vertical' | 'horizontal';
+    /** The value the bars start at instead of zero, and what it is called. */
+    baseline?: ChartReference;
+    /** What the second value of a bar is: the heading of its table column and the word in the key. */
+    compareTitle?: string;
+    /** What the estimated part of a bar is called: the heading of its table column and the words in the key. */
+    estimatedTitle?: string;
     /** The colour of the bars. Without it, the first series colour. */
     color?: ChartColor;
     /** The top of the value axis. */
@@ -1832,6 +1944,20 @@ export interface SparklineProps extends Omit<SVGAttributes<SVGSVGElement>, 'clas
     class?: string;
 }
 
+// QrCode component props
+export interface QrCodeProps
+    extends Omit<SVGAttributes<SVGSVGElement>, 'class' | 'children' | 'role' | 'aria-label' | 'viewBox' | 'shape-rendering' | 'width' | 'height'> {
+    /** What the code says when it is scanned. Nothing is drawn when it is empty or longer than a code holds. */
+    value: string;
+    /** What the image is called. */
+    label: string;
+    /** How much of the code can be covered and still scan. Default `M`. */
+    errorCorrection?: 'L' | 'M' | 'Q' | 'H';
+    /** Side of the square, margin included: 8, 12 and 16rem. */
+    size?: 'sm' | 'md' | 'lg';
+    class?: string;
+}
+
 // Component type definitions
 export type Button = ZabiComponent<ButtonProps, ButtonEvents>;
 export type Heading = ZabiComponent<HeadingProps>;
@@ -1842,6 +1968,7 @@ export type Checkbox = ZabiComponent<CheckboxProps, CheckboxEvents>;
 export type Select = ZabiComponent<SelectProps, SelectEvents>;
 export type PickerField = ZabiComponent<PickerFieldProps>;
 export type RadioGroup = ZabiComponent<RadioGroupProps>;
+export type CheckboxGroup = ZabiComponent<CheckboxGroupProps>;
 export type Textarea = ZabiComponent<TextareaProps, TextareaEvents>;
 export type Modal = ZabiComponent<ModalProps, ModalEvents>;
 export type Alert = ZabiComponent<AlertProps>;
@@ -1871,6 +1998,7 @@ export type DateField = ZabiComponent<DateFieldProps>;
 export type DateRangeField = ZabiComponent<DateRangeFieldProps>;
 export type MultiSelect = ZabiComponent<MultiSelectProps>;
 export type TimeField = ZabiComponent<TimeFieldProps>;
+export type MonthField = ZabiComponent<MonthFieldProps>;
 export type Calendar = ZabiComponent<CalendarProps>;
 export type PhotoGrid = ZabiComponent<PhotoGridProps>;
 export type PhotoViewer = ZabiComponent<PhotoViewerProps>;
@@ -1880,6 +2008,7 @@ export type LineChart = ZabiComponent<LineChartProps>;
 export type BarChart = ZabiComponent<BarChartProps>;
 export type PieChart = ZabiComponent<PieChartProps>;
 export type Sparkline = ZabiComponent<SparklineProps>;
+export type QrCode = ZabiComponent<QrCodeProps>;
 export type Stepper = ZabiComponent<StepperProps>;
 export type Pagination = ZabiComponent<PaginationProps>;
 export type Breadcrumbs = ZabiComponent<BreadcrumbsProps>;

@@ -27,6 +27,13 @@ describe("links in the published documents", () => {
         expect(result.dead).toEqual([]);
     });
 
+    it("the migration guide ships, and the README and the changelog link to it", () => {
+        expect(manifest.files).toContain("docs/MIGRATING-10.md");
+        expect(result.documents).toContain("docs/MIGRATING-10.md");
+        expect(fs.readFileSync(path.join(root, "README.md"), "utf-8")).toContain("](./docs/MIGRATING-10.md)");
+        expect(fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf-8")).toContain("](./docs/MIGRATING-10.md)");
+    });
+
     it("the changelog ships, since the README links to it", () => {
         expect(manifest.files).toContain("CHANGELOG.md");
         expect(fs.readFileSync(path.join(root, "README.md"), "utf-8")).toContain("](./CHANGELOG.md)");
@@ -45,6 +52,11 @@ describe("the link check itself", () => {
         expect(dead).toEqual([
             'README.md: ./RELEASING.md (RELEASING.md is not in "files" of package.json)',
             'README.md: ./CHANGELOG.md (CHANGELOG.md is not in "files" of package.json)',
+            // The migration guide ships too and links to the changelog, so without it these are dead as well.
+            'docs/MIGRATING-10.md: ../CHANGELOG.md#breaking (CHANGELOG.md is not in "files" of package.json)',
+            'docs/MIGRATING-10.md: ../CHANGELOG.md#920---2026-12-22 (CHANGELOG.md is not in "files" of package.json)',
+            'docs/MIGRATING-10.md: ../CHANGELOG.md#markup-and-accessible-names (CHANGELOG.md is not in "files" of package.json)',
+            'docs/MIGRATING-10.md: ../CHANGELOG.md#what-a-10x-release-may-change (CHANGELOG.md is not in "files" of package.json)',
         ]);
     });
 

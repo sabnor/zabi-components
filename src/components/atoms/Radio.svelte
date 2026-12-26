@@ -1,4 +1,5 @@
 <script lang="ts">
+    import type { FieldError } from "../util/field.js";
     import type { Snippet } from "svelte";
     import type { HTMLInputAttributes } from "svelte/elements";
     import type { SemanticVariant } from "../types/variants.js";
@@ -14,6 +15,13 @@
         /** Extra classes for the host element. */
         class?: string;
         id?: string;
+        /**
+         * The radios with one name are a group. In Safari a checked radio has
+         * no `name` while it is disabled, so that Tab reaches the others:
+         * `[name=x]:checked` finds nothing, and the value in `form.elements`
+         * is empty. `FormData`, validity and a reset are as elsewhere. Read
+         * the choice from `checked`.
+         */
         name?: string;
         value?: string;
         label?: string;
@@ -57,8 +65,8 @@
         message?: string;
         /** Help text under the control, read out with it. */
         hint?: string;
-        /** An error under the control. It marks the input invalid and is announced; it wins over `variant` and `message`. */
-        error?: string;
+        /** An error under the control. It marks the input invalid and is announced; it wins over `variant` and `message`. One message, or a list, of which the first is shown; an empty list is no error. */
+        error?: FieldError;
     };
 
     let {

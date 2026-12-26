@@ -3,6 +3,7 @@ export { default as Badge } from './atoms/Badge.svelte';
 export { default as Stat } from './atoms/Stat.svelte';
 export { default as SpeechBubble } from './atoms/SpeechBubble.svelte';
 export { default as Sparkline } from './atoms/Sparkline.svelte';
+export { default as QrCode } from './atoms/QrCode.svelte';
 export { default as Chip } from './atoms/Chip.svelte';
 export { default as Button } from './atoms/Button.svelte';
 export { default as Icon } from './atoms/Icon.svelte';
@@ -17,12 +18,25 @@ export { default as CodeField } from './atoms/CodeField.svelte';
 export { DEFAULT_CODE_FIELD_STRINGS } from './util/code-field.js';
 export type { CodeFieldMode, CodeFieldSize, CodeFieldStrings } from './util/code-field.js';
 export { default as Textarea } from './atoms/Textarea.svelte';
-export type { TextareaCount } from './util/field.js';
+export type { FieldError, FieldRequired, TextareaCount } from './util/field.js';
+export { focusFirstInvalid } from './util/focus-first-invalid.js';
 export { default as PickerField } from './atoms/PickerField.svelte';
 export { default as Select } from './atoms/Select.svelte';
 export { default as Combobox } from './molecules/Combobox.svelte';
 export { DEFAULT_COMBOBOX_STRINGS } from './util/combobox.js';
 export type { ComboboxItem, ComboboxStrings } from './util/combobox.js';
+export { default as CommandPalette } from './molecules/CommandPalette.svelte';
+export { DEFAULT_COMMAND_PALETTE_STRINGS } from './util/command-palette.js';
+export type {
+    CommandPaletteCloseReason,
+    CommandPaletteIcon,
+    CommandPaletteItem,
+    CommandPaletteSelectDetail,
+    CommandPaletteStrings,
+} from './util/command-palette.js';
+export { default as ConnectionStatus } from './molecules/ConnectionStatus.svelte';
+export { DEFAULT_CONNECTION_STATUS_STRINGS } from './util/connection-status.js';
+export type { ConnectionStatusStrings } from './util/connection-status.js';
 export { default as Slider } from './atoms/Slider.svelte';
 export { default as ColorPicker } from './atoms/ColorPicker.svelte';
 export { default as List } from './atoms/List.svelte';
@@ -70,12 +84,14 @@ export type { SkeletonStrings } from './util/skeleton.js';
 export { default as Checkbox } from './atoms/Checkbox.svelte';
 export { default as Radio } from './atoms/Radio.svelte';
 export { default as CodeBlock } from './atoms/CodeBlock.svelte';
+export { default as CopyButton } from './atoms/CopyButton.svelte';
 export { default as FeatureCard } from './atoms/FeatureCard.svelte';
 export { default as OptimizedImage } from './atoms/OptimizedImage.svelte';
 export { default as ActionPanel } from './atoms/ActionPanel.svelte';
 export { default as Spinner } from './atoms/Spinner.svelte';
 export { default as Rating } from './atoms/Rating.svelte';
 export type { ProgressStrings } from './util/progress.js';
+export type { ChipStrings } from './util/chip.js';
 export type { RatingStrings } from './util/rating.js';
 export { default as FloatingActionButton } from './atoms/FloatingActionButton.svelte';
 export { default as DateField } from './atoms/DateField.svelte';
@@ -83,6 +99,9 @@ export { default as NumberField } from './atoms/NumberField.svelte';
 export { DEFAULT_NUMBER_FIELD_STRINGS } from './util/number-field.js';
 export type { NumberFieldStrings, NumberIssue } from './util/number-field.js';
 export { default as TimeField } from './atoms/TimeField.svelte';
+export { default as MonthField } from './atoms/MonthField.svelte';
+export { MONTH_FIELD_STRINGS } from './util/month-field.js';
+export type { MonthFieldStrings } from './util/month-field.js';
 
 export { default as Alert } from './molecules/Alert.svelte';
 export { default as ComponentDemo } from './molecules/ComponentDemo.svelte';
@@ -90,9 +109,11 @@ export { default as ContactForm } from './molecules/ContactForm.svelte';
 export { default as Dropdown } from './molecules/Dropdown.svelte';
 export { default as DropdownItem } from './molecules/DropdownItem.svelte';
 export type {
+    DropdownCloseReason,
     DropdownItemIcon,
     DropdownItemTone,
     DropdownOption,
+    DropdownPresentation,
 } from './util/dropdown.js';
 export { default as Form } from './molecules/Form.svelte';
 export { default as FormField } from './molecules/FormField.svelte';
@@ -111,9 +132,16 @@ export type {
     MediaGridStrings,
 } from './util/media-grid.js';
 export { default as Modal } from './molecules/Modal.svelte';
+export type { ModalCloseReason, ModalPresentation } from './util/modal.js';
+export type { SlideUpCloseReason } from './util/slide-up.js';
+export type { ReturnFocusTarget } from './util/focus-utils.js';
 export { default as SlideUp } from './molecules/SlideUp.svelte';
 export { default as Tabs } from './molecules/Tabs.svelte';
 export { default as RadioGroup } from './molecules/RadioGroup.svelte';
+export type { RadioGroupOption, RadioGroupOptionState } from './util/radio-group.js';
+export { default as CheckboxGroup } from './molecules/CheckboxGroup.svelte';
+export { CHECKBOX_GROUP_STRINGS } from './util/checkbox-group.js';
+export type { CheckboxGroupOption, CheckboxGroupChangeDetail, CheckboxGroupStrings } from './util/checkbox-group.js';
 export { default as ChipGroup } from './molecules/ChipGroup.svelte';
 export { default as SegmentedControl } from './molecules/SegmentedControl.svelte';
 export type {
@@ -179,6 +207,9 @@ export type {
     BottomSheetCloseReason,
     BottomSheetSnap,
 } from './util/bottom-sheet.js';
+export { announce } from './util/announce.js';
+export { createBackToClose } from './util/back-to-close.js';
+export type { BackToClose, BackToCloseOptions } from './util/back-to-close.js';
 export { default as StickyActionBar } from './molecules/StickyActionBar.svelte';
 export { default as Calendar } from './molecules/Calendar.svelte';
 export type {
@@ -211,16 +242,19 @@ export { default as LineChart } from './molecules/LineChart.svelte';
 export { default as BarChart } from './molecules/BarChart.svelte';
 export { default as PieChart } from './molecules/PieChart.svelte';
 export type {
+    ChartAnnotation,
     ChartColor,
     ChartColorName,
     ChartDatum,
     ChartFormat,
+    ChartReference,
     ChartSeries,
 } from './util/chart.js';
 export { default as Stepper } from './molecules/Stepper.svelte';
 export type {
     StepperItem,
     StepperLayout,
+    StepperOrientation,
     StepperStep,
     StepperStepState,
     StepperStrings,
@@ -296,10 +330,11 @@ import { generateId } from './util/ssr-safe.js';
 export { generateId };
 
 /**
- * Dates and times for reading, in the page's language: what a DateField or a
- * TimeField holds (`2026-10-06`, `19:00`) as "6 okt. 2026" and "19:00".
+ * Dates and times for reading, in the page's language: what a DateField, a
+ * TimeField or a MonthField holds (`2026-10-06`, `19:00`, `2026-10`) as
+ * "6 okt. 2026", "19:00" and "oktober 2026".
  */
-export { formatDate, formatTime } from './util/date.js';
+export { formatDate, formatMonth, formatTime } from './util/date.js';
 
 export const createId = (prefix: string = 'id'): string => generateId(prefix);
 
@@ -348,6 +383,7 @@ export { default as Zap } from '@lucide/svelte/icons/zap';
 export { default as Briefcase } from '@lucide/svelte/icons/briefcase';
 export { default as Clipboard } from '@lucide/svelte/icons/clipboard';
 export { default as Settings } from '@lucide/svelte/icons/settings';
+export { default as ZabiSizeProvider } from './atoms/ZabiSizeProvider.svelte';
 export { default as ZabiStringsProvider } from './atoms/ZabiStringsProvider.svelte';
 export { DEFAULT_ZABI_COMMON_STRINGS, getZabiStrings } from './util/zabi-strings.js';
-export type { ZabiStrings, ZabiCommonStrings, ZabiStringsContext, AlertTexts, CodeBlockTexts, ImageUploadTexts, ToastTexts, UnsavedChangesBarTexts } from './util/zabi-strings.js';
+export type { ZabiStrings, ZabiCommonStrings, ZabiStringsContext, AlertTexts, CodeBlockTexts, CopyButtonTexts, ImageUploadTexts, ToastTexts, UnsavedChangesBarTexts } from './util/zabi-strings.js';

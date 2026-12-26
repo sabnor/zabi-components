@@ -124,6 +124,25 @@ export const Disabled: Story = {
     render: renderWithIcon
 };
 
+/** Looks disabled and ignores a press, but keeps focus and its Tab stop. */
+export const Unavailable: Story = {
+    args: {
+        unavailable: true,
+        label: 'Favorite'
+    },
+    render: renderWithIcon
+};
+
+/** Turn `unavailable` on in the controls: it refuses a press at once and is grey after a second. */
+export const UnavailableAfterASecond: Story = {
+    args: {
+        unavailable: false,
+        unavailableLook: 'delayed',
+        label: 'Favorite'
+    },
+    render: renderWithIcon
+};
+
 /** A toolbar toggle: click it to flip `pressed`, which is announced through `aria-pressed`. */
 export const PressedToggle: Story = {
     args: {

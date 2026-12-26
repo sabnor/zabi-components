@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { zabiCommonStrings } from "../util/zabi-strings.js";
     import type { HTMLAttributes } from "svelte/elements";
     import Table from "../atoms/Table.svelte";
     import { cn } from "../util/cn.js";
@@ -9,6 +10,7 @@
         chartMarker,
         chartScale,
         chartTextScale,
+        keepInside,
         labelEvery,
         labelShown,
         measureHeight,
@@ -16,7 +18,9 @@
         widestText,
         linePath,
         markerPath,
+        type ChartAnnotation,
         type ChartFormat,
+        type ChartReference,
         type ChartSeries,
         isValue,
     } from "../util/chart.js";
@@ -37,10 +41,24 @@
      * theme tokens that follow light and dark. Each marker has a ring cut out
      * of the lines around it, so it shows whatever the chart stands on;
      * `--zabi-chart-surface` paints that ring a colour of your own.
+     *
+     * Three things can be added to the lines. A series with `dashed` is drawn
+     * dashed, in the plot and in the key. `references` are level lines with a
+     * name each (a floor, a target): thin and short-dashed, the name and the
+     * value written at the end of the line, and a sentence each next to the
+     * table. `annotations` put a text on single points: a ring round the
+     * point, the text beside it moved inwards from the edge of the plot, and
+     * the same text in a column of the table, on the row of the point.
      */
     type Props = Omit<HTMLAttributes<HTMLElement>, "class"> & {
-        /** The lines: a `name` and one value per x label (`null` leaves a gap). Up to six keep a colour of their own. */
+        /** The lines: a `name` and one value per x label (`null` leaves a gap). Up to six keep a colour of their own. `dashed` draws a line dashed. */
         series: ChartSeries[];
+        /** Level lines across the plot, each a `value` and a `label` (a floor, a target). The y axis grows to hold them unless `yMin` or `yMax` says otherwise; one outside a given axis is not drawn. Each is a sentence next to the table. */
+        references?: ChartReference[];
+        /** Texts on single points: the `index` of the point, the `label` to write, and the `series` by name (the first without it). Each is in the table too, in a column of its own. */
+        annotations?: ChartAnnotation[];
+        /** The heading of the table column that holds the texts of `annotations`. */
+        noteTitle?: string;
         /** The labels along the x axis, one per point. */
         xLabels?: string[];
         /** The bottom of the y axis. Without it, the lowest value rounded down to a tick. */
@@ -76,6 +94,9 @@
 
     let {
         series,
+        references = [],
+        annotations = [],
+        noteTitle: noteTitleGiven,
         xLabels = [],
         yMin,
         yMax,
@@ -95,6 +116,9 @@
         ...restProps
     }: Props = $props();
 
+    const common = zabiCommonStrings();
+    const noteTitle = $derived(noteTitleGiven ?? common().chartNote);
+
     const uid = $props.id();
     const maskId = `${uid}-rings`;
 
@@ -104,9 +128,12 @@
     /** Room at each end of the plot, so the first and last markers stand inside it. */
     const INSET = 8;
     const MARKER = 4;
+    /** The ring round a point that has a text. */
+    const RING = MARKER + 4;
 
     let measured = $state(0);
     let tickWidth = $state(0);
+    let noteWidth = $state(0);
     let active = $state<number | null>(null);
     let paneHeight = $state(0);
     /** The size at which the pane of values was found taller than the plot; at that size it is drawn under the plot. */
@@ -125,7 +152,16 @@
     const drawnLabels = $derived(start > 0 ? xLabels.slice(start) : xLabels);
     const drawnSeries = $derived(start > 0 ? series.map((line) => ({ ...line, points: line.points.slice(start) })) : series);
     const count = $derived(Math.max(drawnLabels.length, ...drawnSeries.map((line) => line.points.length), 0));
-    const scale = $derived(chartScale(drawnSeries.flatMap((line) => line.points), { min: yMin, max: yMax }));
+    /** The reference lines that have a value: the axis is made to hold them, as it holds the points. */
+    const levels = $derived(references.filter((reference) => isValue(reference.value)));
+    const scale = $derived(
+        chartScale(
+            levels.length
+                ? [...drawnSeries.flatMap((line) => line.points), ...levels.map((reference) => reference.value)]
+                : drawnSeries.flatMap((line) => line.points),
+            { min: yMin, max: yMax },
+        ),
+    );
     const tickLabels = $derived(scale.ticks.map((tick) => format(tick)));
     /** The value axis takes the width of its widest label as drawn; until that is known, an estimate. */
     const left = $derived((tickWidth || Math.max(...tickLabels.map((label) => label.length), 1) * 7 * rem) + 12);
@@ -149,6 +185,7 @@
             });
             return {
                 name: line.name,
+                dashed: line.dashed === true,
                 color: colors[index],
                 marker: chartMarker(index),
                 points,
@@ -156,6 +193,63 @@
             };
         }),
     );
+
+    /** A reference line is drawn only where its value is on the axis; the sentence by the table is there either way. */
+    const drawnLevels = $derived(
+        levels
+            .filter((reference) => reference.value >= scale.min && reference.value <= scale.max)
+            .map((reference) => {
+                const at = y(reference.value);
+                /* Over the line; under it when the line is at the top of the plot, where the text would be cut. */
+                const over = at - 6 - 12 * rem >= 0;
+                return { label: reference.label, text: format(reference.value), y: at, textY: over ? at - 6 : at + 6 + 10 * rem };
+            }),
+    );
+
+    /** The texts on points, each with its series and its row: one that names no series there is, or no point with a value, is left out. */
+    const notes = $derived(
+        annotations.flatMap((note) => {
+            const column = note.series === undefined ? 0 : series.findIndex((line) => line.name === note.series);
+            if (column < 0 || column >= series.length || !Number.isInteger(note.index)) return [];
+            if (!isValue(series[column].points[note.index])) return [];
+            return [{ column, index: note.index, label: note.label }];
+        }),
+    );
+    /** What the table says on a row: the text, after the name of its series when there is more than one. */
+    const notesAt = (index: number) =>
+        notes.filter((note) => note.index === index).map((note) => (series.length > 1 ? `${series[note.column].name}: ${note.label}` : note.label));
+    /** A point with a text keeps its marker whatever `markers` says and however close the points stand. */
+    const noted = (column: number, at: number) => notes.some((note) => note.column === column && note.index - start === at);
+    /**
+     * The texts in the drawing: over the point, under it at the top of the plot, and moved inwards at either side.
+     * A text that would be drawn across one already placed goes to the other side of its point when it is clear
+     * there and inside the plot; two texts that cannot both be read stay where they were (the table has them).
+     */
+    const drawnNotes = $derived.by(() => {
+        const longest = Math.max(1, ...notes.map((note) => note.label.length));
+        const placed: { from: number; to: number; top: number; bottom: number }[] = [];
+        return notes
+            .filter((note) => note.index >= start)
+            .map((note) => {
+                const point = { x: x(note.index - start), y: y(series[note.column].points[note.index] as number) };
+                // The widest text is measured; the others are taken to be as much narrower as they are shorter.
+                const textWidth = noteWidth ? (noteWidth * note.label.length) / longest : note.label.length * 7 * rem;
+                const textX = keepInside(point.x, textWidth, left, left + innerWidth);
+                const overY = point.y - RING - 6;
+                const underY = point.y + RING + 4 + 10 * rem;
+                const box = (textY: number) => ({ from: textX - textWidth / 2 - 4, to: textX + textWidth / 2 + 4, top: textY - 12 * rem, bottom: textY + 3 * rem });
+                const inside = (textY: number) => box(textY).top >= 0 && box(textY).bottom <= TOP + innerHeight;
+                const clear = (textY: number) => {
+                    const own = box(textY);
+                    return placed.every((other) => own.to <= other.from || own.from >= other.to || own.bottom <= other.top || own.top >= other.bottom);
+                };
+                const first = overY - 12 * rem >= 0 ? overY : underY;
+                const second = first === overY ? underY : overY;
+                const textY = !clear(first) && inside(second) && clear(second) ? second : first;
+                placed.push(box(textY));
+                return { label: note.label, color: colors[note.column], point, textX, textY };
+            });
+    });
 
     /** The word for the number: `valueTitle` on a chart of one series, otherwise each series' name. */
     const valueName = (name: string) => (series.length === 1 && valueTitle ? valueTitle : name);
@@ -222,6 +316,11 @@
                 {/if}
             {/each}
 
+            <!-- The level lines: behind the series, thin and short-dashed, so one is not taken for a line of the data. -->
+            {#each drawnLevels as level, index (index)}
+                <line class="reference" x1={left} x2={left + innerWidth} y1={level.y} y2={level.y} />
+            {/each}
+
             {#if active !== null}
                 <line class="guide" x1={x(active)} x2={x(active)} y1={TOP} y2={TOP + innerHeight} />
             {/if}
@@ -232,7 +331,7 @@
                 <rect {width} height={plotHeight} fill="white" />
                 {#each lines as line, lineIndex (lineIndex)}
                     {#each line.points as point, index (index)}
-                        {#if point && ((markers && roomForMarkers) || index === active)}
+                        {#if point && ((markers && roomForMarkers) || index === active || noted(lineIndex, index))}
                             <path
                                 class="ring"
                                 d={markerPath(line.marker, point.x, point.y, index === active ? MARKER + 1.5 : MARKER)}
@@ -244,14 +343,14 @@
             <g mask="url(#{maskId})">
                 {#each lines as line, lineIndex (lineIndex)}
                     <g class="series" style:--_c={line.color}>
-                        <path class="line" d={line.path} />
+                        <path class="line" class:dashed={line.dashed} d={line.path} />
                     </g>
                 {/each}
             </g>
             {#each lines as line, lineIndex (lineIndex)}
                 <g class="marks" style:--_c={line.color}>
                     {#each line.points as point, index (index)}
-                        {#if point && ((markers && roomForMarkers) || index === active)}
+                        {#if point && ((markers && roomForMarkers) || index === active || noted(lineIndex, index))}
                             <path
                                 class="marker"
                                 d={markerPath(line.marker, point.x, point.y, index === active ? MARKER + 1.5 : MARKER)}
@@ -260,6 +359,21 @@
                     {/each}
                 </g>
             {/each}
+
+            <!-- The words in the plot, over everything: what each level line is, and the texts on points. -->
+            {#each drawnLevels as level, index (index)}
+                <text class="reference-label" x={left + innerWidth} y={level.textY} text-anchor="end">
+                    {level.label} <tspan class="reference-value">{level.text}</tspan>
+                </text>
+            {/each}
+            {#if drawnNotes.length}
+                <g use:widestText={{ onwidth: (value) => (noteWidth = value), key: [drawnNotes, measured] }}>
+                    {#each drawnNotes as note, index (index)}
+                        <circle class="note-ring" style:--_c={note.color} cx={note.point.x} cy={note.point.y} r={RING} />
+                        <text class="note" x={note.textX} y={note.textY} text-anchor="middle">{note.label}</text>
+                    {/each}
+                </g>
+            {/if}
         </svg>
 
         <!-- The values at the x label pointed at: a pane of the same material as a Tooltip, over the
@@ -304,7 +418,8 @@
             {#each lines as line, index (index)}
                 <span class="entry">
                     <svg class="swatch" viewBox="0 0 20 12" width="20" height="12" style:--_c={line.color}>
-                        <path class="line" d="M1 6H19" />
+                        <!-- Two elements and not one with a class that comes and goes: the solid one is then the element it always was. -->
+                        {#if line.dashed}<path class="line dashed" d="M1 6H19" />{:else}<path class="line" d="M1 6H19" />{/if}
                         <path class="marker" d={markerPath(line.marker, 10, 6, 3.5)} />
                     </svg>
                     <span>{line.name}</span>
@@ -313,14 +428,25 @@
         {/if}
     </div>
 
-    <!-- The library's own Table, so the numbers look like every other table in the app. -->
-    <Table class={showTable ? "" : "sr-only"}>
+    <!-- The level lines, said: the drawing is hidden from assistive technology, and a level is not a row of the table.
+         Then the library's own Table, so the numbers look like every other table in the app. (The block ends against
+         the Table with no space between, so a chart without level lines has the same text nodes it always had.)
+         Hidden from view, the table is clipped and has nothing to scroll: `overflow-hidden` takes the place of
+         the box's own sideways scrolling. -->
+    {#if levels.length}
+        <ul class={showTable ? "text-description m-0 list-none p-0 text-sm" : "sr-only"}>
+            {#each levels as reference, index (index)}
+                <li>{reference.label}: {format(reference.value)}</li>
+            {/each}
+        </ul>
+    {/if}<Table class={showTable ? "" : "sr-only overflow-hidden"}>
         <thead class="border-border bg-surface-elevated border-b">
             <tr>
                 {#if xTitle}<th class="text-headline px-4 py-3 text-start font-medium" scope="col">{xTitle}</th>{:else}<td></td>{/if}
                 {#each series as line, column (column)}
                     <th class="text-headline px-4 py-3 text-end font-medium" scope="col">{valueName(line.name)}</th>
                 {/each}
+                {#if notes.length}<th class="text-headline px-4 py-3 text-start font-medium" scope="col">{noteTitle}</th>{/if}
             </tr>
         </thead>
         <tbody class="divide-border divide-y">
@@ -331,6 +457,11 @@
                         {@const value = line.points[index]}
                         <td class="text-body px-4 py-3 text-end tabular-nums">{isValue(value) ? format(value) : ""}</td>
                     {/each}
+                    {#if notes.length}
+                        <td class="text-body px-4 py-3 text-start">
+                            {#each notesAt(index) as text, at (at)}<span class="block">{text}</span>{/each}
+                        </td>
+                    {/if}
                 </tr>
             {/each}
         </tbody>
@@ -346,6 +477,10 @@
      */
     .plot {
         overflow: visible;
+        /* Every text of the drawing is set by pixel, with the scale at the left: in a right-to-left
+           page "end" would be the other end of a text, and the numbers of the scale would be drawn
+           over the plot. The key and the table under the drawing follow the page. */
+        direction: ltr;
         /* A sideways drag reads along the line; an up or down one still scrolls the page. */
         touch-action: pan-y;
     }
@@ -388,6 +523,50 @@
         stroke-width: 2;
         stroke-linecap: round;
         stroke-linejoin: round;
+    }
+
+    /* A second scenario: the same line, dashed. The shape says it, with or without the colour. */
+    .line.dashed {
+        stroke-dasharray: 6 5;
+        stroke-linecap: butt;
+    }
+
+    /* A level, not data: a hairline in the colour of the text that names it, in short dashes. */
+    .reference {
+        stroke: var(--color-description);
+        stroke-width: 1;
+        stroke-dasharray: 3 3;
+        shape-rendering: crispEdges;
+    }
+
+    /* The words in the plot. They are anchored by pixel, so they are laid out left to right
+       wherever the chart stands; a halo of the surface keeps them clear of a line under them. */
+    .reference-label,
+    .note {
+        direction: ltr;
+        font-size: 0.75rem;
+        font-variant-numeric: tabular-nums;
+        stroke: var(--zabi-chart-surface, transparent);
+        stroke-width: 3;
+        stroke-linejoin: round;
+        paint-order: stroke;
+    }
+
+    .reference-label {
+        fill: var(--color-description);
+    }
+
+    .reference-value,
+    .note {
+        fill: var(--color-headline);
+        font-weight: 600;
+    }
+
+    /* The point that has a text: a ring round its marker, a shape no other point has. */
+    .note-ring {
+        fill: none;
+        stroke: var(--_c);
+        stroke-width: 1.5;
     }
 
     /* A marker stands in a ring cut out of the lines (the mask above), so the ring is whatever
@@ -498,14 +677,28 @@
             stroke: Canvas;
         }
 
-        .tick {
+        .tick,
+        .reference-label,
+        .reference-value,
+        .note {
             fill: CanvasText;
+            stroke: none;
+        }
+
+        /* Still dashed, each in its own way: that is what tells them from a line of the data. */
+        .reference,
+        .note-ring {
+            stroke: CanvasText;
         }
 
         .grid,
-        .grid.axis,
         .guide {
             stroke: GrayText;
+        }
+
+        /* The line at the foot of the axis is not one of the grid: the text colour sets it apart. */
+        .grid.axis {
+            stroke: CanvasText;
         }
     }
 </style>

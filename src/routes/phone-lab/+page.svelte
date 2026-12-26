@@ -48,6 +48,7 @@
     let formOpen = $state(false);
     let mobileOpen = $state(false);
     let textOpen = $state(false);
+    let longOpen = $state(false);
     let plainOpen = $state(false);
     let lastClose = $state("none");
     let swedish = $state(false);
@@ -319,6 +320,9 @@
             <Button variant="secondary" data-testid="modal-mobile-open" onclick={() => (mobileOpen = true)}>
                 Phone
             </Button>
+            <Button variant="secondary" data-testid="modal-long-open" onclick={() => (longOpen = true)}>
+                Long dialog
+            </Button>
             <Button variant="secondary" data-testid="modal-text-open" onclick={() => (textOpen = true)}>
                 Text
             </Button>
@@ -426,6 +430,20 @@
     {#snippet footer()}
         <Button variant="secondary" onclick={() => (mobileOpen = false)}>Cancel</Button>
         <Button onclick={() => (mobileOpen = false)}>Save</Button>
+    {/snippet}
+</Modal>
+
+<!-- A dialog, not full screen, with more text than a window holds: the content scrolls, the header and footer stay. -->
+<Modal bind:open={longOpen} title="Terms of play" data-testid="modal-long">
+    {#each paragraphs as paragraph (paragraph)}
+        <p class="mb-4 text-body" data-long-paragraph>
+            Term {paragraph + 1}. A team hands in one answer for each question, and an answer handed in
+            after the bell is not counted.
+        </p>
+    {/each}
+    {#snippet footer()}
+        <Button variant="secondary" onclick={() => (longOpen = false)}>Decline</Button>
+        <Button data-testid="modal-long-accept" onclick={() => (longOpen = false)}>Accept</Button>
     {/snippet}
 </Modal>
 
@@ -539,10 +557,12 @@ a Swedish title with a word of ten letters, three paragraphs, one large button. 
     {@render installText()}
 </Drawer>
 
-<!-- A SlideUp is rendered in place and types no `lang` or `data-testid` of its own: the element around it has them. -->
+<!-- A SlideUp types no `lang` or `data-testid` of its own: the element around it has them, so it is rendered in
+place (`portal={false}`) and not in `document.body`, where neither would reach it. -->
 <div lang="sv" data-testid="chrome-slide-host">
     <SlideUp
         bind:open={chromeOpen.slide}
+        portal={false}
         title="Lägg till på hemskärmen"
         footer={installDone}
     >

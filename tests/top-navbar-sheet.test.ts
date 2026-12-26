@@ -58,12 +58,12 @@ describe("TopNavbar phone menu as a sheet", () => {
         expect(document.querySelector(".topnavbar-menu")).toBeNull();
     });
 
-    it("names the dialog and its nav from the strings, and the nav from ariaLabel when there is one", async () => {
+    it("names the dialog and its nav from the strings, and the nav from aria-label when there is one", async () => {
         const first = await open({ strings: { menuTitle: "Meny" } });
         expect(screen.getByRole("dialog", { name: "Meny" })).toBeTruthy();
         expect(within(sheet()!).getByRole("navigation", { name: "Meny" })).toBeTruthy();
         first.unmount();
-        await open({ ariaLabel: "Main navigation" });
+        await open({ "aria-label": "Main navigation" });
         expect(within(sheet()!).getByRole("navigation", { name: "Main navigation" })).toBeTruthy();
     });
 

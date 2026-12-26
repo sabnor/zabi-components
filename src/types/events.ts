@@ -138,9 +138,7 @@ export interface TabsEvents {
     keydown: KeydownEventDetail;
 }
 
-export interface ModalEvents {
-    // Modal now uses onclick prop instead of dispatching close events
-}
+export interface ModalEvents {}
 
 export interface TopNavbarEvents {
     click: ClickEventDetail;

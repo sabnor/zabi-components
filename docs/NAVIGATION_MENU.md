@@ -117,15 +117,15 @@ The NavigationMenu consists of several sub-components that work together:
       <NavigationMenuTrigger value="status">Status</NavigationMenuTrigger>
       <NavigationMenuContent value="status">
         <ul class="grid gap-4">
-          <NavigationMenuLink href="#" className="flex items-center gap-2">
+          <NavigationMenuLink href="#" class="flex items-center gap-2">
             <CircleHelp class="h-4 w-4" />
             Backlog
           </NavigationMenuLink>
-          <NavigationMenuLink href="#" className="flex items-center gap-2">
+          <NavigationMenuLink href="#" class="flex items-center gap-2">
             <Circle class="h-4 w-4" />
             To Do
           </NavigationMenuLink>
-          <NavigationMenuLink href="#" className="flex items-center gap-2">
+          <NavigationMenuLink href="#" class="flex items-center gap-2">
             <CircleCheck class="h-4 w-4" />
             Done
           </NavigationMenuLink>
@@ -144,14 +144,14 @@ Root container component.
 
 **Props:**
 - `viewport?: boolean | "mobile"` - Sets `isMobile` on the menu's context: `true` (the default) makes it true while the window is under 768px wide, `"mobile"` always, `false` never. **It has no effect of its own.** No component in the library reads `isMobile`; it is there for your own children to read with `getContext`. What the menu does on a narrow screen (below) does not depend on it.
-- `className?: string` - Additional CSS classes
+- `class?: string` - Additional CSS classes
 
 ### NavigationMenuList
 
 Container for menu items.
 
 **Props:**
-- `className?: string` - Additional CSS classes
+- `class?: string` - Additional CSS classes
 
 ### NavigationMenuItem
 
@@ -159,7 +159,7 @@ Individual menu item wrapper.
 
 **Props:**
 - `value?: string` - Unique identifier for the menu item
-- `className?: string` - Additional CSS classes
+- `class?: string` - Additional CSS classes
 
 ### NavigationMenuTrigger
 
@@ -167,7 +167,7 @@ Button that opens/closes dropdown content.
 
 **Props:**
 - `value?: string` - Must match the value of the corresponding NavigationMenuItem
-- `className?: string` - Additional CSS classes
+- `class?: string` - Additional CSS classes
 
 ### NavigationMenuContent
 
@@ -175,7 +175,7 @@ Dropdown content panel.
 
 **Props:**
 - `value?: string` - Must match the value of the corresponding NavigationMenuItem
-- `className?: string` - Additional CSS classes
+- `class?: string` - Additional CSS classes
 
 ### NavigationMenuLink
 
@@ -184,7 +184,7 @@ Link component for navigation.
 **Props:**
 - `href?: string` - Link URL (default: `"#"`)
 - `asChild?: boolean` - Render as child element instead of anchor tag
-- `className?: string` - Additional CSS classes
+- `class?: string` - Additional CSS classes
 
 ## Keyboard Navigation
 
@@ -201,7 +201,7 @@ NavigationMenu is the **disclosure navigation** pattern, which the WAI-ARIA
 Authoring Practices recommend for site navigation: a `<nav>` landmark holding a
 list of links and of buttons that each show or hide a panel of links.
 
-- `<nav aria-label="…">` - the landmark; name it with `ariaLabel`
+- `<nav aria-label="…">` - the landmark; name it with the `aria-label` prop
 - `NavigationMenuList` - a `<ul role="list">`; each `NavigationMenuItem` is an `<li>`
 - `NavigationMenuTrigger` - a `<button>` with `aria-expanded` and `aria-controls`
 - `NavigationMenuContent` - the panel the trigger names; its links are plain links

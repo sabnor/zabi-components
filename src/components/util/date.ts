@@ -50,6 +50,10 @@ export function isIsoDate(value: string | null | undefined): value is string {
     return parseIsoDate(value) !== null;
 }
 
+export function isIsoMonth(value: string | null | undefined): value is string {
+    return parseIsoMonth(value) !== null;
+}
+
 /** The parts of a `YYYY-MM` string, or null when it is not a real month. */
 export function parseIsoMonth(value: string | null | undefined): { year: number; month: number } | null {
     const match = ISO_MONTH.exec(value ?? "");
@@ -234,6 +238,29 @@ export function formatDate(
     const parts = parseIsoDate(value);
     if (!parts) return "";
     return formatter(locale, options)?.format(utcOf(parts)) ?? (value as string);
+}
+
+/**
+ * A month for reading: `formatMonth("2026-10", "sv")` is "oktober 2026",
+ * `formatMonth("2026-10", "en-GB")` is "October 2026".
+ *
+ * `value` is `YYYY-MM`, what a MonthField holds. An empty or invalid value
+ * gives an empty string. `locale` and `options` as for `formatDate`; an
+ * option that asks for a day shows the first of the month.
+ *
+ * The month is written in the Gregorian calendar, the one `YYYY-MM` counts
+ * in, whatever calendar the language uses by default: Persian, Thai and
+ * Saudi Arabic get October 2026 in their own words and digits, not Mehr
+ * 1405 or 2569. Name another one in `options.calendar` to have it.
+ */
+export function formatMonth(
+    value: string | null | undefined,
+    locale?: string | string[],
+    options: Intl.DateTimeFormatOptions = { month: "long", year: "numeric" },
+): string {
+    const parts = parseIsoMonth(value);
+    if (!parts) return "";
+    return formatter(locale, { calendar: "gregory", ...options })?.format(utcOf({ ...parts, day: 1 })) ?? (value as string);
 }
 
 /**

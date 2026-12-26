@@ -6,7 +6,7 @@
     import type { HTMLAttributes } from "svelte/elements";
     import { isDevBuild } from "../util/app-shell.js";
     import { cn } from "../util/cn.js";
-    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired } from "../util/field.js";
     import FieldMessages from "./FieldMessages.svelte";
     import { resetValueOf, groupBinding } from "../util/hydration.js";
     import { isRtl, radioKeyIndex } from "../util/radio-keys.js";
@@ -103,14 +103,18 @@
          * An error under the stars, announced as an alert. It marks the group
          * invalid and is tied to it with `aria-describedby`. Not shown when
          * `readonly` or `compact`.
+         * One message, or a list, of which the first is shown; an empty list is no error.
          */
-        error?: string;
+        error?: FieldError;
         /**
          * A rating has to be given. Said by the group (`aria-required`); with
          * a `name`, the radios are `required` too, so the form around them
          * does not submit without one. Ignored when `readonly` or `compact`.
+         * `"mark"` only says so: no native `required`, and the app does the
+         * checking. Either way the group says `aria-required`, and the label,
+         * where it is shown, has the asterisk.
          */
-        required?: boolean;
+        required?: FieldRequired;
         /** Called when the user changes the rating; `null` when it was cleared. */
         onchange?: (value: number | null) => void;
     };
@@ -135,11 +139,14 @@
         formatValue,
         strings,
         hint = "",
-        error = "",
+        error: errorGiven = "",
         required = false,
         onchange,
         ...restProps
     }: Props = $props();
+
+    /** The one message shown: `error`, or the first of a list. */
+    const error = $derived(firstFieldError(errorGiven));
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws
@@ -183,7 +190,7 @@
     const describedBy = $derived(fieldDescribedBy(baseId, status));
     const invalid = $derived(status.variant === "error");
     // Without a name the radios belong to no form, and there is nothing to hold back.
-    const nativeRequired = $derived(required && !!name ? true : undefined);
+    const nativeRequired = $derived(required === true && !!name ? true : undefined);
 
     /** The app-wide words for this component, from a `ZabiStringsProvider` above it, if there is one. */
     const provided = zabiStringsFor("rating");
@@ -309,7 +316,7 @@
         {...restProps}
     >
         {#if labelVisible}
-            <span class="me-2 text-sm font-medium text-label">{label}</span>
+            <span data-field-label class="me-2 text-sm font-medium text-label">{label}</span>
         {/if}
         {@render glyph(shown === null ? 0 : 1)}
         <span
@@ -343,7 +350,7 @@
         {...restProps}
     >
         {#if labelVisible}
-            <span class="mb-1 block text-sm font-medium text-label">{label}</span>
+            <span data-field-label class="mb-1 block text-sm font-medium text-label">{label}</span>
         {/if}
         <span class="flex flex-wrap items-center gap-2">
             <span class="rating-stars">
@@ -368,7 +375,14 @@
         {...restProps}
     >
         {#if labelVisible}
-            <span id={labelId} class="mb-1 block text-sm font-medium text-label">{label}</span>
+            <!-- Required: the asterisk of Input, drawn by `::after` with an empty alternative text, so the name stays the words alone. -->
+            <span
+                id={labelId}
+                data-field-label
+                class={cn("mb-1 block text-sm font-medium text-label", required && "after:ms-1 after:text-error after:content-['*'_/_'']")}
+            >
+                {label}
+            </span>
         {/if}
         <div class="flex flex-wrap items-center gap-2">
             <!-- Native radio inputs: one Tab stop, Space selects, a press on

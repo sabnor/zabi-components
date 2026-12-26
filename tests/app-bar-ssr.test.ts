@@ -25,6 +25,14 @@ describe("AppBar on the server", () => {
         expect(body).toContain('aria-label="Share"');
     });
 
+    it("renders the back text and the name that holds it", () => {
+        const { body } = renderOnServer(AppBarHarness, {
+            props: { backHref: "/inbox", backText: "Inbox" },
+        });
+        expect(body).toMatch(/<a[^>]*href="\/inbox"[^>]*aria-label="Inbox, Back"/);
+        expect(body).toMatch(/<span[^>]*data-appbar-back-text[^>]*>Inbox<\/span>/);
+    });
+
     it("renders showing when it collapses on scroll", () => {
         const { body } = renderOnServer(AppBarHarness, {
             props: { collapseOnScroll: true, inScroller: true },

@@ -85,6 +85,17 @@ describe("FloatingActionButton on the server", () => {
 });
 
 describe("StickyActionBar on the server", () => {
+    it("leaves room for the tab bar it is told of, which cannot be measured here", () => {
+        const { body } = renderOnServer(MobileFormHarness, {
+            props: { piece: "bar", aboveTabBar: true, withTabs: true },
+        });
+        const bar = /<div[^>]*data-testid="bar"[^>]*>/.exec(body)?.[0] ?? "";
+        expect(bar).toContain(
+            "--actionbar-overlay: calc(64px + env(safe-area-inset-bottom, 0px)); bottom: var(--actionbar-overlay);",
+        );
+        expect(bar).not.toContain("margin-bottom");
+    });
+
     it("renders at rest: sticky, padded for the home indicator, not lifted", () => {
         expect(typeof window).toBe("undefined");
         const { body } = renderOnServer(MobileFormHarness, {

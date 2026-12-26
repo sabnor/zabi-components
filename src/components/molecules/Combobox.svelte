@@ -1,10 +1,12 @@
 <script lang="ts" generics="T extends ComboboxItem">
+    import type { FieldError, FieldRequired } from "../util/field.js";
     import { onDestroy, type Snippet } from "svelte";
     import type { HTMLInputAttributes } from "svelte/elements";
     import type { SemanticVariant, SizeVariant } from "../types/variants.js";
     import Input from "../atoms/Input.svelte";
     import { cn } from "../util/cn.js";
     import { DEFAULT_COMBOBOX_STRINGS, type ComboboxItem, type ComboboxStrings } from "../util/combobox.js";
+    import { pickerOpened } from "../util/open-picker.js";
     import { generateId } from "../util/ssr-safe.js";
     import { fitBlock, liftLayer, type BlockFit } from "../util/float.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
@@ -43,14 +45,17 @@
         label?: string;
         placeholder?: string;
         disabled?: boolean;
-        required?: boolean;
+        /** The field has to be filled in: the native `required`. `"mark"` only says so, with `aria-required` and the asterisk on the label: no native `required`, and the app does the checking. */
+        required?: FieldRequired;
         "aria-label"?: string;
         "aria-describedby"?: string | null;
+        /** Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
         size?: SizeVariant;
         variant?: SemanticVariant;
         message?: string;
         hint?: string;
-        error?: string;
+        /** An error under the field. One message, or a list, of which the first is shown; an empty list is no error. */
+        error?: FieldError;
         strings?: Partial<ComboboxStrings>;
         /**
          * The list opens in the browser's top layer, so no transformed, animated
@@ -75,7 +80,7 @@
         placeholder = "",
         disabled = false,
         required = false,
-        size = "md",
+        size,
         variant = "default",
         message = "",
         hint = "",
@@ -107,6 +112,8 @@
     let items = $state<T[]>([]);
     let open = $state(false);
     let active = $state(-1);
+    /** The person closed the list: an answer still on its way does not open it again. Typing starts over. */
+    let dismissed = false;
     let loading = $state(false);
     /** True once a search has answered (or failed) for the text now in the field. */
     let searched = $state(false);
@@ -148,6 +155,7 @@
         }
         loading = true;
         searched = false;
+        dismissed = false;
         open = focused;
         active = -1;
         const mine = new AbortController();
@@ -164,7 +172,7 @@
             active = -1;
             loading = false;
             searched = true;
-            open = focused;
+            if (!dismissed) open = focused;
         }, debounce);
     }
 
@@ -199,11 +207,19 @@
         return -1;
     }
 
+    function dismiss() {
+        dismissed = true;
+        open = false;
+        active = -1;
+    }
+
     function handleKeydown(event: KeyboardEvent) {
         onkeydown?.(event as KeyboardEvent & { currentTarget: EventTarget & HTMLInputElement });
         if (event.defaultPrevented) return;
         const hasOptions = items.length > 0;
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            // Asked for again: an answer still on its way may open the list.
+            dismissed = false;
             if (!hasOptions) return;
             event.preventDefault();
             const step = event.key === "ArrowDown" ? 1 : -1;
@@ -222,8 +238,7 @@
             if (open) {
                 event.preventDefault();
                 event.stopPropagation();
-                open = false;
-                active = -1;
+                dismiss();
             }
         } else if (event.key === "Tab") {
             open = false;
@@ -246,6 +261,8 @@
     }
 
     const showList = $derived(open && (loading || searched || items.length > 0));
+    /** Back closes the list before the overlay the field is in, where the app asked for that. */
+    $effect(() => (showList ? pickerOpened(dismiss) : undefined));
     const status = $derived(
         !focused
             ? ""

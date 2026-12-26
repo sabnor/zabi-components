@@ -52,8 +52,9 @@ export interface CreateThemeBaseOptions {
      * black. Dark values are written under the dark selectors, as with `pin`.
      * Omitted: the output is exactly what it is without the option.
      *
-     * The contrast check does not evaluate these translucent roles, with or
-     * without the option.
+     * The contrast check holds the label of a secondary button to 4.5:1 on its
+     * fill, with or without the option. It does not check that these faint
+     * fills can be seen.
      */
     neutralChroma?: number;
     /**
@@ -85,6 +86,10 @@ export interface CreateThemeBaseOptions {
      * check uses each mode's own values. A token the library defines no dark
      * value for (or one you invented) cannot be put back in dark: it stays what
      * `light` says there unless you also set it in `dark`.
+     *
+     * With `pin`, a role set in one mode only is yours in that mode and still
+     * pinned in the other (where that mode takes the pin). A role in `both`,
+     * or a flat key, is yours in both.
      *
      * @example
      * overrides: { light: { "--color-surface-raised": "#f8faff" } }

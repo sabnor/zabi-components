@@ -28,7 +28,7 @@
         hydrated = true;
     });
 
-    // Every id up front: `bind:isOpen` cannot start from undefined.
+    // Every id up front: `bind:open` cannot start from undefined.
     let openById = $state<Record<string, boolean>>({
         "start-fits": false,
         "start-at-end": false,

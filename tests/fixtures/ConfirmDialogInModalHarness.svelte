@@ -7,7 +7,7 @@
 </script>
 
 <!-- The common case: a confirm opened from inside an edit modal. -->
-<Modal bind:isOpen={editing} title="Edit project">
+<Modal bind:open={editing} title="Edit project">
     <button type="button" onclick={() => (confirming = true)}>Discard changes</button>
     <ConfirmDialog
         bind:open={confirming}

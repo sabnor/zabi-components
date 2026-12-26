@@ -1,4 +1,5 @@
 <script lang="ts">
+    import type { FieldError, FieldRequired } from "../util/field.js";
     import type { HTMLInputAttributes } from "svelte/elements";
     import type { SizeVariant } from "../types/variants.js";
     import type { TimeFieldStrings } from "../util/temporal-field.js";
@@ -52,19 +53,20 @@
         hideLabel?: boolean;
         /** Help text under the field, read out with it. */
         hint?: string;
-        /** An error under the field. It marks the field invalid and is announced. */
-        error?: string;
+        /** An error under the field. It marks the field invalid and is announced. One message, or a list, of which the first is shown; an empty list is no error. */
+        error?: FieldError;
         /** Earliest time that can be picked, as `HH:mm`. */
         min?: string;
         /** Latest time that can be picked, as `HH:mm`. */
         max?: string;
         /** Steps between times that can be picked, in seconds: 300 for five minutes. */
         step?: number | "any";
-        required?: boolean;
+        /** The field has to be filled in: the native `required`. `"mark"` only says so, with `aria-required` and the asterisk on the label: no native `required`, and the app does the checking. */
+        required?: FieldRequired;
         disabled?: boolean;
         /** Shows the value without letting it be changed; it is still submitted. */
         readonly?: boolean;
-        /** Height, on the scale Input and Button use. At least 44px on a touch screen. */
+        /** Height, on the scale Input and Button use. At least 44px on a touch screen. Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
         size?: SizeVariant;
         /** Extra classes for the `<input>`. */
         class?: string;
@@ -112,7 +114,7 @@
         required = false,
         disabled = false,
         readonly = false,
-        size = "md",
+        size,
         class: className = "",
         locale,
         format,

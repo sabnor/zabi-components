@@ -8,6 +8,8 @@ import { fileURLToPath } from 'url';
 import { darkThemeCss, darkThemeCssMinified, expandDarkRule, LIGHT_SCHEME_CSS_MINIFIED } from './dark-selectors.js';
 import { readThemeMaps } from './resolve-tokens.js';
 import { themeScopeCss } from './theme-scope.js';
+import { componentSources, sourceFileCss } from './component-sources.js';
+import { withUnscannedFolders } from './css-scan-folders.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -22,6 +24,14 @@ const __dirname = path.dirname(__filename);
  * - zabi-components-theme-dark.css — @import tailwind + dark
  * - zabi-components-theme-dark-only.css — dark only (import after theme-only)
  * - zabi-components-colors.css — :root + dark custom properties (no @theme; vanilla CSS)
+ * - zabi-components-theme-core.css — theme-only without the `@source` line and without `.zabi-theme-scope`
+ * - zabi-components-theme-dark-core.css — theme-dark-only without `.zabi-theme-scope`
+ * - zabi-components-theme-scope.css — both halves of `.zabi-theme-scope`, for the two core files
+ * - source/<Name>.css — one per component, atoms.css, molecules.css, organisms.css and
+ *   variant-utils.css: the `@source` lines for that component's files (scripts/component-sources.js)
+ *
+ * The three `core`/`scope` files and source/ are how an app leaves out the classes of the
+ * components it does not use (docs/theme-imports.md, "Only the components you use").
  *
  * Every file that carries the tokens also carries `.zabi-theme-scope` (the
  * light half with the light tokens, the dark half with the dark ones), written
@@ -309,6 +319,12 @@ async function buildCSS() {
     fs.writeFileSync(themeOnlyOutputFile, themeOnlyBlock);
     console.log(`✓ Built theme-only CSS: ${themeOnlyOutputFile}`);
     
+    // The same without the `@source` line and the scope: the app names what Tailwind scans
+    // with dist/source/<Name>.css, and imports theme-scope if it has a themed subtree.
+    const themeCoreOutputFile = path.join(__dirname, '../dist/zabi-components-theme-core.css');
+    fs.writeFileSync(themeCoreOutputFile, `@theme {\n${mergedTheme}\n}\n\n${componentStyles}\n`);
+    console.log(`✓ Built theme-core CSS: ${themeCoreOutputFile}`);
+
     // Verify files were created
     if (!fs.existsSync(themeOutputFile)) {
       throw new Error('Theme file was not created successfully!');
@@ -335,6 +351,19 @@ async function buildCSS() {
     fs.writeFileSync(darkThemeOnlyOutputFile, darkThemeOnlyBlock);
     console.log(`✓ Built dark theme-only CSS: ${darkThemeOnlyOutputFile}`);
     
+    // Dark without the scope, for theme-core.
+    const darkCoreOutputFile = path.join(__dirname, '../dist/zabi-components-theme-dark-core.css');
+    fs.writeFileSync(
+      darkCoreOutputFile,
+      `/* Dark Mode Theme - CSS Custom Properties */\n/* Import this file after zabi-components/theme-core */\n${darkThemeCss(darkModeContent)}\n`,
+    );
+    console.log(`✓ Built dark theme-core CSS: ${darkCoreOutputFile}`);
+
+    // Both halves of the scope, in the order every other file has them: light, then dark.
+    const scopeOutputFile = path.join(__dirname, '../dist/zabi-components-theme-scope.css');
+    fs.writeFileSync(scopeOutputFile, `${scope.light}\n\n${scope.dark}\n`);
+    console.log(`✓ Built theme-scope CSS: ${scopeOutputFile}`);
+
     // Verify files were created
     if (!fs.existsSync(darkThemeOutputFile)) {
       throw new Error('Dark theme file was not created successfully!');
@@ -346,11 +375,22 @@ async function buildCSS() {
     console.warn('⚠️  No .dark class found in source CSS');
   }
 
+  // One file per component, and one per layer, naming the files Tailwind has to scan for it.
+  // The folder is rebuilt, so a component that was removed does not leave its file behind.
+  const sourceDir = path.join(__dirname, '../dist/source');
+  fs.rmSync(sourceDir, { recursive: true, force: true });
+  fs.mkdirSync(sourceDir, { recursive: true });
+  const sources = componentSources();
+  for (const [name, paths] of [...Object.entries(sources.components), ...Object.entries(sources.layers), ...Object.entries(sources.helpers)]) {
+    fs.writeFileSync(path.join(sourceDir, `${name}.css`), sourceFileCss(name, paths));
+  }
+  console.log(`✓ Built source files: ${sourceDir} (${Object.keys(sources.components).length} components, ${Object.keys(sources.layers).length} layers)`);
+
   // Process through PostCSS/Tailwind first
   const result = await postcss([
     tailwindcss(),
     autoprefixer()
-  ]).process(css, {
+  ]).process(withUnscannedFolders(css), {
     from: inputFile,
     to: outputFile
   });

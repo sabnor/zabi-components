@@ -126,6 +126,11 @@
      */
     const drawTimeLine = $derived(toast.timeLine ?? timeLine ?? !(snackbar && bare));
 
+    /** The card's padding at the sides: 16px, and under 640px less of it as the text grows (8px from 200%). */
+    const CARD_SIDES = "px-[16px] max-sm:px-[clamp(8px,calc(24px-0.5rem),16px)]";
+    /** On a phone, 8rem and the room the sides gave way: that is for the text, not for the buttons to fit beside it. */
+    const TEXT_BASIS = "max-sm:basis-[calc(8rem_+_32px_-_2*clamp(8px,calc(24px_-_0.5rem),16px))]";
+
     /**
      * What a screen reader hears is a live region that is in the page
      * empty and gets its words afterwards: one that is inserted already
@@ -506,15 +511,17 @@
     data-paused={paused}
 >
     <!-- Padding and gaps in px: at 200% text on a phone, room that grew with
-    the text left the text itself a column too narrow for one long word. -->
-    <div class={snackbar ? "p-[4px] ps-[12px]" : "p-[16px]"}>
+    the text left the text itself a column too narrow for one long word.
+    On a phone the room at the sides gives way as the text grows, from 16px at
+    100% to 8px at 200%: in a wide font a word of 13 letters was still 4px too long. -->
+    <div class={snackbar ? "p-[4px] ps-[12px]" : `py-[16px] ${CARD_SIDES}`}>
         <!-- The title keeps 8rem at least, icon included. When the toast has
         less beside its buttons (320px with enlarged text), the buttons go to a
         line of their own under it, at the end. -->
         <div class="flex flex-wrap {oneLine ? 'items-center' : 'items-start'} gap-x-[12px] gap-y-[4px] {snackbar ? 'min-h-[44px]' : ''}">
             <!-- Live region holds only title + message, so the countdown and buttons are never re-announced. -->
             <div
-                class="flex min-w-0 flex-[1_1_8rem] items-start gap-[12px]"
+                class="flex min-w-0 flex-[1_1_8rem] {snackbar ? '' : TEXT_BASIS} items-start gap-[12px]"
                 role={toast.type === 'error' ? 'alert' : 'status'}
                 aria-atomic="true"
             >
@@ -640,7 +647,7 @@
     </div>
 
     {#if timerActive && showCountdown}
-        <div class="px-[16px] pb-3" transition:fade={{ duration: motion(180) }}>
+        <div class="{CARD_SIDES} pb-3" transition:fade={{ duration: motion(180) }}>
             <p class="text-xs text-description" data-toast-countdown>
                 {countdownText}
                 <button

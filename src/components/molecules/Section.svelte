@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import type { Snippet } from "svelte";
     import type { SizeVariant } from "../types/variants.js";
     import Heading from "../atoms/Heading.svelte";
@@ -20,8 +21,6 @@
         padding?: "none" | "flush" | "sm" | "md" | "lg" | "xl";
         centered?: boolean;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
         children?: Snippet;
     }
 
@@ -35,14 +34,14 @@
         padding = "lg",
         centered = false,
         class: classAttr = "",
-        className: legacyClass = "",
         children,
         ...restProps
     }: Props = $props();
 
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(cn(`${classAttr} ${legacyClass}`));
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("Section", restProps));
+
+    const className = $derived(cn(classAttr));
 
     const sizeClasses = $derived.by(() => {
         switch (size) {
@@ -124,7 +123,7 @@
 
 <section
     class="section {backgroundClasses} {paddingClasses} {className}"
-    {...restProps}
+    {...domProps}
 >
     <div class={containerClasses}>
         <div class={contentClasses}>

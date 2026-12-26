@@ -70,6 +70,30 @@ export const doc: ComponentDoc = makeDoc({
   {/snippet}
 </Input>`,
         },
+        {
+            title: "Required, with a list of errors",
+            description:
+                "required=\"mark\" says the field is required, with the asterisk and aria-required, and leaves the checking to the app: the browser holds nothing. error takes the list of messages a validation library gives for a field and shows the first.",
+            demoId: demoId("Input", "required-mark"),
+            code: `<script lang="ts">
+  import { Button, Input } from "zabi-components";
+
+  let email = $state("");
+  let errors = $state<string[]>([]);
+
+  function check() {
+    const text = email.trim();
+    errors = [
+      ...(text ? [] : ["Enter an email address."]),
+      ...(text.includes("@") ? [] : ["Include an @ in the address."]),
+      ...(text.length <= 80 ? [] : ["Use 80 characters or fewer."]),
+    ];
+  }
+</script>
+
+<Input label="Email address" type="email" required="mark" bind:value={email} error={errors} />
+<Button variant="secondary" onclick={check}>Check</Button>`,
+        },
     ],
     variantsStates: ["default", "success", "warning", "error"],
     props,

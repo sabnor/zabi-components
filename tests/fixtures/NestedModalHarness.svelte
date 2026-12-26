@@ -14,7 +14,7 @@
 </button>
 <button type="button" data-testid="focus-outside">Before modals</button>
 
-<Modal bind:isOpen={outerOpen} title="Outer">
+<Modal bind:open={outerOpen} title="Outer">
     <button
         type="button"
         data-testid="open-inner"
@@ -22,7 +22,7 @@
     >
         Open inner
     </button>
-    <Modal bind:isOpen={innerOpen} title="Inner">
+    <Modal bind:open={innerOpen} title="Inner">
         <button
             type="button"
             data-testid="close-inner"

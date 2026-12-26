@@ -30,6 +30,7 @@ import { PROGRESS_STRINGS } from "../src/components/util/progress";
 import { TABLE_SELECTION_STRINGS } from "../src/components/util/table-selection";
 import { RATING_STRINGS } from "../src/components/util/rating";
 import { DATE_FIELD_STRINGS, TIME_FIELD_STRINGS } from "../src/components/util/temporal-field";
+import { MONTH_FIELD_STRINGS } from "../src/components/util/month-field";
 import { DATE_RANGE_FIELD_STRINGS } from "../src/components/util/date-range";
 import { SORTABLE_LIST_STRINGS } from "../src/components/util/sortable-list";
 import { DEFAULT_TOASTER_STRINGS } from "../src/components/util/toaster";
@@ -46,12 +47,17 @@ import { DEFAULT_SWIPEABLE_LIST_ITEM_STRINGS } from "../src/components/util/swip
 import {
     DEFAULT_ALERT_TEXTS,
     DEFAULT_CODE_BLOCK_TEXTS,
+    DEFAULT_COPY_BUTTON_TEXTS,
     DEFAULT_IMAGE_UPLOAD_TEXTS,
     DEFAULT_TOAST_TEXTS,
     DEFAULT_UNSAVED_CHANGES_BAR_TEXTS,
     DEFAULT_ZABI_COMMON_STRINGS,
     type ZabiStrings,
 } from "../src/components/util/zabi-strings";
+import { CHIP_STRINGS } from "../src/components/util/chip";
+import { CHECKBOX_GROUP_STRINGS } from "../src/components/util/checkbox-group";
+import { DEFAULT_COMMAND_PALETTE_STRINGS } from "../src/components/util/command-palette";
+import { DEFAULT_CONNECTION_STATUS_STRINGS } from "../src/components/util/connection-status";
 import StringsHarness from "./fixtures/StringsHarness.svelte";
 import ZabiStringsHarness from "./fixtures/ZabiStringsHarness.svelte";
 
@@ -182,7 +188,11 @@ const CASES: { kind: string; defaults: Words; extra?: Record<string, unknown>; a
     { kind: "FormField", defaults: { requiredLabel: "(required)" } },
     {
         kind: "CodeBlock",
-        defaults: { copyLabel: "Copy code to clipboard", copiedLabel: "Code copied to clipboard" },
+        defaults: {
+            copyLabel: "Copy code to clipboard",
+            copiedLabel: "Code copied to clipboard",
+            failedLabel: "Could not copy the code",
+        },
     },
     { kind: "ColorPicker", defaults: DEFAULT_COLOR_PICKER_STRINGS as unknown as Words },
     { kind: "Select", defaults: DEFAULT_SELECT_STRINGS as unknown as Words },
@@ -328,7 +338,7 @@ describe("an existing prop wins over a strings key for the same text", () => {
     it("SidebarFooter: collapsed and expanded use the two names", () => {
         const footer = DEFAULT_SIDEBAR_FOOTER_STRINGS as unknown as Words;
         const first = render(StringsHarness, { kind: "SidebarFooter", words: sentinel(footer) });
-        expect(screen.getByRole("button", { name: said(footer, "openAccountPanelFor", "Anna") })).toBeTruthy();
+        expect(screen.getByRole("button", { name: said(footer, "openAccountPanelFor", "Anna, anna@example.se") })).toBeTruthy();
         first.unmount();
         render(StringsHarness, { kind: "SidebarFooter", collapsed: true, words: sentinel(footer) });
         expect(screen.getByRole("button", { name: said(footer, "openAccountPanel") })).toBeTruthy();
@@ -340,7 +350,7 @@ describe("an existing prop wins over a strings key for the same text", () => {
         const open = everythingSaid();
         for (const [key, input] of [
             ["accountAndSettings"],
-            ["openAccountPanelFor", "Anna"],
+            ["openAccountPanelFor", "Anna, anna@example.se"],
             ["brandAlt"],
             ["primaryNavigation"],
             ["secondaryNavigation"],
@@ -361,7 +371,7 @@ describe("an existing prop wins over a strings key for the same text", () => {
 describe("SidebarAccountPanel theme row", () => {
     const row = () => screen.getByRole("option", { name: /Theme/ });
 
-    it("two modes, as before: it flips isLightMode, calls onThemeToggle and leaves the page alone", async () => {
+    it("two modes, as before: it flips isLightMode, calls onthemetoggle and leaves the page alone", async () => {
         const onThemeToggle = vi.fn();
         const onThemeModeChange = vi.fn();
         render(StringsHarness, { kind: "SidebarAccountPanel", onThemeToggle, onThemeModeChange });
@@ -474,6 +484,7 @@ const ENTRY_DEFAULTS: Record<keyof ZabiStrings, Words> = {
     appNavigation: APP_NAVIGATION_STRINGS as unknown as Words,
     avatarGroup: DEFAULT_AVATAR_GROUP_STRINGS as unknown as Words,
     codeBlock: DEFAULT_CODE_BLOCK_TEXTS as unknown as Words,
+    copyButton: DEFAULT_COPY_BUTTON_TEXTS as unknown as Words,
     codeField: DEFAULT_CODE_FIELD_STRINGS as unknown as Words,
     skeleton: DEFAULT_SKELETON_STRINGS as unknown as Words,
     fileUpload: FILE_UPLOAD_STRINGS as unknown as Words,
@@ -486,6 +497,8 @@ const ENTRY_DEFAULTS: Record<keyof ZabiStrings, Words> = {
     calendar: DEFAULT_CALENDAR_STRINGS as unknown as Words,
     colorPicker: DEFAULT_COLOR_PICKER_STRINGS as unknown as Words,
     combobox: DEFAULT_COMBOBOX_STRINGS as unknown as Words,
+    commandPalette: DEFAULT_COMMAND_PALETTE_STRINGS as unknown as Words,
+    connectionStatus: DEFAULT_CONNECTION_STATUS_STRINGS as unknown as Words,
     componentDemo: DEFAULT_COMPONENT_DEMO_STRINGS as unknown as Words,
     contactForm: DEFAULT_CONTACT_FORM_STRINGS as unknown as Words,
     mediaGrid: MEDIA_GRID_STRINGS as unknown as Words,
@@ -497,6 +510,9 @@ const ENTRY_DEFAULTS: Record<keyof ZabiStrings, Words> = {
     dateField: DATE_FIELD_STRINGS as unknown as Words,
     dateRangeField: DATE_RANGE_FIELD_STRINGS as unknown as Words,
     timeField: TIME_FIELD_STRINGS as unknown as Words,
+    monthField: MONTH_FIELD_STRINGS as unknown as Words,
+    checkboxGroup: CHECKBOX_GROUP_STRINGS as unknown as Words,
+    chip: CHIP_STRINGS as unknown as Words,
     progress: PROGRESS_STRINGS as unknown as Words,
     rating: RATING_STRINGS as unknown as Words,
     toaster: DEFAULT_TOASTER_STRINGS as unknown as Words,
@@ -562,7 +578,7 @@ const PROVIDED: {
     { kind: "SidebarBrandHeader", entries: ["sidebarBrandHeader"] },
     { kind: "SidebarFooter", entries: ["sidebarFooter"] },
     { kind: "SidebarAccountPanel", entries: ["sidebarAccountPanel"] },
-    // `ariaLabel` defaults to "Sidebar navigation"; `sectionNavigation` ends in the same word.
+    // `aria-label` defaults to "Sidebar navigation"; `sectionNavigation` ends in the same word.
     { kind: "SidebarNavigation", entries: ["sidebarNavigation"], common: ["search"], stillEnglish: ["navigation"] },
     { kind: "TopNavbar", entries: ["topNavbar", "themeToggle"] },
     { kind: "Select", entries: ["select"] },
@@ -592,12 +608,18 @@ const PROVIDED: {
     { kind: "DateField", entries: ["dateField"] },
     { kind: "DateRangeField", entries: ["dateRangeField"], common: ["required"] },
     { kind: "TimeField", entries: ["timeField"] },
+    { kind: "MonthField", entries: ["monthField"] },
+    { kind: "CheckboxGroup", entries: ["checkboxGroup"] },
+    { kind: "CommandPalette", entries: ["commandPalette"], common: ["close"] },
+    { kind: "ConnectionStatus", entries: ["connectionStatus"] },
     { kind: "AvatarGroup", entries: ["avatarGroup"] },
     { kind: "SwipeableListItem", entries: ["swipeableListItem"] },
     { kind: "PullToRefresh", entries: ["pullToRefresh"] },
     { kind: "Toast", entries: ["toast"] },
     { kind: "Alert", entries: ["alert"] },
     { kind: "CodeBlock", entries: ["codeBlock"] },
+    { kind: "CopyButton", entries: ["copyButton"] },
+    { kind: "Chip", entries: ["chip"] },
     { kind: "CodeField", entries: ["codeField"] },
     { kind: "MultiSelect", entries: ["multiSelect"] },
     { kind: "NumberField", entries: ["numberField"] },
@@ -643,6 +665,11 @@ async function revealProvided(kind: string) {
         await waitFor(() => expect(document.querySelector("[data-toast-id]")).not.toBeNull());
         return;
     }
+    if (kind === "ConnectionStatus") {
+        // A loss is told a moment after it happens, however short `delay` is.
+        await waitFor(() => expect(document.querySelector('[data-status="lost"]')).not.toBeNull());
+        return;
+    }
     if (kind === "MultiSelect") {
         // Focused, with something typed that matches nothing: the list says so.
         const input = document.querySelector<HTMLInputElement>('input[role="combobox"]')!;
@@ -663,6 +690,17 @@ async function revealProvided(kind: string) {
     if (kind === "DateRangeField") {
         // The reversed range is said once it has stayed reversed; here it is rendered so.
         await waitFor(() => expect(document.querySelector('[role="alert"]')).not.toBeNull());
+        return;
+    }
+    if (kind === "MonthField") {
+        // Found by what it does, not by its role: the one control that says whether its sheet is open.
+        const control = await waitFor(() => {
+            const found = document.querySelector<HTMLElement>("[aria-expanded]");
+            expect(found).not.toBeNull();
+            return found!;
+        });
+        await fireEvent.click(control);
+        await waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull());
         return;
     }
     if (kind === "DateField" || kind === "TimeField") {
@@ -757,6 +795,9 @@ describe("ZabiStringsProvider", () => {
             chartCategory: "Category",
             chartValue: "Value",
             chartShare: "Share",
+            chartNote: "Note",
+            chartCompare: "Comparison",
+            chartEstimated: "Estimated part",
         });
     });
 

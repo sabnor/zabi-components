@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { createOpenAlias } from "../util/open-alias.js";
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import type { Snippet } from "svelte";
     import type { HTMLAttributes } from "svelte/elements";
@@ -28,7 +28,7 @@
      *     {/snippet}
      *     <SidebarNavSection title="Main" sectionKey="main">…</SidebarNavSection>
      *     {#snippet footer({ collapsed, insetX })}
-     *         <SidebarFooter {collapsed} className={insetX} />
+     *         <SidebarFooter {collapsed} class={insetX} />
      *     {/snippet}
      * </SidebarShell>
      * ```
@@ -39,9 +39,9 @@
      * the start edge, with the Drawer's focus trap, Escape and backdrop:
      *
      * ```svelte
-     * <SidebarShell mobile="drawer" bind:open={isOpen} drawerTitle="Menu">
-     *     {#snippet trigger({ props, toggle })}
-     *         <IconButton label="Menu" onclick={toggle} {...props}><Menu /></IconButton>
+     * <SidebarShell mobile="drawer" bind:open drawerTitle="Menu">
+     *     {#snippet trigger({ open, props, toggle })}
+     *         <IconButton label={open ? "Close menu" : "Menu"} onclick={toggle} {...props}><Menu /></IconButton>
      *     {/snippet}
      *     …
      * </SidebarShell>
@@ -49,11 +49,14 @@
      *
      * `trigger` is rendered where the rail would be, below `lg` only; leave
      * it out and open the drawer from a button of your own by setting
-     * `isOpen`. The drawer closes when a link in it is followed.
+     * `open`. The drawer closes when a link in it is followed.
      */
 
     /** What the `trigger` snippet gets. */
     export interface SidebarTriggerContext {
+        /** Whether the drawer is open: the name the `open` prop has. */
+        open: boolean;
+        /** The same value under its older name. It stays, and is not deprecated. */
         isOpen: boolean;
         toggle: () => void;
         /** Spread on the button: it says what the button opens, and whether it is open. */
@@ -76,8 +79,6 @@
         mode?: "expanded" | "collapsed";
         /** `rail` attaches to the viewport edge; `card` is a floating panel. */
         layout?: "rail" | "card";
-        /** @deprecated Use `aria-label`. Removed in the next major. */
-        ariaLabel?: string;
         /** Accessible name of the scrolling region between header and footer. */
         label?: string;
         /**
@@ -86,11 +87,9 @@
          * in a Drawer from the start edge instead.
          */
         mobile?: "none" | "drawer";
-        /** Whether the drawer is open. Bindable. Only used with `mobile="drawer"`. The name going forward; wins if `isOpen` is given too. */
+        /** Whether the drawer is open. Bindable. Only used with `mobile="drawer"`. */
         open?: boolean;
-        /** @deprecated Use `open`. Still bindable, and removed in the next major. */
-        isOpen?: boolean;
-        /** Heading of the drawer, and its accessible name. Without it, `ariaLabel` is. */
+        /** Heading of the drawer, and its accessible name. Without it, `aria-label` is. */
         drawerTitle?: string;
         /** Accessible name of the drawer's close button. */
         closeLabel?: string;
@@ -98,12 +97,10 @@
         onclose?: (detail: { reason: SidebarDrawerCloseReason }) => void;
         /**
          * The button that opens the drawer, rendered in the rail's place below
-         * `lg`. Optional: a button anywhere that sets `isOpen` does the same.
+         * `lg`. Optional: a button anywhere that sets `open` does the same.
          */
         trigger?: Snippet<[SidebarTriggerContext]>;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
         /** Brand row, search — anything above the scrolling nav area. */
         header?: Snippet<[SidebarRegionContext]>;
         /** The scrolling middle. */
@@ -115,50 +112,34 @@
     let {
         mode = "expanded",
         layout = "rail",
-        ariaLabel: ariaLabelGiven,
         "aria-label": ariaLabelAttr,
         label = "Navigation links",
         mobile = "none",
-        isOpen: isOpenProp = $bindable<Exclude<Props["isOpen"], undefined>>(),
-        open: openProp = $bindable<Exclude<Props["open"], undefined>>(),
+        open = $bindable<Exclude<Props["open"], undefined>>(),
         drawerTitle = undefined,
         closeLabel: closeLabelGiven,
         onclose,
         trigger,
-        class: classAttr = "",
-        className: legacyClass = "",
+        class: className = "",
         header,
         children,
         footer,
         ...restProps
     }: Props = $props();
 
-    // `aria-label` is the name going forward; `ariaLabel` is the older prop the code below reads.
-    // An empty name is no name: it falls through to the next, and last to the default.
-    const ariaLabel = $derived(ariaLabelAttr || ariaLabelGiven || "Sidebar navigation");
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("SidebarShell", restProps));
+
+    // An empty name is no name: it falls back to the default.
+    const ariaLabel = $derived(ariaLabelAttr || "Sidebar navigation");
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws
     // while it hydrates never becomes interactive. The default is applied
     // here instead: at once, for the server and the first render, and again
     // whenever a parent hands back `undefined`.
-    // `open` and `isOpen` are one switch, and the state is kept here: see util/open-alias.ts.
-    const openAlias = createOpenAlias();
-    // svelte-ignore state_referenced_locally
-    let isOpen = $state(openAlias.start(openProp, isOpenProp));
-    const syncOpen = () => {
-        const value = openAlias.next(openProp, isOpenProp, isOpen);
-        if (isOpen !== value) isOpen = value;
-        if (isOpenProp !== value) isOpenProp = value;
-        if (openProp !== value) openProp = value;
-    };
-    /** A change the component makes itself reaches a bound variable of the parent at once. */
-    const setOpen = (value: boolean) => {
-        isOpen = value;
-        syncOpen();
-    };
     const applyDefaults = () => {
-        syncOpen();
+        if (open === undefined) open = false;
     };
     applyDefaults();
     $effect.pre(applyDefaults);
@@ -167,11 +148,14 @@
     const common = zabiCommonStrings();
     const closeLabel = $derived(closeLabelGiven ?? common().close);
 
-    const className = $derived(cn(classAttr, legacyClass));
     const isCollapsed = $derived(mode === "collapsed");
     const isCard = $derived(layout === "card");
 
     const insetX = $derived(isCollapsed ? "px-2" : "px-4");
+
+    // Above what reads it: on the server, Svelte before 5.52 works a derived
+    // out where it is declared (tests/derived-order.test.ts).
+    const asDrawer = $derived(mobile === "drawer");
 
     const containerClasses = $derived.by(() => {
         const widthClass = isCollapsed ? "w-[72px]" : "w-[266px]";
@@ -184,18 +168,17 @@
         const display = asDrawer ? "hidden lg:flex" : "flex";
         const baseClasses = `${display} h-full min-h-0 max-h-full flex-col overflow-visible ${verticalPad}`;
 
-        return cn(`${baseClasses} ${widthClass} ${surfaceClasses} ${className}`);
+        return cn(`${baseClasses} ${widthClass} ${surfaceClasses}`, className);
     });
 
     const region = $derived({ collapsed: isCollapsed, insetX });
 
-    const asDrawer = $derived(mobile === "drawer");
     /** In the drawer the sidebar is always spelled out, and the drawer's own padding is the inset. */
     const drawerRegion: SidebarRegionContext = { collapsed: false, insetX: "px-0" };
 
     function closeDrawer(reason: SidebarDrawerCloseReason) {
-        if (!isOpen) return;
-        setOpen(false);
+        if (!open) return;
+        open = false;
         onclose?.({ reason });
     }
 
@@ -218,9 +201,10 @@
     }
 
     const triggerContext = $derived<SidebarTriggerContext>({
-        isOpen,
-        toggle: () => (isOpen ? closeDrawer("close-button") : (setOpen(true))),
-        props: { "aria-haspopup": "dialog", "aria-expanded": isOpen },
+        open,
+        isOpen: open,
+        toggle: () => (open ? closeDrawer("close-button") : (open = true)),
+        props: { "aria-haspopup": "dialog", "aria-expanded": open },
     });
 </script>
 
@@ -252,7 +236,7 @@
     {/if}
 {/snippet}
 
-<nav class={containerClasses} aria-label={ariaLabel} {...restProps}>
+<nav class={containerClasses} aria-label={ariaLabel} {...domProps}>
     {@render regions(region, false)}
 </nav>
 
@@ -266,7 +250,7 @@
     nothing of the sidebar is in the page twice until then, and the server
     renders the rail alone. -->
     <Drawer
-        bind:open={() => isOpen, setOpen}
+        bind:open
         side="start"
         size="sm"
         title={drawerTitle || ariaLabel}

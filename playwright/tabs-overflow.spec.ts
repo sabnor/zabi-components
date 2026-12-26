@@ -50,7 +50,7 @@ test.describe("Tabs on the docs page at 320px", () => {
 
     test("finding 16: the list scrolls inside its card instead of running out of it", async ({ page }) => {
         await page.goto("/components/Tabs", { waitUntil: "domcontentloaded" });
-        const list = page.locator("main .min-h-\\[100px\\]").getByRole("tablist").first();
+        const list = page.locator("main .min-h-\\[100px\\]").locator("[data-tabs-row]").first();
         await expect(list).toBeVisible();
         const tabs = list.getByRole("tab");
         await expect(tabs).toHaveCount(3);
@@ -184,7 +184,7 @@ for (const width of [375, 320]) {
             await page.keyboard.press("Tab");
             expect(
                 await section(page, "overflow")
-                    .getByRole("tablist")
+                    .locator("[data-tabs-row]")
                     .evaluate((element) => element.contains(document.activeElement)),
             ).toBe(false);
         });
@@ -239,7 +239,7 @@ for (const width of [375, 320]) {
             expect(widths).toHaveLength(3);
             expect(widths[1]).toBeCloseTo(widths[0], 0);
             expect(widths[2]).toBeCloseTo(widths[0], 0);
-            const row = (await section(page, "shared").getByRole("tablist").boundingBox())!;
+            const row = (await section(page, "shared").locator("[data-tabs-row]").boundingBox())!;
             expect(widths[0] * 3).toBeCloseTo(row.width, 0);
             expect((await state(list)).hidden).toBeLessThanOrEqual(0);
             expect((await state(list)).mask).toBe("none");
@@ -277,7 +277,7 @@ for (const width of [375, 320]) {
         }) => {
             await gotoLab(page);
             const geometry = await section(page, "overflow")
-                .getByRole("tablist")
+                .locator("[data-tabs-row]")
                 .evaluate((list) => {
                     const inner = list.querySelector<HTMLElement>(".tabs-list")!;
                     const first = inner.querySelector<HTMLElement>('[role="tab"]')!;
@@ -366,7 +366,7 @@ test.describe("Tabs on a desktop screen", () => {
             expect(list.mask, id).toBe("none");
         }
         const first = (await tab(page, "fits", "List").boundingBox())!;
-        const row = (await section(page, "fits").getByRole("tablist").boundingBox())!;
+        const row = (await section(page, "fits").locator("[data-tabs-row]").boundingBox())!;
         // 38px tall, flush with the start of the row, the row 39px with its line.
         expect(first.height).toBe(38);
         expect(first.x).toBeCloseTo(row.x, 0);

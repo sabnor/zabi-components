@@ -96,6 +96,13 @@
     let valueText = $derived(asSegments ? text.valueText(filled, safeMax) : undefined);
 
     $effect(() => {
+        if (!isDevBuild() || label || ariaLabel || ariaLabelledby) return;
+        console.warn(
+            "[zabi-components] Progress: a progressbar needs a name. Give it `label`, `aria-label` or `aria-labelledby`.",
+        );
+    });
+
+    $effect(() => {
         if (!isDevBuild() || !segmented || canSegment(max)) return;
         console.warn(
             "[zabi-components] Progress: `segmented` needs a whole-number `max` from 2 to 24; drawing the continuous bar instead.",
@@ -132,7 +139,7 @@
                 <span
                     class="h-full flex-1 min-w-0 rounded-full {index < filled
                         ? 'bg-progress-fill forced-colors:bg-[Highlight]'
-                        : 'bg-progress-track border border-progress-track-border forced-colors:border-[CanvasText]'}"
+                        : 'bg-progress-track border border-progress-track-border forced-colors:border-[CanvasText]!'}"
                     aria-hidden="true"
                 ></span>
             {/each}

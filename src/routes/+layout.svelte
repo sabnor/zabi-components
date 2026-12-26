@@ -3,7 +3,7 @@
     import "$lib/marketing/motion.css";
     import type { Snippet } from "svelte";
     import { afterNavigate, onNavigate } from "$app/navigation";
-    import { page } from "$app/stores";
+    import { page } from "$app/state";
     import { shouldCrossFade } from "$lib/marketing/motion";
     import { watchReveals } from "../components/util/reveal.js";
     import TopNavbar, { type TopNavbarNavItem } from "../components/organisms/TopNavbar.svelte";
@@ -32,11 +32,11 @@
      * The catalog keeps its sidebar inside the content area, so its skip
      * target is the `main` beside that sidebar (src/routes/components/+layout.svelte).
      */
-    const inCatalog = $derived($page.url.pathname.startsWith("/components"));
+    const inCatalog = $derived(page.url.pathname.startsWith("/components"));
 
     /** QA pages that render whole app screens; see the note on safe areas below. */
     const isLab = $derived(
-        $page.url.pathname.startsWith("/chaos-lab") || $page.url.pathname.startsWith("/phone-lab"),
+        page.url.pathname.startsWith("/chaos-lab") || page.url.pathname.startsWith("/phone-lab"),
     );
 
     /** The page background of each theme: `--color-surface-base`. */
@@ -114,19 +114,19 @@
      table selection lab: this sticky site header would cover the focused control, and the lab asks
      whether the table's own bar does. -->
 {#if
-    $page.url.pathname !== "/chaos-lab" &&
-    $page.url.pathname !== "/chaos-lab/top-navbar" &&
-    $page.url.pathname !== "/chaos-lab/table-selection"
+    page.url.pathname !== "/chaos-lab" &&
+    page.url.pathname !== "/chaos-lab/top-navbar" &&
+    page.url.pathname !== "/chaos-lab/top-navbar-safe-area" &&
+    page.url.pathname !== "/chaos-lab/table-selection"
 }
     <TopNavbar
         brand="Zabi Components"
         brandHref="/"
         aria-label="Main navigation"
-        className="pt-[env(safe-area-inset-top,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
         items={navItems}
         navVariant="header"
         collapseAt="lg"
-        currentPath={$page.url.pathname}
+        currentPath={page.url.pathname}
     >
         {#snippet actions()}
             <BrandSwitcher />
@@ -157,8 +157,8 @@
      * so on a phone with a notch or a home indicator the page reaches under
      * them and has to keep its own content clear.
      *
-     * - The header's bar runs edge to edge; its content is padded by the top,
-     *   left and right insets (classes on the TopNavbar above).
+     * - The header's bar runs edge to edge; TopNavbar keeps its content clear
+     *   by itself.
      * - Page content is padded left and right here. The strips beside it show
      *   the document background, which is the page surface.
      * - The footer and the component catalog's scroll area add the bottom

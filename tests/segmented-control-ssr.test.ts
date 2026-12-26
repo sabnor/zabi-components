@@ -50,6 +50,19 @@ describe("SegmentedControl on the server", () => {
         expect(/\schecked/.test(radios(body)[1])).toBe(true);
     });
 
+    it("wrapLabels={false} is in the markup before the page hydrates, and leaves none without it", () => {
+        const options = [
+            { value: "5", label: "5 min" },
+            { value: "10", label: "10 min" },
+        ];
+        const off = renderOnServer(SegmentedControl, { props: { label: "Length", options, wrapLabels: false } }).body;
+        expect(off).toContain('data-one-line=""');
+        expect(off).toContain('data-label="10 min"');
+        const on = renderOnServer(SegmentedControl, { props: { label: "Length", options } }).body;
+        expect(on).not.toContain("data-one-line");
+        expect(on).not.toContain("data-label");
+    });
+
     it("renders nothing checked without a value, and warns about nothing", () => {
         const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
         const { body } = renderOnServer(SegmentedControl, {

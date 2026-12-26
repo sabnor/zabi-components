@@ -60,7 +60,7 @@ describe("labelContent", () => {
         expect(screen.getByRole("checkbox", { name: "Alan" })).toBeTruthy();
     });
 
-    it("names the box from words with a link, with no label string (cms-admin 29)", () => {
+    it("names the box from words with a link, with no label string (gap 29)", () => {
         const consent = createRawSnippet(() => ({
             render: () => `<span>I accept the <a href="#privacy">Privacy Policy</a></span>`,
         }));
@@ -85,7 +85,7 @@ describe("titleContent", () => {
     });
 
     it("names a Modal by the snippet", () => {
-        render(Modal, { props: { isOpen: true, portal: false, titleContent: name("Ada") } });
+        render(Modal, { props: { open: true, portal: false, titleContent: name("Ada") } });
         const dialog = screen.getByRole("dialog", { name: "Ada" });
         expect(within(dialog).getByRole("heading").querySelector("bdi")).not.toBeNull();
     });
@@ -112,7 +112,7 @@ describe("creditContent", () => {
     it("draws a photo's credit from the snippet", () => {
         render(PhotoViewer, {
             props: {
-                isOpen: true,
+                open: true,
                 portal: false,
                 photos: [{ src: "/1.jpg", alt: "The bar", width: 4, height: 3, credit: "Foto: Ada", creditContent: name("Foto: Ada") }],
             },

@@ -19,7 +19,7 @@ Requires **Svelte ≥ 5.43.8**. Components are written with runes and take DOM-s
 npm install zabi-components
 ```
 
-Ensure `svelte@^5.43.8` is installed — SvelteKit apps usually already match; for Kit apps that need it, `npm install zabi-components '@sveltejs/kit@^2 || ^3'` installs a Kit version in the supported range. The package is Svelte-only (the unmaintained `zabi-components/react` export was removed in 8.0.0).
+Svelte `^5.43.8` is required; a SvelteKit app usually has it already. If your app needs SvelteKit too: `npm install zabi-components @sveltejs/kit`. The peer range allows SvelteKit 2 and 3 (`^2.0.0 || ^3.0.0`). The checks, the unit tests, the browser tests and the accessibility scan run on SvelteKit 3. On SvelteKit 2, before a release, the packed package is installed in a SvelteKit 2 app at the lowest versions the peer ranges allow (SvelteKit 2.0.0, Svelte 5.43.8) and at the newest SvelteKit 2: every component's docs examples are type-checked, rendered on the server and hydrated, and navigation, form actions and overlays are tried in a browser. Keyboard handling, layout, themes and accessibility rules are checked on SvelteKit 3 only. The changelog and [RELEASING.md](https://github.com/sabnor/zabi-components/blob/main/RELEASING.md) in the repository list what that covers and what it does not. The package is Svelte-only (the unmaintained `zabi-components/react` export was removed in 8.0.0).
 
 **Icons.** The library uses [`@lucide/svelte`](https://lucide.dev) for its own icons and re-exports only the dozen it needs. For your own tab, navigation and action icons, install it in your app at a version inside the range the library depends on (any 0.x from 0.544), so both use one copy:
 
@@ -39,7 +39,19 @@ Import each icon from its own file, `import House from "@lucide/svelte/icons/hou
 
 No Tailwind? Import the compiled stylesheet instead: `@import "zabi-components/css";`. See [docs/theme-imports.md](./docs/theme-imports.md).
 
+In a project made with the [Svelte CLI](https://svelte.dev/docs/cli), one command does steps 1 and 2, icons included. It adds Tailwind first if the project has none:
+
+```bash
+npx sv add zabi-components-sv
+```
+
+It is a community add-on with a package of its own, [zabi-components-sv](https://www.npmjs.com/package/zabi-components-sv). Its source is in [sv-add/](https://github.com/sabnor/zabi-components/tree/main/sv-add).
+
+Using only a few components? `theme-only` gives your stylesheet the classes of all of them. [Only the components you use](./docs/theme-imports.md#only-the-components-you-use) shows the imports that leave the rest out.
+
 > **On 8.0.0 or earlier?** The theme files in those versions leave components unstyled. Upgrade to the latest release, or import `zabi-components/css`.
+>
+> **Coming from 9?** 10.0 removes the prop names 9.2.0 deprecated. `npx -p zabi-components@10 zabi-codemod v10 src` rewrites them; [docs/MIGRATING-10.md](./docs/MIGRATING-10.md) has the steps.
 
 **3. Use a component** (`+page.svelte` or any Svelte 5 component)
 
@@ -66,10 +78,10 @@ Without the theme CSS, components render unstyled — always import it.
 - **Made for phones too.** `AppShell`, `AppBar` and `BottomTabBar` lay out an app screen; `BottomSheet`, `StickyActionBar` and `FloatingActionButton` put actions within reach of a thumb; `SegmentedControl`, `Rating`, `DateField`, `TimeField` and `Calendar` are sized for touch. On a touch screen controls grow to 44px targets, and the phone components keep clear of the notch and the home indicator. Each one has a page with a live example and its props at [zabi-components.vercel.app/components](https://zabi-components.vercel.app/components).
 - **Svelte 5 only.** Runes, snippets and DOM-style event props. There is no Svelte 4 or React build.
 - **TypeScript.** Props are typed, and the shared unions are exported from `zabi-components/types`.
-- **Theming by tokens.** Colours, surfaces, radius and shadows are Tailwind CSS v4 design tokens, so a rebrand is one generated file of token overrides rather than a change to each component: `npx zabi-theme --brand "#C17B00" --out src/lib/brand.generated.css`. The [theming guide](./THEMING.md) lists the tokens an app may set; the same guide is on the docs site at [/theming](https://zabi-components.vercel.app/theming), with a brand switcher.
+- **Theming by tokens.** Colours, surfaces, radius and shadows are Tailwind CSS v4 design tokens, so a rebrand is one generated file of token overrides rather than a change to each component: `npx -p zabi-components zabi-theme --brand "#C17B00" --out src/lib/brand.generated.css` (with the package installed, `npx zabi-theme` is enough). The [theming guide](./THEMING.md) lists the tokens an app may set; the same guide is on the docs site at [/theming](https://zabi-components.vercel.app/theming), with a brand switcher.
 - **Light and dark themes.** Every colour token has a dark value; put `data-theme="dark"` or the `dark` class on the `html` element to switch, or `data-theme="auto"` to follow the system.
 - **Server-side rendering.** Components render on the server in SvelteKit, and browser-only APIs are guarded.
-- **Accessibility work already done.** Labels, hints and errors are connected to their control. RadioGroup and Dropdown handle the arrow keys. Modal, Drawer and SlideUp keep focus inside while open and return it to the trigger. Focus rings are visible by default, in forced-colours mode too.
+- **Accessibility work in the components.** Labels, hints and errors are connected to their control. RadioGroup and Dropdown handle the arrow keys. Modal, Drawer and SlideUp keep focus inside while open and return it to the trigger. Focus rings are visible by default, in forced-colours mode too.
 - **Your classes win.** `class` is merged last through tailwind-merge, so a utility you pass replaces the component's own.
 - **MIT licensed.**
 
@@ -85,7 +97,7 @@ The rest of this file is reference: import paths, the two component styles, toke
 | **Category** `zabi-components/atoms`, `/molecules`, `/organisms` | Larger bundles where you want imports to mirror structure, or you only pull one layer in a given file. |
 | **Types** `zabi-components/types` | Shared prop unions / enums in your app code. |
 | **Helpers** `zabi-components`, `zabi-components/lib/ssr-safe`, `lib/variant-utils` | Utilities the package publishes — not app internals. |
-| **Dates** `import { formatDate, formatTime } from "zabi-components"` | The value of a DateField or TimeField (`2026-10-06`, `19:00`) as text in a named language: `formatDate("2026-10-06", "sv")` is "6 okt. 2026". Never shifted by a time zone. |
+| **Dates** `import { formatDate, formatMonth, formatTime } from "zabi-components"` | The value of a DateField, MonthField or TimeField (`2026-10-06`, `2026-10`, `19:00`) as text in a named language: `formatDate("2026-10-06", "sv")` is "6 okt. 2026", `formatMonth("2026-10", "sv")` is "oktober 2026". Never shifted by a time zone. |
 
 Stick to **documented package subpaths** from `package.json` `exports`. Do not reach into `node_modules/zabi-components/dist/...` by hand.
 
@@ -210,6 +222,22 @@ Components use **DOM-style props** (`onclick`, `oninput`), not legacy `on:click`
 <RadioGroup legend="Plan" options={[{ value: "pro", label: "Pro" }]} bind:value={plan} />
 ```
 
+**CheckboxGroup** — `bind:value` is an array of the ticked values:
+
+```svelte
+<script lang="ts">
+    import { CheckboxGroup } from "zabi-components";
+
+    let days = $state<string[]>(["mon"]);
+    const options = [
+        { value: "mon", label: "Monday" },
+        { value: "tue", label: "Tuesday" },
+    ];
+</script>
+
+<CheckboxGroup legend="Days" name="days" {options} bind:value={days} hint="Pick any." />
+```
+
 **Table row selection** — `TableSelectAll`, `TableRowSelect` and `TableBulkBar`. The app keeps the rows and the selection; `summarizeSelection` counts what is really there.
 
 When does `TableBulkBar` need `tableId`? When it is not certain which table is its own. When the bar is done (the selection is cleared and its button is gone) it returns focus, and the last place it can choose is the table's first control. Without `tableId` it picks the table only when exactly one `<table>` is in the bar's parent and the bar stands right beside it. So give `tableId` when:
@@ -278,7 +306,7 @@ wins outright rather than racing the component's own:
 <Card class="rounded-pill" />   <!-- rounded-container is dropped, not fought -->
 ```
 
-`className` still works as a deprecated alias on the 27 components that had it; newer components take `class` only.
+The `className` alias some components had is removed in 10.0: `class` is the only name.
 
 **Library code (contributors)**
 
@@ -302,10 +330,11 @@ import type { Foo } from "../types/variants.js";
 
 Components that touch the edge of a phone screen keep clear of the notch and
 the home indicator by reading `env(safe-area-inset-*)`: `AppShell`, `AppBar`,
-`BottomTabBar`, `BottomSheet`, `StickyActionBar`, `FloatingActionButton`,
-`Toaster`, a `Modal` with `fullScreen`, and `Page`. A browser reports those
-insets as zero until the page asks to be drawn under them, so add
-`viewport-fit=cover` to the viewport meta tag of the app:
+`BottomTabBar`, `BottomSheet`, `Drawer`, `StickyActionBar`,
+`FloatingActionButton`, `Toaster`, `TopNavbar`, a `Modal` with `fullScreen`,
+and `Page`. A browser reports those insets as zero until the page asks to be
+drawn under them, so add `viewport-fit=cover` to the viewport meta tag of the
+app:
 
 ```html
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -424,6 +453,9 @@ inside says those instead of English, without a prop on any of them:
             chartCategory: "Kategori",
             chartValue: "Värde",
             chartShare: "Andel",
+            chartNote: "Anmärkning",
+            chartCompare: "Jämförelse",
+            chartEstimated: "Uppskattad del",
         },
         // One entry per component that has a `strings` object: the same keys.
         select: {
@@ -511,10 +543,11 @@ What a component says is decided in this order, the later winning:
 
 So a provider changes nothing for a component that already has its texts set,
 and outside a provider everything is as it was. The entries are `alert`,
-`appNavigation`, `avatarGroup`, `breadcrumbs`, `calendar`, `codeBlock`,
-`codeField`, `colorPicker`, `combobox`, `componentDemo`, `contactForm`,
+`appNavigation`, `avatarGroup`, `breadcrumbs`, `calendar`, `checkboxGroup`, `codeBlock`,
+`codeField`, `colorPicker`, `combobox`, `commandPalette`, `componentDemo`,
+`connectionStatus`, `contactForm`,
 `dateField`, `dateRangeField`, `fileUpload`, `imageUpload`, `mapView`,
-`mediaGrid`, `multiSelect`, `numberField`, `pagination`, `photoGrid`,
+`mediaGrid`, `monthField`, `multiSelect`, `numberField`, `pagination`, `photoGrid`,
 `photoViewer`, `progress`, `propsTable`, `pullToRefresh`, `rating`, `select`,
 `sidebarAccountPanel`, `sidebarBrandHeader`, `sidebarFooter`,
 `sidebarNavigation`, `skeleton`, `sortableList`, `stepper`, `swipeableListItem`,
@@ -549,7 +582,7 @@ A `strings` key and an older prop for the same text: the prop wins.
 | Component | Prop that carries its texts |
 |-----------|-----------------------------|
 | Alert | `closeLabel` |
-| AppBar | `backLabel` |
+| AppBar | `backLabel`, `backText` |
 | BottomSheet | `closeLabel`, `expandLabel`, `collapseLabel` |
 | BottomTabBar | `label`, `badgeLabel` |
 | Calendar | `strings` |
@@ -557,6 +590,7 @@ A `strings` key and an older prop for the same text: the prop wins.
 | ColorPicker | `strings` |
 | ComponentDemo | `strings` |
 | ConfirmDialog | `confirmLabel`, `cancelLabel`, `loadingLabel` |
+| ConnectionStatus | `strings` |
 | ContactForm | `strings` (the whole form is ready-made English: pass them all, or build your own from Form and FormField) |
 | Drawer, Modal, SlideUp | `closeLabel` |
 | Dropdown | `aria-label`; in a sheet also `sheetTitle`, `sheetCloseLabel`, `sheetExpandLabel`, `sheetCollapseLabel` |
@@ -571,7 +605,7 @@ A `strings` key and an older prop for the same text: the prop wins.
 | SidebarAccountPanel | `strings`, `logoutLabel` |
 | SidebarBrandHeader | `logoAlt`, `strings` |
 | SidebarFooter | `strings` |
-| SidebarNavigation | `strings` (its own, the footer's and the brand header's), `aria-label`, `searchPlaceholder`, `logoutLabel`, `emptyStateTitle`, `emptyStateDescription`, `emptyStateActionLabel` |
+| SidebarNavigation | `strings` (its own, the footer's and the brand header's), `aria-label`, `searchPlaceholder`, `emptyStateTitle`, `emptyStateDescription`, `emptyStateActionLabel` |
 | SidebarPanel | `aria-label`, `title`, `subtitle`, `searchPlaceholder`, `emptyStateTitle`, `emptyStateDescription`, `selectLabel`, `closeLabel` |
 | SidebarShell | `aria-label` |
 | Skeleton | `aria-label` |
@@ -624,7 +658,7 @@ pushToast({ message: "Utkastet är sparat.", type: "success" });
 
 ### Pagination: loading and focus (`href`)
 
-With `href` every control is a link and the `<nav>` carries `data-sveltekit-keepfocus`, so focus stays on the pressed link instead of going back to the top of the page after each navigation. Pass `data-sveltekit-keepfocus="off"` to `Pagination` to let SvelteKit reset focus instead.
+With `href` every control is a link, and focus stays on the pressed link instead of going back to the top of the page after each navigation. The `<nav>` carries `data-sveltekit-keepfocus`, which SvelteKit 2 reads; SvelteKit 3 does not read it and moves focus to `<body>`, so the component puts focus back itself, without scrolling. Pass `data-sveltekit-keepfocus="off"` to `Pagination` to let the router reset focus instead. SvelteKit 3 names the attribute in a console warning while developing (`link_option_replaced`); nothing is wrong, and its replacement would also keep the scroll position.
 
 The page changes only when the new data has arrived, so show and announce the wait yourself, but only once it has lasted about 300 ms, so a quick navigation does not announce a flash of "Loading…". While `navigating.to` (from `$app/state`) has been set that long, put `aria-busy="true"` and a skeleton on the list the pages belong to, and keep a status element in the page whose text you change:
 
@@ -666,6 +700,7 @@ When the data arrives `Pagination` announces "Page 3 of 10" once, so the two rea
 | New components | `atoms` / `molecules` / `organisms` by scope |
 | Imports | Shallow relatives inside `components`; no `routes/` |
 | CSS | Prefer Tailwind + tokens; avoid unnecessary `:global` |
+| Node and npm | Node 22.17 or newer to run the checks, the tests and the site (they are on SvelteKit 3, Vite 8 and TypeScript 6). `npm ci` installs; a dependency change needs npm 11 (`npx npm@11 install`). An app that uses the package needs neither |
 
 ---
 
@@ -678,15 +713,122 @@ When the data arrives `Pagination` announces "Page 3 of 10" once, so the two rea
 | Types & structure | `npm run check` | `svelte-check`, import-path and layout-width rules, plus `check:design` |
 | Design system | `npm run check:design` | Ramp lightness, WCAG AA on every rendered pair, the focus ring at 3:1, interaction fills and hover tints that read on their surface, control geometry, token violations (raw palette classes, off-scale shadows, half-step spacing), and state variants that cannot win |
 | Theme output | `npm run test:themes` | Built CSS is reproducible and matches the frozen hashes |
+| Codemod | `npm run test:codemod` | `zabi-codemod` as it ships: every rename, what it leaves alone, what it reports, exit codes |
+| MCP server | `npm run test:mcp` | `zabi-mcp` as it ships, started from `dist` and spoken to over its stdin: both forms of the protocol, every tool, errors, exit codes |
+| SvelteKit 2 | `npm run test:compat` | The packed package in a SvelteKit 2 app, at the lowest allowed versions and at the newest SvelteKit 2: type check, server rendering and hydration of every component's examples, and navigation, forms and overlays in a browser |
 
 There is no CI: every gate runs locally, and releases are published by hand. See
 [RELEASING.md](https://github.com/sabnor/zabi-components/blob/main/RELEASING.md) in the repository for the order to run them in.
 
 ---
 
+## For coding agents
+
+The package carries its own documentation as Markdown, generated at build time from the docs catalogue and the component source, so it describes the version that is installed:
+
+| Path in `node_modules/zabi-components/` | What it holds |
+|---|---|
+| `dist/docs/AGENTS.md` | Where things are, and the library's rules: `class`, `open`, lowercase callbacks, role tokens, texts through the provider. Start here. |
+| `dist/docs/index.md` | Every component with a one-line description and the path of its file |
+| `dist/docs/components/{Name}.md` | One component: import line, every prop with type, default and whether it is bindable, snippets, callbacks, examples, keyboard notes |
+| `dist/docs/guides/*.md` | Getting started, theming, texts and other languages, overlays, forms, form validation, the map worker |
+| `dist/docs/catalog.json` | The same component data as JSON, also importable as `zabi-components/catalog.json` |
+
+To have an agent use them, add a line to the project's own instructions file (`AGENTS.md` or the like):
+
+```md
+Before using a zabi-components component, read node_modules/zabi-components/dist/docs/AGENTS.md
+and the file of that component in node_modules/zabi-components/dist/docs/components/.
+Those files describe the installed version; prefer them to what you remember of the library.
+```
+
+These are files to read. App code still imports only from the package's `exports`.
+
+### MCP server
+
+The package also carries a [Model Context Protocol](https://modelcontextprotocol.io) server, `zabi-mcp`, that serves those same files to an agent as tools. It runs on your machine over stdin and stdout, opens no network connection and writes no file. It reads `dist/docs` of the `zabi-components` the project has installed (the nearest `node_modules/zabi-components` at or above the folder it is started in, up to the root of the git checkout, so a workspace package finds a copy hoisted to the repository's root; outside a checkout, up to the first folder that has a `package.json`. A copy above the project is not taken for the project's), and of the package it is part of when there is none. `zabi-mcp --help` says which it serves from the folder it is run in. Its instructions to the client, and the title in its `serverInfo`, say which version's docs it serves.
+
+| Tool | What it returns |
+|---|---|
+| `get_rules` | `AGENTS.md`: the library's rules |
+| `list_components` | Every component with a one-line description; `query` and `layer` (`atoms`, `molecules` or `organisms`) narrow the list |
+| `get_component` | One component's Markdown file, by `name`. An unknown name is answered with the closest ones |
+| `get_guide` | One guide, by `name`; without a name, the list of guides |
+| `search_docs` | The pages that match a `query`, each with its path, section and an excerpt |
+
+The Markdown files are also listed as MCP resources (`zabi-components://docs/AGENTS.md`, `zabi-components://docs/components/Button.md`).
+
+Start it with the package named, so that `npx` does not look for a package called `zabi-mcp`. In an app that has `zabi-components` installed, this runs the installed version and serves its docs:
+
+```sh
+npx -y -p zabi-components zabi-mcp
+```
+
+The entries below follow each client's own documentation as read in December 2026. The server was run with a scripted MCP client and the tests in `npm run test:mcp`, not inside Claude Code, Cursor or VS Code.
+
+Claude Code, from the app's folder (add `--scope project` to write the entry to `.mcp.json` for everyone who works in the repository):
+
+```sh
+claude mcp add zabi-components -- npx -y -p zabi-components zabi-mcp
+```
+
+Cursor, in `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "zabi-components": {
+      "command": "npx",
+      "args": ["-y", "-p", "zabi-components", "zabi-mcp"]
+    }
+  }
+}
+```
+
+VS Code: the same entry in the workspace's MCP file. Depending on the VS Code version that is `.mcp.json` with `mcpServers`, as below, or `.vscode/mcp.json` with a top-level `servers` key.
+
+```json
+{
+  "mcpServers": {
+    "zabi-components": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "-p", "zabi-components", "zabi-mcp"]
+    }
+  }
+}
+```
+
+`zabi-mcp --help` lists the options: `--docs <dir>` serves another docs folder, whatever is installed, and `--version` prints the version of the package the server is part of. `zabi-mcp` is the server's only name: the package has no bin called `zabi-components`. It exits 0 when the client closes stdin, 1 when the docs folder cannot be read and 2 on bad usage. The tool names, their arguments, the options and the exit codes are kept through 10.x; the text the tools return is documentation and changes with it.
+
+### Skill
+
+The repository has a skill that tells an agent to do the above by itself: read `dist/docs/AGENTS.md` and the component's file before it writes any UI with the library, follow the rules listed there, and run `zabi-codemod` on an upgrade. It is one file, [skills/zabi-components/SKILL.md](https://github.com/sabnor/zabi-components/blob/main/skills/zabi-components/SKILL.md), and it is not part of the npm package: install it into the project, or into your own agent settings, from the repository.
+
+With the [skills](https://github.com/vercel-labs/skills) command, for any agent it knows:
+
+```bash
+npx skills add sabnor/zabi-components
+```
+
+In Claude Code, as a plugin:
+
+```text
+/plugin marketplace add sabnor/zabi-components
+/plugin install zabi-components@zabi-components
+```
+
+The skill holds no prop tables. It sends the agent to the files of the version that is installed, so a new release of the library does not make it wrong.
+
+The docs site serves the same content for the latest release: [llms.txt](https://zabi-components.vercel.app/llms.txt) is the index in the [llmstxt.org](https://llmstxt.org) format, [llms-full.txt](https://zabi-components.vercel.app/llms-full.txt) is everything in one file, and each component page has a Markdown twin, for example [/components/Button.md](https://zabi-components.vercel.app/components/Button.md).
+
+---
+
 ## More documentation
 
-[THEME.md](./THEME.md) · [THEMING.md](./THEMING.md) · [docs/theme-imports.md](./docs/theme-imports.md) · [docs/lucide-icons.md](./docs/lucide-icons.md) · [CHANGELOG.md](./CHANGELOG.md) · [RELEASING.md](https://github.com/sabnor/zabi-components/blob/main/RELEASING.md) (in the repository; it is not part of the package)
+Form validation with a SvelteKit form action, Superforms or Valibot: [the guide](https://zabi-components.vercel.app/docs/form-validation.md) (`dist/docs/guides/form-validation.md` in the package) and [the example app](https://github.com/sabnor/zabi-components/tree/main/examples/form-validation) its code comes from.
+
+[THEME.md](./THEME.md) · [THEMING.md](./THEMING.md) · [docs/theme-imports.md](./docs/theme-imports.md) · [docs/lucide-icons.md](./docs/lucide-icons.md) · [docs/MIGRATING-10.md](./docs/MIGRATING-10.md) (9 → 10) · [CHANGELOG.md](./CHANGELOG.md) (also: [what a 10.x release may change](./CHANGELOG.md#what-a-10x-release-may-change)) · [RELEASING.md](https://github.com/sabnor/zabi-components/blob/main/RELEASING.md) (in the repository; it is not part of the package)
 
 ## License
 

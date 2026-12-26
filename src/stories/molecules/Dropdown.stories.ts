@@ -22,7 +22,7 @@ const meta = {
             options: ['bottom-start', 'bottom-end', 'top-start', 'top-end'],
             description: 'Placement of the dropdown menu'
         },
-        isOpen: {
+        open: {
             control: 'boolean',
             description: 'Whether the dropdown is open'
         }
@@ -34,7 +34,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
     args: {
-        isOpen: true,
+        open: true,
         placement: 'bottom-start'
     },
     render: (args) => ({
@@ -45,7 +45,7 @@ export const Default: Story = {
 
 export const BottomStart: Story = {
     args: {
-        isOpen: true,
+        open: true,
         placement: 'bottom-start'
     },
     render: (args) => ({
@@ -56,7 +56,7 @@ export const BottomStart: Story = {
 
 export const BottomEnd: Story = {
     args: {
-        isOpen: true,
+        open: true,
         placement: 'bottom-end'
     },
     render: (args) => ({
@@ -67,7 +67,7 @@ export const BottomEnd: Story = {
 
 export const TopStart: Story = {
     args: {
-        isOpen: true,
+        open: true,
         placement: 'top-start'
     },
     render: (args) => ({
@@ -78,7 +78,7 @@ export const TopStart: Story = {
 
 export const TopEnd: Story = {
     args: {
-        isOpen: true,
+        open: true,
         placement: 'top-end'
     },
     render: (args) => ({
@@ -89,7 +89,7 @@ export const TopEnd: Story = {
 
 export const Closed: Story = {
     args: {
-        isOpen: false,
+        open: false,
         placement: 'bottom-start'
     },
     render: (args) => ({
@@ -100,7 +100,7 @@ export const Closed: Story = {
 
 export const EmptyState: Story = {
     args: {
-        isOpen: true,
+        open: true,
         placement: 'bottom-start'
     },
     render: (args) => ({
@@ -112,7 +112,7 @@ export const EmptyState: Story = {
 /** `options` with an icon, a description, a disabled item that explains itself, and a danger item. */
 export const ItemsWithIconsAndDanger: Story = {
     args: {
-        isOpen: true,
+        open: true,
         placement: 'bottom-start'
     },
     render: (args) => ({
@@ -124,7 +124,7 @@ export const ItemsWithIconsAndDanger: Story = {
 /** The same menu built from `DropdownItem` children, which take part in the arrow-key order. */
 export const DropdownItemChildren: Story = {
     args: {
-        isOpen: true,
+        open: true,
         placement: 'bottom-start'
     },
     render: (args) => ({
@@ -140,7 +140,7 @@ export const DropdownItemChildren: Story = {
  */
 export const ActionSheet: Story = {
     args: {
-        isOpen: false,
+        open: false,
         placement: 'bottom-start'
     },
     render: (args) => ({

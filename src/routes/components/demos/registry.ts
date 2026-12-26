@@ -5,10 +5,12 @@ import CodeFieldDemo from "./CodeFieldDemo.svelte";
 import NumberFieldDemo from "./NumberFieldDemo.svelte";
 import ModalDemo from "./ModalDemo.svelte";
 import RadioDemo from "./RadioDemo.svelte";
+import CheckboxGroupDemo from "./CheckboxGroupDemo.svelte";
 import SliderDemo from "./SliderDemo.svelte";
 import RatingDemo from "./RatingDemo.svelte";
 import SegmentedControlDemo from "./SegmentedControlDemo.svelte";
 import ComboboxDemo from "./ComboboxDemo.svelte";
+import CommandPaletteDemo from "./CommandPaletteDemo.svelte";
 import MultiSelectDemo from "./MultiSelectDemo.svelte";
 import SidebarNavigationDemo from "./SidebarNavigationDemo.svelte";
 import SkeletonDemo from "./SkeletonDemo.svelte";
@@ -21,6 +23,7 @@ import CollapsibleGroupDemo from "./CollapsibleGroupDemo.svelte";
 import SwipeableListItemDemo from "./SwipeableListItemDemo.svelte";
 import PullToRefreshDemo from "./PullToRefreshDemo.svelte";
 import ConfirmDialogDemo from "./ConfirmDialogDemo.svelte";
+import ConnectionStatusDemo from "./ConnectionStatusDemo.svelte";
 import DrawerDemo from "./DrawerDemo.svelte";
 import UnsavedChangesBarDemo from "./UnsavedChangesBarDemo.svelte";
 import AppBarDemo from "./AppBarDemo.svelte";
@@ -34,20 +37,24 @@ import CalendarDemo from "./CalendarDemo.svelte";
 import DateFieldDemo from "./DateFieldDemo.svelte";
 import DateRangeFieldDemo from "./DateRangeFieldDemo.svelte";
 import TimeFieldDemo from "./TimeFieldDemo.svelte";
+import MonthFieldDemo from "./MonthFieldDemo.svelte";
 import PhotoGridDemo from "./PhotoGridDemo.svelte";
 import PhotoViewerDemo from "./PhotoViewerDemo.svelte";
 import StepperDemo from "./StepperDemo.svelte";
 import PaginationDemo from "./PaginationDemo.svelte";
 import BreadcrumbsDemo from "./BreadcrumbsDemo.svelte";
+import ZabiSizeProviderDemo from "./ZabiSizeProviderDemo.svelte";
 import ZabiStringsProviderDemo from "./ZabiStringsProviderDemo.svelte";
 import AvatarDemo from "./AvatarDemo.svelte";
 import AvatarGroupDemo from "./AvatarGroupDemo.svelte";
 import SpeechBubbleDemo from "./SpeechBubbleDemo.svelte";
 import SparklineDemo from "./SparklineDemo.svelte";
+import QrCodeDemo from "./QrCodeDemo.svelte";
 import LineChartDemo from "./LineChartDemo.svelte";
 import BarChartDemo from "./BarChartDemo.svelte";
 import PieChartDemo from "./PieChartDemo.svelte";
 import FileUploadDemo from "./FileUploadDemo.svelte";
+import FormDemo from "./FormDemo.svelte";
 import TableSortHeaderDemo from "./TableSortHeaderDemo.svelte";
 import TableSelectionDemo from "./TableSelectionDemo.svelte";
 import type { DemoRendererProps } from "./types";
@@ -58,6 +65,7 @@ const registry: Record<string, Component<DemoRendererProps>> = {
     CodeField: CodeFieldDemo,
     NumberField: NumberFieldDemo,
     Radio: RadioDemo,
+    CheckboxGroup: CheckboxGroupDemo,
     Slider: SliderDemo,
     Rating: RatingDemo,
     SegmentedControl: SegmentedControlDemo,
@@ -74,11 +82,14 @@ const registry: Record<string, Component<DemoRendererProps>> = {
     CollapsibleGroup: CollapsibleGroupDemo,
     SwipeableListItem: SwipeableListItemDemo,
     PullToRefresh: PullToRefreshDemo,
+    CommandPalette: CommandPaletteDemo,
     ConfirmDialog: ConfirmDialogDemo,
+    ConnectionStatus: ConnectionStatusDemo,
     Drawer: DrawerDemo,
     UnsavedChangesBar: UnsavedChangesBarDemo,
     AppBar: AppBarDemo,
     BottomTabBar: BottomTabBarDemo,
+    Form: FormDemo,
     AppShell: AppShellDemo,
     BottomSheet: BottomSheetDemo,
     FloatingActionButton: FloatingActionButtonDemo,
@@ -88,16 +99,19 @@ const registry: Record<string, Component<DemoRendererProps>> = {
     DateField: DateFieldDemo,
     DateRangeField: DateRangeFieldDemo,
     TimeField: TimeFieldDemo,
+    MonthField: MonthFieldDemo,
     PhotoGrid: PhotoGridDemo,
     PhotoViewer: PhotoViewerDemo,
     Stepper: StepperDemo,
     Pagination: PaginationDemo,
     Breadcrumbs: BreadcrumbsDemo,
+    ZabiSizeProvider: ZabiSizeProviderDemo,
     ZabiStringsProvider: ZabiStringsProviderDemo,
     Avatar: AvatarDemo,
     AvatarGroup: AvatarGroupDemo,
     SpeechBubble: SpeechBubbleDemo,
     Sparkline: SparklineDemo,
+    QrCode: QrCodeDemo,
     LineChart: LineChartDemo,
     BarChart: BarChartDemo,
     PieChart: PieChartDemo,

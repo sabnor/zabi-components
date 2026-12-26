@@ -65,6 +65,8 @@ import Tailwind itself. They still go through Tailwind's build.
 | `zabi-components/theme-dark` | `theme-dark-only` with `@import "tailwindcss"`. Needs the light theme. | The same, for dark mode |
 | `zabi-components/css` | The compiled stylesheet | Apps without Tailwind |
 | `zabi-components/colors` | The tokens as plain custom properties, light and dark | Apps that want only the variables |
+| `zabi-components/theme-core`, `zabi-components/theme-dark-core` | The two `-only` files without the scan of the whole package and without `.zabi-theme-scope` | Apps with Tailwind that use a few components: follow them with one `zabi-components/source/<Name>` for each (see [docs/theme-imports.md](./docs/theme-imports.md#only-the-components-you-use)) |
+| `zabi-components/theme-scope` | The `.zabi-theme-scope` rules, light and dark | With the two `-core` files, for a themed subtree |
 
 The full matrix, the legacy `dist/` paths and what each file contains are in
 [docs/theme-imports.md](./docs/theme-imports.md).
@@ -119,6 +121,8 @@ already the right value in each mode. Use the same roles in your own CSS.
 - `--font-family-display` (`font-display`) - A second face for `Heading variant="display"`; follows `--font-family-heading` until set
 - `--color-on-brand` - Text on a primary fill (`--color-action-primary-text` follows it)
 - `--color-action-tonal`, `-hover`, `-active`, `-text` (`bg-action-tonal`, `text-action-tonal`) - A brand tint with a brand label, for a quieter action beside a primary or a chosen answer. Label held to 4.5:1 on all three fills
+- `--color-action-tonal-border`, `--action-tonal-border-width` - The edge of a tonal Button or IconButton, drawn inside it: transparent and 0px, so there is none until both are set
+- `--color-action-secondary`, `-hover`, `-active`, `-text` (`bg-action-secondary`) - The fill of a secondary button and what is written on it. `-text` has no value until you set it: the label is then `--color-headline`, or the block's own colour on a colour block. Set it with the fill when your fill is not a faint tint of the page. It colours the label of a secondary `Button`, `IconButton` and `SwipeableListItem` action, the unselected labels of a `SegmentedControl`, and the icons of `ThemeToggle` and `ImageUpload`. Reading it in your own CSS needs a fallback: `var(--color-action-secondary-text, var(--color-headline))`
 - `--color-chip`, `-hover`, `-active`, `-text` (`bg-chip`, `hover:bg-chip-hover`, `active:bg-chip-active`, `text-chip-text`) - A Chip at rest: a quiet neutral fill seen on the page and a card without an edge (1.2:1 or more), its label held to 4.5:1 on all three fills
 - `--color-chip-selected`, `-hover`, `-active`, `-text` (`bg-chip-selected`, `bg-chip-selected-hover`, `bg-chip-selected-active`, `text-chip-selected-text`) - A selected Chip: the tonal role by default, as tokens of its own, so an app that themes tonal gets matching chips
 - `--color-card-flat`, `-hover`, `-active` (`bg-card-flat`, `hover:bg-card-flat-hover`, `active:bg-card-flat-active`) - The fill of `Card variant="flat"`: the card in light (unchanged); in dark a translucent step of the neutral ramp (base-50 at 7%, hover 11%, pressed 15%), so flat cards nested in each other or in another card each read a step lighter. `overrides: { dark: { '--color-card-flat': 'var(--color-card)' } }` restores the opaque fill
@@ -126,6 +130,8 @@ already the right value in each mode. Use the same roles in your own CSS.
 - `--color-action-outline-border`, `-hover` (`border-action-outline`) - The edge of an outline button: the field edge, 3:1 on the page and the card
 - `--color-toggle-track`, `-hover`, `-active`, `-track-border` (`bg-toggle-track`, `ring-toggle-track`) - The off switch: a light tint with an edge that holds 3:1 (`--color-control-track*` stays the Slider's)
 - `--zabi-button-radius`, `--zabi-button-font-weight` (`rounded-button`, `font-button`) - Button corner and label weight, set on any ancestor; they default to `--radius-control` and 500
+- `--zabi-tabbar-pill-radius`, `--zabi-tabbar-radius` - Corners of the active tab's pill and of the tab itself in `BottomTabBar`, set on any ancestor; they default to `--radius-pill` and 20px. The floating capsule follows the tab. Write a square corner as `0px`
+- `--zabi-tabbar-active-icon-color` - The icon on the active tab's pill in `BottomTabBar`, set on any ancestor; without it the icon has the label's colour. Hold it to 3:1 on `--color-tabbar-active`
 - `--color-accent`, `-hover`, `-active`, `-subtle`, `-border`, `-text` - The second brand colour
 - `--color-on-accent` - Text on a solid accent fill
 - `--color-link`, `--color-focus-ring` - Links and the focus ring
@@ -301,6 +307,23 @@ Prefer the custom properties to redefining the classes:
 ```
 
 Prefixing zabi's classes is planned for 10.0, not 9.x.
+
+### Pitfall 8: Your class has the same name as a Tailwind utility
+
+Many of Tailwind's utilities are one plain word: `collapse`, `container`,
+`filter`, `fixed`, `hidden`, `table`, `truncate`. Tailwind makes a rule for each
+such word it finds in your source, so `class="collapse"` on an element of your
+own also gets `visibility: collapse`, and the element is gone from view. A
+`<style>` block in the component does not stop it: Svelte limits where your rule
+applies, not where Tailwind's does.
+
+Give the class a name of two words, `trip-collapse`. If the name has to stay,
+tell Tailwind not to make that utility, in the stylesheet that imports it. No
+element gets it then, yours or the library's:
+
+```css
+@source not inline("collapse");
+```
 
 ## Troubleshooting
 

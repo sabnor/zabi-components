@@ -270,9 +270,10 @@ test.describe("MediaGrid — layout, keyboard and focus", () => {
 
         const first = item(dialog, "hero.jpg");
         await expect(first).toBeVisible();
-        // The dialog scales in; measure once it has settled.
-        await page.evaluate(() =>
-            Promise.all(document.getAnimations().map((animation) => animation.finished)),
+        // The dialog slides in; measure once it has settled. Its own animations only: the colour
+        // of the button behind it is still fading from the press, and a new fade cancels the last.
+        await dialog.evaluate((el) =>
+            Promise.all(el.getAnimations().map((animation) => animation.finished)),
         );
         expect(
             await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),

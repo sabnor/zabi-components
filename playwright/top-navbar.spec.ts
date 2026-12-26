@@ -363,6 +363,9 @@ test.describe("TopNavbar row on a wide pointer", () => {
     test("the default still switches at 768px, and the row is as it was", async ({ page }) => {
         await page.setViewportSize({ width: 767, height: 800 });
         await gotoLab(page, "?items=4");
+        // Four links fill the row at 768px, so whether they fit is up to the font: a wider one than
+        // Arial, such as Inter, needs `collapseAt="lg"`. The same font on every machine, then.
+        await page.addStyleTag({ content: "* { font-family: Arial, 'Liberation Sans' !important; }" });
         await expect(menuButton(page)).toBeVisible();
         await expect(bar(page).getByRole("link", { name: "Theming" })).toHaveCount(0);
 
@@ -383,6 +386,31 @@ test.describe("TopNavbar row on a wide pointer", () => {
         const brand = bar(page).getByRole("link", { name: "Zabi Components" });
         expect(await brand.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(false);
         expect(await sidewaysOverflow(page)).toBe(0);
+    });
+
+    test("right to left mirrors the space on both sides of the links", async ({ page }) => {
+        /** The gaps before and after the links, from the side the text starts at. */
+        const gaps = (dir: "ltr" | "rtl") =>
+            bar(page).evaluate((nav, dir) => {
+                document.documentElement.dir = dir;
+                const width = document.documentElement.clientWidth;
+                const span = (element: Element) => {
+                    const { left, right } = element.getBoundingClientRect();
+                    return dir === "rtl" ? { start: width - right, end: width - left } : { start: left, end: right };
+                };
+                const links = span(nav.querySelector("ul")!);
+                const button = [...nav.querySelectorAll("button")].find((candidate) => candidate.offsetWidth > 0)!;
+                const round = (value: number) => Math.round(value * 10) / 10;
+                return { before: round(links.start - span(nav.querySelector("a")!).end), after: round(span(button).start - links.end) };
+            }, dir);
+        await gotoLab(page, "?items=3");
+        for (const width of [900, 1280]) {
+            await page.setViewportSize({ width, height: 800 });
+            const row = await gaps("ltr");
+            expect(row.before, `${width}px`).toBeGreaterThanOrEqual(40);
+            expect(row.after, `${width}px`).toBeGreaterThanOrEqual(16);
+            expect(await gaps("rtl"), `${width}px`).toEqual(row);
+        }
     });
 
     for (const collapse of ["sm", "lg"] as const) {

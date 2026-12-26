@@ -66,6 +66,21 @@ export const doc: ComponentDoc = makeDoc({
   Selected: {billing}
 </p>`,
         },
+        {
+            title: "An unavailable option",
+            description:
+                "unavailable on an option keeps it within reach of the arrow keys, so its description can say why it cannot be chosen now. The arrow keys stop on it without choosing it, and a press or Space does nothing. A disabled option is skipped.",
+            demoId: demoId("Radio", "unavailable"),
+            code: `<RadioGroup
+  legend="Delivery"
+  bind:value={delivery}
+  options={[
+    { value: "post", label: "By post" },
+    { value: "courier", label: "Courier", unavailable: true, description: "Not on a Sunday" },
+    { value: "collect", label: "Collect it yourself" }
+  ]}
+/>`,
+        },
     ],
     props,
     guidelines: {

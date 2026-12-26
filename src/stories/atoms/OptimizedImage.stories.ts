@@ -53,6 +53,6 @@ export const WithClassName: Story = {
         alt: 'Image with custom class',
         width: '300px',
         height: '200px',
-        className: 'rounded-lg shadow-lg'
+        class: 'rounded-lg shadow-lg'
     }
 };

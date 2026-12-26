@@ -16,7 +16,7 @@ const meta = {
     },
     tags: ['autodocs'],
     argTypes: {
-        isOpen: {
+        open: {
             control: 'boolean'
         },
         title: {
@@ -30,7 +30,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
     args: {
-        isOpen: true,
+        open: true,
         title: 'Slide Up Panel'
     },
     render: (args) => ({
@@ -42,7 +42,7 @@ export const Default: Story = {
 
 export const WithoutTitle: Story = {
     args: {
-        isOpen: true,
+        open: true,
         title: ''
     },
     render: (args) => ({
@@ -54,7 +54,7 @@ export const WithoutTitle: Story = {
 
 export const Closed: Story = {
     args: {
-        isOpen: false,
+        open: false,
         title: 'Closed Panel'
     },
     render: (args) => ({
@@ -66,7 +66,7 @@ export const Closed: Story = {
 
 export const SwipeToClose: Story = {
     args: {
-        isOpen: true,
+        open: true,
         title: 'Release notes',
         swipeToClose: true
     },
@@ -90,7 +90,7 @@ export const SwipeToClose: Story = {
  */
 export const WithFooter: Story = {
     args: {
-        isOpen: true,
+        open: true,
         title: 'Edit note'
     },
     render: (args) => ({

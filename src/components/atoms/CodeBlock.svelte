@@ -1,22 +1,22 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { DEFAULT_CODE_BLOCK_TEXTS, zabiStringsFor } from "../util/zabi-strings.js";
-    import Check from "@lucide/svelte/icons/check";
-    import Copy from "@lucide/svelte/icons/copy";
-    import IconButton from "./IconButton.svelte";
+    import CopyButton from "./CopyButton.svelte";
     import { cn } from "../util/cn.js";
+    import { scrollFocus } from "../util/scroll-focus.js";
 
     interface Props {
         /** Raw source; escaped unless `trustHtml` (e.g. highlighter HTML). */
         code: string;
         language?: string;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
         showCopyButton?: boolean;
         /** Accessible name of the copy button. */
         copyLabel?: string;
         /** Its name for the two seconds after the code was copied. */
         copiedLabel?: string;
+        /** Its name for five seconds after the browser refused to copy. */
+        failedLabel?: string;
         /** If true, `{@html code}` — only trusted, sanitized input. */
         trustHtml?: boolean;
         /** No title bar and less padding, for a one-line snippet. The copy button stays, in the corner. */
@@ -26,66 +26,42 @@
     let {
         code,
         language = "svelte",
-        class: classAttr = "",
-        className: legacyClass = "",
+        class: className = "",
         showCopyButton = true,
         copyLabel: copyLabelGiven,
         copiedLabel: copiedLabelGiven,
+        failedLabel: failedLabelGiven,
         trustHtml = false,
         compact = false,
         ...restProps
     }: Props & Record<string, unknown> = $props();
 
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("CodeBlock", restProps));
+
     /** Each text: the prop, else the app-wide word from a `ZabiStringsProvider` above this one, else English. */
     const provided = zabiStringsFor("codeBlock");
     const copyLabel = $derived(copyLabelGiven ?? provided()?.copyLabel ?? DEFAULT_CODE_BLOCK_TEXTS.copyLabel);
     const copiedLabel = $derived(copiedLabelGiven ?? provided()?.copiedLabel ?? DEFAULT_CODE_BLOCK_TEXTS.copiedLabel);
-
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(cn(`${classAttr} ${legacyClass}`));
-
-    let copied = $state(false);
-
-    async function copyToClipboard() {
-        try {
-            await navigator.clipboard.writeText(code);
-            copied = true;
-            setTimeout(() => {
-                copied = false;
-            }, 2000);
-        } catch (err) {
-            console.error("Failed to copy code:", err);
-        }
-    }
+    const failedLabel = $derived(failedLabelGiven ?? provided()?.failedLabel ?? DEFAULT_CODE_BLOCK_TEXTS.failedLabel);
 </script>
 
 {#snippet copyControl()}
-    <IconButton
-        variant="ghost"
-        size="sm"
-        label={copied ? copiedLabel : copyLabel}
-        onclick={copyToClipboard}
-    >
-        {#if copied}
-            <Check size={16} class="shrink-0" aria-hidden="true" />
-        {:else}
-            <Copy size={16} class="shrink-0" aria-hidden="true" />
-        {/if}
-    </IconButton>
-    <!-- A button's new name is not read out while it keeps focus.
-    This says it: always in the page, filled when the code is copied. -->
-    <span class="sr-only" role="status" data-code-block-status>{copied ? copiedLabel : ""}</span>
+    <CopyButton value={code} size="sm" {copyLabel} {copiedLabel} {failedLabel} />
 {/snippet}
 
 <div
     class={cn("code-block relative bg-surface-1 border border-border rounded-control overflow-hidden", className)}
-    {...restProps}
+    {...domProps}
 >
     {#if compact}
         {#if showCopyButton}
-            <!-- end, not right: the corner follows the text direction. -->
-            <div class="absolute end-0.5 top-0.5">
+            <!-- end, not right: the corner follows the text direction. The
+            block's own fill, so a line longer than the block is cut off at
+            the button and is not drawn through its icon. Full height less the
+            2px of the focus ring of the scrolling block; the block has a clear
+            2px edge at the end, so no text shows in that strip either. -->
+            <div class="absolute inset-y-0.5 end-0.5 bg-surface-1">
                 {@render copyControl()}
             </div>
         {/if}
@@ -104,7 +80,9 @@
         </div>
     {/if}
 
-    <pre class={cn("overflow-x-auto text-sm text-base-900 leading-relaxed", compact ? (showCopyButton ? "min-h-10 pointer-coarse:min-h-12 py-2 ps-3 pe-12" : "py-2 px-3") : "p-4")}><code
+    <!-- A line longer than the block scrolls sideways; while one does, the
+    block is a Tab stop so the arrow keys can scroll it (scrollFocus). -->
+    <pre {@attach scrollFocus} class={cn("focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring overflow-x-auto text-sm text-base-900 leading-relaxed", compact ? (showCopyButton ? "min-h-10 pointer-coarse:min-h-12 py-2 ps-3 pe-12 border-e-2 border-transparent" : "py-2 px-3") : "p-4")}><code
             class="language-{language}"
             >{#if trustHtml}{@html code}{:else}{code}{/if}</code
         ></pre>

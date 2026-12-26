@@ -122,6 +122,13 @@ test.describe("Slider — rendering, keyboard and pointer", () => {
         await input.focus();
         await page.keyboard.press("ArrowLeft");
         await expect(page.getByTestId("slider-demo-volume-value")).toHaveText("41");
+        await page.keyboard.press("ArrowRight");
+        await page.keyboard.press("ArrowRight");
+        await expect(page.getByTestId("slider-demo-volume-value")).toHaveText("39");
+        // Past the end nothing more happens.
+        await page.keyboard.press("End");
+        await page.keyboard.press("ArrowLeft");
+        await expect(page.getByTestId("slider-demo-volume-value")).toHaveText("100");
     });
 
     test("keyboard: the native keys move by the step, and the shown value and valuetext follow", async ({
@@ -182,8 +189,10 @@ test.describe("Slider — rendering, keyboard and pointer", () => {
         await page.mouse.move(0, 0);
         expect(await ringNear(), "A mouse click does not draw the focus ring").toBe(false);
 
-        await input.blur();
-        await input.focus();
+        // Reached with Tab: focus given by script after a click is no keyboard focus to Firefox.
+        await page.keyboard.press("Shift+Tab");
+        await page.keyboard.press("Tab");
+        await expect(input).toBeFocused();
         await page.keyboard.press("ArrowRight");
         await page.keyboard.press("ArrowLeft");
         await expect(input).toHaveValue("40");

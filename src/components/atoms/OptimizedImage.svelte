@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { cn } from "../util/cn.js";
 
     interface Props {
@@ -7,8 +8,6 @@
         width?: number | string;
         height?: number | string;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
     }
 
     let {
@@ -16,15 +15,14 @@
         alt = "",
         width = "100%",
         height = "auto",
-        class: classAttr = "",
-        className: legacyClass = "",
+        class: className = "",
         children,
         ...restProps
-    } = $props<Props & { children?: any }>();
+    }: Props & { children?: any } = $props();
 
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(`${classAttr} ${legacyClass}`.trim());
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("OptimizedImage", restProps));
+
 </script>
 
 <img
@@ -37,5 +35,5 @@
         ? height + 'px'
         : height};"
     loading="lazy"
-    {...restProps}
+    {...domProps}
 />

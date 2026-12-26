@@ -1,4 +1,5 @@
 <script lang="ts">
+    import type { FieldError } from "../util/field.js";
     import type { Snippet } from "svelte";
     import type { HTMLInputAttributes } from "svelte/elements";
     import type { SemanticVariant } from "../types/variants.js";
@@ -27,6 +28,7 @@
         class?: string;
         id?: string;
         name?: string;
+        /** What a ticked box is posted as, under `name`. Default "on", as a native checkbox without a value. */
         value?: string;
         disabled?: boolean;
         loading?: boolean;
@@ -71,14 +73,14 @@
         message?: string;
         /** Help text under the control, read out with it. */
         hint?: string;
-        /** An error under the control. It marks the input invalid and is announced; it wins over `variant` and `message`. */
-        error?: string;
+        /** An error under the control. It marks the input invalid and is announced; it wins over `variant` and `message`. One message, or a list, of which the first is shown; an empty list is no error. */
+        error?: FieldError;
     };
 
     let {
         class: className = "",
         id,
-        value = "",
+        value = "on",
         name = "",
         disabled = false,
         loading = false,

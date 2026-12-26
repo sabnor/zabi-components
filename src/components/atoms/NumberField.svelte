@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { type FieldError, firstFieldError, type FieldRequired } from "../util/field.js";
     import { onMount, tick, untrack } from "svelte";
     import type { HTMLInputAttributes } from "svelte/elements";
     import type { SemanticVariant, SizeVariant } from "../types/variants.js";
@@ -166,18 +167,20 @@
         /** True when FormField supplies the visible `<label>`. */
         hideLabel?: boolean;
         placeholder?: string;
-        required?: boolean;
+        /** The field has to be filled in: the native `required`. `"mark"` only says so, with `aria-required` and the asterisk on the label: no native `required`, and the app does the checking. */
+        required?: FieldRequired;
         disabled?: boolean;
         /** Shows the number without letting it be changed; it is still submitted. */
         readonly?: boolean;
+        /** Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
         size?: SizeVariant;
         variant?: SemanticVariant;
         /** Status text under the field. Shown with a `success`, `warning` or `error` variant; for neutral help, use `hint`. */
         message?: string;
         /** Help text under the field, read out with it. */
         hint?: string;
-        /** An error under the field. It marks the field invalid and is announced; it wins over `variant` and `message` and over the field's own. */
-        error?: string;
+        /** An error under the field. It marks the field invalid and is announced; it wins over `variant` and `message` and over the field's own. One message, or a list, of which the first is shown; an empty list is no error. */
+        error?: FieldError;
         /** The least the number may be. Never applied to what is typed: a smaller one is an error. */
         min?: number;
         /** The most the number may be. */
@@ -214,11 +217,11 @@
         required = false,
         disabled = false,
         readonly = false,
-        size = "md",
+        size,
         variant = "default",
         message = "",
         hint = "",
-        error = "",
+        error: errorGiven = "",
         min,
         max,
         decimals,
@@ -235,6 +238,9 @@
         "aria-describedby": describedBy,
         ...restProps
     }: Props = $props();
+
+    /** The one message shown: `error`, or the first of a list. */
+    const error = $derived(firstFieldError(errorGiven));
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws
@@ -539,7 +545,7 @@
         );
     });
 
-    const missing = $derived(failedSubmit && required && reading.parsed.ok && reading.parsed.value === null);
+    const missing = $derived(failedSubmit && required === true && reading.parsed.ok && reading.parsed.value === null);
     /**
      * The message as it was when a reset began, until the task that decides the reset has run. Svelte
      * empties the text first, which would take the message away and draw it anew if the reset is

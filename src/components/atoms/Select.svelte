@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { zabiCommonStrings, zabiStringsFor } from "../util/zabi-strings.js";
     import Dropdown from "../molecules/Dropdown.svelte";
@@ -16,9 +17,10 @@
     } from "../util/select.js";
     import { generateId } from "../util/ssr-safe.js";
     import { isInsideToastRegion } from "../util/focus-utils.js";
+    import { defaultControlSize } from "../util/control-size.js";
     import { cn } from "../util/cn.js";
     import { FIELD_CONTROL_SURFACE, fieldControlEdge, fieldControlSize } from "../util/field-control.js";
-    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired, fieldRequiredState } from "../util/field.js";
     import FieldMessages from "./FieldMessages.svelte";
 
     /**
@@ -51,6 +53,14 @@
         /** Id of the trigger. Omit to auto-generate. */
         id?: string;
         value?: string | number | undefined;
+        /**
+         * The choices. One with the value `""`, such as "None", is a choice
+         * like the others: it takes the place of the placeholder, is shown
+         * while `value` is `""`, `undefined` or `null`, and gives `""` when it
+         * is chosen. With `required` the placeholder stays, for `undefined`
+         * and `null`, which the browser refuses; the value `""` is that option
+         * and is accepted. A disabled one never replaces the placeholder.
+         */
         options?: Array<{
             value: string | number;
             label: string;
@@ -108,21 +118,21 @@
          * The form is not sent while nothing is chosen. Checked by the
          * browser on the native `<select>`; once mounted, the browser's own
          * message is shown under the field and focus goes to the trigger.
+         * `"mark"` only says so, with `aria-required` and the asterisk on the label: no native `required`, and the app does the checking.
          */
-        required?: boolean;
+        required?: FieldRequired;
         disabled?: boolean;
+        /** Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
         size?: "sm" | "md" | "lg";
         variant?: "default" | "success" | "warning" | "error";
         /** Status text under the field. Shown with a `success`, `warning` or `error` variant; for neutral help, use `hint`. */
         message?: string;
         /** Help text under the field, read out with it. */
         hint?: string;
-        /** An error under the field. It marks the field invalid and is announced; it wins over `variant` and `message`. */
-        error?: string;
+        /** An error under the field. It marks the field invalid and is announced; it wins over `variant` and `message`. One message, or a list, of which the first is shown; an empty list is no error. */
+        error?: FieldError;
         onchange?: (event: Event) => void;
         onemptystateaction?: () => void;
-        /** @deprecated Use `onemptystateaction`. Removed in the next major. */
-        onEmptyStateAction?: () => void;
         /** Ids of other elements that describe the field. The hint and the message are added after them. */
         "aria-describedby"?: string | null;
     };
@@ -130,7 +140,7 @@
     let {
         class: className = "",
         id: idProp,
-        value = $bindable(undefined),
+        value = $bindable(),
         options = [],
         searchable = true,
         strings,
@@ -151,20 +161,28 @@
         name = "",
         required = false,
         disabled = false,
-        size = "md",
+        size: sizeGiven,
         variant = "default",
         message = "",
         hint = "",
-        error = "",
+        error: errorGiven = "",
         onchange,
-        onEmptyStateAction: onEmptyStateActionDeprecated,
         onemptystateaction,
         "aria-describedby": describedBy,
         ...restProps
     }: Props = $props();
 
-    // The lowercase names are the props going forward; the code below reads the older ones.
-    const onEmptyStateAction = $derived(onemptystateaction ?? onEmptyStateActionDeprecated);
+    const defaultSize = defaultControlSize();
+    const size = $derived(sizeGiven ?? defaultSize());
+
+    /** `required` (true) is the native attribute; `"mark"` only says so. */
+    const requiredState = $derived(fieldRequiredState(required));
+
+    /** The one message shown: `error`, or the first of a list. */
+    const error = $derived(firstFieldError(errorGiven));
+
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("Select", restProps));
 
     /** The defaults, then a provider's words, then `strings`, then the older props where they are set. */
     const provided = zabiStringsFor("select");
@@ -229,30 +247,8 @@
         );
     });
 
-    const nativeClasses = $derived.by(() => {
-        const sizeStyles = sizeClass();
-        if (!nativeShown) {
-            // Mounted, with a list of our own: still the form control, laid
-            // over the trigger so the browser's validation has a place to
-            // point at, but not seen, pressed or reached. `invisible`
-            // (`visibility: hidden`) is what takes it out of the tab order
-            // and the accessibility tree for certain; a form still sends and
-            // validates it.
-            return "pointer-events-none invisible absolute inset-0 h-full w-full";
-        }
-        return cn(
-            `${fieldSurface} block appearance-none truncate ${sizeStyles.native} ${sizeStyles.text} ${variantClass()}`,
-            !disabled && isEmpty() && "text-input-placeholder",
-        );
-    });
-
-    const labelClasses = $derived(
-        () => "block text-sm font-medium text-label mb-2",
-    );
-
-    const fallbackId = generateId("select");
-    const selectId = $derived(idProp ?? fallbackId);
-
+    // Above what reads it: on the server, Svelte before 5.52 works a derived
+    // out where it is declared (tests/derived-order.test.ts).
     const isEmpty = $derived(() => {
         return value === undefined || value === null || value === "";
     });
@@ -268,9 +264,52 @@
         return String(a) === String(b);
     }
 
-    const selectedOption = $derived.by(() =>
-        options.find((opt) => isSameValue(opt.value, value)),
+    /**
+     * The app's own option for "nothing", such as "None": it takes the place
+     * of the placeholder, and no value (`undefined`, `null`) is that choice.
+     * Not a disabled one, which nobody can choose and a form does not send.
+     * And not with `required`: the browser accepts an empty option only when
+     * another empty one is before it, so without the placeholder it would
+     * give other answers.
+     */
+    const emptyOption = $derived(
+        requiredState.enforced ? undefined : options.find((option) => option.value === "" && !option.disabled),
     );
+
+    /** Whether an option with this value is the one the Select shows as chosen. */
+    const isChosen = (optionValue: string | number) => isSameValue(value ?? emptyOption?.value, optionValue);
+
+    const selectedOption = $derived.by(() => options.find((opt) => isChosen(opt.value)));
+
+    /** Nothing is chosen, and no option of the app's says so. */
+    const showsPlaceholder = $derived(isEmpty() && (!selectedOption?.label || selectedOption.disabled === true));
+
+    const nativeClasses = $derived.by(() => {
+        const sizeStyles = sizeClass();
+        if (!nativeShown) {
+            // Mounted, with a list of our own: still the form control, laid
+            // over the trigger so the browser's validation has a place to
+            // point at, but not seen, pressed or reached. `invisible`
+            // (`visibility: hidden`) is what takes it out of the tab order
+            // and the accessibility tree for certain; a form still sends and
+            // validates it.
+            return "pointer-events-none invisible absolute inset-0 h-full w-full";
+        }
+        return cn(
+            `${fieldSurface} block appearance-none truncate ${sizeStyles.native} ${sizeStyles.text} ${variantClass()}`,
+            !disabled && showsPlaceholder && "text-input-placeholder",
+        );
+    });
+
+    const labelClasses = $derived(
+        // A required field's asterisk is drawn by the label's ::after, with an empty
+        // alternative text, as Input's: the label's text and the field's name stay the
+        // words alone, and `aria-required` is what a screen reader says.
+        () => (required ? "block text-sm font-medium text-label mb-2 after:ms-1 after:text-error after:content-['*'_/_'']" : "block text-sm font-medium text-label mb-2"),
+    );
+
+    const fallbackId = generateId("select");
+    const selectId = $derived(idProp ?? fallbackId);
 
     const hasSearchQuery = $derived(() => {
         return searchQuery.trim().length > 0;
@@ -316,10 +355,11 @@
 
     /**
      * The native select's value as one of the options' own: a number stays a
-     * number. The empty first option is "nothing chosen".
+     * number. The empty first option is "nothing chosen", unless it is one of
+     * the app's.
      */
     function fromNative(raw: string): string | number | undefined {
-        if (raw === "") return undefined;
+        if (raw === "") return emptyOption?.value;
         return options.find((option) => String(option.value) === raw)?.value ?? raw;
     }
 
@@ -381,7 +421,7 @@
             if (event.defaultPrevented) return;
             const initiallyEmpty = initialValue === undefined || initialValue === null || initialValue === "";
             const unchanged = initiallyEmpty ? isEmpty() : isSameValue(value, initialValue);
-            if (!unchanged) choose(initiallyEmpty ? undefined : initialValue);
+            if (!unchanged) choose(initiallyEmpty && !(emptyOption && initialValue === "") ? undefined : initialValue);
             void tick().then(() => {
                 if (nativeElement) nativeElement.value = initiallyEmpty ? "" : String(initialValue);
             });
@@ -467,7 +507,7 @@
 
 <div bind:this={selectContainer} class={cn("w-full min-w-0 select-container", className)}>
     {#if label}
-        <label for={selectId} class={labelClasses()}>{label}</label>
+        <label for={selectId} data-field-label class={labelClasses()}>{label}</label>
     {/if}
 
     <div class="relative w-full min-w-0">
@@ -481,7 +521,8 @@
         id={nativeShown ? selectId : `${selectId}-native`}
         name={name || undefined}
         class={nativeClasses}
-        required={required && (nativeShown || !(disabled || isLoading))}
+        required={requiredState.enforced && (nativeShown || !(disabled || isLoading))}
+        aria-required={nativeShown && required === "mark" ? "true" : undefined}
         disabled={nativeShown && (disabled || isLoading)}
         tabindex={nativeShown ? undefined : -1}
         aria-hidden={nativeShown ? undefined : "true"}
@@ -492,9 +533,9 @@
         aria-label={nativeShown ? restProps["aria-label"] : undefined}
         aria-labelledby={nativeShown ? restProps["aria-labelledby"] : undefined}
         {...{ [NATIVE_SELECT_ATTRIBUTE]: "" }}
-        {...isNative ? (restProps as Record<string, unknown>) : {}}
+        {...isNative ? (domProps as Record<string, unknown>) : {}}
     >
-        {#if isEmpty()}
+        {#if isEmpty() && !emptyOption}
             <option value="" selected>{isLoading ? text.loading : text.placeholder}</option>
         {:else if !selectedOption}
             <!-- The value has no option of its own: its options are still on
@@ -508,7 +549,7 @@
                 value={String(option.value)}
                 disabled={option.disabled}
                 lang={option.lang}
-                selected={isSameValue(value, option.value)}
+                selected={isChosen(option.value)}
             >
                 {option.label}
             </option>
@@ -534,7 +575,7 @@
         selectedValue={value}
         onoptionclick={handleOptionClick}
         aria-label={strings?.listLabel || label || (restProps["aria-label"] as string | undefined) || text.listLabel}
-        ariaLabelledby={strings?.listLabel || label ? undefined : (restProps["aria-labelledby"] as string | undefined)}
+        aria-labelledby={strings?.listLabel || label ? undefined : (restProps["aria-labelledby"] as string | undefined)}
         menuRole="listbox"
         fullWidth
         {topLayer}
@@ -559,7 +600,7 @@
                 class={triggerClasses()}
                 {disabled}
                 onclick={handleTriggerClick}
-                {...restProps}
+                {...domProps}
                 {...aria}
                 role="combobox"
                 aria-invalid={status.variant === "error" ? "true" : undefined}
@@ -577,21 +618,19 @@
                 control to read the rest. The chevron stays in the middle of
                 the box, however many lines there are. -->
                 <span
-                    lang={isLoading || isEmpty() ? undefined : selectedOption?.lang}
+                    lang={isLoading || showsPlaceholder ? undefined : selectedOption?.lang}
                     class="min-w-0 flex-1 text-start [overflow-wrap:anywhere] {disabled
                         ? ''
                         : isLoading
                           ? 'text-description'
-                          : isEmpty()
+                          : showsPlaceholder
                             ? 'text-input-placeholder'
                             : ''}"
                 >
                     {#if isLoading}
                         {text.loading}
                     {:else}
-                        {isEmpty()
-                        ? text.placeholder
-                        : selectedOption?.label || text.placeholder}
+                        {(!showsPlaceholder && selectedOption?.label) || text.placeholder}
                     {/if}
                 </span>
                 <ChevronDown
@@ -647,11 +686,8 @@
                                 <button
                                     type="button"
                                     role="option"
-                                    aria-selected={isSameValue(value, option.value)}
-                                    class="focus-ring flex w-full items-center justify-start gap-2 rounded-control border-2 px-3 py-2 pointer-coarse:py-3 text-start text-sm font-medium transition-colors focus:outline-none cursor-pointer aria-disabled:cursor-not-allowed aria-disabled:opacity-50 {isSameValue(
-                                        value,
-                                        option.value,
-                                    )
+                                    aria-selected={isChosen(option.value)}
+                                    class="focus-ring flex w-full items-center justify-start gap-2 rounded-control border-2 px-3 py-2 pointer-coarse:py-3 text-start text-sm font-medium transition-colors focus:outline-none cursor-pointer aria-disabled:cursor-not-allowed aria-disabled:opacity-50 {isChosen(option.value)
                                         ? 'border-transparent bg-surface-overlay-hover text-headline active:bg-surface-active'
                                         : option.disabled
                                           ? 'border-transparent bg-transparent text-body'
@@ -668,7 +704,7 @@
                                     colour, which is what the focus ring draws:
                                     the chosen and the focused option could
                                     not be told apart. -->
-                                    {#if isSameValue(value, option.value)}
+                                    {#if isChosen(option.value)}
                                         <Check size={16} class="shrink-0" aria-hidden="true" />
                                     {/if}
                                 </button>
@@ -682,11 +718,11 @@
                         <div class="rounded-control border border-border bg-surface-overlay-hover px-3 py-3 text-sm">
                             <p class="font-medium text-headline">{text.emptyTitle}</p>
                             <p class="mt-1 text-description">{text.emptyDescription}</p>
-                            {#if emptyStateActionLabel && onEmptyStateAction}
+                            {#if emptyStateActionLabel && onemptystateaction}
                                 <button
                                     type="button"
                                     class="mt-3 inline-flex min-h-11 cursor-pointer items-center rounded-control bg-action-primary px-3 py-2 text-sm text-action-primary"
-                                    onclick={onEmptyStateAction}
+                                    onclick={onemptystateaction}
                                 >
                                     {emptyStateActionLabel}
                                 </button>

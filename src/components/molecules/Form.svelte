@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import type { Snippet } from "svelte";
     import type { HTMLFormAttributes } from "svelte/elements";
     import { cn } from "../util/cn.js";
@@ -7,8 +8,6 @@
         method?: "get" | "post";
         action?: string;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
         /** Skip native constraint validation (e.g. when validating in `onsubmit`). */
         novalidate?: boolean;
         /**
@@ -22,17 +21,16 @@
     let {
         method = "post",
         action = "",
-        class: classAttr = "",
-        className: legacyClass = "",
+        class: className = "",
         novalidate = false,
         onsubmit,
         children,
         ...restProps
     }: Props = $props();
 
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(cn(`${classAttr} ${legacyClass}`));
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("Form", restProps));
+
 </script>
 
 <form
@@ -41,7 +39,7 @@
     novalidate={novalidate || undefined}
     class={cn("space-y-4", className)}
     onsubmit={(event) => onsubmit?.(event)}
-    {...restProps}
+    {...domProps}
 >
     {@render children?.()}
 </form>

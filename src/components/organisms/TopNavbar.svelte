@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
     import ThemeToggle from "../atoms/ThemeToggle.svelte";
@@ -41,8 +42,6 @@
         brandHref?: string;
         /** `aria-label` on `<nav>` when multiple nav landmarks exist. */
         "aria-label"?: string;
-        /** @deprecated Use `aria-label`. Removed in the next major. */
-        ariaLabel?: string;
         showThemeToggle?: boolean;
         /**
          * How the theme toggle steps: `"two"` flips light and dark, `"three"`
@@ -59,9 +58,12 @@
         themeLabels?: Partial<ThemeToggleLabels>;
         /** The words the bar says by itself: the menu button's two names, the name of the menu sheet and the note on a link that opens a new tab. */
         strings?: Partial<TopNavbarStrings>;
+        /**
+         * Extra classes for the bar. It makes room for the status bar at its
+         * top; a `pt-*` or `p-*` takes the place of that (`pt-0` where
+         * something above the bar has made the room).
+         */
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
         /** Slim mode: only the `nav` region (no full chrome bar). */
         embedded?: boolean;
         items?: TopNavbarNavItem[];
@@ -70,7 +72,8 @@
         /**
          * Where the links move from the phone menu into the bar: at this
          * breakpoint and wider they sit in the row. Raise it when the row has
-         * more items than fit at 768px.
+         * more items than fit at 768px. A wide font, such as Inter, fits
+         * fewer: try it with your own.
          */
         collapseAt?: TopNavbarCollapseAt;
         /**
@@ -94,15 +97,13 @@
     let {
         brand = "",
         brandHref,
-        ariaLabel: ariaLabelGiven,
-        "aria-label": ariaLabelAttr,
+        "aria-label": ariaLabel,
         showThemeToggle = true,
         themeModes = "two",
         themeStorageKey,
         themeLabels,
         strings,
         class: classAttr = "",
-        className: legacyClass = "",
         embedded = false,
         items = [],
         navVariant = "header",
@@ -117,12 +118,10 @@
         ...restProps
     }: Props & { nav?: Snippet; actions?: Snippet } = $props();
 
-    // `aria-label` is the name going forward; `ariaLabel` is the older prop the code below reads.
-    const ariaLabel = $derived(ariaLabelAttr ?? ariaLabelGiven);
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("TopNavbar", restProps));
 
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(cn(`${classAttr} ${legacyClass}`));
+    const className = $derived(cn(classAttr));
 
     const mobileMenuId = generateId("topnavbar-menu");
 
@@ -170,6 +169,21 @@
         xl: { row: "hidden xl:block", menu: "xl:hidden", brand: "xl:shrink-0", query: "(min-width: 80rem)" },
     };
     const collapse = $derived(COLLAPSE[collapseAt] ?? COLLAPSE.md);
+
+    /**
+     * The room for the status bar, on the bar itself, so its glass reaches
+     * the top of the screen. An `AppShellHeaderPart` makes that room, and
+     * sets `--topnavbar-inset-top` to 0.
+     */
+    const INSET_TOP = "pt-(--topnavbar-inset-top,env(safe-area-inset-top,0px))";
+    /**
+     * The notch on a phone on its side, in a box of its own: as padding of
+     * the bar, a `ps-*` or `pe-*` in `class` would lose to it, on every
+     * screen. Beside the rail or sidebar of an `AppShell`, which clears its
+     * own edge, the shell sets that side to 0.
+     */
+    const INSET_SIDES =
+        "pl-(--bar-inset-left,env(safe-area-inset-left,0px)) pr-(--bar-inset-right,env(safe-area-inset-right,0px))";
 
     function toggleMenu() {
         isMenuOpen = !isMenuOpen;
@@ -439,7 +453,7 @@
 />
 
 {#if embedded}
-    <nav class={className} aria-label={ariaLabel} {...restProps}>
+    <nav class={className} aria-label={ariaLabel} {...domProps}>
         {#if nav}
             {@render nav()}
         {:else}
@@ -450,10 +464,11 @@
     <nav
         bind:this={navElement}
         data-scrolled-under={String(scrolledUnder)}
-        class={cn("material-bar sticky top-0 z-sticky", className)}
+        class={cn("material-bar sticky top-0 z-sticky", INSET_TOP, className)}
         aria-label={ariaLabel}
-        {...restProps}
+        {...domProps}
     >
+        <div class={INSET_SIDES}>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
                 <!-- Beside the menu button the brand gives way and is cut short,
@@ -473,7 +488,7 @@
                 </div>
 
                 <div class={collapse.row}>
-                    <div class="ml-10 flex items-center space-x-4">
+                    <div class="ms-10 flex items-center space-x-4">
                         {#if nav}
                             {@render nav()}
                         {:else if items.length > 0}
@@ -483,7 +498,7 @@
                 </div>
 
                 <div class={collapse.row}>
-                    <div class="ml-4 flex items-center space-x-4">
+                    <div class="ms-4 flex items-center space-x-4">
                         {@render actions?.()}
                         {#if showThemeToggle}
                             <ThemeToggle modes={themeModes} storageKey={themeStorageKey} labels={themeLabels} />
@@ -549,6 +564,7 @@
                 </div>
             {/if}
         </div>
+        </div>
     </nav>
 
     <!-- Below `collapseAt` the links open in a sheet from the bottom. It is
@@ -586,10 +602,10 @@
      * below the fold. It takes what is left of the screen under the 4rem bar
      * and scrolls on its own, without handing the scroll
      * on to the page when it reaches an end. `dvh` follows a phone's
-     * collapsing address bar; `vh` is for browsers without it. In a web app
-     * installed to the home screen the bar starts below the status bar, so
-     * that inset comes off as well, or the menu's end would be under the
-     * bottom of the screen by as much.
+     * collapsing address bar; `vh` is for browsers without it. Where the page
+     * is drawn under the status bar, the bar has that inset as padding, so it
+     * comes off as well, or the menu's end would be under the bottom of the
+     * screen by as much.
      *
      * Only a menu that does not fit scrolls (`data-scrolls`, set by the
      * script): a scrolling box would clip a Dropdown that opens out of it.

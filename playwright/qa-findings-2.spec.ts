@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+import { mobileTouch } from "./helpers/browser";
 import { waitForHydration } from "./helpers/hydration";
 
 /**
@@ -68,7 +69,7 @@ test.describe("Alert: the close button mirrors in a right-to-left layout", () =>
 });
 
 test.describe("MediaGrid: the remove button shows a press", () => {
-    test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+    test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: mobileTouch });
 
     for (const dark of [false, true]) {
         test(`an opaque fill one step on and the error text colour, in the ${dark ? "dark" : "light"} theme`, async ({
@@ -196,7 +197,7 @@ test.describe("Tabs fullWidth outside two or three tabs", () => {
                 }
                 // The tablist itself does not grow past its section: what does not fit scrolls.
                 const widths = await section.evaluate((element) => {
-                    const list = element.querySelector('[role="tablist"]')!;
+                    const list = element.querySelector('[data-tabs-row]')!;
                     return { section: element.clientWidth, list: list.getBoundingClientRect().width };
                 });
                 expect(widths.list, id).toBeLessThanOrEqual(widths.section + 0.5);

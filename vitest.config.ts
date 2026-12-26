@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { dirname } from 'node:path';
 import { searchForWorkspaceRoot } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { kitOptions, libAlias } from './kit-options.js';
 import { brandThemes } from './vite-plugin-brand-themes.js';
 
 /**
@@ -12,12 +13,14 @@ import { brandThemes } from './vite-plugin-brand-themes.js';
  * Vite only loads files for the jsdom tests from allowed folders, and the
  * defaults name this checkout's node_modules only.
  */
-const resolvedNodeModules = dirname(
-    dirname(createRequire(import.meta.url).resolve('vitest/package.json')),
-);
+const require = createRequire(import.meta.url);
+const resolvedNodeModules = dirname(dirname(require.resolve('vitest/package.json')));
 
 export default defineConfig({
-    plugins: [sveltekit(), svelteTesting(), brandThemes()],
+    plugins: [sveltekit(kitOptions), svelteTesting(), brandThemes()],
+    resolve: {
+        alias: libAlias,
+    },
     server: {
         fs: {
             // Setting allow drops Vite's default (the workspace root), so it is named again.
@@ -28,9 +31,12 @@ export default defineConfig({
         environment: 'jsdom',
         globals: false,
         include: ['tests/**/*.test.ts'],
-        // A package name, not a path into node_modules, so it resolves wherever
-        // the package is installed (see resolvedNodeModules above).
-        setupFiles: ['@testing-library/svelte/vitest', './tests/vitest-setup.ts'],
+        // Resolved from this file, as resolvedNodeModules is, so both name the
+        // same folder. Left as a package name, Vitest looks from the folder
+        // above this one first: in a worktree inside the main checkout that
+        // has its own node_modules it found the main checkout's copy, which
+        // the list above does not allow.
+        setupFiles: [require.resolve('@testing-library/svelte/vitest'), './tests/vitest-setup.ts'],
         env: {
             STL_SKIP_AUTO_CLEANUP: 'true',
         },

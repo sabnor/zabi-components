@@ -6,13 +6,13 @@ import { describe, expect, it } from "vitest";
 /**
  * `zabi-components/types` exports hand-written `*Props` interfaces, and
  * nothing used to check them against the components. They drifted:
- * `ModalProps` declared `open` where the prop is `isOpen`, and a dozen
+ * `ModalProps` declared `open` where the prop was then `isOpen`, and a dozen
  * interfaces declared `className` where the prop is `class`.
  *
  * These tests read each component's real `Props` out of its `.svelte` file,
  * the same way `catalog-accuracy.test.ts` does, and compare names both ways.
- * A member that was exported but never a prop stays, marked `@deprecated`, so
- * existing code keeps compiling; anything else has to be a real prop.
+ * Every member has to be a real prop. Until 10.0 a member that was exported
+ * but never a prop stayed, marked `@deprecated`; those are gone.
  *
  * Whether the *types* of the members agree is checked by svelte-check, in
  * `src/types/ExportedTypesCheck.svelte`.
@@ -181,9 +181,8 @@ describe("zabi-components/types", () => {
                 expect(missing).toEqual([]);
             });
 
-            it("declares nothing the component does not accept, unless deprecated", () => {
+            it("declares nothing the component does not accept", () => {
                 const unknown = declared.members
-                    .filter((member) => !member.deprecated)
                     .map((member) => member.name)
                     .filter((prop) => !component?.names.has(prop));
                 expect(unknown).toEqual([]);
@@ -195,22 +194,12 @@ describe("zabi-components/types", () => {
         },
     );
 
-    it("keeps the members older versions exported, as deprecated", () => {
-        const deprecated = (name: string) =>
-            interfaces
-                .get(name)!
-                .members.filter((member) => member.deprecated)
-                .map((member) => member.name);
-        expect(deprecated("Modal")).toEqual(expect.arrayContaining(["isOpen", "className"]));
-        expect(deprecated("Tooltip")).toEqual(
-            expect.arrayContaining(["position", "className"]),
+    // 10.0 removed every deprecated member: the aliases, and the ones that
+    // were exported but never props. A new one is a decision, not a habit.
+    it("has no deprecated members", () => {
+        const deprecated = [...interfaces].flatMap(([name, declared]) =>
+            declared.members.filter((member) => member.deprecated).map((member) => `${name}Props.${member.name}`),
         );
-        expect(deprecated("Alert")).toContain("type");
-        for (const name of [
-            "Button", "Heading", "Input", "Checkbox", "Select",
-            "Textarea", "Badge", "Progress", "Toggle",
-        ]) {
-            expect(deprecated(name)).toContain("className");
-        }
+        expect(deprecated).toEqual([]);
     });
 });

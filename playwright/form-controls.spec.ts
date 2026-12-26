@@ -459,6 +459,7 @@ test.describe("Checkbox, Radio, RadioGroup and Toggle take the click themselves"
         ["Checkbox", "checkbox"],
         ["Radio", "radio"],
         ["RadioGroup", "radio"],
+        ["CheckboxGroup", "checkbox"],
         ["Toggle", "switch"],
     ] as const) {
         test(`${component}: getByRole("${role}").check() and getByLabel(...).check()`, async ({ page }) => {
@@ -605,4 +606,33 @@ test.describe("ListItem on a phone, touch", () => {
         await row.evaluate((element) => (element as HTMLElement).blur());
         await expect.poll(fill).toBe(rest);
     });
+});
+
+test.describe("the marks of a checkbox and a radio stay under a later bar", () => {
+    for (const name of ["Checkbox", "Radio", "RadioGroup"]) {
+        test(name, async ({ page }) => {
+            await hydrated(page, name);
+            const shells = page.locator("main .selection-control-shell:not(:has(:disabled))");
+            await expect(shells.first()).toBeVisible();
+            const covered = await shells.evaluateAll((elements) =>
+                elements.flatMap((shell) => {
+                    shell.scrollIntoView({ block: "center" });
+                    const box = shell.getBoundingClientRect();
+                    const bar = document.createElement("div");
+                    bar.style.cssText = `position: fixed; inset-inline: 0; top: ${box.top}px; height: ${box.height}px; z-index: 1`;
+                    // Beside the examples, not in <body>: a layer of the page around them would hide the fault.
+                    shell.closest("label")!.after(bar);
+                    // A mark lets a press through; made pressable, the hit test follows what is drawn on top.
+                    const marks = [...shell.querySelectorAll<HTMLElement>("[aria-hidden='true']")];
+                    for (const mark of marks) mark.style.pointerEvents = "auto";
+                    const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+                    for (const mark of marks) mark.style.pointerEvents = "";
+                    bar.remove();
+                    return marks.length === 0 ? [] : [top === bar];
+                }),
+            );
+            expect(covered.length).toBeGreaterThan(0);
+            expect(covered).toEqual(covered.map(() => true));
+        });
+    }
 });

@@ -12,22 +12,26 @@ import Radio from "../src/components/atoms/Radio.svelte";
 import Rating from "../src/components/atoms/Rating.svelte";
 import Select from "../src/components/atoms/Select.svelte";
 import Combobox from "../src/components/molecules/Combobox.svelte";
+import CommandPalette from "../src/components/molecules/CommandPalette.svelte";
 import MultiSelect from "../src/components/molecules/MultiSelect.svelte";
 import AppNavigation from "../src/components/organisms/AppNavigation.svelte";
 import House from "@lucide/svelte/icons/house";
 import Slider from "../src/components/atoms/Slider.svelte";
 import Textarea from "../src/components/atoms/Textarea.svelte";
 import TimeField from "../src/components/atoms/TimeField.svelte";
+import MonthField from "../src/components/atoms/MonthField.svelte";
 import Toggle from "../src/components/atoms/Toggle.svelte";
 import Alert from "../src/components/molecules/Alert.svelte";
 import BottomSheet from "../src/components/molecules/BottomSheet.svelte";
 import Calendar from "../src/components/molecules/Calendar.svelte";
 import DateRangeField from "../src/components/molecules/DateRangeField.svelte";
+import CheckboxGroup from "../src/components/molecules/CheckboxGroup.svelte";
 import ChipGroup from "../src/components/molecules/ChipGroup.svelte";
 import Collapsible from "../src/components/molecules/Collapsible.svelte";
 import ConfirmDialog from "../src/components/molecules/ConfirmDialog.svelte";
 import Drawer from "../src/components/molecules/Drawer.svelte";
 import Dropdown from "../src/components/molecules/Dropdown.svelte";
+import FileUpload from "../src/components/molecules/FileUpload.svelte";
 import ImageUpload from "../src/components/molecules/ImageUpload.svelte";
 import MapView from "../src/components/molecules/MapView.svelte";
 import MediaGrid from "../src/components/molecules/MediaGrid.svelte";
@@ -37,7 +41,6 @@ import PhotoViewer from "../src/components/molecules/PhotoViewer.svelte";
 import PullToRefresh from "../src/components/molecules/PullToRefresh.svelte";
 import RadioGroup from "../src/components/molecules/RadioGroup.svelte";
 import SegmentedControl from "../src/components/molecules/SegmentedControl.svelte";
-import SidebarFooter from "../src/components/molecules/SidebarFooter.svelte";
 import SlideUp from "../src/components/molecules/SlideUp.svelte";
 import Pagination from "../src/components/molecules/Pagination.svelte";
 import Stepper from "../src/components/molecules/Stepper.svelte";
@@ -102,6 +105,7 @@ const cases: Case[] = [
     { name: "Textarea", component: Textarea, prop: "value", becomes: "", props: { label: "Notes" } },
     { name: "DateField", component: DateField, prop: "value", becomes: "", props: { label: "Date" } },
     { name: "TimeField", component: TimeField, prop: "value", becomes: "", props: { label: "Time" } },
+    { name: "MonthField", component: MonthField, prop: "value", becomes: "", props: { label: "Month" } },
     { name: "DateRangeField", component: DateRangeField, prop: "start", becomes: "", props: { label: "Period" } },
     { name: "DateRangeField end", component: DateRangeField, prop: "end", becomes: "", props: { label: "Period" } },
     { name: "ColorPicker", component: ColorPicker, prop: "value", becomes: "" },
@@ -114,6 +118,10 @@ const cases: Case[] = [
     { name: "SegmentedControl", component: SegmentedControl, prop: "value", becomes: undefined, props: { label: "Size", options } },
     { name: "RadioGroup", component: RadioGroup, prop: "value", becomes: undefined, props: { legend: "Answer", options } },
     { name: "RadioGroup with defaultValue", component: RadioGroup, prop: "value", becomes: "b", props: { legend: "Answer", options, defaultValue: "b" } },
+    { name: "CommandPalette", component: CommandPalette, prop: "open", becomes: false, props: { items: [] } },
+    { name: "CommandPalette query", component: CommandPalette, prop: "query", becomes: "", props: { items: [] } },
+    { name: "CheckboxGroup", component: CheckboxGroup, prop: "value", becomes: [], props: { legend: "Days", options } },
+    { name: "CheckboxGroup with defaultValue", component: CheckboxGroup, prop: "value", becomes: ["b"], props: { legend: "Days", options, defaultValue: ["b"] } },
     {
         name: "AppNavigation",
         component: AppNavigation,
@@ -124,41 +132,32 @@ const cases: Case[] = [
     { name: "Alert", component: Alert, prop: "open", becomes: true, props: { message: "Saved" } },
     { name: "Collapsible", component: Collapsible, prop: "open", becomes: false, props: { title: "More" } },
     { name: "ConfirmDialog", component: ConfirmDialog, prop: "open", becomes: false, props: { title: "Delete?" } },
-    { name: "Modal", component: Modal, prop: "isOpen", becomes: false, props: { title: "Edit" } },
-    { name: "Modal open", component: Modal, prop: "open", becomes: false, props: { title: "Edit" } },
-    { name: "Drawer", component: Drawer, prop: "isOpen", becomes: false, props: { title: "Menu" } },
-    { name: "Drawer open", component: Drawer, prop: "open", becomes: false, props: { title: "Menu" } },
-    { name: "SlideUp", component: SlideUp, prop: "isOpen", becomes: false, props: { title: "Sheet" } },
-    { name: "SlideUp open", component: SlideUp, prop: "open", becomes: false, props: { title: "Sheet" } },
-    { name: "BottomSheet", component: BottomSheet, prop: "isOpen", becomes: false, props: { title: "Sheet" } },
-    { name: "BottomSheet open", component: BottomSheet, prop: "open", becomes: false, props: { title: "Sheet" } },
-    { name: "Dropdown", component: Dropdown, prop: "isOpen", becomes: false, props: { trigger } },
-    { name: "Dropdown open", component: Dropdown, prop: "open", becomes: false, props: { trigger } },
+    { name: "Modal", component: Modal, prop: "open", becomes: false, props: { title: "Edit" } },
+    { name: "Drawer", component: Drawer, prop: "open", becomes: false, props: { title: "Menu" } },
+    { name: "SlideUp", component: SlideUp, prop: "open", becomes: false, props: { title: "Sheet" } },
+    { name: "BottomSheet", component: BottomSheet, prop: "open", becomes: false, props: { title: "Sheet" } },
+    { name: "Dropdown", component: Dropdown, prop: "open", becomes: false, props: { trigger } },
     // Tabs goes on from its default to the first tab, as it always has.
     { name: "Tabs", component: Tabs, prop: "activeTab", becomes: "a", props: { tabs: [{ id: "a", label: "A" }] } },
     { name: "Stepper", component: Stepper, prop: "current", becomes: 0, props: { steps: ["One", "Two"] } },
     { name: "Pagination", component: Pagination, prop: "page", becomes: 1, props: { pageCount: 5 } },
     { name: "Calendar", component: Calendar, prop: "selected", becomes: null },
     { name: "ImageUpload", component: ImageUpload, prop: "value", becomes: null },
+    { name: "FileUpload", component: FileUpload, prop: "files", becomes: [], props: { label: "Outline", name: "outline" } },
     { name: "MediaGrid selected", component: MediaGrid, prop: "selected", becomes: null, props: { ...media } },
     { name: "MediaGrid selectedKeys", component: MediaGrid, prop: "selectedKeys", becomes: [], props: { ...media, multiple: true } },
     { name: "PhotoGrid selected", component: PhotoGrid, prop: "selected", becomes: null, props: { photos, selectable: "single" } },
     { name: "PhotoGrid selectedKeys", component: PhotoGrid, prop: "selectedKeys", becomes: [], props: { photos, selectable: "multiple" } },
     { name: "PhotoViewer index", component: PhotoViewer, prop: "index", becomes: 0, props: { photos } },
-    { name: "PhotoViewer isOpen", component: PhotoViewer, prop: "isOpen", becomes: false, props: { photos } },
-    { name: "PhotoViewer open", component: PhotoViewer, prop: "open", becomes: false, props: { photos } },
-    { name: "SidebarFooter", component: SidebarFooter, prop: "isLightMode", becomes: false },
+    { name: "PhotoViewer", component: PhotoViewer, prop: "open", becomes: false, props: { photos } },
     { name: "SidebarAccountPanel", component: SidebarAccountPanel, prop: "isLightMode", becomes: false },
     { name: "SidebarNavigation searchValue", component: SidebarNavigation, prop: "searchValue", becomes: "", props: { items: [] } },
-    { name: "SidebarNavigation isLightMode", component: SidebarNavigation, prop: "isLightMode", becomes: false, props: { items: [] } },
-    { name: "SidebarNavigation isOpen", component: SidebarNavigation, prop: "isOpen", becomes: false, props: { items: [] } },
-    { name: "SidebarNavigation open", component: SidebarNavigation, prop: "open", becomes: false, props: { items: [] } },
+    { name: "SidebarNavigation", component: SidebarNavigation, prop: "open", becomes: false, props: { items: [] } },
     { name: "PullToRefresh", component: PullToRefresh, prop: "refreshing", becomes: false, props: {} },
     { name: "SwipeableListItem", component: SwipeableListItem, prop: "open", becomes: false, props: { actions: [{ id: "a", label: "Archive", onselect: () => {} }] } },
     { name: "SidebarPanel searchValue", component: SidebarPanel, prop: "searchValue", becomes: "", props: { items: [] } },
     { name: "SidebarPanel selectedItemId", component: SidebarPanel, prop: "selectedItemId", becomes: "", props: { items: [] } },
-    { name: "SidebarShell", component: SidebarShell, prop: "isOpen", becomes: false },
-    { name: "SidebarShell open", component: SidebarShell, prop: "open", becomes: false },
+    { name: "SidebarShell", component: SidebarShell, prop: "open", becomes: false },
     // The library never arrives here, so the map stays where it starts.
     { name: "MapView", component: MapView, prop: "status", becomes: "loading", props: { points: [], styleLight: "light.json", load: () => new Promise(() => {}) } },
 ];
@@ -225,6 +224,8 @@ describe("bind:…={undefined}", () => {
             "IconButton.pressed",
             "BottomSheet.snap",
             "Calendar.month",
+            // As Calendar's month: the year the grid of months picks itself, inside MonthField's sheet.
+            "MonthGrid.year",
             "SortableList.items",
             "ThemeToggle.mode",
             // The trigger's element, handed to the app once it is mounted.

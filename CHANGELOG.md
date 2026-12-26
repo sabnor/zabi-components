@@ -2,6 +2,41 @@
 
 All notable changes to this project will be documented in this file.
 
+## What a 10.x release may change
+
+From 10.0.0, for every 10.x release:
+
+- **No breaking change** to props, exports, tokens, string keys or documented data attributes. The documented data
+  attributes are the ones listed under [Data attributes in THEMING.md](./THEMING.md#data-attributes); any other
+  `data-*` attribute in a component's markup may change.
+- **No intentional change to how a component looks.**
+- **A deprecated name stays for one full major.** A name deprecated in 10.x still works in every 11.x release.
+- **An `onclose` reason may be added in a minor.** The set of `reason` values a component passes to `onclose` can
+  gain a member; none is renamed or removed. Code that branches on `reason` needs a branch for a value it does not
+  know.
+- **A new callback takes one detail object**, as `onclose({ reason })` does. The callbacks that take positional
+  arguments today stay as they are; `onpick` on the date, time and month fields is one of them.
+- **The bins**, `zabi-codemod`, `zabi-theme` and `zabi-mcp`: a flag or an exit code is not removed or given another
+  meaning. The text they print may change. For `zabi-mcp` the same holds for the names of its tools and of their
+  arguments and for the resource addresses of `AGENTS.md` and `components/{Name}.md`; what a tool returns is
+  documentation and changes with it.
+- **`catalog.json`** (`zabi-components/catalog.json`): its keys are only added to. Its values (type strings,
+  descriptions, examples, `related` lists) are documentation and may change in any release.
+- **The docs in the package and on the site.** The paths `dist/docs/AGENTS.md` and `dist/docs/components/{Name}.md`
+  stay, and so do the URLs `/llms.txt`, `/llms-full.txt` and `/components/{Name}.md`. The file names of the guides
+  may change.
+
+For every major:
+
+- **A codemod ships for whatever can be rewritten mechanically**, and it reports the rest. When nothing can be
+  rewritten, the notes of that major say so. For 10.0 it is `zabi-codemod v10`: see
+  [docs/MIGRATING-10.md](./docs/MIGRATING-10.md).
+- **The warnings for removed names last one major.** A dev build warns about each name major N removed; those
+  warnings are deleted in N+1.0. The ones for the names 10.0 removed are gone in 11.0.
+
+One exception: an accessibility fix that needs a markup change may land in a minor. Each one is listed in this
+file, in the entry of the release it lands in.
+
 ## Changelog policy (theme/token surface)
 
 Whenever token or CSS import API surface changes, include:
@@ -10,7 +45,1167 @@ Whenever token or CSS import API surface changes, include:
 - mapping rule updates (for example dark semantic mapping)
 - migration guidance when compatibility aliases remain temporarily
 
-## [Unreleased]
+## [10.0.0] - 2026-12-22
+
+10.0.0 removes what 9.2.0 and earlier versions marked deprecated: the older name of each prop that
+had two, and the members of the exported types that were never props. It also
+removes seven props from SidebarFooter and SidebarNavigation that belonged to a sign-out row and a theme row the
+footer does not draw. And it changes the markup of a few components where an automated accessibility scan (axe-core,
+now part of the browser tests) or a reported gap showed it was wrong; those are under "Markup and accessible names"
+and "Things that take focus now" below. A few components look different with no prop changed; those are under
+"Looks different in 10.0". No string key or existing `exports` path changes, one token loses its default value
+(`--color-action-secondary-text`, under Breaking), and the CSS files
+of the existing entries are built as before. Added: five `exports` paths (four for G8, and `./catalog.json`), the
+`zabi-codemod` and `zabi-mcp` bins, the common words `chartNote`, `chartCompare` and `chartEstimated` (G4, G5, G77), the `monthField`
+strings (G13), the
+`checkboxGroup` strings (G16), the `commandPalette` and `copyButton`
+strings, and `sortableList.refused`. Every renamed prop has a replacement that already works in
+9.2.0, so an app can move to the new names on 9.2.0 first and upgrade afterwards.
+Seven changes were not deprecated in 9.x first: SlideUp reports its own close through `onclose` in place of
+`onclick`, Modal and SlideUp are rendered in `document.body` by default, the seven sign-out and theme props of the
+sidebar are removed, Textarea `size` changes the field, SortableList reads what `onreorder`
+returns, `--color-action-secondary-text` has no default value, and a press on a control inside a Card with `onclick`
+does not run the card. The first two have no 9.2.0 step: 9.2.0 has no
+`onclose` and no `portal` on SlideUp, so they are done after the upgrade. The others can be done on 9.2.0, by
+removing the props, by checking what the handler returns, by giving your own use of the token a fallback and by making a button without
+a handler plain text. All seven are under Breaking, and the two about overlays are made now so that every overlay has
+one contract for the whole of 10.x.
+`svelte-check` reports each old name still passed to a component in typed code. From untyped code, a dev build
+warns once for each component and name, with the name to use:
+`[zabi-components] <Modal>: "isOpen" was removed in 10.0. Use "open".` It covers every row of the prop tables under
+Breaking, in the browser and on the server. A production build says nothing. In both, the old name is kept off the
+DOM: no `isopen`, `classname` or `arialabel` attribute, and no listener for an event named after a camelCase
+callback.
+
+[docs/MIGRATING-10.md](./docs/MIGRATING-10.md) has the steps, with before and after for each change.
+`npx -p zabi-components@10 zabi-codemod v10 src` makes the renames (see Added).
+
+### Breaking
+
+#### `isOpen` is removed: use `open`
+
+`open` is the same switch and is bindable. It still takes `bind:open={undefined}` and writes `false` back.
+
+| Component | Was | Is |
+|---|---|---|
+| Modal | `isOpen`, `bind:isOpen` | `open`, `bind:open` |
+| Drawer | `isOpen`, `bind:isOpen` | `open`, `bind:open` |
+| SlideUp | `isOpen`, `bind:isOpen` | `open`, `bind:open` |
+| BottomSheet | `isOpen`, `bind:isOpen` | `open`, `bind:open` |
+| Dropdown | `isOpen`, `bind:isOpen` | `open`, `bind:open` |
+| PhotoViewer | `isOpen`, `bind:isOpen` | `open`, `bind:open` |
+| SidebarShell | `isOpen`, `bind:isOpen` | `open`, `bind:open` |
+| SidebarNavigation | `isOpen`, `bind:isOpen` | `open`, `bind:open` |
+
+A variable of your own named `isOpen` can stay: `bind:isOpen` becomes `bind:open={isOpen}`.
+
+Not changed: the `trigger` snippet of SidebarShell and SidebarNavigation still gets `{ isOpen, toggle, props }`.
+That `isOpen` is a value handed to the snippet, not a prop, and was not deprecated. From 10.0 the snippet gets the
+same value as `open` too (see Added).
+
+With one name there is nothing left to keep in step, so `open` is a plain bindable prop again, as `isOpen` was
+before 9.2.0. Bound, a close from inside (Escape, the backdrop, a link in the drawer) is in your variable before
+`onclose` runs, also through SidebarNavigation → SidebarShell → Drawer and Dropdown → BottomSheet. Passed one-way
+(`open={value}`), the component follows your value; if it closes itself, write that back in `onclose`
+or use `bind:open`. Otherwise your value still says open while the component is closed: setting it to
+`true` again does nothing until it has been `false`, and the component reopens only when `open` sits beside a
+spread (`<Modal {...rest} open={value}>`) whose contents change. This is how 9.2.0 behaved too.
+
+#### camelCase callbacks are removed: use the lowercase names
+
+| Component | Was | Is |
+|---|---|---|
+| Select | `onEmptyStateAction` | `onemptystateaction` |
+| Dropdown | `onOptionClick` | `onoptionclick` |
+| SidebarFooter | `onProfileClick` | `onprofileclick` |
+| SidebarAccountPanel | `onThemeToggle` | `onthemetoggle` |
+| SidebarAccountPanel | `onThemeModeChange` | `onthememodechange` |
+| SidebarAccountPanel | `onLogout` | `onlogout` |
+| SidebarAccountPanel | `onAccount` | `onaccount` |
+| SidebarAccountPanel | `onClose` | `onclose` |
+| SidebarNavigation | `onNavigate` | `onnavigate` |
+| SidebarNavigation | `onSearchClick` | `onsearchclick` |
+| SidebarNavigation | `onEmptyStateAction` | `onemptystateaction` |
+| SidebarNavigation | `onProfileClick` | `onprofileclick` |
+| SidebarPanel | `onSelect` | `onselect` |
+| SidebarPanel | `onClose` | `onclose` |
+| SidebarPanel | `onEmptyStateAction` | `onemptystateaction` |
+
+The arguments are the same.
+
+#### SidebarFooter and SidebarNavigation lose the props of the sign-out row and the theme row
+
+SidebarFooter draws the profile button alone. It has no sign-out row and no theme row, and SidebarNavigation only
+handed these props to its footer. So `onlogout` and `onthemetoggle` were never called, under the lowercase name or
+the camelCase one, `showLogout` and `showThemeToggle` had no row to show or hide, and `logoutLabel`,
+`lightModeLabel` and `isLightMode` were never shown or read. All seven are removed from both components, with no replacement there.
+
+The two rows are in SidebarAccountPanel, the panel an app renders in the `profilePanel` snippet. Its `onlogout`,
+`onthemetoggle`, `onthememodechange`, `showLogout`, `showThemeToggle`, `logoutLabel` and bindable `isLightMode`
+work as before and are not changed. The words of its theme row are in its `strings`.
+
+| Component | Removed | Instead |
+|---|---|---|
+| SidebarFooter | `onlogout`, `onLogout` | It was never called; use SidebarAccountPanel's `onlogout`. |
+| SidebarFooter | `onthemetoggle`, `onThemeToggle` | It was never called; use SidebarAccountPanel's `onthemetoggle`. |
+| SidebarFooter | `showLogout` | It drew nothing; use SidebarAccountPanel's `showLogout`. |
+| SidebarFooter | `logoutLabel` | It drew nothing; use SidebarAccountPanel's `logoutLabel`. |
+| SidebarFooter | `showThemeToggle` | It drew nothing; use SidebarAccountPanel's `showThemeToggle`. |
+| SidebarFooter | `isLightMode`, `bind:isLightMode` | It drew nothing; use SidebarAccountPanel's `isLightMode`. |
+| SidebarFooter | `lightModeLabel` | It drew nothing; the theme row is SidebarAccountPanel's, and its words are in `strings`. |
+| SidebarNavigation | `onlogout`, `onLogout` | It was never called; use SidebarAccountPanel's `onlogout`. |
+| SidebarNavigation | `onthemetoggle`, `onThemeToggle` | It was never called; use SidebarAccountPanel's `onthemetoggle`. |
+| SidebarNavigation | `showLogout` | It drew nothing; use SidebarAccountPanel's `showLogout`. |
+| SidebarNavigation | `logoutLabel` | It drew nothing; use SidebarAccountPanel's `logoutLabel`. |
+| SidebarNavigation | `showThemeToggle` | It drew nothing; use SidebarAccountPanel's `showThemeToggle`. |
+| SidebarNavigation | `isLightMode`, `bind:isLightMode` | It drew nothing; use SidebarAccountPanel's `isLightMode`. |
+| SidebarNavigation | `lightModeLabel` | It drew nothing; the theme row is SidebarAccountPanel's, and its words are in `strings`. |
+
+A dev build reports each with that sentence in place of a name to use:
+`[zabi-components] <SidebarNavigation>: "onlogout" was removed in 10.0. It was never called; use SidebarAccountPanel's "onlogout".`
+The codemod does not rewrite these: it lists each line for you to change by hand.
+
+**One thing looks different: `showProfile={false}` now means no footer.** `showLogout` and `showThemeToggle` drew
+no row, but they did decide whether the footer was there at all. With `showProfile={false}` and either of the two
+left on, which is their default, 9.x drew an empty footer: a line across the foot of the sidebar with nothing
+under it. In 10.0 the footer is drawn when `showProfile` is on and not otherwise, so that line is gone. An app that
+passed all three as `false` to get rid of it keeps `showProfile={false}` and deletes the other two. A sidebar that
+shows the profile button looks the same as in 9.2.0, whatever it passed for the other two.
+
+`bind:isLightMode` on either component wrote `false` back to a variable that started as `undefined`, and did
+nothing else. Bind the variable to SidebarAccountPanel, which reads it and does the same.
+
+#### `ariaLabel` is removed: use `aria-label`
+
+| Component | Was | Is | Without it |
+|---|---|---|---|
+| ActionPanel | `ariaLabel` | `aria-label` | named by its content: title, description and badge (see "Markup and accessible names") |
+| Card | `ariaLabel` | `aria-label` | no name |
+| List | `ariaLabel` | `aria-label` | "List items" |
+| Dropdown | `ariaLabel` | `aria-label` | "Menu" |
+| Dropdown | `ariaLabelledby` | `aria-labelledby` | `aria-label` names the list |
+| NavigationMenu | `ariaLabel` | `aria-label` | "Main navigation" |
+| SidebarNavigation | `ariaLabel` | `aria-label` | "Sidebar navigation" |
+| SidebarPanel | `ariaLabel` | `aria-label` | "Picker panel" |
+| SidebarShell | `ariaLabel` | `aria-label` | "Sidebar navigation" |
+| TopNavbar | `ariaLabel` | `aria-label` | no name on the bar; the sheet's nav takes `strings.menuTitle` |
+
+`aria-label` is read everywhere `ariaLabel` was: a drawer's heading and a sheet's title as well as the root
+element. An empty `aria-label` is no name on List, Dropdown, NavigationMenu, SidebarNavigation, SidebarPanel and
+SidebarShell, which fall back to the default in the last column, as in 9.2.0.
+
+Dropdown's `ariaLabelledby` was deprecated in 9.2.0, which added `aria-labelledby` beside it. `aria-labelledby`
+names the pop-over list in place of `aria-label`, as `ariaLabelledby` did; before 9.2.0 the attribute landed on the
+wrapper `<div>`, where it named nothing.
+
+#### `className` is removed: use `class`
+
+On ActionPanel, Alert, Card, CardContent, CardFooter, CardHeader, CodeBlock, ComponentDemo, ContactForm, Form, List,
+NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList,
+NavigationMenuTrigger, OptimizedImage, Page, Section, SidebarBrandHeader, SidebarFooter, SidebarNavSection,
+SidebarNavigation, SidebarPanel, SidebarShell and TopNavbar.
+
+| Was | Is |
+|---|---|
+| `className="…"` | `class="…"` |
+
+`class` is merged as before. An app that passed both puts the two strings in `class`.
+
+#### Button, Modal, SlideUp
+
+| Component | Was | Is |
+|---|---|---|
+| Button | `isFullWidth` | `fullWidth` |
+| Modal | `onclick` | It is not called; use `onclose`, which gets { reason } and no event. |
+| SlideUp | `onclick` | It is not called; use `onclose`, which gets { reason } and no event. |
+
+Modal's `onclick` was called with the event when the modal closed itself. `onclose` is called at the same moments
+with `{ reason }`, which is `"escape"`, `"backdrop"` or `"close-button"`, and `"swipe"` when the Modal is shown as
+a sheet (`presentation`, see Added); it has no event. This is not a rename: a
+handler that read the event has to be rewritten, so a dev build reports it with that sentence in place of a name to
+use. `onclick` is not in Modal's props, so `svelte-check` reports it.
+One still passed from untyped code is not called at all: it is not put on the dialog panel as a click handler, where
+code written for a close would run on every click.
+
+SlideUp's `onclick` is removed in the same way. It was how SlideUp reported its own close, with the event that
+closed it: the click, the Escape keydown, or the end of a swipe. SlideUp now has `onclose`, called at the same
+moments with `{ reason }`, which is `"escape"`, `"backdrop"`, `"close-button"` or `"swipe"` (the type is
+`SlideUpCloseReason`). `onclick` was not deprecated in 9.x: this is a removal with no release of warning, made in
+10.0 so that every overlay reports a close the same way for the whole major. `svelte-check` reports it, a dev
+build reports it with the sentence above, and `zabi-codemod v10` reports the line. One still passed from untyped
+code is not called and is not put on the panel as a click handler.
+
+#### Textarea `size` changes the field
+
+Was: `size` is accepted and every value draws the same field. Is: `size="sm"` draws a smaller field and `size="lg"`
+a larger one.
+
+`size` was accepted in 9 and changed nothing: every value gave the same classes (`docs/GAPS.md` G12). In 10.0 it
+works as on `Input` (see Added). A Textarea without `size`, or with `size="md"`, is the field it was but for the four places under
+"Looks different in 10.0" (`tests/textarea-size.test.ts` holds its classes). One that passes `size="sm"` or `size="lg"` was drawn as `md` in 9 and is now drawn
+smaller or larger: remove the prop to keep the field as it was. `zabi-codemod v10` lists each Textarea with a `size`
+as a line to look at (`?`), which does not hold `--check`.
+
+#### Modal and SlideUp render in `document.body` by default
+
+Was: a Modal and a SlideUp are rendered where they are written. Is: both are rendered in `document.body`, and
+`portal={false}` keeps one in place.
+
+Modal's `portal` is `true` by default, as it is on Drawer, BottomSheet, PhotoViewer and ConfirmDialog. It was
+`false`: the dialog was rendered where it was written, and an ancestor with a `transform`, a `filter` or clipped
+overflow could trap or cut it. An app that passed `portal` or `portal={true}` sees no change.
+
+SlideUp too. It had no `portal` in 9 and was always rendered in place, the one modal overlay that was. It has the
+prop now, `true` by default (see Added). Adding it later with the default the others have would have been a
+breaking change inside 10.x, so it is made here, with no release of warning. Everything below holds for both.
+
+- **An app whose theme class sits below `<html>` moves it to `<html>`, or passes `portal={false}`.** A `.dark`
+  class, a `data-theme` or a `zabi-theme-scope` on a wrapper does not reach a dialog drawn in `<body>`: the dialog
+  comes out in the page's mode and brand. THEMING.md § A themed subtree has the details.
+- **A selector that reaches the dialog through its parent no longer matches.** `.my-page [role="dialog"]` in a
+  stylesheet, `container.querySelector('[role="dialog"]')` or `within(container)` in a test: look it up from the
+  document (`screen.getByRole("dialog")`), or style it through `class`, which is on the panel.
+- **A `lang` or `dir` set below `<html>` does not reach the dialog either.** Set it on `<html>`, pass it to the
+  component, or pass `portal={false}`.
+- **A `<form>` around a Modal or a SlideUp no longer holds its fields.** The fields and the submit button in the
+  dialog are not inside that form any more: Enter and the button submit nothing, and the fields are not in its
+  data. Put the `<form>` inside the dialog, or give the fields and the button the `form` attribute, or pass
+  `portal={false}`.
+- **A handler on an ancestor that relied on bubbling is not called.** A `click`, `keydown`, `submit` or `change`
+  from inside the dialog does not reach a listener on a wrapper around it (a click-outside handler, a keydown
+  shortcut on the page, a delegated handler on a list). Put the handler inside the dialog or on `document`. Svelte
+  context, snippets and bindings are not affected: they follow the component tree.
+- The server still renders an open Modal or SlideUp in place, and the browser moves it to `<body>` when it mounts,
+  as it does a Drawer. There is no hydration mismatch.
+
+`portal={false}` is the 9.x behaviour, and is not deprecated. `zabi-codemod v10` cannot tell which of them depend
+on their place in the document, so it changes and reports nothing for this: see
+[docs/MIGRATING-10.md](./docs/MIGRATING-10.md#modal-and-slideup-are-rendered-in-documentbody).
+
+#### `zabi-components/types`
+
+Every `*Props` member marked `@deprecated` is removed. Those in the tables above go with their prop:
+`ButtonProps.isFullWidth`, `CardProps.className`, `CardProps.ariaLabel`, `SelectProps.onEmptyStateAction`,
+`ModalProps.isOpen`, `ModalProps.onclick`, `AlertProps.className`, `CodeBlockProps.className`,
+`BottomSheetProps.isOpen` and `PhotoViewerProps.isOpen`.
+
+The rest were exported by earlier versions but were never props of the component, and did nothing when passed. Code
+that sets one on an object typed as the interface no longer compiles:
+
+| Interface | Removed | Use |
+|---|---|---|
+| `ButtonProps` | `className` | `class` |
+| `ButtonProps` | `iconLeft`, `iconRight` | render the icon in `children` |
+| `ButtonProps` | `ariaLabel`, `ariaDescribedBy`, `ariaExpanded`, `ariaControls`, `ariaPressed` | `aria-label`, `aria-describedby`, `aria-expanded`, `aria-controls`, `aria-pressed` |
+| `ButtonProps` | `variant` values `'success'`, `'warning'`, `'info'`, `'neutral'` | a `ButtonVariant`; Button drew these four as `primary` |
+| `HeadingProps`, `InputProps`, `CheckboxProps`, `SelectProps`, `TextareaProps`, `ModalProps`, `BadgeProps`, `ProgressProps`, `ToggleProps`, `TooltipProps` | `className` | `class` |
+| `AlertProps` | `type` | `variant` |
+| `TooltipProps` | `position` | `placement` |
+
+The four `variant` values were described as deprecated in a comment on `ButtonProps` and not tagged; they are
+removed with the rest, and `ButtonProps.variant` is `ButtonVariant`, as on the component.
+
+#### SortableList reads what `onreorder` returns
+
+Was: the return value was ignored. Is: `false`, a promise that resolves to `false`, a promise that rejects and an
+error thrown in the handler all undo the move. A handler that returned one of these without meaning it, such as
+`onreorder={() => (dirty = false)}`, needs braces around its body: `onreorder={() => { dirty = false; }}`.
+
+#### Card: a press on a control inside a card with `onclick` is the control's alone
+
+`docs/GAPS.md` G66. Was: a click on a button, a link or a field inside the card ran the card's `onclick` as well, and
+Enter or Space on it ran the card and never the control. Is: the control gets the click and the key, and the card gets
+neither. The same goes for a label that has a control and for what a control opens, such as a menu.
+
+- A button without a handler, such as a "Read more" that left the press to the card, now does nothing. Give it the
+  handler, or make it plain text: a press on plain content still runs the card.
+
+#### `--color-action-secondary-text` colours the label, and has no value until it is set
+
+Was: the token was listed and declared (`var(--color-headline)`), and nothing read it (`docs/GAPS.md` G17). Is: it
+colours what is written on the secondary fill in Button, IconButton, SegmentedControl, ImageUpload, ThemeToggle,
+SwipeableListItem and PullToRefresh. While it is not set, each keeps the colour it had. `zabi-theme` checks its
+contrast on the secondary fills, six pairs in each mode: a theme with a secondary fill of its own can fail
+`--strict` on one of them for the first time.
+
+- A theme that sets it sees that colour for the first time.
+- CSS of your own that reads it needs a fallback: `var(--color-action-secondary-text, var(--color-headline))`.
+- The Tailwind utility `text-action-secondary-text` is no longer generated. Use the line above, or `text-headline`.
+
+#### Markup and accessible names
+
+Found by the axe scan of the component pages, by a review of the components in a browser, or reported in
+`docs/GAPS.md`. Each row says what an app would notice.
+
+| Component | What changed | What an app would notice |
+|---|---|---|
+| DateField, TimeField, DateRangeField with `locale` or `picker="library"`; PickerField (G2) | The control is a select-only combobox (`role="combobox"` on the `<button>`), as Select's trigger is. Its name is the label alone and its value is the text it shows. It has `aria-invalid="true"` with an `error` and `aria-required="true"` with `required`; the word "(required)" is no longer in the name. The Down arrow opens the picker, as Enter and Space do | A test that finds the control with `getByRole("button", { name: /Date/ })` finds nothing: use `getByRole("combobox", { name: "Date" })`. A screen reader says "Date, combobox, 6 Oct 2026" where it said "Date, 6 Oct 2026, button". Focusing the first `[aria-invalid="true"]` after a failed save now lands on the date. CSS that selects `button[aria-haspopup="dialog"]` still matches. A PickerField with `haspopup="menu"`, or with no `label`, `aria-label`, `aria-labelledby` or `<label for>`, stays a button. If you use PickerField yourself with `expanded`, also pass `controls` (the id of what it opened) while it is open: an open combobox without `aria-controls` is reported by axe as `aria-required-attr`. DateField and TimeField do this themselves |
+| Tabs | The element with `role="tablist"` is now the inner box that scrolls (`.tabs-list`), not the outer row. The outer row is a plain `<div data-tabs-row>` that keeps the line under the tabs | `getByRole("tablist")` gives the inner box, whose size is the tabs' own. CSS or a test that reached the row with `[role="tablist"]` needs `[data-tabs-row]`. Keys, focus and the tabs themselves are unchanged |
+| ActionPanel | No default `aria-label`. In 9 it was "Open " and the title on a panel with an `href`, and the title alone on one without. The link or button is named by its content: title, description and badge | A panel that links, titled "Billing" with the description "Invoices", is read as "Billing Invoices" where it was "Open Billing"; one without an `href` was "Billing". A test that used the name `Open Billing`, or the exact name `Billing` on a panel with a description, needs the visible text. An `aria-label` you pass still wins |
+| Tabs | `aria-controls` is on the selected tab only. The other tabs named a panel that is not in the page, since Tabs renders the selected panel alone | A test that read `aria-controls` from a tab that is not selected gets nothing. Roles, names, keys and focus are unchanged |
+| DateField, TimeField, MonthField, PickerField with `readonly` | The control has `aria-readonly="true"` while it is a combobox, and no longer the pointer cursor or the hover fill of a field a press would open | A screen reader says "read only". Nothing else: a press did nothing before either |
+| SidebarFooter, SidebarNavigation | The account button's name includes the e-mail address it shows: "Open account panel for Anna Lind, anna@example.com" | A test that matched the exact name "Open account panel for Anna Lind" needs the address or a pattern. The `openAccountPanelFor` string gets the name and the address as its argument |
+| Modal, Card (G10) | `CardHeader` and `CardFooter` have `role="none"` on their `<header>` and `<footer>`. Modal is built from them | A dialog no longer adds a second banner and a second contentinfo landmark to the page. `getByRole("banner")` and `getByRole("contentinfo")` no longer match a card's or a dialog's header and footer. The elements and their content are the same; a `role` you pass still wins |
+| MultiSelect | The open list's scrolling element is the `<ul role="listbox">`, not a `<div>` around it | Nothing visible. CSS that set a height or overflow on the wrapper needs to target the listbox |
+
+#### Things that take focus now
+
+| Component | What changed | What an app would notice |
+|---|---|---|
+| Table | While the table is wider than its room and holds nothing that takes focus, the box that scrolls is a Tab stop (`tabindex="0"`) with a focus ring; with a `caption` it is also a `region` named by the caption. A table that fits is unchanged | One more Tab stop before a wide table on a narrow screen, so it can be scrolled with the arrow keys. A table with links or buttons in it gets no extra stop |
+| CodeBlock | The same for the `<pre>` when a line is longer than the block | One more Tab stop on a block with a long line |
+| Modal | While the content of the dialog is longer than its room and holds nothing that takes focus, the box that scrolls is a Tab stop with a focus ring, and a `group` named by the title. Focus still starts where it did | One more Tab stop in a dialog with a long text, between the close button and the footer |
+| SlideUp | The same with a `footer` | The same |
+
+#### Looks different in 10.0
+
+No prop changed, and nothing to rewrite: these are to look at. 10.x promises no intentional change to how a
+component looks, so they are made in 10.0.
+
+- **Drawer clear of the status bar and the notch** (`docs/GAPS.md` G79). In a page or an app that draws under the
+  status bar (`viewport-fit=cover`), the title and the close button lay under it. The panel now has
+  `env(safe-area-inset-top)` of padding, as a BottomSheet has. On a phone on its side the header, the content and the
+  footer keep clear of the notch, and the panel is wider by that much where the screen has the room, so they are as
+  wide as they were. SidebarShell and SidebarNavigation with `mobile="drawer"` open in a Drawer, so this holds for them
+  too. Where the insets are 0, nothing changes, but for padding of your own (below).
+  - **If you made room yourself, take it away.** Room you made on something inside the Drawer, or with your own CSS for
+    its header, is now there twice.
+  - **Padding in the Drawer's `class`:** a `pt-*`, `py-*` or `p-*` of Tailwind's own steps, or
+    `pt-[env(safe-area-inset-top)]`, replaces the new padding, as it is written. To have both, write
+    `pt-[calc(env(safe-area-inset-top,0px)+1rem)]`. Where the padding is a step your theme named (`p-gutter`) or comes
+    from CSS in a layer, set `pt-*` as well: the new padding wins over it at the top, on every screen.
+  - **A width in the Drawer's `class`** is kept, so what is inside is narrower by the notch on the edge it opens from.
+    The other edge is worked out from `size`: for a Drawer as wide as the screen, write `[--drawer-size:100vw]` and
+    not `w-full`, and what is inside clears the notch on both.
+- **TopNavbar clear of the status bar and the notch** (`docs/GAPS.md` G80). On its own at the top of such a page, the
+  brand and the menu button lay under the status bar. The bar now has `env(safe-area-inset-top)` of padding, and its
+  gutters are wider by the notch on a phone on its side, as AppBar's are. In an AppShellHeaderPart, which makes the room
+  at the top itself, it adds none there. `embedded` is as it was. Where the insets are 0, nothing changes, but for
+  padding of your own as under Drawer above.
+  - **If you made room yourself:** a `pt-[env(safe-area-inset-top)]` in its `class` can stay. Room made above or around
+    the bar, such as `padding-top` on `<body>`, is now there twice: take it away, or give the bar `class="pt-0"`. A
+    `pl-[env(safe-area-inset-left)]` or `pr-[…]` in its `class` is there twice too: take it away.
+  - **In a component that makes the room itself** it is there twice too. In an AppShell, put the bar in `header` and not
+    first in the content. With Page, put it outside, or set `safeArea={false}`.
+  - What you place under the bar by its height, 4rem, needs the inset added.
+- **AppBar and the content of an AppShell with a rail or sidebar,** on a phone on its side: an AppBar in the
+  shell's `header` no longer has the notch's room on the side of the rail, which has it. In a right-to-left page the content has it on the left and not on
+  the right, where the rail is.
+- **ColorPicker without a `label`:** the swatch stands beside its field. It was 24px lower, as if there were a label.
+- **SegmentedControl `tone="text"`** underlines the chosen segment. The line was drawn as tall as the segment and
+  covered its label.
+- **FileUpload's drop area has a visible edge** (`docs/GAPS.md` G18). It was drawn in `--color-border`, 1.48:1 on
+  white in the default light theme; it is drawn in `--color-input-border`, 4.83:1, as the drop area of ImageUpload
+  and the edge of a field are.
+- **Rating and ChipGroup draw the asterisk of a required field.** A Rating with `required` and a label that is
+  shown, and a radio ChipGroup with `required` and `showLabel`, said `aria-required` and drew nothing. Their
+  label has the asterisk the other fields have, for `required` and for `required="mark"`.
+- **Modal with more content than fits.** As a dialog, the content scrolls between the header and the footer, and
+  the title, the close button and the footer stay where they are. In 9 the whole dialog scrolled and took them with
+  it, while the same Modal as a sheet kept them. A Modal that fits is unchanged. The scrolling element is the
+  content box (`[data-modal-body]`), not the panel: CSS or a test of your own that set a height or `overflow` on
+  the inside of the dialog, or read `scrollTop` from the panel, needs a look.
+- **Textarea**, in four places. On a touch screen a one-row field is at least 44px tall at `md` as well as `sm`
+  (an `md` field was 42px). The label is 8px above the field, and the hint, the message and the count 8px below
+  it, as on Input; both gaps were 4px. With `autogrow`, the least and the greatest height are no longer inline
+  `min-height` and `max-height` but the custom properties `--zabi-textarea-min` and `--zabi-textarea-max`, read by
+  classes: a test that read `style.minHeight` reads the property.
+- **A required RadioGroup** draws the asterisk of a required Input after its legend. The asterisk is hidden from
+  assistive technology, which is told by `aria-required` as before.
+- **A required Select** with a `label` draws the asterisk of a required Input after it. Before, it was the one
+  required field of a form whose label had none. The asterisk is hidden from assistive technology, which is told
+  by `aria-required` as before.
+- **A required CodeField** draws the asterisk of a required Input after its label, as every other field with a
+  label does. The asterisk is hidden from assistive technology, which is told by `aria-required` as before.
+- **A `readonly` DateField or TimeField** drawn by the library (`locale` or `picker="library"`) has the default
+  cursor and no hover fill. See "Markup and accessible names" for what it says.
+
+### Fixed
+
+- **ConfirmDialog** ignores the second tap of a double tap (`docs/GAPS.md` G47). On a phone the confirm button can land
+  where the button that opened the dialog was, so a double tap could confirm at once. A press at the same spot is
+  ignored until half a second after the dialog is drawn; the keyboard and a press elsewhere work at once.
+- **Dropdown** sets `open` to `false` when it is removed while open, so its menu does not come back with the dialog it
+  was in. Two Dropdowns that take turns in an `{#if}` and share one `open` therefore start closed after the switch.
+- **StickyActionBar**: with the on-screen keyboard up on an iPhone, the page could jump for every character typed
+  (`docs/GAPS.md` G41). The bar's margin followed the scroll position and so changed the page's height. On a page the
+  bar now adds no margin; in a scrolling box the margin follows the keyboard's height only. Reproduced with a simulated keyboard, not yet tried on a device.
+- **Dropdown**: a trigger that is loading or `aria-disabled` no longer opens the menu with Enter, Space or an arrow
+  key.
+- **A ticked Checkbox with a `name` and no `value` is posted as `on`**, as a native checkbox and Toggle are. It
+  wrote `value=""`, so the box was posted as an empty string: a server that read `formData.get("terms") === "on"`,
+  or a form library that takes an empty string as false, saw a ticked box as not ticked. A Checkbox with a `value`
+  of its own posts that value as before, and so does every box of a CheckboxGroup. Code that read the empty
+  string (`=== ""`) needs `formData.has("terms")` or `=== "on"`.
+- **Focus after two overlays close at once.** When one handler closed two overlays in the same turn (a
+  ConfirmDialog over a Drawer, say), the lower one took the saved focus of the upper one, and its own
+  `returnFocus` (a selector, or `false`) was dropped. Each overlay takes back what it saved itself, and the one
+  that was opened first has the last word: with `returnFocus={false}` on it, focus ends on nothing (`<body>`) even
+  when the one above it names a target. Focus the app places itself straight after closing them is left where the
+  app put it. An overlay that closes while another stays open on top leaves focus
+  in the one on top, with or without `returnFocus`: it is not sent to an opener behind the open overlay, focus
+  that is inside the one on top stays where it is, and focus that is on `<body>` goes to its panel. The same
+  holds without `returnFocus` when the overlay on top closes and what opened it is not in the one underneath (the
+  action of a toast): focus goes to the panel of the one underneath, where `null` sends it, and not to `<body>`.
+- **CheckboxGroup `strings.maxHint` that is not a function.** A plain sentence, `""` or `null` (from a JSON locale
+  file, or a JavaScript caller) threw as the limit was reached. A string is shown as it is, and an empty one or
+  `null` shows no hint. The type is still a function of the limit, as every counted string in the library is.
+- **Dropdown `returnFocus` when the chosen item removes the row the menu is in.** The Dropdown is destroyed with
+  the row, so nothing restored focus and a `returnFocus` function was never called: focus fell to `<body>`. The
+  chain is walked as the Dropdown is destroyed, once the row has left the page. In a sheet, a handler that moved
+  focus itself is left alone, and a function that returns `false` no longer ends on the trigger. A Dropdown whose
+  menu is closed (never opened, or closed in an earlier turn) does none of this when it is destroyed with focus
+  on its trigger: the chain is walked on destroy only when the menu is open then, or was closed in the same turn.
+  A row removed in a later turn than the close (an item that awaits a delete) is not covered, with `null`
+  either: `returnFocus` applies at the close only, so name a target that outlives the row or move focus yourself.
+- **LineChart, BarChart**: a chart whose values are all the same number at or above 2^53, or a single such value,
+  never finished drawing its value axis and hung the page. The axis has at most twelve ticks.
+- **LineChart, BarChart in forced colours** (Windows high contrast): the line at the foot of the value axis is drawn in the text
+  colour (`CanvasText`). It had the grey of the grid lines and could not be told from them.
+- **BarChart, LineChart, PieChart**: the data table kept for screen readers (shown with `showTable`) sat in a box
+  that could scroll and could not be reached, which axe reports as `scrollable-region-focusable`. While hidden it is
+  clipped, not scrollable. Nothing visible changes.
+- **CodeBlock** `compact`: a line longer than the block was drawn through the copy button's icon. It is cut off
+  at the button now; scrolling the block still shows the rest.
+- **MultiSelect**: the open list could be scrolled with a mouse and not from the keyboard unless an option had
+  focus; the listbox itself scrolls now, and it keeps its scroll position when the panel is placed again.
+- **MultiSelect and a loading Card in forced colours** (Windows high contrast). The active option of a MultiSelect
+  was drawn in the page's text colour on the `Highlight` fill, which can be dark on dark: its text and its tick
+  are `HighlightText` now, and an option that cannot be chosen is `GrayText`. A Card that is a button and is
+  `loading` has `GrayText` text there, as its comment said it had. In both the forced-colours class was losing to
+  the role class beside it (`text-headline`, `text-body`), which `zabi-components/css` holds outside the cascade
+  layers; it is now important, as in CommandPalette. The edge of the MultiSelect list and of an empty segment of
+  a segmented Progress are written the same way, with no change in what is drawn.
+  `tests/forced-colors-important.test.ts` reads every component for a forced-colours colour a role class would
+  beat. The active option also says `forced-color-adjust: none`, as the checked segment of SegmentedControl and
+  the chosen day of Calendar do: Chromium paints a box of the page's colour behind text, so the label stood on
+  that box and not on the `Highlight` fill, and was a solid box where `HighlightText` is the page's colour. The
+  same test reads for a `Highlight` fill with `HighlightText` on it that does not opt out, and the browser tests
+  count the painted pixels of the label.
+- **DateRangeField in a stack of fields.** Its fieldset reset every margin, the one a parent puts under each
+  child with `space-y-*` included, so the message of a period lay against the next field. Only the 2px a browser
+  puts at a fieldset's sides are reset.
+- **CodeField in forced colours** (Windows high contrast) showed nothing for focus: its ring is a box-shadow on
+  the box the caret is in, which forced colours drop, and the caret of its input is transparent. The box has a
+  2px `Highlight` outline there.
+- **`zabi-theme --pin`: a role set for one mode keeps the pin in the other** (G9). With `--pin`, a role given to
+  `--set-dark` only (`overrides.dark` in `createTheme()`) was left out of the light rule as well, so light fell back
+  to the ramp step with no message; `--set-light` only did the same to a dark that takes the pin, and left a dark
+  that cannot take it half pinned (the pinned hover and pressed states beside a ramp fill). Each mode now skips
+  only the roles set for that mode or for both. A dark that cannot take the colour keeps the ramp as before, and
+  stderr and the file header say so. The file changes only for `--pin` (or `--pin-accent`, `--pin-nearest-aa`)
+  together with a pinned role (`--color-action-primary*`, `--color-primary*`, `--color-focus*`, `--color-link*`,
+  `--color-accent*`) set for one mode only; every other input gives the same bytes. No token is added or renamed.
+- **LineChart, BarChart under `dir="rtl"`**: the numbers of the scale of a LineChart and of upright bars were drawn
+  over the plot, because the texts are placed by pixel and "end" was the other end of a text there. Those two
+  drawings are laid out left to right wherever they stand; the key and the table follow the page. Left to right
+  nothing changes. A direction set by a class or a style (`.rtl { direction: rtl }`) is followed when the class
+  changes, as a `dir` attribute is.
+- **ComponentDemo**: a title as wide as the card ran under the Code button. The title keeps clear of it.
+- **Pagination with `href` keeps focus on SvelteKit 3 too.** The component relied on `data-sveltekit-keepfocus`,
+  which SvelteKit 3 no longer reads: after every press focus was on `<body>`, at the top of the page. Now, when a
+  router has moved focus to `<body>` after a press on a link of the row, the component puts it back on the control
+  that was pressed, or on the current page when that control is no longer available (Next, on the last page). It
+  does so without scrolling, so the router still decides where the page scrolls to; SvelteKit's own replacement,
+  `data-sveltekit-reset="false"`, would have kept the scroll position as well. Focus that went anywhere else is
+  left there, and so is focus that the person moved with a key or a press after the link.
+  `data-sveltekit-keepfocus="off"` on `Pagination` still means "do not keep focus", on both versions. On
+  SvelteKit 2 the attribute is still set and focus never leaves the link, so there is nothing to put back for the
+  navigation the press started. Only that navigation is mended, on either version: the press is over once the
+  page it asked for is shown, when the person presses a pointer or a key that moves focus or does something (a
+  bare Shift, Control, Alt or Meta does not end it), or after 10 seconds without a new page (a cancelled or
+  failed navigation). A focus reset after that, such as the one after the browser's Back button, is left where
+  the router put it, and so is the reset of a navigation that took longer than 10 seconds.
+- **ColorPicker, Dropdown and SortableList did not compile on a fresh install of Svelte 5.43.8 to 5.56.3**, which
+  the peer range allows. Each had a function with an optional parameter (`event?: MouseEvent`); those versions of
+  Svelte, with the `esrap` 2.3 or newer that npm installs for them today, leave the question mark in the output,
+  and the app's build stopped at `Expected ',', got '?'`. An app whose lockfile holds an older `esrap` was not
+  affected. The three parameters are written `event: MouseEvent | undefined = undefined`; the published types are
+  the same. `tests/optional-parameters.test.ts` reads every component and fails on an optional parameter of a
+  function or a snippet.
+- **Select and SidebarShell render on the server on Svelte 5.43.8 to 5.51.** Both read a `$derived` that was
+  declared further down, and on the server those versions work a derived out where it is declared: the page
+  answered 500 with "Cannot access 'isEmpty' before initialization" (`asDrawer` for SidebarShell). Svelte 5.52 and
+  later were not affected. A test now reads every component for a derived that reads a later declaration.
+- **Select with `bind:value` and nothing chosen hydrates under `@sveltejs/vite-plugin-svelte` 3**, the version
+  SvelteKit 2.0 to 2.4 require. With `vitePreprocess()` there, the page threw `props_invalid_value` while it
+  hydrated and nothing on it answered. The prop was declared `$bindable(undefined)`; it is `$bindable()`.
+- **SortableList** (`docs/GAPS.md` G33): the second half of a double tap on a move button no longer undoes the move.
+  Holding Enter on a move button stops at the end of the list; it used to turn and move the row back. A list or a row
+  that is disabled in the middle of a drag cancels the drag. A drag begun while rows are still sliding lands where it
+  is dropped.
+- **Toaster:** in a stack that scrolls, the newest toast stays in view when its words arrive while it is still moving
+  into place. It could stay partly out of view.
+- **Dropdown** (`docs/GAPS.md` G57): with rows that share one `openId`, removing the open row and opening another in the
+  same update leaves the other open. Read `openId` directly in the binding, not through a `$derived` of the row.
+- **RadioGroup:** when the chosen option is disabled, Tab reaches the first option that can be chosen. Before, it skipped
+  the group.
+- **TopNavbar:** in a right-to-left page the space between the brand, the links and the actions is on the right sides.
+  The brand and the first link touched before.
+- **Toaster:** on a phone, the space beside the text shrinks as the text is enlarged, so long words have more room.
+- **Checkbox, Radio and RadioGroup:** the marks no longer show over a sticky bar with a low `z-index`.
+- **ConfirmDialog** (`docs/GAPS.md` G58): the two buttons stack when they do not fit side by side.
+- **ListItem** (`docs/GAPS.md` G49): the focus ring of a `flush` row is drawn over a picture first in the row.
+- **PhotoGrid** (`docs/GAPS.md` G59): the word on a `marked` tile grows with the text only as far as the tile allows, so
+  it is not cut to its first letter.
+- **Combobox:** search results that arrive after the list was closed, with Escape for one, no longer open it again.
+- **Select** (`docs/GAPS.md` G62): an option with the value `""`, such as "None", is a choice like the others and
+  replaces the placeholder, in every `presentation`. Choosing it in the native list now gives the app `""`, where it
+  gave `undefined`. What a `required` Select refuses is as before, and it keeps its placeholder.
+- **MapView: the opening view and `fit()` count the lines** (`docs/GAPS.md` G67), not only the markers. With lines
+  alone the map opened on the whole world. Lines on both sides of the date line are shown the short way. A later
+  change of the lines does not move the map; the first lines of an empty map are fitted, unless it has been moved.
+- **MapView: a move made before the first fit stays**, such as a `jumpTo` in `onready` or a turn of the wheel while the
+  map loads. The fit to the markers took it back.
+- **ListItem** (`docs/GAPS.md` G69): its type takes the `id`, `data-*`, `aria-*` and other attributes the row passes on.
+  `class` is left out: it would replace the row's own.
+- **Chip:** a shadow of your own on a selected chip is drawn. The rule for `--chip-selected-border-width` won over it.
+- **Slider:** in Safari, in a right-to-left page, the Left arrow raises the value, as the thumb moves. The number of
+  `showValue` still follows the thumb there after the form was reset.
+- **RadioGroup, SegmentedControl, ChipGroup, Chip and Radio:** in Safari, Tab reaches the group when the chosen option
+  is disabled. It skipped the group. While it is disabled, the input of that option has no `name` there: read the choice
+  from the component, not with `[name=x]:checked` or `form.elements`. What a form submits is the same.
+- **SegmentedControl, ChipGroup, Chip and Radio:** when the option that has or had focus is disabled, Tab still reaches
+  the others. In Chrome it skipped the group.
+- **RadioGroup and SegmentedControl:** this also holds for an option that is disabled in place
+  (`options[1].disabled = true`).
+- **StickyActionBar:** in Safari, a short field the page scrolls to is moved clear of the bar, not only the line of the
+  caret. A tall field, one in a fixed panel and one in a scrolling box of its own stay where they are. The page no longer
+  stands still there while a tab bar under it slides.
+- **Text and Heading:** in Safari, `fit` and the `title` of cut text follow a font that arrives late.
+- **Toaster:** in Safari, a wheel scrolls a stack taller than the screen, in small steps too. The newest toast stays in
+  view when its words arrive.
+- **Toaster:** in a stack that is scrolled back, closing an older toast leaves the one being read where it is, in
+  every browser. In Chrome it moved by the height of the closed one.
+- **Toaster:** at 375px with the text at 200%, the button is under the message, so no word is broken.
+- **Modal, BottomSheet, Drawer and SlideUp:** in Firefox, Tab gets past a body that scrolls. Firefox stops at such a
+  box, and from there focus went back to the first control: the fields and the toasts were out of the keyboard's reach.
+- **MultiSelect:** in Firefox, the browser's message about a required field goes once something is chosen. It stayed
+  over the page and took the presses on what was under it, the submit button's too.
+- **MonthField and Calendar:** in Firefox, month names in enlarged text are not drawn over each other, and the arrow
+  keys show where focus is after a press with the mouse.
+- **FloatingActionButton and StickyActionBar:** in Firefox, a short control that Tab reaches in the page is moved clear
+  of the button or the bar, not left half under it.
+- **Toaster:** in Firefox, a wheel scrolls a stack taller than the screen.
+- **Modal and SlideUp:** a long text with no control in it can be scrolled with the keyboard. The text of a Modal, and
+  of a SlideUp with a `footer`, is a Tab stop while it does not fit, as in BottomSheet and Drawer. In a Modal without
+  a footer the keyboard could not scroll it in any browser.
+- **Modal, SlideUp, BottomSheet and Drawer:** content that grows after opening, such as a picture that arrives late,
+  is noticed too. A box of the app's own that scrolls after the last control is reached with Tab in Chrome and
+  Firefox.
+- **Modal, Drawer, SlideUp, BottomSheet and PhotoViewer:** Tab no longer leaves the overlay when its last controls are
+  in a `<fieldset disabled>`, in a part that is `inert` or hidden, or are native radios of one group. A control after a
+  closed Collapsible, and a `contenteditable` text, are reached. Before, Tab went from the Collapsible to the start.
+
+### Added
+
+- **`returnFocus` on every overlay that gives focus back (`docs/GAPS.md` G6).** Modal, Drawer, SlideUp, BottomSheet,
+  PhotoViewer, ConfirmDialog and Dropdown returned focus to what opened them, which is wrong when the dialog
+  removed that row or added one that should have focus next; apps worked around it with a timeout and `focus()`.
+  `returnFocus` takes an element, a CSS selector, a function returning either (called as the overlay closes, once
+  the page has been updated, so a row that was just added is found), or `false` to leave focus alone. A target
+  that is missing (also `null`, a selector that matches nothing, or a function that returns nothing), detached,
+  disabled, hidden or inert falls back to the opener, then to the element that now has
+  the opener's id, then to the nearest ancestor of the opener that can hold focus, then to the modal overlay still
+  open on top; with every step gone focus is on `<body>`, never on a removed node. Closing a dialog opened from a
+  dialog always lands inside the outer one, whatever the target. Without the prop, or with `returnFocus={undefined}`, nothing
+  changes: focus goes back to the opener and the chain is not walked. The type is
+  `ReturnFocusTarget`; the chain is in docs/KEYBOARD_NAVIGATION.md § Where focus goes on close.
+- **Modal `presentation="auto" | "dialog" | "sheet"` (`docs/GAPS.md` G11).** A short form that is a sheet on a
+  phone and a dialog on a desktop needed both components and a width check in script. `auto` shows the Modal in a
+  BottomSheet on a touch screen narrower than 640px, the rule Select and Dropdown use, and as the dialog everywhere
+  else; `dialog` is the default and changes nothing. The sheet is as tall as its content (`fullScreen` makes it
+  full height) and brings BottomSheet's grip, swipe down to close when `dismissible`, safe areas, keyboard
+  handling and reduced motion. The title, `titleContent`, description, footer, role, name, `initialFocus`,
+  `returnFocus`, `portal`, `open` and `onclose` are the Modal's own; `onclose` may now report `swipe`, and `size`
+  does nothing in a sheet. It is decided each time the modal opens and kept while it is open, so a resize across the
+  breakpoint neither swaps it, closes it nor moves focus. On the server `auto` is the dialog; a modal that is open
+  in the server's markup hydrates as that dialog, with no mismatch and no swap, and is a sheet the next time it
+  opens. One mounted open in the browser is looked up at once and is the sheet from its first render, so its content
+  is mounted once, also when the page has a dialog of its own (a cookie banner with `role="dialog"`, a
+  ColorPicker panel) and when two such modals mount in one update. The dialog panel of a Modal carries
+  `data-zabi-modal` in the browser and in the server's markup (an internal marker, not one of the documented
+  data attributes, and it may change): that, and not every `role="dialog"` in the page, is
+  what tells server markup from a mount in the browser. `ModalPresentation` and `ModalCloseReason` are
+  exported.
+- **BottomSheet `titleContent` and `showClose`**, which the sheet presentation of Modal needs: markup of your own in
+  place of the title text, and a sheet without the close button. With an empty `title` and no `titleContent` the
+  sheet has no heading and no `aria-labelledby`; name it with `aria-label`.
+- **Dropdown `onclose({ reason })`.** Dropdown closed itself on Escape, on a press outside and when Tab left the
+  list, and had no way to say so: with a one-way `open={value}` the parent never learnt it. `reason` is `"escape"`,
+  `"outside"`, `"tab"`, or in a sheet `"backdrop"`, `"close-button"` or `"swipe"` (`DropdownCloseReason`). It is not
+  called when the app sets `open` itself, which is what the handler of an item does: the menu does not close itself
+  when an item is chosen. `DropdownPresentation` is exported too.
+- **SlideUp `onclose({ reason })`** (`SlideUpCloseReason`), in place of the removed `onclick`: see Breaking.
+- **SlideUp `portal`**, `true` by default, as on every other modal overlay: the sheet is rendered in
+  `document.body`, and `portal={false}` renders it where it is written. The server renders an open sheet in place.
+  See Breaking for what an app that depends on the old place has to check.
+- **`open` in the `trigger` snippet of SidebarShell and SidebarNavigation.** The snippet gets
+  `{ open, isOpen, toggle, props }`: `open` is the name the prop has and the one the docs now show; `isOpen` is the
+  same value, stays, and is not deprecated.
+- **`onkeydown` on Modal and SlideUp takes a `KeyboardEvent`**, as on Drawer and BottomSheet. A handler typed for
+  an `Event` still fits.
+- **MonthField: a month and a year, without a day (G13).** A new component beside DateField and TimeField, for when
+  a card expires or which month a report covers; an app no longer needs a Select with an option a month. `value`
+  is `YYYY-MM` (bindable, `""` while empty), as `<input type="month">` writes it. The field shows the month in
+  words ("October 2026") and opens a BottomSheet, at every width, with the twelve months of a year in four rows of
+  three, each with its whole name (the name that is read out is that name and the year, so it holds the words on
+  the button), a button to the year before and after, and Clear unless it is `required`. It takes `min` and `max` (months
+  outside say "unavailable", years outside cannot be reached), `required`, `error`, `hint`, `disabled`, `readonly`,
+  `name`, `size`, `placeholder`, `format`, `openAt`, `onpick`, `hideLabel` and `strings`, as DateField does.
+  `locale` sets the language of the month names, which come from `Intl.DateTimeFormat`; left out, it is the
+  page's (`<html lang>`), then the browser's. The names in the grid carry that language as `lang`. The field and
+  the grid use the Gregorian calendar, whatever calendar the locale has by default, because the value is a
+  Gregorian `YYYY-MM`: with `locale="fa"` the field reads a Gregorian month and year, and with `locale="th"` the
+  year is 2026, not the Buddhist 2569. A `format` that names a `calendar` is followed. A `value` that is not a
+  `YYYY-MM` month is an empty field with no Clear, a `min` or `max` given as a day that does not exist
+  (`2026-02-31`) is not a bound, and a dev build warns when `min` is after `max`. The sheet has one height, so its
+  grip is not a Tab stop. A `readonly` field says `aria-readonly` and has no pointer cursor or hover fill. It is a component of its own and not a prop of DateField because
+  DateField's value is a day (`YYYY-MM-DD`) and, without a `locale`, DateField is the browser's native input:
+  a native month input has no picker in Firefox or in Safari on a desktop, so MonthField opens the library's
+  picker in every browser, with or without a `locale`. A native `<input type="month">` is still the form control:
+  it holds and submits the value, takes `required`, `min` and `max`, and is what shows on the server and without
+  scripts (with a `pattern` for the browsers that draw it as a text field). In the grid the arrows move by a month
+  and by a row and run on into the next year, Home and End go to the ends of the row (with Ctrl: January and
+  December), Page Up and Page Down move a year (ten with Shift), Enter or Space chooses
+  (`docs/KEYBOARD_NAVIGATION.md` § MonthField). Also new: `formatMonth("2026-10", "sv")` ("oktober 2026") beside
+  `formatDate` and `formatTime`, the `MonthFieldStrings` type with `MONTH_FIELD_STRINGS`, `MonthFieldProps`, and
+  the `monthField` entry of `ZabiStringsProvider`.
+- **Stepper: a vertical layout, and steps that are links (G15).** `orientation="vertical"` puts the steps under each
+  other, each with its description under its label and a line down to the next step, solid up to the current step
+  and dashed after it. It is the full drawing at every width, down to a 320px screen, so `layout` is not read; right
+  to left mirrors it. A step may have an `href` (`{ label, description, href }`): it is then a link while it is
+  completed or current, with `aria-current="step"` on the current step's link, and plain text while it is upcoming,
+  so nothing can be skipped. A link only goes to its address: it does not change `current` or call `onstepchange`,
+  and it works without scripts. Its label is underlined, also at rest, so it can be told from a step that is text
+  without a pointer. It is a 44px target on a touch screen, as a step that is a button. With
+  `interactive` as well, a completed step with an `href` is the link. The landmark, the one `<ol>` and what each step
+  is read as are unchanged, and a Stepper given neither renders exactly the markup it did
+  (`tests/stepper-unchanged-markup-ssr.test.ts`). New type: `StepperOrientation`.
+- **Textarea `size`: `sm`, `md` (default) and `lg`, as on Input (G12).** `sm` and `md` have Input's 12px at the
+  sides and 14px text, `lg` 16px of each; the padding above and below is 4, 8 and 12px, so a one-row field is 34,
+  42 and 50px tall beside an Input of 32, 40 and 48px. The height still comes from `rows` or `autogrow`, whose
+  limits count the padding of the size. `sm` and `md` are at least 44px tall on a touch screen, with `autogrow`
+  too, and below the `sm` breakpoint the text is 16px at every size, both as on Input. The `size` 9 had did nothing; see Breaking for what an app
+  that passed one will notice.
+- **`zabi-codemod`**, a second bin next to `zabi-theme`. `npx -p zabi-components@10 zabi-codemod v10 src` rewrites every rename in the
+  tables above in the `.svelte`, `.ts`, `.js`, `.mts` and `.mjs` files under `src`: on a tag (`isOpen={…}`, `{isOpen}`,
+  `bind:isOpen`), and in a props object passed to `mount`, `hydrate` or `render`, typed as the component's props, or
+  given as `args` in a Storybook file. It touches a component only when it can follow the name to an import from
+  `zabi-components` (also aliased, as a namespace, or from `/atoms`, `/molecules`, `/organisms`), so a same-named
+  prop on another component or on an element stays. It reports and does not rewrite: the `onclick` of Modal and SlideUp, the seven sign-out and theme props of SidebarFooter and SidebarNavigation, the members of `zabi-components/types` that were never props, a tag with both the old and the new name,
+  and, as lines to look at that do not hold `--check`, every spread on a component with a renamed prop or on a
+  Textarea (the line names what the spread may carry) and every `size` on a Textarea. `--dry` prints the lines before and after; `--check` changes
+  nothing and exits 1 while a rewrite or a change by hand is pending. It parses with `svelte/compiler`, which the app
+  has, and adds no dependency.
+- **Documentation for coding agents, inside the package.** `dist/docs/` holds Markdown for the version that is
+  installed, so an agent working in an app reads it from `node_modules/zabi-components/dist/docs/`: `AGENTS.md`
+  (where things are, and the library's rules: `class`, `open`, lowercase callbacks, role tokens, texts through the
+  provider), `index.md` (every component, one line each, with its file), `components/{Name}.md` (one per exported
+  component: import line, every prop with type, default and whether it is bindable, snippets,
+  callbacks, examples, keyboard notes, related components) and `guides/` (getting started, theming, texts and other
+  languages, overlays, forms, form validation), and `AGENTS.md` links to `docs/MIGRATING-10.md`. It is generated by `npm run
+  build:lib` from the docs catalogue, which the tests hold to the component source, and from the source itself:
+  `bindable`, defaults, and the props the catalogue does not describe are read from each component's `Props`.
+  `README.md` § For coding agents has the line to put in a project's own instructions file.
+- **`zabi-components/catalog.json`**: the same component data as one JSON file (`dist/docs/catalog.json`), for
+  tools. Its shape is in `dist/docs/AGENTS.md`.
+- **`zabi-mcp`**, a Model Context Protocol server in the package, for coding agents that read tools and not files:
+  `npx -y -p zabi-components zabi-mcp`. It speaks MCP over stdin and stdout and answers from `dist/docs` of the
+  `zabi-components` installed in the project it is started in (the nearest `node_modules/zabi-components` at or
+  above the working directory, up to the root of the git checkout, or outside one the first folder that has a
+  `package.json`), or of the version it is part of
+  when there is none; its instructions and the title of its `serverInfo` say which version that is, and
+  `zabi-mcp --help` says which it serves from the folder it is run in. It has five tools: `get_rules` (`AGENTS.md`), `list_components`
+  (optional `query` and
+  `layer`), `get_component` (`name`; an unknown name is answered with the closest ones), `get_guide` (`name`, or
+  the list of guides without one) and `search_docs` (`query`, optional `limit`). The Markdown files are also MCP
+  resources under `zabi-components://docs/`. It serves clients of the protocol revisions 2024-11-05 to 2025-11-25
+  (the `initialize` handshake) and 2026-07-28 (no handshake, `server/discover`). It opens no network connection,
+  writes no file and adds no dependency. `--docs <dir>` serves another docs folder, whatever is installed; a name
+  or a query is at most 200 characters. Exit codes are 0 (the client
+  closed stdin), 1 (the docs folder cannot be read) and 2 (bad usage). `zabi-mcp` is its only name: the package has
+  no bin called `zabi-components`. `README.md` § For coding agents has the entries for Claude Code, Cursor and VS
+  Code, written from their documentation and not run in those clients.
+- **`llms.txt` on the docs site**, in the llmstxt.org format: `/llms.txt` lists the guides and every component,
+  `/llms-full.txt` is all of it in one file, and each component page has a Markdown twin at
+  `/components/{Name}.md` (the guides are at `/docs/{guide}.md`). They are the package's files with links as full
+  addresses, prerendered with the site, and each component page names its twin in a `<link rel="alternate">`.
+- **A skill for coding agents, in the repository.** `skills/zabi-components/SKILL.md` tells an agent working in an
+  app to read `dist/docs/AGENTS.md` and the component's file from `node_modules` before it writes UI with the
+  library, repeats the rules most often broken, and gives the codemod command for an upgrade. It holds no prop
+  tables: those are in the package, for the version that is installed. Install it with
+  `npx skills add sabnor/zabi-components`, or in Claude Code with `/plugin marketplace add sabnor/zabi-components`
+  and `/plugin install zabi-components@zabi-components` (`.claude-plugin/`). It is not in the npm package.
+  `README.md` § For coding agents has the commands.
+- **A Svelte CLI add-on: `npx sv add zabi-components-sv`.** In a project made with `sv`, it does the set-up of the
+  getting-started guide: adds `zabi-components` and `@lucide/svelte` to the dependencies and imports
+  `zabi-components/theme-only` and `zabi-components/theme-dark-only` after Tailwind in the global stylesheet. A
+  project without Tailwind gets the CLI's own `tailwindcss` add-on first; one that has it keeps its stylesheet. It
+  stops without a change on Tailwind CSS v3, or where `zabi-components/css` is already imported. It is a package of
+  its own, `zabi-components-sv`, from `sv-add/` in the repository, and is not in this package.
+- **ListItem `actions`** (G7): a snippet drawn beside the row's link or button, for a switch, a menu or a second
+  button. With `actions`, the row is a `<div data-list-row>` holding the row's own `<a>`, `<button>` or `<div>` and
+  then `<span data-list-row-actions>`; the selected style and `data-selected` are on the outer box. Without
+  `actions` the markup is what it was. `trailing` is still drawn inside the row's control, so it is for text, a
+  badge or an icon and not for controls. The List page has an example of a row that opens with actions beside it.
+- **Progress** warns in development when it has no `label`, `aria-label` or `aria-labelledby`: a progressbar
+  without a name is announced as a bare percentage.
+- **Accessibility results page** on the docs site (`/accessibility`): the axe result for every component that
+  has a page of its own, which components have a keyboard test, and what nobody has tested (screen readers,
+  real phones, browsers other than Chromium). MapView and ListItem have no page and are not scanned; the page names
+  them, and ListItem is scanned inside the List examples. It is generated from the files the tests write. The scan
+  is a browser test that is run by hand before a release; it is not part of the command that publishes the
+  package.
+- **CheckboxGroup** (gap G16): a list of checkboxes with a legend, the sibling of RadioGroup, in place of a
+  `<fieldset>` of the app's own. `options` has RadioGroup's shape (`value`, `label`, `disabled`, `description`,
+  `descriptionSpoken`), and each one is drawn by Checkbox, with its 44px target on a coarse pointer. `bind:value`
+  is an array of the ticked options' values in the order they were ticked; `bind:value={undefined}` is taken and
+  becomes `[]`, or `defaultValue`. With a `name` it submits as native checkboxes that share a name do: one field
+  for each ticked option. `legend` (or `label`) names it, or `aria-label` when no legend is shown. `hint` and
+  `error` are the text the other fields have: the fieldset is described by both (`aria-describedby`), the error is
+  an alert, every box has `aria-invalid="true"` and the fieldset `data-invalid="true"`. `required` means at least
+  one ticked, and `min` that many; the legend then has the asterisk of a required Input. A fieldset's role,
+  `group`, takes no `aria-required`, so the boxes say it:
+  while too few are ticked, each box that can still be ticked is `required` when the group has a `name` (the form
+  around it does not submit) and has `aria-required="true"` when it has none; with enough ticked, none is. The
+  native `required` is set in the browser, once the component has mounted: in the server's markup the boxes have
+  `aria-required` only, because native `required` on every box would make a form without scripts refuse to submit
+  until all of them were ticked. So without scripts the browser does not hold the form back, and the server has to
+  check the count, as it has to in any case. `max`
+  disables the boxes that are not ticked once that many are, and a sentence under the hint then says why: "You can
+  choose up to 3." It is in the description of the group and is shown only while the limit holds a box back. The
+  sentence is `strings.maxHint`, a function of the limit (`CheckboxGroupStrings`, with the defaults in
+  `CHECKBOX_GROUP_STRINGS`), and the `checkboxGroup` entry of `ZabiStringsProvider`. `disabled` disables all of
+  them. `onchange({ value })` is called when a person changes the value. Every box is a Tab stop and Space ticks
+  it; there are no arrow keys. Two options with the same `value` are drawn, and a dev build warns: they would tick
+  together. The types `CheckboxGroupOption` and `CheckboxGroupChangeDetail` are exported, and so are RadioGroup's
+  `RadioGroupOption` and `RadioGroupOptionState`. It adds no token.
+- **QrCode** (`docs/GAPS.md` G23): draws a QR code as an SVG, with the four-module margin a scanner needs, black on
+  white in every theme, in forced colours and in print. `value` is what it holds and `label` its accessible name;
+  `errorCorrection` is `L`, `M` (the default), `Q` or `H`, and `size` is `sm`, `md` or `lg`. The code is made in the
+  package, on the server too, and adds no dependency. An empty `value`, or one longer than a QR code can hold, draws
+  nothing and warns in a dev build. Give the address as text or a link beside it as well.
+- **CopyButton** (`docs/GAPS.md` G24): a button that copies a text to the clipboard and says how it went, on the
+  button and in a status region: "Copied" for two seconds, "Could not copy" for five. Props `value`, `copyLabel`,
+  `copiedLabel`, `failedLabel`, `showLabel`, `variant` and `size`; its words are the `copyButton` strings on
+  ZabiStringsProvider (`CopyButtonTexts`). CodeBlock uses it, so a refused copy is now said there too, in
+  `failedLabel` ("Could not copy the code", or `codeBlock.failedLabel`); it was only logged to the console. A
+  `CodeBlockTexts` object typed in full needs the new key.
+- **SortableList: a move can be refused** (`docs/GAPS.md` G19). `onreorder` refuses it by returning `false`, or a
+  promise that resolves to `false` or rejects: the previous order comes back and the new string `refused` is
+  announced ("Alpha, move not saved, now at position 1 of 4"). While a promise is pending the row is busy, no other
+  move starts and "moved" is not announced yet. The row state has `busy`, `held` (true on every row while any move
+  waits, for the `unavailable` of a button of your own) and `moveTo(index)` for such a button, as in "Move to first".
+  A refused move gives focus back to the button that was pressed. A `SortableListStrings` object typed in full needs the new key.
+- **BottomSheet, Modal, SlideUp and Drawer: `onbeforeclose`** (`docs/GAPS.md` G26) can stop a close, so that a form
+  is not lost before the app has asked. Return `false`, or a promise that gives `false`, and it stays open; focus stays
+  where it was and a swipe springs back. While a promise is pending, further requests to close are ignored. It is not
+  asked when the app sets `open` to `false` itself.
+- **`createBackToClose`** (`docs/GAPS.md` G27): the browser's Back closes an overlay instead of leaving the page. Hand
+  in your router's `pushState`; `onback` is called when Back closed it. Back cannot be refused, so `onbeforeclose` is
+  not asked. Wait for `close()` before you refresh data or navigate. The guide on overlays has the order and the limits.
+- **BottomSheet, and Modal as a sheet: `swipeToClose={false}`** (`docs/GAPS.md` G30) turns off only the swipe down.
+  Escape, the backdrop, the close button and dragging between `snapPoints` stay.
+- **ConfirmDialog: `confirmVariant`** (`docs/GAPS.md` G40) sets the look of the confirm button, for a question where
+  staying is the prominent choice.
+- **StickyActionBar: `aboveTabBar`** (`docs/GAPS.md` G28) stands on a BottomTabBar that is fixed without an AppShell,
+  and follows it when it hides or appears.
+- **BottomTabBar: `--zabi-tabbar-pill-radius` and `--zabi-tabbar-radius`** (`docs/GAPS.md` G29) set the corners of the
+  active pill and of the tab. Without them nothing changes.
+- **AppBar: `backText`** (`docs/GAPS.md` G31) shows words beside the back arrow, such as the page it leads to. The
+  control's name starts with them.
+- **List and ListItem: `flush`** (`docs/GAPS.md` G32) lines the rows and the dividers up with the text of the page.
+- **Heading and Text: `fit`** (`docs/GAPS.md` G22) steps the text down until it is on one line, for a name that should
+  not wrap or be cut. It follows the container's width, new text and late fonts, and never makes the text larger. It
+  goes no lower than 0.75rem; a text that does not fit there wraps. With `flex` or `grid`
+  on the element itself it may not grow back when its parent does; put the icon beside it instead. The line height
+  shrinks with the text, a fixed one too, so center the text in its parent where the room is taller. A custom
+  property that changes on something inside the text is not measured, so an animation can set one in every frame.
+- **Button and IconButton: `unavailable`** (`docs/GAPS.md` G20), for a button that cannot be used for a moment. It
+  looks as `disabled` does and a press does nothing (no `onclick`, no submit, no link followed), and it keeps focus
+  and its Tab stop, so a tooltip or a description on it can say why. `disabled` and `loading` win over it.
+- **Alert `live="always"`** (`docs/GAPS.md` G21) keeps its live region in the page while `open` is `false`, empty and
+  out of the flow, so the words are put into a region that was already there. The region is an element around the
+  alert, and takes the `role`, `aria-live` and name given to the component; `class` stays on the alert. `true` and `false` are as before.
+- **StickyActionBar `shortScreen="scroll"`** (`docs/GAPS.md` G25) lets the bar go on a screen that is wider than it is
+  tall and at most 30rem tall, such as a phone held sideways: it stays at the end of the form and scrolls with it.
+  The default, `stick`, is as before.
+- **CommandPalette**: a dialog with a search field over a grouped list of commands, opened by the app
+  (`bind:open`) and, when `shortcut` is set, by a key (`shortcut="mod+k"`: Command K on an Apple device, Control K
+  elsewhere). It has no shortcut by default, so it takes no key from a page that did not ask for one; a shortcut
+  without Control, Command or Alt is left alone while focus is in a text field, and it is removed with the prop or
+  the component. `items` are `{ id, label, group?, keywords?, hint?, icon?, href?, disabled?, onselect? }`: commands
+  without a group are listed first, then each group under its label, and a command with an `href` is a real link.
+  Typing narrows the list with `filter`. The default looks for the text as a part
+  of the label or of a keyword, case and accents ignored, and a minor release may make it match more. For commands the app loads, bind `query`, set `loading`
+  and pass `filter={() => true}`. While `loading` is set no command is the active one: what is listed is the
+  answer to an earlier text, so Enter and the arrow keys do nothing and the field has no
+  `aria-activedescendant`; a press on a command still runs it, and when `loading` is cleared the first command
+  that can be run is the active one. The label of a command has the room its `hint` leaves and wraps; the `hint`
+  is plain text, has at most two fifths of the row and wraps too, so a long one does not make the list scroll
+  sideways. The field is a `role="combobox"` that keeps focus, the list a `role="listbox"`
+  with a `role="group"` per group, and the active command is named by `aria-activedescendant`: Arrow Up and Down
+  (wrapping, passing a disabled command), Home and End, Enter to run. Escape clears the text first and closes the
+  palette second. Running a command calls its own `onselect`, then the palette's `onselect({ item })`, and closes;
+  `onclose({ reason })` reports the other ways out, Modal's reasons and `shortcut`. `query` is cleared when it
+  closes. It is drawn by Modal with `presentation="auto"`, so it is a sheet on a touch screen narrower than 640px,
+  and the overlay, focus trap, scroll lock, `portal` and `returnFocus` are the Modal's. The list has one height
+  whatever it holds, so the field does not move as the list is narrowed; while an on-screen keyboard leaves less
+  than that, the list has what is left (two rows at least), so the sheet does not scroll around it. With forced
+  colours the active command is `Highlight` with `HighlightText` and says `forced-color-adjust: none`, and a
+  disabled one is `GrayText`. The count of commands
+  listed, the loading state and the empty state are read out in a polite live region. Its words are
+  `CommandPaletteStrings` (`strings`, or `commandPalette` on ZabiStringsProvider); the close button says the common
+  word `close`. `empty` and `loading` are plain texts, as the no-matches texts of MultiSelect and Combobox are;
+  `results(count)` is the one that is given a number. Other attributes, `lang` among them, land on the dialog
+  panel, which is drawn in `document.body`. Exported with it: `DEFAULT_COMMAND_PALETTE_STRINGS` and the types
+  `CommandPaletteItem`, `CommandPaletteIcon`, `CommandPaletteSelectDetail`, `CommandPaletteCloseReason` and
+  `CommandPaletteStrings`. The keys are in docs/KEYBOARD_NAVIGATION.md § CommandPalette. It adds no token and no
+  documented data attribute.
+- **An app can leave out the classes of the components it does not use** (G8). `theme-only` makes Tailwind scan
+  the whole package, so a page with Heading and Text shipped the classes of every component: 293.7 kB of CSS,
+  34.9 kB gzipped. New `exports` paths, all additions:
+  - `zabi-components/theme-core` (`dist/zabi-components-theme-core.css`): `theme-only` without the `@source` line
+    and without the `.zabi-theme-scope` rules.
+  - `zabi-components/theme-dark-core` (`dist/zabi-components-theme-dark-core.css`): `theme-dark-only` without the
+    `.zabi-theme-scope` rules.
+  - `zabi-components/theme-scope` (`dist/zabi-components-theme-scope.css`): those rules, light and dark, for an
+    app that has a themed subtree.
+  - `zabi-components/source/*` (`dist/source/*.css`): one file for each exported component (`source/Button`), each layer
+    (`source/atoms`, `source/molecules`, `source/organisms`) and `source/variant-utils`. A file holds `@source`
+    lines for the component's file and every file it imports, and no CSS rule. A file the components only use
+    between themselves (FieldMessages, MonthGrid) has no file of its own: its classes come with each component
+    that draws it.
+
+  ```css
+  @import "tailwindcss";
+  @import "zabi-components/theme-core";
+  @import "zabi-components/theme-dark-core";
+  @import "zabi-components/source/Heading";
+  @import "zabi-components/source/Text";
+  ```
+
+  That page is 100.8 kB, 14.0 kB gzipped; with 10 components 149.0 kB, 21.4 kB gzipped. An app without Tailwind
+  builds the same file once with Tailwind's command line and loads it in place of `zabi-components/css`
+  (378.1 kB, 42.7 kB gzipped). The app lists every component it imports: one with no source line is drawn without
+  its classes. Tailwind declares a token on `:root` only when something uses it, so with these imports more
+  tokens are left out than with `theme-only`; `@import "zabi-components/theme-core" theme(static);` declares them
+  all. Not split: the hand-written class rules (about 46 kB, 6 kB gzipped) are in `theme-core` whole. No token is
+  added, renamed or removed, no mapping changes, and `theme`, `theme-only`, `theme-dark`, `theme-dark-only`,
+  `colors` and `css` are byte for byte what they were: nothing to migrate.
+  See [docs/theme-imports.md](./docs/theme-imports.md#only-the-components-you-use).
+- **G4, `LineChart`: a reference line, a dashed series and a text on a point**
+  ([#7](https://github.com/sabnor/zabi-components/issues/7)). `references={[{ value, label }]}` draws level lines
+  for a floor or a target, thin and short-dashed, with the label and the value at the end of the line; the y axis
+  grows to hold them, and one that a given `yMin` or `yMax` leaves off the axis is not drawn. `dashed: true` on a
+  series draws that line dashed in the plot and in the key, so a second scenario is told from the first without
+  colour. `annotations={[{ series, index, label }]}` rings a point and writes a text over it, moved inwards at the
+  sides of the plot so it is not cut, and put under its point when over it would cover the text of the point
+  before. The drawing is hidden from assistive technology, so all of it is said
+  outside it: each reference as a sentence next to the data table ("Floor: 50,000"), each text in a column of the
+  table on the row of its point, under `noteTitle` (the new common word `chartNote`, "Note"). New exported types:
+  `ChartReference`, `ChartAnnotation`. A chart that gives none of these is drawn as it was: every element,
+  attribute and text node, on the server and in the browser (`tests/charts-unchanged*.test.ts`).
+- **G5, `BarChart`: lying bars, a baseline to diverge from and a second value per bar.**
+  `orientation="horizontal"` lays the bars in rows, each under its own label, so a long label has the width of the
+  chart; the drawing is as tall as its rows unless a `height` is given. `baseline={{ value, label }}` is the value
+  the bars start at instead of zero: a bar goes one way for more and the other for less, in either orientation,
+  and the axis grows to hold a baseline outside the data. `compare` on a datum is a second value (a budget, a
+  target, last period), drawn as a mark across the bar, with a key that says what the mark is. The baseline is a
+  sentence next to the data table and the second value a column of it, under `compareTitle` (the new common word
+  `chartCompare`, "Comparison"). Lying bars follow the reading direction: under `dir="rtl"` a higher value is
+  further left and the labels start at the right; each text keeps its own direction, so a number stays "112 %"
+  and a Latin label is cut at its end. A label too long for its row goes onto a second line before it is cut, and
+  the row is a line taller; the whole text is in the table. A bar's number is drawn clear of the mark, and a mark
+  at the very end of the axis is drawn whole. A `yMax` below the baseline is raised to it, so the axis always
+  holds the line the bars start at. A chart that gives none of these is drawn as it was.
+- **`error` takes a list of messages**, on every field: `error={$errors.email}` where it was
+  `error={$errors.email?.[0]}`. A validation library gives each field every rule that failed; a field shows one
+  message, the first, since the rules after it often follow from it (an empty address is also not a valid one).
+  An empty list is no error, as an empty string is. `aria-invalid`, `aria-describedby` and `data-invalid` are set
+  as for a string. The type is exported as `FieldError` (`string | readonly string[]`). On: Input, Textarea,
+  Select, Combobox, MultiSelect, NumberField, CodeField, DateField, TimeField, MonthField, DateRangeField,
+  PickerField, Checkbox, Radio, Toggle, CheckboxGroup, RadioGroup, SegmentedControl, Rating, ChipGroup, FileUpload
+  and FormField.
+  A value that is neither a text nor a list (the object of a nested field, `{ _errors: [...] }`, or `true` from
+  untyped code) is no error, and a dev build says what the prop takes; in a list,
+  only the texts count. The field renders either way, in the browser and on the server.
+- **`required="mark"`**, on every field that takes `required`: the field says it is required, with
+  `aria-required="true"` and the asterisk on its label, and has no native `required` attribute. The asterisk is
+  drawn by Input, Textarea, Select, Combobox, MultiSelect, NumberField, CodeField, DateField, TimeField,
+  MonthField, DateRangeField, PickerField, CheckboxGroup, RadioGroup, FileUpload and FormField, by Rating when its
+  label is shown and by a radio ChipGroup with `showLabel`. SegmentedControl draws none: it has no label that is
+  shown. The type of the prop is exported as `FieldRequired` (`boolean | "mark"`), beside `FieldError`. The browser
+  then holds nothing and shows no message of its own, and the field shows none of its own for a missing value
+  either: the app's validation answers. `<Form novalidate>` with plain `required` already does this for a form
+  that is validated on the server; `"mark"` is for a form that cannot be `novalidate`, such as one whose
+  Superforms `validators` run in the browser, which a `novalidate` form skips. `required` (true) is unchanged. A
+  FileUpload says it in the name of its input, since a file input takes no `aria-required`. It is a value of the
+  existing prop and not a prop of its own, so no pair of props can disagree. FormField hands its control
+  `aria-required="true"` in place of `required`.
+- **`focusFirstInvalid(root)`**, exported from `zabi-components`: moves focus to the first field inside `root`
+  that shows an error, in document order, scrolls it to the middle of its scrolling box (at once where less
+  motion is asked for, also on a page whose own CSS says `scroll-behavior: smooth`) and returns whether a field
+  took focus. The field shows its focus ring also after a submit pressed with a mouse or a finger, when a browser
+  shows none on a control that is not a text field (a Select, a date field, a tick box, a segment, a star, a
+  chip, a FileUpload): focus is given with `focusVisible: true`, and where the browser does not take that the
+  control has `data-zabi-focus-visible` until focus leaves it, for which the library's CSS draws an outline on
+  the control or on the `<label>` around it (one rule, in `zabi-components.css` and in the `theme`, `theme-only`
+  and `theme-core` files). Call it after a failed submit, after `tick()`. It
+  finds a control with `aria-invalid="true"` or `data-invalid="true"`, and for a group that is marked on the
+  element around its controls (RadioGroup, SegmentedControl, Rating, CheckboxGroup, ChipGroup) the chosen radio
+  or else the first control that can take focus. A disabled field and one that is not shown are passed over.
+  Form does not call it: Form sees the submit, not the moment the messages are in the page, which is after the
+  app's validation or the server's answer. So that every field can be found, a Radio with an `error`, a ChipGroup
+  with an `error` and a PickerField that is a link with an `error` now have `data-invalid="true"`.
+- **FileUpload `bind:files`**: the files the field holds, as a `File[]`. It follows a choice, `clear()` and a form
+  reset, and setting it to `[]` empties the field, so a page needs no `bind:this` to reset an upload. A list
+  changed in place is followed too: `files.length = 0` empties the field and `files.splice(i, 1)` takes one file
+  out of it. It is empty
+  for a FileUpload with neither `name` nor `required`, which holds no files. `onfiles` is unchanged: it is called
+  for a choice that passed and never with an empty list, since an app may call `clear()` from it.
+- **ConnectionStatus** (`docs/GAPS.md` G51), a new component: a line that says the connection is lost, and when it is
+  back. It listens to the browser, or takes the state from the app with `online`. A drop under 3 seconds is not told.
+- **Chip: `wrapLabel`** (`docs/GAPS.md` G46) shows a long label on as many lines as it needs. In a row that scrolls
+  sideways the label stays on one line. `ChipProps.size` now includes `xl`, which already worked.
+- **Chip: `progress`** (`docs/GAPS.md` G45) draws a line along the bottom edge while something loads: 0 to 1, or `true`
+  when the share is not known. The chip stays usable.
+- **`data-required-marks="none"`** (`docs/GAPS.md` G60) on `<html>`, or on a part of the page, leaves out the asterisk of
+  required fields, for apps that mark the optional ones. `required` and `aria-required` stay.
+- **Button and IconButton** (`docs/GAPS.md` G43): documented how to give a filled button an edge on a colour block.
+- **A guide to the MapLibre worker** (`docs/GAPS.md` G52), for MapView with Vite: setup, content security policy and how
+  to see that it works.
+- **`data-touch-targets="always"`** (`docs/GAPS.md` G65) on `<html>`, or on a part of the page, makes controls at least
+  44px with a mouse too, by the rules a touch screen already has. Off by default. An app's own `pointer-coarse:`
+  classes follow it; `THEMING.md` lists the limits.
+- **`announce(message)`** (`docs/GAPS.md` G38): a message for a screen reader that is not drawn, also while a dialog is
+  open. `{ assertive: true }` asks for it to be read at once. The guide on overlays says when to use it, a Toast or an
+  Alert with `live="always"`. Not yet tried with a screen reader.
+- **CopyButton: `onresult({ copied })`** (`docs/GAPS.md` G37) says whether the copying worked.
+- **Button and IconButton: `unavailableLook="delayed"`** (`docs/GAPS.md` G36) keeps the ordinary look for the first
+  second, so a short wait does not flash grey. Presses are refused from the start.
+- **SortableList: `unavailable` and `controlSize`** (`docs/GAPS.md` G34). `unavailable` holds the whole list while the
+  app saves, and focus stays. `controlSize` sets the size of the handle and the move buttons.
+- **StickyActionBar: `shortScreen={{ maxHeight: "30rem" }}`** (`docs/GAPS.md` G35) lets the bar go on any screen that
+  short, one held upright too.
+- **Heading and Text: `fit={{ keepLineHeight: true }}`** (`docs/GAPS.md` G39) keeps the line height while the text
+  shrinks on one line. The docs say how to refit after a script has added a font.
+- **Heading and Text: `fit={{ min, lines }}`** (`docs/GAPS.md` G53). `min` sets the smallest size in place of 0.75rem.
+  `lines: 2` lets the text take up to two lines, at the largest size where no word is broken.
+- **`createBackToClose`: `pickersFirst`** (`docs/GAPS.md` G50): with a picker open inside the overlay, a Select list or
+  a date sheet for one, the browser's Back closes the picker and the next Back the overlay. Off by default. A Dropdown
+  closed that way calls `onclose` with the new reason `"back"`. The guide on overlays lists the pickers and what to
+  know about the extra history entry.
+- **SegmentedControl: `wrapLabels={false}`** (`docs/GAPS.md` G56) keeps each label on one line; segments that do not
+  fit go to a row below.
+- **RadioGroup: `unavailable` on an option** (`docs/GAPS.md` G55). The arrow keys stop on it, so its reason can be read,
+  and leave the earlier choice checked.
+- **List and ListItem: `unavailable` on an item** (`docs/GAPS.md` G55) refuses a press but keeps focus and the Tab
+  stop, so the reason in its description can be read.
+- **Button:** the docs say how to get 44px with a mouse too, without larger text: `class="min-h-11"`
+  (`docs/GAPS.md` G54).
+- **`data-field-label`, `data-field-choice` and `data-field-hint`** (`docs/GAPS.md` G71) mark the label of every form
+  field that draws one (a `<legend>` too), the words beside a checkbox, a radio or a switch, and the hint. An app sets
+  their font, size, tracking and case with one CSS rule each. Nothing looks different without such a rule.
+  THEMING.md, "The look of labels and hints".
+- **`data-app-shell-scroller`** on the element inside AppShell that scrolls is now one of the documented attributes.
+  SvelteKit does not restore the scroll position of that element on Back; THEMING.md, "AppShell and the browser's
+  Back", has the code that does.
+- **ChipGroup** (`docs/GAPS.md` G68): with `layout="row"` the chosen chip comes into view when the choice changes too, by
+  a press, by `value` or by a chip's own `selected`. Only the row scrolls, and not while a person is scrolling it or has
+  a finger on it. `scrollSelectedIntoView={false}` turns it off, as on load.
+- **Button and IconButton** (`docs/GAPS.md` G70): `--color-action-tonal-border` and `--action-tonal-border-width` draw an
+  edge inside a `tonal` button. Transparent and 0px, so there is none until both are set.
+- **BottomTabBar** (`docs/GAPS.md` G72): `--zabi-tabbar-active-icon-color` colours the icon on the active pill apart from
+  its label.
+- **ChipGroup** (`docs/GAPS.md` G73): `clearable`, with `type="radio"`: a press on the chosen chip leaves none chosen.
+  The chips are then checkboxes, of which one at most is ticked. `value` is still a string or `undefined`, and
+  `required` is ignored.
+- **Button** (`docs/GAPS.md` G74): `flush`, for `text` and `ghost`: the label starts and ends where the text of the
+  column does.
+- **ListItem** (`docs/GAPS.md` G75): `labelContent` and `descriptionContent`: your own markup in place of the label and
+  the description. No links or controls in them.
+- **ZabiSizeProvider** (`docs/GAPS.md` G76), a new component: one size, `sm`, `md` or `lg`, for the controls of a whole
+  app or a part of it. A `size` on a control wins. `THEMING.md` lists the controls that follow it. ColorPicker has a
+  `size` for this.
+- **BarChart** (`docs/GAPS.md` G77): `estimated` on a datum says how much of its `value` is an estimate, and that part of
+  the bar is striped. The key, the tooltip and the table name it with `estimatedTitle` (the new common word
+  `chartEstimated`, "Estimated part").
+
+### Docs
+
+- **A guide to form validation**, `dist/docs/guides/form-validation.md` and `/docs/form-validation.md` on the site: one
+  sign-up form validated by a SvelteKit form action with `fail()`, by `sveltekit-superforms` with a Zod schema, and
+  in the browser with a Valibot schema. Each shows its messages through the fields' `error` props, moves focus to
+  the first field that has one and keeps the entered values; the first two also work without scripts. It has a
+  table of which prop carries what and the rules (validate on submit, the submit button stays enabled, the server
+  decides). Its code is the code of `examples/form-validation` in the repository, a SvelteKit 2 app whose
+  pages were also run on SvelteKit 3 (its README lists the changes that took), and a test fails when the two differ. The form uses `focusFirstInvalid`, `error` as a list and
+  `bind:files` (see Added), and its server routes cap the length of a text before matching it, take a date only
+  if it is a day of the calendar, read the first bytes of the file and keep the upload under the request size
+  `adapter-node` takes by default. The Forms guide gains "In a form post": what each field posts
+  under its `name` and how to read it.
+- **npm page:** the description opens with "Svelte component library" and "Svelte UI components", `homepage` is the
+  docs site and `bugs` is the issue list. The README's line for a project's `AGENTS.md` also tells an agent to prefer
+  the docs in the package to what it remembers.
+- Seven examples on the component pages used props that do not exist: `onSubmit` on ContactForm and Form, `fields` and
+  `validation` on Form, `onTabChange` and a `content` key on Tabs, `showLineNumbers` on CodeBlock, and the removed
+  `onSearchClick` on SidebarNavigation. They show the real props now (`onsubmit`, children, `bind:activeTab`,
+  `showCopyButton`, `onsearchclick`). SidebarAccountPanel's `themeModes` names its callbacks as they are spelled.
+- The home page section on what is new is "Added in 10.0": MonthField, CheckboxGroup, CommandPalette, the
+  vertical Stepper with link steps and Modal `presentation="auto"` work in its tiles, and the other additions
+  (the charts, Textarea sizes, the overlays' `onclose`, the form fields' `error` lists and `required="mark"`,
+  FileUpload `bind:files`, ListItem `actions`) link to their pages. On
+  `/components`, "New in 10.0" lists MonthField, CheckboxGroup and CommandPalette, the components this release
+  adds.
+
+### Known limits
+
+- **Slider**: the value of a disabled slider is drawn in the disabled text colour, which is 3.4:1 on the dark
+  theme. WCAG exempts disabled controls from the contrast requirement; axe reports it because the value is an
+  `<output>` and not the control. It is on the accessibility page as a rule left out, with this reason.
+- **BottomTabBar, AppShell**: a tab with a count is named label first ("Inbox, 3 unread") and the badge is drawn
+  before the label, so axe reads the visible text as "3 Inbox" and reports `label-content-name-mismatch`. The same
+  rule is reported for the initials in the avatar of the SidebarFooter account button. Both are on the
+  accessibility page as rules left out, with the reasons.
+- The axe scan ran in Chromium only. The other browser tests were also run in Playwright's WebKit and Firefox, on
+  Linux, except those that need Chromium's own protocol, such as touch drags and safe-area insets. No component has
+  been tested in Safari itself, with a screen reader or on a real phone, and no map has been seen drawn in Firefox:
+  the one the tests ran in has no WebGL2.
+- **Table in Firefox**: with the text at 200%, Shift+Tab to a row that is partly in view does not scroll the rest of
+  it into view. Firefox leaves a control it can partly see where it is.
+- **ListItem and MapView are not in the axe scan as components of their own**: neither has a page. ListItem is
+  scanned where the List examples draw it.
+- **DateField, DateRangeField and `formatDate`** still use the calendar the locale has by default, so `locale="th"`
+  shows a Buddhist year and `locale="fa"` a Persian date, over a value that is Gregorian. MonthField and
+  `formatMonth` use the Gregorian calendar (see Added).
+- **Charts**: the punctuation between a label and its value in the sentences beside the data table ("Floor:
+  50,000") is fixed in the component and not a string an app can replace, so it is not right for every language.
+  A string function for it is planned for a 10.x release.
+- Four findings of the review in a browser are not changed in 10.0: Modal's close button is 32px with a mouse;
+  the overlays do not set `inert` on the page behind them (focus is kept inside by the Tab cycle); the height of
+  DateField's sheet on a laptop screen; and the contrast of a field's border in the dark theme, which is a token.
+- **SvelteKit 2 and 3.** The peer range for `@sveltejs/kit` is `^2.0.0 || ^3.0.0`. The checks, the unit tests,
+  the browser tests and the axe scan run on SvelteKit 3. On SvelteKit 2, `npm run test:compat` installs the
+  packed package in a SvelteKit 2 app at the lowest versions the peer ranges allow (SvelteKit 2.0.0, Svelte
+  5.43.8) and at the newest SvelteKit 2 with the newest Svelte 5. There, on the published files alone: the docs
+  examples of every exported component are type-checked by `svelte-check`, rendered on the server and hydrated
+  in Chromium, and a console error, a hydration warning, an uncaught exception or a failed request fails the
+  run; and what depends on SvelteKit is tried in the browser: Pagination with `href`, an overlay that is open
+  when the app navigates, the fields in a form with a form action (native, through `Form`, and with a plain
+  `<form use:enhance>`), `focusFirstInvalid` after a form action that fails, with `error` as a list and
+  `required="mark"`, CommandPalette opened, narrowed and run, components that draw a link, AppNavigation, and
+  some pages with JavaScript off. Not checked on SvelteKit 2: keyboard handling,
+  layout at each width, themes, contrast and accessibility rules, since the browser tests and the axe scan run
+  on SvelteKit 3 only. The gate opens each example and presses a control or two and does not walk through every
+  prop, it runs in Chromium on Node 22 with npm, and versions between the two sets are not installed.
+  RELEASING.md § "The SvelteKit 2 gate" has the steps.
+- **Compiler warnings in `vite dev` with `@sveltejs/vite-plugin-svelte` 3**, the version SvelteKit 2.0 to 2.4
+  require. With `vitePreprocess()`, that version runs the package's scripts through esbuild, which drops
+  comments, and three `svelte-ignore` comments with them: the dev server then prints `state_referenced_locally`
+  for NumberField and `non_reactive_update` for Pagination and Breadcrumbs. Nothing differs at run time, and
+  vite-plugin-svelte 4 and later do not do this.
+- While developing on SvelteKit 3, the console shows a `link_option_replaced` warning for `Pagination` with `href`:
+  the `<nav>` carries `data-sveltekit-keepfocus`, which SvelteKit 2 needs and SvelteKit 3 no longer reads. Nothing
+  is wrong, the component keeps focus itself there (see Fixed), and a production build says nothing. The
+  attribute SvelteKit 3 offers in its place would also keep the scroll position, so it is not set.
+- **An overlay that is open in the server's HTML** (`docs/GAPS.md` G78) is moved to `document.body` as the page wakes
+  up. The move takes focus from a field in it, and what is typed after that is lost. Pass `portal={false}` to an
+  overlay that starts open and has something to type in. An overlay opened in the browser is not affected.
+
+### Removed (never reachable from the package)
+
+- `util/open-alias.ts` (`createOpenAlias`), which kept `open` and `isOpen` in step. No `exports` path led to it.
+- The `source/` files of nine files the components only use between themselves (TemporalField, FieldMessages,
+  ListItemLeading, MonthGrid, SelectionControl, TimeColumn, PropsTable, ToasterToast, TopNavbarSheetContent).
+  They were written while 10.0 was prepared and were in no published version.
+
+### Development
+
+- **A SvelteKit 2 gate: `npm run test:compat`** (RELEASING.md § 1). It builds and packs the package, installs the
+  tarball in the app in `compat/sveltekit-2` once per profile of `compat/profiles.json` (`floor` and
+  `kit2-latest`), and runs `svelte-check`, a prerendering build, the built app in Chromium and `vite dev`. The
+  app's pages are the docs site's live examples, copied on every run with their imports rewritten to the package;
+  a component without a page fails the run, and `tests/compat-coverage.test.ts` says so earlier. The folder is
+  not in the published package.
+- **The development tools are on SvelteKit 3.7** (was 2.70), with what it requires: Vite 8, TypeScript 6,
+  `@sveltejs/vite-plugin-svelte` 7, `@sveltejs/adapter-auto` 10, and Node 22.17 or newer to run the checks and
+  build the site. `@sveltejs/package` 3 and `svelte-check` 4.8 come with them. The tools moved to clear the four
+  `@sveltejs/kit` advisories `npm audit` reported, for which no patched 2.x exists; `npm audit` now reports none.
+  The package and its peer range are unchanged, and an app that installs the package needs none of this.
+  SvelteKit 3 takes its configuration from the Vite plugin and refuses to start beside a `svelte.config.js`, so
+  that file is gone and its content is in `kit-options.js`, which `vite.config.ts` and `vitest.config.ts` share.
+  The docs site reads the address from `$app/state` (`$app/stores` was removed) and keeps `$lib` as a Vite
+  alias. The `cookie` override is gone: it held SvelteKit 2's `cookie` at 0.7, and SvelteKit 3 needs 2.x.
+- `npm run check` hands `svelte-check` the root's own `vite.config.ts` (`--config`). Without it `svelte-check`
+  loaded the configuration of every app under the root, the example app's included, and wrote an error for each
+  package of theirs the root does not install. `tests/repo-scope.test.ts` holds this, the folders
+  `tsconfig.json` and Vitest read, and what git ignores in the two SvelteKit 2 apps of the repository.
+- `OptimizedImage` and `ComponentDemo` declared their props as `$props<…>()`, which newer `svelte2tsx` no longer
+  reads: their published types would have lost `Props`. They now use `let { … }: … = $props()` as every other
+  component does. The types in `dist` are the same as before, and `dist/docs` now shows their default values.
+- **`dist/zabi-components.css` (`zabi-components/css`) no longer takes classes from the folders added since
+  9.1.0.** Tailwind builds that file by scanning the repository from its root, so it holds the classes of the
+  components and also every class written in the site, the tests, the docs and the scripts; published versions
+  have carried those and an app may use one, so all of them are still in the file. The build now leaves out
+  `examples/`, `compat/`, `skills/`, `sv-add/`, `mcp/`, `codemod/` and `.claude-plugin/`
+  (`scripts/css-scan-folders.js`), which are neither the library nor the site. Two utility rules that only the
+  SvelteKit 2 app of the gate used are gone from the file by that; neither was in a published version, and no
+  component uses them. `npm run test:themes` fails when a class used only in `examples/` is in the built file,
+  and when the repository has a top-level folder that is on neither list. The theme files are unchanged.
+- `tests/open-prop.test.ts` replaces `tests/open-alias.test.ts`: `open` bound and one-way on the eight components,
+  and a close that starts in the overlay inside reaching the app's variable before `onclose`.
+- `tests/aria-label.test.ts` (was `aria-label-alias.test.ts`) and `tests/sidebar-panel-callbacks.test.ts` (was
+  `callback-aliases.test.ts`) keep the cases that are about the remaining prop.
+- `util/removed-props.ts` holds the removed names by component. `tests/removed-props.test.ts` holds it against the
+  tables above, renders every row, and fails when the catalogue, the README or `docs/` shows a removed name as a
+  prop.
+- `tests/callback-props.test.ts`: the lowercase callbacks of SidebarNavigation, SidebarFooter, SidebarAccountPanel,
+  Select and Dropdown, each from the control that calls it.
+- `npm run test:codemod` (`tests/codemod.test.js`) builds the codemod into `dist/codemod/` and tests it from there.
+  It also holds the list of renames to the components: each old name must be gone from the component's `$props()`
+  and each new one present. `scripts/verify-build.js` runs the bin from `dist`.
+- `npm run test:mcp` (`tests/mcp.test.js`) starts `zabi-mcp` from `dist` and speaks both forms of the protocol to
+  it; it is part of `prepublishOnly`. `scripts/build-mcp.js` copies `mcp/` to `dist/mcp`.
+- The `version` script of `package.json` is `node scripts/sync-versions.js --stage`: `npm version` writes the new
+  version into the files on that script's list (the two plugin manifests) and stages them, so the commit and the
+  tag it makes carry them. `--check` exits 1 when one is behind (`tests/sync-versions.test.ts`).
+- `tests/sv-add.test.ts` holds the add-on to the getting-started guide. `context7.json` (the description and rules
+  Context7 shows for the repository) is held by `tests/context7.test.ts`.
+- `tests/exported-types.test.ts` fails on any `@deprecated` member in `zabi-components/types`, and on any member
+  that is not a prop of its component.
+- `scripts/build-agent-docs.js` (`npm run build:agent-docs`, part of `build:lib`) writes `dist/docs`. It loads
+  `src/lib/agent-docs` through Vite, the module the site's `llms.txt` uses. `verify-build.js` runs the generator
+  again and fails when `dist/docs` differs from it by a file or a byte, or states another version.
+- `tests/agent-docs.test.ts`: every exported component has a file and an index line; every catalogue prop and every
+  prop of the source is a row; `bindable` is the source's `$bindable`; every relative link leads to a file that
+  ships and every anchor to a heading; every `llms.txt` link is answered by a route; no file uses a name 10.0
+  removed; and in every example, each attribute on a component is a prop of it and `bind:` is only on a bindable
+  one (which is what found the seven examples above).
+- `playwright/axe.spec.ts` runs axe-core (`@axe-core/playwright`, a new dev dependency) with the WCAG 2.0, 2.1 and
+  2.2 A and AA rules on every component page in light and dark, on overlays in their open state and on the site's
+  own pages. It compares each scan with `src/lib/accessibility/axe-results.json` and fails on any difference;
+  `AXE_RECORD=1 npx playwright test playwright/axe.spec.ts` writes the file. A rule can be left out for one
+  component only with a written reason in `src/lib/accessibility/axe-scan.ts`, which the results page prints.
+- `PLAYWRIGHT_WEBKIT=1` adds a WebKit project to the Playwright run. The default run is Chromium as before. No
+  WebKit result is recorded: the browser was not installed where 10.0.0 was prepared.
+- `npm run sync:keyboard-coverage` writes `src/lib/accessibility/keyboard-coverage.json`, the list of test files
+  that press keys on each component; `tests/accessibility-results.test.ts` fails when it is out of date or when
+  the results page says anything the two files do not.
+- `tests/__snapshots__/public-surface.snap.json` also records every name each entry point exports (`entries`,
+  values and types, read with the TypeScript checker) and every file under `source/` (`sources`), so neither can
+  lose a name in 10.x without the test failing.
+- `scripts/component-sources.js` reads the exported components from `src/components/index.ts`;
+  `scripts/verify-build.js` fails when `dist/source` lacks a file for one of them or has one for a file that is
+  not exported (`tests/component-sources.test.ts`).
+- `vitest.config.ts` resolves the Testing Library setup file from the config file, so the tests run from a git
+  worktree that has its own `node_modules`.
+- Vitest 4.1.12 (was 3.2), which clears the `@vitest/mocker` and `tinypool` advisories `npm audit` reported for
+  the development tools. The tests pass as before. `package-lock.json` was written with npm 11;
+  npm 10.9 installs from it with `npm ci` but cannot resolve the change itself.
+
+## [9.2.0] - 2026-12-22
 
 Fixes and additions from a review of 9.1.0. No `exports` path, prop, variant, string key or token is removed or
 renamed. Some props gain a new name and keep the old one as a deprecated alias; some English defaults are reworded.
@@ -51,6 +1246,8 @@ renamed. Some props gain a new name and keep the old one as a deprecated alias; 
 
 ### Fixed
 
+- **MapView, documentation.** The example loads the MapLibre worker with `?worker&url`, not `?url`. With `?url` a built
+  app finds no complete worker on MapLibre 6.0 to 6.12, and the map does not load. Change it if you copied the example.
 - **Reduced motion.** 33 transitions in components had a literal duration (`duration-150`, `duration-200`). 12 of
   them had no reduced-motion class either and kept running under `prefers-reduced-motion`, which works by setting
   the duration tokens to zero: the press dip of Checkbox and Radio, the chevron of a toast, RadioGroup's tiles,
@@ -113,6 +1310,8 @@ Each keeps working until the next major.
 
 - `isOpen` on the eight components above: use `open`.
 - `ariaLabel` on the nine components above: use `aria-label`.
+- `ariaLabelledby` on Dropdown: use `aria-labelledby`, which now names the pop-over list where it used to land on
+  the wrapper `<div>`.
 - The camelCase callbacks listed above (`onLogout`, `onSelect`, `onClose`, `onOptionClick` and the rest): use the
   lowercase names.
 
@@ -389,7 +1588,7 @@ CSS size, raw / gzip -9: `zabi-components.css` 368,211 / 41,486 (+6.5 KB / +0.4 
 
 ## [9.1.0-alpha.13] - 2026-11-23
 
-For the gaps reported by music-bingo, cms-admin and projectsunshine, and the first components for Företagsadmin
+For the gaps reported by three apps, and the first components for a fourth
 (ZB-01, ZB-02, ZB-17). Every new prop and export is optional; nothing removed or renamed.
 Run: `npm run check`, the vitest suite (4,125; one of five runs had 2 failures that were not captured, the other four
 passed), the theme output tests, `npm run build:lib`, `npm pack --dry-run`, Playwright in Chromium (1,495 of 1,497; the
@@ -418,7 +1617,7 @@ CSS size, raw / gzip -9: `zabi-components.css` 361,697 / 41,047 (+1.0 KB / +0.1 
 
 ## [9.1.0-alpha.12] - 2026-11-11
 
-A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.11, for music-bingo's gaps list (D336).
+A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.11, for one app's gaps list (D336).
 Every new prop, role and custom property is optional and defaults to today's look; nothing removed or renamed.
 Run: `npm run check`, the whole vitest suite once, the theme output tests (snapshot refreshed for the additive rules),
 `npm run build:lib`, `npm pack`. Not run: Playwright, a QA pass; nothing in it has been rendered in a browser.
@@ -457,8 +1656,8 @@ CSS size, raw / gzip -9: `zabi-components.css` 360,678 / 40,962 (+5.6 KB / +0.7 
 
 ## [9.1.0-alpha.11] - 2026-11-06
 
-A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.10, for cms-admin's rows 33-37 (their
-alpha.9 findings) and projectsunshine's note on gap 27 (`Button` `background`). Every new option, key and export is optional; nothing removed or renamed; `createTheme` `css` and
+A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.10, for an admin app's rows 33-37 (their
+alpha.9 findings) and another app's note on gap 27 (`Button` `background`). Every new option, key and export is optional; nothing removed or renamed; `createTheme` `css` and
 `tokens` for every existing input are byte-identical (the result gains a `labels` key). Contrast thresholds now compare
 exact ratios; no checked output moved. Run: `npm run check`, the whole vitest suite in six shards, the theme output
 tests, the library contrast guard, `npm run build:lib`, `npm pack`. Not run: Playwright, a QA pass; nothing in it has
@@ -471,31 +1670,31 @@ CSS size of this build, raw / gzip -9 (`npm run size:css`): unchanged from alpha
 
 - `Button` `backgroundClass` (classes on the box that holds `background`, the button's direct child, so a
   blend mode blends with the fill and a hover reveal written against the button works) and `backgroundWhileLoading` (keep the layer while `loading`; never
-  while `disabled`). Default output unchanged (projectsunshine on cms-admin 27; D335).
+  while `disabled`). Default output unchanged (a note on gap 27; D335).
 
 - `createTheme` returns `labels`: `{ light: { brand, accent? }, dark: { brand, accent? } }`, the resolved `--color-on-brand`
   (and `--color-on-accent` when an `accent` is given) of each mode as lowercase `#rrggbb`, computed from the generated
   tokens after everything is settled. Always present, also without `pin` and with `check: false`. `tokens` still point at
-  the ramp (`var(--zabi-brand-950)`); nothing in `css` or `tokens` moved (cms-admin 33; D331).
+  the ramp (`var(--zabi-brand-950)`); nothing in `css` or `tokens` moved (gap 33; D331).
 - `pin.dark: 'fill'` (CLI `--pin-dark fill`): dark takes only the fill, `--color-action-primary`, `-hover` and `-active`
   (`--color-accent*` for the accent), with light's values, when the fill reaches 3:1 on dark's page and card, and
   checks nothing else; the primary tints, focus ring, link and accent text stay as dark has them. Under 3:1 dark keeps
   the ramp and `dark.failed` names the pairs. The dark label is the light one if it reaches 4.5:1 on the three fills,
   otherwise the other candidate. `brandContrast` and `accessibleBrand` take `dark: 'fill'` for the same answer. The
   control veil is still settled for contrast and may flip in dark. `'auto'`, `'force'` and `'ramp'` are unchanged
-  (cms-admin 35; D332).
+  (gap 35; D332).
 
 ### Changed
 
 - `createTheme` resolves each token once per contrast check: about 3x faster with `pin` (65 to 22 ms per theme here),
   plain brands 14 to 5 ms. Output is byte-identical (1,248 results over 156 colours and 8 option sets compared with
   alpha.10's). THEMING.md "Per request" now says to call `brandContrast` (under 1 ms) while a colour is dragged and
-  build the theme on commit (cms-admin 36; D333).
+  build the theme on commit (gap 36; D333).
 
 ### Documentation
 
 - THEMING.md "A themed subtree": a pinned theme in a `.zabi-theme-scope` goes inline on the scope, `tokens` in light
-  and `{ ...tokens, ...darkTokens }` in dark, with an example (cms-admin 34; D334).
+  and `{ ...tokens, ...darkTokens }` in dark, with an example (gap 34; D334).
 
 ### Fixed
 
@@ -507,12 +1706,12 @@ CSS size of this build, raw / gzip -9 (`npm run size:css`): unchanged from alpha
   decimals for display, and `meetsAA` takes an exact ratio. `brandContrast().ratios` shows a ratio below its threshold
   floored too, so it never reads 4.5 while `passes` is false. Nothing removed or renamed. No output moved: the `createTheme` snapshot, `accessibleBrand` for the colours checked (#128978, #06b6d4,
   #f5c400, #16a34a, #1f6feb) and the library's own contrast guard are unchanged. Only a borderline ratio just under a
-  threshold, which rounding used to let through, now fails (cms-admin 37; D330).
+  threshold, which rounding used to let through, now fails (gap 37; D330).
 
 ## [9.1.0-alpha.10] - 2026-11-06
 
-A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.9, for cms-admin's rows 25-30 and 32 and
-projectsunshine's note on #128978 states. Every new prop, option and export is optional; nothing removed or renamed;
+A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.9, for an admin app's rows 25-30 and 32 and
+another app's note on button states. Every new prop, option and export is optional; nothing removed or renamed;
 `createTheme` output for every existing input is byte-identical. One visible change: a required `Input` or `Textarea`
 with its own label shows an asterisk. Run: `npm run check`, the whole vitest suite in six shards, the theme output
 tests, `npm run build:lib`, `npm pack`. Not run: Playwright, a QA pass; nothing in it has been rendered in a browser.
@@ -527,37 +1726,37 @@ CSS size of this build, raw / gzip -9 (`npm run size:css`): `zabi-components.css
   states and their direction, the ratios of the label on fill, hover and pressed and of the fill on page and card,
   pass or fail, and whether dark takes the colour), and `accessibleBrand(hex, { ramp?, modes? })` returns the nearest
   fill of the same OKLCH hue that passes, with the same report. `#128978` gives `#088574`. Both run the same state and
-  label code as `pin` (cms-admin 32, D321, D323).
+  label code as `pin` (gap 32, D321, D323).
 - `createTheme({ pin: { brand: 'nearest-aa' } })` pins `accessibleBrand(brand).hex`; `pinned.brand` then carries
   `requested` and `adjusted`. CLI: `--pin-nearest-aa` (implies `--pin`); no existing flag changed. Output for every
-  existing input is byte-identical (cms-admin 32, D322).
+  existing input is byte-identical (gap 32, D322).
 - `ColorPicker` `oncommit(value)`: once per committed change, the colour as lowercase `#rrggbb` (or `""` when
   cleared), on blur or Enter, closing the panel, the end of a drag and a key step; never for a half-typed value.
-  `onchange(event)` is unchanged (cms-admin 25, D324).
+  `onchange(event)` is unchanged (gap 25, D324).
 - `Button` `background` snippet: a layer under the label and over the fill (a texture or image), `aria-hidden`, not
-  drawn while disabled or loading. Without it the button renders as before (cms-admin 27, D326).
+  drawn while disabled or loading. Without it the button renders as before (gap 27, D326).
 - `Heading` `fluid` (with `variant="display"`): levels 1-3 grow smoothly from the phone step to the desktop step
   between 24rem and 64rem wide. Heading weights read `--zabi-heading-font-weight` (fallback 700 for levels 1-2, 600
   for 3-6), one knob for every level; the class is now `font-[weight:…]` and computes as before. `Heading` and `Text`
-  forward `{@attach}` (documented; wrap a `use:` action with `fromAction`) (cms-admin 26, D325).
+  forward `{@attach}` (documented; wrap a `use:` action with `fromAction`) (gap 26, D325).
 - `Icon` atom: an icon component on zabi's scale, `xs` 12, `sm` 16, `md` 20 (default), `lg` 24px or `inherit` (1em);
-  decorative unless `label`, then `role="img"` (cms-admin 30, D329).
+  decorative unless `label`, then `role="img"` (gap 30, D329).
 
 ### Changed
 
 - `Input` and `Textarea` show an asterisk after their own label when `required`, drawn by the label's `::after` with
   empty alternative text, so the label's text and the field's name are unchanged. `DateField` and `TimeField` show it
-  too (cms-admin 28, D327).
+  too (gap 28, D327).
 
 ### Fixed
 
 - Docs: `Checkbox` and `Radio` `labelContent` names the control on its own (it is inside the one `<label>`); the
-  JSDoc and catalog no longer ask for `label` with the same words. Tested with a link inside (cms-admin 29, D328).
+  JSDoc and catalog no longer ask for `label` with the same words. Tested with a link inside (gap 29, D328).
 
 ## [9.1.0-alpha.9] - 2026-11-06
 
-A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.8, for cms-admin's rows 13-24 (per-project
-design controls and the projectsunshine site) and row 31. Every new prop, option and export is optional; nothing
+A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.8, for an admin app's rows 13-24 (per-project
+design controls and a site built with them) and row 31. Every new prop, option and export is optional; nothing
 removed or renamed. One behaviour change as a fix: inside `.on-fill` the primary fill is no longer inverted (opt back
 in with `on-fill-invert`). Run: `npm run check`, the whole vitest suite in six shards, the theme output tests,
 `npm run build:lib`, `npm pack`. Not run: Playwright, a QA pass; nothing in it has been rendered in a browser.
@@ -572,49 +1771,49 @@ CSS size of this build, raw / gzip -9 (`npm run size:css`): `zabi-components.css
   above its label, for a choice that is easier to see than to read (five button shapes, say). The same native
   radios, name, arrow keys and roving focus as the list; the picture is `aria-hidden` and the label stays the name.
   The chosen tile has a 2px edge with no change in size; `chosenRing` does not apply to tiles. `optionVisual` also
-  works in the list, between the radio and the label. Default `"list"`, unchanged (cms-admin 16, D313).
+  works in the list, between the radio and the label. Default `"list"`, unchanged (gap 16, D313).
 - `.zabi-theme-scope`: a class that re-declares every theme role holding a `var()` on its element, so a subtree
   takes the brand set on it (`--zabi-brand-50` … `950` inline) and, with `data-theme="dark" | "light" | "auto"` (or
   `.dark`) on the same element, its own mode inside a page of the other one. Without an attribute it follows the
   page. Generated from the theme's own token maps; the light half ships in `theme`, `theme-only`, `colors` and `css`,
   the dark half in the dark files, `colors` and `css`. A role the app (or a `createTheme` file) sets as a plain value
-  on `:root` is replaced inside the scope; set it on the scope (cms-admin 13, D310).
+  on `:root` is replaced inside the scope; set it on the scope (gap 13, D310).
 - `zabi-components/color` (also named exports of `zabi-components/create-theme`): `generateBrandRamp(hex)`, the exact
   50-950 ramp `createTheme` writes for `brand`; `closestStep(hex, ramp)`; `getContrastRatio(a, b)`; `readableOn(fill)`,
   the label rule the theme uses (white at 4.5:1, else near-black); `meetsAA(ratio, 'text' | 'ui')`. No theme data in
-  it (cms-admin 14, 31, D311).
+  it (gap 14, 31, D311).
 - `createTheme` options, all optional, output unchanged without them: `check: false` skips the final contrast pass
-  (about a fifth of the time; memoise on the options for per-request use, documented) (cms-admin 18, D315);
-  `brandRamp`, all 11 steps used as given, `brand` then optional (defaults to step 600) (cms-admin 19, D316);
+  (about a fifth of the time; memoise on the options for per-request use, documented) (gap 18, D315);
+  `brandRamp`, all 11 steps used as given, `brand` then optional (defaults to step 600) (gap 19, D316);
   `pin: { brand: true, dark: 'auto' | 'force' | 'ramp' }`, and the CLI's `--pin-dark`: `force` pins dark even where
-  pairs fail and lists them in `warnings` and `pinned.brand.dark.failed` (cms-admin 20, D317).
+  pairs fail and lists them in `warnings` and `pinned.brand.dark.failed` (gap 20, D317).
 - `on-fill-invert`, beside `on-fill`, inverts the primary family in the block as 9.0.0 did; `--zabi-fill` (the
-  block's fill, the inverted button's label) is documented (cms-admin 24, D320).
+  block's fill, the inverted button's label) is documented (gap 24, D320).
 
 ### Changed
 
 - `@lucide/svelte` dependency range widened from `^0.544.0` to `>=0.544.0 <1.0.0`, so an app on a later 0.x (0.575)
-  gets one copy instead of two (cms-admin 23, D319).
+  gets one copy instead of two (gap 23, D319).
 
 ### Fixed
 
 - Inside `.on-fill` a primary Button and a solid brand Badge keep their own fill and label again, as THEMING.md
   said; since 9.0.0 they were inverted to the block's label colour. A Rating star there keeps its own colour too.
   `class="on-fill on-fill-invert"` gives the 9.0.0 look. `.on-brand` and `.on-accent` are unchanged. The guide's
-  tables on what each block does to the primary, accent and star are corrected (cms-admin 24, D320).
+  tables on what each block does to the primary, accent and star are corrected (gap 24, D320).
 
 ### Docs
 
 - THEMING.md: a recommended button-shape scale for `--zabi-button-radius` (0, 0.25rem, 0.5rem, 0.75rem, 9999px) and
-  `--zabi-button-font-weight`, settable per project on any ancestor (cms-admin 15, D312).
+  `--zabi-button-font-weight`, settable per project on any ancestor (gap 15, D312).
 - THEME.md pitfalls: an app's own Tailwind `brand-*` palette collides with zabi's semantic `--color-brand-*` steps,
-  which mirror in dark; name it differently and set `--zabi-brand-*` at run time (cms-admin 17, D314). `.font-button`,
+  which mirror in dark; name it differently and set `--zabi-brand-*` at run time (gap 17, D314). `.font-button`,
   `.font-button-strong` and `.rounded-button` are zabi's and set only weight and radius through custom properties
-  (cms-admin 22, D318).
+  (gap 22, D318).
 
 ## [9.1.0-alpha.8] - 2026-11-06
 
-A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.7, for cms-admin's gaps from its move off
+A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.7, for an admin app's gaps from its move off
 8.0.0. Every new prop is optional; nothing removed or renamed. Two behaviour changes as fixes: the prebuilt
 `zabi-components/css` lowers its plain utilities and its zabi-only tokens to specificity 0, and `AppNavigation` with
 more than five destinations shows "More" on a phone. Run: `npm run check`, the whole vitest suite in six shards, the
@@ -631,40 +1830,40 @@ CSS size of this build, raw / gzip -9 (`npm run size:css`): `zabi-components.css
   "More" tab that opens the rest as links in a bottom sheet. "More" is marked while the page is one of the rest and
   carries the sum of their counts; the rail and the sidebar list every destination. With five or fewer the output
   is unchanged. The word comes from `strings` or `ZabiStringsProvider` (`appNavigation.more`). `BottomTabBar` takes
-  the trailing button as `more` (cms-admin 4, D303).
+  the trailing button as `more` (gap 4, D303).
 - `AppNavigation` `collapsed`, bindable: the desktop sidebar is drawn as the rail, at once, with no width
-  animation; `header` and `footer` are told `placement: "rail"`. The app owns the toggle (cms-admin 8, D304).
+  animation; `header` and `footer` are told `placement: "rail"`. The app owns the toggle (gap 8, D304).
 
 - `PickerField` `appearance`: `"field"` (default, unchanged) or `"row"`, the same control drawn as a navigation row
   for a sidebar's project or account switcher: no edge, fill or shadow at rest, the hover and pressed fills, full
-  width, the chevron kept. A status still colours its edge and shows its message (cms-admin 11, D308).
+  width, the chevron kept. A status still colours its edge and shows its message (gap 11, D308).
 
 - Bars take `--zabi-bar-fill` and `--zabi-bar-edge`, set on the bar or an ancestor: the fill at rest and a hairline
   that then shows at rest too; scrolled under, the glass stays and only the edge follows. `bg-*` and `border-*`
-  classes on a bar still do not change its surface (cms-admin 10, D307).
-- `npm run size:css` prints the raw and gzip size of every built stylesheet (cms-admin 3, D302).
+  classes on a bar still do not change its surface (gap 10, D307).
+- `npm run size:css` prints the raw and gzip size of every built stylesheet (gap 3, D302).
 
 ### Fixed
 
 - `zabi-components/css` imported after an app's own Tailwind no longer beats the app's variants. Its plain utilities
   are written as `:where(.hidden)`, `:where(.h-24)`, at specificity 0, so `hidden sm:inline` and `h-24 sm:h-32`
   in the app work again; the package's own variants keep their specificity. Its hand-written classes are still
-  unlayered in `css` (in the theme files they are in `@layer components` since alpha.5) (cms-admin 1, D300).
+  unlayered in `css` (in the theme files they are in `@layer components` since alpha.5) (gap 1, D300).
 - An app's own `@theme` or `:root` declaration of a zabi token, such as `--font-family-heading` or
   `--font-family-sans`, now wins over `zabi-components/css` imported after it: the compiled file declares its own
   tokens on `:where(:root, :host)`. Tokens that share a name with Tailwind's default theme (`--font-sans`,
   `--radius-lg`, `--color-red-500`) stay on `:root, :host`, so Tailwind's defaults in the app do not replace them
-  (cms-admin 2, D301).
+  (gap 2, D301).
 
 ### Docs
 
 - THEMING.md "Upgrading from 8.x": the font tokens and the `h1`–`h6` rule since 9.0, and the dark surface, card and
   field values that moved from 8.0.0 to 9.0.0, with `--color-surface-inset` as the recessed-on-card role
-  (cms-admin 2, 6; D301, D305).
+  (gap 2, 6; D301, D305).
 - docs/theme-imports.md: with Tailwind in the app and `theme-only` imported, drop `css`; it is a duplicate
-  (cms-admin 1, 3).
+  (gap 1, 3).
 - `CodeField` says what it is for: one-time and verification codes, a box per character; for a slug, an identifier
-  or source code use `Input` (cms-admin 12, D309).
+  or source code use `Input` (gap 12, D309).
 
 ## [9.1.0-alpha.7] - 2026-10-20
 
@@ -742,7 +1941,7 @@ tests, the package build.
 
 ## [9.1.0-alpha.4] - 2026-10-19
 
-A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.3, for the Quizrundan gaps Z-156 to
+A local preview build of 9.1, not published to npm, on top of 9.1.0-alpha.3, for one app's gaps Z-156 to
 Z-160. Every new prop is optional and nothing is removed or renamed; the one change without a new prop is
 `PickerField`'s value, which now wraps (Z-156). Nothing in it has been rendered in a browser: type and design checks,
 unit tests in jsdom, the package build. Finished by an interactive session after the scheduled run was cut off.

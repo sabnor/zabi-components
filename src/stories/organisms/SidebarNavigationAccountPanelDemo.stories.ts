@@ -113,7 +113,7 @@ export const ThreeThemeModes: Story = {
         docs: {
             description: {
                 story:
-                    'Open the panel from the profile row. With `themeModes="three"` the theme row of `SidebarAccountPanel` steps through system, light and dark, sets `data-theme` on the page itself as ThemeToggle does, and reports the mode through `onThemeModeChange`. The story passes `themeStorageKey={null}`, so the choice is not kept.'
+                    'Open the panel from the profile row. With `themeModes="three"` the theme row of `SidebarAccountPanel` steps through system, light and dark, sets `data-theme` on the page itself as ThemeToggle does, and reports the mode through `onthememodechange`. The story passes `themeStorageKey={null}`, so the choice is not kept.'
             }
         }
     }
@@ -144,7 +144,7 @@ export const Swedish: Story = {
         docs: {
             description: {
                 story:
-                    'The sidebar and its account panel in Swedish: `strings` on `SidebarNavigation` (the names of its lists, the footer, the brand header) and `strings` on `SidebarAccountPanel` (its heading, rows and the three theme modes), with `logoutLabel` on both.'
+                    'The sidebar and its account panel in Swedish: `strings` on `SidebarNavigation` (the names of its lists, the footer, the brand header) and `strings` on `SidebarAccountPanel` (its heading, rows and the three theme modes), with `logoutLabel` on the panel.'
             }
         }
     }

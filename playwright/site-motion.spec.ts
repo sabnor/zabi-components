@@ -1,5 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
+import { hasScrollTimelines } from "./helpers/browser";
 import { gotoHydrated, holdScripts } from "./helpers/hydration";
 
 /**
@@ -95,11 +96,16 @@ test.describe("reduced motion", () => {
     test("every section of the home page is visible without scrolling to it", async ({ page }) => {
         await gotoHydrated(page, "/");
         for (const name of [
-            /^Accessible Svelte/,
-            /^New in/,
-            "Small parts that add up to whole screens.",
-            "Change a few tokens. Every component follows.",
+            /^Svelte components built for phone screens/,
+            "Phone details are handled in the components.",
+            "A brand color that fails contrast can stop the build.",
+            "Replace the built-in words from one place.",
+            "Update one package, not copied files.",
             "The details you would otherwise write yourself.",
+            "Docs for coding agents ship in the package.",
+            "Small parts that add up to whole screens.",
+            /^Added in/,
+            "What it does not do.",
             "Running in three steps.",
             "Start with one component.",
         ]) {
@@ -135,7 +141,7 @@ test.describe("reduced motion", () => {
                 return start(update);
             }) as typeof document.startViewTransition;
         });
-        await page.getByRole("link", { name: "Get started" }).click();
+        await page.getByRole("link", { name: "Read the setup guide" }).click();
         await expect(page.getByRole("heading", { level: 1, name: "Get started" })).toBeVisible();
         expect(await page.evaluate(() => (window as unknown as { transitions: number }).transitions)).toBe(0);
     });
@@ -149,9 +155,12 @@ test("nothing is hidden while the scripts are still loading", async ({ page }) =
     // The entrance is CSS and has run by now; reveals further down are
     // scroll-driven, so each block is checked where a reader would see it.
     for (const name of [
-        /^New in/,
-        "Small parts that add up to whole screens.",
+        "Phone details are handled in the components.",
+        "Replace the built-in words from one place.",
         "The details you would otherwise write yourself.",
+        "Small parts that add up to whole screens.",
+        /^Added in/,
+        "What it does not do.",
         "Start with one component.",
     ]) {
         const heading = page.getByRole("heading", { name });
@@ -208,6 +217,13 @@ test.describe("with motion", () => {
         expect(await translateY(page, ".satellite-stat")).toBe(0);
 
         await page.evaluate(() => window.scrollTo(0, 700));
+        if (!(await hasScrollTimelines(page))) {
+            // Nothing to scrub them: they stay where they are drawn.
+            await page.waitForTimeout(300);
+            expect(await translateY(page, '[data-testid="hero-surface"]')).toBe(0);
+            expect(await translateY(page, ".satellite-stat")).toBe(0);
+            return;
+        }
         // The surface lags behind the page; the satellite above the form runs ahead.
         await expect.poll(() => translateY(page, '[data-testid="hero-surface"]')).toBeGreaterThan(5);
         await expect.poll(() => translateY(page, ".satellite-stat")).toBeLessThan(-5);
@@ -227,7 +243,7 @@ test.describe("with motion", () => {
 
     test("a link that takes focus is shown whole, wherever it is in its reveal", async ({ page }) => {
         await gotoHydrated(page, "/");
-        const link = page.getByRole("link", { name: "TableBulkBar" }).first();
+        const link = page.getByRole("link", { name: "BottomSheet titleContent and showClose" });
         const tile = page.locator("li[data-zabi-reveal]", { has: link });
         expect(await tile.evaluate((element) => getComputedStyle(element).opacity)).toBe("0");
         // Focus without scrolling: the worst case, the block still out of its range.
@@ -250,6 +266,11 @@ test.describe("with motion", () => {
         await river.evaluate((element) => element.scrollIntoView({ block: "end" }));
         const before = await offsets();
         await river.evaluate((element) => element.scrollIntoView({ block: "start" }));
+        if (!(await hasScrollTimelines(page))) {
+            await page.waitForTimeout(300);
+            expect(await offsets(), "At rest without scroll-driven animations").toEqual(before);
+            return;
+        }
         await expect
             .poll(async () => {
                 const after = await offsets();
@@ -264,6 +285,11 @@ test.describe("with motion", () => {
         const bar = page.locator(".m-progress");
         const scale = () => bar.evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).a);
         await expect(bar).toHaveAttribute("aria-hidden", "true");
+        if (!(await hasScrollTimelines(page))) {
+            // Shown only where it can move.
+            await expect(bar).toBeHidden();
+            return;
+        }
         expect(await scale()).toBe(0);
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
         await expect.poll(scale).toBeGreaterThan(0.99);
@@ -306,7 +332,7 @@ test.describe("with motion", () => {
                 return start(update);
             }) as typeof document.startViewTransition;
         });
-        await page.getByRole("link", { name: "Get started" }).click();
+        await page.getByRole("link", { name: "Read the setup guide" }).click();
         await expect(page).toHaveURL(/\/docs$/);
         await expect(page.getByRole("heading", { level: 1, name: "Get started" })).toBeVisible();
         expect(await page.evaluate(() => (window as unknown as { transitions: number }).transitions)).toBe(1);
@@ -363,7 +389,7 @@ test.describe("without scroll-driven animations", () => {
     test("a waiting block is shown as soon as something in it takes focus", async ({ page }) => {
         await gotoHydrated(page, "/");
         await withoutScrollTimelines(page);
-        const link = page.getByRole("link", { name: "TableBulkBar" }).first();
+        const link = page.getByRole("link", { name: "BottomSheet titleContent and showClose" });
         const tile = page.locator("li[data-zabi-reveal]", { has: link });
         await expect(tile).toHaveAttribute("data-zabi-reveal-state", "pending");
         await link.evaluate((element: HTMLElement) => element.focus({ preventScroll: true }));
@@ -383,39 +409,153 @@ test.describe("without scroll-driven animations", () => {
 });
 
 test.describe("live components on the home page", () => {
-    test("the new components work in their tiles", async ({ page }) => {
+    test("what the release added works in its tiles", async ({ page }) => {
         await gotoHydrated(page, "/");
 
-        const pages = page.getByRole("navigation", { name: "Sample pages" });
-        await pages.scrollIntoViewIfNeeded();
-        await pages.getByRole("button", { name: "Page 5" }).click();
-        await expect(page.getByText("Showing page 5 of 12")).toBeVisible();
+        const toppings = page.getByRole("group", { name: "Toppings" });
+        await toppings.scrollIntoViewIfNeeded();
+        await toppings.getByRole("checkbox", { name: "Olives" }).check();
+        await expect(page.getByText("[cheese, olives]")).toBeVisible();
+        // `max={2}`: the ones that are not ticked cannot be.
+        await expect(toppings.getByRole("checkbox", { name: "Ham" })).toBeDisabled();
 
-        const trail = page.getByRole("navigation", { name: "Sample breadcrumb" });
-        await trail.getByRole("button").click();
-        await expect(trail.getByRole("link", { name: "Molecules" })).toBeVisible();
+        const checkout = page.getByRole("navigation", { name: "Sample checkout" });
+        await expect(checkout.getByRole("link", { name: /Delivery/ })).toHaveAttribute("aria-current", "step");
+        await expect(checkout.getByRole("link", { name: /Payment/ })).toHaveCount(0);
+        // A step links to its own tile: the page is not left.
+        await checkout.getByRole("link", { name: /Cart/ }).click();
+        await expect(page).toHaveURL(/\/#added-stepper$/);
+        await expect(checkout).toBeInViewport();
+
+        await page.getByRole("button", { name: "Rename trip" }).click();
+        const dialog = page.getByRole("dialog", { name: "Rename trip" });
+        await dialog.getByRole("textbox", { name: "Name" }).fill("Porto");
+        await dialog.getByRole("button", { name: "Done" }).click();
+        await expect(dialog).toHaveCount(0);
+        await expect(page.getByText("Trip name: Porto")).toBeVisible();
+        await expect(page.getByRole("button", { name: "Rename trip" })).toBeFocused();
+
+        // CommandPalette: loaded when its button is used, narrowed by typing, and a command run.
+        const commands = page.getByRole("button", { name: "Open commands" });
+        await commands.click();
+        const palette = page.getByRole("dialog", { name: "Command palette" });
+        const search = palette.getByRole("combobox", { name: "Search commands" });
+        await expect(search).toBeFocused();
+        await page.keyboard.type("share");
+        await expect(palette.getByRole("option")).toHaveCount(1);
+        await page.keyboard.press("Enter");
+        await expect(palette).toHaveCount(0);
+        await expect(page.getByText("Last command: Invite a traveller")).toBeVisible();
+        await expect(commands).toBeFocused();
+        // It was given no shortcut: the page keeps Control K.
+        await page.keyboard.press("Control+k");
+        await expect(palette).toHaveCount(0);
+    });
+
+    /*
+     * Modal and CommandPalette are fetched when their button is first used.
+     * A fetch that fails (the network dropped for a moment) was kept as the
+     * answer: every later press awaited the same rejected promise and the
+     * button did nothing until the page was reloaded.
+     */
+    for (const [name, file, button, dialog] of [
+        ["Modal", "molecules/Modal.svelte", "Rename trip", "Rename trip"],
+        ["CommandPalette", "molecules/CommandPalette.svelte", "Open commands", "Command palette"],
+    ] as const) {
+        test(`${name}: a fetch that failed is tried again at the next press`, async ({ page }) => {
+            const errors: string[] = [];
+            page.on("pageerror", (error) => errors.push(String(error)));
+            let refused = 0;
+            let refusing = true;
+            await page.route(
+                (url) => url.pathname.endsWith(file),
+                (route) => {
+                    if (!refusing) return route.continue();
+                    refused += 1;
+                    return route.abort("failed");
+                },
+            );
+            await gotoHydrated(page, "/");
+            const opener = page.getByRole("button", { name: button });
+            await opener.scrollIntoViewIfNeeded();
+            // The keyboard: focus starts the fetch, the press waits for it.
+            const failed = page.waitForEvent("requestfailed", (request) => new URL(request.url()).pathname.endsWith(file));
+            await opener.focus();
+            await page.keyboard.press("Enter");
+            await failed;
+            expect(refused).toBeGreaterThan(0);
+            // The page has heard of the failure too, not only the network: the import has rejected.
+            await page.evaluate(() => new Promise((done) => setTimeout(done, 100)));
+            await expect(page.getByRole("dialog", { name: dialog })).toHaveCount(0);
+
+            refusing = false;
+            await page.keyboard.press("Enter");
+            await expect(page.getByRole("dialog", { name: dialog })).toBeVisible();
+            // The refused fetch is not an error nobody caught.
+            expect(errors).toEqual([]);
+        });
+    }
+
+    test("the arrows of the tiles point the way the text reads", async ({ page }) => {
+        await gotoHydrated(page, "/");
+        const arrows = page.locator(".tile-link .arrow, .link-tile .arrow");
+        expect(await arrows.count()).toBeGreaterThan(5);
+        const read = () =>
+            arrows.evaluateAll((all) => [...new Set(all.map((arrow) => getComputedStyle(arrow).scale))]);
+        expect(await read()).toEqual(["none"]);
+        await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"));
+        // Mirrored: an arrow to the right points against a text that reads to the left.
+        expect(await read()).toEqual(["-1 1"]);
+        // Between the name and the arrow, on the side the arrow is on.
+        const tile = page.locator(".tile-link").first();
+        const gap = await tile.evaluate((link) => {
+            const arrow = link.querySelector(".arrow")!.getBoundingClientRect();
+            const range = document.createRange();
+            range.selectNodeContents(link.firstChild!);
+            const text = range.getBoundingClientRect();
+            return text.left - arrow.right;
+        });
+        expect(gap).toBeCloseTo(8, 0);
+        // On hover it moves on, the way it points.
+        const linked = page.locator(".link-tile").first();
+        await linked.scrollIntoViewIfNeeded();
+        await linked.hover();
+        await expect.poll(() => linked.locator(".arrow").evaluate((arrow) => getComputedStyle(arrow).translate)).toBe("-3px");
     });
 
     for (const width of [390, 1280]) {
-        test(`the list MultiSelect opens is not covered by the next tile, ${width}px`, async ({ page }) => {
+        test(`what a tile opens is not covered by the tiles after it, ${width}px`, async ({ page }) => {
             await page.setViewportSize({ width, height: 800 });
             await gotoHydrated(page, "/");
-            const field = page.getByRole("combobox", { name: "Your stack" });
-            await field.evaluate((element) => element.scrollIntoView({ block: "center" }));
-            await field.click();
-
-            const options = page.getByRole("option");
-            await expect(options.first()).toBeVisible();
-            // The lowest options hang over the tiles below; each must be what a press there reaches.
-            for (const name of ["Vitest", "Playwright"]) {
-                const option = page.getByRole("option", { name });
-                const reached = await option.evaluate((element) => {
+            /** Whether a press in the middle of the control reaches it. */
+            const reached = (control: Locator) =>
+                control.evaluate((element) => {
                     const box = element.getBoundingClientRect();
                     const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
                     return element === top || element.contains(top);
                 });
-                expect(reached, `${name} is on top`).toBe(true);
+
+            const opener = page.getByRole("button", { name: "Rename trip" });
+            await opener.evaluate((element) => element.scrollIntoView({ block: "center" }));
+            await opener.click();
+            const rename = page.getByRole("dialog", { name: "Rename trip" });
+            await expect(rename).toBeVisible();
+            for (const control of [rename.getByRole("textbox", { name: "Name" }), rename.getByRole("button", { name: "Done" })]) {
+                await expect.poll(() => reached(control)).toBe(true);
             }
+            await page.keyboard.press("Escape");
+            await expect(rename).toHaveCount(0);
+
+            const field = page.getByRole("combobox", { name: "Expires" });
+            await field.evaluate((element) => element.scrollIntoView({ block: "center" }));
+            await field.click();
+            const months = page.getByRole("dialog", { name: /Expires/ });
+            await expect(months).toBeVisible();
+            for (const name of [/^January 2026/, /^December 2026/]) {
+                await expect.poll(() => reached(months.getByRole("button", { name }))).toBe(true);
+            }
+            await months.getByRole("button", { name: /^December 2026/ }).click();
+            await expect(page.getByText("2026-12", { exact: true })).toBeVisible();
         });
     }
 

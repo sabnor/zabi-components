@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { componentsCatalog } from "../src/lib/showcase/components-catalog";
 
+import { mobileTouch } from "./helpers/browser";
 import { waitForHydration } from "./helpers/hydration";
 
 /**
@@ -12,6 +13,9 @@ import { waitForHydration } from "./helpers/hydration";
  * A bounding box cannot see such a layer, so the target is hit-tested: the
  * centre and four points 21px from it must all land on the control. jsdom has
  * no layout and no media queries, so none of this can be a unit test.
+ *
+ * `data-touch-targets="always"` promises the same with a mouse, so the same
+ * measurements run there too.
  *
  * The pages are read from the catalog, so a new component is measured without
  * being added here.
@@ -174,33 +178,24 @@ async function openPage(page: Page, name: string) {
     await page.waitForLoadState("networkidle");
 }
 
-test.describe("touch targets on a coarse pointer", () => {
-    test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+/** Controls that only exist once something is opened. */
+const opened: {
+    name: string;
+    page: string;
+    open: (page: Page) => Locator;
+    root: string;
+    expectAtLeast: number;
+}[] = [
+    { name: "Modal close button", page: "Modal", open: (page) => page.locator(PREVIEWS).getByRole("button", { name: "Open modal" }), root: '[role="dialog"]', expectAtLeast: 1 },
+    { name: "Drawer close button and rows", page: "Drawer", open: (page) => page.locator(PREVIEWS).getByRole("button", { name: "Choose project" }), root: '[role="dialog"]', expectAtLeast: 2 },
+    { name: "SlideUp close button", page: "SlideUp", open: (page) => page.locator(PREVIEWS).getByRole("button", { name: "Open Slide Up" }), root: '[role="dialog"]', expectAtLeast: 1 },
+    { name: "Select options", page: "Select", open: (page) => page.locator(PREVIEWS).locator('button[aria-haspopup="listbox"]'), root: '[role="listbox"]', expectAtLeast: 2 },
+    { name: "Dropdown items", page: "Dropdown", open: (page) => page.locator(PREVIEWS).getByRole("button", { name: "Project actions" }), root: '[role="menu"]', expectAtLeast: 2 },
+    { name: "Toaster buttons", page: "Toaster", open: (page) => page.locator(PREVIEWS).getByRole("button", { name: "Push toast with Undo" }), root: "[data-toast-id]", expectAtLeast: 2 },
+];
 
-    test("the context is a touch screen without hover", async ({ page }) => {
-        await openPage(page, "Button");
-        expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
-        expect(await page.evaluate(() => matchMedia("(hover: none)").matches)).toBe(true);
-    });
-
-    test("the exceptions are still needed", async ({ page }) => {
-        // An exception that no longer matches anything hides the next regression behind it.
-        await openPage(page, "IconButton");
-        const iconButtons = await measure(page, PREVIEWS);
-        expect(iconButtons.some((control) => EXCEPTIONS[0].match.test(control.id) && !control.hit)).toBe(
-            true,
-        );
-        await openPage(page, "Button");
-        const buttons = await measure(page, PREVIEWS);
-        expect(buttons.some((control) => EXCEPTIONS[1].match.test(control.id) && !control.hit)).toBe(true);
-        // The link in a sentence, and nothing else: a link drawn as a button has a box, and is measured.
-        const inSentence = buttons.filter((control) => EXCEPTIONS[2].match.test(control.id));
-        expect(inSentence.some((control) => !control.hit)).toBe(true);
-        const boxedLinks = buttons.filter((control) => /^a\|[^|]*\|(?:[^|]*\s)?inline-flex\s/.test(control.id));
-        expect(boxedLinks.length).toBeGreaterThan(0);
-        expect(boxedLinks.filter((control) => EXCEPTIONS[2].match.test(control.id))).toEqual([]);
-    });
-
+/** The same controls are measured on a touch screen and with a mouse under `data-touch-targets`. */
+function everyControlReaches44px() {
     for (const name of pages) {
         test(`${name}: every control in the examples takes a touch across 44 by 44px`, async ({ page }) => {
             await openPage(page, name);
@@ -217,22 +212,6 @@ test.describe("touch targets on a coarse pointer", () => {
             }
         });
     }
-
-    /** Controls that only exist once something is opened. */
-    const opened: {
-        name: string;
-        page: string;
-        open: (page: Page) => Locator;
-        root: string;
-        expectAtLeast: number;
-    }[] = [
-        { name: "Modal close button", page: "Modal", open: (page) => page.locator(PREVIEWS).getByRole("button", { name: "Open modal" }), root: '[role="dialog"]', expectAtLeast: 1 },
-        { name: "Drawer close button and rows", page: "Drawer", open: (page) => page.locator(PREVIEWS).getByRole("button", { name: "Choose project" }), root: '[role="dialog"]', expectAtLeast: 2 },
-        { name: "SlideUp close button", page: "SlideUp", open: (page) => page.locator(PREVIEWS).getByRole("button", { name: "Open Slide Up" }), root: '[role="dialog"]', expectAtLeast: 1 },
-        { name: "Select options", page: "Select", open: (page) => page.locator(PREVIEWS).locator('button[aria-haspopup="listbox"]'), root: '[role="listbox"]', expectAtLeast: 2 },
-        { name: "Dropdown items", page: "Dropdown", open: (page) => page.locator(PREVIEWS).getByRole("button", { name: "Project actions" }), root: '[role="menu"]', expectAtLeast: 2 },
-        { name: "Toaster buttons", page: "Toaster", open: (page) => page.locator(PREVIEWS).getByRole("button", { name: "Push toast with Undo" }), root: "[data-toast-id]", expectAtLeast: 2 },
-    ];
 
     for (const entry of opened) {
         test(`${entry.name}: 44 by 44px once open`, async ({ page }) => {
@@ -294,6 +273,36 @@ test.describe("touch targets on a coarse pointer", () => {
             lastTopEdge: 2,
         });
     });
+}
+
+test.describe("touch targets on a coarse pointer", () => {
+    test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: mobileTouch });
+
+    test("the context is a touch screen without hover", async ({ page }) => {
+        await openPage(page, "Button");
+        expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+        expect(await page.evaluate(() => matchMedia("(hover: none)").matches)).toBe(true);
+    });
+
+    test("the exceptions are still needed", async ({ page }) => {
+        // An exception that no longer matches anything hides the next regression behind it.
+        await openPage(page, "IconButton");
+        const iconButtons = await measure(page, PREVIEWS);
+        expect(iconButtons.some((control) => EXCEPTIONS[0].match.test(control.id) && !control.hit)).toBe(
+            true,
+        );
+        await openPage(page, "Button");
+        const buttons = await measure(page, PREVIEWS);
+        expect(buttons.some((control) => EXCEPTIONS[1].match.test(control.id) && !control.hit)).toBe(true);
+        // The link in a sentence, and nothing else: a link drawn as a button has a box, and is measured.
+        const inSentence = buttons.filter((control) => EXCEPTIONS[2].match.test(control.id));
+        expect(inSentence.some((control) => !control.hit)).toBe(true);
+        const boxedLinks = buttons.filter((control) => /^a\|[^|]*\|(?:[^|]*\s)?inline-flex\s/.test(control.id));
+        expect(boxedLinks.length).toBeGreaterThan(0);
+        expect(boxedLinks.filter((control) => EXCEPTIONS[2].match.test(control.id))).toEqual([]);
+    });
+
+    everyControlReaches44px();
 
     test("a disabled switch shows no pressed state", async ({ page }) => {
         // `:active` still matches a disabled button, and there is no hover rule here to undo it.
@@ -314,7 +323,7 @@ test.describe("touch targets on a coarse pointer", () => {
         }
     });
 
-    for (const name of ["Checkbox", "Radio", "RadioGroup"]) {
+    for (const name of ["Checkbox", "Radio", "RadioGroup", "CheckboxGroup"]) {
         test(`${name}: a disabled row shows no pressed fill, and an enabled one does`, async ({ page }) => {
             // The row is a label: `:active` matches it around a disabled input,
             // and without hover the rule that undid the hover fill never applied.
@@ -383,23 +392,30 @@ test.describe("touch targets on a coarse pointer", () => {
 
     test("a hover style does not stay on after a tap", async ({ page }) => {
         await openPage(page, "Button");
+        // The first frame of a transition still has the colour of rest.
+        await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });
         const samples = ["Primary", "Secondary", "Outline", "Ghost", "Delete"];
         for (const label of samples) {
             const button = page.locator(PREVIEWS).getByRole("button", { name: label, exact: true }).first();
             await button.scrollIntoViewIfNeeded();
-            const look = () =>
+            const read = () =>
                 button.evaluate((element) => {
                     const style = getComputedStyle(element);
-                    return `${style.backgroundColor} ${style.borderColor} ${style.color}`;
+                    return {
+                        hover: element.matches(":hover"),
+                        active: element.matches(":active"),
+                        look: `${style.backgroundColor} ${style.borderColor} ${style.color}`,
+                    };
                 });
-            const rest = await look();
+            const rest = await read();
+            expect(rest.hover, label).toBe(false);
             await button.tap();
-            // The browser leaves `:hover` on the tapped element; no rule may act on it here.
+            // The browser leaves `:hover` on the tapped element; no rule may act on it here. Chromium
+            // sets it for good some 150ms after the tap, so the hover and the look are one reading: a
+            // look read before that is the look of rest whatever the rules say.
             await expect(async () => {
-                expect(await button.evaluate((element) => element.matches(":active"))).toBe(false);
-                expect(await look()).toBe(rest);
+                expect(await read(), label).toEqual({ hover: true, active: false, look: rest.look });
             }).toPass({ timeout: 5_000 });
-            expect(await button.evaluate((element) => element.matches(":hover")), label).toBe(true);
         }
     });
 
@@ -498,6 +514,124 @@ test.describe("touch targets on a coarse pointer", () => {
             }
         });
     }
+});
+
+/** `data-touch-targets="always"` on `<html>`, written into the document the server sends. */
+async function askForTouchTargets(page: Page) {
+    await page.route("**/*", async (route) => {
+        if (route.request().resourceType() !== "document") return route.fallback();
+        const response = await route.fetch();
+        const html = await response.text();
+        expect(html).toContain("<html");
+        await route.fulfill({ response, body: html.replace("<html", '<html data-touch-targets="always"') });
+    });
+}
+
+/** What a component page's examples measure and how large their text is, in order. */
+const textSizes = (page: Page) =>
+    page
+        .locator(PREVIEWS)
+        .locator("button, input, textarea, [role='tab'], label")
+        .evaluateAll((controls) => controls.map((control) => getComputedStyle(control).fontSize));
+
+test.describe('data-touch-targets="always" with a mouse', () => {
+    // Taller than the default 720px: the Dropdown page has three menus open at once, and the last ran off the bottom.
+    test.use({ viewport: { width: 1280, height: 1000 } });
+
+    test.beforeEach(({ page }) => askForTouchTargets(page));
+
+    test("the context has a mouse, and the setting", async ({ page }) => {
+        await openPage(page, "Button");
+        expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(false);
+        expect(await page.evaluate(() => matchMedia("(hover: hover)").matches)).toBe(true);
+        await expect(page.locator("html")).toHaveAttribute("data-touch-targets", "always");
+    });
+
+    everyControlReaches44px();
+});
+
+test.describe("what data-touch-targets leaves alone, and where it reaches", () => {
+    const setOn = (page: Page, selector: string) =>
+        page.locator(selector).first().evaluate((element) => element.setAttribute("data-touch-targets", "always"));
+
+    test("a row of controls lines up at 44px, lg and xs keep their size, and no text grows", async ({ page }) => {
+        for (const name of ["Button", "Input", "Select", "IconButton", "Textarea", "Tabs", "Checkbox", "SegmentedControl"]) {
+            await openPage(page, name);
+            const before = await textSizes(page);
+            const heights = () =>
+                page
+                    .locator(PREVIEWS)
+                    .locator("button.min-h-12, button.size-12, button.size-6")
+                    .evaluateAll((controls) => controls.map((control) => control.getBoundingClientRect().height));
+            const large = await heights();
+            await setOn(page, "html");
+            expect(await textSizes(page), name).toEqual(before);
+            expect(await heights(), name).toEqual(large);
+            if (name === "Button") {
+                expect(large).toContain(48);
+            }
+            if (["Button", "Input", "Select"].includes(name)) {
+                const control = page.locator(PREVIEWS).locator(name === "Input" ? "input" : "button").first();
+                expect((await control.boundingBox())!.height, name).toBe(MIN_TARGET);
+            }
+        }
+    });
+
+    test("a class height under 44px does not win over it, as on a touch screen", async ({ page }) => {
+        await openPage(page, "Button");
+        await setOn(page, "html");
+        const button = page.locator(PREVIEWS).getByRole("button", { name: "Primary", exact: true }).first();
+        await button.evaluate((element) => element.classList.add("h-8"));
+        expect((await button.boundingBox())!.height).toBe(MIN_TARGET);
+    });
+
+    test("on a part of the page it reaches that part only", async ({ page }) => {
+        await openPage(page, "Button");
+        await setOn(page, PREVIEWS);
+        const boxes = page.locator(PREVIEWS);
+        const height = async (index: number) =>
+            (await boxes.nth(index).locator("button.min-h-10").first().boundingBox())!.height;
+        expect(await height(0)).toBe(44);
+        const others = await page
+            .locator(PREVIEWS)
+            .evaluateAll((roots) =>
+                roots.slice(1).flatMap((root) => [...root.querySelectorAll("button.min-h-10")]
+                    .map((button) => button.getBoundingClientRect().height)
+                    .filter((value) => value > 0)),
+            );
+        expect(others).toContain(40);
+    });
+
+    test("an overlay opened from such a part keeps the setting in <body>", async ({ page }) => {
+        await openPage(page, "Modal");
+        await waitForHydration(page);
+        await page.locator(PREVIEWS).evaluateAll((roots) => roots.forEach((root) => root.setAttribute("data-touch-targets", "always")));
+        await page.locator(PREVIEWS).getByRole("button", { name: "Open modal" }).first().click();
+        await expect(page.locator('[role="dialog"]').first()).toBeVisible();
+        await page.waitForTimeout(500);
+        const controls = await measure(page, 'body > * [role="dialog"], body > [role="dialog"]', true);
+        expect(controls.length).toBeGreaterThan(0);
+        expect(tooSmall("Modal", controls)).toEqual([]);
+        await expect(page.locator('body > [data-touch-targets="always"]').first()).toBeVisible();
+    });
+
+    test("a Textarea can still be resized with the mouse", async ({ page }) => {
+        await openPage(page, "Textarea");
+        await setOn(page, "html");
+        const area = page.locator(PREVIEWS).locator("textarea.resize-y").first();
+        expect(await area.evaluate((element) => getComputedStyle(element).resize)).toBe("vertical");
+    });
+});
+
+test.describe("data-touch-targets without JavaScript", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("the server's markup is 44px at once", async ({ page }) => {
+        await askForTouchTargets(page);
+        await page.goto("/components/Button", { waitUntil: "load" });
+        const button = page.locator(PREVIEWS).locator("button.min-h-10").first();
+        await expect.poll(async () => (await button.boundingBox())?.height).toBe(MIN_TARGET);
+    });
 });
 
 test.describe("the same pages on a fine pointer", () => {

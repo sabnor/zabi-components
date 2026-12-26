@@ -5,7 +5,7 @@
     import FieldMessages from "../atoms/FieldMessages.svelte";
     import { isDevBuild } from "../util/app-shell.js";
     import { cn } from "../util/cn.js";
-    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired } from "../util/field.js";
     import {
         FILE_UPLOAD_STRINGS,
         fileMatchesAccept,
@@ -14,7 +14,7 @@
     } from "../util/file-upload.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { generateId } from "../util/ssr-safe.js";
-    import { zabiStringsFor } from "../util/zabi-strings.js";
+    import { zabiCommonStrings, zabiStringsFor } from "../util/zabi-strings.js";
 
     /**
      * A file chooser and drop area for any kind of file (SIE, CSV, PDF). What
@@ -25,7 +25,8 @@
      * either, it is a form field: the input keeps the files that passed (so
      * they are submitted and satisfy `required`) and their names are shown. A
      * new choice replaces them; one where nothing passes, or a cancelled one,
-     * leaves them. `clear()` and a form reset empty it.
+     * leaves them. `clear()` and a form reset empty it. `bind:files` is what
+     * it holds.
      */
     type Props = Omit<HTMLAttributes<HTMLDivElement>, "class" | "id" | "children"> & {
         /** The visible label, and the input's accessible name. */
@@ -52,19 +53,26 @@
         /** Language of the sizes in the default messages, such as `"sv"` ("1,5 MB"). English, or none, gives "1.5 MB". */
         locale?: string;
         disabled?: boolean;
-        /** A file must be chosen before the form is submitted. */
-        required?: boolean;
+        /** A file must be chosen before the form is submitted. `"mark"` only says so, with the asterisk and the word in the input's name: no native `required`, and the app does the checking. */
+        required?: FieldRequired;
         /** Help under the drop area. */
         hint?: string;
-        /** Error under the drop area. Marks the input invalid, and shows instead of a rejection. */
-        error?: string;
+        /** Error under the drop area. Marks the input invalid, and shows instead of a rejection. One message, or a list, of which the first is shown; an empty list is no error. */
+        error?: FieldError;
         /** Says under the drop area why files were turned away. `false` when the app says it. */
         showRejections?: boolean;
         /** Ids of other elements that describe the input. The hint and the message are added after them. */
         "aria-describedby"?: string | null;
         /** Replaces the default texts. */
         strings?: Partial<FileUploadStrings>;
-        /** The files that passed, together. */
+        /**
+         * The files the field holds: those of the last choice that passed,
+         * while it has a `name` or is `required`. Empty after `clear()` and
+         * a form reset, and always without both. Bindable: set it to `[]`
+         * to empty the field.
+         */
+        files?: File[];
+        /** The files that passed, together. Called for a choice, never with an empty list: `clear()` and a form reset are seen through `bind:files`. */
         onfiles?: (files: File[]) => void;
         /** Called once for each file turned away, with why. */
         onfilereject?: (file: File, reason: FileUploadRejectReason) => void;
@@ -83,26 +91,52 @@
         disabled = false,
         required = false,
         hint = "",
-        error = "",
+        error: errorGiven = "",
         showRejections = true,
         "aria-describedby": describedBy,
         strings,
+        files = $bindable<File[]>(),
         onfiles,
         onfilereject,
         class: className = "",
         ...restProps
     }: Props = $props();
 
+    /** The one message shown: `error`, or the first of a list. */
+    const error = $derived(firstFieldError(errorGiven));
+
     const fallbackId = generateId("file-upload");
     const controlId = $derived(idProp ?? fallbackId);
     const labelId = $derived(`${controlId}-label`);
     const provided = zabiStringsFor("fileUpload");
+    /** Words many components share: "required". */
+    const common = zabiCommonStrings();
     const texts = $derived(mergeStrings(FILE_UPLOAD_STRINGS, provided(), strings));
 
     let input = $state<HTMLInputElement>();
     /** A form field keeps its files; otherwise they are only handed over. */
-    const keepsFiles = $derived(!!name || required);
+    const keepsFiles = $derived(!!name || !!required);
     let kept = $state.raw<File[]>([]);
+    const sameFiles = (a: File[], b: File[]) => a.length === b.length && a.every((file, index) => file === b[index]);
+    /**
+     * What the field holds is also what `files` says. A list of its own for
+     * each: the app's variable is a `$state`, which changes the list it is
+     * given when the app writes `files.splice(…)`, and `kept` has to stay
+     * what the field held, to tell that something changed.
+     */
+    function hold(next: File[]) {
+        kept = next;
+        files = [...next];
+    }
+
+    // No fallback on a bindable prop (see SelectionControl): `files` is given
+    // what the field holds, here, so `bind:files={undefined}` works and gets
+    // the list, at first an empty one.
+    const applyDefaults = () => {
+        if (files === undefined) files = untrack(() => [...kept]);
+    };
+    applyDefaults();
+    $effect.pre(applyDefaults);
     /** What the last choice turned away. Kept as files, not words, so the text follows a change of language. */
     let rejected = $state.raw<{ file: File; reason: FileUploadRejectReason }[]>([]);
 
@@ -139,7 +173,7 @@
 
     /** Empties the field: the files it keeps and what it says about the last choice. */
     export function clear() {
-        kept = [];
+        hold([]);
         rejected = [];
         if (input) input.value = "";
     }
@@ -174,8 +208,8 @@
         if (turnedAway.length > 0) rejections += 1;
         // Before the callbacks, so an app that calls `clear()` in one has the last word.
         if (keepsFiles) {
-            if (taken.length > 0) kept = taken;
-            writeInput(kept);
+            if (taken.length > 0) hold(taken);
+            writeInput(taken.length > 0 ? taken : kept);
         } else if (input) {
             // Nothing here holds the files: cleared so the same one can be chosen again.
             input.value = "";
@@ -196,6 +230,26 @@
     function handleChange(event: Event) {
         if (!disabled) take(Array.from((event.currentTarget as HTMLInputElement).files ?? []));
     }
+
+    // The app set `files`: the input holds them, and what was said about the choice before is over.
+    // Without a `name` or `required` the field holds nothing, so there is nothing to set.
+    // The copy is made here, where it is tracked: it reads the length and every entry, so a list
+    // changed in place (`files.length = 0`, `files.splice(i, 1)`) is seen as a new list is.
+    // What this writes is `kept`, which it does not read here, and `files` only when the field
+    // holds nothing and was given something: it runs once more, finds the two alike and stops.
+    $effect(() => {
+        const next = files === undefined ? undefined : [...files];
+        untrack(() => {
+            if (next === undefined || sameFiles(next, kept)) return;
+            if (!keepsFiles) {
+                hold([]);
+                return;
+            }
+            kept = next;
+            rejected = [];
+            writeInput(kept);
+        });
+    });
 
     // No longer a form field: it holds nothing, so nothing stays in the input unseen.
     $effect(() => {
@@ -227,7 +281,7 @@
                 const set = Array.from(field.files ?? []);
                 const changed = set.length !== held.length || set.some((file, index) => file !== held[index]);
                 if (keepsFiles && set.length > 0 && changed) {
-                    kept = set;
+                    hold(set);
                     rejected = [];
                 } else clear();
             });
@@ -271,18 +325,23 @@
     <!-- The asterisk is drawn with an empty text alternative, as on Input: the name stays the words alone. -->
     <span
         id={labelId}
+        data-field-label
         class={cn(
             "mb-2 text-sm font-medium text-label",
             required && "after:ms-1 after:text-error after:content-['*'_/_'']",
         )}>{label}</span
     >
+    {#if required === "mark"}
+        <!-- A file input takes no `aria-required`: the word is part of its name, as the native attribute would say it. -->
+        <span id="{labelId}-required" class="sr-only">{common().required}</span>
+    {/if}
     <label
         for={controlId}
         class={cn(
             "relative flex min-h-24 min-w-0 flex-col items-center justify-center gap-2 rounded-control border border-dashed p-4 text-center text-sm text-description transition-colors motion-reduce:transition-none",
             "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus-ring",
             disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-surface-hover",
-            error ? "border-error" : "border-border",
+            error ? "border-error" : "border-input-border",
             dragDepth > 0 && "border-solid border-action-primary bg-surface-hover",
         )}
         data-dragging={dragDepth > 0 ? "true" : undefined}
@@ -300,8 +359,8 @@
             accept={accept || undefined}
             {multiple}
             {disabled}
-            {required}
-            aria-labelledby={labelId}
+            required={required === true}
+            aria-labelledby={required === "mark" ? `${labelId} ${labelId}-required` : labelId}
             aria-describedby={fieldDescribedBy(controlId, status, describedBy)}
             aria-invalid={error ? "true" : undefined}
             onchange={handleChange}

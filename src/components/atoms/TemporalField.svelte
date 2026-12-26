@@ -7,13 +7,17 @@
 </script>
 
 <script lang="ts">
+    import type { FieldError, FieldRequired } from "../util/field.js";
     import CalendarIcon from "@lucide/svelte/icons/calendar";
     import Clock from "@lucide/svelte/icons/clock";
     import { onMount, tick } from "svelte";
     import type { SizeVariant } from "../types/variants.js";
     import { cn } from "../util/cn.js";
-    import { clampDate, formatDate, formatTime, isIsoDate, monthOf, todayIso } from "../util/date.js";
+    import { clampDate, formatDate, formatMonth, formatTime, isIsoDate, isIsoMonth, monthOf, parseIsoMonth, todayIso } from "../util/date.js";
+    import { MONTH_FIELD_STRINGS, clampMonth, monthBound, thisMonthIso, type MonthFieldStrings } from "../util/month-field.js";
+    import { isDevBuild } from "../util/app-shell.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
+    import { pickerOpened } from "../util/open-picker.js";
     import { generateId } from "../util/ssr-safe.js";
     import {
         DATE_FIELD_STRINGS,
@@ -29,17 +33,18 @@
         type DateFieldStrings,
         type TimeFieldStrings,
     } from "../util/temporal-field.js";
-    import { zabiCommonStrings, zabiStringsFor } from "../util/zabi-strings.js";
+    import { zabiStringsFor } from "../util/zabi-strings.js";
     import BottomSheet from "../molecules/BottomSheet.svelte";
     import Calendar from "../molecules/Calendar.svelte";
     import Button from "./Button.svelte";
     import Input from "./Input.svelte";
+    import MonthGrid from "./MonthGrid.svelte";
     import PickerField from "./PickerField.svelte";
     import TimeColumn from "./TimeColumn.svelte";
 
     /**
-     * What DateField and TimeField share. Internal: it is not exported from
-     * the package, and its props are those of the two fields.
+     * What DateField, TimeField and MonthField share. Internal: it is not
+     * exported from the package, and its props are those of the three fields.
      *
      * Without `locale` it is an `Input` with a native `type`, so the box, the
      * sizes, the label, the hint and the error message are Input's own and
@@ -57,32 +62,41 @@
      *
      * `required`: the native input says it itself while it is the control
      * (the server, the first render, no locale, a platform picker that is not
-     * there). Once the button has taken its place the input is out of the
-     * accessibility tree, so the button says it: a button has no
-     * `aria-required`, so "(required)", the shared word (`common.required`, as
-     * FormField), is in its name: "Label, (required), value". Never both, and not when a
-     * FormField owns the label (it says the word in its own). The same asterisk
-     * as Input's is drawn on the label.
+     * there). Once the PickerField has taken its place the input is out of
+     * the accessibility tree, so the PickerField says it: it is a combobox
+     * and has `aria-required`. Never both. The same asterisk as Input's is
+     * drawn on the label. An `error` is `aria-invalid` on it in the same way.
      *
      * `onpick` is the hook for "a person chose this", as distinct from typing:
      * it runs, with the new value, for a change made in the library's picker
      * or the platform's, and not for a change typed into a native input
      * (where a date passes through years such as 0002 on its way to 2026). It
      * runs just before `onchange` listeners, for the same event.
+     *
+     * `kind="month"` is the one kind that does not wait for a `locale`: a
+     * native month input has no picker in Firefox or in Safari on a desktop,
+     * where it is a text field, so the button and the library's picker (a
+     * grid of months in the sheet) take its place as soon as the page has
+     * run, in every browser. Without a `locale` the names are in the page's
+     * language, then the browser's. On the server and without scripts it is
+     * the native input, with a `pattern` for the browsers that show it as
+     * text. It has no `picker="native"`.
      */
     interface Props {
-        kind: "date" | "time";
+        kind: "date" | "time" | "month";
         id?: string;
         value?: string;
         name?: string;
         label?: string;
         hideLabel?: boolean;
         hint?: string;
-        error?: string;
+        /** An error under the field. One message, or a list, of which the first is shown; an empty list is no error. */
+        error?: FieldError;
         min?: string;
         max?: string;
         step?: number | "any";
-        required?: boolean;
+        /** The field has to be filled in: the native `required`. `"mark"` only says so, with `aria-required` and the asterisk on the label: no native `required`, and the app does the checking. */
+        required?: FieldRequired;
         disabled?: boolean;
         readonly?: boolean;
         size?: SizeVariant;
@@ -91,7 +105,7 @@
         format?: Intl.DateTimeFormatOptions;
         placeholder?: string;
         picker?: "library" | "native";
-        strings?: Partial<DateFieldStrings> | Partial<TimeFieldStrings>;
+        strings?: Partial<DateFieldStrings> | Partial<TimeFieldStrings> | Partial<MonthFieldStrings>;
         openAt?: string;
         onpick?: (value: string) => void;
         "aria-describedby"?: string | null;
@@ -112,7 +126,7 @@
         required = false,
         disabled = false,
         readonly = false,
-        size = "md",
+        size,
         class: className = "",
         locale,
         format,
@@ -139,14 +153,21 @@
     /** The words of a provider above, then this field's own. */
     const dateProvided = zabiStringsFor("dateField");
     const timeProvided = zabiStringsFor("timeField");
-    const common = zabiCommonStrings();
+    const monthProvided = zabiStringsFor("monthField");
     const dateText = $derived(mergeStrings(DATE_FIELD_STRINGS, dateProvided(), strings as Partial<DateFieldStrings>));
     const timeText = $derived(mergeStrings(TIME_FIELD_STRINGS, timeProvided(), strings as Partial<TimeFieldStrings>));
+    const monthText = $derived(mergeStrings(MONTH_FIELD_STRINGS, monthProvided(), strings as Partial<MonthFieldStrings>));
+
+    /** A month field has the library's picker with or without a `locale`; the other two only with one. */
+    // svelte-ignore state_referenced_locally
+    const isMonth = kind === "month";
 
     // The id of the field. Only a field with a locale needs to know it: the
     // native input and the button must not share one once the button is in.
     // svelte-ignore state_referenced_locally
-    const ownId = hasLocale(locale) ? generateId("input") : undefined;
+    const ownId = isMonth || hasLocale(locale) ? generateId("input") : undefined;
+    /** The sheet's id. An open combobox has to say what it opened (`aria-controls`). */
+    const sheetId = generateId("picker-sheet");
     const baseId = $derived(idProp ?? ownId);
 
     let root: HTMLDivElement | undefined = $state();
@@ -159,8 +180,11 @@
     /** This field's native input was put back in sight: the platform's picker would not open. */
     let unhidden = $state(false);
     let isOpen = $state(false);
+    /** The page's or the browser's language, known once mounted: what a month field without a `locale` is written in. */
+    let detectedLocale = $state<string | undefined>(undefined);
 
     onMount(() => {
+        if (isMonth) detectedLocale = document.documentElement.lang || navigator.language || undefined;
         supportsNativePicker = typeof HTMLInputElement !== "undefined" && typeof HTMLInputElement.prototype.showPicker === "function";
         sessionBroken = nativePickerFailed;
         mounted = true;
@@ -168,34 +192,64 @@
 
     /** `library`, unless the app asked for the platform's, or the library's picker cannot serve this `step`. */
     const effectivePicker = $derived(
-        picker === "native" || (kind === "time" && !stepFitsLibraryPicker(step)) ? "native" : "library",
+        !isMonth && (picker === "native" || (kind === "time" && !stepFitsLibraryPicker(step))) ? "native" : "library",
     );
     const enhanced = $derived(
         mounted &&
-            hasLocale(locale) &&
+            (isMonth || hasLocale(locale)) &&
             !unhidden &&
             (effectivePicker === "library" || (supportsNativePicker && !sessionBroken)),
     );
 
+    // A `min` after `max` leaves no month to choose: said once in a dev build.
+    $effect(() => {
+        if (!isMonth || !isDevBuild()) return;
+        const lower = monthBound(min);
+        const upper = monthBound(max);
+        if (!lower || !upper || lower <= upper) return;
+        console.warn(
+            `[zabi-components] MonthField: \`min\` (${lower}) is after \`max\` (${upper}), so no month can be chosen.`,
+        );
+    });
+
+    /** The language a month field is written in: its `locale`, else the page's. */
+    const monthLocale = $derived(hasLocale(locale) ? locale : detectedLocale);
+
+    /**
+     * Whether the field holds something. A month field holds a month or
+     * nothing: a `value` that is not `YYYY-MM` ("2026-13", "October") is an
+     * empty field in every respect (the placeholder, no Clear, nothing
+     * marked in the grid), and is left as the app set it until a month is
+     * chosen.
+     */
+    const filled = $derived(isMonth ? isIsoMonth(value) : !!value);
+
     const display = $derived(
-        !value
+        !filled
             ? ""
             : kind === "date"
               ? formatDate(value, locale, format)
-              : formatTime(value, locale, format),
+              : kind === "month"
+                ? formatMonth(value, monthLocale, format)
+                : formatTime(value, locale, format),
     );
 
-    const text = $derived(kind === "date" ? dateText : timeText);
+    const text = $derived(kind === "date" ? dateText : kind === "month" ? monthText : timeText);
 
     /**
-     * What the button is named by when the label is not on the page: the label, the word for
-     * required, and the value. (With the label on the page, PickerField puts the word in the
-     * name itself; with no label here, the one outside, a FormField's, says it.)
+     * What the control is named by when the label is not on the page: the label. The control is
+     * a combobox (see PickerField), so the value is its value and `required` is `aria-required`;
+     * neither is in the name.
      */
-    const hiddenLabelName = $derived(
-        hideLabel && label
-            ? [label, required ? common().required : "", display || placeholder].filter(Boolean).join(", ")
-            : undefined,
+    const hiddenLabelName = $derived(hideLabel && label ? label : undefined);
+
+    /**
+     * `aria-invalid` given from outside, as DateRangeField gives it to the end of the range that
+     * is wrong: it is for whichever control is shown, so the PickerField has it too, with the
+     * `data-invalid` an `error` of its own would give it.
+     */
+    const invalidFromOutside = $derived(
+        String((restProps as Record<string, unknown>)["aria-invalid"]) === "true" ? { "aria-invalid": "true" as const, "data-invalid": "true" } : {},
     );
 
     const nativeInput = () => root?.querySelector<HTMLInputElement>("input[data-temporal-native]") ?? null;
@@ -223,9 +277,13 @@
         trigger?.focus();
     }
 
+    /** Back closes the sheet before the overlay the field is in, where the app asked for that. */
+    $effect(() => (isOpen ? pickerOpened(() => void closeAndFocus()) : undefined));
+
     // ---- the sheet -------------------------------------------------------
 
     let calendarMonth = $state<string | undefined>();
+    let gridYear = $state<number | undefined>();
     let sheetSnap = $state<"half" | "full">("half");
     let draftHour = $state("");
     let draftMinute = $state("");
@@ -244,6 +302,11 @@
             const anchor = isIsoDate(value) ? value : clampDate(isIsoDate(openAt) ? openAt : todayIso(), min, max);
             calendarMonth = monthOf(anchor) ?? undefined;
             sheetSnap = typeof window !== "undefined" && window.innerHeight >= 900 ? "half" : "full";
+        } else if (kind === "month") {
+            // The value's year; with none, `openAt`'s month (kept within min and max), else this month's.
+            const anchor = isIsoMonth(value) ? value : clampMonth(isIsoMonth(openAt) ? openAt : thisMonthIso(), min, max);
+            gridYear = parseIsoMonth(anchor)?.year;
+            sheetSnap = typeof window !== "undefined" && window.innerHeight >= 700 ? "half" : "full";
         } else {
             const now = parseHourMinute(value);
             draftHour = now ? String(now[0]).padStart(2, "0") : "";
@@ -274,11 +337,19 @@
         }
     }
 
-    const canClear = $derived(!required && value !== "");
-    const sheetTitle = $derived(label || (kind === "date" ? dateText.chooseDate : timeText.chooseTime));
+    const canClear = $derived(!required && filled);
+    const sheetTitle = $derived(
+        label || (kind === "date" ? dateText.chooseDate : kind === "month" ? monthText.chooseMonth : timeText.chooseTime),
+    );
 
     function chooseDay(date: string) {
         setValue(date);
+        void closeAndFocus();
+    }
+
+    /** A press on the month that is chosen already closes the sheet too: it is the answer. */
+    function chooseMonth(month: string) {
+        setValue(month);
         void closeAndFocus();
     }
 
@@ -349,8 +420,11 @@
         step,
         readonly: readonly || undefined,
         "data-empty": value ? undefined : "",
+        // Where a month input is a text field (Firefox, Safari on a desktop), what may be typed into it
+        // without scripts; a real month input does not read it.
+        ...(isMonth ? { pattern: "[0-9]{4}-(0[1-9]|1[0-2])" } : {}),
         ...restProps,
-        ...(hasLocale(locale) ? { oninvalid: handleInvalid } : {}),
+        ...(isMonth || hasLocale(locale) ? { oninvalid: handleInvalid } : {}),
         ...(onpick ? { onchange: handleChange } : {}),
         ...(enhanced
             ? {
@@ -371,7 +445,7 @@
             "block min-w-0 appearance-none",
             // The format the browser shows in an empty field ("mm/dd/yyyy")
             // is a hint, not a value: in the placeholder colour.
-            !value && "text-input-placeholder",
+            !filled && "text-input-placeholder",
             className,
         ),
     );
@@ -391,16 +465,18 @@
             {hint}
             {error}
             expanded={isOpen}
+            controls={isOpen ? sheetId : undefined}
             aria-describedby={describedBy}
             aria-label={hiddenLabelName}
+            {...invalidFromOutside}
             data-readonly={readonly ? "" : undefined}
             onclick={openPicker}
         >
             {#snippet trailing()}
-                {#if kind === "date"}
-                    <CalendarIcon size={20} aria-hidden="true" />
-                {:else}
+                {#if kind === "time"}
                     <Clock size={20} aria-hidden="true" />
+                {:else}
+                    <CalendarIcon size={20} aria-hidden="true" />
                 {/if}
             {/snippet}
         </PickerField>
@@ -443,6 +519,7 @@
 {#if enhanced && effectivePicker === "library"}
     {#if kind === "date"}
         <BottomSheet
+            id={sheetId}
             bind:open={isOpen}
             title={sheetTitle}
             snap={sheetSnap}
@@ -459,8 +536,30 @@
                 onselect={chooseDay}
             />
         </BottomSheet>
+    {:else if kind === "month"}
+        <BottomSheet
+            id={sheetId}
+            bind:open={isOpen}
+            title={sheetTitle}
+            snap={sheetSnap}
+            snapPoints={[sheetSnap]}
+            initialFocus="[data-month][tabindex='0']"
+            data-temporal-sheet="month"
+            {...canClear ? { footer: clearAction } : {}}
+        >
+            <MonthGrid
+                bind:year={gridYear}
+                selected={isIsoMonth(value) ? value : null}
+                locale={monthLocale}
+                {min}
+                {max}
+                strings={monthText}
+                onselect={chooseMonth}
+            />
+        </BottomSheet>
     {:else}
         <BottomSheet
+            id={sheetId}
             bind:open={isOpen}
             title={sheetTitle}
             snap={sheetSnap}

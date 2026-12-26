@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { warnRemovedProps } from "../util/removed-props.js";
     import type { Snippet } from "svelte";
     import { isInsideAppShell } from "../util/app-shell.js";
     import { cn } from "../util/cn.js";
@@ -17,21 +18,20 @@
          */
         safeArea?: boolean;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
     }
 
     let {
         children,
         safeArea = true,
-        class: classAttr = "",
-        className: legacyClass = "",
+        class: className = "",
+        ...unknownProps
     }: Props = $props();
+
+    // Nothing unknown is spread here; a name 10.0 removed is only reported, in a dev build.
+    warnRemovedProps("Page", () => unknownProps);
 
     const inShell = isInsideAppShell();
 
-    /** `class` is the public prop; `className` is a deprecated alias. */
-    const className = $derived(cn(`${classAttr} ${legacyClass}`));
 </script>
 
 <div

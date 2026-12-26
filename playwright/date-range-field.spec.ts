@@ -495,7 +495,7 @@ test.describe("the fields keep a real size when the range is reversed and correc
                 await open(page);
                 const shown = (part: "start" | "end") =>
                     id === "library"
-                        ? lab(page, id).getByRole("button", { name: part === "start" ? /^Startdatum/ : /^Slutdatum/ })
+                        ? lab(page, id).getByRole("combobox", { name: part === "start" ? /^Startdatum/ : /^Slutdatum/ })
                         : lab(page, id).locator(`[data-range-part="${part}"]`);
                 /** Both fields, and the grid that holds them, are laid out: not 0 by 0 with every display value still normal. */
                 async function sized(when: string) {
@@ -722,14 +722,15 @@ test.describe("the legend and the group's name", () => {
         await expect(page.getByRole("group", { name: "Rapportperiod", exact: true })).toBeVisible();
         // Native inputs: Chromium's own "required" is in their state.
         await expect(fromInput(page, "required")).toHaveAttribute("required", "");
-        // The library's buttons: the shared word is in the accessible name, once, and nothing else in the group says it.
-        await expect(lab(page, "libreq").getByRole("button", { name: /\(required\)/ })).toHaveCount(2);
-        await expect(lab(page, "libreq").getByRole("button", { name: /^Start date, \(required\)/ })).toHaveCount(1);
-        await expect(lab(page, "libreq").getByRole("button", { name: /^End date, \(required\)/ })).toHaveCount(1);
-        await expect(lab(page, "libreq").getByRole("button", { name: /\(required\).*\(required\)/ })).toHaveCount(0);
+        // The library's controls are comboboxes: each says required itself (aria-required), named by its label alone,
+        // and the word is in no name.
+        await expect(lab(page, "libreq").getByRole("combobox", { name: "Start date", exact: true })).toHaveAttribute("aria-required", "true");
+        await expect(lab(page, "libreq").getByRole("combobox", { name: "End date", exact: true })).toHaveAttribute("aria-required", "true");
+        await expect(lab(page, "libreq").getByRole("combobox")).toHaveCount(2);
+        await expect(lab(page, "libreq").getByText("(required)")).toHaveCount(0);
         // Not without required.
-        await expect(lab(page, "library").getByRole("button", { name: /\(required\)/ })).toHaveCount(0);
-        await expect(lab(page, "library").getByRole("button", { name: /^Startdatum/ })).toHaveCount(1);
+        await expect(lab(page, "library").getByRole("combobox", { name: /^Startdatum/ })).toHaveCount(1);
+        await expect(lab(page, "library").getByRole("combobox", { name: /^Startdatum/ })).not.toHaveAttribute("aria-required", "true");
     });
 });
 
@@ -738,7 +739,7 @@ test.describe("the end date's calendar opens near the start", () => {
         await page.setViewportSize({ width: 800, height: 900 });
         await open(page);
         const group = lab(page, "libreq");
-        await group.getByRole("button", { name: /^Start date/ }).click();
+        await group.getByRole("combobox", { name: /^Start date/ }).click();
         const sheet = page.getByRole("dialog");
         await sheet.getByRole("button", { name: "Next month" }).click();
         await sheet.getByRole("button", { name: "Next month" }).click();
@@ -747,7 +748,7 @@ test.describe("the end date's calendar opens near the start", () => {
         await day.click();
         await expect(sheet).toBeHidden();
         await expect(values(page, "libreq")).toHaveText(`${chosen}|-`);
-        await group.getByRole("button", { name: /^End date/ }).click();
+        await group.getByRole("combobox", { name: /^End date/ }).click();
         // The same month as the start's, two months on from today's: the chosen day is on the page.
         await expect(page.getByRole("dialog").locator(`[data-date="${chosen}"]`)).toBeVisible();
         // Nothing was chosen by opening it.
@@ -786,7 +787,7 @@ test.describe("the alert, and a sheet that is open", () => {
             }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["inert", "aria-hidden"] });
             (window as unknown as { __sheetLog: string[] }).__sheetLog = events;
         });
-        const startButton = lab(page, "library").getByRole("button", { name: /^Startdatum/ });
+        const startButton = lab(page, "library").getByRole("combobox", { name: /^Startdatum/ });
         await startButton.click();
         await page.getByRole("dialog").locator('[data-date="2026-11-24"]').click();
         await expect(alert(page, "library")).toHaveCount(1);
@@ -821,7 +822,7 @@ test.describe("with a locale: the library's own picker, in Swedish", () => {
         await open(page);
     });
 
-    const trigger = (page: Page, name: string) => lab(page, "library").getByRole("button", { name: new RegExp(`^${name}`) });
+    const trigger = (page: Page, name: string) => lab(page, "library").getByRole("combobox", { name: new RegExp(`^${name}`) });
 
     test("chooses both dates with the picker, and each choice is reported once with both dates", async ({ page }) => {
         await expect(trigger(page, "Startdatum")).toContainText("10 nov. 2026");
@@ -889,6 +890,13 @@ test.describe("with a locale: the library's own picker, in Swedish", () => {
         await press(page, "library", "Send library").click();
         await expect(count(page, "library")).toHaveText("0");
         await expect(alert(page, "library")).toHaveCount(1);
+        // The edge colour is a transition (focus has just left the first button for Send): read both
+        // once every transition on them has ended, not at two moments of one.
+        for (const name of ["Startdatum", "Slutdatum"]) {
+            await trigger(page, name).evaluate((element) =>
+                Promise.all(element.getAnimations().map((animation) => animation.finished)),
+            );
+        }
         // The error edge is on what is shown, the two buttons, and not only on the hidden inputs.
         expect(await edgeOf("Startdatum")).not.toBe(normal);
         expect(await edgeOf("Slutdatum")).not.toBe(normal);
@@ -897,6 +905,39 @@ test.describe("with a locale: the library's own picker, in Swedish", () => {
 });
 
 test.describe("layout", () => {
+    /*
+     * The root is a fieldset, and it reset every margin (`m-0`) to take away
+     * the 2px a browser puts at a fieldset's sides. That also took away the
+     * space a parent gives its children with `space-y-*`, which is a margin
+     * under each of them: the message of a period lay against the label of
+     * the next field. Only the sides are reset now.
+     */
+    test("in a stack of fields the period keeps the space the stack puts under each field", async ({ page }) => {
+        await gotoHydrated(page, "/chaos-lab/focus-first-invalid");
+        const send = page.getByRole("button", { name: "Send", exact: true });
+        await send.scrollIntoViewIfNeeded();
+        await send.click();
+        const period = page.getByRole("group", { name: /Period/ });
+        await expect(period.getByRole("alert")).toHaveText("Check period.");
+        const gaps = await period.evaluate((fieldset) => {
+            const box = fieldset.getBoundingClientRect();
+            const before = fieldset.previousElementSibling!.getBoundingClientRect();
+            const after = fieldset.nextElementSibling!.getBoundingClientRect();
+            const message = fieldset.querySelector('[role="alert"]')!.getBoundingClientRect();
+            const style = getComputedStyle(fieldset);
+            return {
+                above: Math.round(box.top - before.bottom),
+                below: Math.round(after.top - box.bottom),
+                underMessage: Math.round(after.top - message.bottom),
+                sides: [style.marginLeft, style.marginRight],
+            };
+        });
+        expect(gaps.above).toBeGreaterThanOrEqual(16);
+        expect(gaps.below).toBe(gaps.above);
+        expect(gaps.underMessage).toBe(gaps.above);
+        expect(gaps.sides).toEqual(["0px", "0px"]);
+    });
+
     test("side by side where there is room, the first at the inline start; one above the other where there is not", async ({ page }) => {
         await page.setViewportSize({ width: 800, height: 900 });
         await open(page);
@@ -946,14 +987,14 @@ test.describe("layout", () => {
                 for (const part of ["start", "end"]) {
                     const shown =
                         id === "library"
-                            ? lab(page, id).getByRole("button", { name: part === "start" ? /^Startdatum/ : /^Slutdatum/ })
+                            ? lab(page, id).getByRole("combobox", { name: part === "start" ? /^Startdatum/ : /^Slutdatum/ })
                             : lab(page, id).locator(`[data-range-part="${part}"]`);
                     const rect = await box(shown);
                     expect(rect.x + rect.width, `${part} reaches ${rect.x + rect.width}px`).toBeLessThanOrEqual(320 + 0.5);
                 }
                 // Stacked, and the message under both.
-                const from = await box(id === "library" ? lab(page, id).getByRole("button", { name: /^Startdatum/ }) : fromInput(page, id));
-                const to = await box(id === "library" ? lab(page, id).getByRole("button", { name: /^Slutdatum/ }) : toInput(page, id));
+                const from = await box(id === "library" ? lab(page, id).getByRole("combobox", { name: /^Startdatum/ }) : fromInput(page, id));
+                const to = await box(id === "library" ? lab(page, id).getByRole("combobox", { name: /^Slutdatum/ }) : toInput(page, id));
                 expect(to.y).toBeGreaterThan(from.y + from.height - 1);
                 const message = await box(alert(page, id));
                 expect(message.y).toBeGreaterThan(to.y + to.height - 1);

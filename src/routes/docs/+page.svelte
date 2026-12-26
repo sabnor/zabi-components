@@ -10,10 +10,12 @@
         GITHUB_URL,
         INSTALL_COMMAND,
         ISSUES_URL,
+        MIGRATING_URL,
         STORYBOOK_URL,
         componentCount,
         quickStart,
     } from "$lib/marketing/content";
+    import { CODEMOD_COMMAND } from "$lib/marketing/v10-links";
 
     const [, themeStep, usageStep] = quickStart;
 
@@ -82,7 +84,7 @@ import { MapView } from "zabi-components/map";`;
     the document instead of after the first layout. -->
     <link
         rel="preload"
-        href={asset("/fonts/familjen-grotesk-latin.woff2")}
+        href={asset("fonts/familjen-grotesk-latin.woff2")}
         as="font"
         type="font/woff2"
         crossorigin="anonymous"
@@ -287,7 +289,9 @@ import { MapView } from "zabi-components/map";`;
                         <code class={inlineCode}>maplibre-gl</code> is an optional peer
                         dependency, version 5 or newer. Install it only if you use
                         <code class={inlineCode}>MapView</code>, which is in no other entry
-                        of the package.
+                        of the package. MapLibre 6 keeps its worker in a file of its own:
+                        <a class={textLink} href="/docs/map-worker.md">Setting up the map worker</a>
+                        says how to hand it over with Vite.
                     </p>
                 </section>
 
@@ -352,6 +356,39 @@ import { MapView } from "zabi-components/map";`;
                                 aria-hidden="true"
                             /><span class="sr-only">(opens in a new tab)</span></a
                         >.
+                    </p>
+                    <p class="mt-4 max-w-3xl text-base leading-7 text-description">
+                        Coming from 9? Version 10 removes the prop names that 9.2.0 deprecated.
+                        <!-- Longer than a phone is wide: this one may break, the others stay on a line. -->
+                        <code class="rounded bg-card px-2 py-0.5 text-[0.9em] text-headline box-decoration-clone">{CODEMOD_COMMAND}</code> rewrites them,
+                        and the
+                        <a
+                            href={MIGRATING_URL}
+                            class={textLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >migration guide on GitHub<ExternalLink
+                                size={14}
+                                class="ml-1 inline-block shrink-0 align-[-0.1em] opacity-70"
+                                aria-hidden="true"
+                            /><span class="sr-only">(opens in a new tab)</span></a
+                        >
+                        has the steps.
+                    </p>
+                    <p class="mt-4 max-w-3xl text-base leading-7 text-description">
+                        What has been tested for accessibility, and what has not, is on the
+                        <a href="/accessibility" class={textLink}>accessibility test results</a>
+                        page: what axe found on each component and which ones have a keyboard test.
+                    </p>
+                    <p class="mt-4 max-w-3xl text-base leading-7 text-description">
+                        Working with a coding agent? The package holds Markdown
+                        documentation for the version that is installed: one file per
+                        component with its props, a list of them all, and short guides.
+                        Point the agent at
+                        <code class={inlineCode}>dist/docs/AGENTS.md</code> in
+                        <code class={inlineCode}>node_modules/zabi-components</code>. The
+                        same pages for the latest release are listed in
+                        <a href="/llms.txt" class={textLink} data-sveltekit-reload>llms.txt</a>.
                     </p>
                 </section>
             </div>

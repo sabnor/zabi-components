@@ -54,8 +54,8 @@ export function trapTabKey(container: HTMLElement | undefined, event: KeyboardEv
  * Watches a scrolling box in an overlay and reports whether it has to be a
  * Tab stop itself: true when its content is taller than it and holds nothing
  * that can take focus, so the keyboard would otherwise have no way to scroll
- * it. The answer changes with the viewport and with the content, so it is
- * reported again whenever either does.
+ * it. The answer changes with the viewport and with the content (a picture that
+ * arrives late too), so it is reported again whenever either does.
  *
  * Call it when the overlay opens, in the browser; the returned function stops it.
  */
@@ -64,13 +64,29 @@ export function watchScrollerNeedsFocus(
     onChange: (needsFocus: boolean) => void,
 ): () => void {
     const measure = () => {
-        onChange(box.scrollHeight > box.clientHeight && getFocusableElements(box).length === 0);
+        // A pixel over is rounding.
+        onChange(box.scrollHeight > box.clientHeight + 1 && getFocusableElements(box).length === 0);
     };
     measure();
     const resize = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : undefined;
-    resize?.observe(box);
-    const mutation = new MutationObserver(measure);
-    mutation.observe(box, { childList: true, subtree: true, characterData: true });
+    // The box keeps its size when what is in it grows: the content is watched as well.
+    const watchSizes = () => {
+        resize?.disconnect();
+        for (const element of [box, ...box.children]) resize?.observe(element);
+    };
+    watchSizes();
+    const mutation = new MutationObserver(() => {
+        watchSizes();
+        measure();
+    });
+    mutation.observe(box, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+        // A control that is disabled, or in a part that is, no longer takes focus.
+        attributes: true,
+        attributeFilter: ["disabled", "hidden", "inert"],
+    });
     return () => {
         resize?.disconnect();
         mutation.disconnect();

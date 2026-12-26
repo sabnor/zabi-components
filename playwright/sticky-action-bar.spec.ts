@@ -110,8 +110,13 @@ test.describe("StickyActionBar on a form screen", () => {
 
         await scroller(page).evaluate((el) => (el.scrollTop = 0));
         await shell(page).getByLabel("Notes").focus();
-        const notes = await box(shell(page).getByLabel("Notes"));
-        expect(notes.y + notes.height).toBeLessThanOrEqual(rect.y);
+        // WebKit scrolls to it with the next frame.
+        await expect
+            .poll(async () => {
+                const notes = await box(shell(page).getByLabel("Notes"));
+                return notes.y + notes.height;
+            })
+            .toBeLessThanOrEqual(rect.y);
         await expect(shell(page).getByLabel("Notes")).toBeFocused();
     });
 
@@ -143,8 +148,12 @@ test.describe("StickyActionBar on a form screen", () => {
         );
         await scroller(page).evaluate((el) => (el.scrollTop = 0));
         await shell(page).getByLabel("Players").focus();
-        const field = await box(shell(page).getByLabel("Players"));
-        expect(field.y + field.height).toBeLessThanOrEqual(lifted.y);
+        await expect
+            .poll(async () => {
+                const field = await box(shell(page).getByLabel("Players"));
+                return field.y + field.height;
+            })
+            .toBeLessThanOrEqual(lifted.y);
 
         // Keyboard away: back to the bottom of the screen.
         await setVisualViewportHeight(page, null);

@@ -161,6 +161,6 @@ test.describe("catalog drawer when the window grows", () => {
         await expect(drawer(page)).toHaveCount(0);
         await expect(rail(page)).toBeVisible();
         // Scrolling is not left locked behind it.
-        expect(await page.evaluate(() => document.body.style.overflow)).not.toBe("hidden");
+        await expect.poll(() => page.evaluate(() => document.body.style.overflow)).not.toBe("hidden");
     });
 });

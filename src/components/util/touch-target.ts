@@ -1,5 +1,8 @@
 /**
- * Touch targets: 44 by 44px on a coarse pointer, nothing changed on a fine one.
+ * Touch targets: 44 by 44px on a coarse pointer, nothing changed on a fine one
+ * unless the app asks for it: under `data-touch-targets="always"` the
+ * `pointer-coarse` variant applies with a mouse too (`src/app.css`), so both
+ * ways below work there as they do on a touch screen.
  *
  * There are two ways to get there, and which one a control takes depends on
  * what stands beside it.

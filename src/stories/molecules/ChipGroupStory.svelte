@@ -3,7 +3,7 @@
     import ChipGroup from '../../components/molecules/ChipGroup.svelte';
 
     interface Props {
-        scenario?: 'wrap-checkbox' | 'radio' | 'row-links' | 'row-subgroups' | 'row-no-edge' | 'on-brand' | 'grid';
+        scenario?: 'wrap-checkbox' | 'radio' | 'clearable' | 'row-links' | 'row-subgroups' | 'row-no-edge' | 'on-brand' | 'grid';
         edge?: 'fade' | 'none';
     }
 
@@ -11,8 +11,10 @@
 
     let toppings = $state<string[]>(['ham']);
     let plan = $state<string | undefined>('pro');
+    let distance = $state<string | undefined>('5');
     let decade = $state<string | undefined>('80s');
     let day = $state<string | undefined>('sat');
+    let filter = $state(10);
     let areas = $state<string[]>(['north']);
 
     const pubs = [
@@ -36,6 +38,13 @@
         <Chip value="legacy" disabled>Legacy</Chip>
     </ChipGroup>
     <p class="mt-4 text-sm text-description">Chosen: {plan ?? 'nothing'}</p>
+{:else if scenario === 'clearable'}
+    <ChipGroup label="Distance" showLabel hint="Choose one at most" type="radio" clearable name="distance" bind:value={distance}>
+        <Chip value="1">1 km</Chip>
+        <Chip value="5">5 km</Chip>
+        <Chip value="10">10 km</Chip>
+    </ChipGroup>
+    <p class="mt-4 text-sm text-description">Chosen: {distance ?? 'nothing'}</p>
 {:else if scenario === 'grid'}
     <div class="max-w-xs">
         <ChipGroup label="Decade" layout="grid" columns={3} type="radio" name="decade" bind:value={decade}>
@@ -48,7 +57,7 @@
     <div class="w-[360px] max-w-full">
         <ChipGroup label="Filter pubs" layout="row" {edge}>
             {#each pubs as pub, index (pub)}
-                <Chip href={`#filter-${index + 1}`} selected={index === 10}>{pub}</Chip>
+                <Chip href={`#filter-${index + 1}`} selected={index === filter} onclick={() => (filter = index)}>{pub}</Chip>
             {/each}
         </ChipGroup>
     </div>
@@ -75,7 +84,7 @@
     <div class="w-[360px] max-w-full">
         <ChipGroup label="Filter pubs" layout="row" edge="none">
             {#each pubs as pub, index (pub)}
-                <Chip href={`#filter-${index + 1}`} selected={index === 10}>{pub}</Chip>
+                <Chip href={`#filter-${index + 1}`} selected={index === filter} onclick={() => (filter = index)}>{pub}</Chip>
             {/each}
         </ChipGroup>
     </div>

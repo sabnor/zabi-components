@@ -1,12 +1,13 @@
 <script lang="ts">
-    import { createOpenAlias } from "../util/open-alias.js";
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import { generateId } from "../util/ssr-safe.js";
-    import { onMount, setContext, type Snippet } from 'svelte';
+    import { getAbortSignal, onDestroy, onMount, setContext, type Snippet } from 'svelte';
     import { cn } from "../util/cn.js";
     import {
         DROPDOWN_CONTEXT_KEY,
         opensAsSheet,
+        type DropdownCloseReason,
         type DropdownContext,
         type DropdownOption,
         type DropdownPresentation,
@@ -19,8 +20,15 @@
         watchViewport,
         type PanelPlacement,
     } from "../util/fit-in-viewport.js";
-    import { isInsideToastRegion } from "../util/focus-utils.js";
+    import {
+        DIALOG_SELECTOR,
+        isInsideToastRegion,
+        rememberOpener,
+        restoreFocusFrom,
+        type ReturnFocusTarget,
+    } from "../util/focus-utils.js";
     import { liftLayer } from "../util/float.js";
+    import { pickerOpened } from "../util/open-picker.js";
     import BottomSheet from './BottomSheet.svelte';
     import DropdownItem from './DropdownItem.svelte';
 
@@ -33,10 +41,14 @@
     interface Props {
         /** Extra classes for the host element. */
         class?: string;
-        /** Whether it is open. Bindable. The name going forward; wins if `isOpen` is given too. */
+        /**
+         * Whether it is open. Bindable. Rows that share one `openId` read it in the binding itself,
+         * `bind:open={() => openId === id, (v) => (openId = v ? id : null)}`: a `$derived` of the row
+         * in its place is no longer updated once the row goes, and an open row that is removed then
+         * sets `openId` to null, also when it was just given to another row.
+         * In development Svelte may warn `derived_inert` then.
+         */
         open?: boolean;
-        /** @deprecated Use `open`. Still bindable, and removed in the next major. */
-        isOpen?: boolean;
         /**
          * The side the menu opens on. It is where the menu goes whenever it
          * fits there; near an edge of the screen it flips to the other side,
@@ -64,7 +76,7 @@
          * animated or clipping ancestor can cover or cut it. False keeps it in the page's flow.
          */
         topLayer?: boolean;
-        /** Heading of the sheet. Without it, `ariaLabel` is. */
+        /** Heading of the sheet. Without it, `aria-label` is. */
         sheetTitle?: string;
         /**
          * The height the sheet opens at. Without it: half the screen for up
@@ -79,11 +91,28 @@
         sheetExpandLabel?: string;
         /** The same, while it takes the sheet down a step. */
         sheetCollapseLabel?: string;
+        /**
+         * Where focus goes when the menu closes with focus in it, instead of
+         * back to the trigger: for an item that removes the row its trigger
+         * is in. An element, a CSS selector, or a function returning either,
+         * called as the menu closes, once the page has been updated. `false`
+         * leaves focus alone, for you to place. A target that is missing,
+         * hidden, disabled or inert falls back to the trigger. Focus the
+         * handler of an item has moved already is left where it is.
+         *
+         * All of this happens once, at the close. A row that is removed in
+         * a later turn (an item that awaits a delete, then removes its row)
+         * is still there when the menu closes, so focus goes to its trigger
+         * and is lost with the row. `null`, which sends focus up to the
+         * nearest ancestor that can hold it, does not help there either: it
+         * too applies at the close only. Pass a target that outlives the row
+         * (the list's heading, say), or move focus yourself when the row
+         * goes.
+         */
+        returnFocus?: ReturnFocusTarget;
         "aria-label"?: string;
-        /** @deprecated Use `aria-label`. Removed in the next major. */
-        ariaLabel?: string;
-        /** Id of an element that names the list; wins over `ariaLabel` for the pop-over list. */
-        ariaLabelledby?: string;
+        /** Id of an element that names the list; wins over `aria-label` for the pop-over list. */
+        "aria-labelledby"?: string;
         /** `listbox` for Select-style; `menu` for actions. */
         menuRole?: 'menu' | 'listbox';
         selectedValue?: string | number | null;
@@ -94,8 +123,15 @@
          */
         options?: DropdownOption[];
         onoptionclick?: (value: string | number) => void;
-        /** @deprecated Use `onoptionclick`. Removed in the next major. */
-        onOptionClick?: (value: string | number) => void;
+        /**
+         * Fired when the menu closes itself, with what the user did: Escape,
+         * a press outside, Tab out of the list, or one of the ways a sheet
+         * closes; and `back`, the browser's Back, only inside an overlay whose
+         * `createBackToClose` has `pickersFirst`. Not when you set `open` yourself, which is what the handler
+         * of an item does. With a one-way `open={value}`, write the close
+         * back here.
+         */
+        onclose?: (detail: { reason: DropdownCloseReason }) => void;
         trigger: Snippet<[DropdownTriggerProps]>;
         /** Rendered in the popup above the menu/listbox, outside its role (e.g. a search field). */
         header?: Snippet;
@@ -104,8 +140,7 @@
 
     let {
         class: className = "",
-        isOpen: isOpenProp = $bindable<Exclude<Props["isOpen"], undefined>>(),
-        open: openProp = $bindable<Exclude<Props["open"], undefined>>(),
+        open = $bindable<Exclude<Props["open"], undefined>>(),
         placement = 'bottom-start',
         presentation = 'popover',
         fullWidth = false,
@@ -116,49 +151,33 @@
         sheetCloseLabel: sheetCloseLabelGiven,
         sheetExpandLabel: sheetExpandLabelGiven,
         sheetCollapseLabel: sheetCollapseLabelGiven,
-        ariaLabel: ariaLabelGiven,
+        returnFocus: returnFocusTo,
         "aria-label": ariaLabelAttr,
-        ariaLabelledby = undefined,
+        "aria-labelledby": ariaLabelledby,
         menuRole = 'menu',
         selectedValue = null,
         options = [],
-        onOptionClick: onOptionClickDeprecated,
         onoptionclick,
+        onclose,
         trigger,
         header,
         children,
         ...restProps
     }: Props = $props();
 
-    // `aria-label` is the name going forward; `ariaLabel` is the older prop the code below reads.
-    // An empty name is no name: it falls through to the next, and last to the default.
-    const ariaLabel = $derived(ariaLabelAttr || ariaLabelGiven || 'Menu');
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("Dropdown", restProps));
 
-    // The lowercase names are the props going forward; the code below reads the older ones.
-    const onOptionClick = $derived(onoptionclick ?? onOptionClickDeprecated);
+    // An empty name is no name: it falls back to the default.
+    const ariaLabel = $derived(ariaLabelAttr || 'Menu');
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws
     // while it hydrates never becomes interactive. The default is applied
     // here instead: at once, for the server and the first render, and again
     // whenever a parent hands back `undefined`.
-    // `open` and `isOpen` are one switch, and the state is kept here: see util/open-alias.ts.
-    const openAlias = createOpenAlias();
-    // svelte-ignore state_referenced_locally
-    let isOpen = $state(openAlias.start(openProp, isOpenProp));
-    const syncOpen = () => {
-        const value = openAlias.next(openProp, isOpenProp, isOpen);
-        if (isOpen !== value) isOpen = value;
-        if (isOpenProp !== value) isOpenProp = value;
-        if (openProp !== value) openProp = value;
-    };
-    /** A change the component makes itself reaches a bound variable of the parent at once. */
-    const setOpen = (value: boolean) => {
-        isOpen = value;
-        syncOpen();
-    };
     const applyDefaults = () => {
-        syncOpen();
+        if (open === undefined) open = false;
     };
     applyDefaults();
     $effect.pre(applyDefaults);
@@ -180,7 +199,7 @@
     let rootEl = $state<HTMLDivElement | null>(null);
 
     /**
-     * Whether the open menu is in a sheet. Worked out when `isOpen` turns
+     * Whether the open menu is in a sheet. Worked out when `open` turns
      * true and kept while it is open, so turning the phone does not swap one
      * for the other under the finger. Never before the component has mounted:
      * a menu rendered open on the server is a pop-over, and stays one through
@@ -190,14 +209,14 @@
     onMount(() => {
         mounted = true;
     });
-    const asSheet = $derived(isOpen && mounted && opensAsSheet(presentation));
+    const asSheet = $derived(open && mounted && opensAsSheet(presentation));
     /** The sheet's content, when the menu is in one: it is outside `rootEl`, in `<body>`. */
     let sheetElement = $state<HTMLElement | null>(null);
 
     let openedViaKeyboard = $state(false);
 
     const triggerAria = $derived({
-        'aria-expanded': isOpen,
+        'aria-expanded': open,
         'aria-haspopup': menuRole === 'listbox' ? 'listbox' as const : 'menu' as const,
         'aria-controls': menuId,
     } satisfies DropdownTriggerProps);
@@ -213,11 +232,22 @@
         );
     }
 
+    /** The menu closing itself: the bound `open` is written, then the parent is told why. */
+    function close(reason: DropdownCloseReason) {
+        open = false;
+        onclose?.({ reason });
+    }
+
+    // Back closes it before the overlay it is in, where the app asked for that (`pickersFirst`).
+    $effect(() => (open ? pickerOpened(() => close('back')) : undefined));
+
     function handleKeydown(event: KeyboardEvent) {
-        if (!isOpen) {
+        if (!open) {
             if (event.key === ' ' && isTextEntryTarget(event.target)) {
                 return;
             }
+            // A trigger that is loading or unavailable has focus and gets the key, and opens nothing.
+            if ((event.target as Element).closest?.('[aria-disabled="true"]')) return;
             if (
                 event.key === 'Enter' ||
                 event.key === ' ' ||
@@ -225,7 +255,7 @@
             ) {
                 event.preventDefault();
                 openedViaKeyboard = true;
-                setOpen(true);
+                open = true;
             }
             return;
         }
@@ -239,7 +269,7 @@
         switch (event.key) {
             case 'Escape':
                 event.preventDefault();
-                setOpen(false);
+                close('escape');
                 break;
             case 'ArrowDown':
                 event.preventDefault();
@@ -273,7 +303,7 @@
                     event.preventDefault();
                     tabStop()?.focus();
                 } else {
-                    setOpen(false);
+                    close('tab');
                 }
                 break;
             }
@@ -346,8 +376,8 @@
      */
     $effect(() => {
         const popup = sheetElement ?? menuElement;
-        if (!isOpen || !popup) return;
-        const rove = (current?: HTMLElement) => {
+        if (!open || !popup) return;
+        const rove = (current: HTMLElement | undefined = undefined) => {
             const items = getMenuItems();
             const stop =
                 (current && items.includes(current) ? current : undefined) ??
@@ -424,14 +454,14 @@
     }
 
     $effect(() => {
-        if (isOpen && menuElement && openedViaKeyboard) {
+        if (open && menuElement && openedViaKeyboard) {
             const t = setTimeout(() => {
                 focusFirstItem();
                 openedViaKeyboard = false;
             }, 0);
             return () => clearTimeout(t);
         }
-        if (!isOpen) {
+        if (!open) {
             openedViaKeyboard = false;
         }
     });
@@ -443,7 +473,7 @@
      */
     let focusWasInPopup = false;
     $effect.pre(() => {
-        if (!isOpen) {
+        if (!open) {
             focusWasInPopup =
                 !!menuElement && menuElement.contains(document.activeElement);
         }
@@ -456,9 +486,35 @@
      * scrolls the chosen item into view.
      */
     let closedFromSheet = false;
+    /** The dialog panel of the sheet, kept for the close: `sheetElement` is unbound by then. */
+    let sheetPanel: Element | null = null;
+    /** The sheet was told to leave focus alone at its last close. */
+    let sheetLeftFocusAlone = false;
+    /**
+     * What the sheet is given for `returnFocus`. The sheet restores whenever
+     * it closes; a menu does only when the handler of the item has not moved
+     * focus itself, so that is looked at first. A function is called here,
+     * once, and what it said is kept for the effect below.
+     */
+    const sheetReturnFocus = $derived.by((): ReturnFocusTarget | undefined => {
+        const target = returnFocusTo;
+        if (target === undefined) return undefined;
+        return () => {
+            const active = document.activeElement;
+            if (active && active !== document.body && !sheetPanel?.contains(active)) {
+                sheetLeftFocusAlone = true;
+                return false;
+            }
+            const wanted = typeof target === 'function' ? target() : target;
+            sheetLeftFocusAlone = wanted === false;
+            return wanted;
+        };
+    });
     $effect(() => {
         if (!asSheet || !sheetElement) return;
         closedFromSheet = true;
+        sheetLeftFocusAlone = false;
+        sheetPanel = sheetElement.closest(DIALOG_SELECTOR);
         queueMicrotask(() => {
             const items = getMenuItems();
             const chosen = items.find(
@@ -474,10 +530,11 @@
     // it to whatever had focus when it opened, but a tap on a button does not
     // focus it in every browser, and then that is `<body>`.
     $effect(() => {
-        if (isOpen || !closedFromSheet) return;
+        if (open || !closedFromSheet) return;
         closedFromSheet = false;
         const timer = setTimeout(() => {
             const active = document.activeElement;
+            if (returnFocusTo === false || sheetLeftFocusAlone) return;
             if (!active || active === document.body) triggerElement()?.focus();
         }, 0);
         return () => clearTimeout(timer);
@@ -495,24 +552,115 @@
     }
 
     $effect(() => {
-        if (isOpen || !focusWasInPopup) return;
+        if (open || !focusWasInPopup) return;
         focusWasInPopup = false;
         // Only when the close left focus nowhere. If the handler that closed
         // the menu moved focus itself (it opened a dialog, say), that wins.
         const active = document.activeElement;
         if (!active || active === document.body) {
-            triggerElement()?.focus();
+            if (returnFocusTo === undefined) triggerElement()?.focus();
+            else restoreFocusFrom(returnFocusTo, triggerElement());
         }
+    });
+
+    /**
+     * Destroyed with focus in it: the item removed the row this menu is in
+     * ("Delete"), so there is no close for the effect above to act on.
+     * Whether focus was in the menu or on its trigger cannot be read as the
+     * component goes (its nodes have left the page by then), so it is
+     * followed while it is alive, with the trigger and the ancestors it had.
+     * With `returnFocus`, the same walk is done once the page has been
+     * updated, if focus was left nowhere. A sheet does this itself.
+     *
+     * Only for a menu that is open as the component goes, or was closed in
+     * the same turn (the item's handler closed it and removed the row): a
+     * row that goes while focus rests on a trigger whose menu is closed, never
+     * opened or closed long ago, is not this menu closing, and its
+     * `returnFocus` has nothing to say about it. An effect of a component
+     * that is being destroyed does not run, so `openSeen` is still true when
+     * the close and the removal come in one update.
+     */
+    let openSeen = false;
+    let closedThisTurn = false;
+    $effect.pre(() => {
+        if (open) {
+            openSeen = true;
+        } else if (openSeen) {
+            openSeen = false;
+            closedThisTurn = true;
+            queueMicrotask(() => (closedThisTurn = false));
+        }
+    });
+    let focusInside = false;
+    let openerInside: ReturnType<typeof rememberOpener> = null;
+    $effect(() => {
+        const root = rootEl;
+        if (!root) return;
+        const entered = () => {
+            focusInside = true;
+            openerInside = rememberOpener(triggerElement());
+        };
+        const left = () => {
+            // A browser may report a blur as the focused node is removed:
+            // that is not the user leaving.
+            queueMicrotask(() => {
+                if (root.isConnected && !root.contains(document.activeElement)) focusInside = false;
+            });
+        };
+        if (root.contains(document.activeElement)) entered();
+        root.addEventListener('focusin', entered);
+        root.addEventListener('focusout', left);
+        return () => {
+            root.removeEventListener('focusin', entered);
+            root.removeEventListener('focusout', left);
+        };
+    });
+    onDestroy(() => {
+        const target = returnFocusTo;
+        if (target === undefined || !focusInside || closedFromSheet) return;
+        if (!openSeen && !closedThisTurn) return;
+        const opener = openerInside;
+        queueMicrotask(() => {
+            const active = document.activeElement;
+            if (active && active !== document.body) return;
+            restoreFocusFrom(target, opener);
+        });
+    });
+    // Gone while the menu is open (the dialog it is in has closed): the bound
+    // `open` would stay true, and the menu be open again when the dialog is.
+    //
+    // Only if it is still true after the update that takes the menu away. A
+    // teardown cannot tell: Svelte reads the state from before the update
+    // there, so a bound `open` worked out from a shared `openId` is true
+    // after `openId` moved to another row, and the write would close that
+    // one. The abort signal of an effect fires just before its teardown and
+    // reads the state as it is now. A `$derived` of the row is the exception:
+    // Svelte has stopped it by then, and it still says what it last did.
+    $effect(() => {
+        let stillOpen = false;
+        getAbortSignal().addEventListener('abort', () => {
+            if (!openSeen) return;
+            try {
+                stillOpen = open === true;
+            } catch {
+                // `bind:open={item.open}` with `item` set to null. The teardown
+                // still has the object, and closes it there.
+                stillOpen = true;
+            }
+        });
+        return () => {
+            if (stillOpen && open) open = false;
+        };
     });
 
     $effect(() => {
         // A sheet has a backdrop of its own, and is not inside `rootEl`.
-        if (!isOpen || asSheet) return;
+        if (!open || asSheet) return;
         function onDocMouseDown(e: MouseEvent) {
             const t = e.target as Node;
             if (isInsideToastRegion(t)) return;
             if (rootEl && !rootEl.contains(t)) {
-                setOpen(false);
+                close('outside');
             }
         }
         document.addEventListener('mousedown', onDocMouseDown);
@@ -563,7 +711,7 @@
     let layerElement = $state<HTMLElement | null>(null);
     $effect(() => {
         const side = preferred;
-        if (!isOpen || !menuElement || !rootEl) {
+        if (!open || !menuElement || !rootEl) {
             measured = null;
             return;
         }
@@ -595,7 +743,7 @@
     });
 
     const transformClasses = $derived(() => {
-        if (!isOpen) {
+        if (!open) {
             const hiddenTransform: Record<typeof placement, string> = {
                 'bottom-start': 'translate-y-1',
                 'bottom-end': 'translate-y-1',
@@ -632,7 +780,7 @@
     class={cn("relative", fullWidth ? "block w-full min-w-0" : "inline-block", className)}
     data-placement={placement}
     onkeydown={handleKeydown}
-    {...restProps}
+    {...domProps}
 >
     {@render trigger(triggerAria)}
 
@@ -644,7 +792,9 @@
         overlays. It is rendered in `<body>`, outside this component's root, so
         the keys are listened to here as well. -->
         <BottomSheet
-            bind:open={() => isOpen, setOpen}
+            bind:open
+            onclose={({ reason }) => onclose?.({ reason })}
+            returnFocus={sheetReturnFocus}
             snap={sheetSnap ?? (options.length > 6 ? 'full' : 'half')}
             fit={sheetFit}
             title={sheetTitle || ariaLabel}
@@ -673,7 +823,7 @@
                 </div>
             </div>
         </BottomSheet>
-    {:else if isOpen}
+    {:else if open}
         <!-- The inline styles are only set when the menu would leave the screen,
         or be cut off by a scrolling box around it (`fit.fixed`: placed against
         the viewport instead, with the classes' own offsets switched off).
@@ -748,7 +898,7 @@
                     selected={selectedValue !== null &&
                         String(selectedValue) === String(option.value)}
                     data-value={String(option.value)}
-                    onclick={() => onOptionClick?.(option.value)}
+                    onclick={() => onoptionclick?.(option.value)}
                 />
             {/each}
         </div>

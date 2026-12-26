@@ -6,59 +6,93 @@ This repository is public: name the component and the need, not the app, its cus
 
 ## To do
 
-G2 to G16: reported 2026-12-22 by an app on 9.1.0, checked against `main` at `087af75a`.
+G48, G63 and G64 need an iPhone or a screen reader to try them on. G42 to G65 were reported from 2026-12-24 on, by apps on 9.1.0; G66 to G78 on 2026-12-25, and G79 and G80 on 2026-12-26.
 
-G17 to G25: reported 2026-12-24 by another app on 9.1.0, checked against `main` at `c1714c8d` and the held 10.0.0 branch at `1513aad2`. All nine are open in both.
-
-G26 to G32: reported 2026-12-24 by an app on 9.1.0 that is used mostly on a phone, read in `main` at `85b512e5` and the held 10.0.0 branch at `1a44793e`. All seven are open in both.
-
-G62: reported 2026-12-25 by an app on 9.1.0, checked by rendering it from `main` at `8b0933bc` and the 10.0.0 phone branch at `f1f7a518`. Open in both. G33 to G61 are used on other branches.
-
-G63: reported 2026-12-25 by the same app from reading the code, in `main` at `8b0933bc` and the 10.0.0 branch at `5a521224`. The code is the same in both. Not tried on an iPhone, so it may turn out not to be a fault.
-
-### First
-
-- [ ] **G4 LineChart:** add a reference line, a dashed series and one labelled point ([#7](https://github.com/sabnor/zabi-components/issues/7))
-- [ ] **G5 BarChart:** add horizontal bars that start at a value the app sets and go either way, and a mark for a second value per bar
-- [ ] **G6 Modal and the other overlays:** add a way to say where focus goes on close, for when the opener is gone or something new was added
-- [ ] **G7 ListItem:** add a place for a switch or a second button beside a row that opens. `trailing` is drawn inside the row's button
-- [ ] **G8 Theme CSS:** let an app leave out the classes of components it does not use ([#5](https://github.com/sabnor/zabi-components/issues/5))
-- [ ] **G9 `zabi-theme`:** keep the pinned brand colour in light when a role is set for dark only, or print a warning ([#9](https://github.com/sabnor/zabi-components/issues/9))
-- [ ] **G17 Button:** let `--color-action-secondary-text` colour the label of `secondary`. `THEMING.md` lists it, but the button uses `text-headline`, so a light secondary fill in a dark theme gets a light label
-- [ ] **G18 FileUpload:** draw the edge of the drop area in `--color-input-border`, as ImageUpload does. It uses `--color-border`, which is 1.48:1 on white in the default light theme; `--color-input-border` is 4.83:1
-- [ ] **G19 SortableList:** let the app refuse a move or wait for a server's answer, and let a row's own button move it to any place, such as first
-- [ ] **G20 Button and IconButton:** add a way to be unavailable for a moment and keep focus, without the spinner. `disabled` drops focus, and with `aria-disabled` alone the button looks the same and a press still runs `onclick`
-- [ ] **G21 Alert:** add a way to keep its live region in the page while there is nothing to say. With `open={false}` the whole element is gone, and a region added with its text is often not read
-- [ ] **G26 BottomSheet and Modal:** let the app stop a close, such as `onbeforeclose` that may return `false`. `onclose` runs when it has closed, so what was typed in a form is lost before the app can ask or keep it
-- [ ] **G27 BottomSheet and Modal:** add a way for the browser's Back to close the overlay. On a phone Back is the usual way out, and now it leaves the page with the sheet still open
-- [ ] **G28 StickyActionBar:** let it stand above a `BottomTabBar` that is fixed without an `AppShell`. It sticks to the bottom of the screen, under the tab bar
-
-### Then
-
-- [ ] **G2 DateField and TimeField:** decide whether the button becomes a `combobox`, so it can have `aria-invalid`. `data-invalid` is there from 9.2.0
-- [ ] **G10 Modal:** stop its header and footer from becoming page landmarks ([#8](https://github.com/sabnor/zabi-components/issues/8))
-- [ ] **G11 Modal:** add a presentation that is a bottom sheet on a phone and a dialog on a desktop
-- [ ] **G12 Textarea:** make `size` work as on `Input`, or deprecate it. It is accepted and does nothing
-- [ ] **G13 DateField:** add a way to pick a month and a year, without a day
-- [ ] **G15 Stepper:** add a vertical layout with the description under each step, and steps that are links
-- [ ] **G16 Checkbox:** add a group with a legend, `hint` and `error`, as `RadioGroup` has. A list of checkboxes needs a `<fieldset>` of the app's own
-- [ ] **G22 Heading and Text:** add a way to step the text down until it fits on one line, for a name that must not wrap or be cut. It has to follow the container's width, new text and late fonts
-- [ ] **G23 QR code:** add a component that draws one as an SVG with an accessible name, the empty margin scanners need, and dark on light in every theme and in forced colours. Decide whether the encoder is a dependency, an optional peer or passed in
-- [ ] **G24 Copy button:** make the one inside CodeBlock a component of its own, for a link or a code. It should also say when copying failed; CodeBlock only logs that to the console
-- [ ] **G25 StickyActionBar:** let it stop sticking when the screen is short. Two large buttons cover much of a phone held sideways
-- [ ] **G29 BottomTabBar:** let the theme's radius reach the pill of the active tab and the tab itself (`rounded-pill`, `rounded-[20px]`). A theme with square corners gets two round shapes in the bar
-- [ ] **G30 BottomSheet:** add a way to turn off only the swipe down, for a long form. `dismissible={false}` turns off Escape, the backdrop and the close button too
-- [ ] **G31 AppBar:** add a visible label for the back control. `backLabel` is only its accessible name, so the arrow does not show where it leads
-- [ ] **G32 ListItem:** add a flush variant with no side padding, for a list that lines up with the text of the page
-- [ ] **G62 Select:** when the app's own options include one with the value `""`, such as "None", treat it as a real choice and leave the placeholder out, in every `presentation`. Now an empty value always adds the placeholder as a first `<option>`, so the native list has two empty choices, and with the library's own list the closed field shows the placeholder instead of the option's label
+- [ ] **G48 StickyActionBar:** with the keyboard up on a page, the scroll padding counts the keyboard twice where the browser already measures from the visible part, so a field can end with its top 4 to 8px cut off. Same as on 9.1.0. Check on an iPhone before changing it.
 - [ ] **G63 Modal and BottomSheet:** try on an iPhone whether the keyboard comes up when a dialog opens with focus in a text field (`initialFocus`). Focus moves in a `setTimeout(…, 0)`, and Safari on iOS may open the keyboard only when focus moves within the tap itself; the person would then have to tap the field again. If so, move focus directly in the effect that opens the dialog, and try that on the phone too
+- [ ] **G64 Toast:** try with a screen reader whether a toast is read out while a dialog is open. Its region lies outside the dialog, which is `aria-modal`; from the code, not tested. `announce` puts its region inside the dialog.
+
+G1 to G16 were reported 2026-12-22 and G17 to G41 and G47 2026-12-24 and G62 2026-12-25, by apps on 9.1.0. All are under Done.
 
 ## Done
 
 - [x] **G1 Button:** a flat theme keeps its focus ring (9.2.0)
-- [x] **G2 DateField and TimeField:** a form can find an invalid field (9.2.0, `data-invalid`)
+- [x] **G2 DateField and TimeField:** a form can find an invalid field (9.2.0, `data-invalid`); the control is a select-only `combobox` and carries `aria-invalid` and `aria-required` (10.0.0)
 - [x] **G3 RadioGroup:** `error`, `hint` and `required` (9.2.0)
+- [x] **G4 LineChart:** `references` for a level line, `dashed` on a series and `annotations` for a labelled point (10.0.0, [#7](https://github.com/sabnor/zabi-components/issues/7))
+- [x] **G5 BarChart:** `orientation="horizontal"`, a `baseline` the bars start at and go either way from, and `compare` for a mark at a second value (10.0.0)
+- [x] **G6 Modal and the other overlays:** `returnFocus` says where focus goes on close: an element, a selector, a function or `false` (10.0.0)
+- [x] **G7 ListItem:** `actions` beside a row that opens, never inside its link or button (10.0.0)
+- [x] **G8 Theme CSS:** `theme-core` and one `source/*` import for each component, so an app's build holds the classes of the components it lists; the hand-written class rules still ship whole in `theme-core` (10.0.0, [#5](https://github.com/sabnor/zabi-components/issues/5))
+- [x] **G9 `zabi-theme`:** a role set for one mode keeps the pinned colour in the other (10.0.0, [#9](https://github.com/sabnor/zabi-components/issues/9))
+- [x] **G10 Modal:** its header and footer are not page landmarks (10.0.0, [#8](https://github.com/sabnor/zabi-components/issues/8))
+- [x] **G11 Modal:** `presentation="auto"` is a bottom sheet on a touch screen narrower than 640px and a dialog everywhere else (10.0.0)
+- [x] **G12 Textarea:** `size` works as on `Input`: `sm`, `md` and `lg` set the padding and the text size (10.0.0)
+- [x] **G13 MonthField:** a field of its own for a month and a year (10.0.0)
 - [x] **G14 `THEMING.md`:** the dark gradient strengths are right (9.2.0, [#6](https://github.com/sabnor/zabi-components/issues/6))
+- [x] **G15 Stepper:** `orientation="vertical"` with the description under each step, and steps with an `href` are links (10.0.0)
+- [x] **G16 CheckboxGroup:** a group of checkboxes with a legend, hint and error (10.0.0)
+- [x] **G17 Button:** `--color-action-secondary-text` colours what is written on the secondary fill, in every component that draws one (10.0.0)
+- [x] **G18 FileUpload:** the drop area has the edge of a field, `--color-input-border` (10.0.0)
+- [x] **G19 SortableList:** `onreorder` refuses a move with `false` or a promise, and a row has `busy` and `moveTo(index)` (10.0.0)
+- [x] **G20 Button and IconButton:** `unavailable` keeps focus and ignores presses (10.0.0)
+- [x] **G21 Alert:** `live="always"` keeps the live region while the alert is closed (10.0.0)
+- [x] **G22 Heading and Text:** `fit` steps the text down until it is on one line (10.0.0)
+- [x] **G23 QrCode:** a component of its own, with the encoder in the package (10.0.0)
+- [x] **G24 CopyButton:** a component of its own, which also says when copying failed (10.0.0)
+- [x] **G25 StickyActionBar:** `shortScreen="scroll"` lets go on a short, wide screen (10.0.0)
+- [x] **G26 BottomSheet, Modal, SlideUp and Drawer:** `onbeforeclose` can stop a close, at once or with a promise (10.0.0)
+- [x] **G27 `createBackToClose`:** the browser's Back closes an overlay (10.0.0)
+- [x] **G28 StickyActionBar:** `aboveTabBar` stands on a tab bar that is fixed without an AppShell (10.0.0)
+- [x] **G29 BottomTabBar:** two CSS properties for the corners of the pill and the tab (10.0.0)
+- [x] **G30 BottomSheet and Modal:** `swipeToClose={false}` turns off only the swipe down (10.0.0)
+- [x] **G31 AppBar:** `backText` beside the back arrow (10.0.0)
+- [x] **G32 List and ListItem:** `flush`, in line with the text of the page (10.0.0)
+- [x] **G33 SortableList:** a double tap on a move button does not undo the move (10.0.0)
+- [x] **G34 SortableList:** `unavailable` holds the list and keeps focus, `controlSize` sets the size of its controls (10.0.0)
+- [x] **G35 StickyActionBar:** `shortScreen={{ maxHeight }}`, upright too (10.0.0)
+- [x] **G36 Button and IconButton:** `unavailableLook="delayed"` (10.0.0)
+- [x] **G37 CopyButton:** `onresult` (10.0.0)
+- [x] **G38 `announce(message)`:** read out and not drawn (10.0.0)
+- [x] **G39 Heading and Text:** `fit={{ keepLineHeight: true }}` (10.0.0)
+- [x] **G40 ConfirmDialog:** `confirmVariant` (10.0.0)
+- [x] **G41 StickyActionBar:** a scroll with the keyboard up does not change the page's height (10.0.0)
+- [x] **G47 ConfirmDialog:** the second tap of a double tap does not confirm (10.0.0)
+- [x] **G42 Button:** documented: `:disabled`, `[aria-disabled=true]` and `[aria-busy=true]` to select on, and an edge in `--color-action-disabled-border` (10.0.0)
+- [x] **G43 Button:** documented: an edge in `--color-action-outline-border` for a filled button on a colour block (10.0.0)
+- [x] **G44 Toggle:** measured: 40 and 40px with a mouse. By touch it is 42 and 40, from the 44px touch layer, and the row around it does not overflow. Left so, with a test (10.0.0)
+- [x] **G45 Chip:** `progress`, a line along the edge while something loads (10.0.0)
+- [x] **G46 Chip:** `wrapLabel` (10.0.0)
+- [x] **G49 ListItem:** the focus ring of a `flush` row is over its picture (10.0.0)
+- [x] **G50 Pickers in an overlay:** `createBackToClose({ pickersFirst: true })` lets Back close only the picker (10.0.0)
+- [x] **G51 ConnectionStatus:** a component, not a recipe: a toast is outside an open dialog, and a second drop left the recipe's line standing (10.0.0)
+- [x] **G52 MapView:** the guide `map-worker` (10.0.0)
+- [x] **G53 Heading and Text:** `fit={{ min, lines }}` (10.0.0)
+- [x] **G54 Button:** 44px with a mouse too: documented, `class="min-h-11"` (10.0.0)
+- [x] **G55 ListItem and RadioGroup:** `unavailable` on an item and on an option (10.0.0)
+- [x] **G56 SegmentedControl:** `wrapLabels={false}` (10.0.0)
+- [x] **G57 Dropdown:** rows that share one `openId`, when they read it directly (10.0.0)
+- [x] **G58 ConfirmDialog:** the buttons stack when they do not fit (10.0.0)
+- [x] **G59 PhotoGrid:** the word on a `marked` tile fits with enlarged text (10.0.0)
+- [x] **G62 Select:** the app's own option with an empty value replaces the placeholder (10.0.0)
+- [x] **G60 Form fields:** `data-required-marks="none"` (10.0.0)
+- [x] **G61 Theme files:** `theme-core` with `theme-dark-core` and `source/*`, without `theme-scope` (10.0.0)
+- [x] **G65 Theme:** `data-touch-targets="always"`, controls of at least 44px with a mouse too (10.0.0)
+- [x] **G66 Card:** a press or a key on a control inside a card with `onclick` is that control's alone (10.0.0)
+- [x] **G67 MapView:** the opening view and `fit()` count the lines, not only the markers (10.0.0)
+- [x] **G68 ChipGroup:** a row brings the chosen chip into view when the choice changes, not only on load (10.0.0)
+- [x] **G69 ListItem:** its type takes the `data-*`, `aria-*` and other attributes it passes on (10.0.0)
+- [x] **G70 Button and IconButton:** `--color-action-tonal-border` and `--action-tonal-border-width`, an edge for `tonal` (10.0.0)
+- [x] **G71 Form fields:** `data-field-label`, `data-field-choice` and `data-field-hint`, to set the type of every label and hint in CSS (10.0.0)
+- [x] **G72 BottomTabBar:** `--zabi-tabbar-active-icon-color`; documented: `--duration-base: 0s` on the bar stops the fade (10.0.0)
+- [x] **G73 ChipGroup:** `clearable`: a press on the chosen chip leaves none chosen (10.0.0)
+- [x] **G74 Button:** `flush`: the label of `text` and `ghost` in line with the column (10.0.0)
+- [x] **G75 ListItem:** `labelContent` and `descriptionContent` (10.0.0)
+- [x] **G76 `ZabiSizeProvider`:** one default size for the controls of an app (10.0.0)
+- [x] **G77 BarChart:** `estimated`, a striped part of a bar (10.0.0)
+- [x] **G78 Modal and the other overlays:** one that is open in the server's HTML loses focus, and what is typed after it, when it moves to `document.body`; documented, with `portal={false}` as the way out (10.0.0)
+- [x] **G79 Drawer:** the title and the close button lie below the status bar, and what is inside clears the notch on a phone on its side (10.0.0)
+- [x] **G80 TopNavbar:** on its own at the top of an app that draws under the status bar, it keeps clear of it and of the notch (10.0.0)
 
 ## Details
 
@@ -77,6 +111,8 @@ Measured in Chromium with the published 9.1.0 CSS on a filled button reached wit
 ### G2: a DateField with an error cannot be found
 
 A common way to handle a failed save is to focus the first `[aria-invalid="true"]`. With `locale="sv"` and an `error`, the rendered field is a `<button aria-haspopup="dialog">` with `aria-describedby` and a hidden native input, and neither has the attribute. The search goes past the date to the next field, or finds nothing. ARIA does not support `aria-invalid` on the button role, so adding the attribute alone is not enough.
+
+In 10.0.0 the control is a select-only combobox, the pattern the ARIA Authoring Practices give for a control that shows a value and opens a popup to choose another from, and the one `Select`'s trigger already uses. `aria-haspopup="dialog"` is allowed on a combobox, so the calendar and the time picker stay dialogs. The role supports `aria-invalid` and `aria-required`, so both are now set, and a search for `[aria-invalid="true"]` finds the field. `data-invalid` stays. The control is named by its label alone and its value is the text it shows, where the button's name was the label and the value together. A `PickerField` that opens a menu, or that has no name of its own, stays a button.
 
 ### G19: a SortableList whose order the server owns
 

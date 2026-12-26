@@ -11,6 +11,7 @@
         confirmLabel?: string;
         cancelLabel?: string;
         cancelVariant?: ButtonVariant;
+        confirmVariant?: ButtonVariant;
         /** Announced to screen readers when loading starts. */
         loadingLabel?: string;
         /** Hold the dialog in its loading state. */
@@ -28,6 +29,7 @@
         confirmLabel = 'Confirm',
         cancelLabel = 'Cancel',
         cancelVariant = 'outline',
+        confirmVariant,
         loadingLabel = 'Working…',
         loading = false,
         outcome = 'sync',
@@ -74,6 +76,7 @@
         {confirmLabel}
         {cancelLabel}
         {cancelVariant}
+        {confirmVariant}
         {loading}
         {loadingLabel}
     >

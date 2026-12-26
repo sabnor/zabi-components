@@ -12,6 +12,7 @@
         snapPoints?: BottomSheetSnap[];
         description?: string;
         dismissible?: boolean;
+        swipeToClose?: boolean;
         portal?: boolean;
         closeLabel?: string;
         expandLabel?: string;
@@ -30,6 +31,7 @@
         snapPoints,
         description,
         dismissible,
+        swipeToClose,
         portal,
         closeLabel,
         expandLabel,
@@ -51,12 +53,13 @@
     <button type="button" data-testid="opener" onclick={() => (open = true)}>Open filters</button>
     <output data-testid="state">{open ? "open" : "closed"}:{snap ?? "unset"}</output>
     <BottomSheet
-        bind:isOpen={open}
+        bind:open={open}
         bind:snap
         title="Filters"
         {description}
         {snapPoints}
         {dismissible}
+        {swipeToClose}
         {portal}
         {closeLabel}
         {expandLabel}

@@ -2,6 +2,7 @@
     import { setContext, type Snippet } from 'svelte';
     import type { HTMLTableAttributes } from 'svelte/elements';
     import { cn } from "../util/cn.js";
+    import { scrollFocusRegion } from "../util/scroll-focus.js";
     import { generateId } from "../util/ssr-safe.js";
     import { TABLE_CONTEXT } from "../util/table-selection.js";
 
@@ -180,8 +181,16 @@
     });
 </script>
 
+<!-- A table wider than its room scrolls sideways in this box. While it does,
+and nothing in the table takes focus, the box is a Tab stop so the arrow keys
+can scroll it (scrollFocus); it is then a region named by the caption. -->
 <div
-    class={cn("overflow-x-auto rounded-control border border-border bg-card shadow-sm", className)}
+    class={cn(
+        "overflow-x-auto rounded-control border border-border bg-card shadow-sm",
+        "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring",
+        className,
+    )}
+    {@attach scrollFocusRegion(() => (caption ? captionId : undefined))}
 >
     <table
         bind:this={tableElement}

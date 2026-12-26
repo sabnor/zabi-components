@@ -351,9 +351,12 @@ test.describe("Calendar — keyboard", () => {
         await page.keyboard.press("ArrowRight");
         expect(await ring("2026-10-07")).toContain("0px 0px 0px 4px");
         expect(await ring("2026-10-06")).toBe("none");
-        // A press with the mouse shows no ring.
+        // A press with the mouse shows no ring, and the arrows after it do.
         await day(page, "2026-10-20").click();
         expect(await ring("2026-10-20")).toBe("none");
+        await page.keyboard.press("ArrowRight");
+        await expect(day(page, "2026-10-21")).toBeFocused();
+        expect(await ring("2026-10-21")).toContain("0px 0px 0px 4px");
     });
 });
 

@@ -3,7 +3,7 @@
     import type { SizeVariant } from "../types/variants.js";
     import { cn } from "../util/cn.js";
     import { isRangeReversed, DATE_RANGE_FIELD_STRINGS, type DateRange, type DateRangeFieldStrings } from "../util/date-range.js";
-    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired } from "../util/field.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { afterPress, watchPresses } from "../util/press-guard.js";
     import { generateId } from "../util/ssr-safe.js";
@@ -113,8 +113,8 @@
         hideLabel?: boolean;
         /** Help text under the fields, read out once with the group. */
         hint?: string;
-        /** An error for the range, from the app. It marks both fields invalid and is announced; it wins over the field's own words. */
-        error?: string;
+        /** An error for the range, from the app. It marks both fields invalid and is announced; it wins over the field's own words. One message, or a list, of which the first is shown; an empty list is no error. */
+        error?: FieldError;
         /** The first date as `YYYY-MM-DD`, or `""` while it is not chosen. Supports `bind:start`. */
         start?: string;
         /** The last date as `YYYY-MM-DD`, or `""` while it is not chosen. Supports `bind:end`. */
@@ -127,14 +127,14 @@
         min?: string;
         /** Latest date either can be, as `YYYY-MM-DD`. */
         max?: string;
-        /** Both dates are needed to send the form. There is no requiring just one. */
-        required?: boolean;
+        /** Both dates are needed to send the form. There is no requiring just one. `"mark"` only says so, with `aria-required` and the asterisk on the label: no native `required`, and the app does the checking. */
+        required?: FieldRequired;
         disabled?: boolean;
         /** Shows the dates without letting them be changed; they are still submitted. */
         readonly?: boolean;
         /** Id of the form the two fields belong to, when they are not inside it. */
         form?: string;
-        /** Height of the fields, on the scale Input and Button use. */
+        /** Height of the fields, on the scale Input and Button use. Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
         size?: SizeVariant;
         /** Extra classes for the `<fieldset>`. */
         class?: string;
@@ -157,7 +157,7 @@
         label,
         hideLabel = false,
         hint = "",
-        error = "",
+        error: errorGiven = "",
         start = $bindable<Exclude<Props["start"], undefined>>(),
         end = $bindable<Exclude<Props["end"], undefined>>(),
         startName = "",
@@ -168,7 +168,7 @@
         disabled = false,
         readonly = false,
         form,
-        size = "md",
+        size,
         class: className = "",
         locale,
         format,
@@ -178,6 +178,9 @@
         "aria-describedby": describedBy,
         ...restProps
     }: Props = $props();
+
+    /** The one message shown: `error`, or the first of a list. */
+    const error = $derived(firstFieldError(errorGiven));
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws
@@ -263,7 +266,7 @@
     let missing = $state({ start: false, end: false });
 
     $effect(() => {
-        if (!required || disabled || readonly) {
+        if (required !== true || disabled || readonly) {
             missing.start = false;
             missing.end = false;
             return;
@@ -356,8 +359,8 @@
 
     /**
      * The error edge on whatever the field shows: the native input, or with a
-     * `locale` the button that stands in for it. A button cannot be
-     * `aria-invalid`, so what it is described by carries the words.
+     * `locale` the control that stands in for it (a `<button>` with the
+     * combobox role, which is `aria-invalid` as the input is).
      */
     const INVALID_EDGE = "[&_:is(input,button[aria-haspopup=dialog])]:border-error!";
 
@@ -410,11 +413,12 @@
     bind:this={root}
     {...restProps}
     id={baseId}
-    class={cn("m-0 min-w-0 border-0 p-0", required && !hideLabel && "[&_label]:after:hidden", className)}
+    class={cn("mx-0 min-w-0 border-0 p-0", required && !hideLabel && "[&_label]:after:hidden", className)}
     aria-describedby={groupDescribedBy}
     onfocusout={handleFocusOut}
 >
     <legend
+        data-field-label
         class={cn(
             "mb-2 p-0 text-sm font-medium text-label",
             required && "after:ms-1 after:text-error after:content-['*'_/_'']",

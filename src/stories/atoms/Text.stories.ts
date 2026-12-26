@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import Text from '../../components/atoms/Text.svelte';
+import FitTextStory from './FitTextStory.svelte';
 
 const meta = {
     title: 'Design System/Atoms/Text',
@@ -158,4 +159,41 @@ export const WeightOverride: Story = {
             }
         }
     }
+};
+
+export const Fit: Story = {
+    render: () => ({ Component: FitTextStory, props: { of: 'text' } }) as any,
+    parameters: {
+        docs: {
+            description: {
+                story: 'With `fit`, the text steps down until it fits on one line. In the last box it is still too wide at the smallest size, 0.75rem, and wraps.'
+            }
+        }
+    }
+};
+
+export const FitWithAFixedLineHeight: Story = {
+    parameters: {
+        docs: {
+            description: {
+                story: 'With `fit={{ keepLineHeight: true }}` the line stays as tall as at the full size while the text gets smaller. In the last box the text wraps, and its lines are closer.'
+            }
+        }
+    },
+    render: () => ({ Component: FitTextStory, props: { of: 'text', keepLineHeight: true } }) as any
+};
+
+export const FitOnTwoLines: Story = {
+    parameters: {
+        docs: {
+            description: {
+                story: 'With `fit={{ min: "0.875rem", lines: 2 }}` the text gets the largest size at which it takes at most two lines and no word is broken. In the last box it takes more at 0.875rem, and wraps on.'
+            }
+        }
+    },
+    render: () =>
+        ({
+            Component: FitTextStory,
+            props: { of: 'text', min: '0.875rem', lines: 2, name: 'The history of the Stockholm archipelago ferries' }
+        }) as any
 };
