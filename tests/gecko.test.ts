@@ -52,6 +52,32 @@ describe("cycleTrappedFocus with focus on a box that scrolls", () => {
         expect(at("toasts", true)).toEqual({ left: false, to: "save" });
     });
 
+    it("with no control at all goes to the box, and round to it again", () => {
+        document.body.innerHTML = '<div id="panel" tabindex="-1"><div id="text" style="overflow-y: auto">Long text</div></div>';
+        const panel = document.getElementById("panel")!;
+        const text = document.getElementById("text")!;
+        Object.defineProperty(text, "scrollHeight", { value: 400 });
+        Object.defineProperty(text, "clientHeight", { value: 100 });
+        const focused = vi.spyOn(HTMLElement.prototype, "focus");
+        for (const from of [panel, text]) {
+            for (const shiftKey of [false, true]) {
+                const active = vi.spyOn(document, "activeElement", "get").mockReturnValue(from);
+                focused.mockClear();
+                const event = new KeyboardEvent("keydown", { key: "Tab", shiftKey, cancelable: true });
+                cycleTrappedFocus(panel, event);
+                expect(event.defaultPrevented).toBe(true);
+                expect((focused.mock.contexts[0] as HTMLElement).id).toBe("text");
+                active.mockRestore();
+            }
+        }
+        // WebKit gives such a box no focus: the panel keeps it.
+        const active = vi.spyOn(document, "activeElement", "get").mockReturnValue(panel);
+        focused.mockClear();
+        cycleTrappedFocus(panel, new KeyboardEvent("keydown", { key: "Tab" }));
+        expect((focused.mock.contexts.at(-1) as HTMLElement).id).toBe("panel");
+        active.mockRestore();
+    });
+
     it("still takes focus back from the panel itself and from the page", () => {
         expect(at("panel", false)).toEqual({ left: false, to: "close" });
     });

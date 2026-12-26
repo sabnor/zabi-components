@@ -18,6 +18,7 @@
         registerOverlayFooter,
         registerOverlayHeader,
         trapTabKey,
+        watchScrollerNeedsFocus,
     } from '../util/overlay.js';
     import { TOUCH_HIT_AREA } from '../util/touch-target.js';
     import { generateId } from "../util/ssr-safe.js";
@@ -154,6 +155,20 @@
     });
     /** With a footer: the content, which is then what scrolls. */
     let scroller = $state<HTMLDivElement>();
+    /**
+     * With nothing in it that takes focus (a long text), the keyboard could not
+     * scroll it, so it is a Tab stop itself for as long as that is true. Without
+     * a footer the sheet scrolls as a whole, from any control in it.
+     */
+    let scrollerNeedsFocus = $state(false);
+    $effect(() => {
+        const box = scroller;
+        if (!open || !box) {
+            scrollerNeedsFocus = false;
+            return;
+        }
+        return watchScrollerNeedsFocus(box, (needsFocus) => (scrollerNeedsFocus = needsFocus));
+    });
     /** How far a swipe has pulled the sheet down, in px. */
     let dragOffset = $state(0);
     let dragging = $state(false);
@@ -201,7 +216,7 @@
                 const active = document.activeElement;
                 const inside = !!active && active !== container && container.contains(active);
                 if (inside && !(initialFocus && container.querySelector(initialFocus))) return;
-                focusFirstElement(container, initialFocus);
+                focusFirstElement(container, initialFocus, scroller);
             }, 0);
             // If the focused control is disabled or removed, focus lands on
             // `<body>`; take Tab and Escape back from there.
@@ -368,10 +383,18 @@
             {#if footer}
                 <!-- `pt-1`: a scroll container clips, and the focus ring of a
                 first control needs the room. -->
+                <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
                 <div
                     bind:this={scroller}
                     data-slide-up-content
-                    class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-[24px] pt-[4px] pb-[16px]"
+                    class={cn(
+                        "min-h-0 flex-1 overflow-y-auto overscroll-contain px-[24px] pt-[4px] pb-[16px]",
+                        scrollerNeedsFocus &&
+                            "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring",
+                    )}
+                    tabindex={scrollerNeedsFocus ? 0 : undefined}
+                    role={scrollerNeedsFocus && title ? "group" : undefined}
+                    aria-labelledby={scrollerNeedsFocus && title ? slideTitleId : undefined}
                 >
                     {@render children?.()}
                 </div>

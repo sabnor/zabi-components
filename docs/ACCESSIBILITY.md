@@ -153,7 +153,8 @@ Content must be robust enough that it can be interpreted by a wide variety of us
 
 **Recommendations:**
 - None open. SlideUp and Drawer share the same behaviour; see [Library conventions](#library-conventions)
-- `fullScreen` (or `fullScreen="mobile"`) changes the layout only: role, name, focus handling and Escape are the same. The close button stays at the top inside the safe area and is a 44px target on a coarse pointer; scrolling content with nothing focusable in it becomes a Tab stop so the keyboard can scroll it
+- `fullScreen` (or `fullScreen="mobile"`) changes the layout only: role, name, focus handling and Escape are the same. The close button stays at the top inside the safe area and is a 44px target on a coarse pointer
+- In every layout, content that is longer than its room and has nothing focusable in it is a Tab stop, so the keyboard can scroll it. SlideUp with a `footer`, Drawer and BottomSheet do the same
 
 **Priority:** Low
 

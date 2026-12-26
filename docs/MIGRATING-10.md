@@ -576,8 +576,9 @@ include the address.
 **Card and Modal headers and footers are not landmarks.** `CardHeader` and `CardFooter` have `role="none"`, so
 `getByRole("banner")` and `getByRole("contentinfo")` no longer match the header and footer of a card or a dialog.
 
-**Two more Tab stops.** A Table that is wider than its room and holds no link or button, and a CodeBlock with a
-line longer than the block, take focus so they can be scrolled with the arrow keys. A test that counts Tab presses
+**More Tab stops.** A Table that is wider than its room and holds no link or button, and a CodeBlock with a
+line longer than the block, take focus so they can be scrolled with the arrow keys. So does the content of a Modal,
+or of a SlideUp with a `footer`, when it is longer than its room and holds no control. A test that counts Tab presses
 across one of them needs one more.
 
 MultiSelect's open list scrolls on the `<ul role="listbox">` itself, not on a `<div>` around it.

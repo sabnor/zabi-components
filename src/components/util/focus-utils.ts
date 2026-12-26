@@ -1,5 +1,7 @@
 /** Focus helpers for overlays (modals, sheets). Requires `app.css` focus ring classes. */
 
+import { isGecko } from "./webkit.js";
+
 /** From `app.css` `@layer components` — import the library/app stylesheet. */
 export const FOCUS_BRAND_CLASS = "focus-brand";
 
@@ -65,61 +67,71 @@ function isScrollStop(active: HTMLElement, container: HTMLElement): boolean {
 }
 
 /**
+ * The boxes of `container` the browser stops at by itself because they scroll:
+ * in Firefox every one, in Chromium those with no control in them. WebKit
+ * stops at none, and refuses to give them focus.
+ */
+function getScrollStops(container: HTMLElement): HTMLElement[] {
+    return Array.from(container.querySelectorAll<HTMLElement>("*")).filter((el) => {
+        if (el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth) return false;
+        if (!isScrollStop(el, container)) return false;
+        const { overflowX, overflowY, visibility } = window.getComputedStyle(el);
+        if (visibility === "hidden" || ![overflowX, overflowY].some((value) => value === "auto" || value === "scroll")) return false;
+        return isGecko() || getFocusableElements(el).length === 0;
+    });
+}
+
+/**
  * One step of the Tab cycle of a modal overlay: through the controls of
  * `container`, then through the toasts on screen, and round again. Focusables
  * are looked up on every Tab, so what is added while the overlay is open is
  * in the cycle. Focus that is nowhere in it goes to the first control.
  *
- * Firefox also stops at every box that scrolls, controls in it or not, and
- * such a box is not among the focusables. From there the browser goes on to
- * the next control by itself; sent to the first one instead, the keyboard
- * never got past the scrolling body of a modal.
+ * Browsers also stop at boxes that scroll, and such a box is not among the
+ * focusables. Between two controls the browser goes there and on by itself.
+ * Before the first control and after the last one the step is taken by hand,
+ * or the keyboard would never get to such a box, or never past it.
  */
 export function cycleTrappedFocus(container: HTMLElement, event: KeyboardEvent): void {
-    const focusable = [...getFocusableElements(container), ...getToastFocusables()];
-    if (focusable.length === 0) {
-        event.preventDefault();
-        container.focus();
-        return;
-    }
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
+    const controls = getFocusableElements(container);
+    const toasts = getToastFocusables();
+    const focusable = [...controls, ...toasts];
+    const back = event.shiftKey;
     const active = document.activeElement as HTMLElement | null;
+    const inOrder = active !== null && focusable.includes(active);
+    const scrollStop = active !== null && !inOrder && isScrollStop(active, container);
 
-    if (!active || !focusable.includes(active)) {
-        if (active && isScrollStop(active, container)) {
-            const region = active.closest(TOAST_REGION_SELECTOR);
-            const side = event.shiftKey ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
-            const ahead = (el: HTMLElement) => (active.compareDocumentPosition(el) & side) !== 0;
-            if (focusable.some((el) => el.closest(TOAST_REGION_SELECTOR) === region && ahead(el))) return;
-            // Nothing more in this part: the toasts come after the overlay, and the overlay after the toasts.
-            const inToasts = (el: HTMLElement) => el.closest(TOAST_REGION_SELECTOR) !== null;
-            const others = focusable.filter((el) => inToasts(el) !== (region !== null));
-            event.preventDefault();
-            (event.shiftKey ? (others.at(-1) ?? last) : (others[0] ?? first)).focus();
-            return;
-        }
+    if (focusable.length > 0 && !inOrder && !scrollStop) {
         event.preventDefault();
-        first.focus();
+        focusable[0].focus();
         return;
     }
-    if (event.shiftKey && active === first) {
-        event.preventDefault();
-        last.focus();
-        return;
+    if (active && (inOrder || scrollStop)) {
+        // Between the overlay and the toasts the browser's own order would walk
+        // the page that lies between them in the document: only a step inside
+        // one of the two is left to it.
+        const region = active.closest(TOAST_REGION_SELECTOR);
+        const side = back ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
+        const ahead = (el: HTMLElement) => (active.compareDocumentPosition(el) & side) !== 0;
+        if (focusable.some((el) => el.closest(TOAST_REGION_SELECTOR) === region && ahead(el))) return;
     }
-    if (!event.shiftKey && active === last) {
-        event.preventDefault();
-        first.focus();
-        return;
-    }
-    // Between the overlay and the toasts the browser's own order would walk
-    // the page that lies between them in the document: step across by hand.
-    const next = focusable[focusable.indexOf(active) + (event.shiftKey ? -1 : 1)];
-    if (active.closest(TOAST_REGION_SELECTOR) !== next.closest(TOAST_REGION_SELECTOR)) {
-        event.preventDefault();
+
+    event.preventDefault();
+    const boxes = getScrollStops(container);
+    if (active && scrollStop && container.contains(active) && !boxes.includes(active)) boxes.push(active);
+    const inside = [...controls, ...boxes].sort((a, b) =>
+        a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+    );
+    const stops = [...inside, ...toasts];
+    let at = active ? stops.indexOf(active) : -1;
+    // The stack of the toasts itself, which lies before them; and focus on the panel, with no control to go to.
+    if (at < 0 && back) at = scrollStop ? inside.length : 0;
+    for (let step = 1; step <= stops.length; step += 1) {
+        const next = stops[(at + (back ? -step : step) + stops.length * 2) % stops.length];
         next.focus();
+        if (!boxes.includes(next) || document.activeElement === next) return;
     }
+    container.focus();
 }
 
 /** What had focus when an overlay opened, and where to look when it is gone. */
@@ -504,13 +516,16 @@ function walkSteps(wanted: HTMLElement | null, saved: SavedFocus | null, within:
  *
  * `preferred` is a CSS selector, looked up inside the container: the matching
  * control takes focus instead of the first one, if it can take focus.
+ *
+ * `scroller` is the box of the content, which is a Tab stop while it is long:
+ * focus does not start on it.
  */
-export function focusFirstElement(container: HTMLElement, preferred?: string): void {
+export function focusFirstElement(container: HTMLElement, preferred?: string, scroller?: HTMLElement): void {
     const focusableElements = getFocusableElements(container);
     const wanted = preferred
         ? focusableElements.find((element) => element.matches(preferred))
         : undefined;
-    (wanted ?? focusableElements[0] ?? container).focus();
+    (wanted ?? focusableElements.find((element) => element !== scroller) ?? container).focus();
 }
 
 /** Open modal overlays, oldest first. The last one is the one on top. */

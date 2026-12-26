@@ -17,7 +17,6 @@
     } from "../util/overlay-chrome.js";
     import {
         focusFirstElement,
-        getFocusableElements,
         joinOverlayStack,
         recoverStrayFocus,
         restoreFocus,
@@ -30,6 +29,7 @@
         registerOverlayFooter,
         registerOverlayHeader,
         trapTabKey,
+        watchScrollerNeedsFocus,
     } from "../util/overlay.js";
     import { TOUCH_HIT_AREA } from "../util/touch-target.js";
     import { portal as portalTo } from "../util/portal.js";
@@ -259,22 +259,7 @@
             scrollerNeedsFocus = false;
             return;
         }
-        const measure = () => {
-            scrollerNeedsFocus =
-                box.scrollHeight > box.clientHeight &&
-                getFocusableElements(box).length === 0;
-        };
-        measure();
-        // The answer changes with the viewport and with the content.
-        const resize =
-            typeof ResizeObserver === "function" ? new ResizeObserver(measure) : undefined;
-        resize?.observe(box);
-        const mutation = new MutationObserver(measure);
-        mutation.observe(box, { childList: true, subtree: true, characterData: true });
-        return () => {
-            resize?.disconnect();
-            mutation.disconnect();
-        };
+        return watchScrollerNeedsFocus(box, (needsFocus) => (scrollerNeedsFocus = needsFocus));
     });
 
     $effect(() => {

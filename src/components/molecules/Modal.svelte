@@ -349,11 +349,11 @@
         fullScreenMode ? FULL_SCREEN[part][fullScreenMode] : '';
 
     /**
-     * The scrolling content of a full-screen modal. With nothing in it that
-     * takes focus (a long text), the keyboard could not scroll it, so it is a
-     * Tab stop itself for as long as that is true.
+     * The content, which scrolls when it is longer than there is room for.
+     * With nothing in it that takes focus (a long text), the keyboard could
+     * not scroll it, so it is a Tab stop itself for as long as that is true.
      */
-    let scroller = $state<HTMLDivElement>();
+    let scroller = $state<HTMLElement>();
     let scrollerNeedsFocus = $state(false);
 
     /**
@@ -416,7 +416,7 @@
                 const active = document.activeElement;
                 const inside = !!active && active !== container && container.contains(active);
                 if (inside && !(initialFocus && container.querySelector(initialFocus))) return;
-                focusFirstElement(container, initialFocus);
+                focusFirstElement(container, initialFocus, fullScreenMode ? undefined : scroller);
             }, 0);
             // Focus can leave the dialog without a Tab (a confirm that starts
             // loading disables the focused button); the topmost dialog takes
@@ -635,11 +635,26 @@
                     past it: 4px of padding at an end that meets the header or the footer,
                     taken back by the margin, keeps the ring whole and moves nothing. -->
                     <CardContent
-                        {...{ "data-modal-body": "" }}
+                        {...{
+                            "data-modal-body": "",
+                            tabindex: scrollerNeedsFocus ? 0 : undefined,
+                            role: scrollerNeedsFocus && hasTitle ? "group" : undefined,
+                            "aria-labelledby": scrollerNeedsFocus && hasTitle ? modalTitleId : undefined,
+                        }}
+                        {@attach (node: HTMLElement) => {
+                            scroller = node;
+                            return () => {
+                                if (scroller === node) scroller = undefined;
+                            };
+                        }}
                         class={cn(
                             "min-h-0 flex-1 overflow-y-auto overscroll-contain px-[24px]",
                             hasTitle || description || showClose ? "-mt-[4px] pt-[4px]" : "pt-[24px]",
                             footer ? "-mb-[4px] pb-[4px]" : "pb-[24px]",
+                            // At the end of the panel the ring follows its corners.
+                            !footer && "md:rounded-b-overlay",
+                            scrollerNeedsFocus &&
+                                "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring",
                         )}
                     >
                         {@render children?.()}

@@ -1,0 +1,128 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+import { gotoHydrated } from "./helpers/hydration";
+
+/**
+ * A dialog with more text than fits is read with the keyboard too: the part
+ * that scrolls is a Tab stop while it is longer than its box and holds no
+ * control. WebKit never stops at such a box by itself, and no browser got past
+ * the focus trap to one after the last control.
+ */
+test.use({ viewport: { width: 1000, height: 600 } });
+
+const dialog = (page: Page) => page.getByRole("dialog", { name: "Terms of play" });
+const body = (page: Page) => dialog(page).locator("[data-modal-body], [data-slide-up-content]");
+const close = (page: Page) => dialog(page).getByRole("button", { name: "Close" });
+const accept = (page: Page) => page.getByTestId("accept");
+
+async function open(page: Page, name: string) {
+    await gotoHydrated(page, "/chaos-lab/modal-scroll");
+    await page.getByTestId(`open-${name}`).focus();
+    await page.keyboard.press("Enter");
+    await expect(dialog(page)).toBeVisible();
+    await expect.poll(() => dialog(page).evaluate((el) => el.contains(document.activeElement))).toBe(true);
+    await dialog(page).evaluate((el) => Promise.all(el.getAnimations().map((one) => one.finished)));
+}
+
+/** The box has focus, says whose text it holds, shows a ring and scrolls by key. */
+async function readsByKeyboard(page: Page) {
+    const box = body(page);
+    await expect(box).toBeFocused();
+    await expect(box).toHaveAttribute("tabindex", "0");
+    await expect(box).toHaveRole("group");
+    await expect(box).toHaveAccessibleName("Terms of play");
+    await expect(box).toHaveCSS("outline-style", "solid");
+    await page.keyboard.press("PageDown");
+    await expect.poll(() => box.evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
+}
+
+for (const name of ["text", "text-footer", "slide"]) {
+    test(`${name}: Tab reaches the text, the keys scroll it, and Tab goes round`, async ({ page }) => {
+        await open(page, name);
+        await expect(close(page), "Focus starts where it did").toBeFocused();
+        await page.keyboard.press("Tab");
+        await readsByKeyboard(page);
+        if (name !== "text") {
+            await page.keyboard.press("Tab");
+            await expect(accept(page)).toBeFocused();
+        }
+        await page.keyboard.press("Tab");
+        await expect(close(page)).toBeFocused();
+        await page.keyboard.press("Shift+Tab");
+        if (name !== "text") {
+            await expect(accept(page)).toBeFocused();
+            await page.keyboard.press("Shift+Tab");
+        }
+        await expect(body(page)).toBeFocused();
+    });
+
+    test(`${name}: axe finds nothing in the open dialog`, async ({ page }) => {
+        await open(page, name);
+        const { violations, passes } = await new AxeBuilder({ page }).include('[role="dialog"]').analyze();
+        expect(violations.map(({ id }) => id)).toEqual([]);
+        expect(passes.map(({ id }) => id), "The rule for boxes that scroll had something to look at").toContain(
+            "scrollable-region-focusable",
+        );
+    });
+}
+
+test("without a header focus starts on the button, as it did, and Shift+Tab goes to the text", async ({ page }) => {
+    await open(page, "no-header");
+    await expect(accept(page)).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(body(page)).toBeFocused();
+    await expect(body(page), "Nothing on the page names it").not.toHaveAttribute("role");
+});
+
+for (const name of ["short", "slide-short"]) {
+    test(`${name}: text that fits is no stop`, async ({ page }) => {
+        await open(page, name);
+        await expect(close(page)).toBeFocused();
+        await expect(body(page)).not.toHaveAttribute("tabindex");
+        await expect(body(page)).not.toHaveAttribute("role");
+        await page.keyboard.press("Tab");
+        await expect(accept(page)).toBeFocused();
+    });
+}
+
+for (const name of ["fields", "slide-fields"]) {
+    test(`${name}: a long body with a field in it is no stop of its own`, async ({ page, browserName }) => {
+        await open(page, name);
+        await expect(close(page)).toBeFocused();
+        await expect(body(page)).not.toHaveAttribute("tabindex");
+        await page.keyboard.press("Tab");
+        // Firefox stops at every box that scrolls.
+        if (browserName === "firefox") await page.keyboard.press("Tab");
+        await expect(dialog(page).getByLabel("Name")).toBeFocused();
+    });
+}
+
+test("text that grows after the dialog has opened becomes a stop", async ({ page }) => {
+    await open(page, "grows");
+    await expect(body(page)).not.toHaveAttribute("tabindex");
+    await page.getByTestId("late").evaluate((el) => (el as HTMLElement).click());
+    await expect(body(page)).toHaveAttribute("tabindex", "0");
+    await page.keyboard.press("Tab");
+    await readsByKeyboard(page);
+});
+
+test("a box of the app's own that scrolls after the last control is reached where the browser stops at one", async ({
+    page,
+    browserName,
+}) => {
+    await open(page, "nested");
+    const box = page.getByTestId("box");
+    await page.keyboard.press("Tab");
+    await expect(page.getByTestId("last")).toBeFocused();
+    await page.keyboard.press("Tab");
+    if (browserName !== "webkit") {
+        await expect(box).toBeFocused();
+        await page.keyboard.press("PageDown");
+        await expect.poll(() => box.evaluate((el) => el.scrollTop)).toBeGreaterThan(40);
+        await page.keyboard.press("Tab");
+    }
+    await expect(close(page)).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(browserName === "webkit" ? page.getByTestId("last") : box).toBeFocused();
+});

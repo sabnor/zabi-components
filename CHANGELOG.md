@@ -354,6 +354,8 @@ Found by the axe scan of the component pages, by a review of the components in a
 |---|---|---|
 | Table | While the table is wider than its room and holds nothing that takes focus, the box that scrolls is a Tab stop (`tabindex="0"`) with a focus ring; with a `caption` it is also a `region` named by the caption. A table that fits is unchanged | One more Tab stop before a wide table on a narrow screen, so it can be scrolled with the arrow keys. A table with links or buttons in it gets no extra stop |
 | CodeBlock | The same for the `<pre>` when a line is longer than the block | One more Tab stop on a block with a long line |
+| Modal | While the content of the dialog is longer than its room and holds nothing that takes focus, the box that scrolls is a Tab stop with a focus ring, and a `group` named by the title. Focus still starts where it did | One more Tab stop in a dialog with a long text, between the close button and the footer |
+| SlideUp | The same with a `footer` | The same |
 
 #### Looks different in 10.0
 
@@ -555,6 +557,12 @@ component looks, so they are made in 10.0.
 - **FloatingActionButton and StickyActionBar:** in Firefox, a short control that Tab reaches in the page is moved clear
   of the button or the bar, not left half under it.
 - **Toaster:** in Firefox, a wheel scrolls a stack taller than the screen.
+- **Modal and SlideUp:** a long text with no control in it can be scrolled with the keyboard. The text of a Modal, and
+  of a SlideUp with a `footer`, is a Tab stop while it does not fit, as in BottomSheet and Drawer. In a Modal without
+  a footer the keyboard could not scroll it in any browser.
+- **Modal, SlideUp, BottomSheet and Drawer:** content that grows after opening, such as a picture that arrives late,
+  is noticed too. A box of the app's own that scrolls after the last control is reached with Tab in Chrome and
+  Firefox.
 
 ### Added
 
