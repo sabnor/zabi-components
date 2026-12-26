@@ -154,3 +154,59 @@ test("a box of the app's own that scrolls after the last control is reached wher
     await page.keyboard.press("Shift+Tab");
     await expect(browserName === "webkit" ? page.getByTestId("last") : box).toBeFocused();
 });
+
+/** The order Tab goes in, from the close button and back to it. */
+const ORDERS: Record<string, string[]> = {
+    svg: ["Close", "a", "s1", "s2", "z"],
+    collapsible: ["Close", "a", "SUMMARY", "z"],
+    "collapsible-last": ["Close", "a", "SUMMARY"],
+    radios: ["Close", "a", "r1"],
+    "fieldset-last": ["Close", "a"],
+    "inert-last": ["Close", "a"],
+    "hidden-last": ["Close", "a"],
+    editable: ["Close", "a", "text", "text2"],
+};
+
+const focused = (page: Page) =>
+    page.evaluate(() => {
+        const el = document.activeElement;
+        return el?.getAttribute("data-testid") ?? el?.getAttribute("aria-label") ?? el?.tagName ?? "";
+    });
+
+for (const [name, order] of Object.entries(ORDERS)) {
+    test(`${name}: Tab stops at every control and stays in the dialog, both ways`, async ({ page }) => {
+        await open(page, name);
+        await expect(close(page)).toBeFocused();
+        const walk = async (key: string) => {
+            const seen: string[] = [];
+            for (let step = 0; step < order.length * 2; step += 1) {
+                await page.keyboard.press(key);
+                seen.push(await focused(page));
+            }
+            return seen;
+        };
+        const round = [...order.slice(1), order[0]];
+        expect(await walk("Tab")).toEqual([...round, ...round]);
+        const back = [...order].reverse();
+        expect(await walk("Shift+Tab")).toEqual([...back, ...back]);
+    });
+}
+
+test("radios-empty: with no choice made, Tab goes past the group and stays in the dialog", async ({ page }) => {
+    await open(page, "radios-empty");
+    for (const [key, at] of [["Tab", "a"], ["Tab", "r1"], ["Tab", "Close"], ["Tab", "a"], ["Shift+Tab", "Close"]]) {
+        await page.keyboard.press(key);
+        expect(await focused(page)).toBe(at);
+    }
+});
+
+test("radios-empty-z: going back past a group with no choice made, no control is skipped", async ({ page }) => {
+    await open(page, "radios-empty-z");
+    await page.keyboard.press("Shift+Tab");
+    expect(await focused(page)).toBe("z");
+    await page.keyboard.press("Shift+Tab");
+    // The last radio, or the first: browsers differ.
+    expect(await focused(page)).toMatch(/^r[12]$/);
+    await page.keyboard.press("Shift+Tab");
+    expect(await focused(page)).toBe("a");
+});

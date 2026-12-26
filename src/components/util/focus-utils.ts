@@ -8,28 +8,64 @@ export const FOCUS_BRAND_CLASS = "focus-brand";
 /** Every dialog panel: `dialog` and `alertdialog` are both dialogs to a focus trap. */
 export const DIALOG_SELECTOR = '[role="dialog"], [role="alertdialog"]';
 
-export function getFocusableElements(container: HTMLElement): HTMLElement[] {
-    const selector = [
-        'button:not([disabled])',
-        '[href]',
-        'input:not([disabled])',
-        'select:not([disabled])',
-        'textarea:not([disabled])',
-        '[tabindex]:not([tabindex="-1"])',
-    ].join(', ');
+/** What browsers let Tab stop at, before `getFocusableElements` has looked at each. */
+const TAB_STOPS = [
+    "button",
+    "a[href]",
+    "area[href]",
+    "input",
+    "select",
+    "textarea",
+    "summary",
+    '[contenteditable]:not([contenteditable="false"])',
+    "[tabindex]",
+].join(", ");
 
-    return Array.from(container.querySelectorAll<HTMLElement>(selector)).filter(
-        (el) => {
-            // `tabindex="-1"` takes a control out of the Tab order whatever it
-            // is: the items of a list with one roving Tab stop are buttons,
-            // and counting them made a focus trap think the last of them was
-            // its last stop, so Tab from the real one left the dialog.
-            if (el.getAttribute('tabindex') === '-1') return false;
-            // A disabled fieldset, an `inert` part and a hidden section take
-            // out the controls in them, which do not say so themselves.
-            return canTakeFocus(el);
-        }
-    );
+/** Whether an element is drawn: nothing on it or around it takes it off the page, a closed `<details>` included. */
+function isDrawn(el: Element): boolean {
+    if (window.getComputedStyle(el).visibility === "hidden") return false;
+    if (typeof el.checkVisibility === "function") return el.checkVisibility();
+    // Not in jsdom, nor in older engines.
+    for (let up: Element | null = el; up; up = up.parentElement) {
+        if (window.getComputedStyle(up).display === "none") return false;
+    }
+    return true;
+}
+
+/** Whether two elements are radios of one native group, which has one Tab stop between them. */
+function inOneRadioGroup(a: Element, b: Element): boolean {
+    const isRadio = (el: Element): el is HTMLInputElement => el instanceof HTMLInputElement && el.type === "radio";
+    return isRadio(a) && isRadio(b) && a.name !== "" && a.name === b.name && a.form === b.form;
+}
+
+/**
+ * The Tab stops of `container`, in the order of the document. An SVG link or
+ * shape is one of them, whatever the type says: only ask of it what every
+ * element with `focus()` has.
+ */
+export function getFocusableElements(container: HTMLElement): HTMLElement[] {
+    const stops = Array.from(container.querySelectorAll<HTMLElement>(TAB_STOPS)).filter((el) => {
+        // `tabindex="-1"` takes a control out of the Tab order whatever it
+        // is: the items of a list with one roving Tab stop are buttons,
+        // and counting them made a focus trap think the last of them was
+        // its last stop, so Tab from the real one left the dialog.
+        if (el.getAttribute("tabindex") === "-1") return false;
+        if (el instanceof HTMLInputElement && el.type === "hidden") return false;
+        // Only the first summary of a `<details>` opens it, and only that one takes focus.
+        if (el.matches("summary:not([tabindex])") && !el.matches("details > summary:first-of-type")) return false;
+        // A disabled fieldset and an `inert` part take out the controls in
+        // them, which do not say so themselves. An `inert` around the
+        // container says nothing about what is in it.
+        if (el.matches(":disabled")) return false;
+        const inert = el.closest("[inert]");
+        if (inert && container.contains(inert)) return false;
+        return isDrawn(el);
+    });
+    // Tab stops at the checked radio of a group alone, or at the first when none is.
+    return stops.filter((el) => {
+        const group = stops.filter((one) => inOneRadioGroup(one, el)) as HTMLInputElement[];
+        return group.length === 0 || el === (group.find((one) => one.checked) ?? group[0]);
+    });
 }
 
 /** The region a `Toaster` renders its toasts in. */
@@ -99,7 +135,10 @@ export function cycleTrappedFocus(container: HTMLElement, event: KeyboardEvent):
     const focusable = [...controls, ...toasts];
     const back = event.shiftKey;
     const active = document.activeElement as HTMLElement | null;
-    const inOrder = active !== null && focusable.includes(active);
+    // Going back into a group of radios with none checked, a browser stops at
+    // the last one: it stands for the group as the first one does.
+    const stop = active && (focusable.find((el) => el === active || inOneRadioGroup(el, active)) ?? null);
+    const inOrder = stop !== null;
     const scrollStop = active !== null && !inOrder && isScrollStop(active, container);
 
     if (focusable.length > 0 && !inOrder && !scrollStop) {
@@ -114,7 +153,7 @@ export function cycleTrappedFocus(container: HTMLElement, event: KeyboardEvent):
         const region = active.closest(TOAST_REGION_SELECTOR);
         const side = back ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
         const ahead = (el: HTMLElement) => (active.compareDocumentPosition(el) & side) !== 0;
-        if (focusable.some((el) => el.closest(TOAST_REGION_SELECTOR) === region && ahead(el))) return;
+        if (focusable.some((el) => el !== stop && el.closest(TOAST_REGION_SELECTOR) === region && ahead(el))) return;
     }
 
     event.preventDefault();
@@ -124,7 +163,7 @@ export function cycleTrappedFocus(container: HTMLElement, event: KeyboardEvent):
         a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
     );
     const stops = [...inside, ...toasts];
-    let at = active ? stops.indexOf(active) : -1;
+    let at = active ? stops.indexOf(stop ?? active) : -1;
     // The stack of the toasts itself, which lies before them; and focus on the panel, with no control to go to.
     if (at < 0 && back) at = scrollStop ? inside.length : 0;
     for (let step = 1; step <= stops.length; step += 1) {

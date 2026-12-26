@@ -564,7 +564,8 @@ component looks, so they are made in 10.0.
   is noticed too. A box of the app's own that scrolls after the last control is reached with Tab in Chrome and
   Firefox.
 - **Modal, Drawer, SlideUp, BottomSheet and PhotoViewer:** Tab no longer leaves the overlay when its last controls are
-  in a `<fieldset disabled>`, or in a part that is `inert` or hidden. They were counted as controls that take focus.
+  in a `<fieldset disabled>`, in a part that is `inert` or hidden, or are native radios of one group. A control after a
+  closed Collapsible, and a `contenteditable` text, are reached. Before, Tab went from the Collapsible to the start.
 
 ### Added
 
