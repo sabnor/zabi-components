@@ -186,6 +186,7 @@
       "children",
       "disabled",
       "download",
+      "flush",
       "fullWidth",
       "gradient",
       "href",

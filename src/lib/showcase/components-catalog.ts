@@ -42,6 +42,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Cannot be used for a moment, without the spinner: it looks as disabled does and a press does nothing, but it keeps focus and stays a Tab stop (aria-disabled). For a button that may have focus when it turns, or that has a tooltip saying why. disabled and loading win over it.",
                     },
                     {
+                        name: "flush",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "For the text and ghost variants: the label starts where the text of the column does, and ends there when the button is at the end of a row. The hover fill reaches 8px past the label at both sides, so give the column that much margin; the focus ring is drawn inside it. With fullWidth the label is at the start. Other variants ignore it.",
+                    },
+                    {
                         name: "unavailableLook",
                         type: "'immediate' | 'delayed'",
                         required: false,

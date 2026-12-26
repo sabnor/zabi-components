@@ -215,3 +215,18 @@ export const LongLabel: Story = {
         }
     }
 };
+
+export const FlushWithTheText: Story = {
+    args: {
+        text: 'Change card',
+        variant: 'text',
+        flush: true
+    },
+    parameters: {
+        docs: {
+            description: {
+                story: 'flush, for text and ghost: the label starts where the text above it does. The hover fill reaches 8px past the label at both sides and the focus ring is drawn inside it, so the column needs 8px of margin.'
+            }
+        }
+    }
+};

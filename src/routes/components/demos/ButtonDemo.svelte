@@ -132,6 +132,18 @@
         <Button class="border border-(--color-action-outline-border)">Get started</Button>
         <Button>Without the edge</Button>
     </div>
+{:else if exampleIndex === 10}
+    <div class="w-full" data-testid="button-demo-flush">
+        <div class="flex items-center justify-between">
+            <h2 class="text-base font-semibold text-headline">Payment</h2>
+            <Button variant="text" flush>See all</Button>
+        </div>
+        <p class="text-sm text-body">The card ending in 4242 is used for every order.</p>
+        <div class="flex flex-wrap gap-4">
+            <Button variant="text" flush>Change card</Button>
+            <Button variant="ghost" flush>Remove</Button>
+        </div>
+    </div>
 {:else}
     <div class="flex flex-wrap items-center gap-2">
         <Button>Button</Button>

@@ -3,6 +3,7 @@
     import Check from "@lucide/svelte/icons/check";
     import { tick, untrack, type Component, type Snippet } from "svelte";
     import type { HTMLAttributes } from "svelte/elements";
+    import { INNER_RING } from "../util/inner-ring.js";
     import ListItemLeading from "./ListItemLeading.svelte";
 
     export interface ListItemData {
@@ -158,8 +159,7 @@
      * The keyboard's ring. A flush row may fill a box that clips what is
      * outside it, so its ring is drawn just inside, at every side alike.
      */
-    const FLUSH_RING =
-        "focus-ring focus-visible:[--tw-ring-offset-shadow:inset_0_0_0_2px_var(--zabi-focus-ring-color)] forced-colors:focus-visible:-outline-offset-2!";
+    const FLUSH_RING = `focus-ring ${INNER_RING}`;
     /**
      * A shadow inside the row is painted under what is in the row, so a
      * picture at its start covered that side of the ring. The same ring is

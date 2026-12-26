@@ -111,6 +111,11 @@ export interface ButtonProps extends Omit<HTMLButtonAttributes, 'class'> {
     text?: string;
     /** Stretch to the width of the container. */
     fullWidth?: boolean;
+    /**
+     * For `text` and `ghost`: the label starts, and at the end of a row ends, where
+     * the text of the column does. The hover fill reaches 8px past it at both sides.
+     */
+    flush?: boolean;
     class?: string;
     children?: Snippet;
     /**

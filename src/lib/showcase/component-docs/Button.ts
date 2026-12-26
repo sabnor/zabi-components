@@ -132,6 +132,21 @@ export const doc: ComponentDoc = makeDoc({
   <Button class="border border-(--color-action-outline-border)">Get started</Button>
 </div>`,
         },
+        {
+            title: "In line with the page's text",
+            description:
+                "flush on a text or ghost button starts its label where the text above it starts, and ends it where the column ends when the button is at the end of a row. The hover fill reaches 8px past the label at both sides, so the column needs that much margin. Leave 16px between two of them.",
+            demoId: demoId("Button", "flush"),
+            code: `<div class="flex items-center justify-between">
+  <h2>Payment</h2>
+  <Button variant="text" flush>See all</Button>
+</div>
+<p>The card ending in 4242 is used for every order.</p>
+<div class="flex flex-wrap gap-4">
+  <Button variant="text" flush>Change card</Button>
+  <Button variant="ghost" flush>Remove</Button>
+</div>`,
+        },
     ],
     variantsStates: ["primary", "secondary", "outline", "ghost", "link", "danger", "accent", "disabled", "unavailable"],
     props,

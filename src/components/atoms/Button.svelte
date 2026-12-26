@@ -4,6 +4,7 @@
     import type { HTMLAnchorAttributes, HTMLButtonAttributes } from "svelte/elements";
     import type { ButtonSize, ButtonVariant } from "../types/variants.js";
     import { cn } from "../util/cn.js";
+    import { INNER_RING } from "../util/inner-ring.js";
     import { UNAVAILABLE_LOOK_DELAY, withoutPressed } from "../util/unavailable-look.js";
 
     /**
@@ -75,6 +76,20 @@
         text?: string;
         /** Stretch to the width of the container. */
         fullWidth?: boolean;
+        /**
+         * For the `text` and `ghost` variants: the label, or the icon before
+         * it, starts where the text of the column does, and ends there when
+         * the button is at the end of a row. The hover fill reaches 8px past
+         * the label at both sides, into the margin of the page, so give the
+         * column that much room: a box that clips cuts the fill, not the
+         * label, and a box that scrolls gets 8px to scroll at its end. The
+         * focus ring is drawn inside the fill. Beside another flush button
+         * leave a gap of 16px, so the two fills do not overlap. With
+         * `fullWidth`, or on several lines, the label is at the start and
+         * not in the middle. The other variants have an edge or a fill of
+         * their own, or no padding (`link`), and ignore it.
+         */
+        flush?: boolean;
         class?: string;
         children?: Snippet;
         /**
@@ -121,6 +136,7 @@
         href,
         text = "",
         fullWidth = false,
+        flush = false,
         class: className = "",
         onclick,
         children,
@@ -341,6 +357,14 @@
         !!background && !isInlineLink && !disabled && (loading ? backgroundWhileLoading : !unavailable || keepsLook),
     );
 
+    const isFlush = $derived(flush && (variant === "text" || variant === "ghost"));
+    /**
+     * 8px of padding at every size, taken back by the margin, and added to the
+     * widths that are counted from the column. A link that is disabled has a
+     * see-through border, which would move the label 1px in.
+     */
+    const FLUSH = `px-2 -mx-2 border-x-0 justify-start text-start [max-inline-size:calc(100%+1rem)] ${INNER_RING}`;
+
     const buttonClasses = $derived.by(() => {
         const s = sizeClass;
         const layout = fullWidth ? "flex w-full" : "inline-flex";
@@ -374,7 +398,7 @@
                   ? `${quiet ? HELD_QUIET_BUTTON : HELD_BUTTON} ${heldBox} ${FORCED_EDGE_DISABLED} ${FORCED_LABEL_DISABLED}`
                   : `${variantClass} ${edge} ${quiet ? disabledQuietClass : disabledClass} ${drawnByFill ? FORCED_EDGE : ""} ${FORCED_EDGE_DISABLED_ONLY}`;
         const layer = showsBackground ? "relative isolate overflow-hidden" : "";
-        const classes = cn(`${base} ${s.box} ${s.text} ${s.gap} ${layer} ${state} ${className}`);
+        const classes = cn(`${base} ${s.box} ${s.text} ${s.gap} ${layer} ${state} ${isFlush ? `${FLUSH} ${fullWidth ? "w-[calc(100%+1rem)]" : ""}` : ""} ${className}`);
         return keepsLook ? withoutPressed(classes) : classes;
     });
 </script>
@@ -418,6 +442,7 @@
         tabindex={isHeld || keepsTabStop ? 0 : undefined}
         href={isDisabled ? undefined : href}
         class={buttonClasses}
+        data-flush={isFlush ? "" : undefined}
         role={isDisabled ? "link" : undefined}
         aria-disabled={isDisabled ? "true" : undefined}
         aria-busy={loading ? "true" : undefined}
@@ -430,6 +455,7 @@
     <button
         type={type ?? "button"}
         class={buttonClasses}
+        data-flush={isFlush ? "" : undefined}
         disabled={!!disabled}
         aria-disabled={isHeld ? "true" : undefined}
         aria-busy={loading ? "true" : undefined}

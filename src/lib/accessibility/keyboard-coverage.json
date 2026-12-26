@@ -1,4 +1,7 @@
 {
+    "Button": [
+        "playwright/button-flush.spec.ts"
+    ],
     "IconButton": [
         "tests/icon-button.test.ts"
     ],
