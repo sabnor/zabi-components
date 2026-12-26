@@ -83,9 +83,9 @@ export function watchScrollerNeedsFocus(
         childList: true,
         subtree: true,
         characterData: true,
-        // A control that is disabled no longer takes focus.
+        // A control that is disabled, or in a part that is, no longer takes focus.
         attributes: true,
-        attributeFilter: ["disabled"],
+        attributeFilter: ["disabled", "hidden", "inert"],
     });
     return () => {
         resize?.disconnect();

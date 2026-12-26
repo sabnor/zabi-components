@@ -563,6 +563,8 @@ component looks, so they are made in 10.0.
 - **Modal, SlideUp, BottomSheet and Drawer:** content that grows after opening, such as a picture that arrives late,
   is noticed too. A box of the app's own that scrolls after the last control is reached with Tab in Chrome and
   Firefox.
+- **Modal, Drawer, SlideUp, BottomSheet and PhotoViewer:** Tab no longer leaves the overlay when its last controls are
+  in a `<fieldset disabled>`, or in a part that is `inert` or hidden. They were counted as controls that take focus.
 
 ### Added
 

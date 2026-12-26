@@ -11,9 +11,9 @@
     let shown = $state("");
     /** The text of "grows": a picture that arrives late makes it long. */
     let late = $state(false);
-    /** The only field of "fields" can be disabled. */
+    /** The only field of "fields" can be disabled; in the next three, the part it is in. */
     let locked = $state(false);
-    const cases = ["text", "text-footer", "no-header", "short", "fields", "grows", "nested", "slide", "slide-short", "slide-fields"];
+    const cases = ["text", "text-footer", "no-header", "short", "fields", "fieldset", "inert", "hidden", "grows", "nested", "slide", "slide-short", "slide-fields"];
     const close = () => (shown = "");
 </script>
 
@@ -48,6 +48,18 @@
 <Modal bind:open={() => shown === "fields", close} title="Terms of play" {footer}>
     {@render text(30)}
     <Input label="Name" disabled={locked} />
+</Modal>
+<Modal bind:open={() => shown === "fieldset", close} title="Terms of play">
+    {@render text(30)}
+    <fieldset disabled={locked}><Input label="Name" /></fieldset>
+</Modal>
+<Modal bind:open={() => shown === "inert", close} title="Terms of play">
+    {@render text(30)}
+    <div inert={locked}><Input label="Name" /></div>
+</Modal>
+<Modal bind:open={() => shown === "hidden", close} title="Terms of play">
+    {@render text(30)}
+    <div hidden={locked}><Input label="Name" /></div>
 </Modal>
 <Modal bind:open={() => shown === "grows", close} title="Terms of play" {footer}>
     <div style:height={late ? "2000px" : "40px"}>A picture</div>

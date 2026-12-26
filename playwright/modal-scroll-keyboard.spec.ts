@@ -117,6 +117,24 @@ test("the only field of a long body is disabled, and enabled again: a stop only 
     await expect(body(page)).not.toHaveAttribute("tabindex");
 });
 
+for (const name of ["fieldset", "inert", "hidden"]) {
+    test(`${name}: the part with the only field is taken out: the text is a stop, and Tab stays in the dialog`, async ({ page }) => {
+        await open(page, name);
+        await expect(body(page)).not.toHaveAttribute("tabindex");
+        await page.getByTestId("lock").evaluate((el) => (el as HTMLElement).click());
+        await expect(body(page)).toHaveAttribute("tabindex", "0");
+        await expect(close(page)).toBeFocused();
+        for (let round = 0; round < 2; round += 1) {
+            await page.keyboard.press("Tab");
+            await expect(body(page)).toBeFocused();
+            await page.keyboard.press("Tab");
+            await expect(close(page)).toBeFocused();
+        }
+        await page.keyboard.press("Shift+Tab");
+        await expect(body(page)).toBeFocused();
+    });
+}
+
 test("a box of the app's own that scrolls after the last control is reached where the browser stops at one", async ({
     page,
     browserName,

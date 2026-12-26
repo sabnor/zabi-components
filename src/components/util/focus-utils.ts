@@ -25,8 +25,9 @@ export function getFocusableElements(container: HTMLElement): HTMLElement[] {
             // and counting them made a focus trap think the last of them was
             // its last stop, so Tab from the real one left the dialog.
             if (el.getAttribute('tabindex') === '-1') return false;
-            const style = window.getComputedStyle(el);
-            return style.display !== 'none' && style.visibility !== 'hidden';
+            // A disabled fieldset, an `inert` part and a hidden section take
+            // out the controls in them, which do not say so themselves.
+            return canTakeFocus(el);
         }
     );
 }
