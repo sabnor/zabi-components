@@ -62,3 +62,17 @@ test("in a box that clips the label is whole, and the focus ring is inside the b
     await page.emulateMedia({ forcedColors: "active" });
     expect(await button.evaluate((element) => [getComputedStyle(element).outlineStyle, getComputedStyle(element).outlineOffset])).toEqual(["solid", "-2px"]);
 });
+
+test("in forced colours a button that is disabled or held has the label and the width it has at rest", async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    const distances = await off(page, "column", "start");
+    expect(distances).toHaveLength(19);
+    for (const distance of distances) expect(distance).toBeLessThan(0.5);
+    for (const name of ["text off", "text held", "ghost off", "ghost held"]) {
+        const extra = await page.getByRole("button", { name, exact: true }).evaluate((button) => {
+            const label = button.querySelector("[data-label]")!.getBoundingClientRect().width;
+            return button.getBoundingClientRect().width - label;
+        });
+        expect(extra, name).toBeCloseTo(16, 1);
+    }
+});

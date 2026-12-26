@@ -22,14 +22,15 @@ describe("Button flush", () => {
                 expect(sides(button), `${size} ${JSON.stringify(state)}`).toEqual(["px-2", "-mx-2"]);
                 expect(names(button)).toContain("justify-start");
                 expect(names(button)).not.toContain("justify-center");
-                expect(button.hasAttribute("data-flush")).toBe(true);
+                expect(names(button)).toContain("border-0");
+                expect(names(button).filter((name) => /^(disabled:)?forced-colors:border$/.test(name))).toEqual([]);
             }
         }
     });
 
     it("a disabled link has no border at the sides, which would move the label in", () => {
         const link = draw({ variant: "text", flush: true, href: "#a", disabled: true }, "link");
-        expect(names(link)).toContain("border-x-0");
+        expect(names(link)).toContain("border-0");
         expect(sides(link)).toEqual(["px-2", "-mx-2"]);
     });
 
@@ -50,6 +51,6 @@ describe("Button flush", () => {
         }
         const plain = draw({ variant: "ghost" });
         expect(sides(plain)).toEqual(["px-4"]);
-        expect(plain.hasAttribute("data-flush")).toBe(false);
+        expect(names(plain)).toContain("justify-center");
     });
 });

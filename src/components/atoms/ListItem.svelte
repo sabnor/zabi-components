@@ -75,7 +75,9 @@
          * for markup of your own: a name in `<bdi translate="no">`, a
          * `<mark>` around what a search found, an icon with a text for a
          * screen reader. The text in it is part of the row's accessible name,
-         * as the label is; `item.label` is then not drawn. Use inline
+         * as the label is. `item.label` is then not drawn, and still needed:
+         * it is the row in plain text, for code that gets the item, such as
+         * `onclick`. Use inline
          * elements such as `span`. It is inside the link or button of a row
          * that can be pressed, so no link and no control: those go in `actions`.
          */

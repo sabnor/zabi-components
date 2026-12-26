@@ -56,6 +56,17 @@ describe("ChipGroup clearable", () => {
         expect(chip("50 km").disabled).toBe(true);
     });
 
+    it("warns in a dev build that required is ignored, and only with clearable", () => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        render(Harness);
+        expect(warn.mock.calls.flat().filter((text) => String(text).includes("ChipGroup: `required`"))).toHaveLength(1);
+        warn.mockClear();
+        cleanup();
+        render(Harness, { props: { clearable: false } });
+        expect(warn).not.toHaveBeenCalled();
+        warn.mockRestore();
+    });
+
     it("follows the parent's value, and a form reset clears it", async () => {
         render(Harness, { props: { start: "1" } });
         await userEvent.click(screen.getByRole("button", { name: "Set 10" }));

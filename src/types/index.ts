@@ -801,9 +801,9 @@ export interface ChipGroupProps
     scrollSelectedIntoView?: boolean;
     /** Help text under the chips, read out with the group. Not for a group inside a group. */
     hint?: string;
-    /** An error under the chips: an alert, tied to the group with `aria-describedby`; a `radio` group is also `aria-invalid`. */
+    /** An error under the chips: an alert, tied to the group with `aria-describedby`; a `radio` group is also `aria-invalid`, a `checkbox` or `clearable` one is not. */
     error?: FieldError;
-    /** For `type="radio"`: one chip has to be chosen. A `checkbox` group ignores it. */
+    /** For `type="radio"`: one chip has to be chosen. A `checkbox` or `clearable` group ignores it. */
     required?: FieldRequired;
     onchange?: (value: string | string[] | undefined) => void;
     children?: Snippet;

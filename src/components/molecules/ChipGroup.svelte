@@ -2,6 +2,7 @@
     import { getContext, onMount, setContext, type Snippet } from "svelte";
     import type { HTMLAttributes } from "svelte/elements";
     import { cn } from "../util/cn.js";
+    import { isDevBuild } from "../util/app-shell.js";
     import { asksForReducedMotion } from "../util/motion.js";
     import { generateId } from "../util/ssr-safe.js";
     import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired } from "../util/field.js";
@@ -59,6 +60,8 @@
          * nothing; before the scripts have arrived two can be ticked, so a
          * form that works without them checks on the server. `required` is
          * ignored: for a choice that has to be made, leave this off.
+         * A screen reader says "checkbox" and not that one at most can be
+         * ticked, so put that in `hint`: "Choose one at most".
          */
         clearable?: boolean;
         /**
@@ -95,7 +98,8 @@
         /**
          * An error under the chips, announced as an alert and tied to the
          * group with `aria-describedby`. A `radio` group is also marked
-         * invalid. Placed as `hint` is; not for a group inside a group.
+         * invalid; a `checkbox` or `clearable` one is not, since its role
+         * takes no `aria-invalid`. Placed as `hint` is; not for a group inside a group.
          * One message, or a list, of which the first is shown; an empty list is no error.
          */
         error?: FieldError;
@@ -155,6 +159,11 @@
     /** One choice that can be taken back: held as a radio group's, drawn as checkboxes (see `clearable`). */
     const clears = $derived(type === "radio" && clearable);
     const isRadio = $derived(type === "radio" && !clearable);
+
+    $effect(() => {
+        if (!isDevBuild() || !clears || !required) return;
+        console.warn("[zabi-components] ChipGroup: `required` is ignored with `clearable`. For a choice that has to be made, leave `clearable` off.");
+    });
 
     function isSelected(chip: string): boolean {
         if (type === "radio") return value === chip;

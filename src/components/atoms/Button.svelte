@@ -360,10 +360,12 @@
     const isFlush = $derived(flush && (variant === "text" || variant === "ghost"));
     /**
      * 8px of padding at every size, taken back by the margin, and added to the
-     * widths that are counted from the column. A link that is disabled has a
-     * see-through border, which would move the label 1px in.
+     * widths that are counted from the column. No border in any state: a link
+     * that is disabled has a see-through one, and forced colours draw one on a
+     * button that is disabled or held, and each would move the label 1px in.
+     * There the label's own grey says it, as on the bare variants at rest.
      */
-    const FLUSH = `px-2 -mx-2 border-x-0 justify-start text-start [max-inline-size:calc(100%+1rem)] ${INNER_RING}`;
+    const FLUSH = `px-2 -mx-2 border-0 forced-colors:border-0 disabled:forced-colors:border-0 justify-start text-start [max-inline-size:calc(100%+1rem)] ${INNER_RING}`;
 
     const buttonClasses = $derived.by(() => {
         const s = sizeClass;
@@ -442,7 +444,6 @@
         tabindex={isHeld || keepsTabStop ? 0 : undefined}
         href={isDisabled ? undefined : href}
         class={buttonClasses}
-        data-flush={isFlush ? "" : undefined}
         role={isDisabled ? "link" : undefined}
         aria-disabled={isDisabled ? "true" : undefined}
         aria-busy={loading ? "true" : undefined}
@@ -455,7 +456,6 @@
     <button
         type={type ?? "button"}
         class={buttonClasses}
-        data-flush={isFlush ? "" : undefined}
         disabled={!!disabled}
         aria-disabled={isHeld ? "true" : undefined}
         aria-busy={loading ? "true" : undefined}

@@ -39,7 +39,7 @@
     </ChipGroup>
     <p class="mt-4 text-sm text-description">Chosen: {plan ?? 'nothing'}</p>
 {:else if scenario === 'clearable'}
-    <ChipGroup label="Distance" showLabel type="radio" clearable name="distance" bind:value={distance}>
+    <ChipGroup label="Distance" showLabel hint="Choose one at most" type="radio" clearable name="distance" bind:value={distance}>
         <Chip value="1">1 km</Chip>
         <Chip value="5">5 km</Chip>
         <Chip value="10">10 km</Chip>

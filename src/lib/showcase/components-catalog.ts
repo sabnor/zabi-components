@@ -7343,7 +7343,7 @@ pushToast({
                         required: false,
                         defaultValue: '""',
                         description:
-                            "An error under the chips, announced as an alert and tied to the group with aria-describedby. A radio group is also marked aria-invalid; a checkbox group's role does not take it. Placed as hint is; not for a group inside a group. One message, or a list of them, of which the first is shown; an empty list is no error.",
+                            "An error under the chips, announced as an alert and tied to the group with aria-describedby. A radio group is also marked aria-invalid; the role of a checkbox or clearable group does not take it. Placed as hint is; not for a group inside a group. One message, or a list of them, of which the first is shown; an empty list is no error.",
                     },
                     {
                         name: "required",
@@ -7372,8 +7372,8 @@ pushToast({
                     },
                     {
                         title: "One choice, or none",
-                        description: "With clearable a press on the chosen chip clears it, as a filter does. The chips are checkboxes, of which one at most is ticked, and value is a string or undefined",
-                        code: `<ChipGroup label="Distance" type="radio" clearable name="distance" bind:value={distance}>
+                        description: "With clearable a press on the chosen chip clears it, as a filter does. The chips are checkboxes, of which one at most is ticked, and value is a string or undefined. A screen reader does not say that one at most can be ticked, so hint does",
+                        code: `<ChipGroup label="Distance" hint="Choose one at most" type="radio" clearable name="distance" bind:value={distance}>
   <Chip value="1">1 km</Chip>
   <Chip value="5">5 km</Chip>
 </ChipGroup>`,
