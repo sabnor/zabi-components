@@ -362,6 +362,15 @@ Found by the axe scan of the component pages, by a review of the components in a
 No prop changed, and nothing to rewrite: these are to look at. 10.x promises no intentional change to how a
 component looks, so they are made in 10.0.
 
+- **Drawer clear of the status bar and the notch** (`docs/GAPS.md` G79). In a page or an app that draws under the
+  status bar (`viewport-fit=cover`), the title and the close button lay under it. The panel now has
+  `env(safe-area-inset-top)` of padding, as a BottomSheet has. On a phone on its side the header, the content and the
+  footer keep clear of the notch, and the panel is wider by that much where the screen has the room, so they are as
+  wide as they were. A Drawer with a width of its own in `class` keeps that width, so what is inside is narrower by the
+  notch. SidebarShell and SidebarNavigation open in a Drawer below 1024px, so this holds for them too. Where the insets
+  are 0, nothing changes. **If you made room yourself, take it away:** a `pt-[env(safe-area-inset-top)]` in the
+  Drawer's `class` replaces the new padding and does no harm, but room you made on something inside the Drawer, or
+  with your own CSS for its header, is now there twice.
 - **ColorPicker without a `label`:** the swatch stands beside its field. It was 24px lower, as if there were a label.
 - **SegmentedControl `tone="text"`** underlines the chosen segment. The line was drawn as tall as the segment and
   covered its label.
