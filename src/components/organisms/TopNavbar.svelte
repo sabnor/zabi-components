@@ -58,6 +58,11 @@
         themeLabels?: Partial<ThemeToggleLabels>;
         /** The words the bar says by itself: the menu button's two names, the name of the menu sheet and the note on a link that opens a new tab. */
         strings?: Partial<TopNavbarStrings>;
+        /**
+         * Extra classes for the bar. It makes room for the status bar at its
+         * top; a `pt-*` or `p-*` takes the place of that (`pt-0` where
+         * something above the bar has made the room).
+         */
         class?: string;
         /** Slim mode: only the `nav` region (no full chrome bar). */
         embedded?: boolean;
@@ -164,6 +169,21 @@
         xl: { row: "hidden xl:block", menu: "xl:hidden", brand: "xl:shrink-0", query: "(min-width: 80rem)" },
     };
     const collapse = $derived(COLLAPSE[collapseAt] ?? COLLAPSE.md);
+
+    /**
+     * The room for the status bar, on the bar itself, so its glass reaches
+     * the top of the screen. An `AppShellHeaderPart` makes that room, and
+     * sets `--topnavbar-inset-top` to 0.
+     */
+    const INSET_TOP = "pt-(--topnavbar-inset-top,env(safe-area-inset-top,0px))";
+    /**
+     * The notch on a phone on its side, in a box of its own: as padding of
+     * the bar, a `ps-*` or `pe-*` in `class` would lose to it, on every
+     * screen. Beside the rail or sidebar of an `AppShell`, which clears its
+     * own edge, the shell sets that side to 0.
+     */
+    const INSET_SIDES =
+        "pl-(--bar-inset-left,env(safe-area-inset-left,0px)) pr-(--bar-inset-right,env(safe-area-inset-right,0px))";
 
     function toggleMenu() {
         isMenuOpen = !isMenuOpen;
@@ -444,10 +464,11 @@
     <nav
         bind:this={navElement}
         data-scrolled-under={String(scrolledUnder)}
-        class={cn("material-bar sticky top-0 z-sticky", className)}
+        class={cn("material-bar sticky top-0 z-sticky", INSET_TOP, className)}
         aria-label={ariaLabel}
         {...domProps}
     >
+        <div class={INSET_SIDES}>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
                 <!-- Beside the menu button the brand gives way and is cut short,
@@ -543,6 +564,7 @@
                 </div>
             {/if}
         </div>
+        </div>
     </nav>
 
     <!-- Below `collapseAt` the links open in a sheet from the bottom. It is
@@ -580,10 +602,10 @@
      * below the fold. It takes what is left of the screen under the 4rem bar
      * and scrolls on its own, without handing the scroll
      * on to the page when it reaches an end. `dvh` follows a phone's
-     * collapsing address bar; `vh` is for browsers without it. In a web app
-     * installed to the home screen the bar starts below the status bar, so
-     * that inset comes off as well, or the menu's end would be under the
-     * bottom of the screen by as much.
+     * collapsing address bar; `vh` is for browsers without it. Where the page
+     * is drawn under the status bar, the bar has that inset as padding, so it
+     * comes off as well, or the menu's end would be under the bottom of the
+     * screen by as much.
      *
      * Only a menu that does not fit scrolls (`data-scrolls`, set by the
      * script): a scrolling box would clip a Dropdown that opens out of it.

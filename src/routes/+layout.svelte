@@ -116,13 +116,13 @@
 {#if
     page.url.pathname !== "/chaos-lab" &&
     page.url.pathname !== "/chaos-lab/top-navbar" &&
+    page.url.pathname !== "/chaos-lab/top-navbar-safe-area" &&
     page.url.pathname !== "/chaos-lab/table-selection"
 }
     <TopNavbar
         brand="Zabi Components"
         brandHref="/"
         aria-label="Main navigation"
-        class="pt-[env(safe-area-inset-top,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
         items={navItems}
         navVariant="header"
         collapseAt="lg"
@@ -157,8 +157,8 @@
      * so on a phone with a notch or a home indicator the page reaches under
      * them and has to keep its own content clear.
      *
-     * - The header's bar runs edge to edge; its content is padded by the top,
-     *   left and right insets (classes on the TopNavbar above).
+     * - The header's bar runs edge to edge; TopNavbar keeps its content clear
+     *   by itself.
      * - Page content is padded left and right here. The strips beside it show
      *   the document background, which is the page surface.
      * - The footer and the component catalog's scroll area add the bottom

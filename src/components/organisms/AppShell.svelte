@@ -488,7 +488,7 @@
         navigation
             ? cn(
                   // A rail or sidebar clears the inline-start safe area itself: not twice.
-                  "min-w-0 flex-1 pl-(--shell-content-pl) pr-[env(safe-area-inset-right)]",
+                  "min-w-0 flex-1 pl-(--shell-content-pl) pr-(--shell-content-pr)",
                   !header && !flushTop && "pt-[env(safe-area-inset-top)]",
                   // Whatever lies over the bottom (footer, tabs), or the safe area alone.
                   "pb-(--app-shell-bottom-inset)",
@@ -637,10 +637,27 @@
         --shell-start: calc(var(--is-side) * var(--shell-nav-w, calc(80px + var(--is-wide) * 176px)));
         /* Without a footer, a side column leaves the safe area under the content. Tabs carry their own. */
         --shell-safe-bottom: calc(var(--is-side) * env(safe-area-inset-bottom, 0px));
-        /* The side column clears the inline-start safe area itself. */
+        /* The side column clears the inline-start safe area itself: not again in the content, or in a bar in the header (below). */
         --shell-content-pl: calc((1 - var(--is-side)) * env(safe-area-inset-left, 0px));
+        --shell-content-pr: env(safe-area-inset-right, 0px);
         /* Everything that lies over the bottom of the content: footer plus tabs. */
         --shell-overlay: calc(var(--shell-footer, 0px) + var(--shell-nav-bottom));
+    }
+    /* The side column is on the right. */
+    :global(.app-shell--nav:dir(rtl)) {
+        --shell-content-pl: env(safe-area-inset-left, 0px);
+        --shell-content-pr: calc((1 - var(--is-side)) * env(safe-area-inset-right, 0px));
+    }
+    /*
+     * What an AppBar or a TopNavbar clears at its sides. On this shell's own
+     * header and not on the shell: a full-screen layer in the content, with
+     * bars of its own, covers the side column and has the notch to clear.
+     */
+    :global(
+        .app-shell--nav > [data-app-shell-column] > [data-app-shell-scroller] > [data-app-shell-header]
+    ) {
+        --bar-inset-left: var(--shell-content-pl);
+        --bar-inset-right: var(--shell-content-pr);
     }
     :global(.app-shell--nav[data-navigation-placement="rail"]),
     :global(.app-shell--nav[data-navigation-placement="sidebar"]) {

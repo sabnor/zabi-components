@@ -149,13 +149,13 @@ Nothing is needed for these beyond `viewport-fit=cover`. The table is from the c
 
 | Edge | Components |
 |---|---|
-| Status bar and notch | AppBar, AppShell, BottomSheet at full height, Modal with `fullScreen`, Drawer, PhotoViewer, Toaster at the top, ConnectionStatus |
+| Status bar and notch | AppBar, TopNavbar, AppShell, BottomSheet at full height, Modal with `fullScreen`, Drawer, PhotoViewer, Toaster at the top, ConnectionStatus |
 | Home indicator | BottomTabBar, AppShell, BottomSheet, SlideUp, Drawer, Modal with `fullScreen`, PhotoViewer, StickyActionBar, FloatingActionButton, UnsavedChangesBar, Toaster, Page |
 | Keyboard | BottomSheet, SlideUp, Modal, Drawer, CommandPalette, StickyActionBar, Toaster |
 
-On a phone on its side, AppBar, BottomSheet, Modal with `fullScreen` and Drawer also keep clear of the notch.
+On a phone on its side, AppBar, TopNavbar, BottomSheet, Modal with `fullScreen` and Drawer also keep clear of the notch.
 
-**TopNavbar** adds no room for the status bar by itself (G80 in the repository's `docs/GAPS.md`): use an AppBar, or give it `class="pt-[env(safe-area-inset-top)]"`.
+**Do not make that room yourself as well.** Padding for the status bar on `body` or around an AppBar or a TopNavbar is then there twice.
 
 Start from AppShell with an AppBar as `header` and a BottomTabBar as `footer`. An iPhone has no Back button, and Capacitor does not turn on the swipe from the edge, so a page below a tab needs `backHref` on its AppBar. `createBackToClose` is for browsers and Android; on iOS it does no harm.
 

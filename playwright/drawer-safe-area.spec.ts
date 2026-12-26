@@ -87,6 +87,43 @@ test("padding an app put on the panel for the status bar takes the place of the 
     expect(own.title.top).toBe(plain.title.top);
 });
 
+test("without insets, each size is as wide as it was in 9, and no wider than the screen", async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    for (const [size, width] of [["sm", 320], ["md", 448], ["lg", 672]] as const) {
+        const { panel, padding, title } = await open(page, `side=right&size=${size}`, NONE);
+        expect([panel.left, panel.right], size).toEqual([844 - width, 844]);
+        expect(padding, size).toEqual([0, 0, 0, 0]);
+        expect(title.left, size).toBe(panel.left + 24);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    const { panel } = await open(page, "side=right&size=md", NONE);
+    expect([panel.left, panel.right]).toEqual([0, 390]);
+});
+
+test("a width in the app's class is kept, and what is inside is narrower by the notch", async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    const { panel, title, close } = await open(page, "side=right&class=w-[20rem]", { ...NONE, left: 47, right: 59 });
+    expect([panel.left, panel.right]).toEqual([844 - 320, 844]);
+    expect(title.left).toBe(panel.left + 24);
+    expect(close.right).toBeLessThanOrEqual(844 - 59);
+});
+
+for (const side of ["left", "right"]) {
+    test(`side=${side}: as wide as the screen by --drawer-size, it clears the notch on both edges`, async ({ page }) => {
+        await page.setViewportSize({ width: 844, height: 390 });
+        const { panel, title, text, save, close } = await open(page, `side=${side}&class=[--drawer-size:100vw]`, { ...NONE, left: 47, right: 59 });
+        expect([panel.left, panel.right]).toEqual([0, 844]);
+        for (const part of [title, text]) expect(part.left).toBe(47 + 24);
+        for (const part of [text, save]) expect(part.right).toBe(844 - 59 - 24);
+        expect(close.right).toBeLessThanOrEqual(844 - 59);
+    });
+}
+
+test("padding all round in the app's class is what the panel has, at the top too", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect((await open(page, "side=right&class=p-4", { ...NONE, top: 59 })).padding.slice(0, 2)).toEqual([16, 16]);
+});
+
 for (const side of ["left", "right", "start", "end"]) {
     for (const dir of ["ltr", "rtl"]) {
         test(`side=${side}, ${dir}: padding in the app's class is what the panel has, and moves the content by as much, with and without a notch`, async ({ page }) => {

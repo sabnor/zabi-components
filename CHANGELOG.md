@@ -47,8 +47,7 @@ Whenever token or CSS import API surface changes, include:
 
 ## [Unreleased]
 
-For apps packaged for a phone. An app that does not use the new provider sees one change: a Drawer keeps clear of the
-status bar and the notch, where `env(safe-area-inset-*)` is not 0.
+For apps packaged for a phone. An app that does not use the new provider sees no change.
 
 ### Added
 
@@ -65,18 +64,6 @@ status bar and the notch, where `env(safe-area-inset-*)` is not 0.
   SvelteKit build in Capacitor, which component keeps clear of which edge, what differs from a browser, a page to
   delete an account, a purchase screen with "Restore purchases", and what to try on an iPhone. Its code is
   `examples/phone-app` in the repository.
-
-### Fixed
-
-- **Drawer:** in an app that draws under the status bar (`viewport-fit=cover`), the title and the close button lay under
-  it. The panel now has `env(safe-area-inset-top)` of padding, as a BottomSheet has. On a phone on its side the
-  header, the content and the footer keep clear of the notch, and the panel is wider by that much where the screen has
-  the room, so they are as wide as they were. A Drawer with a width of its own in `class` keeps that width, so what is
-  inside is narrower by the notch; one so wide that it reaches the other edge of the screen makes its own room there.
-  This also holds for a web page in a phone's browser with `viewport-fit=cover`. Where the insets are 0, nothing
-  changes (G79). **If you made room yourself, take it away:** a
-  `pt-[env(safe-area-inset-top)]` in the Drawer's `class` replaces the new padding and does no harm, but room you made
-  on something inside the Drawer, or with your own CSS for its header, is now there twice.
 
 ## [10.0.0] - 2026-12-22
 
@@ -395,6 +382,35 @@ Found by the axe scan of the component pages, by a review of the components in a
 No prop changed, and nothing to rewrite: these are to look at. 10.x promises no intentional change to how a
 component looks, so they are made in 10.0.
 
+- **Drawer clear of the status bar and the notch** (`docs/GAPS.md` G79). In a page or an app that draws under the
+  status bar (`viewport-fit=cover`), the title and the close button lay under it. The panel now has
+  `env(safe-area-inset-top)` of padding, as a BottomSheet has. On a phone on its side the header, the content and the
+  footer keep clear of the notch, and the panel is wider by that much where the screen has the room, so they are as
+  wide as they were. SidebarShell and SidebarNavigation with `mobile="drawer"` open in a Drawer, so this holds for them
+  too. Where the insets are 0, nothing changes, but for padding of your own (below).
+  - **If you made room yourself, take it away.** Room you made on something inside the Drawer, or with your own CSS for
+    its header, is now there twice.
+  - **Padding in the Drawer's `class`:** a `pt-*`, `py-*` or `p-*` of Tailwind's own steps, or
+    `pt-[env(safe-area-inset-top)]`, replaces the new padding, as it is written. To have both, write
+    `pt-[calc(env(safe-area-inset-top,0px)+1rem)]`. Where the padding is a step your theme named (`p-gutter`) or comes
+    from CSS in a layer, set `pt-*` as well: the new padding wins over it at the top, on every screen.
+  - **A width in the Drawer's `class`** is kept, so what is inside is narrower by the notch on the edge it opens from.
+    The other edge is worked out from `size`: for a Drawer as wide as the screen, write `[--drawer-size:100vw]` and
+    not `w-full`, and what is inside clears the notch on both.
+- **TopNavbar clear of the status bar and the notch** (`docs/GAPS.md` G80). On its own at the top of such a page, the
+  brand and the menu button lay under the status bar. The bar now has `env(safe-area-inset-top)` of padding, and its
+  gutters are wider by the notch on a phone on its side, as AppBar's are. In an AppShellHeaderPart, which makes the room
+  at the top itself, it adds none there. `embedded` is as it was. Where the insets are 0, nothing changes, but for
+  padding of your own as under Drawer above.
+  - **If you made room yourself:** a `pt-[env(safe-area-inset-top)]` in its `class` can stay. Room made above or around
+    the bar, such as `padding-top` on `<body>`, is now there twice: take it away, or give the bar `class="pt-0"`. A
+    `pl-[env(safe-area-inset-left)]` or `pr-[…]` in its `class` is there twice too: take it away.
+  - **In a component that makes the room itself** it is there twice too. In an AppShell, put the bar in `header` and not
+    first in the content. With Page, put it outside, or set `safeArea={false}`.
+  - What you place under the bar by its height, 4rem, needs the inset added.
+- **AppBar and the content of an AppShell with a rail or sidebar,** on a phone on its side: an AppBar in the
+  shell's `header` no longer has the notch's room on the side of the rail, which has it. In a right-to-left page the content has it on the left and not on
+  the right, where the rail is.
 - **ColorPicker without a `label`:** the swatch stands beside its field. It was 24px lower, as if there were a label.
 - **SegmentedControl `tone="text"`** underlines the chosen segment. The line was drawn as tall as the segment and
   covered its label.
