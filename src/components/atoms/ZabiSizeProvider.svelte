@@ -17,8 +17,8 @@
      * 48px), which stand in line in forms and toolbars: Button, IconButton,
      * CopyButton, ThemeToggle, Input, Textarea, Select, Combobox,
      * MultiSelect, NumberField, DateField, TimeField, MonthField,
-     * DateRangeField, PickerField, SegmentedControl, Slider and the button
-     * of an ImageUpload. Every other component keeps its own default, also
+     * DateRangeField, PickerField, SegmentedControl, Slider, ColorPicker
+     * and the button of an ImageUpload. Every other component keeps its own default, also
      * those with a `size` of their own kind (Chip, CodeField, Rating,
      * Avatar, Card, Modal, Text).
      *

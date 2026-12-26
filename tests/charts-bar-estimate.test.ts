@@ -170,6 +170,16 @@ describe("BarChart: an estimated part", () => {
         expect(texts(container, ".key .entry")).toEqual(["Estimated part", "Goal"]);
     });
 
+    it("is not named in the key when no stripes are drawn: an estimate wholly past yMax is in the tooltip and the table", () => {
+        for (const orientation of ["vertical", "horizontal"] as const) {
+            const { container } = render(BarChart, { props: { ...props, orientation, yMax: 10, data: [{ label: "a", value: 14, estimated: 2 }] } });
+            expect(container.querySelector(".key, mask, path.estimate")).toBeNull();
+            expect(solid(container)[0].querySelector("title")!.textContent).toBe("a: 14, Estimated part: 2");
+            expect(table(container)).toEqual([["Day", "Sold", "Estimated part"], ["a", "14", "2"]]);
+            cleanup();
+        }
+    });
+
     it("a chart whose estimates are all nothing is a chart without them", () => {
         const { container } = render(BarChart, { props: { ...props, data: [{ label: "a", value: 4, estimated: 0 }] } });
         expect(container.querySelector(".key, mask, path.estimate")).toBeNull();

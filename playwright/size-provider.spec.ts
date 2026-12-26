@@ -16,6 +16,7 @@ const BOXES: Record<string, string> = {
     Button: "button", IconButton: "button", CopyButton: "button", ThemeToggle: "button", Input: "input", Select: "[role=combobox]",
     Combobox: "input", NumberField: "input", DateField: "button", TimeField: "button", MonthField: "button",
     DateRangeField: "button", PickerField: "button", SegmentedControl: ".segmented", ImageUpload: "button",
+    ColorPicker: "input",
 };
 
 const height = (page: Page, selector: string) => page.locator(selector).first().evaluate((element) => Math.round(element.getBoundingClientRect().height));
@@ -32,6 +33,26 @@ test.describe("with a mouse", () => {
             }
         });
     }
+
+    test("the swatch of a ColorPicker ends where its field does, and the panel is 4px under it, at every size", async ({ page }) => {
+        await gotoHydrated(page, LAB);
+        for (const [lab, side] of [["none", 44], ["sm", 32], ["md", 44], ["lg", 48]] as const) {
+            const picker = page.locator(`[data-lab="${lab}"] [data-control="ColorPicker"]`);
+            const swatch = picker.locator("[data-color-picker-open]");
+            await swatch.evaluate((element) => element.scrollIntoView({ block: "start", behavior: "instant" }));
+            await page.evaluate(() => window.scrollBy({ top: -120, behavior: "instant" }));
+            await swatch.click();
+            const panel = page.locator("[data-float-layer] > div").filter({ visible: true }).first();
+            await expect(panel).toBeVisible();
+            const [field, square, open] = [(await picker.locator("input").first().boundingBox())!, (await swatch.boundingBox())!, (await panel.boundingBox())!];
+            expect(square.height, lab).toBeCloseTo(side, 0);
+            expect(square.width, lab).toBeCloseTo(side, 0);
+            expect(Math.abs(square.y + square.height - field.y - field.height), lab).toBeLessThanOrEqual(1);
+            expect(Math.abs(open.y - square.y - square.height - 4), lab).toBeLessThanOrEqual(1);
+            await page.keyboard.press("Escape");
+            await expect(panel).toBeHidden();
+        }
+    });
 
     test("a dialog in body follows, an own size wins, and an inner provider wins", async ({ page }) => {
         const errors: string[] = [];

@@ -395,6 +395,7 @@
       "onchange",
       "oncommit",
       "placeholder",
+      "size",
       "strings",
       "topLayer",
       "value"

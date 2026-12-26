@@ -1890,7 +1890,7 @@ an IconButton.
 
 It reaches the controls on the height scale above: Button, IconButton, CopyButton, ThemeToggle, Input, Textarea,
 Select, Combobox, MultiSelect, NumberField, DateField, TimeField, MonthField, DateRangeField, PickerField,
-SegmentedControl, Slider and the button of an ImageUpload. The buttons a ConfirmDialog, an UnsavedChangesBar, a
+SegmentedControl, Slider, ColorPicker and the button of an ImageUpload. The buttons a ConfirmDialog, an UnsavedChangesBar, a
 ContactForm and a date or time sheet draw follow it too, as do the theme and menu buttons of a TopNavbar.
 
 - A control's own `size` wins. A provider inside another wins for what is in it.
@@ -1900,7 +1900,7 @@ ContactForm and a date or time sheet draw follow it too, as do the theme and men
   Stepper, Progress, Badge, Avatar, Icon, Spinner, Stat, Text and Heading, which nobody lines up with a field; Card,
   Section, EmptyState, Modal, Drawer, QrCode and PieChart, where `size` is the room something takes. So do the small
   parts a component sizes to fit itself, such as the arrows of a Calendar and the pages of a Pagination.
-- Checkbox, Radio, Toggle, ColorPicker, FileUpload and FloatingActionButton have no `size` and stay as they are.
+- Checkbox, Radio, Toggle, FileUpload and FloatingActionButton have no `size` and stay as they are.
 
 ### The look of labels and hints
 

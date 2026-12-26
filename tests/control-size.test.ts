@@ -18,6 +18,7 @@ afterEach(() => {
 const FOLLOWS = [
     "Button", "IconButton", "CopyButton", "ThemeToggle", "Input", "Textarea", "Select", "Combobox", "MultiSelect",
     "NumberField", "DateField", "TimeField", "MonthField", "DateRangeField", "PickerField", "SegmentedControl", "Slider", "ImageUpload",
+    "ColorPicker",
 ];
 /** Components with a `size` that is a scale of its own, or no size of a control. */
 const STAYS = [
@@ -68,7 +69,7 @@ describe("ZabiSizeProvider", () => {
 
     it("leaves a component with a scale of its own, and the parts a component sizes to fit itself", () => {
         const plain = row({}, "stays");
-        expect(Object.keys(plain)).toEqual(["Chip", "CodeField", "Rating", "ColorPicker", "Calendar", "Pagination"]);
+        expect(Object.keys(plain)).toEqual(["Chip", "CodeField", "Rating", "Calendar", "Pagination"]);
         for (const provider of ["sm", "lg"] as const) expect(row({ provider }, "stays")).toEqual(plain);
     });
 
@@ -109,6 +110,55 @@ describe("which components follow", () => {
         const sized = sources.filter(({ source }) => /^ {8}(size|buttonSize)\?:/m.test(source)).map(({ name }) => name);
         // TemporalField is what DateField, TimeField and MonthField are drawn by; it is not exported.
         expect(sized.filter((name) => !["TemporalField", "ZabiSizeProvider"].includes(name)).sort()).toEqual([...FOLLOWS, ...STAYS].sort());
+    });
+
+    /**
+     * A following control drawn inside a component without a `size` takes the app's. That is right for the buttons
+     * and fields a person sees as such, and wrong where the component's layout counts on one size.
+     */
+    const MEANT_TO_FOLLOW: Record<string, { count: number; why: string }> = {
+        "ConfirmDialog > Button": { count: 2, why: "the answers of a dialog, as a Modal's own buttons" },
+        "ContactForm > Button": { count: 1, why: "the submit button of a form" },
+        "ContactForm > Input": { count: 2, why: "a field of a form" },
+        "ContactForm > Textarea": { count: 1, why: "a field of a form" },
+        "TemporalField > Button": { count: 2, why: "Clear and Done in the foot of a sheet, as a dialog's buttons" },
+        "TopNavbar > IconButton": { count: 1, why: "the menu button, in a row with the app's own actions" },
+        "TopNavbar > ThemeToggle": { count: 2, why: "in a row with the app's own actions" },
+        "UnsavedChangesBar > Button": { count: 2, why: "Save and Discard, in a row with the app's own actions" },
+    };
+
+    /** The opening tags in a component's markup: to the `>` that is in no expression and no quotes. */
+    function openingTags(source: string, names: string[]) {
+        const markup = source.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, "");
+        return Array.from(markup.matchAll(new RegExp(`<(${names.join("|")})(?=[\\s/>])`, "g"))).map((match) => {
+            let depth = 0;
+            let quote = "";
+            let end = match.index + match[0].length;
+            for (; end < markup.length; end += 1) {
+                const char = markup[end];
+                if (quote) quote = char === quote ? "" : quote;
+                else if (char === '"' && depth === 0) quote = char;
+                else if (char === "{") depth += 1;
+                else if (char === "}") depth -= 1;
+                else if (char === ">" && depth === 0) break;
+            }
+            return { name: match[1], tag: markup.slice(match.index, end) };
+        });
+    }
+
+    it("a following control inside a component names its size, or is meant to follow", () => {
+        const found: Record<string, number> = {};
+        let named = 0;
+        for (const { name, source } of sources) {
+            for (const inner of openingTags(source, [...FOLLOWS, "TemporalField"])) {
+                if (/\s(?:size|buttonSize)=|\s\{size\}/.test(inner.tag)) named += 1;
+                else found[`${name} > ${inner.name}`] = (found[`${name} > ${inner.name}`] ?? 0) + 1;
+            }
+        }
+        expect(found).toEqual(Object.fromEntries(Object.entries(MEANT_TO_FOLLOW).map(([key, { count }]) => [key, count])));
+        // The scan reads tags at all, also those over many lines.
+        expect(named).toBeGreaterThan(25);
+        expect(openingTags('<Button onclick={() => a > b} size="sm">x</Button><Input />', FOLLOWS).map(({ tag }) => tag)).toEqual(['<Button onclick={() => a > b} size="sm"', "<Input /"]);
     });
 
     it("the provider's own text and THEMING.md name each that follows", () => {

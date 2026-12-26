@@ -1,5 +1,7 @@
 <script lang="ts">
+    import type { SizeVariant } from "../types/variants.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
+    import { defaultControlSize } from "../util/control-size.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
     import Input from "./Input.svelte";
     import { onMount, tick, untrack } from "svelte";
@@ -24,6 +26,8 @@
         label?: string;
         disabled?: boolean;
         placeholder?: string;
+        /** Height of the field, as Input, and of the swatch beside it. Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
+        size?: SizeVariant;
         /** The accessible names of its parts, for another language. */
         strings?: Partial<ColorPickerStrings>;
         onchange?: (event: Event) => void;
@@ -50,12 +54,27 @@
         label = "",
         disabled = false,
         placeholder = "#000000",
+        size: sizeGiven,
         strings,
         onchange,
         oncommit,
         topLayer = true,
         ...restProps
     }: Props = $props();
+
+    const defaultSize = defaultControlSize();
+    const size = $derived(sizeGiven ?? defaultSize());
+    /**
+     * The swatch, where it starts beside the field (under the label, which is
+     * 28px with its gap), and where the panel hangs: 4px under the swatch. At
+     * `md` the swatch is 44px, a step taller than the field, and ends where
+     * the field does.
+     */
+    const swatch = $derived.by(() => {
+        if (size === "sm") return { box: "size-8 pointer-coarse:size-11", frame: label ? "mt-7" : "", panel: "top-9 pointer-coarse:top-12" };
+        if (size === "lg") return { box: "size-12", frame: label ? "mt-7" : "", panel: "top-13" };
+        return { box: "w-11 h-11", frame: "mt-6", panel: "top-12" };
+    });
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws
@@ -101,11 +120,11 @@
         }
         let layer: ReturnType<typeof liftLayer> = null;
         const update = () => {
-            // `top-12` is 3rem from the top of the box around the swatch,
-            // which can be a little taller than the swatch: the gap is what
-            // is left under that box, so the popover is where the class puts it.
+            // The panel's class puts it 0.25rem under the swatch, and the box
+            // around the swatch can be a little taller: the gap is what is
+            // left under that box, so the popover is where the class puts it.
             const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-            const gap = rem * 3 - anchor.getBoundingClientRect().height;
+            const gap = (swatchButton?.offsetHeight ?? rem * 2.75) + rem / 4 - anchor.getBoundingClientRect().height;
             // Placed with `right`, in either writing direction, and always below.
             const options = { margin: 8, gap, flipBlock: false, flipInline: false, rtl: false };
             const side = { block: "bottom", inline: "end" } as const;
@@ -510,7 +529,7 @@
     <div class="flex items-start gap-2">
         <div class="flex-1">
             <Input
-                size="md"
+                {size}
                 bind:value
                 {label}
                 {placeholder}
@@ -523,12 +542,12 @@
                 aria-label={label ? undefined : text.hexInput}
             />
         </div>
-        <div class="relative shrink-0 mt-6" bind:this={frameElement}>
+        <div class="relative shrink-0 {swatch.frame}" bind:this={frameElement}>
             <button
                 type="button"
                 onclick={togglePicker}
                 {disabled}
-                class="focus-ring w-11 h-11 rounded-control border-2 border-card shrink-0 cursor-pointer hover:ring-2 hover:ring-border active:ring-2 active:ring-border-strong transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                class="focus-ring {swatch.box} rounded-control border-2 border-card shrink-0 cursor-pointer hover:ring-2 hover:ring-border active:ring-2 active:ring-border-strong transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                 style="background-color: {displayColor};"
                 aria-label={label ? `${label}, ${text.open}` : text.open}
                 bind:this={swatchButton}
@@ -542,7 +561,7 @@
                 <div
                     use:setPickerContainer
                     bind:this={popoverElement}
-                    class="absolute top-12 right-0 z-popover border border-border-overlay bg-surface-overlay rounded-overlay shadow-lg p-4 w-80"
+                    class="absolute {swatch.panel} right-0 z-popover border border-border-overlay bg-surface-overlay rounded-overlay shadow-lg p-4 w-80"
                     style:position={placed?.fixed ? "fixed" : undefined}
                     style:top={placed?.fixed ? `${placed.fixed.top}px` : undefined}
                     style:left={placed?.fixed ? `${placed.fixed.left}px` : undefined}
