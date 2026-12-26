@@ -87,10 +87,17 @@ test.describe("BottomTabBar's active icon", () => {
         const running = (id: string) =>
             page.getByTestId(id).evaluate(async (group) => {
                 const names: string[] = [];
+                // A fade starts from what was drawn: a page that is slow to draw had both choices behind it by its first frame.
+                const drawn = async () => {
+                    for (let frame = 0; frame < 2; frame += 1) await new Promise(requestAnimationFrame);
+                };
+                await drawn();
                 group.addEventListener("transitionrun", (event) => names.push((event as TransitionEvent).propertyName));
                 group.querySelectorAll<HTMLElement>("a")[1].click();
+                await drawn();
                 await new Promise((resolve) => setTimeout(resolve, 400));
                 group.querySelectorAll<HTMLElement>("a")[0].click();
+                await drawn();
                 await new Promise((resolve) => setTimeout(resolve, 400));
                 return names;
             });
