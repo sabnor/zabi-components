@@ -126,7 +126,9 @@
         "tests/checkbox-group.test.ts"
     ],
     "ChipGroup": [
+        "playwright/chip-group-clearable.spec.ts",
         "playwright/chip-group.spec.ts",
+        "tests/chip-group-clearable.test.ts",
         "tests/chip-group.test.ts"
     ],
     "SegmentedControl": [

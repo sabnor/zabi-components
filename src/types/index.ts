@@ -781,6 +781,11 @@ export interface ChipGroupProps
     showLabel?: boolean;
     /** `radio` or `checkbox`: the chips are inputs sharing this group's `name` and `value`. */
     type?: 'radio' | 'checkbox';
+    /**
+     * For `type="radio"`: a press on the chosen chip leaves none chosen. The chips
+     * are then checkboxes, of which one at most is ticked. `required` is ignored.
+     */
+    clearable?: boolean;
     name?: string;
     /** Bindable: a string (or `undefined`) for `radio`, an array of strings for `checkbox`. */
     value?: string | string[] | undefined;

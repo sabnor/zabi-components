@@ -322,6 +322,7 @@
     ],
     "ChipGroup": [
       "children",
+      "clearable",
       "columns",
       "disabled",
       "edge",

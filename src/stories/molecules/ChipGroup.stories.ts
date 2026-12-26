@@ -44,6 +44,17 @@ export const RadioGroup: Story = {
     }
 };
 
+export const OneChoiceOrNone: Story = {
+    args: { scenario: 'clearable' },
+    parameters: {
+        docs: {
+            description: {
+                story: 'type="radio" with clearable: a press on the chosen chip, or Space, leaves none chosen. The chips are checkboxes, of which one at most is ticked, so Tab reaches each and a screen reader hears that a chip can be cleared. value is a string, or undefined for none.'
+            }
+        }
+    }
+};
+
 export const OneRowOfLinkChips: Story = {
     args: { scenario: 'row-links' },
     parameters: {

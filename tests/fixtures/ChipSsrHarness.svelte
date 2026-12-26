@@ -4,7 +4,7 @@
 
     /** Every form of Chip and the layouts of ChipGroup, for tests/chip-ssr.test.ts. */
     interface Props {
-        scenario: "forms" | "radio-group" | "checkbox-group" | "row" | "subgroups";
+        scenario: "forms" | "radio-group" | "checkbox-group" | "clearable" | "row" | "subgroups";
     }
 
     let { scenario }: Props = $props();
@@ -28,6 +28,11 @@
     <ChipGroup label="Toppings" type="checkbox" name="topping" value={["ham"]}>
         <Chip value="cheese">Cheese</Chip>
         <Chip value="ham">Ham</Chip>
+    </ChipGroup>
+{:else if scenario === "clearable"}
+    <ChipGroup label="Distance" showLabel type="radio" clearable required name="distance" value="5">
+        <Chip value="1">1 km</Chip>
+        <Chip value="5">5 km</Chip>
     </ChipGroup>
 {:else if scenario === "row"}
     <ChipGroup label="Filter" layout="row">

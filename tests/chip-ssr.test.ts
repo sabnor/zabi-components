@@ -101,6 +101,15 @@ describe("ChipGroup on the server", () => {
         expect(inputs.find((input) => input.includes('value="cheese"'))).not.toContain("checked");
     });
 
+    it("a clearable group sends checkboxes with one ticked, in a group that asks for nothing", () => {
+        const body = html("clearable");
+        expect(body).toMatch(/role="group"/);
+        expect(body).not.toMatch(/radiogroup|aria-required| required/);
+        const inputs = tags(body, "input");
+        expect(inputs.every((input) => input.includes('type="checkbox"') && input.includes('name="distance"'))).toBe(true);
+        expect(inputs.map((input) => input.includes("checked"))).toEqual([false, true]);
+    });
+
     it("a row group renders one line: no wrap, a scroll box, and no fade before it is measured", () => {
         const body = html("row");
         const host = tags(body, "div")[0];

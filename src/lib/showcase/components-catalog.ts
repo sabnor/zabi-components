@@ -7261,6 +7261,14 @@ pushToast({
                             "The chips are inputs that share this group's name and value. Without it the group only lays out its chips (links, toggle buttons). A radio group has the radiogroup role.",
                     },
                     {
+                        name: "clearable",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "For type radio: a press on the chosen chip leaves none chosen, and value is then undefined. A radio cannot be cleared by a press, so the chips are checkboxes, of which one at most is ticked: each is a Tab stop, Space ticks and clears it, and the group has the group role. A form gets the one value under name, or nothing. required is ignored.",
+                    },
+                    {
                         name: "name",
                         type: "string",
                         required: false,
@@ -7318,7 +7326,7 @@ pushToast({
                         required: false,
                         defaultValue: "false",
                         description:
-                            "For type radio: one chip has to be chosen. The group says so (aria-required); with a name the radios are required too. A checkbox group cannot say at least one and ignores it. \"mark\" only says so: no native required, and the app does the checking. Either way the label, with showLabel, has the asterisk.",
+                            "For type radio: one chip has to be chosen. The group says so (aria-required); with a name the radios are required too. A checkbox group cannot say at least one and ignores it, and so does a clearable one. \"mark\" only says so: no native required, and the app does the checking. Either way the label, with showLabel, has the asterisk.",
                     },
                     {
                         name: "onchange",
@@ -7335,6 +7343,14 @@ pushToast({
                         code: `<ChipGroup label="Plan" type="radio" name="plan" bind:value>
   <Chip value="basic">Basic</Chip>
   <Chip value="pro">Pro</Chip>
+</ChipGroup>`,
+                    },
+                    {
+                        title: "One choice, or none",
+                        description: "With clearable a press on the chosen chip clears it, as a filter does. The chips are checkboxes, of which one at most is ticked, and value is a string or undefined",
+                        code: `<ChipGroup label="Distance" type="radio" clearable name="distance" bind:value={distance}>
+  <Chip value="1">1 km</Chip>
+  <Chip value="5">5 km</Chip>
 </ChipGroup>`,
                     },
                     {

@@ -50,6 +50,18 @@
          */
         type?: "radio" | "checkbox";
         /**
+         * For `type="radio"`: a press on the chosen chip leaves none chosen,
+         * and `value` is then `undefined`. A radio cannot be cleared by a
+         * press or a key, so the chips are checkboxes, of which one at most
+         * is ticked: the group is a `group`, every chip is a Tab stop, Space
+         * ticks and clears it, the arrow keys do nothing, and the chosen chip
+         * has a checkmark. A form gets the one value under `name`, or
+         * nothing; before the scripts have arrived two can be ticked, so a
+         * form that works without them checks on the server. `required` is
+         * ignored: for a choice that has to be made, leave this off.
+         */
+        clearable?: boolean;
+        /**
          * Name the inputs submit under. In Safari the input of a chosen radio
          * chip has no `name` while that chip is disabled, so that Tab reaches
          * the others: `[name=x]:checked` finds nothing, and the value in
@@ -91,7 +103,8 @@
          * For `type="radio"`: one chip has to be chosen. Said by the group
          * (`aria-required`); with a `name`, the radios are `required` too, so
          * the form around them does not submit without a choice. A
-         * `checkbox` group has no way to say "at least one" and ignores it.
+         * `checkbox` group has no way to say "at least one" and ignores it,
+         * and so does a `clearable` one.
          * `"mark"` only says so: no native `required`, and the app does the
          * checking. Either way the group says `aria-required`, and the label,
          * with `showLabel`, has the asterisk.
@@ -109,6 +122,7 @@
         label = "",
         showLabel = false,
         type,
+        clearable = false,
         name,
         value = $bindable<Props["value"]>(),
         disabled = false,
@@ -138,6 +152,10 @@
     const nested = parent !== undefined;
     const effectiveLayout = $derived(parent ? parent.layout : layout);
 
+    /** One choice that can be taken back: held as a radio group's, drawn as checkboxes (see `clearable`). */
+    const clears = $derived(type === "radio" && clearable);
+    const isRadio = $derived(type === "radio" && !clearable);
+
     function isSelected(chip: string): boolean {
         if (type === "radio") return value === chip;
         if (type === "checkbox") return Array.isArray(value) && value.includes(chip);
@@ -146,7 +164,7 @@
 
     setContext<ChipGroupContext>(CHIP_GROUP_CONTEXT_KEY, {
         get type() {
-            return type;
+            return clears ? "checkbox" : type;
         },
         get name() {
             return name;
@@ -158,14 +176,18 @@
             return disabled;
         },
         get required() {
-            return type === "radio" && required === true && !!name;
+            return isRadio && required === true && !!name;
         },
         get radioValue() {
-            return type === "radio" && typeof value === "string" ? value : undefined;
+            return isRadio && typeof value === "string" ? value : undefined;
         },
         isSelected,
         change(chip, checked, report) {
-            if (type === "radio") {
+            if (clears) {
+                // The chip that another choice has replaced has nothing left to clear.
+                if (!checked && value !== undefined && value !== chip) return;
+                value = checked ? chip : undefined;
+            } else if (type === "radio") {
                 // Single selection never clears: unchecking is not a thing a radio does.
                 if (!checked) return;
                 value = chip;
@@ -177,7 +199,7 @@
             if (report) onchange?.(value);
         },
         restore() {
-            if (type === "radio") value = undefined;
+            if (isRadio) value = undefined;
         },
         choice(change) {
             if (parent) parent.choice({ ...change, key: `${label} ${change.key}` });
@@ -190,7 +212,7 @@
     });
 
     const labelId = generateId("chip-group-label");
-    const role = $derived(type === "radio" ? "radiogroup" : "group");
+    const role = $derived(isRadio ? "radiogroup" : "group");
 
     // The label's id is the one made for this group; the text's ids are built on it.
     const fieldId = labelId;
@@ -218,7 +240,7 @@
      * is what the eye expects; Left and Right keep the browser's own step.
      */
     function handleGridKeydown(event: KeyboardEvent) {
-        if (!isGrid || type !== "radio") return;
+        if (!isGrid || !isRadio) return;
         if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
         if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
         const row = scroller;
