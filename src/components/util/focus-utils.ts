@@ -42,6 +42,17 @@ function inOneRadioGroup(a: Element, b: Element): boolean {
     return isGroupedRadio(a) && isGroupedRadio(b) && a.name === b.name && a.form === b.form;
 }
 
+/**
+ * Whether a Tab stop is a radio whose group has its checked one where it
+ * cannot take focus (hidden, `inert`). Chromium goes to the first that can;
+ * WebKit skips the group and Firefox stays where it is, so the step to it is
+ * not left to the browser.
+ */
+function hasStuckChoice(stop: HTMLElement): boolean {
+    if (!isGroupedRadio(stop) || stop.checked) return false;
+    return Array.from(document.querySelectorAll('input[type="radio"]:checked')).some((radio) => inOneRadioGroup(radio, stop));
+}
+
 /** The radios that are no Tab stop: Tab stops at the checked one of a group alone, or at the first when none is. */
 function getPassedRadios(controls: HTMLElement[]): Set<HTMLElement> {
     const passed = new Set<HTMLElement>();
@@ -59,7 +70,10 @@ function getPassedRadios(controls: HTMLElement[]): Set<HTMLElement> {
         byName.set(radio.name, [...named, started]);
     }
     if (groups.length === 0) return passed;
-    const checked = Array.from(document.querySelectorAll<HTMLInputElement>('input[type="radio"]:checked:enabled'));
+    // One that cannot take focus itself does not count: browsers go to the first that can.
+    const checked = Array.from(document.querySelectorAll<HTMLInputElement>('input[type="radio"]:checked')).filter(
+        (radio) => radio.getAttribute("tabindex") !== "-1" && canTakeFocus(radio),
+    );
     for (const group of groups) {
         // The checked one may be behind the overlay: then Tab stops at none of these.
         const stop = group.find((radio) => radio.checked) ?? (checked.some((radio) => inOneRadioGroup(radio, group[0])) ? undefined : group[0]);
@@ -187,7 +201,9 @@ export function cycleTrappedFocus(container: HTMLElement, event: KeyboardEvent):
         const region = active.closest(TOAST_REGION_SELECTOR);
         const side = back ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
         const ahead = (el: HTMLElement) => (active.compareDocumentPosition(el) & side) !== 0;
-        if (focusable.some((el) => el !== stop && el.closest(TOAST_REGION_SELECTOR) === region && ahead(el))) return;
+        const left = focusable.filter((el) => el !== stop && el.closest(TOAST_REGION_SELECTOR) === region && ahead(el));
+        const next = back ? left.at(-1) : left[0];
+        if (next && !hasStuckChoice(next)) return;
     }
 
     event.preventDefault();
@@ -202,9 +218,11 @@ export function cycleTrappedFocus(container: HTMLElement, event: KeyboardEvent):
     if (at < 0 && back) at = scrollStop ? inside.length : 0;
     for (let step = 1; step <= stops.length; step += 1) {
         const next = stops[(at + (back ? -step : step) + stops.length * 2) % stops.length];
+        const before = document.activeElement;
         next.focus();
-        // A box WebKit does not stop at, or a control that would not take it: on to the next.
-        if (document.activeElement === next) return;
+        // A box WebKit does not stop at, or a control that would not take it:
+        // on to the next. One that hands focus on to something else is a stop.
+        if (document.activeElement === next || document.activeElement !== before) return;
     }
     container.focus();
 }

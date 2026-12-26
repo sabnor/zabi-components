@@ -167,6 +167,8 @@ const ORDERS: Record<string, string[]> = {
     editable: ["Close", "a", "text", "text2"],
     "editable-nested": ["Close", "a", "text"],
     "radios-behind": ["Close", "a"],
+    "radios-hidden": ["Close", "a", "r1"],
+    "radios-inert": ["Close", "a", "r1"],
 };
 
 const focused = (page: Page) =>
@@ -218,4 +220,10 @@ test("radio-first: initialFocus can name a radio that Tab goes past", async ({ p
     expect(await focused(page)).toBe("r2");
     await page.keyboard.press("Tab");
     await expect(close(page)).toBeFocused();
+});
+
+test("hands-on: a last control that hands focus to a field inside it is reached going back", async ({ page }) => {
+    await open(page, "hands-on");
+    await page.keyboard.press("Shift+Tab");
+    expect(await focused(page)).toBe("inside");
 });
