@@ -32,10 +32,40 @@ function isDrawn(el: Element): boolean {
     return true;
 }
 
+/** Whether an element is a radio of a native group. */
+function isGroupedRadio(el: Element): el is HTMLInputElement {
+    return el instanceof HTMLInputElement && el.type === "radio" && el.name !== "";
+}
+
 /** Whether two elements are radios of one native group, which has one Tab stop between them. */
 function inOneRadioGroup(a: Element, b: Element): boolean {
-    const isRadio = (el: Element): el is HTMLInputElement => el instanceof HTMLInputElement && el.type === "radio";
-    return isRadio(a) && isRadio(b) && a.name !== "" && a.name === b.name && a.form === b.form;
+    return isGroupedRadio(a) && isGroupedRadio(b) && a.name === b.name && a.form === b.form;
+}
+
+/** The radios that are no Tab stop: Tab stops at the checked one of a group alone, or at the first when none is. */
+function getPassedRadios(controls: HTMLElement[]): Set<HTMLElement> {
+    const passed = new Set<HTMLElement>();
+    const groups: HTMLInputElement[][] = [];
+    const byName = new Map<string, HTMLInputElement[][]>();
+    for (const radio of controls.filter(isGroupedRadio)) {
+        const named = byName.get(radio.name) ?? [];
+        const group = named.find(([first]) => first.form === radio.form);
+        if (group) {
+            group.push(radio);
+            continue;
+        }
+        const started = [radio];
+        groups.push(started);
+        byName.set(radio.name, [...named, started]);
+    }
+    if (groups.length === 0) return passed;
+    const checked = Array.from(document.querySelectorAll<HTMLInputElement>('input[type="radio"]:checked:enabled'));
+    for (const group of groups) {
+        // The checked one may be behind the overlay: then Tab stops at none of these.
+        const stop = group.find((radio) => radio.checked) ?? (checked.some((radio) => inOneRadioGroup(radio, group[0])) ? undefined : group[0]);
+        for (const radio of group) if (radio !== stop) passed.add(radio);
+    }
+    return passed;
 }
 
 /**
@@ -44,7 +74,14 @@ function inOneRadioGroup(a: Element, b: Element): boolean {
  * element with `focus()` has.
  */
 export function getFocusableElements(container: HTMLElement): HTMLElement[] {
-    const stops = Array.from(container.querySelectorAll<HTMLElement>(TAB_STOPS)).filter((el) => {
+    const controls = getControls(container);
+    const passed = getPassedRadios(controls);
+    return controls.filter((el) => !passed.has(el));
+}
+
+/** The same with every radio of a group: what can be given focus, though Tab goes past some of it. */
+function getControls(container: HTMLElement): HTMLElement[] {
+    return Array.from(container.querySelectorAll<HTMLElement>(TAB_STOPS)).filter((el) => {
         // `tabindex="-1"` takes a control out of the Tab order whatever it
         // is: the items of a list with one roving Tab stop are buttons,
         // and counting them made a focus trap think the last of them was
@@ -53,6 +90,8 @@ export function getFocusableElements(container: HTMLElement): HTMLElement[] {
         if (el instanceof HTMLInputElement && el.type === "hidden") return false;
         // Only the first summary of a `<details>` opens it, and only that one takes focus.
         if (el.matches("summary:not([tabindex])") && !el.matches("details > summary:first-of-type")) return false;
+        // Editable text inside editable text is part of it.
+        if (el.matches("[contenteditable]:not([tabindex])") && el.parentElement?.isContentEditable) return false;
         // A disabled fieldset and an `inert` part take out the controls in
         // them, which do not say so themselves. An `inert` around the
         // container says nothing about what is in it.
@@ -60,11 +99,6 @@ export function getFocusableElements(container: HTMLElement): HTMLElement[] {
         const inert = el.closest("[inert]");
         if (inert && container.contains(inert)) return false;
         return isDrawn(el);
-    });
-    // Tab stops at the checked radio of a group alone, or at the first when none is.
-    return stops.filter((el) => {
-        const group = stops.filter((one) => inOneRadioGroup(one, el)) as HTMLInputElement[];
-        return group.length === 0 || el === (group.find((one) => one.checked) ?? group[0]);
     });
 }
 
@@ -169,7 +203,8 @@ export function cycleTrappedFocus(container: HTMLElement, event: KeyboardEvent):
     for (let step = 1; step <= stops.length; step += 1) {
         const next = stops[(at + (back ? -step : step) + stops.length * 2) % stops.length];
         next.focus();
-        if (!boxes.includes(next) || document.activeElement === next) return;
+        // A box WebKit does not stop at, or a control that would not take it: on to the next.
+        if (document.activeElement === next) return;
     }
     container.focus();
 }
@@ -562,8 +597,9 @@ function walkSteps(wanted: HTMLElement | null, saved: SavedFocus | null, within:
  */
 export function focusFirstElement(container: HTMLElement, preferred?: string, scroller?: HTMLElement): void {
     const focusableElements = getFocusableElements(container);
+    // Any radio of a group can be asked for, also one Tab goes past.
     const wanted = preferred
-        ? focusableElements.find((element) => element.matches(preferred))
+        ? getControls(container).find((element) => element.matches(preferred))
         : undefined;
     (wanted ?? focusableElements.find((element) => element !== scroller) ?? container).focus();
 }

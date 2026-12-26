@@ -16,7 +16,7 @@
     let locked = $state(false);
     const cases = ["text", "text-footer", "no-header", "short", "fields", "fieldset", "inert", "hidden", "grows", "nested", "slide", "slide-short", "slide-fields"];
     /** Short dialogs, for the order Tab goes in: what comes last, or before the last button. */
-    const orders = ["svg", "collapsible", "collapsible-last", "radios", "radios-empty", "radios-empty-z", "fieldset-last", "inert-last", "hidden-last", "editable"];
+    const orders = ["svg", "collapsible", "collapsible-last", "radios", "radios-empty", "radios-empty-z", "fieldset-last", "inert-last", "hidden-last", "editable", "radio-first", "radios-behind", "editable-nested"];
     const close = () => (shown = "");
 </script>
 
@@ -43,6 +43,7 @@
     {#each orders as name (name)}
         <Button data-testid="open-{name}" onclick={() => (shown = name)}>Open {name}</Button>
     {/each}
+    <input type="radio" name="radios-behind" aria-label="Chosen on the page" checked />
     <button type="button" data-testid="late" onclick={() => (late = true)}>The picture arrives</button>
     <button type="button" data-testid="lock" onclick={() => (locked = !locked)}>Disable the field, or enable it</button>
 </main>
@@ -84,7 +85,7 @@
 {#snippet field(id: string)}<input data-testid={id} aria-label={id} class="border border-border" />{/snippet}
 {#snippet last()}<button type="button" data-testid="z">Z</button>{/snippet}
 {#each orders as name (name)}
-    <Modal bind:open={() => shown === name, close} title="Terms of play">
+    <Modal bind:open={() => shown === name, close} title="Terms of play" initialFocus={name === "radio-first" ? '[data-testid="r2"]' : undefined}>
         <button type="button" data-testid="a">A</button>
         {#if name === "svg"}
             <svg width="80" height="20" role="group" aria-label="Chart">
@@ -95,7 +96,7 @@
         {:else if name === "collapsible" || name === "collapsible-last"}
             <Collapsible title="More">{@render field("inside")}</Collapsible>
             {#if name === "collapsible"}{@render last()}{/if}
-        {:else if name.startsWith("radios")}
+        {:else if name.startsWith("radio")}
             <input type="radio" name={name} data-testid="r1" aria-label="One" checked={name === "radios"} />
             <input type="radio" name={name} data-testid="r2" aria-label="Two" />
             {#if name === "radios-empty-z"}{@render last()}{/if}
@@ -105,6 +106,8 @@
             <div inert>{@render field("off")}</div>
         {:else if name === "hidden-last"}
             <div class="hidden">{@render field("off")}</div>
+        {:else if name === "editable-nested"}
+            <div contenteditable="true" data-testid="text" role="textbox" aria-label="Text"><b contenteditable="true">part</b></div>
         {:else}
             <div contenteditable="true" data-testid="text" role="textbox" tabindex="0" aria-label="Text"></div>
             <div contenteditable="true" data-testid="text2" role="textbox" aria-label="More text"></div>

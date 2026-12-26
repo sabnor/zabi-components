@@ -165,6 +165,8 @@ const ORDERS: Record<string, string[]> = {
     "inert-last": ["Close", "a"],
     "hidden-last": ["Close", "a"],
     editable: ["Close", "a", "text", "text2"],
+    "editable-nested": ["Close", "a", "text"],
+    "radios-behind": ["Close", "a"],
 };
 
 const focused = (page: Page) =>
@@ -209,4 +211,11 @@ test("radios-empty-z: going back past a group with no choice made, no control is
     expect(await focused(page)).toMatch(/^r[12]$/);
     await page.keyboard.press("Shift+Tab");
     expect(await focused(page)).toBe("a");
+});
+
+test("radio-first: initialFocus can name a radio that Tab goes past", async ({ page }) => {
+    await open(page, "radio-first");
+    expect(await focused(page)).toBe("r2");
+    await page.keyboard.press("Tab");
+    await expect(close(page)).toBeFocused();
 });
