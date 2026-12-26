@@ -149,11 +149,13 @@ Nothing is needed for these beyond `viewport-fit=cover`. The table is from the c
 
 | Edge | Components |
 |---|---|
-| Status bar and notch | AppBar, AppShell, BottomSheet at full height, Modal with `fullScreen`, PhotoViewer, Toaster at the top, ConnectionStatus |
+| Status bar and notch | AppBar, AppShell, BottomSheet at full height, Modal with `fullScreen`, Drawer, PhotoViewer, Toaster at the top, ConnectionStatus |
 | Home indicator | BottomTabBar, AppShell, BottomSheet, SlideUp, Drawer, Modal with `fullScreen`, PhotoViewer, StickyActionBar, FloatingActionButton, UnsavedChangesBar, Toaster, Page |
 | Keyboard | BottomSheet, SlideUp, Modal, Drawer, CommandPalette, StickyActionBar, Toaster |
 
-Two do not keep clear of the status bar yet (G79 and G80 in the repository's `docs/GAPS.md`). **Drawer** draws its title and close button under it: use a BottomSheet on a phone. **TopNavbar** adds no room at the top by itself: use an AppBar, or give it `class="pt-[env(safe-area-inset-top)]"`.
+On a phone on its side, AppBar, BottomSheet, Modal with `fullScreen` and Drawer also keep clear of the notch.
+
+**TopNavbar** adds no room for the status bar by itself (G80 in the repository's `docs/GAPS.md`): use an AppBar, or give it `class="pt-[env(safe-area-inset-top)]"`.
 
 Start from AppShell with an AppBar as `header` and a BottomTabBar as `footer`. An iPhone has no Back button, and Capacitor does not turn on the swipe from the edge, so a page below a tab needs `backHref` on its AppBar. `createBackToClose` is for browsers and Android; on iOS it does no harm.
 
@@ -534,7 +536,7 @@ These functions stand in for a purchase plugin and a server: they buy nothing.
 
 None of this has been seen on a phone. Try it in the app and not only in Safari, on one phone with a notch and one with a Home button, and write down the iOS version.
 
-1. **Edges.** Upright and on its side: the bars, a BottomSheet at full height, a toast, PhotoViewer. No bar under the notch, and no gap that is there twice.
+1. **Edges.** Upright and on its side: the bars, a BottomSheet at full height, a Drawer, a toast, PhotoViewer. No bar under the notch, and no gap that is there twice.
 2. **Keyboard.** A field at the end of a page with a StickyActionBar, and one in a BottomSheet: the field and the button stay in sight. Does the keyboard come up when a dialog opens with focus in a field? With `@capacitor/keyboard` installed, try again: it can resize the web view.
 3. **Vibration.** Each of the five moments, once each. Also with vibration turned off in the settings.
 4. **Copy**, with and without `copy`: paste it in another app.

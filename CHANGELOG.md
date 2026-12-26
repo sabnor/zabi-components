@@ -47,7 +47,7 @@ Whenever token or CSS import API surface changes, include:
 
 ## [Unreleased]
 
-For apps packaged for a phone. Nothing changes for an app that does not use the new provider.
+For apps packaged for a phone. In a browser nothing changes for an app that does not use the new provider.
 
 ### Added
 
@@ -64,6 +64,15 @@ For apps packaged for a phone. Nothing changes for an app that does not use the 
   SvelteKit build in Capacitor, which component keeps clear of which edge, what differs from a browser, a page to
   delete an account, a purchase screen with "Restore purchases", and what to try on an iPhone. Its code is
   `examples/phone-app` in the repository.
+
+### Fixed
+
+- **Drawer:** in an app that draws under the status bar (`viewport-fit=cover`), the title and the close button lay under
+  it. The panel now has `env(safe-area-inset-top)` of padding, as a BottomSheet has. On a phone on its side what is
+  inside keeps clear of the notch, and the panel is wider by that much, so its content is as wide as it was. Where the
+  insets are 0, as in a browser window, nothing changes (G79). **If you made room yourself, take it away:** a
+  `pt-[env(safe-area-inset-top)]` in the Drawer's `class` replaces the new padding and does no harm, but room you made
+  on something inside the Drawer, or with your own CSS for its header, is now there twice.
 
 ## [10.0.0] - 2026-12-22
 

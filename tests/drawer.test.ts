@@ -105,12 +105,16 @@ describe("Drawer semantics", () => {
 });
 
 describe("Drawer side, size and surface", () => {
+    /** At most the screen; wider by the notch, which is 0 but on a phone on its side (playwright/drawer-safe-area.spec.ts). */
+    const WIDTH = "w-[min(100%,calc(var(--drawer-size)+var(--drawer-near)))]";
+
     it("defaults to the right edge at the md width", () => {
         render(DrawerHarness, { props: { initialOpen: true } });
         const panel = drawer();
         expect(panel.getAttribute("data-side")).toBe("right");
         expect(panel.className).toContain("right-0");
-        expect(panel.className).toContain("w-[min(100%,28rem)]");
+        expect(panel.className).toContain(WIDTH);
+        expect(panel.className).toContain("[--drawer-size:28rem]");
     });
 
     it.each([
@@ -123,10 +127,11 @@ describe("Drawer side, size and surface", () => {
     });
 
     it.each([
-        ["sm", "w-[min(100%,20rem)]"],
-        ["lg", "w-[min(100%,42rem)]"],
+        ["sm", "[--drawer-size:20rem]"],
+        ["lg", "[--drawer-size:42rem]"],
     ] as const)("caps the %s width to the viewport", (size, width) => {
         render(DrawerHarness, { props: { initialOpen: true, size } });
+        expect(drawer().className).toContain(WIDTH);
         expect(drawer().className).toContain(width);
     });
 
