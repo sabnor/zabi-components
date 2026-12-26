@@ -409,8 +409,8 @@
             // large title the status-bar strip is the 56px row's, so it stays covered when stuck.
             // Beside the rail or sidebar of an AppShell the shell sets that side to 0.
             large
-                ? "pl-(--shell-content-pl,env(safe-area-inset-left)) pr-(--shell-content-pr,env(safe-area-inset-right))"
-                : "pt-[env(safe-area-inset-top)] pl-(--shell-content-pl,env(safe-area-inset-left)) pr-(--shell-content-pr,env(safe-area-inset-right))",
+                ? "pl-(--bar-inset-left,env(safe-area-inset-left)) pr-(--bar-inset-right,env(safe-area-inset-right))"
+                : "pt-[env(safe-area-inset-top)] pl-(--bar-inset-left,env(safe-area-inset-left)) pr-(--bar-inset-right,env(safe-area-inset-right))",
             !large && "transition-transform duration-(--duration-moderate) ease-out motion-reduce:transition-none",
             // The strip under the status bar stays, so content never shows through it.
             !large && collapsed && "-translate-y-[calc(100%-env(safe-area-inset-top,0px))]",

@@ -183,7 +183,7 @@
      * own edge, the shell sets that side to 0.
      */
     const INSET_SIDES =
-        "pl-(--shell-content-pl,env(safe-area-inset-left,0px)) pr-(--shell-content-pr,env(safe-area-inset-right,0px))";
+        "pl-(--bar-inset-left,env(safe-area-inset-left,0px)) pr-(--bar-inset-right,env(safe-area-inset-right,0px))";
 
     function toggleMenu() {
         isMenuOpen = !isMenuOpen;

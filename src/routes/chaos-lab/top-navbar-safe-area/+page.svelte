@@ -13,7 +13,8 @@
      * playwright/top-navbar-safe-area.spec.ts. `?in=header` puts it in the
      * header of an AppShell, `?in=part` in a part of that header, `?in=later`
      * in its second part and `?in=rail` in the header beside a rail, with
-     * `?bar=app` an AppBar there; `?dir=rtl` turns the page round;
+     * `?bar=app` an AppBar there, `?placement=auto` tabs or a rail by the
+     * width, and `?layer` a full-screen layer over it all; `?dir=rtl` turns the page round;
      * `?menu=inline` opens the menu under the bar; `?class` is one of the
      * app's own. The site header is hidden here (see +layout.svelte).
      */
@@ -27,6 +28,7 @@
         document.documentElement.dir = dir;
         return () => document.documentElement.removeAttribute("dir");
     });
+    const placement = $derived(asked("placement") === "auto" ? "auto" : "rail");
     const items = Array.from({ length: 12 }, (_, index) => ({ label: `Link ${index + 1}`, href: `#${index + 1}` }));
 </script>
 
@@ -77,7 +79,7 @@
     </div>
 {:else if asked("in") === "rail"}
     <div class="fixed inset-0">
-        <AppShell contentElement="div" navigationPlacement="rail">
+        <AppShell contentElement="div" navigationPlacement={placement}>
             {#snippet navigation()}
                 <AppNavigation items={[{ href: "/chaos-lab", label: "Home", icon: House }]} active="/chaos-lab" />
             {/snippet}
@@ -89,6 +91,14 @@
                 {/if}
             {/snippet}
             {@render text()}
+            {#if asked("layer") !== null}
+                <div class="fixed inset-0 z-modal">
+                    <AppShell contentElement="div">
+                        {#snippet header()}<AppBar title="Layer" data-lab-layer />{/snippet}
+                        <p>A layer over everything</p>
+                    </AppShell>
+                </div>
+            {/if}
         </AppShell>
     </div>
 {:else}

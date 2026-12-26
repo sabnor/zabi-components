@@ -111,6 +111,27 @@ for (const dir of ["ltr", "rtl"] as const) {
     });
 }
 
+for (const [width, rail] of [[700, false], [844, true]] as const) {
+    test(`navigationPlacement="auto" at ${width}px: the bar clears ${rail ? "the edge without the rail" : "both edges"}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 390 });
+        const query = "in=rail&placement=auto";
+        const before = await measure(page, query, NONE);
+        const after = await measure(page, query, ON_ITS_SIDE);
+        // With the rail, the 47px are the rail's: the bar itself has moved by them.
+        expect(after.bar.left - before.bar.left).toBe(rail ? 47 : 0);
+        expect(after.brand.left).toBe(before.brand.left + 47);
+        expect(after.button.right).toBe(before.button.right - 59);
+    });
+}
+
+test("a full-screen layer in a shell with a rail clears the notch on both edges by itself", async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await visit(page, "in=rail&layer", ON_ITS_SIDE);
+    const layer = page.locator("[data-lab-layer]");
+    await expect(layer).toBeVisible();
+    expect(await layer.evaluate((el) => [getComputedStyle(el).paddingLeft, getComputedStyle(el).paddingRight])).toEqual(["47px", "59px"]);
+});
+
 test("it still clears the status bar once the page has scrolled", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const { brand } = await measure(page, "", UPRIGHT);
