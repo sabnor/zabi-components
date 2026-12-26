@@ -56,7 +56,7 @@ and "Things that take focus now" below. A few components look different with no 
 "Looks different in 10.0". No string key or existing `exports` path changes, one token loses its default value
 (`--color-action-secondary-text`, under Breaking), and the CSS files
 of the existing entries are built as before. Added: five `exports` paths (four for G8, and `./catalog.json`), the
-`zabi-codemod` and `zabi-mcp` bins, the common words `chartNote` and `chartCompare` (G4, G5), the `monthField`
+`zabi-codemod` and `zabi-mcp` bins, the common words `chartNote`, `chartCompare` and `chartEstimated` (G4, G5, G77), the `monthField`
 strings (G13), the
 `checkboxGroup` strings (G16), the `commandPalette` and `copyButton`
 strings, and `sortableList.refused`. Every renamed prop has a replacement that already works in
@@ -989,6 +989,18 @@ component looks, so they are made in 10.0.
   edge inside a `tonal` button. Transparent and 0px, so there is none until both are set.
 - **BottomTabBar** (`docs/GAPS.md` G72): `--zabi-tabbar-active-icon-color` colours the icon on the active pill apart from
   its label.
+- **ChipGroup** (`docs/GAPS.md` G73): `clearable`, with `type="radio"`: a press on the chosen chip leaves none chosen.
+  The chips are then checkboxes, of which one at most is ticked. `value` is still a string or `undefined`.
+- **Button** (`docs/GAPS.md` G74): `flush`, for `text` and `ghost`: the label starts and ends where the text of the
+  column does.
+- **ListItem** (`docs/GAPS.md` G75): `labelContent` and `descriptionContent`: your own markup in place of the label and
+  the description. No links or controls in them.
+- **ZabiSizeProvider** (`docs/GAPS.md` G76), a new component: one size, `sm`, `md` or `lg`, for the controls of a whole
+  app or a part of it. A `size` on a control wins. `THEMING.md` lists the controls that follow it. ColorPicker has a
+  `size` for this.
+- **BarChart** (`docs/GAPS.md` G77): `estimated` on a datum says how much of its `value` is an estimate, and that part of
+  the bar is striped. The key, the tooltip and the table name it with `estimatedTitle` (the new common word
+  `chartEstimated`, "Estimated part").
 
 ### Docs
 

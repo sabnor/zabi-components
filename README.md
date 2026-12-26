@@ -454,6 +454,7 @@ inside says those instead of English, without a prop on any of them:
             chartShare: "Andel",
             chartNote: "Anmärkning",
             chartCompare: "Jämförelse",
+            chartEstimated: "Uppskattad del",
         },
         // One entry per component that has a `strings` object: the same keys.
         select: {

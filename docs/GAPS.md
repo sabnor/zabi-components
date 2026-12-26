@@ -6,16 +6,11 @@ This repository is public: name the component and the need, not the app, its cus
 
 ## To do
 
-G48, G63 and G64 need an iPhone or a screen reader to try them on. G73 to G77 are for a later 10.x. G42 to G65 were reported from 2026-12-24 on, by apps on 9.1.0; G66 to G78 on 2026-12-25.
+G48, G63 and G64 need an iPhone or a screen reader to try them on. G42 to G65 were reported from 2026-12-24 on, by apps on 9.1.0; G66 to G78 on 2026-12-25.
 
 - [ ] **G48 StickyActionBar:** with the keyboard up on a page, the scroll padding counts the keyboard twice where the browser already measures from the visible part, so a field can end with its top 4 to 8px cut off. Same as on 9.1.0. Check on an iPhone before changing it.
 - [ ] **G63 Modal and BottomSheet:** try on an iPhone whether the keyboard comes up when a dialog opens with focus in a text field (`initialFocus`). Focus moves in a `setTimeout(…, 0)`, and Safari on iOS may open the keyboard only when focus moves within the tap itself; the person would then have to tap the field again. If so, move focus directly in the effect that opens the dialog, and try that on the phone too
 - [ ] **G64 Toast:** try with a screen reader whether a toast is read out while a dialog is open. Its region lies outside the dialog, which is `aria-modal`; from the code, not tested. `announce` puts its region inside the dialog.
-- [ ] **G73 ChipGroup:** a single choice that can be cleared: a press on the chosen chip leaves none chosen. A `radio` group never clears.
-- [ ] **G74 Button:** `text` and `ghost` flush with the column: the label starts where the text above it does, not a padding further in.
-- [ ] **G75 ListItem:** richer text in a row: more than a plain `label` and `description`.
-- [ ] **G76 Theme:** one default size for the whole app, in place of `size` on every control.
-- [ ] **G77 BarChart:** a bar with an estimated part, drawn apart from the measured one.
 
 G1 to G16 were reported 2026-12-22 and G17 to G41 and G47 2026-12-24 and G62 2026-12-25, by apps on 9.1.0. All are under Done.
 
@@ -90,6 +85,11 @@ G1 to G16 were reported 2026-12-22 and G17 to G41 and G47 2026-12-24 and G62 202
 - [x] **G70 Button and IconButton:** `--color-action-tonal-border` and `--action-tonal-border-width`, an edge for `tonal` (10.0.0)
 - [x] **G71 Form fields:** `data-field-label`, `data-field-choice` and `data-field-hint`, to set the type of every label and hint in CSS (10.0.0)
 - [x] **G72 BottomTabBar:** `--zabi-tabbar-active-icon-color`; documented: `--duration-base: 0s` on the bar stops the fade (10.0.0)
+- [x] **G73 ChipGroup:** `clearable`: a press on the chosen chip leaves none chosen (10.0.0)
+- [x] **G74 Button:** `flush`: the label of `text` and `ghost` in line with the column (10.0.0)
+- [x] **G75 ListItem:** `labelContent` and `descriptionContent` (10.0.0)
+- [x] **G76 `ZabiSizeProvider`:** one default size for the controls of an app (10.0.0)
+- [x] **G77 BarChart:** `estimated`, a striped part of a bar (10.0.0)
 - [x] **G78 Modal and the other overlays:** one that is open in the server's HTML loses focus, and what is typed after it, when it moves to `document.body`; documented, with `portal={false}` as the way out (10.0.0)
 
 ## Details
