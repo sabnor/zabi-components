@@ -442,6 +442,9 @@ give it a fallback: `var(--color-action-secondary-text, var(--color-headline))`.
 class `text-action-secondary-text`; use `text-headline`, or `text-(color:--color-action-secondary-text,var(--color-headline))`
 to follow the token. If your theme sets it already, look at your secondary buttons: nothing read it before.
 
+The library's CSS files declare the token as `initial`. A script of yours that reads colours from them, such as a contrast
+check, has to take `initial` as "not set" and use the fallback.
+
 ### Card: a control inside keeps its press
 
 In 9 a click on a button, a link or a field inside a Card with `onclick` ran the card too. Now it is the control's
@@ -619,6 +622,13 @@ npx -p zabi-components@10 zabi-codemod v10 src --check   # exits 0 when nothing 
 npm run check                      # svelte-check: any old name the codemod could not see
 npm test
 ```
+
+Two more, if your project has them:
+
+- **A formatter.** Run it on the files the codemod changed. `isOpen={open}` becomes `open={open}`, which Prettier writes
+  as `{open}`, so a lint step that checks the format fails until then.
+- **A theme file made by `zabi-theme`.** Make it again with 10.0 and commit it. The comment in it states another number of
+  colour pairs, and a theme made with 9.0 gets new focus tints, so a check that the file is current fails on the old one.
 
 ## After 10.0
 
