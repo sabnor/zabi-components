@@ -56,7 +56,8 @@
          * press or a key, so the chips are checkboxes, of which one at most
          * is ticked: the group is a `group`, every chip is a Tab stop, Space
          * ticks and clears it, the arrow keys do nothing, and the chosen chip
-         * has a checkmark. A form gets the one value under `name`, or
+         * has a checkmark. Enter does not tick a chip, as it presses a button:
+         * in a form it submits, as in any checkbox. A form gets the one value under `name`, or
          * nothing; before the scripts have arrived two can be ticked, so a
          * form that works without them checks on the server. `required` is
          * ignored: for a choice that has to be made, leave this off.
