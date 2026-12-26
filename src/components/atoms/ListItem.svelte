@@ -71,6 +71,23 @@
          */
         flush?: boolean;
         /**
+         * Drawn in place of the text of `item.label`, in its place and style,
+         * for markup of your own: a name in `<bdi translate="no">`, a
+         * `<mark>` around what a search found, an icon with a text for a
+         * screen reader. The text in it is part of the row's accessible name,
+         * as the label is; `item.label` is then not drawn. Use inline
+         * elements such as `span`. It is inside the link or button of a row
+         * that can be pressed, so no link and no control: those go in `actions`.
+         */
+        labelContent?: Snippet;
+        /**
+         * The same for `item.description`, drawn under the label, also when
+         * the item has no description: a part in bold, a `<time>`, a Badge.
+         * It is inside the link or button too. With `descriptionLive` a
+         * change in it is read out.
+         */
+        descriptionContent?: Snippet;
+        /**
          * Shown before the chevron when `showArrow` is true. It is drawn inside
          * the link or button of a row that can be pressed, so it is for text,
          * a badge or an icon. A control goes in `actions`.
@@ -99,6 +116,8 @@
         descriptionLive = false,
         showArrow = true,
         flush = false,
+        labelContent,
+        descriptionContent,
         trailing,
         actions,
         onclick,
@@ -291,13 +310,13 @@
         <span
             class="block text-sm text-headline {isHeld
                 ? 'opacity-50 forced-colors:opacity-100 forced-colors:text-[color:GrayText]! '
-                : ''}{isPressed ? 'font-semibold' : 'font-medium'}">{item.label}</span
+                : ''}{isPressed ? 'font-semibold' : 'font-medium'}">{#if labelContent}{@render labelContent()}{:else}{item.label}{/if}</span
         >
-        {#if item.description || descriptionLive}
+        {#if descriptionContent || item.description || descriptionLive}
             <span
                 class="mt-0.5 block text-sm text-description"
                 aria-live={descriptionLive ? "polite" : undefined}
-                >{item.description}</span
+                >{#if descriptionContent}{@render descriptionContent()}{:else}{item.description}{/if}</span
             >
         {/if}
     </span>

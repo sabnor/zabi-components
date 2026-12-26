@@ -48,7 +48,7 @@ export const StandaloneItemWithoutArrow: Story = {
     }
 };
 
-/** Icon, avatar, and text-only rows via `item` fields. */
+/** Icon, avatar, and text-only rows via `item` fields, and a row with `labelContent` and `descriptionContent`. */
 export const WithIconAvatarAndPlain = {
     render: () => ({
         Component: ListItemCompositionDemo

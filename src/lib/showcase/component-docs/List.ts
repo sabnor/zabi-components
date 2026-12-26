@@ -214,6 +214,24 @@ export const doc: ComponentDoc = makeDoc({
 <List items={items} flush aria-label="Account settings" />`,
         },
         {
+            title: "More than plain text in a row",
+            description:
+                "ListItem takes labelContent and descriptionContent, drawn in place of the item's label and description in the same style. Their text is part of the row's accessible name. They are inside the row's link or button, so use inline elements and put links and controls in actions.",
+            demoId: demoId("List", "content"),
+            code: `<ul class="list-group" role="list" aria-label="Messages">
+  <li>
+    <ListItem item={{ id: "mira", label: "Mira", href: "/messages/mira" }}>
+      {#snippet labelContent()}
+        <bdi translate="no">Mira</bdi> <span class="font-normal text-description">sent a photo</span>
+      {/snippet}
+      {#snippet descriptionContent()}
+        <strong class="font-semibold text-headline">New</strong> · <time datetime="2026-12-24T18:05">24 December</time>
+      {/snippet}
+    </ListItem>
+  </li>
+</ul>`,
+        },
+        {
             title: "A row that cannot be used now",
             description:
                 "unavailable on an item refuses a press, but the row keeps focus and its place in the Tab order, so the reason in its description can be read. The label is dimmed and the description is not. disabled takes the row out of the Tab order.",

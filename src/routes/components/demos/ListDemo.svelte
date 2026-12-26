@@ -217,6 +217,19 @@
         <List items={accountItems} flush aria-label="Account settings, flush" />
     </div>
 {:else if exampleIndex === 8}
+    <ul class="list-group" role="list" aria-label="Messages">
+      <li>
+        <ListItem item={{ id: "mira", label: "Mira", href: "#mira" }}>
+          {#snippet labelContent()}
+            <bdi translate="no">Mira</bdi> <span class="font-normal text-description">sent a photo</span>
+          {/snippet}
+          {#snippet descriptionContent()}
+            <strong class="font-semibold text-headline">New</strong> · <time datetime="2026-12-24T18:05">24 December</time>
+          {/snippet}
+        </ListItem>
+      </li>
+    </ul>
+{:else if exampleIndex === 9}
     <div class="w-full space-y-2" data-testid="list-demo-unavailable">
         <div class="list-group">
             <List items={payItems} aria-label="Ways to pay" onclick={(item) => (paysWith = item.label)} />

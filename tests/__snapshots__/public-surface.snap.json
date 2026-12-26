@@ -806,9 +806,11 @@
     ],
     "ListItem": [
       "actions",
+      "descriptionContent",
       "descriptionLive",
       "flush",
       "item",
+      "labelContent",
       "leadingShape",
       "onclick",
       "pressed",
