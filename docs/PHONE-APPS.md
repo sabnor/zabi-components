@@ -155,7 +155,7 @@ Nothing is needed for these beyond `viewport-fit=cover`. The table is from the c
 
 On a phone on its side, AppBar, TopNavbar, BottomSheet, Modal with `fullScreen` and Drawer also keep clear of the notch.
 
-**Do not make that room yourself as well.** Padding for the status bar on `body` or around an AppBar or a TopNavbar is then there twice.
+**Do not make that room yourself as well.** Padding for the status bar on `body` or around an AppBar or a TopNavbar is then there twice. In an AppShell, put the bar in `header`; with a Page, put it outside the Page.
 
 Start from AppShell with an AppBar as `header` and a BottomTabBar as `footer`. An iPhone has no Back button, and Capacitor does not turn on the swipe from the edge, so a page below a tab needs `backHref` on its AppBar. `createBackToClose` is for browsers and Android; on iOS it does no harm.
 
