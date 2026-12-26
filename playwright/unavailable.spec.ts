@@ -13,9 +13,30 @@ import { gotoHydrated } from "./helpers/hydration";
 const LAB = "/chaos-lab/unavailable";
 const count = (page: Page, id: "presses" | "submits" | "resets") => page.getByTestId(id);
 
-/** Pointer, Enter and Space, with focus on the control. */
+/**
+ * Pointer, Enter and Space, with focus on the control.
+ *
+ * Space on a link scrolls the page, as it does on any link, and the browser
+ * animates that. `force` (without it Playwright waits for the control to be
+ * enabled) also skips the wait for the control to lie still, so the next press
+ * landed on whatever had scrolled under the pointer: a button that may be
+ * pressed, or the site's own link home. So wait for the page to be at rest,
+ * and see that the press reached the control it was meant for.
+ */
 async function pressEveryWay(page: Page, control: Locator): Promise<void> {
+    await control.evaluate(async (el) => {
+        el.scrollIntoView({ block: "center", behavior: "instant" });
+        let [top, still] = [NaN, 0];
+        while (still < 10) {
+            await new Promise(requestAnimationFrame);
+            const now = el.getBoundingClientRect().top;
+            still = now === top ? still + 1 : 0;
+            top = now;
+        }
+        window.addEventListener("pointerdown", (event) => el.toggleAttribute("data-pressed-here", event.composedPath().includes(el)), { capture: true, once: true });
+    });
     await control.click({ force: true });
+    await expect(control, "The press reached the control").toHaveAttribute("data-pressed-here");
     await control.focus();
     await page.keyboard.press("Enter");
     await page.keyboard.press("Space");

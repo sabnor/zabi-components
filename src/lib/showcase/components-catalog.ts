@@ -4196,6 +4196,65 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 ],
             },
             {
+                name: "ZabiPlatformProvider",
+                category: "atoms",
+                description:
+                    "Hands the library an app's own functions for vibration, the clipboard and links to other sites, for an app packaged for a phone; renders no element.",
+                props: [
+                    {
+                        name: "haptic",
+                        type: "(detail: { moment: ZabiHapticMoment }) => void | Promise<void>",
+                        required: false,
+                        defaultValue: "—",
+                        description:
+                            "Vibrates for what the person has just done. moment is selection (another segment of a SegmentedControl), toggle (a Toggle), swipe-action (an action of a SwipeableListItem), pull-to-refresh (a PullToRefresh pulled far enough, once in a pull) or destructive-confirm (the confirm button of a ConfirmDialog with variant danger). A minor release may add a moment: do nothing for one you do not know. Not called for a change your own code makes, nor for a segment picked before the page hydrated. Without it nothing vibrates.",
+                    },
+                    {
+                        name: "copy",
+                        type: "(detail: { text: string }) => void | Promise<void>",
+                        required: false,
+                        defaultValue: "—",
+                        description:
+                            "Puts a text on the clipboard, for CopyButton and CodeBlock. Throw or reject when it could not: the button then says so. Without it, the browser's clipboard.",
+                    },
+                    {
+                        name: "openLink",
+                        type: "(detail: { url: string }) => void | Promise<void>",
+                        required: false,
+                        defaultValue: "—",
+                        description:
+                            "Opens a link to another site. It gets every such link on the page (http or https, another origin, with or without target _blank), also those the library did not draw. A handler of yours that calls preventDefault() keeps the link; stopPropagation() alone does not. The browser no longer opens the link, so handle a failure in the function: one that throws or rejects is only warned about, in development. A link with download, and mailto and tel, stay the browser's. Where a provider outside this one has it too, the outer one gets them, and of two side by side the first. Without it, the browser opens links.",
+                    },
+                    {
+                        name: "children",
+                        type: "Snippet",
+                        required: false,
+                        defaultValue: "—",
+                        description:
+                            "What the functions apply to. A dialog or sheet drawn in body follows the provider it was written under.",
+                    },
+                ],
+                variants: [],
+                examples: [
+                    {
+                        title: "Once, for the whole app",
+                        description:
+                            "Here the functions only write down what they were called with. In an app they call the native ones: see the guide Phone apps.",
+                        code: `<ZabiPlatformProvider
+  haptic={({ moment }) => (last = "Vibrate: " + moment)}
+  copy={({ text }) => { last = "Copy: " + text; }}
+  openLink={({ url }) => { last = "Open: " + url; }}
+>
+  <Toggle label="Reminders" />
+  <SegmentedControl label="View" options={views} bind:value={view} />
+  <CopyButton value="7F3K" copyLabel="Copy the code" showLabel />
+  <Button variant="secondary" href="https://svelte.dev">Svelte</Button>
+</ZabiPlatformProvider>
+<p>{last}</p>`,
+                    },
+                ],
+            },
+            {
                 name: "ZabiSizeProvider",
                 category: "atoms",
                 description:

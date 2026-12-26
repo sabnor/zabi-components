@@ -3,6 +3,7 @@
     import type { HTMLButtonAttributes } from "svelte/elements";
     import { generateId } from "../util/ssr-safe.js";
     import { cn } from "../util/cn.js";
+    import { playHaptic, zabiPlatform } from "../util/platform.js";
     import { TOUCH_HIT_AREA } from "../util/touch-target.js";
     import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError } from "../util/field.js";
     import FieldMessages from "./FieldMessages.svelte";
@@ -121,9 +122,12 @@
     // `switch` takes `aria-invalid`, as the checkbox role it comes from does.
     const invalid = $derived(status.variant === "error");
 
+    const platform = zabiPlatform();
+
     function handleClick(event: MouseEvent) {
         if (isDisabled) return;
         checked = !checked;
+        playHaptic(platform, "toggle");
 
         if (onclick) onclick(event);
         if (onchange) onchange({ checked });

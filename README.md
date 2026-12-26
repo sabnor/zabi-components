@@ -347,6 +347,10 @@ that bar's height through its bottom-offset custom property (see the Toaster
 page of the docs). Full heights use `dvh`, so the browser's own bars do not
 cut content off.
 
+To package the app for the App Store, see [Phone apps](https://github.com/sabnor/zabi-components/blob/main/docs/PHONE-APPS.md): a static build in Capacitor,
+`ZabiPlatformProvider` for vibration, the clipboard and links to other sites, and what to try on an iPhone.
+In the package it is `dist/docs/guides/phone-apps.md`.
+
 A `Tooltip` opens on a tap as well as on hover and focus, and stays until it is
 dismissed. Do not put information the user needs in one.
 

@@ -182,14 +182,20 @@
     /** Position among the open overlays; lifts a drawer opened later above the earlier ones. */
     let depth = $state(0);
 
-    /** `100%` is the overlay, which is the viewport: the cap for phones. */
     const sizeClasses = $derived(
         {
-            "sm": "w-[min(100%,20rem)]",
-            "md": "w-[min(100%,28rem)]",
-            "lg": "w-[min(100%,42rem)]",
-        }[size] ?? "w-[min(100%,28rem)]",
+            "sm": "[--drawer-size:20rem]",
+            "md": "[--drawer-size:28rem]",
+            "lg": "[--drawer-size:42rem]",
+        }[size] ?? "[--drawer-size:28rem]",
     );
+
+    /**
+     * `100%` is the overlay, which is the viewport: the cap for phones. On a
+     * phone on its side the panel is wider by the notch on its edge
+     * (`--drawer-near`), so what is inside keeps its width.
+     */
+    const WIDTH = "w-[min(100%,calc(var(--drawer-size)+var(--drawer-near)))]";
 
     /** The edge the panel is attached to. The rim comes from the material. */
     const sideClasses = $derived(
@@ -200,6 +206,29 @@
             "end": "end-0",
         }[side] ?? "right-0",
     );
+
+    /**
+     * The room for the notch on either side of the panel, `--drawer-left` and
+     * `--drawer-right`: all of it on the panel's edge, and on the other side
+     * only as much as the panel reaches into. The header, the scroller and the
+     * footer add it to their gutters. It is not padding of the panel, where a
+     * `ps-*` or `pe-*` in `class` would lose to a `pl-*` or `pr-*` of ours.
+     */
+    const AT_LEFT =
+        "[--drawer-near:env(safe-area-inset-left,0px)] [--drawer-left:var(--drawer-near)] [--drawer-right:clamp(0px,calc(var(--drawer-near)+var(--drawer-size)+env(safe-area-inset-right,0px)-100vw),env(safe-area-inset-right,0px))]";
+    const AT_RIGHT =
+        "[--drawer-near:env(safe-area-inset-right,0px)] [--drawer-right:var(--drawer-near)] [--drawer-left:clamp(0px,calc(var(--drawer-near)+var(--drawer-size)+env(safe-area-inset-left,0px)-100vw),env(safe-area-inset-left,0px))]";
+    const RTL_AT_LEFT =
+        "[&:dir(rtl)]:[--drawer-near:env(safe-area-inset-left,0px)] [&:dir(rtl)]:[--drawer-left:var(--drawer-near)] [&:dir(rtl)]:[--drawer-right:clamp(0px,calc(var(--drawer-near)+var(--drawer-size)+env(safe-area-inset-right,0px)-100vw),env(safe-area-inset-right,0px))]";
+    const RTL_AT_RIGHT =
+        "[&:dir(rtl)]:[--drawer-near:env(safe-area-inset-right,0px)] [&:dir(rtl)]:[--drawer-right:var(--drawer-near)] [&:dir(rtl)]:[--drawer-left:clamp(0px,calc(var(--drawer-near)+var(--drawer-size)+env(safe-area-inset-left,0px)-100vw),env(safe-area-inset-left,0px))]";
+    const insetClasses = $derived.by(() => {
+        if (side === "left") return AT_LEFT;
+        if (side === "start") return `${AT_LEFT} ${RTL_AT_RIGHT}`;
+        if (side === "end") return `${AT_RIGHT} ${RTL_AT_LEFT}`;
+        return AT_RIGHT;
+    });
+    const GUTTERS = "pl-[calc(24px+var(--drawer-left))] pr-[calc(24px+var(--drawer-right))]";
 
     const gate = createCloseGate();
 
@@ -359,12 +388,17 @@
                 // the panel: a backdrop-filter would make the panel the containing
                 // block of every fixed-position popover inside it.
                 "material-layer-thick absolute inset-y-0 flex cursor-default flex-col",
+                // Below the status bar. On the panel and not on the header, so
+                // a `pt-*` an app has put in `class` for it takes its place.
+                "pt-[env(safe-area-inset-top,0px)]",
                 // Above the home indicator: the last row, or the footer, ends
                 // where a finger can reach it. Over a keyboard that is under
                 // the keyboard.
                 "pb-[env(safe-area-inset-bottom,0px)] group-data-keyboard-open/overlay:pb-0",
+                WIDTH,
                 sizeClasses,
                 sideClasses,
+                insetClasses,
                 className,
             )}
             role="dialog"
@@ -380,7 +414,7 @@
             size (util/overlay-chrome.ts). -->
             <div
                 bind:this={headerElement}
-                class="flex items-start justify-between gap-4 px-6 pb-3 pt-6 {OVERLAY_CHROME}"
+                class="flex items-start justify-between gap-4 pb-3 pt-6 {GUTTERS} {OVERLAY_CHROME}"
             >
                 <div class="min-w-0 flex-1">
                     <h2
@@ -418,7 +452,8 @@
             <div
                 bind:this={scroller}
                 class={cn(
-                    "min-h-0 flex-1 overflow-y-auto px-[24px] pb-[24px] pt-[4px]",
+                    "min-h-0 flex-1 overflow-y-auto pb-[24px] pt-[4px]",
+                    GUTTERS,
                     // Inset: a ring outside the box would be cut off at
                     // the screen edge the drawer sits on.
                     scrollerNeedsFocus &&
@@ -434,7 +469,7 @@
             {#if footer}
                 <div
                     bind:this={footerElement}
-                    class="flex shrink-0 justify-end gap-[12px] border-t border-border-overlay px-[24px] py-[16px]"
+                    class="flex shrink-0 justify-end gap-[12px] border-t border-border-overlay py-[16px] {GUTTERS}"
                 >
                     {@render footer()}
                 </div>

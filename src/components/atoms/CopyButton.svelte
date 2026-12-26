@@ -1,6 +1,7 @@
 <script lang="ts">
     import type { HTMLButtonAttributes } from "svelte/elements";
     import type { ButtonVariant, SizeVariant } from "../types/variants.js";
+    import { zabiPlatform } from "../util/platform.js";
     import { DEFAULT_COPY_BUTTON_TEXTS, zabiStringsFor } from "../util/zabi-strings.js";
     import Check from "@lucide/svelte/icons/check";
     import Copy from "@lucide/svelte/icons/copy";
@@ -61,6 +62,9 @@
     const copiedLabel = $derived(copiedLabelGiven ?? provided()?.copiedLabel ?? DEFAULT_COPY_BUTTON_TEXTS.copiedLabel);
     const failedLabel = $derived(failedLabelGiven ?? provided()?.failedLabel ?? DEFAULT_COPY_BUTTON_TEXTS.failedLabel);
 
+    /** The app's own clipboard, from a `ZabiPlatformProvider` above this one, if there is one. */
+    const platform = zabiPlatform();
+
     let outcome = $state<"idle" | "copied" | "failed">("idle");
     const label = $derived(outcome === "copied" ? copiedLabel : outcome === "failed" ? failedLabel : copyLabel);
 
@@ -85,7 +89,7 @@
         let copied = true;
         try {
             // No `navigator.clipboard` without HTTPS: that throws here too.
-            await navigator.clipboard.writeText(value);
+            await (platform.copy ? platform.copy({ text: value }) : navigator.clipboard.writeText(value));
         } catch {
             copied = false;
         }
