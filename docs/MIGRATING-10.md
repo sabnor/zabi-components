@@ -477,10 +477,12 @@ A handler on the inner button that called `stopPropagation()` to keep the card f
 By hand, and only to look: no prop changed. 10.x promises no further change to how a component looks, so these
 are made in 10.0.
 
-- **A Drawer in a page with `viewport-fit=cover`**, and the phone menu of SidebarShell and SidebarNavigation, keep clear
-  of the status bar and the notch. Room you made for them inside the Drawer, or with your own CSS for its header, is
-  now there twice: take it away. A `pt-[env(safe-area-inset-top)]` in the Drawer's `class` can stay. Without
-  `viewport-fit=cover` nothing changes.
+- **A Drawer in a page with `viewport-fit=cover`**, also the one of SidebarShell and SidebarNavigation with
+  `mobile="drawer"`, keeps clear of the status bar and the notch. Room you made inside the Drawer, or with your own CSS
+  for its header, is now there twice: take it away. A `pt-[env(safe-area-inset-top)]` in the Drawer's `class` can stay.
+  For one as wide as the screen, write `[--drawer-size:100vw]` in place of `w-full`. Without `viewport-fit=cover`
+  nothing changes, with one exception: padding in its `class` from a step your theme named (`p-gutter`), or from CSS in a
+  layer, is lost at the top. Set `pt-*` as well.
 - **A ColorPicker without a `label`** has its swatch beside the field. It was 24px lower.
 - **A Modal with more content than fits.** As a dialog, the content now scrolls between the header and the footer,
   which stay where they are. In 9 the whole dialog scrolled, and the title, the close button and the footer went

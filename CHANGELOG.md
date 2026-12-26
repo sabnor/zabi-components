@@ -366,11 +366,17 @@ component looks, so they are made in 10.0.
   status bar (`viewport-fit=cover`), the title and the close button lay under it. The panel now has
   `env(safe-area-inset-top)` of padding, as a BottomSheet has. On a phone on its side the header, the content and the
   footer keep clear of the notch, and the panel is wider by that much where the screen has the room, so they are as
-  wide as they were. A Drawer with a width of its own in `class` keeps that width, so what is inside is narrower by the
-  notch. SidebarShell and SidebarNavigation open in a Drawer below 1024px, so this holds for them too. Where the insets
-  are 0, nothing changes. **If you made room yourself, take it away:** a `pt-[env(safe-area-inset-top)]` in the
-  Drawer's `class` replaces the new padding and does no harm, but room you made on something inside the Drawer, or
-  with your own CSS for its header, is now there twice.
+  wide as they were. SidebarShell and SidebarNavigation with `mobile="drawer"` open in a Drawer, so this holds for them
+  too. Where the insets are 0, nothing changes, but for padding of your own (below).
+  - **If you made room yourself, take it away.** Room you made on something inside the Drawer, or with your own CSS for
+    its header, is now there twice.
+  - **Padding in the Drawer's `class`:** a `pt-*`, `py-*` or `p-*` of Tailwind's own steps, or
+    `pt-[env(safe-area-inset-top)]`, replaces the new padding, as it is written. To have both, write
+    `pt-[calc(env(safe-area-inset-top,0px)+1rem)]`. Where the padding is a step your theme named (`p-gutter`) or comes
+    from CSS in a layer, set `pt-*` as well: the new padding wins over it at the top, on every screen.
+  - **A width in the Drawer's `class`** is kept, so what is inside is narrower by the notch on the edge it opens from.
+    The other edge is worked out from `size`: for a Drawer as wide as the screen, write `[--drawer-size:100vw]` and
+    not `w-full`, and what is inside clears the notch on both.
 - **ColorPicker without a `label`:** the swatch stands beside its field. It was 24px lower, as if there were a label.
 - **SegmentedControl `tone="text"`** underlines the chosen segment. The line was drawn as tall as the segment and
   covered its label.

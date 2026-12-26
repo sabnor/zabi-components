@@ -330,8 +330,8 @@ import type { Foo } from "../types/variants.js";
 
 Components that touch the edge of a phone screen keep clear of the notch and
 the home indicator by reading `env(safe-area-inset-*)`: `AppShell`, `AppBar`,
-`BottomTabBar`, `BottomSheet`, `StickyActionBar`, `FloatingActionButton`,
-`Toaster`, a `Modal` with `fullScreen`, and `Page`. A browser reports those
+`BottomTabBar`, `BottomSheet`, `Drawer`, `StickyActionBar`,
+`FloatingActionButton`, `Toaster`, a `Modal` with `fullScreen`, and `Page`. A browser reports those
 insets as zero until the page asks to be drawn under them, so add
 `viewport-fit=cover` to the viewport meta tag of the app:
 

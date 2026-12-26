@@ -10,7 +10,7 @@
     const size = $derived(asked("size") as ComponentProps<typeof Drawer>["size"]);
     /** Classes an app may give the panel. Written out, so Tailwind makes them. */
     const CLASSES = [
-        "pt-[env(safe-area-inset-top)]", "ps-4", "pe-6", "px-4", "pl-4", "pr-4", "p-4", "pt-4", "py-4", "sm:px-4", "w-[20rem]", "max-w-xs",
+        "pt-[env(safe-area-inset-top)]", "ps-4", "pe-6", "pl-4", "pr-4", "p-4", "w-[20rem]", "[--drawer-size:100vw]",
     ];
     const own = $derived(CLASSES.find((name) => name === asked("class")));
 

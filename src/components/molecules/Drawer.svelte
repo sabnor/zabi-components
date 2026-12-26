@@ -107,7 +107,12 @@
          * the opener, then to the nearest ancestor of it that can hold focus.
          */
         returnFocus?: ReturnFocusTarget;
-        /** Extra classes for the dialog panel. */
+        /**
+         * Extra classes for the dialog panel. A `pt-*` or `p-*` takes the
+         * place of the room for the status bar. For a drawer as wide as the
+         * screen, `[--drawer-size:100vw]` and not `w-full`, so that what is
+         * inside clears the notch on both edges.
+         */
         class?: string;
         children?: Snippet;
         /** Pinned to the bottom of the panel, below the scrolling content. */
