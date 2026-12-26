@@ -385,7 +385,12 @@ component looks, so they are made in 10.0.
   - **If you made room yourself:** a `pt-[env(safe-area-inset-top)]` in its `class` can stay. Room made above or around
     the bar, such as `padding-top` on `<body>`, is now there twice: take it away, or give the bar `class="pt-0"`. A
     `pl-[env(safe-area-inset-left)]` or `pr-[…]` in its `class` is there twice too: take it away.
+  - **In a component that makes the room itself** it is there twice too. In an AppShell, put the bar in `header` and not
+    first in the content. With Page, put it outside, or set `safeArea={false}`.
   - What you place under the bar by its height, 4rem, needs the inset added.
+- **AppBar and the content of an AppShell with a rail or sidebar,** on a phone on its side: the bar no longer has the
+  notch's room on the side of the rail, which has it. In a right-to-left page the content has it on the left and not on
+  the right, where the rail is.
 - **ColorPicker without a `label`:** the swatch stands beside its field. It was 24px lower, as if there were a label.
 - **SegmentedControl `tone="text"`** underlines the chosen segment. The line was drawn as tall as the segment and
   covered its label.

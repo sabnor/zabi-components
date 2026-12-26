@@ -1,6 +1,9 @@
 <script lang="ts">
     import { page } from "$app/state";
     import Button from "../../../components/atoms/Button.svelte";
+    import House from "@lucide/svelte/icons/house";
+    import AppBar from "../../../components/molecules/AppBar.svelte";
+    import AppNavigation from "../../../components/organisms/AppNavigation.svelte";
     import AppShell from "../../../components/organisms/AppShell.svelte";
     import AppShellHeaderPart from "../../../components/organisms/AppShellHeaderPart.svelte";
     import TopNavbar from "../../../components/organisms/TopNavbar.svelte";
@@ -8,7 +11,9 @@
     /**
      * A TopNavbar with a status bar and a notch around it, for
      * playwright/top-navbar-safe-area.spec.ts. `?in=header` puts it in the
-     * header of an AppShell and `?in=part` in a part of that header;
+     * header of an AppShell, `?in=part` in a part of that header, `?in=later`
+     * in its second part and `?in=rail` in the header beside a rail, with
+     * `?bar=app` an AppBar there; `?dir=rtl` turns the page round;
      * `?menu=inline` opens the menu under the bar; `?class` is one of the
      * app's own. The site header is hidden here (see +layout.svelte).
      */
@@ -16,6 +21,12 @@
     /** Written out, so Tailwind makes them. */
     const CLASSES = ["pt-[env(safe-area-inset-top)]", "pt-0", "ps-4"];
     const own = $derived(CLASSES.find((name) => name === asked("class")));
+    $effect(() => {
+        const dir = asked("dir");
+        if (!dir) return;
+        document.documentElement.dir = dir;
+        return () => document.documentElement.removeAttribute("dir");
+    });
     const items = Array.from({ length: 12 }, (_, index) => ({ label: `Link ${index + 1}`, href: `#${index + 1}` }));
 </script>
 
@@ -51,6 +62,32 @@
     <div class="fixed inset-0">
         <AppShell contentElement="div">
             {#snippet header()}<AppShellHeaderPart>{@render bar()}</AppShellHeaderPart>{/snippet}
+            {@render text()}
+        </AppShell>
+    </div>
+{:else if asked("in") === "later"}
+    <div class="fixed inset-0">
+        <AppShell contentElement="div">
+            {#snippet header()}
+                <AppShellHeaderPart><p class="p-4" data-lab-first>The first part</p></AppShellHeaderPart>
+                <AppShellHeaderPart>{@render bar()}</AppShellHeaderPart>
+            {/snippet}
+            {@render text()}
+        </AppShell>
+    </div>
+{:else if asked("in") === "rail"}
+    <div class="fixed inset-0">
+        <AppShell contentElement="div" navigationPlacement="rail">
+            {#snippet navigation()}
+                <AppNavigation items={[{ href: "/chaos-lab", label: "Home", icon: House }]} active="/chaos-lab" />
+            {/snippet}
+            {#snippet header()}
+                {#if asked("bar") === "app"}
+                    <AppBar title="Title" data-lab-appbar />
+                {:else}
+                    {@render bar()}
+                {/if}
+            {/snippet}
             {@render text()}
         </AppShell>
     </div>

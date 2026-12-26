@@ -407,9 +407,10 @@
             cn(!large && "material-bar", inFlow ? "relative" : "sticky top-0 z-sticky"),
             // Clear of the status bar and the notch, and of the corners in landscape. With a
             // large title the status-bar strip is the 56px row's, so it stays covered when stuck.
+            // Beside the rail or sidebar of an AppShell the shell sets that side to 0.
             large
-                ? "pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
-                : "pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]",
+                ? "pl-(--shell-content-pl,env(safe-area-inset-left)) pr-(--shell-content-pr,env(safe-area-inset-right))"
+                : "pt-[env(safe-area-inset-top)] pl-(--shell-content-pl,env(safe-area-inset-left)) pr-(--shell-content-pr,env(safe-area-inset-right))",
             !large && "transition-transform duration-(--duration-moderate) ease-out motion-reduce:transition-none",
             // The strip under the status bar stays, so content never shows through it.
             !large && collapsed && "-translate-y-[calc(100%-env(safe-area-inset-top,0px))]",

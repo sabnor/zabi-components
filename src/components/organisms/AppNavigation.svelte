@@ -407,6 +407,7 @@
         overflow: hidden;
     }
     :global([dir="rtl"]) .an-side {
+        width: calc(var(--an-width) + env(safe-area-inset-right, 0px));
         padding-inline: var(--an-pad-x) calc(env(safe-area-inset-right, 0px) + var(--an-pad-x));
     }
 

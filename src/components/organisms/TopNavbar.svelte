@@ -177,12 +177,13 @@
      */
     const INSET_TOP = "pt-(--topnavbar-inset-top,env(safe-area-inset-top,0px))";
     /**
-     * The gutters, and the notch on a phone on its side. Not padding of the
-     * bar, where a `ps-*` or `pe-*` in `class` would lose to a `pl-*` or
-     * `pr-*` of ours, on every screen.
+     * The notch on a phone on its side, in a box of its own: as padding of
+     * the bar, a `ps-*` or `pe-*` in `class` would lose to it, on every
+     * screen. Beside the rail or sidebar of an `AppShell`, which clears its
+     * own edge, the shell sets that side to 0.
      */
-    const GUTTERS =
-        "pl-[calc(--spacing(4)+env(safe-area-inset-left,0px))] pr-[calc(--spacing(4)+env(safe-area-inset-right,0px))] sm:pl-[calc(--spacing(6)+env(safe-area-inset-left,0px))] sm:pr-[calc(--spacing(6)+env(safe-area-inset-right,0px))] lg:pl-[calc(--spacing(8)+env(safe-area-inset-left,0px))] lg:pr-[calc(--spacing(8)+env(safe-area-inset-right,0px))]";
+    const INSET_SIDES =
+        "pl-(--shell-content-pl,env(safe-area-inset-left,0px)) pr-(--shell-content-pr,env(safe-area-inset-right,0px))";
 
     function toggleMenu() {
         isMenuOpen = !isMenuOpen;
@@ -467,7 +468,8 @@
         aria-label={ariaLabel}
         {...domProps}
     >
-        <div class="max-w-7xl mx-auto {GUTTERS}">
+        <div class={INSET_SIDES}>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
                 <!-- Beside the menu button the brand gives way and is cut short,
                 so the button stays on screen however long the name or large the
@@ -561,6 +563,7 @@
                     </div>
                 </div>
             {/if}
+        </div>
         </div>
     </nav>
 

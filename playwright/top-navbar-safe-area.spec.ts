@@ -13,10 +13,19 @@ const NONE = { top: 0, right: 0, bottom: 0, left: 0 };
 const UPRIGHT = { ...NONE, top: 59, bottom: 34 };
 const ON_ITS_SIDE = { top: 0, bottom: 21, left: 47, right: 59 };
 
-async function measure(page: Page, query: string, insets: typeof NONE) {
+async function visit(page: Page, query: string, insets: typeof NONE) {
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets });
     await gotoHydrated(page, `${LAB}?${query}`);
+}
+
+async function visitAppBar(page: Page, query: string, insets: typeof NONE) {
+    await visit(page, query, insets);
+    await expect(page.locator("[data-lab-appbar]")).toBeVisible();
+}
+
+async function measure(page: Page, query: string, insets: typeof NONE) {
+    await visit(page, query, insets);
     const bar = page.getByRole("navigation", { name: "Lab" });
     await expect(bar).toBeVisible();
     return bar.evaluate((el) => {
@@ -63,6 +72,42 @@ for (const where of ["", "in=header", "in=part"]) {
         expect([after.bar.left, after.bar.right]).toEqual([before.bar.left, before.bar.right]);
         expect(after.brand.left).toBe(before.brand.left + 47);
         expect(after.button.right).toBe(before.button.right - 59);
+    });
+}
+
+test("in a later part of the header, the room is above the first part alone", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const before = await measure(page, "in=later", NONE);
+    const after = await measure(page, "in=later", UPRIGHT);
+    expect(after.brand.top).toBe(before.brand.top + 59);
+    expect(after.bar.bottom - after.bar.top).toBe(before.bar.bottom - before.bar.top);
+});
+
+for (const dir of ["ltr", "rtl"] as const) {
+    test(`beside a rail, ${dir}: the rail clears its edge of the screen, and the bar and the content only the other`, async ({ page }) => {
+        await page.setViewportSize({ width: 1000, height: 390 });
+        const query = `in=rail&dir=${dir}`;
+        const before = await measure(page, query, NONE);
+        const after = await measure(page, query, ON_ITS_SIDE);
+        const [start, end] = dir === "ltr" ? (["left", "right"] as const) : (["right", "left"] as const);
+        expect(after.brand[start]).toBe(before.brand[start] + (dir === "ltr" ? 47 : -59));
+        expect(after.button[end]).toBe(before.button[end] + (dir === "ltr" ? -59 : 47));
+
+        const edges = async (insets: typeof NONE) => {
+            await visitAppBar(page, `${query}&bar=app`, insets);
+            return page.evaluate(() => {
+                const content = document.querySelector("[data-lab-text]")!.getBoundingClientRect();
+                const bar = document.querySelector("[data-lab-appbar]")!;
+                const { left, right } = bar.getBoundingClientRect();
+                const { paddingLeft, paddingRight } = getComputedStyle(bar);
+                return { content: [content.left, content.right], bar: [left + parseFloat(paddingLeft), right - parseFloat(paddingRight)] };
+            });
+        };
+        const plain = await edges(NONE);
+        const inset = await edges(ON_ITS_SIDE);
+        expect(plain.bar).toEqual(plain.content);
+        expect(inset.bar).toEqual(inset.content);
+        expect(inset.bar).toEqual([plain.bar[0] + 47, plain.bar[1] - 59]);
     });
 }
 

@@ -486,7 +486,9 @@ are made in 10.0.
 - **A TopNavbar in a page with `viewport-fit=cover`** keeps clear of the status bar and the notch. A
   `pt-[env(safe-area-inset-top)]` in its `class` can stay. Room made above or around the bar (`padding-top` on `<body>`,
   say) is now there twice: take it away, or give the bar `class="pt-0"`. Take away a `pl-[env(safe-area-inset-left)]` or
-  `pr-[env(safe-area-inset-right)]` in its `class` too. The exception for padding named by your theme is as for a Drawer.
+  `pr-[env(safe-area-inset-right)]` in its `class` too. In an AppShell, put it in `header` and not first in the content;
+  with Page, put it outside or set `safeArea={false}`. What you place under it by its height, 4rem, needs the inset
+  added. The exception for padding named by your theme is as for a Drawer.
 - **A ColorPicker without a `label`** has its swatch beside the field. It was 24px lower.
 - **A Modal with more content than fits.** As a dialog, the content now scrolls between the header and the footer,
   which stay where they are. In 9 the whole dialog scrolled, and the title, the close button and the footer went
