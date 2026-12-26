@@ -39,10 +39,13 @@
         /**
          * Opens a link to another site. It gets every such link on the page
          * (`http:` or `https:`, another origin, with or without
-         * `target="_blank"`), also those the library did not draw, unless a
-         * handler of yours prevented the press. Where a provider outside this
-         * one has it too, the outer one gets them. Without it, the browser
-         * opens links.
+         * `target="_blank"`), also those the library did not draw. A handler
+         * of yours that calls `preventDefault()` keeps the link;
+         * `stopPropagation()` alone does not. The browser no longer opens the
+         * link, so handle a failure in the function; one that throws or
+         * rejects is only warned about, in development. Where a provider
+         * outside this one has it too, the outer one gets them, and of two
+         * side by side the first. Without it, the browser opens links.
          */
         openLink?: ZabiPlatform["openLink"];
         children?: Snippet;
@@ -67,7 +70,7 @@
     // The page has one set of links, so one provider listens.
     const listens = $derived(!!openLink && !outer.openLink);
     $effect(() => {
-        if (listens) return takeOutsideLinks((url) => void openLink?.({ url }));
+        if (listens) return takeOutsideLinks((url) => openLink?.({ url }));
     });
 </script>
 

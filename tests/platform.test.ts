@@ -173,7 +173,78 @@ describe("openLink", () => {
         expect(link("refused").hasAttribute("target")).toBe(false);
     });
 
-    it("leaves a link as it was when its press is stopped on the way, and nothing listens once it is gone", async () => {
+    it("gets a press that a handler stopped on its way up, unless a handler prevented it, before or after", async () => {
+        const openLink = vi.fn();
+        render(PlatformHarness, { platform: { openLink } });
+        const stop = (id: string, handler: (event: Event) => void) => link(id).addEventListener("click", handler);
+        stop("plain", (event) => event.stopPropagation());
+        stop("outside", (event) => event.stopImmediatePropagation());
+        for (const id of ["plain", "outside"]) expect(await browserOpens(link(id)), id).toBe(false);
+        await waitFor(() => expect(openLink.mock.calls.map(([detail]) => detail.url)).toEqual(["https://outside.example/plain", "https://outside.example/page?a=1#b"]));
+        for (const id of ["plain", "outside"]) expect(link(id).hasAttribute("target"), id).toBe(false);
+
+        openLink.mockClear();
+        const seen: boolean[] = [];
+        stop("outside-blank", (event) => event.stopPropagation());
+        stop("outside-blank", (event) => { seen.push(event.defaultPrevented); event.preventDefault(); seen.push(event.defaultPrevented); });
+        expect(await browserOpens(link("outside-blank"))).toBe(false);
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        expect(openLink).not.toHaveBeenCalled();
+        // To the app's handlers the event is what it is without the provider.
+        expect(seen).toEqual([false, true]);
+        expect(link("outside-blank").target).toBe("_blank");
+    });
+
+    it.each([
+        ["throws", () => { throw new Error("no browser"); }],
+        ["rejects", () => Promise.reject(new Error("no browser"))],
+    ])("one that %s is warned about in development, and the next press still reaches it", async (_, fail) => {
+        vi.spyOn(console, "warn").mockImplementation(() => {});
+        const openLink = vi.fn(fail);
+        render(PlatformHarness, { platform: { openLink } });
+        for (const times of [1, 2]) {
+            expect(await browserOpens(link("outside"))).toBe(false);
+            await waitFor(() => expect(console.warn).toHaveBeenCalledTimes(times));
+        }
+        expect(vi.mocked(console.warn).mock.calls[0][0]).toContain("`openLink`");
+        expect(openLink).toHaveBeenCalledTimes(2);
+    });
+
+    it("gets links in an open shadow root and links in an SVG", async () => {
+        const openLink = vi.fn();
+        render(PlatformHarness, { platform: { openLink } });
+        const host = document.body.appendChild(document.createElement("div"));
+        const root = host.attachShadow({ mode: "open" });
+        root.innerHTML = '<a href="https://outside.example/shadow"><b>Shadow</b></a>';
+        const drawing = document.body.appendChild(document.createElement("div"));
+        drawing.innerHTML = '<svg><a href="https://outside.example/svg"><text>SVG</text></a><a xlink:href="https://outside.example/old"><text>Old</text></a><a href="#here"><text>Here</text></a></svg>';
+        expect(await browserOpens(root.querySelector("b")!)).toBe(false);
+        const [svg, old, here] = drawing.querySelectorAll("text");
+        expect(await browserOpens(svg)).toBe(false);
+        expect(await browserOpens(old)).toBe(false);
+        expect(await browserOpens(here)).toBe(true);
+        expect(openLink.mock.calls.map(([detail]) => detail.url)).toEqual(["https://outside.example/shadow", "https://outside.example/svg", "https://outside.example/old"]);
+        expect(drawing.querySelector("a")!.hasAttribute("target")).toBe(false);
+        host.remove();
+        drawing.remove();
+    });
+
+    it("with two providers side by side, the first gets the links, then the other, and the link stays as it was", async () => {
+        const [first, second] = [vi.fn(), vi.fn()];
+        const one = render(PlatformHarness, { platform: { openLink: first } });
+        const two = render(PlatformHarness, { platform: { openLink: second } });
+        const link = two.getAllByTestId("outside")[1];
+        await browserOpens(link);
+        expect([first.mock.calls.length, second.mock.calls.length]).toEqual([1, 0]);
+        expect(link.hasAttribute("target")).toBe(false);
+        one.unmount();
+        const left = two.getByTestId("outside");
+        expect(await browserOpens(left)).toBe(false);
+        expect([first.mock.calls.length, second.mock.calls.length]).toEqual([1, 1]);
+        expect(left.hasAttribute("target")).toBe(false);
+    });
+
+    it("leaves a link as it was when its press is stopped and prevented, and nothing listens once it is gone", async () => {
         const openLink = vi.fn();
         const { unmount } = render(PlatformHarness, { platform: { openLink } });
         link("plain").addEventListener("click", (event) => { event.stopPropagation(); event.preventDefault(); });

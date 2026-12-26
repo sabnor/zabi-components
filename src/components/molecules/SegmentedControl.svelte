@@ -226,11 +226,14 @@
 
     const platform = zabiPlatform();
 
+    /** A radio is reporting a change. Not so while the page hydrates and takes over what was picked before: see `chosen`. */
+    let changing = false;
+
     /** A press on the selected segment is not a change: a single selection never clears. */
-    function select(next: string) {
+    function select(next: string, byPress: boolean) {
         if (disabled || next === value) return;
         value = next;
-        playHaptic(platform, "selection");
+        if (byPress) playHaptic(platform, "selection");
         onchange?.(next);
     }
 
@@ -238,12 +241,16 @@
      * The radios are bound, so a segment picked before the page hydrated is
      * kept: Svelte's binding hands it over here instead of overwriting it
      * (see util/hydration.ts), and it goes through `select` like any other
-     * choice, `onchange` included. A form reset empties the selection, as it
+     * choice, `onchange` included, but without a vibration: the press is long
+     * over. A form reset empties the selection, as it
      * empties a bound native input.
      */
     const chosen = groupBinding<string>(
         () => value,
-        (next) => select(next),
+        (next) => {
+            select(next, changing);
+            changing = false;
+        },
         () => {
             if (!disabled) value = resetValueOf<string>(Object.values(inputs));
         },
@@ -260,7 +267,7 @@
         );
         if (next === -1) return;
         event.preventDefault();
-        select(enabled[next].value);
+        select(enabled[next].value, true);
         inputs[enabled[next].value]?.focus();
     }
 </script>
@@ -317,6 +324,7 @@ one changes nothing, and the value goes with a form. -->
                 disabled={optionDisabled}
                 required={nativeRequired ?? option.attrs?.required}
                 tabindex={option.value === tabStop ? 0 : -1}
+                onchangecapture={() => (changing = true)}
                 onkeydown={(event) => handleKeydown(event, option.value)}
             />
             <span class="segment-face text-sm font-medium">

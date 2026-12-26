@@ -5,13 +5,27 @@
 
     let plans = $state<Plan[]>([]);
     let chosen = $state("");
-    let busy = $state<"load" | "buy" | "restore" | null>("load");
+    /** Loading the prices is apart from the two requests: "Restore purchases" can be pressed while they load. */
+    let prices = $state<"loading" | "ready" | "failed">("loading");
+    let busy = $state<"buy" | "restore" | null>(null);
     let answer = $state<{ variant: "success" | "info" | "error"; message: string }>();
 
     const plan = $derived(plans.find((candidate) => candidate.id === chosen));
 
-    /** One request to the App Store at a time, and an answer for each way it can end. */
-    async function ask(what: "load" | "buy" | "restore", request: () => Promise<typeof answer>) {
+    async function load() {
+        prices = "loading";
+        try {
+            plans = await loadPlans();
+            chosen = plans[0]?.id ?? "";
+            prices = plans.length ? "ready" : "failed";
+        } catch {
+            prices = "failed";
+        }
+    }
+
+    /** Buying or restoring, one at a time, and an answer for each way it can end. */
+    async function ask(what: "buy" | "restore", request: () => Promise<typeof answer>) {
+        if (busy) return;
         busy = what;
         answer = undefined;
         try {
@@ -23,16 +37,16 @@
         }
     }
 
-    const load = () =>
-        ask("load", async () => {
-            plans = await loadPlans();
-            chosen = plans[0]?.id ?? "";
-            return undefined;
-        });
     const subscribe = () =>
         ask("buy", async () => {
-            const result = await buy(chosen);
-            return result === "bought" ? { variant: "success", message: "You have Notes Plus. Thank you!" } : undefined;
+            switch (await buy(chosen)) {
+                case "bought":
+                    return { variant: "success", message: "You have Notes Plus. Thank you!" };
+                case "pending":
+                    return { variant: "info", message: "The purchase is waiting for approval. You get Notes Plus when it is approved, and pay nothing until then." };
+                case "cancelled":
+                    return undefined;
+            }
         });
     const restorePurchases = () =>
         ask("restore", async () =>
@@ -49,9 +63,10 @@
     <p class="text-body">Notes Plus keeps your notes in step on every device and lets you share a list with others.</p>
 </div>
 
-{#if busy === "load"}
+{#if prices === "loading"}
     <Skeleton class="h-32" />
-{:else if plans.length === 0}
+{:else if prices === "failed"}
+    <Alert variant="error" message="The prices could not be loaded." />
     <Button variant="outline" onclick={load}>Load the prices again</Button>
 {:else}
     <RadioGroup
@@ -65,7 +80,7 @@
     <Alert variant={answer.variant} message={answer.message} />
 {/if}
 
-{#if plan}
+{#if prices === "ready" && plan}
     <div class="flex flex-col gap-3">
         <Button size="lg" loading={busy === "buy"} disabled={busy === "restore"} onclick={subscribe}>
             Subscribe for {plan.price} a {plan.period}

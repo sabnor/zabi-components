@@ -53,7 +53,9 @@ For apps packaged for a phone. Nothing changes for an app that does not use the 
 
 - **`ZabiPlatformProvider`** hands the library an app's own functions, each optional: `haptic({ moment })` for a
   vibration, `copy({ text })` for CopyButton and CodeBlock, and `openLink({ url })` for a press of any link to another
-  site. What is left out stays the browser's, and nothing vibrates without `haptic`. The library depends on no wrapper.
+  site. A handler that calls `preventDefault()` keeps the link; `stopPropagation()` alone does not. The browser no
+  longer opens a link that goes to `openLink`, so handle a failure in the function: one that throws or rejects is only
+  warned about, in development. What is left out stays the browser's, and nothing vibrates without `haptic`. The library depends on no wrapper.
   `haptic` is called for five things a person does: another segment of a SegmentedControl (`selection`), a Toggle
   (`toggle`), an action of a SwipeableListItem (`swipe-action`), a PullToRefresh pulled far enough (`pull-to-refresh`)
   and the confirm button of a ConfirmDialog with `variant="danger"` (`destructive-confirm`). A minor release may add

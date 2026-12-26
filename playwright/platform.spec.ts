@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { gotoHydrated } from "./helpers/hydration";
+import { gotoHydrated, holdScripts, waitForHydration } from "./helpers/hydration";
 import { touchDrag } from "./helpers/touch";
 
 /**
@@ -66,6 +66,35 @@ test("a link to another site goes to the app, and SvelteKit still asks beforeNav
     await page.getByTestId("inside").tap();
     await expect(page.getByRole("heading", { name: "Next page" })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("data-lab-asked", "1");
+});
+
+test("a press that a handler stops still goes to the app, and opens no window", async ({ page }) => {
+    await gotoHydrated(page, LAB);
+    const calls = page.getByTestId("calls").getByRole("listitem");
+    for (const id of ["outside", "outside-blank"]) {
+        await page.getByTestId(id).evaluate((link) => link.addEventListener("click", (event) => event.stopPropagation()));
+        await page.getByTestId(id).tap();
+    }
+    await expect(calls).toHaveText(["open https://outside.example/page?a=1#b", "open https://outside.example/new"]);
+    expect(page.url()).toContain(LAB);
+    expect(page.context().pages()).toHaveLength(1);
+    await expect(page.getByTestId("outside")).not.toHaveAttribute("target");
+    await page.getByTestId("inside").tap();
+    await expect(page.locator("html")).toHaveAttribute("data-lab-asked", "1");
+});
+
+test("a segment picked before the page hydrated is kept, and nothing vibrates while the page loads", async ({ page }) => {
+    const release = await holdScripts(page);
+    await page.goto(LAB, { waitUntil: "commit" });
+    await page.getByText("Map", { exact: true }).click();
+    await expect(page.getByRole("radio", { name: "Map" })).toBeChecked();
+    await release();
+    await waitForHydration(page);
+    await expect(page.getByRole("radio", { name: "Map" })).toBeChecked();
+    const calls = page.getByTestId("calls").getByRole("listitem");
+    await page.getByText("List", { exact: true }).click();
+    // Only the press after it.
+    await expect(calls).toHaveText(["haptic selection"]);
 });
 
 test("without a provider the browser copies and opens the link itself", async ({ page }) => {

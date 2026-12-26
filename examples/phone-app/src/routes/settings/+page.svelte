@@ -1,7 +1,7 @@
 <script lang="ts">
     import { Button, CopyButton, List, SegmentedControl, Toggle } from "zabi-components";
     import { goto } from "$app/navigation";
-    import { account } from "#lib/account.ts";
+    import { session } from "#lib/account.svelte.ts";
 
     let reminders = $state(false);
     let theme = $state("auto");
@@ -37,6 +37,10 @@
 
 <section class="flex flex-col gap-2">
     <h2 class="text-base font-semibold text-headline">Account</h2>
-    <p class="text-sm text-description">Signed in as {account.email}</p>
-    <Button variant="outline" onclick={() => goto("/settings/delete-account")}>Delete account</Button>
+    {#if session.account}
+        <p class="text-sm text-description">Signed in as {session.account.email}</p>
+        <Button variant="outline" onclick={() => goto("/settings/delete-account")}>Delete account</Button>
+    {:else}
+        <p class="text-sm text-description">You are not signed in</p>
+    {/if}
 </section>

@@ -196,7 +196,8 @@ export const native: ZabiPlatform = Capacitor.isNativePlatform()
           openLink: async ({ url }) => {
               // The App Store's own pages, such as the subscriptions, belong to the system. Capacitor hands it a new window.
               if (new URL(url).hostname === "apps.apple.com") window.open(url, "_blank");
-              else await Browser.open({ url });
+              // The browser no longer opens the link, so a failure needs another way out.
+              else await Browser.open({ url }).catch(() => window.open(url, "_blank"));
           },
       }
     : {};
@@ -204,8 +205,12 @@ export const native: ZabiPlatform = Capacitor.isNativePlatform()
 /** Opens the share sheet. `url` is an address on your website: the app's own, `capacitor://localhost`, opens nowhere else. */
 export async function share(content: { title: string; text?: string; url?: string }): Promise<void> {
     if (!(await Share.canShare()).value) return;
-    // Closing the sheet without sharing rejects too, and is not an error.
-    await Share.share(content).catch(() => {});
+    try {
+        await Share.share(content);
+    } catch (error) {
+        // Closing the sheet without sharing rejects with this, and is not an error. The rest is for the caller to say.
+        if (!(error instanceof Error && error.message === "Share canceled")) throw error;
+    }
 }
 ```
 
@@ -216,9 +221,9 @@ export async function share(content: { title: string; text?: string; url?: strin
 </ZabiPlatformProvider>
 ```
 
-- **`haptic({ moment })`** is called when the person does one of five things: `selection` (another segment of a SegmentedControl), `toggle` (a Toggle), `swipe-action` (an action of a SwipeableListItem), `pull-to-refresh` (pulled far enough, once in a pull) and `destructive-confirm` (the confirm button of a ConfirmDialog with `variant="danger"`). Not for a change your code makes. Without the function nothing vibrates. A minor release may add a moment.
+- **`haptic({ moment })`** is called when the person does one of five things: `selection` (another segment of a SegmentedControl), `toggle` (a Toggle), `swipe-action` (an action of a SwipeableListItem), `pull-to-refresh` (pulled far enough, once in a pull) and `destructive-confirm` (the confirm button of a ConfirmDialog with `variant="danger"`). Not for a change your code makes, nor for a segment picked before the page had loaded. Without the function nothing vibrates. A minor release may add a moment.
 - **`copy({ text })`** is used by CopyButton and CodeBlock. Throw or reject when it failed, and the button says so.
-- **`openLink({ url })`** gets every press of a link to another site (`http:` or `https:`, another origin), with or without `target="_blank"`, also in your own markup. A handler of yours that calls `preventDefault()` keeps the link. Links with `download`, `mailto:` and `tel:` are left alone.
+- **`openLink({ url })`** gets every press of a link to another site (`http:` or `https:`, another origin), with or without `target="_blank"`, also in your own markup. A handler of yours that calls `preventDefault()` keeps the link; one that only calls `stopPropagation()` does not. The browser no longer opens the link, so when your function fails nothing opens: handle that in the function, as `native.ts` above does. One that throws or rejects is only warned about, in development. Links in an SVG and in an open shadow root count too; an `<iframe>` keeps its own. Links with `download`, `mailto:` and `tel:` are left alone.
 
 There is no function for sharing, because no component shares: call your own from a Button or an action, as `share` above.
 
@@ -257,7 +262,10 @@ A page of its own, with a ConfirmDialog, does it. The dialog shows that it works
 <script lang="ts">
     import { Alert, Button, ConfirmDialog, pushToast } from "zabi-components";
     import { goto } from "$app/navigation";
-    import { account, deleteAccount } from "#lib/account.ts";
+    import { deleteAccount, forgetAccount, session } from "#lib/account.svelte.ts";
+
+    // As it was when the page opened: it is cleared before the page has gone.
+    const account = session.account;
 
     let asking = $state(false);
     let failed = $state(false);
@@ -266,13 +274,15 @@ A page of its own, with a ConfirmDialog, does it. The dialog shows that it works
         failed = false;
         // A rejection keeps the dialog open and goes to `onerror`.
         await deleteAccount();
+        // Before leaving, so the next page draws nothing of the account.
+        forgetAccount();
         await goto("/", { replace: true });
         pushToast({ type: "success", message: "Your account has been deleted" });
     }
 </script>
 
 <div class="flex flex-col gap-3 text-body">
-    <p>This deletes the account {account.email} and everything in it:</p>
+    <p>This deletes the account {account?.email} and everything in it:</p>
     <ul class="list-disc space-y-1 ps-5">
         <li>your notes, on every device</li>
         <li>notes you have shared with others</li>
@@ -281,7 +291,7 @@ A page of its own, with a ConfirmDialog, does it. The dialog shows that it works
     <p>The account is deleted at once, and you cannot get it back. We keep receipts for seven years, because the law says so.</p>
 </div>
 
-{#if account.hasSubscription}
+{#if account?.hasSubscription}
     <Alert
         variant="warning"
         title="Your subscription goes on"
@@ -305,9 +315,50 @@ A page of its own, with a ConfirmDialog, does it. The dialog shows that it works
     onerror={() => (failed = true)}
 >
     {#if failed}
-        <Alert variant="error" message="The account was not deleted. Check the connection and try again." />
+        <Alert variant="error" message="We could not confirm that your account was deleted. Check the connection and try again: it is safe to ask twice." />
     {/if}
 </ConfirmDialog>
+```
+
+The deleting is your server's, and three things there decide whether it is safe:
+
+- **Whose account.** The one of the session the server has verified, never an id or an address in the request. No key that can delete accounts is in the app: anyone can read what is in it.
+- **Asking twice.** A request that fails in the app may have worked on the server. So the page says that it could not be confirmed, not that nothing was deleted, and the request has to be safe to repeat.
+- **What stays on the phone.** Clear the session and all the app has kept before you leave the page, and only once the server has answered.
+
+`src/lib/account.svelte.ts`
+
+```ts
+import { notes } from "#lib/notes.svelte.ts";
+
+/** Who is signed in; `null` is nobody. */
+export const session = $state<{ account: { email: string; hasSubscription: boolean } | null }>({
+    account: { email: "sam@example.com", hasSubscription: true },
+});
+
+/**
+ * Stands in for the request to your server, which does the deleting:
+ *
+ * - It deletes the account of the session it has verified, never one named in
+ *   the request. The key that may delete accounts stays on the server: whatever
+ *   is in the app can be read by anyone who has it.
+ * - It can be asked twice. When the first answer was lost, the account may be
+ *   gone already: for a session it once gave out itself, answer that it is done.
+ * - With Sign in with Apple it also revokes the person's token.
+ *
+ * Reject for anything but a clear answer that the account is deleted.
+ */
+export async function deleteAccount(): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve, 800));
+}
+
+/** Takes the person out of this phone: the session, and all the app has kept. Add what yours keeps, such as a database or files. */
+export function forgetAccount(): void {
+    session.account = null;
+    notes.list = [];
+    localStorage.clear();
+    sessionStorage.clear();
+}
 ```
 
 ## A purchase screen
@@ -318,6 +369,10 @@ Something digital that is used in the app is normally sold through Apple's in-ap
 - the name, the length and what is included, and the full price that is billed as the most prominent price;
 - for a free trial, how long it is and what it costs afterwards;
 - links to your terms and your privacy policy, in the app and in the App Store.
+
+**Your server gives access, not the app.** The app sends it the transaction Apple signed; the server verifies it with Apple and saves what the account may use. What the app is told only changes what the screen says. Someone can change the app on their own phone, so a check there protects nothing.
+
+A purchase can also end as **pending**: with Ask to Buy a parent has to approve it first. Say so, give no access yet, and listen for the transaction from the start of the app, since the approval can come days later.
 
 Take the price as the App Store writes it, never typed by hand. "Restore purchases" stays when the prices fail to load, and says so when there was nothing to restore.
 
@@ -331,13 +386,27 @@ Take the price as the App Store writes it, never typed by hand. "Restore purchas
 
     let plans = $state<Plan[]>([]);
     let chosen = $state("");
-    let busy = $state<"load" | "buy" | "restore" | null>("load");
+    /** Loading the prices is apart from the two requests: "Restore purchases" can be pressed while they load. */
+    let prices = $state<"loading" | "ready" | "failed">("loading");
+    let busy = $state<"buy" | "restore" | null>(null);
     let answer = $state<{ variant: "success" | "info" | "error"; message: string }>();
 
     const plan = $derived(plans.find((candidate) => candidate.id === chosen));
 
-    /** One request to the App Store at a time, and an answer for each way it can end. */
-    async function ask(what: "load" | "buy" | "restore", request: () => Promise<typeof answer>) {
+    async function load() {
+        prices = "loading";
+        try {
+            plans = await loadPlans();
+            chosen = plans[0]?.id ?? "";
+            prices = plans.length ? "ready" : "failed";
+        } catch {
+            prices = "failed";
+        }
+    }
+
+    /** Buying or restoring, one at a time, and an answer for each way it can end. */
+    async function ask(what: "buy" | "restore", request: () => Promise<typeof answer>) {
+        if (busy) return;
         busy = what;
         answer = undefined;
         try {
@@ -349,16 +418,16 @@ Take the price as the App Store writes it, never typed by hand. "Restore purchas
         }
     }
 
-    const load = () =>
-        ask("load", async () => {
-            plans = await loadPlans();
-            chosen = plans[0]?.id ?? "";
-            return undefined;
-        });
     const subscribe = () =>
         ask("buy", async () => {
-            const result = await buy(chosen);
-            return result === "bought" ? { variant: "success", message: "You have Notes Plus. Thank you!" } : undefined;
+            switch (await buy(chosen)) {
+                case "bought":
+                    return { variant: "success", message: "You have Notes Plus. Thank you!" };
+                case "pending":
+                    return { variant: "info", message: "The purchase is waiting for approval. You get Notes Plus when it is approved, and pay nothing until then." };
+                case "cancelled":
+                    return undefined;
+            }
         });
     const restorePurchases = () =>
         ask("restore", async () =>
@@ -375,9 +444,10 @@ Take the price as the App Store writes it, never typed by hand. "Restore purchas
     <p class="text-body">Notes Plus keeps your notes in step on every device and lets you share a list with others.</p>
 </div>
 
-{#if busy === "load"}
+{#if prices === "loading"}
     <Skeleton class="h-32" />
-{:else if plans.length === 0}
+{:else if prices === "failed"}
+    <Alert variant="error" message="The prices could not be loaded." />
     <Button variant="outline" onclick={load}>Load the prices again</Button>
 {:else}
     <RadioGroup
@@ -391,7 +461,7 @@ Take the price as the App Store writes it, never typed by hand. "Restore purchas
     <Alert variant={answer.variant} message={answer.message} />
 {/if}
 
-{#if plan}
+{#if prices === "ready" && plan}
     <div class="flex flex-col gap-3">
         <Button size="lg" loading={busy === "buy"} disabled={busy === "restore"} onclick={subscribe}>
             Subscribe for {plan.price} a {plan.period}
@@ -411,7 +481,54 @@ Take the price as the App Store writes it, never typed by hand. "Restore purchas
 </p>
 ```
 
-`src/lib/purchases.ts` in the example stands in for a purchase plugin: it buys nothing.
+`src/lib/purchases.ts`
+
+```ts
+/**
+ * Stands in for the purchase plugin of your choice and for your server.
+ * Nothing here buys anything: replace the three functions, and keep their
+ * shape or change the page.
+ *
+ * What the app is told only changes what the screen says. The server gives
+ * access: the app sends it the transaction Apple signed, the server checks the
+ * signature and asks Apple whether it still holds, and saves what the account
+ * may use. Each request for something paid is checked there, not in the app.
+ */
+export interface Plan {
+    id: string;
+    name: string;
+    /** As the App Store formats it, in the person's currency. Never written by hand. */
+    price: string;
+    period: string;
+}
+
+export async function loadPlans(): Promise<Plan[]> {
+    return [
+        { id: "plus.yearly", name: "Yearly", price: "€24.99", period: "year" },
+        { id: "plus.monthly", name: "Monthly", price: "€2.99", period: "month" },
+    ];
+}
+
+/**
+ * - `bought`: your server has verified the transaction and given access.
+ * - `pending`: someone else has to approve it, as a parent does with Ask to
+ *   Buy, or the bank does. Nothing is bought yet. The answer comes later, also
+ *   when the app has been closed: listen for transactions from its start.
+ * - `cancelled`: the person closed Apple's sheet, which is not an error.
+ */
+export async function buy(_planId: string): Promise<"bought" | "pending" | "cancelled"> {
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    return "cancelled";
+}
+
+/** Whether there was something to restore, and your server has verified it. */
+export async function restore(): Promise<boolean> {
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    return false;
+}
+```
+
+These functions stand in for a purchase plugin and a server: they buy nothing.
 
 ## What to try on an iPhone
 

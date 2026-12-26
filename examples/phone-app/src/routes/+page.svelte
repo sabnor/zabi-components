@@ -1,12 +1,15 @@
 <script lang="ts">
     import Share2 from "@lucide/svelte/icons/share-2";
     import Trash2 from "@lucide/svelte/icons/trash-2";
-    import { ConfirmDialog, EmptyState, PullToRefresh, SwipeableListItem } from "zabi-components";
+    import { ConfirmDialog, EmptyState, PullToRefresh, SwipeableListItem, pushToast } from "zabi-components";
     import { share } from "#lib/native.ts";
     import { notes, removeNote, type Note } from "#lib/notes.svelte.ts";
 
     let asking = $state(false);
     let chosen = $state<Note>();
+
+    const shareNote = (note: Note) =>
+        share({ title: "A note", text: note.text }).catch(() => pushToast({ type: "error", message: "The note could not be shared" }));
 
     /** Your own request goes here. */
     const reload = () => new Promise<void>((resolve) => setTimeout(resolve, 600));
@@ -18,7 +21,7 @@
             <li>
                 <SwipeableListItem
                     actions={[
-                        { id: "share", label: "Share", icon: Share2, onselect: () => void share({ title: "A note", text: note.text }) },
+                        { id: "share", label: "Share", icon: Share2, onselect: () => void shareNote(note) },
                         {
                             id: "delete",
                             label: "Delete",
@@ -35,7 +38,7 @@
                 </SwipeableListItem>
             </li>
         {:else}
-            <li><EmptyState title="No notes" description="You have deleted them all." /></li>
+            <li><EmptyState title="No notes" description="Your notes are shown here." /></li>
         {/each}
     </ul>
 </PullToRefresh>

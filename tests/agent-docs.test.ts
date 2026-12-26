@@ -573,7 +573,7 @@ describe("the guides", () => {
         // As above: a block under a line that holds only a path is that file of examples/phone-app.
         const guide = guides.find((candidate) => candidate.slug === "phone-apps")!;
         const blocks = [...guide.body.matchAll(/^`([\w./+-]+)`\n\n```\w+\n([\s\S]*?)```$/gm)];
-        expect(blocks.length).toBe(8);
+        expect(blocks.length).toBe(10);
         for (const [, file, code] of blocks) expect(code, file).toBe(fs.readFileSync(path.join(root, "examples/phone-app", file), "utf-8"));
     });
 

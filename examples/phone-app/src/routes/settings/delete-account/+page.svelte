@@ -1,7 +1,10 @@
 <script lang="ts">
     import { Alert, Button, ConfirmDialog, pushToast } from "zabi-components";
     import { goto } from "$app/navigation";
-    import { account, deleteAccount } from "#lib/account.ts";
+    import { deleteAccount, forgetAccount, session } from "#lib/account.svelte.ts";
+
+    // As it was when the page opened: it is cleared before the page has gone.
+    const account = session.account;
 
     let asking = $state(false);
     let failed = $state(false);
@@ -10,13 +13,15 @@
         failed = false;
         // A rejection keeps the dialog open and goes to `onerror`.
         await deleteAccount();
+        // Before leaving, so the next page draws nothing of the account.
+        forgetAccount();
         await goto("/", { replace: true });
         pushToast({ type: "success", message: "Your account has been deleted" });
     }
 </script>
 
 <div class="flex flex-col gap-3 text-body">
-    <p>This deletes the account {account.email} and everything in it:</p>
+    <p>This deletes the account {account?.email} and everything in it:</p>
     <ul class="list-disc space-y-1 ps-5">
         <li>your notes, on every device</li>
         <li>notes you have shared with others</li>
@@ -25,7 +30,7 @@
     <p>The account is deleted at once, and you cannot get it back. We keep receipts for seven years, because the law says so.</p>
 </div>
 
-{#if account.hasSubscription}
+{#if account?.hasSubscription}
     <Alert
         variant="warning"
         title="Your subscription goes on"
@@ -49,6 +54,6 @@
     onerror={() => (failed = true)}
 >
     {#if failed}
-        <Alert variant="error" message="The account was not deleted. Check the connection and try again." />
+        <Alert variant="error" message="We could not confirm that your account was deleted. Check the connection and try again: it is safe to ask twice." />
     {/if}
 </ConfirmDialog>

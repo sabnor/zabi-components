@@ -9,7 +9,7 @@ A SvelteKit app built as static files and packaged for iPhone with Capacitor. Th
 | `src/routes/settings/delete-account/` | Deleting an account |
 | `src/routes/plus/` | A purchase screen with "Restore purchases" |
 
-`src/lib/account.ts` and `src/lib/purchases.ts` stand in for a server and a purchase plugin. Nothing is deleted or bought.
+`src/lib/account.svelte.ts` and `src/lib/purchases.ts` stand in for a server and a purchase plugin. Nothing is deleted or bought.
 
 ## Run it
 

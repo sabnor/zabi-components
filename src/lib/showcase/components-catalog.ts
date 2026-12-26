@@ -4207,7 +4207,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "—",
                         description:
-                            "Vibrates for what the person has just done. moment is selection (another segment of a SegmentedControl), toggle (a Toggle), swipe-action (an action of a SwipeableListItem), pull-to-refresh (a PullToRefresh pulled far enough, once in a pull) or destructive-confirm (the confirm button of a ConfirmDialog with variant danger). A minor release may add a moment: do nothing for one you do not know. Not called for a change your own code makes. Without it nothing vibrates.",
+                            "Vibrates for what the person has just done. moment is selection (another segment of a SegmentedControl), toggle (a Toggle), swipe-action (an action of a SwipeableListItem), pull-to-refresh (a PullToRefresh pulled far enough, once in a pull) or destructive-confirm (the confirm button of a ConfirmDialog with variant danger). A minor release may add a moment: do nothing for one you do not know. Not called for a change your own code makes, nor for a segment picked before the page hydrated. Without it nothing vibrates.",
                     },
                     {
                         name: "copy",
@@ -4223,7 +4223,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "—",
                         description:
-                            "Opens a link to another site. It gets every such link on the page (http or https, another origin, with or without target _blank), also those the library did not draw, unless a handler of yours prevented the press. A link with download, and mailto and tel, stay the browser's. Where a provider outside this one has it too, the outer one gets them. Without it, the browser opens links.",
+                            "Opens a link to another site. It gets every such link on the page (http or https, another origin, with or without target _blank), also those the library did not draw. A handler of yours that calls preventDefault() keeps the link; stopPropagation() alone does not. The browser no longer opens the link, so handle a failure in the function: one that throws or rejects is only warned about, in development. A link with download, and mailto and tel, stay the browser's. Where a provider outside this one has it too, the outer one gets them, and of two side by side the first. Without it, the browser opens links.",
                     },
                     {
                         name: "children",

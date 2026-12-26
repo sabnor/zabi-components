@@ -30,7 +30,8 @@ export const native: ZabiPlatform = Capacitor.isNativePlatform()
           openLink: async ({ url }) => {
               // The App Store's own pages, such as the subscriptions, belong to the system. Capacitor hands it a new window.
               if (new URL(url).hostname === "apps.apple.com") window.open(url, "_blank");
-              else await Browser.open({ url });
+              // The browser no longer opens the link, so a failure needs another way out.
+              else await Browser.open({ url }).catch(() => window.open(url, "_blank"));
           },
       }
     : {};
@@ -38,6 +39,10 @@ export const native: ZabiPlatform = Capacitor.isNativePlatform()
 /** Opens the share sheet. `url` is an address on your website: the app's own, `capacitor://localhost`, opens nowhere else. */
 export async function share(content: { title: string; text?: string; url?: string }): Promise<void> {
     if (!(await Share.canShare()).value) return;
-    // Closing the sheet without sharing rejects too, and is not an error.
-    await Share.share(content).catch(() => {});
+    try {
+        await Share.share(content);
+    } catch (error) {
+        // Closing the sheet without sharing rejects with this, and is not an error. The rest is for the caller to say.
+        if (!(error instanceof Error && error.message === "Share canceled")) throw error;
+    }
 }

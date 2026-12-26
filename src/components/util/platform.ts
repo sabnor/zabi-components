@@ -31,13 +31,23 @@ export type ZabiHapticMoment = "selection" | "toggle" | "swipe-action" | "pull-t
 /** The functions an app may hand over. Each takes one object, so a later version can say more in it. */
 export interface ZabiPlatform {
     /**
-     * Vibrates for `moment`. Not called for a change your own code makes. The
-     * component does not wait for it, and one that fails is ignored.
+     * Vibrates for `moment`. Not called for a change your own code makes, nor
+     * for a segment picked before the page hydrated. The component does not
+     * wait for it, and one that fails is only warned about, in development.
      */
     haptic?: (detail: { moment: ZabiHapticMoment }) => void | Promise<void>;
     /** Puts `text` on the clipboard. Throw or reject when it could not: the button then says so. */
     copy?: (detail: { text: string }) => void | Promise<void>;
-    /** Opens the full address of a page on another site, in place of the browser. */
+    /**
+     * Opens the full address of a page on another site, in place of the
+     * browser, which no longer opens it: when yours fails, the link does
+     * nothing. So handle that in the function: open the page another way, or
+     * tell the person. One that throws or rejects is only warned about, in
+     * development.
+     *
+     * A handler that calls `preventDefault()` keeps the link. One that only
+     * calls `stopPropagation()` does not: it is still a press of the link.
+     */
     openLink?: (detail: { url: string }) => void | Promise<void>;
 }
 
@@ -58,63 +68,106 @@ export function provideZabiPlatform(platform: Readonly<ZabiPlatform>): void {
     setContext(KEY, platform);
 }
 
-/** Vibrates, where the app gave a function for it. Never in the way of what the press does. */
-export function playHaptic(platform: Readonly<ZabiPlatform>, moment: ZabiHapticMoment): void {
+/** Calls a function of the app. One that throws or rejects is said in development, and is never in the way of the press. */
+function callApp(name: keyof ZabiPlatform, call: () => void | Promise<void>): void {
     const failed = (error: unknown) => {
-        if (import.meta.env?.DEV) console.warn("[zabi-components] The `haptic` function of ZabiPlatformProvider failed.", error);
+        if (import.meta.env?.DEV) console.warn(`[zabi-components] The \`${name}\` function of ZabiPlatformProvider failed.`, error);
     };
     try {
-        void Promise.resolve(platform.haptic?.({ moment })).catch(failed);
+        void Promise.resolve(call()).catch(failed);
     } catch (error) {
         failed(error);
     }
 }
 
+/** Vibrates, where the app gave a function for it. Never in the way of what the press does. */
+export function playHaptic(platform: Readonly<ZabiPlatform>, moment: ZabiHapticMoment): void {
+    callApp("haptic", () => platform.haptic?.({ moment }));
+}
+
+type Link = HTMLAnchorElement | SVGAElement;
+
+const XLINK = "http://www.w3.org/1999/xlink";
+const isLink = (node: EventTarget): node is Link =>
+    node instanceof Element && node.localName === "a" && (node.hasAttribute("href") || node.hasAttributeNS(XLINK, "href"));
+
 /** The link to another site this click would open in this page or a new window, if it is one. */
-function outsideLink(event: MouseEvent): HTMLAnchorElement | null {
+function outsideLink(event: MouseEvent): { link: Link; url: string } | null {
+    if (event.defaultPrevented || !event.cancelable) return null;
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return null;
-    const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
-    if (!(link instanceof HTMLAnchorElement) || link.hasAttribute("download")) return null;
+    // The path, not `closest`: it goes on into an open shadow root and out of it.
+    const link = event.composedPath().find(isLink);
+    if (!link || link.hasAttribute("download")) return null;
+    const href = link.getAttribute("href") ?? link.getAttributeNS(XLINK, "href") ?? "";
+    let url: URL;
+    try {
+        url = new URL(href, link.baseURI);
+    } catch {
+        return null;
+    }
     // `mailto:` and `tel:` are the system's to open, and a file made in the page (`blob:`) is not another site.
-    return /^https?:$/.test(link.protocol) && link.origin !== location.origin ? link : null;
+    return /^https?:$/.test(url.protocol) && url.origin !== location.origin ? { link, url: url.href } : null;
+}
+
+/** The functions of the providers that are listening, the first one first. One listener serves them all. */
+const openers: ((url: string) => void | Promise<void>)[] = [];
+
+/**
+ * Takes the press from the browser at its start and decides at its end.
+ *
+ * At its end, because a handler of the app that prevents the press is obeyed,
+ * also one in a dialog in `<body>`, whose handlers Svelte runs last. At its
+ * start, because a handler may stop it on the way: nothing here runs after
+ * that before the browser opens the link. So the browser is told no at once,
+ * and until the end the event answers the app's handlers as if it had not
+ * been: `defaultPrevented` is what they made of it.
+ *
+ * SvelteKit's router comes before the end too. It takes a link to another
+ * site for a page that is about to go away, and from then on does not ask
+ * `beforeNavigate`, so a guard for unsaved changes would be skipped once. It
+ * leaves a link for a new window alone, and that is what the link says it is
+ * for as long as the press lasts.
+ */
+function takePress(event: MouseEvent): void {
+    const found = outsideLink(event);
+    if (!found) return;
+    const { link, url } = found;
+
+    let refused = false;
+    event.preventDefault();
+    Object.defineProperties(event, {
+        defaultPrevented: { configurable: true, get: () => refused },
+        preventDefault: { configurable: true, value: () => void (refused = true) },
+        returnValue: { configurable: true, get: () => !refused, set: (value) => void (refused ||= !value) },
+    });
+    const target = link.getAttribute("target");
+    link.setAttribute("target", "_blank");
+
+    function end() {
+        clearTimeout(timer);
+        window.removeEventListener("click", atWindow);
+        for (const name of ["defaultPrevented", "preventDefault", "returnValue"]) Reflect.deleteProperty(event, name);
+        if (target === null) link.removeAttribute("target");
+        else link.setAttribute("target", target);
+        const open = openers[0];
+        if (!refused && open) callApp("openLink", () => open(url));
+    }
+    const atWindow = (ending: MouseEvent) => {
+        if (ending === event) end();
+    };
+    window.addEventListener("click", atWindow);
+    // Something stopped it on the way: the press is over once its handlers have run.
+    const timer = setTimeout(end);
 }
 
 /**
  * Hands every press of a link to another site to `open`: those the library
  * draws, those of the app and those in rendered text. Returns what stops it.
- *
- * The press is taken at the very end, so a handler of the app that prevents
- * it is obeyed, also in a dialog in `<body>`, whose handlers Svelte runs last.
- * SvelteKit's router comes before that. It takes a link to another site for a
- * page that is about to go away, and from then on does not ask
- * `beforeNavigate`, so a guard for unsaved changes would be skipped once. It
- * leaves a link for a new window alone, and that is what the link says it is
- * for as long as the press lasts.
  */
-export function takeOutsideLinks(open: (url: string) => void): () => void {
-    function onCapture(event: MouseEvent) {
-        const link = outsideLink(event);
-        if (!link) return;
-        const url = link.href;
-        const target = link.getAttribute("target");
-        link.target = "_blank";
-        function restore() {
-            clearTimeout(timer);
-            window.removeEventListener("click", onEnd);
-            if (target === null) link!.removeAttribute("target");
-            else link!.target = target;
-        }
-        function onEnd(ending: MouseEvent) {
-            if (ending !== event) return;
-            restore();
-            if (event.defaultPrevented) return;
-            event.preventDefault();
-            open(url);
-        }
-        window.addEventListener("click", onEnd);
-        // The press never got to the end: something stopped it on the way.
-        const timer = setTimeout(restore, 0);
-    }
-    window.addEventListener("click", onCapture, true);
-    return () => window.removeEventListener("click", onCapture, true);
+export function takeOutsideLinks(open: (url: string) => void | Promise<void>): () => void {
+    if (openers.push(open) === 1) window.addEventListener("click", takePress, true);
+    return () => {
+        openers.splice(openers.indexOf(open), 1);
+        if (openers.length === 0) window.removeEventListener("click", takePress, true);
+    };
 }
