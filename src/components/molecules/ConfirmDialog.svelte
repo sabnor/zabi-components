@@ -7,6 +7,7 @@
     import Button from "../atoms/Button.svelte";
     import Modal from "./Modal.svelte";
     import { cn } from "../util/cn.js";
+    import { playHaptic, zabiPlatform } from "../util/platform.js";
     import { ignoreSecondPress } from "../util/double-press.js";
     import { generateId } from "../util/ssr-safe.js";
     import type { ReturnFocusTarget } from "../util/focus-utils.js";
@@ -198,8 +199,11 @@
         if (open && layer) return ignoreSecondPress(layer);
     });
 
+    const platform = zabiPlatform();
+
     async function confirm() {
         if (busy) return;
+        if (variant === "danger") playHaptic(platform, "destructive-confirm");
         // A synchronous throw is the caller's bug: it propagates, and the
         // dialog stays open.
         let result = onconfirm?.();

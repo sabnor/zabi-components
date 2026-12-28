@@ -5,6 +5,7 @@
     import type { HTMLAttributes } from "svelte/elements";
     import Ellipsis from "@lucide/svelte/icons/ellipsis";
     import { cn } from "../util/cn.js";
+    import { playHaptic, zabiPlatform } from "../util/platform.js";
     import { isInsideToastRegion } from "../util/focus-utils.js";
     import {
         createVelocityTracker,
@@ -126,7 +127,10 @@
         group?.querySelector<HTMLElement>("button")?.focus();
     }
 
+    const platform = zabiPlatform();
+
     function select(action: SwipeableListItemAction) {
+        playHaptic(platform, "swipe-action");
         try {
             action.onselect();
         } finally {

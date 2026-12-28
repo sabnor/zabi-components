@@ -276,7 +276,7 @@ describe("what is read from the source", () => {
 describe("the files in the package", () => {
     it("has the entry file, the index, the JSON catalogue and the guides", () => {
         expect(paths).toEqual(expect.arrayContaining([ENTRY_FILE, "index.md", "catalog.json"]));
-        for (const slug of ["getting-started", "theming", "strings", "overlays", "forms", "form-validation", "map-worker"]) expect(paths).toContain(`guides/${slug}.md`);
+        for (const slug of ["getting-started", "theming", "strings", "overlays", "forms", "form-validation", "map-worker", "phone-apps"]) expect(paths).toContain(`guides/${slug}.md`);
         expect(files[ENTRY_FILE]).toContain(`zabi-components ${manifest.version}`);
         expect(files[ENTRY_FILE]).not.toMatch(/\{\{\w+\}\}/);
     });
@@ -529,7 +529,7 @@ describe("the guides", () => {
         for (const guide of guides) {
             for (const match of withoutFences(guide.body).matchAll(/\b([A-Z][a-z]+(?:[A-Z][a-z]+)+)\b/g)) named.add(match[1]);
         }
-        const known = new Set([...byName.keys(), "SvelteKit", "JavaScript", "TypeScript", "ZabiStrings", "ZabiCommonStrings", "MapLibre", "ButtonVariant"]);
+        const known = new Set([...byName.keys(), "SvelteKit", "JavaScript", "TypeScript", "ZabiStrings", "ZabiCommonStrings", "MapLibre", "ButtonVariant", "WebKit", "CodeBlock", "SystemBars", "ImpactStyle", "NotificationType", "VoiceOver"]);
         expect([...named].filter((name) => !known.has(name))).toEqual([]);
     });
 
@@ -567,6 +567,14 @@ describe("the guides", () => {
             .map((file) => file.split(path.sep).join("/"))
             .filter((file) => /^src\/(lib\/|routes\/[^/]+\/)[^/]+\.(ts|svelte)$/.test(file));
         expect([...shown].sort()).toEqual(needed.sort());
+    });
+
+    it("the code of the phone apps guide is the code of the example app", () => {
+        // As above: a block under a line that holds only a path is that file of examples/phone-app.
+        const guide = guides.find((candidate) => candidate.slug === "phone-apps")!;
+        const blocks = [...guide.body.matchAll(/^`([\w./+-]+)`\n\n```\w+\n([\s\S]*?)```$/gm)];
+        expect(blocks.length).toBe(10);
+        for (const [, file, code] of blocks) expect(code, file).toBe(fs.readFileSync(path.join(root, "examples/phone-app", file), "utf-8"));
     });
 
     it("the house rules name the conventions of 10.0", () => {

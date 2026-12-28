@@ -19,6 +19,7 @@ All paths are relative to this file, in `node_modules/zabi-components/dist/docs/
 | [guides/forms.md](guide:forms) | Fields, labels, hints, errors, submitting |
 | [guides/form-validation.md](guide:form-validation) | Validating a form: a SvelteKit form action, Superforms with Zod, Valibot in the browser |
 | [guides/map-worker.md](guide:map-worker) | MapView in SvelteKit with Vite: giving `maplibre-gl` its worker, `worker-src`, and how to see that it works |
+| [guides/phone-apps.md](guide:phone-apps) | An iPhone app with Capacitor: setup, `ZabiPlatformProvider` for vibration, clipboard and links, deleting an account, a purchase screen |
 {{migrationRow}}| `catalog.json` | The same component data as one JSON file (shape below) |
 
 Longer references ship at the package root: [README.md](pkg:README.md), [THEMING.md](pkg:THEMING.md) (every token an app may set), [CHANGELOG.md](pkg:CHANGELOG.md).

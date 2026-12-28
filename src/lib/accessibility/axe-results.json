@@ -1,7 +1,7 @@
 {
     "scanned": "2026-12-26",
     "axe": "4.14.1",
-    "browser": "Chromium 159",
+    "browser": "Chromium 158",
     "tags": [
         "wcag2a",
         "wcag2aa",
@@ -770,6 +770,23 @@
             ]
         },
         "Divider": {
+            "category": "atoms",
+            "scans": [
+                {
+                    "state": "page",
+                    "scheme": "light",
+                    "violations": [],
+                    "excluded": []
+                },
+                {
+                    "state": "page",
+                    "scheme": "dark",
+                    "violations": [],
+                    "excluded": []
+                }
+            ]
+        },
+        "ZabiPlatformProvider": {
             "category": "atoms",
             "scans": [
                 {
@@ -2421,7 +2438,7 @@
                     "excluded": [
                         {
                             "rule": "label-content-name-mismatch",
-                            "nodes": 127
+                            "nodes": 128
                         }
                     ]
                 },
@@ -2432,7 +2449,7 @@
                     "excluded": [
                         {
                             "rule": "label-content-name-mismatch",
-                            "nodes": 127
+                            "nodes": 128
                         }
                     ]
                 }

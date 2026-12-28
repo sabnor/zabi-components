@@ -43,6 +43,7 @@ import PhotoViewerDemo from "./PhotoViewerDemo.svelte";
 import StepperDemo from "./StepperDemo.svelte";
 import PaginationDemo from "./PaginationDemo.svelte";
 import BreadcrumbsDemo from "./BreadcrumbsDemo.svelte";
+import ZabiPlatformProviderDemo from "./ZabiPlatformProviderDemo.svelte";
 import ZabiSizeProviderDemo from "./ZabiSizeProviderDemo.svelte";
 import ZabiStringsProviderDemo from "./ZabiStringsProviderDemo.svelte";
 import AvatarDemo from "./AvatarDemo.svelte";
@@ -105,6 +106,7 @@ const registry: Record<string, Component<DemoRendererProps>> = {
     Stepper: StepperDemo,
     Pagination: PaginationDemo,
     Breadcrumbs: BreadcrumbsDemo,
+    ZabiPlatformProvider: ZabiPlatformProviderDemo,
     ZabiSizeProvider: ZabiSizeProviderDemo,
     ZabiStringsProvider: ZabiStringsProviderDemo,
     Avatar: AvatarDemo,

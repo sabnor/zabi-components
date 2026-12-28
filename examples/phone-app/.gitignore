@@ -1,0 +1,7 @@
+node_modules
+/.svelte-kit
+/build
+# Made by `npx cap add ios`. An app of your own commits it: its settings, icons and privacy manifest live there.
+/ios
+# An install writes one. The example has no lockfile in the repository: it installs what its ranges allow.
+/package-lock.json

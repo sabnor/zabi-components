@@ -6,6 +6,7 @@
     import ArrowDown from "@lucide/svelte/icons/arrow-down";
     import Spinner from "../atoms/Spinner.svelte";
     import { cn } from "../util/cn.js";
+    import { playHaptic, zabiPlatform } from "../util/platform.js";
     import {
         DEFAULT_PULL_TO_REFRESH_STRINGS,
         pullDistance,
@@ -84,6 +85,8 @@
     const provided = zabiStringsFor("pullToRefresh");
     const text = $derived(mergeStrings(DEFAULT_PULL_TO_REFRESH_STRINGS, provided(), strings));
 
+    const platform = zabiPlatform();
+
     let root = $state<HTMLDivElement>();
     /** How far the indicator is out under a finger, in px; null when no pull is going on. */
     let pulled = $state<number | null>(null);
@@ -141,6 +144,8 @@
         let startX = 0;
         let startY = 0;
         let pulling = false;
+        /** The pull has been far enough once: a finger that goes to and fro over the threshold vibrates once. */
+        let reached = false;
 
         const find = (list: TouchList) => Array.from(list).find((touch) => touch.identifier === touchId);
 
@@ -152,6 +157,7 @@
             startX = touch.clientX;
             startY = touch.clientY;
             pulling = false;
+            reached = false;
         }
 
         function onTouchMove(event: TouchEvent) {
@@ -172,6 +178,10 @@
             }
             if (event.cancelable) event.preventDefault();
             pulled = pullDistance(touch.clientY - startY, threshold);
+            if (!reached && pulled >= threshold) {
+                reached = true;
+                playHaptic(platform, "pull-to-refresh");
+            }
         }
 
         function finish(event: TouchEvent, cancelled: boolean) {

@@ -4,10 +4,10 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 /**
- * The repository holds two more SvelteKit apps, both on SvelteKit 2 while the
- * site and the tools are on SvelteKit 3: `examples/form-validation` (the code
- * of the validation guide) and `compat/sveltekit-2` (the app of
- * `npm run test:compat`). Each is checked with its own tools, from its own
+ * The repository holds three more SvelteKit apps: `examples/form-validation`
+ * (the code of the validation guide) and `compat/sveltekit-2` (the app of
+ * `npm run test:compat`), both on SvelteKit 2 while the site and the tools are
+ * on SvelteKit 3, and `examples/phone-app` (the code of docs/PHONE-APPS.md). Each is checked with its own tools, from its own
  * folder or from a copy. The root commands must not pick either up: their
  * configuration names packages the root does not install.
  *
@@ -40,9 +40,11 @@ describe("the root commands leave the example app and the compatibility app alon
         expect(include.replace(/['"\s]/g, "").split(",").filter(Boolean)).toEqual(["tests/**/*.test.ts"]);
     });
 
-    it("what an install, a check or a build leaves in either app is ignored by git", () => {
+    it("what an install, a check or a build leaves in any of them is ignored by git", () => {
         const example = read("examples/form-validation/.gitignore").split("\n");
         for (const line of ["node_modules", "/.svelte-kit", "/build", "/package-lock.json"]) expect(example).toContain(line);
+        const phone = read("examples/phone-app/.gitignore").split("\n");
+        for (const line of ["node_modules", "/.svelte-kit", "/build", "/ios", "/package-lock.json"]) expect(phone).toContain(line);
         const rootIgnore = read(".gitignore").split("\n");
         expect(rootIgnore).toContain("node_modules");
         expect(rootIgnore).toContain("/compat/.work/");
