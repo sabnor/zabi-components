@@ -4239,7 +4239,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     {
                         title: "Once, for the whole app",
                         description:
-                            "Here the functions only write down what they were called with. In an app they call the native ones: see the guide Phone apps.",
+                            "Here `haptic` and `copy` only write down what they were called with; in an app they call the native ones. `openLink` calls `Browser` from `@capacitor/browser`. The demo leaves it out, because it takes the links of the whole page. See the guide Phone apps.",
                         code: `<ZabiPlatformProvider
   haptic={({ moment }) => (last = "Vibrate: " + moment)}
   copy={({ text }) => { last = "Copy: " + text; }}
