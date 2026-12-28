@@ -23,7 +23,7 @@
         "@capacitor/ios": "^9.2.1",
         "@capacitor/share": "^9.0.3",
         "@lucide/svelte": ">=0.544.0 <1.0.0",
-        "zabi-components": "^10.1.0"
+        "zabi-components": "^10.0.0"
     },
     "devDependencies": {
         "@capacitor/cli": "^9.2.1",
