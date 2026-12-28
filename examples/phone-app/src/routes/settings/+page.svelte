@@ -1,10 +1,14 @@
+<script module lang="ts">
+    // Outside the page, so the choice is still there when it opens again.
+    let theme = $state("auto");
+</script>
+
 <script lang="ts">
     import { Button, CopyButton, List, SegmentedControl, Toggle } from "zabi-components";
     import { goto } from "$app/navigation";
     import { session } from "#lib/account.svelte.ts";
 
     let reminders = $state(false);
-    let theme = $state("auto");
     $effect(() => {
         document.documentElement.dataset.theme = theme;
     });

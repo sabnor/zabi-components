@@ -45,8 +45,9 @@ export interface ZabiPlatform {
      * tell the person. One that throws or rejects is only warned about, in
      * development.
      *
-     * A handler that calls `preventDefault()` keeps the link. One that only
-     * calls `stopPropagation()` does not: it is still a press of the link.
+     * A handler that calls `preventDefault()` keeps the link, and nothing
+     * else does: not `stopPropagation()`, nor `return false` in an inline
+     * `onclick`. Those still count as a press of the link.
      */
     openLink?: (detail: { url: string }) => void | Promise<void>;
 }
@@ -91,13 +92,25 @@ const XLINK = "http://www.w3.org/1999/xlink";
 const isLink = (node: EventTarget): node is Link =>
     node instanceof Element && node.localName === "a" && (node.hasAttribute("href") || node.hasAttributeNS(XLINK, "href"));
 
+/** A press there places the caret: a browser opens no link in text that is being edited. */
+function isEdited(link: Link): boolean {
+    const host = link.closest("[contenteditable]");
+    return !!host && host.getAttribute("contenteditable")?.toLowerCase() !== "false";
+}
+
+/** The link's `target` (or the one `<base>` gives) is a frame in the page, which shows the other site there. */
+function opensInFrame(link: Link): boolean {
+    const target = link.getAttribute("target") || document.querySelector("base[target]")?.getAttribute("target");
+    return !!target && [...document.querySelectorAll("iframe")].some((frame) => frame.name === target);
+}
+
 /** The link to another site this click would open in this page or a new window, if it is one. */
 function outsideLink(event: MouseEvent): { link: Link; url: string } | null {
     if (event.defaultPrevented || !event.cancelable) return null;
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return null;
     // The path, not `closest`: it goes on into an open shadow root and out of it.
     const link = event.composedPath().find(isLink);
-    if (!link || link.hasAttribute("download")) return null;
+    if (!link || link.hasAttribute("download") || isEdited(link) || opensInFrame(link)) return null;
     const href = link.getAttribute("href") ?? link.getAttributeNS(XLINK, "href") ?? "";
     let url: URL;
     try {

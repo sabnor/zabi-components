@@ -13,12 +13,15 @@
  * The text size the person chose in the phone's settings. Only Safari and the
  * web views of Apple's systems know this font; its size becomes the root size,
  * and the components are sized in rem. The font shorthand resets the family
- * and the line height, so they are set again.
+ * and the line height, so they are set again. Only on a touch screen: in
+ * Safari on a Mac the font is smaller than 16px, and would shrink the website.
  */
 @supports (font: -apple-system-body) {
-    html {
-        font: -apple-system-body;
-        font-family: var(--font-sans);
-        line-height: 1.5;
+    @media (pointer: coarse) {
+        html {
+            font: -apple-system-body;
+            font-family: var(--font-sans);
+            line-height: 1.5;
+        }
     }
 }

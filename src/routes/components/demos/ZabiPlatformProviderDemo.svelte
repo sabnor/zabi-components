@@ -1,11 +1,11 @@
 <script lang="ts">
-    import Button from "../../../components/atoms/Button.svelte";
     import CopyButton from "../../../components/atoms/CopyButton.svelte";
     import Toggle from "../../../components/atoms/Toggle.svelte";
     import ZabiPlatformProvider from "../../../components/atoms/ZabiPlatformProvider.svelte";
     import SegmentedControl from "../../../components/molecules/SegmentedControl.svelte";
     import type { DemoRendererProps } from "./types";
 
+    // `openLink` is in the code example only: it takes the links of the whole page, also this site's own.
     // One example, so the index is not read.
     const _props: DemoRendererProps = $props();
 
@@ -24,17 +24,11 @@
     copy={({ text }) => {
         last = `Copy: ${text}`;
     }}
-    openLink={({ url }) => {
-        last = `Open: ${url}`;
-    }}
 >
     <div class="w-full max-w-lg space-y-4">
         <Toggle label="Reminders" />
         <SegmentedControl label="View" options={views} bind:value={view} />
-        <div class="flex flex-wrap gap-2">
-            <CopyButton value="7F3K" copyLabel="Copy the code" showLabel />
-            <Button variant="secondary" href="https://svelte.dev">Svelte</Button>
-        </div>
+        <CopyButton value="7F3K" copyLabel="Copy the code" showLabel />
         <p class="text-sm text-description" data-testid="platform-last">{last}</p>
     </div>
 </ZabiPlatformProvider>

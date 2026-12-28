@@ -20,9 +20,10 @@
      * Each function is optional, and what is left out works as it does
      * without the provider: no vibration, the browser's clipboard, the
      * browser's links. The library has no such function of its own and
-     * depends on no wrapper. A provider inside another replaces only the
-     * functions it gives. It renders nothing of its own: no element is added
-     * to the page.
+     * depends on no wrapper. A provider inside another replaces the `haptic`
+     * and `copy` it gives, for what is inside it. `openLink` is for the whole
+     * page, so there the outer one stays. It renders nothing of its own: no
+     * element is added to the page.
      */
     interface Props {
         /**
@@ -41,8 +42,10 @@
          * (`http:` or `https:`, another origin, with or without
          * `target="_blank"`), also those the library did not draw. A handler
          * of yours that calls `preventDefault()` keeps the link;
-         * `stopPropagation()` alone does not. The browser no longer opens the
-         * link, so handle a failure in the function; one that throws or
+         * `stopPropagation()` or `return false` alone does not. A link in text
+         * being edited, or with a frame of the page as its `target`, stays
+         * the browser's. The browser no longer opens a
+         * link you get, so handle a failure in the function; one that throws or
          * rejects is only warned about, in development. Where a provider
          * outside this one has it too, the outer one gets them, and of two
          * side by side the first. Without it, the browser opens links.

@@ -4223,7 +4223,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "—",
                         description:
-                            "Opens a link to another site. It gets every such link on the page (http or https, another origin, with or without target _blank), also those the library did not draw. A handler of yours that calls preventDefault() keeps the link; stopPropagation() alone does not. The browser no longer opens the link, so handle a failure in the function: one that throws or rejects is only warned about, in development. A link with download, and mailto and tel, stay the browser's. Where a provider outside this one has it too, the outer one gets them, and of two side by side the first. Without it, the browser opens links.",
+                            "Opens a link to another site. It gets every such link on the page (http or https, another origin, with or without target _blank), also those the library did not draw. A handler of yours that calls preventDefault() keeps the link; stopPropagation() or return false alone does not. The browser no longer opens the link, so handle a failure in the function: one that throws or rejects is only warned about, in development. These stay the browser's: a link with download, mailto and tel, a link in text being edited, and one whose target is a frame in the page. Where a provider outside this one has it too, the outer one gets them, and of two side by side the first. Without it, the browser opens links.",
                     },
                     {
                         name: "children",
@@ -4243,7 +4243,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         code: `<ZabiPlatformProvider
   haptic={({ moment }) => (last = "Vibrate: " + moment)}
   copy={({ text }) => { last = "Copy: " + text; }}
-  openLink={({ url }) => { last = "Open: " + url; }}
+  openLink={({ url }) => Browser.open({ url })}
 >
   <Toggle label="Reminders" />
   <SegmentedControl label="View" options={views} bind:value={view} />

@@ -21,7 +21,7 @@ npm run ios:sync   # after every change
 npm run ios:open   # on a Mac with Xcode
 ```
 
-Capacitor 9's command line needs Node 24. The example asks for `zabi-components` 10.0.0, the first with `ZabiPlatformProvider`. Until that version is on npm, build this repository, pack it (`npm run build:lib && npm pack`) and install the file here: `npm install ../../zabi-components-<version>.tgz`.
+Capacitor 9's command line needs Node 24. The example asks for `zabi-components` 10.0.0, the first with `ZabiPlatformProvider`. To try it with the library as it is in this repository, build and pack that (`npm run build:lib && npm pack`) and install the file here: `npm install ../../zabi-components-<version>.tgz`.
 
 ## What it was run with
 

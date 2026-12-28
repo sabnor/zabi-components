@@ -119,13 +119,16 @@ Two things a web page does and an app does not, in the app's own CSS. The librar
  * The text size the person chose in the phone's settings. Only Safari and the
  * web views of Apple's systems know this font; its size becomes the root size,
  * and the components are sized in rem. The font shorthand resets the family
- * and the line height, so they are set again.
+ * and the line height, so they are set again. Only on a touch screen: in
+ * Safari on a Mac the font is smaller than 16px, and would shrink the website.
  */
 @supports (font: -apple-system-body) {
-    html {
-        font: -apple-system-body;
-        font-family: var(--font-sans);
-        line-height: 1.5;
+    @media (pointer: coarse) {
+        html {
+            font: -apple-system-body;
+            font-family: var(--font-sans);
+            line-height: 1.5;
+        }
     }
 }
 ```
@@ -149,11 +152,11 @@ Nothing is needed for these beyond `viewport-fit=cover`. The table is from the c
 
 | Edge | Components |
 |---|---|
-| Status bar and notch | AppBar, TopNavbar, AppShell, BottomSheet at full height, Modal with `fullScreen`, Drawer, PhotoViewer, Toaster at the top, ConnectionStatus |
-| Home indicator | BottomTabBar, AppShell, BottomSheet, SlideUp, Drawer, Modal with `fullScreen`, PhotoViewer, StickyActionBar, FloatingActionButton, UnsavedChangesBar, Toaster, Page |
+| Status bar and notch | AppBar, TopNavbar, AppNavigation at the side, AppShell, BottomSheet at full height, Modal with `fullScreen`, Drawer, PhotoViewer, Toaster at the top, ConnectionStatus |
+| Home indicator | BottomTabBar, AppNavigation, AppShell, BottomSheet, SlideUp, Drawer, Modal with `fullScreen`, PhotoViewer, StickyActionBar, FloatingActionButton, UnsavedChangesBar, Toaster, Page |
 | Keyboard | BottomSheet, SlideUp, Modal, Drawer, CommandPalette, StickyActionBar, Toaster |
 
-On a phone on its side, AppBar, TopNavbar, BottomSheet, Modal with `fullScreen` and Drawer also keep clear of the notch.
+On a phone on its side, these also keep clear of the notch: AppBar, TopNavbar, AppNavigation, AppShell, BottomTabBar, Page, BottomSheet, Modal with `fullScreen`, Drawer, PhotoViewer, StickyActionBar, FloatingActionButton, ConnectionStatus and Toaster.
 
 **Do not make that room yourself as well.** Padding for the status bar on `body` or around an AppBar or a TopNavbar is then there twice. In an AppShell, put the bar in `header`; with a Page, put it outside the Page.
 
@@ -190,17 +193,24 @@ async function vibrate(moment: ZabiHapticMoment): Promise<void> {
     }
 }
 
+let openedAt = -Infinity;
+
+async function openPage(url: string): Promise<void> {
+    // The page slides in over the app. Until it covers the links, a second press would open another one.
+    if (performance.now() - openedAt < 1000) return;
+    openedAt = performance.now();
+    // The App Store's own pages, such as the subscriptions, belong to the system. Capacitor hands it a new window.
+    if (new URL(url).hostname === "apps.apple.com") window.open(url, "_blank");
+    // The browser no longer opens the link, so a failure needs another way out.
+    else await Browser.open({ url }).catch(() => window.open(url, "_blank"));
+}
+
 /** What the components get in the app. In a browser it is empty, and they work as on any web page. */
 export const native: ZabiPlatform = Capacitor.isNativePlatform()
     ? {
           haptic: ({ moment }) => vibrate(moment),
           copy: ({ text }) => Clipboard.write({ string: text }),
-          openLink: async ({ url }) => {
-              // The App Store's own pages, such as the subscriptions, belong to the system. Capacitor hands it a new window.
-              if (new URL(url).hostname === "apps.apple.com") window.open(url, "_blank");
-              // The browser no longer opens the link, so a failure needs another way out.
-              else await Browser.open({ url }).catch(() => window.open(url, "_blank"));
-          },
+          openLink: ({ url }) => openPage(url),
       }
     : {};
 
@@ -225,7 +235,9 @@ export async function share(content: { title: string; text?: string; url?: strin
 
 - **`haptic({ moment })`** is called when the person does one of five things: `selection` (another segment of a SegmentedControl), `toggle` (a Toggle), `swipe-action` (an action of a SwipeableListItem), `pull-to-refresh` (pulled far enough, once in a pull) and `destructive-confirm` (the confirm button of a ConfirmDialog with `variant="danger"`). Not for a change your code makes, nor for a segment picked before the page had loaded. Without the function nothing vibrates. A minor release may add a moment.
 - **`copy({ text })`** is used by CopyButton and CodeBlock. Throw or reject when it failed, and the button says so.
-- **`openLink({ url })`** gets every press of a link to another site (`http:` or `https:`, another origin), with or without `target="_blank"`, also in your own markup. A handler of yours that calls `preventDefault()` keeps the link; one that only calls `stopPropagation()` does not. The browser no longer opens the link, so when your function fails nothing opens: handle that in the function, as `native.ts` above does. One that throws or rejects is only warned about, in development. Links in an SVG and in an open shadow root count too; an `<iframe>` keeps its own. Links with `download`, `mailto:` and `tel:` are left alone.
+- **`openLink({ url })`** gets every press of a link to another site (`http:` or `https:`, another origin), with or without `target="_blank"`, also in your own markup. A handler of yours that calls `preventDefault()` keeps the link; `stopPropagation()` alone does not, nor does `return false` in an inline `onclick`. The browser no longer opens the link, so when your function fails nothing opens: handle that in the function, as `native.ts` above does. One that throws or rejects is only warned about, in development. Links in an SVG and in an open shadow root count too; an `<iframe>` keeps its own. Left to the browser: links with `download`, `mailto:` and `tel:`, a link in text being edited (`contenteditable`), and one whose `target` is a frame in the page.
+
+A provider inside another replaces the `haptic` and `copy` it gives, for what is inside it. `openLink` is for the whole page: with one in both, the outer one gets every link.
 
 There is no function for sharing, because no component shares: call your own from a Button or an action, as `share` above.
 

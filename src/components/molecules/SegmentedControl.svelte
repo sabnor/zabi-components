@@ -324,7 +324,10 @@ one changes nothing, and the value goes with a form. -->
                 disabled={optionDisabled}
                 required={nativeRequired ?? option.attrs?.required}
                 tabindex={option.value === tabStop ? 0 : -1}
-                onchangecapture={() => (changing = true)}
+                onchangecapture={(event) => {
+                    changing = true;
+                    option.attrs?.onchangecapture?.(event);
+                }}
                 onkeydown={(event) => handleKeydown(event, option.value)}
             />
             <span class="segment-face text-sm font-medium">

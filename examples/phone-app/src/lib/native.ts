@@ -22,17 +22,24 @@ async function vibrate(moment: ZabiHapticMoment): Promise<void> {
     }
 }
 
+let openedAt = -Infinity;
+
+async function openPage(url: string): Promise<void> {
+    // The page slides in over the app. Until it covers the links, a second press would open another one.
+    if (performance.now() - openedAt < 1000) return;
+    openedAt = performance.now();
+    // The App Store's own pages, such as the subscriptions, belong to the system. Capacitor hands it a new window.
+    if (new URL(url).hostname === "apps.apple.com") window.open(url, "_blank");
+    // The browser no longer opens the link, so a failure needs another way out.
+    else await Browser.open({ url }).catch(() => window.open(url, "_blank"));
+}
+
 /** What the components get in the app. In a browser it is empty, and they work as on any web page. */
 export const native: ZabiPlatform = Capacitor.isNativePlatform()
     ? {
           haptic: ({ moment }) => vibrate(moment),
           copy: ({ text }) => Clipboard.write({ string: text }),
-          openLink: async ({ url }) => {
-              // The App Store's own pages, such as the subscriptions, belong to the system. Capacitor hands it a new window.
-              if (new URL(url).hostname === "apps.apple.com") window.open(url, "_blank");
-              // The browser no longer opens the link, so a failure needs another way out.
-              else await Browser.open({ url }).catch(() => window.open(url, "_blank"));
-          },
+          openLink: ({ url }) => openPage(url),
       }
     : {};
 

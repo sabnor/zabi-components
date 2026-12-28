@@ -318,6 +318,14 @@ describe("SegmentedControl", () => {
 });
 
 describe("SegmentedControl option attrs (G3)", () => {
+    it("calls an option's own onchangecapture, and still changes", async () => {
+        const onchangecapture = vi.fn();
+        render(SegmentedControl, { props: { label: "Pick", value: "a", options: [{ value: "a", label: "A" }, { value: "b", label: "B", attrs: { onchangecapture } }] } });
+        await userEvent.click(segment("B"));
+        expect(onchangecapture).toHaveBeenCalledOnce();
+        expect(checked()).toEqual(["b"]);
+    });
+
     it("puts an option's attrs on its radio, and keeps the control's own", async () => {
         const { default: Harness } = await import("./fixtures/HostAttrsHarness.svelte");
         render(Harness);

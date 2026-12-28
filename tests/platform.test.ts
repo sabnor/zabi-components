@@ -229,6 +229,36 @@ describe("openLink", () => {
         drawing.remove();
     });
 
+    it("leaves a link in text being edited to the browser, and takes one in a part that is not", async () => {
+        const openLink = vi.fn();
+        render(PlatformHarness, { platform: { openLink } });
+        const text = document.createElement("div");
+        const a = (id: string) => `<a href="https://outside.example/${id}" data-testid="${id}">${id}</a>`;
+        text.innerHTML = `<div contenteditable>${a("edited")}<span contenteditable="false">${a("fixed")}</span></div><div contenteditable="plaintext-only">${a("plain-text")}</div>`;
+        document.body.append(text);
+        for (const id of ["edited", "plain-text"]) expect(await browserOpens(link(id)), id).toBe(true);
+        expect(openLink).not.toHaveBeenCalled();
+        expect(await browserOpens(link("fixed"))).toBe(false);
+        expect(openLink).toHaveBeenCalledExactlyOnceWith({ url: "https://outside.example/fixed" });
+        text.remove();
+    });
+
+    it("leaves a link that opens in a frame of the page to the browser, and takes one that names no frame", async () => {
+        const openLink = vi.fn();
+        render(PlatformHarness, { platform: { openLink } });
+        const frame = document.createElement("iframe");
+        frame.name = "map";
+        document.body.append(frame);
+        link("plain").target = "map";
+        link("outside").setAttribute("target", "elsewhere");
+        expect(await browserOpens(link("plain"))).toBe(true);
+        expect(openLink).not.toHaveBeenCalled();
+        expect(await browserOpens(link("outside"))).toBe(false);
+        expect(openLink).toHaveBeenCalledOnce();
+        expect([link("plain").target, link("outside").target]).toEqual(["map", "elsewhere"]);
+        frame.remove();
+    });
+
     it("with two providers side by side, the first gets the links, then the other, and the link stays as it was", async () => {
         const [first, second] = [vi.fn(), vi.fn()];
         const one = render(PlatformHarness, { platform: { openLink: first } });
