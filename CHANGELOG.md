@@ -430,7 +430,9 @@ component looks, so they are made in 10.0.
 - **Modal, BottomSheet, SlideUp and Drawer**: the field that has focus stays above the footer when the part that
   scrolls gets lower ([#25](https://github.com/sabnor/zabi-components/issues/25)). A footer that grew by an error line
   or a button, and a browser that shrinks the page by itself for the on-screen keyboard, left the field under the
-  footer. A field that was scrolled out of view is left where it is. Checked in browsers with a lower window, not yet on a phone.
+  footer. A field the reader has scrolled out of view is left there. Checked in a browser with a lower window, not yet on a phone.
+- **StickyActionBar** in a scrolling box with bottom padding, such as the content of a full-screen Modal: a focused
+  field stops above the bar. The room kept for the bar left out the padding it sits above.
 - **StickyActionBar**: with the on-screen keyboard up on an iPhone, the page could jump for every character typed
   (`docs/GAPS.md` G41). The bar's margin followed the scroll position and so changed the page's height. On a page the
   bar now adds no margin; in a scrolling box the margin follows the keyboard's height only. Reproduced with a simulated keyboard, not yet tried on a device.
@@ -620,7 +622,8 @@ component looks, so they are made in 10.0.
   `examples/phone-app` in the repository.
 - **Modal `titleClass`** ([#26](https://github.com/sabnor/zabi-components/issues/26)), as BottomSheet has: classes on the title heading that win over the defaults. With
   `presentation="auto"` the title is 24px in the normal weight as a dialog and 20px in semibold as a sheet;
-  `titleClass="text-xl font-semibold"` makes it the same in both. Without it nothing changes.
+  `titleClass="text-xl font-semibold"` makes it the same in both. A size given this way also grows with the reader's
+  text size without the default's limit of 1.3 times. Without `titleClass` nothing changes.
 - **`returnFocus` on every overlay that gives focus back (`docs/GAPS.md` G6).** Modal, Drawer, SlideUp, BottomSheet,
   PhotoViewer, ConfirmDialog and Dropdown returned focus to what opened them, which is wrong when the dialog
   removed that row or added one that should have focus next; apps worked around it with a timeout and `focus()`.

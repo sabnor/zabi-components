@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { gotoHydrated } from "./helpers/hydration";
+import { touchDrag } from "./helpers/touch";
 
 /**
  * The field that has focus stays above the footer of its overlay when the part
@@ -11,10 +12,11 @@ import { gotoHydrated } from "./helpers/hydration";
 
 const PHONE = { width: 390, height: 740 };
 const KINDS = ["sheet", "modal", "full", "slide", "drawer"] as const;
+type Kind = (typeof KINDS)[number] | "bar";
 
 test.use({ viewport: PHONE });
 
-async function openForm(page: Page, kind: (typeof KINDS)[number]) {
+async function openForm(page: Page, kind: Kind) {
     await gotoHydrated(page, "/chaos-lab/overlay-focused-field");
     await page.getByTestId(`open-${kind}`).click();
     const dialog = page.getByRole("dialog", { name: "Form" });
@@ -62,7 +64,65 @@ test("a field that was scrolled away is left there", async ({ page }) => {
     await field.focus();
     const scroller = dialog.locator("[data-bottom-sheet-content]");
     await scroller.evaluate((el) => (el.scrollTop = 0));
+    const before = await scroller.evaluate((el) => el.clientHeight);
     await page.setViewportSize({ width: PHONE.width, height: 420 });
     await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    expect(await scroller.evaluate((el) => el.clientHeight), "It did get lower").toBeLessThan(before);
     expect(await scroller.evaluate((el) => el.scrollTop)).toBe(0);
+});
+
+for (const kind of KINDS) {
+    test(`${kind}: error lines above the field push it down as the footer grows`, async ({ page }) => {
+        const dialog = await openForm(page, kind);
+        const field = dialog.getByLabel("Field 6", { exact: true });
+        await field.focus();
+        // From script: a press on Save would move the focus.
+        await page.getByTestId("save").evaluate((el: HTMLButtonElement) => el.click());
+        await expect(page.getByTestId("footer-error")).toBeVisible();
+        await expect(field).toBeFocused();
+        await expect.poll(() => wholeInView(field)).toBe(true);
+    });
+}
+
+test("an action bar in the content: the field is above the bar", async ({ page }) => {
+    const dialog = await openForm(page, "bar");
+    const field = dialog.getByLabel("Field 6", { exact: true });
+    await field.focus();
+    await page.setViewportSize({ width: PHONE.width, height: 460 });
+    await expect.poll(() => wholeInView(field)).toBe(true);
+    const bar = await page.getByTestId("bar-save").boundingBox();
+    const box = await field.boundingBox();
+    expect(box!.y + box!.height).toBeLessThanOrEqual(bar!.y);
+});
+
+test.describe("a sheet that is pulled", () => {
+    test.use({ hasTouch: true, isMobile: true });
+
+    test("a pull that springs back scrolls nothing; one that ends at half shows the field", async ({ page }) => {
+        const dialog = await openForm(page, "sheet");
+        const scroller = dialog.locator("[data-bottom-sheet-content]");
+        const scrollTop = () => scroller.evaluate((el) => el.scrollTop);
+        const height = () => dialog.evaluate((el) => Math.round(el.getBoundingClientRect().height));
+        const atRest = () =>
+            expect
+                .poll(() => dialog.evaluate((el) => !el.hasAttribute("data-dragging") && el.getAnimations().length === 0))
+                .toBe(true);
+        const field = dialog.getByLabel("Field 6", { exact: true });
+        await field.focus();
+        await scroller.evaluate((el) => (el.scrollTop = 0));
+        expect(await wholeInView(field), "The field can be seen from the top of the form").toBe(true);
+        const full = await height();
+        const from = { x: 30, y: 200 };
+
+        for (let pull = 0; pull < 2; pull += 1) {
+            await touchDrag(page, from, { x: from.x, y: from.y + 100 }, { duration: 600 });
+            await atRest();
+            await expect.poll(height, "It springs back").toBe(full);
+            expect(await scrollTop(), "And the content is where it was, so the next pull moves the sheet").toBe(0);
+        }
+
+        await touchDrag(page, from, { x: from.x, y: from.y + 330 }, { duration: 600 });
+        await expect.poll(height).toBe(PHONE.height / 2);
+        await expect.poll(() => wholeInView(field), "At half the field is above the footer").toBe(true);
+    });
 });

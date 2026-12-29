@@ -634,6 +634,8 @@ export interface ModalProps
     title?: string;
     /** Drawn in place of the title text: a name in `<bdi translate=no>`, say. */
     titleContent?: Snippet;
+    /** Extra classes on the title heading; merged after the defaults, as a dialog and as a sheet. */
+    titleClass?: string;
     description?: string;
     size?: 'sm' | 'md' | 'lg';
     role?: 'dialog' | 'alertdialog';

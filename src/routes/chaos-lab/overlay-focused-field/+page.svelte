@@ -4,6 +4,7 @@
     import BottomSheet from "../../../components/molecules/BottomSheet.svelte";
     import Drawer from "../../../components/molecules/Drawer.svelte";
     import Modal from "../../../components/molecules/Modal.svelte";
+    import StickyActionBar from "../../../components/molecules/StickyActionBar.svelte";
     import SlideUp from "../../../components/molecules/SlideUp.svelte";
 
     /**
@@ -17,9 +18,13 @@
     let slideOpen = $state(false);
     let drawerOpen = $state(false);
     let last = $state("");
+    /** The four first fields and the footer say what is wrong, as after a press on Save. */
+    let problems = $state(false);
+    let barOpen = $state(false);
     const fields = Array.from({ length: 12 }, (_, index) => index + 1);
     const start = (open: () => void) => () => {
         last = "";
+        problems = false;
         open();
     };
 </script>
@@ -31,20 +36,20 @@
 {#snippet form()}
     <div class="space-y-4">
         {#each fields as number (number)}
-            <Input label="Field {number}" name="field-{number}" />
+            <Input label="Field {number}" name="field-{number}" error={problems && number < 5 ? "Fill this in" : undefined} />
         {/each}
         <Input label="Last field" name="last" bind:value={last} />
     </div>
 {/snippet}
 
 {#snippet footer()}
-    {#if last}
+    {#if last || problems}
         <p class="w-full text-start text-sm text-error-body" data-testid="footer-error">
             This is not saved yet. Read the text through once more, correct what is wrong, and press Save again. The
             text is kept in the meantime, and nothing is sent.
         </p>
     {/if}
-    <Button data-testid="save">Save</Button>
+    <Button data-testid="save" onclick={() => (problems = true)}>Save</Button>
 {/snippet}
 
 <main class="mx-auto max-w-lg space-y-4 p-4" data-testid="focused-field-lab">
@@ -58,11 +63,16 @@
         <Button data-testid="open-full" onclick={start(() => (fullOpen = true))}>Full-screen modal</Button>
         <Button data-testid="open-slide" onclick={start(() => (slideOpen = true))}>SlideUp</Button>
         <Button data-testid="open-drawer" onclick={start(() => (drawerOpen = true))}>Drawer</Button>
+        <Button data-testid="open-bar" onclick={start(() => (barOpen = true))}>Action bar</Button>
     </div>
 </main>
 
-<BottomSheet bind:open={sheetOpen} title="Form" snap="full" {footer}>{@render form()}</BottomSheet>
+<BottomSheet bind:open={sheetOpen} title="Form" snapPoints={["half", "full"]} snap="full" {footer}>{@render form()}</BottomSheet>
 <Modal bind:open={modalOpen} title="Form" {footer}>{@render form()}</Modal>
 <Modal bind:open={fullOpen} title="Form" fullScreen {footer}>{@render form()}</Modal>
 <SlideUp bind:open={slideOpen} title="Form" {footer}>{@render form()}</SlideUp>
 <Drawer bind:open={drawerOpen} title="Form" {footer}>{@render form()}</Drawer>
+<Modal bind:open={barOpen} title="Form" fullScreen>
+    {@render form()}
+    <StickyActionBar><Button data-testid="bar-save">Save</Button></StickyActionBar>
+</Modal>

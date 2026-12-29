@@ -325,10 +325,12 @@
         // The bar's own offset from the bottom of the box: what the keyboard
         // lifts it by, or the footer or tab bar it sits above, whichever is more.
         const raised = Math.max(lift, footerHeight, Math.ceil(tabBarOverlap ?? 0));
-        const container = findScrollParent(bar) ?? document.documentElement;
-        const reservation = reserveScrollPaddingBottom(container);
+        const scroller = findScrollParent(bar);
+        const reservation = reserveScrollPaddingBottom(scroller ?? document.documentElement);
         const reserve = () => {
-            reservation.set(Math.ceil(bar.getBoundingClientRect().height) + raised);
+            // In a box it sticks above the box's own bottom padding (`stickingBox`).
+            const padding = scroller ? parseFloat(getComputedStyle(scroller).paddingBottom) || 0 : 0;
+            reservation.set(Math.ceil(bar.getBoundingClientRect().height + padding) + raised);
         };
         reserve();
         const observer =

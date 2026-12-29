@@ -6548,7 +6548,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: '""',
                         description:
-                            "Extra classes on the title heading, merged after the defaults so they win. As a dialog the title is 24px in the normal weight, in a sheet 20px in semibold; classes such as text-xl font-semibold make it the same in both.",
+                            "Extra classes on the title heading, merged after the defaults so they win. As a dialog the title is 24px in the normal weight, in a sheet 20px in semibold; classes such as text-xl font-semibold make it the same in both, and the size then grows with the reader's text size without the default's limit of 1.3 times.",
                     },
                     {
                         name: "description",

@@ -96,56 +96,103 @@ export function watchScrollerNeedsFocus(
 /** Room kept under the field, so its focus ring is not cut by the footer. */
 const FIELD_ROOM = 8;
 
+/** Whether some of the field can be seen in the box that scrolls it, were the box this high. */
+function showsIn(box: HTMLElement, field: HTMLElement, height: number): boolean {
+    const top = box.getBoundingClientRect().top + box.clientTop;
+    const rect = field.getBoundingClientRect();
+    return rect.bottom > top && rect.top < top + height;
+}
+
 /**
  * Keeps the field that has focus in view when a part of the overlay that
  * scrolls gets lower around it: the footer grows by an error line or a button,
  * or the browser shrinks the page by itself for the on-screen keyboard. The
  * browser moves nothing then, and the field ends up under the footer.
  *
- * Only that part is scrolled, never the page. A field that was out of view
- * already was scrolled away by the reader, and is left there.
+ * Only that part is scrolled, never the page. A field the reader has scrolled
+ * out of view is left there. While a sheet is dragged, and until it has come
+ * to rest, nothing is scrolled: a pull on the content moves the sheet only
+ * while the content is at its top.
  */
 function keepFocusedFieldInView(root: HTMLElement): () => void {
     if (typeof ResizeObserver !== "function") return () => {};
     let field: HTMLElement | undefined;
-    /** The parts that scroll around the field, each with the height it had last. */
-    const heights = new Map<HTMLElement, number>();
-    const observer = new ResizeObserver(() => {
+    let frame = 0;
+    /**
+     * The parts that scroll around the field, each with the height it had
+     * last, and whether the reader has scrolled the field out of view in it.
+     * That is noted as they scroll: once the height has changed it cannot be
+     * told from a field that new text above has pushed down.
+     */
+    const boxes = new Map<HTMLElement, { height: number; away: boolean }>();
+    const reveal = () => {
         if (!field) return;
-        for (const [box, before] of heights) {
-            const now = box.clientHeight;
-            heights.set(box, now);
-            if (now >= before) continue;
+        for (const [box, last] of boxes) {
+            const height = box.clientHeight;
+            const lower = height < last.height;
+            last.height = height;
+            if (!lower || last.away) continue;
             const top = box.getBoundingClientRect().top + box.clientTop;
             const rect = field.getBoundingClientRect();
-            const wasInView = rect.bottom > top && rect.top < top + before;
-            const hidden = rect.bottom + FIELD_ROOM - (top + now);
+            // What a bar at the bottom of the box has reserved for itself (StickyActionBar).
+            const reserved = parseFloat(getComputedStyle(box).scrollPaddingBottom) || 0;
+            const hidden = rect.bottom + FIELD_ROOM - (top + height - reserved);
             // No further than the field's own top: one taller than the room shows its start.
             const move = Math.min(hidden, rect.top - top);
-            if (wasInView && move > 0) box.scrollTop += move;
+            if (move > 0) box.scrollTop += Math.ceil(move);
         }
-    });
-    const watch = (target: EventTarget | null) => {
+    };
+    /** The sheet around the field while a finger moves it. */
+    const dragged = () => field?.closest<HTMLElement>('[role][data-dragging="true"]');
+    const onResize = () => {
+        if (frame) return;
+        const panel = dragged();
+        if (!panel) return reveal();
+        const rest = () => {
+            const moving = dragged() || panel.getAnimations?.().some(({ playState }) => playState === "running");
+            frame = moving ? requestAnimationFrame(rest) : 0;
+            if (!moving) reveal();
+        };
+        frame = requestAnimationFrame(rest);
+    };
+    const observer = new ResizeObserver(onResize);
+    const onScroll = (event: Event) => {
+        const box = event.currentTarget as HTMLElement;
+        const last = boxes.get(box);
+        // By the height it had: it may have got lower since, in the same frame.
+        if (field && last) last.away = !showsIn(box, field, last.height);
+    };
+    const release = () => {
         observer.disconnect();
-        heights.clear();
-        field = target instanceof HTMLElement && root.contains(target) ? target : undefined;
-        if (!field || field === root) return;
-        for (let box = field.parentElement; box && box !== root; box = box.parentElement) {
-            const { overflowY } = getComputedStyle(box);
-            if (overflowY !== "auto" && overflowY !== "scroll") continue;
-            heights.set(box, box.clientHeight);
-            observer.observe(box);
+        cancelAnimationFrame(frame);
+        frame = 0;
+        for (const box of boxes.keys()) box.removeEventListener("scroll", onScroll);
+        boxes.clear();
+        field = undefined;
+    };
+    const watch = (target: EventTarget | null) => {
+        release();
+        if (!(target instanceof HTMLElement) || target === root || !root.contains(target)) return;
+        field = target;
+        for (let node: HTMLElement | null = target; node && node !== root; node = node.parentElement) {
+            const { overflowY, position } = getComputedStyle(node);
+            if (node !== target && (overflowY === "auto" || overflowY === "scroll")) {
+                boxes.set(node, { height: node.clientHeight, away: false });
+                observer.observe(node);
+                node.addEventListener("scroll", onScroll, { passive: true });
+            }
+            // What sticks to a box, or is fixed, does not move as the boxes around it scroll.
+            if (position === "sticky" || position === "fixed") break;
         }
     };
     const onFocusIn = (event: FocusEvent) => watch(event.target);
-    const onFocusOut = () => watch(null);
     watch(document.activeElement);
     root.addEventListener("focusin", onFocusIn);
-    root.addEventListener("focusout", onFocusOut);
+    root.addEventListener("focusout", release);
     return () => {
         root.removeEventListener("focusin", onFocusIn);
-        root.removeEventListener("focusout", onFocusOut);
-        observer.disconnect();
+        root.removeEventListener("focusout", release);
+        release();
     };
 }
 
