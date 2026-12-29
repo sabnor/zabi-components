@@ -67,6 +67,13 @@
          * dialog's name.
          */
         titleContent?: Snippet;
+        /**
+         * Extra classes for the title heading, merged after the defaults, so
+         * they win. As a dialog the title is larger and lighter than in a
+         * sheet (`presentation`); a size and a weight given here are the same
+         * in both.
+         */
+        titleClass?: string;
         description?: string;
         size?: Size;
         /**
@@ -167,6 +174,7 @@
         open = $bindable<Exclude<Props["open"], undefined>>(),
         title = '',
         titleContent,
+        titleClass = '',
         description = '',
         size = 'md',
         role = 'dialog',
@@ -483,6 +491,7 @@
         bind:open
         {title}
         {titleContent}
+        {titleClass}
         {description}
         {showClose}
         closeLabel={closeLabelGiven}
@@ -581,7 +590,10 @@
                             {#if hasTitle}
                                 <h2
                                     id={modalTitleId}
-                                    class="min-w-0 {OVERLAY_TITLE_2XL} font-normal tracking-normal text-headline {OVERLAY_TITLE_WRAP} {enlargedText ? OVERLAY_TITLE_HYPHENS : ''}"
+                                    class={cn(
+                                        `min-w-0 ${OVERLAY_TITLE_2XL} font-normal tracking-normal text-headline ${OVERLAY_TITLE_WRAP} ${enlargedText ? OVERLAY_TITLE_HYPHENS : ''}`,
+                                        titleClass,
+                                    )}
                                 >
                                     {#if titleContent}
                                         {@render titleContent()}

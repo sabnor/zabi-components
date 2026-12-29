@@ -6543,6 +6543,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "Drawn in place of the title text, for markup of your own such as a name in bdi translate=no. It is still the dialog's name.",
                     },
                     {
+                        name: "titleClass",
+                        type: "string",
+                        required: false,
+                        defaultValue: '""',
+                        description:
+                            "Extra classes on the title heading, merged after the defaults so they win. As a dialog the title is 24px in the normal weight, in a sheet 20px in semibold; classes such as text-xl font-semibold make it the same in both.",
+                    },
+                    {
                         name: "description",
                         type: "string",
                         required: false,

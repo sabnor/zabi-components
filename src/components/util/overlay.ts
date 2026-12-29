@@ -93,6 +93,62 @@ export function watchScrollerNeedsFocus(
     };
 }
 
+/** Room kept under the field, so its focus ring is not cut by the footer. */
+const FIELD_ROOM = 8;
+
+/**
+ * Keeps the field that has focus in view when a part of the overlay that
+ * scrolls gets lower around it: the footer grows by an error line or a button,
+ * or the browser shrinks the page by itself for the on-screen keyboard. The
+ * browser moves nothing then, and the field ends up under the footer.
+ *
+ * Only that part is scrolled, never the page. A field that was out of view
+ * already was scrolled away by the reader, and is left there.
+ */
+function keepFocusedFieldInView(root: HTMLElement): () => void {
+    if (typeof ResizeObserver !== "function") return () => {};
+    let field: HTMLElement | undefined;
+    /** The parts that scroll around the field, each with the height it had last. */
+    const heights = new Map<HTMLElement, number>();
+    const observer = new ResizeObserver(() => {
+        if (!field) return;
+        for (const [box, before] of heights) {
+            const now = box.clientHeight;
+            heights.set(box, now);
+            if (now >= before) continue;
+            const top = box.getBoundingClientRect().top + box.clientTop;
+            const rect = field.getBoundingClientRect();
+            const wasInView = rect.bottom > top && rect.top < top + before;
+            const hidden = rect.bottom + FIELD_ROOM - (top + now);
+            // No further than the field's own top: one taller than the room shows its start.
+            const move = Math.min(hidden, rect.top - top);
+            if (wasInView && move > 0) box.scrollTop += move;
+        }
+    });
+    const watch = (target: EventTarget | null) => {
+        observer.disconnect();
+        heights.clear();
+        field = target instanceof HTMLElement && root.contains(target) ? target : undefined;
+        if (!field || field === root) return;
+        for (let box = field.parentElement; box && box !== root; box = box.parentElement) {
+            const { overflowY } = getComputedStyle(box);
+            if (overflowY !== "auto" && overflowY !== "scroll") continue;
+            heights.set(box, box.clientHeight);
+            observer.observe(box);
+        }
+    };
+    const onFocusIn = (event: FocusEvent) => watch(event.target);
+    const onFocusOut = () => watch(null);
+    watch(document.activeElement);
+    root.addEventListener("focusin", onFocusIn);
+    root.addEventListener("focusout", onFocusOut);
+    return () => {
+        root.removeEventListener("focusin", onFocusIn);
+        root.removeEventListener("focusout", onFocusOut);
+        observer.disconnect();
+    };
+}
+
 /**
  * Keeps an overlay on the part of the screen the on-screen keyboard leaves.
  *
@@ -103,7 +159,9 @@ export function watchScrollerNeedsFocus(
  * screen), so everything laid out against the root follows: a sheet's height,
  * a pinned footer, a drawer's end. `data-keyboard-open` is set on the root
  * meanwhile. The field that has focus is scrolled back into view once the
- * root has its new size. Where the page shrinks by itself, nothing is done.
+ * root has its new size. Where the page shrinks by itself, the root is left
+ * alone, and the field is kept in view as the part that scrolls gets lower
+ * (`keepFocusedFieldInView`).
  *
  * The root is usually the backdrop as well: while it is moved, its dimming is
  * carried on past its edges, so the page does not show undimmed where the
@@ -158,6 +216,7 @@ export function followKeyboard(root: HTMLElement): () => void {
         }
     };
     update();
+    const stopKeeping = keepFocusedFieldInView(root);
     viewport?.addEventListener("resize", update);
     viewport?.addEventListener("scroll", update);
     window.addEventListener("resize", update);
@@ -165,6 +224,7 @@ export function followKeyboard(root: HTMLElement): () => void {
         viewport?.removeEventListener("resize", update);
         viewport?.removeEventListener("scroll", update);
         window.removeEventListener("resize", update);
+        stopKeeping();
         restore();
     };
 }

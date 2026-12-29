@@ -889,6 +889,7 @@
       "size",
       "swipeToClose",
       "title",
+      "titleClass",
       "titleContent"
     ],
     "MonthField": [
