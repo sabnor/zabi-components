@@ -430,7 +430,7 @@ component looks, so they are made in 10.0.
 - **Modal, BottomSheet, SlideUp and Drawer**: the field that has focus stays above the footer when the part that
   scrolls gets lower ([#25](https://github.com/sabnor/zabi-components/issues/25)). A footer that grew by an error line
   or a button, and a browser that shrinks the page by itself for the on-screen keyboard, left the field under the
-  footer. A field the reader has scrolled out of view is left there. Checked in a browser with a lower window, not yet on a phone.
+  footer. A field the reader has scrolled out of view is left there. Checked with a lower window in Chromium, Firefox and WebKit, not yet on a phone.
 - **StickyActionBar** in a scrolling box with bottom padding, such as the content of a full-screen Modal: a focused
   field stops above the bar. The room kept for the bar left out the padding it sits above.
 - **StickyActionBar**: with the on-screen keyboard up on an iPhone, the page could jump for every character typed

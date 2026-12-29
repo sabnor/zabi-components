@@ -25,6 +25,28 @@ async function openForm(page: Page, kind: Kind) {
     return dialog;
 }
 
+/** The field has been drawn in the same place for some frames. */
+const settled = (field: Locator) =>
+    field.evaluate(async (el) => {
+        const top = () => el.getBoundingClientRect().top;
+        for (let same = 0, last = top(); same < 6; ) {
+            await new Promise((done) => requestAnimationFrame(done));
+            same = top() === last ? same + 1 : 0;
+            last = top();
+        }
+    });
+
+/**
+ * Focus, and the whole field in view. WebKit scrolls to a field some frames
+ * after it has taken focus, and no further than to the line of the caret.
+ */
+async function focusOn(field: Locator) {
+    await field.focus();
+    await settled(field);
+    await field.evaluate((el) => el.scrollIntoView({ block: "nearest" }));
+    await settled(field);
+}
+
 /** Nothing is drawn over the field at its top and bottom edges: it is whole, inside the part that scrolls. */
 const wholeInView = (field: Locator) =>
     field.evaluate((el) => {
@@ -38,7 +60,7 @@ for (const kind of KINDS) {
     test(`${kind}: the footer grows while the last field has focus`, async ({ page }) => {
         const dialog = await openForm(page, kind);
         const field = dialog.getByLabel("Last field");
-        await field.focus();
+        await focusOn(field);
         await expect.poll(() => wholeInView(field)).toBe(true);
         await field.evaluate((el: HTMLInputElement) => {
             // Without a key press: a browser scrolls to the caret when something is typed.
@@ -52,7 +74,7 @@ for (const kind of KINDS) {
     test(`${kind}: the browser shrinks the page while the last field has focus`, async ({ page }) => {
         const dialog = await openForm(page, kind);
         const field = dialog.getByLabel("Last field");
-        await field.focus();
+        await focusOn(field);
         await page.setViewportSize({ width: PHONE.width, height: 420 });
         await expect.poll(() => wholeInView(field), "The field is above the footer").toBe(true);
     });
@@ -61,7 +83,7 @@ for (const kind of KINDS) {
 test("a field that was scrolled away is left there", async ({ page }) => {
     const dialog = await openForm(page, "sheet");
     const field = dialog.getByLabel("Last field");
-    await field.focus();
+    await focusOn(field);
     const scroller = dialog.locator("[data-bottom-sheet-content]");
     await scroller.evaluate((el) => (el.scrollTop = 0));
     const before = await scroller.evaluate((el) => el.clientHeight);
@@ -76,7 +98,7 @@ test("a field that was scrolled away and left there, then focused again without 
 }) => {
     const dialog = await openForm(page, "full");
     const field = dialog.getByLabel("Last field");
-    await field.focus();
+    await focusOn(field);
     const scroller = dialog.locator("[data-modal-content]");
     await scroller.evaluate((el) => (el.scrollTop = 0));
     await field.evaluate((el: HTMLElement) => {
@@ -92,7 +114,7 @@ test("a field that is back in view because there is more room is kept in view th
     const dialog = await openForm(page, "full");
     const field = dialog.getByLabel("Field 6", { exact: true });
     const low = () => page.setViewportSize({ width: PHONE.width, height: 460 });
-    await field.focus();
+    await focusOn(field);
     await low();
     await expect.poll(() => wholeInView(field)).toBe(true);
     const scroller = dialog.locator("[data-modal-content]");
@@ -100,6 +122,7 @@ test("a field that is back in view because there is more room is kept in view th
     await expect.poll(() => wholeInView(field), "Scrolled away").toBe(false);
     await page.setViewportSize(PHONE);
     await expect.poll(() => wholeInView(field), "The keyboard is gone").toBe(true);
+    await settled(field);
     await low();
     await expect.poll(() => wholeInView(field), "And is back").toBe(true);
 });
@@ -108,7 +131,7 @@ test("a field in a column that sticks sideways is kept in view too", async ({ pa
     const dialog = await openForm(page, "full");
     const field = dialog.getByLabel("Field 6", { exact: true });
     await field.evaluate((el) => Object.assign(el.parentElement!.style, { position: "sticky", left: "0px" }));
-    await field.focus();
+    await focusOn(field);
     await page.setViewportSize({ width: PHONE.width, height: 460 });
     await expect.poll(() => wholeInView(field)).toBe(true);
 });
@@ -117,7 +140,7 @@ for (const kind of KINDS) {
     test(`${kind}: error lines above the field push it down as the footer grows`, async ({ page }) => {
         const dialog = await openForm(page, kind);
         const field = dialog.getByLabel("Field 6", { exact: true });
-        await field.focus();
+        await focusOn(field);
         // From script: a press on Save would move the focus.
         await page.getByTestId("save").evaluate((el: HTMLButtonElement) => el.click());
         await expect(page.getByTestId("footer-error")).toBeVisible();
@@ -129,7 +152,7 @@ for (const kind of KINDS) {
 test("an action bar in the content: the field is above the bar", async ({ page }) => {
     const dialog = await openForm(page, "bar");
     const field = dialog.getByLabel("Field 6", { exact: true });
-    await field.focus();
+    await focusOn(field);
     await page.setViewportSize({ width: PHONE.width, height: 460 });
     await expect.poll(() => wholeInView(field)).toBe(true);
     const bar = await page.getByTestId("bar-save").boundingBox();
@@ -152,7 +175,7 @@ test.describe("a sheet that is pulled", () => {
                 )
                 .toBe(true);
         const field = dialog.getByLabel("Field 6", { exact: true });
-        await field.focus();
+        await focusOn(field);
         await scroller.evaluate((el) => (el.scrollTop = 0));
         expect(await wholeInView(field), "The field can be seen from the top of the form").toBe(true);
         const full = await height();
