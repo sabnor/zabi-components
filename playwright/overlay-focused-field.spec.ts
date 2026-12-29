@@ -71,6 +71,48 @@ test("a field that was scrolled away is left there", async ({ page }) => {
     expect(await scroller.evaluate((el) => el.scrollTop)).toBe(0);
 });
 
+test("a field that was scrolled away and left there, then focused again without scrolling, stays there", async ({
+    page,
+}) => {
+    const dialog = await openForm(page, "full");
+    const field = dialog.getByLabel("Last field");
+    await field.focus();
+    const scroller = dialog.locator("[data-modal-content]");
+    await scroller.evaluate((el) => (el.scrollTop = 0));
+    await field.evaluate((el: HTMLElement) => {
+        el.blur();
+        el.focus({ preventScroll: true });
+    });
+    await page.setViewportSize({ width: PHONE.width, height: 420 });
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    expect(await scroller.evaluate((el) => el.scrollTop)).toBe(0);
+});
+
+test("a field that is back in view because there is more room is kept in view the next time", async ({ page }) => {
+    const dialog = await openForm(page, "full");
+    const field = dialog.getByLabel("Field 6", { exact: true });
+    const low = () => page.setViewportSize({ width: PHONE.width, height: 460 });
+    await field.focus();
+    await low();
+    await expect.poll(() => wholeInView(field)).toBe(true);
+    const scroller = dialog.locator("[data-modal-content]");
+    await scroller.evaluate((el) => (el.scrollTop = 0));
+    await expect.poll(() => wholeInView(field), "Scrolled away").toBe(false);
+    await page.setViewportSize(PHONE);
+    await expect.poll(() => wholeInView(field), "The keyboard is gone").toBe(true);
+    await low();
+    await expect.poll(() => wholeInView(field), "And is back").toBe(true);
+});
+
+test("a field in a column that sticks sideways is kept in view too", async ({ page }) => {
+    const dialog = await openForm(page, "full");
+    const field = dialog.getByLabel("Field 6", { exact: true });
+    await field.evaluate((el) => Object.assign(el.parentElement!.style, { position: "sticky", left: "0px" }));
+    await field.focus();
+    await page.setViewportSize({ width: PHONE.width, height: 460 });
+    await expect.poll(() => wholeInView(field)).toBe(true);
+});
+
 for (const kind of KINDS) {
     test(`${kind}: error lines above the field push it down as the footer grows`, async ({ page }) => {
         const dialog = await openForm(page, kind);
@@ -105,7 +147,9 @@ test.describe("a sheet that is pulled", () => {
         const height = () => dialog.evaluate((el) => Math.round(el.getBoundingClientRect().height));
         const atRest = () =>
             expect
-                .poll(() => dialog.evaluate((el) => !el.hasAttribute("data-dragging") && el.getAnimations().length === 0))
+                .poll(() =>
+                    dialog.evaluate((el) => !el.hasAttribute("data-dragging") && el.getAnimations().length === 0),
+                )
                 .toBe(true);
         const field = dialog.getByLabel("Field 6", { exact: true });
         await field.focus();

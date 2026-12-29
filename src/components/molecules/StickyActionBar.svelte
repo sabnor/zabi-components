@@ -336,6 +336,8 @@
         const observer =
             typeof ResizeObserver === "function" ? new ResizeObserver(reserve) : undefined;
         observer?.observe(bar);
+        // Its padding can change with the bar as it was.
+        if (scroller) observer?.observe(scroller);
         return () => {
             observer?.disconnect();
             reservation.release();

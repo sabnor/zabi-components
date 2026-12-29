@@ -121,8 +121,9 @@ function keepFocusedFieldInView(root: HTMLElement): () => void {
     /**
      * The parts that scroll around the field, each with the height it had
      * last, and whether the reader has scrolled the field out of view in it.
-     * That is noted as they scroll: once the height has changed it cannot be
-     * told from a field that new text above has pushed down.
+     * That is noted as the field takes focus, as they scroll and as the part
+     * gets higher: once it is lower it cannot be told from a field that new
+     * text above has pushed down.
      */
     const boxes = new Map<HTMLElement, { height: number; away: boolean }>();
     const reveal = () => {
@@ -130,6 +131,7 @@ function keepFocusedFieldInView(root: HTMLElement): () => void {
         for (const [box, last] of boxes) {
             const height = box.clientHeight;
             const lower = height < last.height;
+            if (height > last.height && showsIn(box, field, height)) last.away = false;
             last.height = height;
             if (!lower || last.away) continue;
             const top = box.getBoundingClientRect().top + box.clientTop;
@@ -149,7 +151,14 @@ function keepFocusedFieldInView(root: HTMLElement): () => void {
         const panel = dragged();
         if (!panel) return reveal();
         const rest = () => {
-            const moving = dragged() || panel.getAnimations?.().some(({ playState }) => playState === "running");
+            const moving =
+                dragged() ||
+                panel.getAnimations?.().some(
+                    ({ playState, effect }) =>
+                        // One without an end is not the sheet coming to rest.
+                        playState === "running" &&
+                        effect?.getComputedTiming().iterations !== Infinity,
+                );
             frame = moving ? requestAnimationFrame(rest) : 0;
             if (!moving) reveal();
         };
@@ -174,15 +183,28 @@ function keepFocusedFieldInView(root: HTMLElement): () => void {
         release();
         if (!(target instanceof HTMLElement) || target === root || !root.contains(target)) return;
         field = target;
-        for (let node: HTMLElement | null = target; node && node !== root; node = node.parentElement) {
-            const { overflowY, position } = getComputedStyle(node);
+        /** Something on the way sticks to the next box, and does not move as that one scrolls. */
+        let stuck = false;
+        for (
+            let node: HTMLElement | null = target;
+            node && node !== root;
+            node = node.parentElement
+        ) {
+            const { overflowY, position, top, bottom } = getComputedStyle(node);
             if (node !== target && (overflowY === "auto" || overflowY === "scroll")) {
-                boxes.set(node, { height: node.clientHeight, away: false });
-                observer.observe(node);
-                node.addEventListener("scroll", onScroll, { passive: true });
+                if (!stuck) {
+                    boxes.set(node, {
+                        height: node.clientHeight,
+                        away: !showsIn(node, target, node.clientHeight),
+                    });
+                    observer.observe(node);
+                    node.addEventListener("scroll", onScroll, { passive: true });
+                }
+                stuck = false;
             }
-            // What sticks to a box, or is fixed, does not move as the boxes around it scroll.
-            if (position === "sticky" || position === "fixed") break;
+            if (position === "fixed") break;
+            // Not one that sticks sideways only, such as the first column of a table.
+            if (position === "sticky" && (top !== "auto" || bottom !== "auto")) stuck = true;
         }
     };
     const onFocusIn = (event: FocusEvent) => watch(event.target);
