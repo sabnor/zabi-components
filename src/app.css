@@ -3488,26 +3488,27 @@ label:has([data-zabi-focus-visible]:focus) {
   background-color: var(--color-brand-solid);
 }
 
-/* A block (`on-brand`) answers the pointer only when it is a link or a button itself. */
 @media (hover: hover) {
-.bg-brand-solid:where(:not(.on-brand), a, button):hover,
+.bg-brand-solid:hover,
 .bg-action-primary:is(.on-brand, .text-on-brand):where(:not(.on-brand), a, button):not(:disabled):hover {
   background-color: var(--color-brand-solid-hover);
 }
 }
 
-.bg-brand-solid:where(:not(.on-brand), a, button):active,
+.bg-brand-solid:active,
 .bg-action-primary:is(.on-brand, .text-on-brand):where(:not(.on-brand), a, button):not(:disabled):active {
   background-color: var(--color-brand-solid-active);
 }
 
-/* The old markup on a plain block: the rules above for the primary action would give it the button's steps. */
+/* A block (`on-brand`) answers the pointer only when it is a link or a button itself. */
 @media (hover: hover) {
+.bg-brand-solid.on-brand:where(:not(a, button)):hover,
 .bg-action-primary.on-brand:where(:not(a, button)):hover {
   background-color: var(--color-brand-solid);
 }
 }
 
+.bg-brand-solid.on-brand:where(:not(a, button)):active,
 .bg-action-primary.on-brand:where(:not(a, button)):active {
   background-color: var(--color-brand-solid);
 }
