@@ -38,8 +38,8 @@ const componentsDir = path.join(src, "components");
 /** The site files the pages start from. Everything else is found by following their imports. */
 const ROOTS = ["routes/components/ComponentShowcaseExampleDemos.svelte", "routes/components/[name]/+page.ts"];
 
-/** Files of the site's `static` folder that the examples point at (`/vite.svg`), and the app's icon. */
-const STATIC = ["favicon.png", "vite.svg"];
+/** Files of the site's `static` folder that the examples point at (`/vite.svg`, `/og.png`), and the app's icon. */
+const STATIC = ["favicon.png", "og.png", "vite.svg"];
 
 const DEMOS = "routes/components/ComponentShowcaseExampleDemos.svelte";
 const REGISTRY = "routes/components/demos/registry.ts";

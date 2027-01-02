@@ -436,6 +436,7 @@ component looks, so they are made in 10.0.
 
 - **ChipGroup `layout="row"`** on a touch screen: a chip takes a touch over 44px of height. The row cut it to 40px for an
   `md` chip and 36px for an `sm` one. Leave 16px between two such rows, so that one does not cover the edge of the other.
+- **TopNavbar** on a touch screen: a brand link with a short name is at least 44px wide.
 - **NavigationMenuLink** puts the `class` you give it on the link. It was ignored, so a class you already pass now
   takes effect: look at those links. With `asChild` it goes on the element around your link.
 - **Large text on a small phone:** a Heading and the options of a RadioGroup break a word that is wider than their box,
