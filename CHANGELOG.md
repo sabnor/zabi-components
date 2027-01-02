@@ -434,6 +434,8 @@ component looks, so they are made in 10.0.
 
 ### Fixed
 
+- **ChipGroup `layout="row"`** on a touch screen: a chip takes a touch over 44px of height, as it does elsewhere. The row
+  cut it to 40px. Nothing looks different.
 - **ConfirmDialog** ignores the second tap of a double tap (`docs/GAPS.md` G47). On a phone the confirm button can land
   where the button that opened the dialog was, so a double tap could confirm at once. A press at the same spot is
   ignored until half a second after the dialog is drawn; the keyboard and a press elsewhere work at once.

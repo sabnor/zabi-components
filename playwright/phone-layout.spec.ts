@@ -58,8 +58,13 @@ for (const width of [320, 390]) {
                     // Text at twice the size, as a person can set it: the page still fits.
                     if (width < 390) continue;
                     await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
-                    const large = await page.evaluate(() => document.documentElement.scrollWidth);
-                    expect.soft(large, `${path}: scrolls sideways with the text at 200%`).toBeLessThanOrEqual(width);
+                    // Polled: what a component measures itself settles in a later frame.
+                    await expect
+                        .configure({ soft: true })
+                        .poll(() => page.evaluate(() => document.documentElement.scrollWidth), {
+                            message: `${path}: scrolls sideways with the text at 200%`,
+                        })
+                        .toBeLessThanOrEqual(width);
                 }
             });
         }

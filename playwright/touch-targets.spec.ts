@@ -120,7 +120,12 @@ function measure(page: Page, rootSelector: string, topmostOnly = false): Promise
                     const hit = document.elementFromPoint(x, y);
                     return (
                         !!hit &&
-                        (hit === target || target.contains(hit) || hit === control || control.contains(hit))
+                        (hit === target ||
+                            target.contains(hit) ||
+                            hit === control ||
+                            control.contains(hit) ||
+                            // A press on the label an input lies in is a press on the input.
+                            (control.matches("input") && !!control.closest("label")?.contains(hit)))
                     );
                 };
                 const hit =

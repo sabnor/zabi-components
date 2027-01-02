@@ -65,7 +65,8 @@ test.describe("Tabs on the docs page at 320px", () => {
                 overflowX: inner ? getComputedStyle(inner).overflowX : "none",
             };
         });
-        expect(measured.width).toBeLessThan(200);
+        // The screen less the page's and the card's padding, 16px at each side.
+        expect(measured.width).toBeLessThanOrEqual(320 - 4 * 16);
         expect(measured.scrollable).toBe(true);
         expect(measured.overflowX).toBe("auto");
 

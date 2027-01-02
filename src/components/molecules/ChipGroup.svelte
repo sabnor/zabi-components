@@ -437,7 +437,7 @@
             // 4px of room on every side for the focus ring, which the scrolling box
             // would clip, taken back by the negative margin (as Tabs does).
             return cn(
-                "chip-row -m-1 flex flex-nowrap items-center gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain p-1 scroll-px-8 has-[>[data-chip-subgroup]]:gap-6",
+                "chip-row -m-1 flex flex-nowrap items-center gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain p-1 pointer-coarse:-my-2 pointer-coarse:py-2 scroll-px-8 has-[>[data-chip-subgroup]]:gap-6",
                 className,
             );
         }
