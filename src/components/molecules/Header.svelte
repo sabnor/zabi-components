@@ -25,7 +25,8 @@
 
 <header class={cn("space-y-4", className)} {...restProps}>
     <div class="space-y-2">
-        <Heading level={1} text={title} />
+        <!-- Breaks a word wider than the screen, instead of making the page wider. -->
+        <Heading level={1} text={title} class="wrap-break-word" />
         <p class="text-lg whitespace-pre-line text-description">{description}</p>
     </div>
 

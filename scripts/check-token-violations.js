@@ -35,6 +35,15 @@ const allowedHexPatterns = [
     /^\s*(?:\/\/|\/\*|\*)/,
 ];
 
+/**
+ * Colours that are not the theme's to change, by file. A QR code is black on
+ * white because scanners need dark modules on a light ground: a token would
+ * turn it round in a dark theme.
+ */
+const fixedColours = new Map([
+    [path.resolve("src/components/atoms/QrCode.svelte"), new Set(["#fff", "#000"])],
+]);
+
 const targetExtensions = new Set([".svelte", ".ts", ".js", ".css"]);
 const hexRegex = /#[0-9a-fA-F]{3,8}\b/g;
 /**
@@ -164,7 +173,7 @@ function scanForViolations() {
         while ((match = hexRegex.exec(content)) !== null) {
             const lineNumber = getLineNumber(content, match.index);
             const line = content.split("\n")[lineNumber - 1] || "";
-            if (!isAllowedLine(line)) {
+            if (!isAllowedLine(line) && !fixedColours.get(file)?.has(match[0])) {
                 violations.push({
                     file,
                     lineNumber,

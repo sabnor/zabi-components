@@ -51,8 +51,8 @@ export const NEUTRAL_ALIAS_STEP = 550;
  * keeps a yellow from turning into grey-brown mud at the dark end.
  */
 export const RAMP_SEEDS = {
-    // Periwinkle — the product's brand hue, from the original brand-600/700.
-    brand: { hue: 274, peakChroma: 0.175, hueShift: -6 },
+    // Ultramarine — the product's brand hue since 10.0 (periwinkle before, hue 274).
+    brand: { hue: 269, peakChroma: 0.28, hueShift: 0 },
     // Citron — yellow-green accent, from the original citron-400.
     citron: { hue: 124, peakChroma: 0.16, hueShift: 0 },
     // Pine — deep blue-green, from the original pine-400/500.

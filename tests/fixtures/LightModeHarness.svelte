@@ -16,14 +16,14 @@
 </script>
 
 <div data-testid="dropdown">
-    <Dropdown isOpen options={[{ value: "a", label: "Alpha" }]}>
+    <Dropdown open options={[{ value: "a", label: "Alpha" }]}>
         {#snippet trigger(aria)}<button type="button" {...aria}>Menu</button>{/snippet}
     </Dropdown>
 </div>
 <div data-testid="tabs"><Tabs {tabs} activeTab="a" /></div>
 <div data-testid="pills"><Tabs {tabs} activeTab="a" variant="pills" /></div>
 <!-- With something to do: a row without `href` or `onclick` is plain content, not a button. -->
-<div data-testid="list"><List {items} selectedId="two" ariaLabel="Items" onclick={() => {}} /></div>
+<div data-testid="list"><List {items} selectedId="two" aria-label="Items" onclick={() => {}} /></div>
 <div data-testid="panel">
     <SidebarPanel variant="elevated" title="Projects" showSearch items={[{ id: "p1", label: "Zabi" }]} selectedItemId="p1" />
 </div>

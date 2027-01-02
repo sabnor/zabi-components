@@ -58,8 +58,16 @@
     {breadcrumbs}
 />
 
-<Page className="max-w-4xl">
+<svelte:head>
+    <!-- The same page as Markdown, for a reader that is a program: /llms.txt lists them all. -->
+    <link rel="alternate" type="text/markdown" href={`/components/${component.name}.md`} />
+</svelte:head>
+
+<Page class="max-w-4xl">
+    <!-- A name is one word, and the longest are wider than a phone at the size
+    of a heading: the size follows the screen until it fits at full size. -->
     <Header
+        class="[&_h1]:max-sm:text-[clamp(1.5rem,8.2vw,2.25rem)]"
         title={component.name}
         description={component.description}
         category={component.category}
@@ -69,10 +77,10 @@
     <Section
         title="Live example"
         description="Default usage you can copy and adapt."
-        padding="none"
+        padding="flush"
         background="transparent"
         maxWidth="none"
-        className="pt-2"
+        class="pt-2 sm:px-6 lg:px-8"
     >
         <ComponentShowcaseExampleDemos
             {component}
@@ -90,9 +98,9 @@
 
     <!-- After the examples, not before them: the first example stays where it
     was on the first screen, which a demo that opens a popover depends on. An
-    h2 at the size of a label; the side padding is Section's, which keeps the
-    block in line with the sections around it. -->
-    <section class="space-y-2 px-4 sm:px-6 lg:px-8" aria-labelledby="import-title">
+    h2 at the size of a label. The sections are `flush` and the side padding is
+    set here, the same on all three: none on a phone, where the page has one already. -->
+    <section class="space-y-2 sm:px-6 lg:px-8" aria-labelledby="import-title">
         <Heading level={2} size={6} id="import-title" text="Import" />
         <CodeBlock
             code={`import { ${component.name} } from "zabi-components";`}
@@ -100,13 +108,16 @@
         />
     </section>
 
-    <Section
-        title="Props"
-        description="The props you are most likely to need, with types and defaults."
-        padding="none"
-        background="transparent"
-        maxWidth="none"
-    >
-        <PropsTable props={component.props} />
-    </Section>
+    <div id="props" class="scroll-mt-20 lg:scroll-mt-4">
+        <Section
+            title="Props"
+            description="The props you are most likely to need, with types and defaults."
+            padding="flush"
+            background="transparent"
+            maxWidth="none"
+            class="sm:px-6 lg:px-8"
+        >
+            <PropsTable props={component.props} />
+        </Section>
+    </div>
 </Page>

@@ -66,9 +66,9 @@
      * radius would have turned it into a lozenge with its text in the curve.
      */
     const sizeClass = $derived.by(() => {
-        if (size === "sm") return { box: "min-h-5 py-px px-2 gap-1 text-xs rounded-[0.625rem]", icon: 12 };
-        if (size === "lg") return { box: "min-h-7 py-[3px] px-3 gap-2 text-sm rounded-[0.875rem]", icon: 16 };
-        return { box: "min-h-6 py-[3px] px-2 gap-1 text-xs rounded-[0.75rem]", icon: 14 };
+        if (size === "sm") return { box: "min-h-5 py-px px-2 gap-1 text-xs rounded-[min(var(--radius-pill),0.625rem)]", icon: 12 };
+        if (size === "lg") return { box: "min-h-7 py-[3px] px-3 gap-2 text-sm rounded-[min(var(--radius-pill),0.875rem)]", icon: 16 };
+        return { box: "min-h-6 py-[3px] px-2 gap-1 text-xs rounded-[min(var(--radius-pill),0.75rem)]", icon: 14 };
     });
 
     /**
@@ -138,7 +138,7 @@
             // pressed, and a badge is not a link.
             case "brand":
                 return solid
-                    ? "bg-action-primary text-action-primary border-transparent"
+                    ? "bg-brand-solid text-brand-solid-text border-transparent"
                     : `bg-[color:var(--zabi-badge-fill,var(--color-action-primary-subtle))] text-[color:var(--zabi-badge-text,var(--color-link))] ${edge("border-[color:var(--zabi-badge-border,var(--color-action-primary-border))]")}`;
             case "neutral":
             case "default":

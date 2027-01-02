@@ -5,7 +5,7 @@
 
     interface Props {
         /** Which arrangement to show. */
-        scenario?: 'forms' | 'states' | 'sizes' | 'leading' | 'disabled' | 'on-brand' | 'submit' | 'loading';
+        scenario?: 'forms' | 'states' | 'sizes' | 'leading' | 'disabled' | 'on-brand' | 'submit' | 'loading' | 'wrap' | 'progress';
         size?: 'sm' | 'md' | 'lg' | 'xl';
     }
 
@@ -70,6 +70,23 @@
         <Chip type="submit" name="answer" value="maybe" {size}>Kanske</Chip>
         <Chip type="button" loading {size}>Button</Chip>
     </form>
+{:else if scenario === 'wrap'}
+    <div class="flex flex-wrap items-center gap-2 [max-inline-size:16rem]">
+        <Chip wrapLabel leading={pin} {size}>Pubs that are open late on public holidays</Chip>
+        <Chip wrapLabel selected {size}>Pubs that are open late on public holidays and the day before</Chip>
+        <Chip wrapLabel {size}>Short</Chip>
+        <Chip wrapLabel type="checkbox" value="long" {size}>Donaudampfschifffahrtsgesellschaftskapitän</Chip>
+    </div>
+{:else if scenario === 'progress'}
+    <div class="flex flex-wrap items-center gap-2">
+        <Chip progress={0} {size}>Nothing yet</Chip>
+        <Chip progress={0.4} {size}>Open now</Chip>
+        <Chip selected progress={0.4} {size}>Open now</Chip>
+        <Chip selected progress {size}>Near me</Chip>
+        <Chip href="#a" progress={0.75} {size}>Link</Chip>
+        <Chip type="checkbox" value="a" progress {size}>Checkbox</Chip>
+        <Chip type="submit" loading progress={0.4} {size}>Being sent</Chip>
+    </div>
 {:else if scenario === 'disabled'}
     <div class="flex flex-wrap items-center gap-2">
         <Chip disabled {size}>Button</Chip>
@@ -77,7 +94,7 @@
         <Chip type="checkbox" disabled selected {size}>Checkbox</Chip>
     </div>
 {:else}
-    <div class="on-brand flex flex-wrap items-center gap-2 rounded-container bg-action-primary p-4">
+    <div class="on-brand flex flex-wrap items-center gap-2 rounded-container bg-brand-solid p-4">
         <Chip href="#a" selected {size}>Selected</Chip>
         <Chip href="#b" {size}>At rest</Chip>
         <Chip type="checkbox" value="c" {size}>Checkbox</Chip>

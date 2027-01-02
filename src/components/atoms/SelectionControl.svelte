@@ -3,8 +3,9 @@
     import type { HTMLInputAttributes } from "svelte/elements";
     import { generateId } from "../util/ssr-safe.js";
     import { cn } from "../util/cn.js";
+    import { leaveRadioGroup } from "../util/radio-reach.js";
     import { groupBinding } from "../util/hydration.js";
-    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError } from "../util/field.js";
     import type { SemanticVariant } from "../types/variants.js";
     import FieldMessages from "./FieldMessages.svelte";
     import {
@@ -77,8 +78,8 @@
         message?: string;
         /** Help text under the control, read out with it. */
         hint?: string;
-        /** An error under the control. It marks the input invalid and is announced; it wins over `variant` and `message`. */
-        error?: string;
+        /** An error under the control. It marks the input invalid and is announced; it wins over `variant` and `message`. One message, or a list, of which the first is shown; an empty list is no error. */
+        error?: FieldError;
     };
 
     let {
@@ -104,9 +105,12 @@
         variant = "default",
         message = "",
         hint = "",
-        error = "",
+        error: errorGiven = "",
         ...restProps
     }: Props = $props();
+
+    /** The one message shown: `error`, or the first of a list. */
+    const error = $derived(firstFieldError(errorGiven));
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws
@@ -137,7 +141,8 @@
                 .join(" "),
         ),
     );
-    // `aria-invalid` is not supported by the radio role: a radio's error is said by its description.
+    // `aria-invalid` is not supported by the radio role: a radio's error is said by its description,
+    // and `data-invalid` is what `focusFirstInvalid` and a validation library find it by.
     const invalid = $derived(status.variant === "error" ? "true" : undefined);
 
     // With a description the row is two lines: the box sits at the top, as in RadioGroup.
@@ -197,6 +202,12 @@
         });
     });
 
+    // Disabled: chosen, or where focus was last, it would keep Tab from the other radios.
+    $effect(() => {
+        void [name, checked];
+        if (type === "radio" && isDisabled && input) return leaveRadioGroup(input);
+    });
+
     function handleChange(event: Event) {
         if (isDisabled) return;
         // A real change is its own report: nothing is left to tell.
@@ -250,6 +261,7 @@
                     onchange={handleChange}
                     {...restProps}
                     aria-describedby={describedBy}
+                    data-invalid={invalid}
                 />
             {/if}
             <span class={controlRingClasses}></span>
@@ -264,7 +276,7 @@
         {/if}
         {#if description}
             <span class={cn("flex flex-col gap-1", labelTextClasses)}>
-                <span class="text-sm font-medium text-label">
+                <span class="text-sm font-medium text-label" data-field-choice>
                     {@render labelText()}
                 </span>
                 <!-- aria-hidden keeps it out of the name; aria-describedby still reads it,
@@ -277,7 +289,7 @@
                 {/if}
             </span>
         {:else if label || labelContent}
-            <span class={cn("text-sm font-medium text-label", labelTextClasses)}>
+            <span class={cn("text-sm font-medium text-label", labelTextClasses)} data-field-choice>
                 {@render labelText()}
             </span>
         {/if}

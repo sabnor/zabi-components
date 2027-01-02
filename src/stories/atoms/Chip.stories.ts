@@ -60,7 +60,18 @@ export const LeadingContentAndLongLabels: Story = {
     parameters: {
         docs: {
             description: {
-                story: 'An icon or an avatar before the label through the leading snippet. A label never wraps; it is cut off only when class gives the chip a maximum width.'
+                story: 'An icon or an avatar before the label through the leading snippet. A label stays on one line and is cut off where the chip has no more room, unless wrapLabel is set.'
+            }
+        }
+    }
+};
+
+export const WrappedLabels: Story = {
+    args: { scenario: 'wrap' },
+    parameters: {
+        docs: {
+            description: {
+                story: 'wrapLabel: a long label goes on to more lines and the chip grows, so none of it is lost with large text on a phone. One line is as tall as without it.'
             }
         }
     }
@@ -88,6 +99,17 @@ export const Loading: Story = {
     }
 };
 
+export const Progress: Story = {
+    args: { scenario: 'progress' },
+    parameters: {
+        docs: {
+            description: {
+                story: 'progress: something loads for the chip, which can still be pressed. A number from 0 to 1 draws how much is done along the bottom edge, true a line that moves while nobody knows. A screen reader reads it as the chip\'s description.'
+            }
+        }
+    }
+};
+
 export const Disabled: Story = {
     args: { scenario: 'disabled' },
     parameters: {
@@ -104,7 +126,7 @@ export const OnABrandBlock: Story = {
     parameters: {
         docs: {
             description: {
-                story: 'Chips inside a block filled with the brand colour (bg-action-primary on-brand): the neutral and tonal fills read against it.'
+                story: 'Chips inside a block filled with the brand colour (bg-brand-solid on-brand): the neutral and tonal fills read against it.'
             }
         }
     }

@@ -65,6 +65,8 @@ import Tailwind itself. They still go through Tailwind's build.
 | `zabi-components/theme-dark` | `theme-dark-only` with `@import "tailwindcss"`. Needs the light theme. | The same, for dark mode |
 | `zabi-components/css` | The compiled stylesheet | Apps without Tailwind |
 | `zabi-components/colors` | The tokens as plain custom properties, light and dark | Apps that want only the variables |
+| `zabi-components/theme-core`, `zabi-components/theme-dark-core` | The two `-only` files without the scan of the whole package and without `.zabi-theme-scope` | Apps with Tailwind that use a few components: follow them with one `zabi-components/source/<Name>` for each (see [docs/theme-imports.md](./docs/theme-imports.md#only-the-components-you-use)) |
+| `zabi-components/theme-scope` | The `.zabi-theme-scope` rules, light and dark | With the two `-core` files, for a themed subtree |
 
 The full matrix, the legacy `dist/` paths and what each file contains are in
 [docs/theme-imports.md](./docs/theme-imports.md).
@@ -115,10 +117,13 @@ already the right value in each mode. Use the same roles in your own CSS.
 - `--color-surface-inset` - A recessed area on a card (a well); see THEMING.md, Surface elevation levels
 - `--color-headline`, `--color-body`, `--color-description`, `--color-caption` - Text
 - `--color-border` - Borders and dividers
-- `--color-action-primary`, `-hover`, `-active` - Primary actions. The brand step 600, 700 and 800 in light and in dark (the fill keeps its hue; the label is white in both). `createTheme({ darkPrimary: 'mirror' })` restores the 8.1 pale dark fills. Danger follows the same rule
+- `--color-action-primary`, `-hover`, `-active`, `-text` - Primary buttons. Neutral: near-black in light, near-white in dark. A theme from `zabi-theme` puts the brand here
+- `--color-brand-solid`, `-hover`, `-active`, `-text` (`bg-brand-solid`) - The brand as a solid fill: what is chosen or current. The brand step 600, 700 and 800 in light and in dark (the fill keeps its hue; the label is white in both). `createTheme({ darkPrimary: 'mirror' })` restores the 8.1 pale dark fills. Danger follows the same rule
 - `--font-family-display` (`font-display`) - A second face for `Heading variant="display"`; follows `--font-family-heading` until set
-- `--color-on-brand` - Text on a primary fill (`--color-action-primary-text` follows it)
+- `--color-on-brand` - Text on a solid brand fill (`--color-brand-solid-text` follows it)
 - `--color-action-tonal`, `-hover`, `-active`, `-text` (`bg-action-tonal`, `text-action-tonal`) - A brand tint with a brand label, for a quieter action beside a primary or a chosen answer. Label held to 4.5:1 on all three fills
+- `--color-action-tonal-border`, `--action-tonal-border-width` - The edge of a tonal Button or IconButton, drawn inside it: transparent and 0px, so there is none until both are set
+- `--color-action-secondary`, `-hover`, `-active`, `-text` (`bg-action-secondary`) - The fill of a secondary button and what is written on it. `-text` has no value until you set it: the label is then `--color-headline`, or the block's own colour on a colour block. Set it with the fill when your fill is not a faint tint of the page. It colours the label of a secondary `Button`, `IconButton` and `SwipeableListItem` action, the unselected labels of a `SegmentedControl`, and the icons of `ThemeToggle` and `ImageUpload`. Reading it in your own CSS needs a fallback: `var(--color-action-secondary-text, var(--color-headline))`
 - `--color-chip`, `-hover`, `-active`, `-text` (`bg-chip`, `hover:bg-chip-hover`, `active:bg-chip-active`, `text-chip-text`) - A Chip at rest: a quiet neutral fill seen on the page and a card without an edge (1.2:1 or more), its label held to 4.5:1 on all three fills
 - `--color-chip-selected`, `-hover`, `-active`, `-text` (`bg-chip-selected`, `bg-chip-selected-hover`, `bg-chip-selected-active`, `text-chip-selected-text`) - A selected Chip: the tonal role by default, as tokens of its own, so an app that themes tonal gets matching chips
 - `--color-card-flat`, `-hover`, `-active` (`bg-card-flat`, `hover:bg-card-flat-hover`, `active:bg-card-flat-active`) - The fill of `Card variant="flat"`: the card in light (unchanged); in dark a translucent step of the neutral ramp (base-50 at 7%, hover 11%, pressed 15%), so flat cards nested in each other or in another card each read a step lighter. `overrides: { dark: { '--color-card-flat': 'var(--color-card)' } }` restores the opaque fill
@@ -126,6 +131,8 @@ already the right value in each mode. Use the same roles in your own CSS.
 - `--color-action-outline-border`, `-hover` (`border-action-outline`) - The edge of an outline button: the field edge, 3:1 on the page and the card
 - `--color-toggle-track`, `-hover`, `-active`, `-track-border` (`bg-toggle-track`, `ring-toggle-track`) - The off switch: a light tint with an edge that holds 3:1 (`--color-control-track*` stays the Slider's)
 - `--zabi-button-radius`, `--zabi-button-font-weight` (`rounded-button`, `font-button`) - Button corner and label weight, set on any ancestor; they default to `--radius-control` and 500
+- `--zabi-tabbar-pill-radius`, `--zabi-tabbar-radius` - Corners of the active tab's pill and of the tab itself in `BottomTabBar`, set on any ancestor; they default to `--radius-pill` and 20px. The floating capsule follows the tab. Write a square corner as `0px`
+- `--zabi-tabbar-active-icon-color` - The icon on the active tab's pill in `BottomTabBar`, set on any ancestor; without it the icon has the label's colour. Hold it to 3:1 on `--color-tabbar-active`
 - `--color-accent`, `-hover`, `-active`, `-subtle`, `-border`, `-text` - The second brand colour
 - `--color-on-accent` - Text on a solid accent fill
 - `--color-link`, `--color-focus-ring` - Links and the focus ring
@@ -135,7 +142,7 @@ already the right value in each mode. Use the same roles in your own CSS.
 - `--color-input`, `-hover`, `-focus`, `-active` (`bg-input`, `hover:bg-input-hover`, `focus-visible:bg-input-focus`, `active:bg-input-active`) - The field fill. Light: the white raised surface, unchanged. Dark: a translucent step of the neutral ramp (base-50 at 7%, hover 10%, focus 7%, pressed 15%), so a field is a well 1.20:1 to 1.23:1 lighter than the page, a card or the overlay it sits on (guarded at 1.15:1), and the 3:1 edge (`--color-input-border`) stays. `--color-input-solid`, `-hover`, `-focus`, `-active` are the opaque fills a field takes inside a colour block (`.on-brand`, `.on-accent`, `.on-fill`). `overrides: { dark: { '--color-input': 'var(--color-surface-inset)', '--color-input-hover': 'var(--color-base-200)', '--color-input-focus': 'var(--color-base-150)', '--color-input-active': 'color-mix(in srgb, var(--zabi-base-50) 10%, var(--color-surface-inset))', '--color-input-placeholder': 'var(--color-base-600)' } }` restores the 9.0.0-alpha.4 opaque field
 - `--color-input-border` (`border-input-border`) - The edge of a form field (Input, Textarea, Select, DateField, TimeField). Held to 3:1 on the page and the card in both themes (WCAG 1.4.11), and on the field fill in light and over the page in dark (the lifted dark fill is 2.79:1 under it on a card and 2.50:1 on the overlay; the edge's other side, the surface, is 3.40 and 3.08); `--color-input-border-hover` is one step darker in light
 - `--color-progress-track-border` (`border-progress-track-border`) - The edge of the Progress track: the field edge by default (3:1 on the page and the card); `transparent` for a track that reaches 3:1 itself (`createTheme` writes that when it overrides the track)
-- `--color-progress-fill`, `--color-progress-track` (`bg-progress-fill`, `bg-progress-track`) - The fill and the track of Progress. The fill is `--color-action-primary` and the track `--color-input` (a darker well, `--color-base-75`, in dark), so the bar follows a pinned primary action. Held to 3:1 (fill on track) in both themes
+- `--color-progress-fill`, `--color-progress-track` (`bg-progress-fill`, `bg-progress-track`) - The fill and the track of Progress. The fill is `--color-brand-solid` and the track `--color-input` (a darker well, `--color-base-75`, in dark), so the bar follows a pinned brand. Held to 3:1 (fill on track) in both themes
 - `--color-success`, `--color-warning`, `--color-error`, `--color-info` - States, each with `-subtle`, `-border` and `-text`. In dark the tint and edge are the hue thinned (16% / 36%) into the card surface, not a deep saturated step
 
 The full list is in [THEMING.md](./THEMING.md#roles-read-them-do-not-set-them).
@@ -144,7 +151,7 @@ The full list is in [THEMING.md](./THEMING.md#roles-read-them-do-not-set-them).
 
 ```css
 .my-element {
-  background-color: var(--color-action-primary);
+  background-color: var(--color-brand-solid);
   color: var(--color-on-brand);
 }
 ```
@@ -301,6 +308,23 @@ Prefer the custom properties to redefining the classes:
 ```
 
 Prefixing zabi's classes is planned for 10.0, not 9.x.
+
+### Pitfall 8: Your class has the same name as a Tailwind utility
+
+Many of Tailwind's utilities are one plain word: `collapse`, `container`,
+`filter`, `fixed`, `hidden`, `table`, `truncate`. Tailwind makes a rule for each
+such word it finds in your source, so `class="collapse"` on an element of your
+own also gets `visibility: collapse`, and the element is gone from view. A
+`<style>` block in the component does not stop it: Svelte limits where your rule
+applies, not where Tailwind's does.
+
+Give the class a name of two words, `trip-collapse`. If the name has to stay,
+tell Tailwind not to make that utility, in the stylesheet that imports it. No
+element gets it then, yours or the library's:
+
+```css
+@source not inline("collapse");
+```
 
 ## Troubleshooting
 

@@ -78,7 +78,8 @@ const ALLOWED: Array<{ fixture: string; kind: Kind; path: RegExp; detail?: RegEx
     {
         fixture: "tabs-8",
         kind: "overflow",
-        path: /flow-root.* > div(\[data-(fade-left|fade-right|fits|scrolls)\]|\.tabs-list)/,
+        // The row is named by its data-tabs-row mark; the box inside it is the scrolling tablist.
+        path: /div\[data-tabs-row\] > div(\[data-(fade-left|fade-right|fits|scrolls)\]|\.tabs-list)/,
         // From 4px before the start to exactly the end: the end is never passed.
         detail: /^reaches -4\.\.(\d+)px of a \1px container$/,
         reason: "the tabs' scroll box keeps 4px for the focus ring before the start, where it cannot scroll the page; Tabs.svelte says why",

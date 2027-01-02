@@ -130,9 +130,10 @@ test.describe("MediaGrid — layout, keyboard and focus", () => {
 
         // The columns are read at each key press, so a narrower grid is followed too.
         await page.setViewportSize({ width: 360, height: 740 });
-        const narrowStart = await box(item(grid, "hero.jpg"));
         await page.keyboard.press("ArrowDown");
         const narrowLanded = await box(page.locator("[data-media-grid-item]:focus"));
+        // Measured after the press: moving focus may have scrolled the page.
+        const narrowStart = await box(item(grid, "hero.jpg"));
         expect(narrowLanded.x).toBe(narrowStart.x);
         expect(narrowLanded.y).toBeGreaterThan(narrowStart.y);
 
@@ -270,9 +271,10 @@ test.describe("MediaGrid — layout, keyboard and focus", () => {
 
         const first = item(dialog, "hero.jpg");
         await expect(first).toBeVisible();
-        // The dialog scales in; measure once it has settled.
-        await page.evaluate(() =>
-            Promise.all(document.getAnimations().map((animation) => animation.finished)),
+        // The dialog slides in; measure once it has settled. Its own animations only: the colour
+        // of the button behind it is still fading from the press, and a new fade cancels the last.
+        await dialog.evaluate((el) =>
+            Promise.all(el.getAnimations().map((animation) => animation.finished)),
         );
         expect(
             await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),

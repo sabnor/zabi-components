@@ -1,9 +1,10 @@
 <script lang="ts">
-    import CopyButton from "$lib/marketing/CopyButton.svelte";
     import CopyCommand from "$lib/marketing/CopyCommand.svelte";
     import ComponentRiver from "$lib/marketing/home/ComponentRiver.svelte";
     import HeroSatellites from "$lib/marketing/home/HeroSatellites.svelte";
-    import NewBento from "$lib/marketing/home/NewBento.svelte";
+    import PhoneDemo from "$lib/marketing/home/PhoneDemo.svelte";
+    import StringsDemo from "$lib/marketing/home/StringsDemo.svelte";
+    import LookPicker from "$lib/marketing/LookPicker.svelte";
     import InviteSpecimen from "$lib/marketing/InviteSpecimen.svelte";
     import RebrandDemo from "$lib/marketing/RebrandDemo.svelte";
     import Seo from "$lib/marketing/Seo.svelte";
@@ -11,32 +12,44 @@
     import ArrowRight from "@lucide/svelte/icons/arrow-right";
     import ExternalLink from "@lucide/svelte/icons/external-link";
     import { asset } from "$app/paths";
+    import Badge from "../components/atoms/Badge.svelte";
+    import Button from "../components/atoms/Button.svelte";
+    import Card from "../components/atoms/Card.svelte";
+    import CodeBlock from "../components/atoms/CodeBlock.svelte";
+    import Container from "../components/atoms/Container.svelte";
+    import Heading from "../components/atoms/Heading.svelte";
+    import Text from "../components/atoms/Text.svelte";
     import {
         CHANGELOG_URL,
-        GITHUB_URL,
         INSTALL_COMMAND,
         NEW_RELEASE,
-        STORYBOOK_URL,
+        THEME_COMMAND,
         VERSION,
-        componentCount,
-        guarantees,
         layers,
+        limits,
         newComponents,
+        phoneDetails,
         quickStart,
+        repoFile,
+        repoFolder,
     } from "$lib/marketing/content";
     import { pointerDepth } from "$lib/marketing/motion";
+    import {
+        A11Y_RESULTS_PATH,
+        CODEMOD_COMMAND,
+        LLMS_TXT_PATH,
+        MIGRATING_URL,
+    } from "$lib/marketing/v10-links";
 
-    // The transparent border is what forced colours draw: a fill alone disappears there.
-    const primaryLink =
-        "focus-ring inline-flex h-12 items-center justify-center rounded-xl border border-transparent bg-action-primary px-6 text-base font-semibold text-action-primary transition-colors hover:bg-action-primary-hover";
-    const secondaryLink =
-        "focus-ring inline-flex h-12 items-center justify-center rounded-xl border border-border-medium px-6 text-base font-semibold text-headline transition-colors hover:bg-card";
+    /** One gutter for every band of the page; Container gives the first two steps. */
+    const gutter = "lg:px-8";
+    const band = "py-12 sm:py-16 lg:py-24";
 </script>
 
 <Seo
     library
-    title="Zabi Components: accessible Svelte 5 components"
-    description={`${componentCount} accessible Svelte 5 components with TypeScript, SSR support and Tailwind CSS v4 tokens for light and dark themes.`}
+    title="Svelte component library you can theme | Zabi Components"
+    description="Svelte 5 components that take your look: one theme sets the font, corners, shadows and colors. Forms, charts, navigation and sheets for SvelteKit, on phones and desktops."
 />
 
 <svelte:head>
@@ -44,58 +57,101 @@
     with the document instead of after the first layout. -->
     <link
         rel="preload"
-        href={asset("/fonts/familjen-grotesk-latin.woff2")}
+        href={asset("fonts/familjen-grotesk-latin.woff2")}
         as="font"
         type="font/woff2"
         crossorigin="anonymous"
     />
 </svelte:head>
 
+<!-- A link on a line of its own: a box of its own to press, 44px on a touch
+screen. Pulled left by its padding so the text lines up with what is above it. -->
+{#snippet go(href: string, label: string)}
+    <Button {href} variant="text" class="-mx-2">{label}</Button>
+{/snippet}
+
+<!-- The same, to a file on GitHub: says that it opens a new tab. -->
+{#snippet out(href: string, label: string)}
+    <Button {href} variant="text" class="-mx-2" target="_blank" rel="noopener noreferrer">
+        {label}
+        <ExternalLink size={14} class="shrink-0 opacity-70" aria-hidden="true" />
+        <span class="sr-only">(opens in a new tab)</span>
+    </Button>
+{/snippet}
+
+<!-- A link to GitHub inside a sentence. `lg` is the size of the text around it. -->
+{#snippet outInline(href: string, label: string)}
+    <Button {href} variant="link" size="lg" target="_blank" rel="noopener noreferrer"
+        >{label}<ExternalLink
+            size={14}
+            class="ml-1 inline-block shrink-0 align-[-0.1em] opacity-70"
+            aria-hidden="true"
+        /><span class="sr-only">(opens in a new tab)</span></Button
+    >
+{/snippet}
+
+<!-- The heading and opening lines of a section. `id` names the section. -->
+{#snippet intro(id: string, title: string, body: string)}
+    <div data-zabi-reveal="rise">
+        <Heading level={2} variant="display" fluid {id}>{title}</Heading>
+        <Text size="lg" tone="description" class="mt-6 max-w-lg">{body}</Text>
+    </div>
+{/snippet}
+
 <div class="landing bg-background text-body">
     <main>
-        <!-- Hero. The text arrives first (the library's `data-zabi-entrance`, in
+        <!-- Opening. The text arrives first (the library's `data-zabi-entrance`, in
         order of `--zabi-reveal-index`); the stage on the right is three planes that part as the page scrolls. -->
         <section class="hero overflow-x-clip" aria-labelledby="hero-title">
-            <div
-                class="mx-auto grid max-w-7xl gap-10 px-4 pb-16 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:pb-24 lg:pt-24"
-            >
-                <div class="lg:col-span-6 lg:pt-6 xl:col-span-6">
-                    <!-- No delay on the headline: it is the largest paint. -->
-                    <h1
+            <Container class="grid gap-10 pb-16 pt-8 sm:pt-20 lg:grid-cols-12 lg:pb-24 lg:pt-24 {gutter}">
+                <div class="lg:col-span-6 lg:pt-6">
+                    <!-- No delay on the headline: it is the largest paint. It is set
+                    smaller than the display step below `sm`, so the action under
+                    it is on the first screen of a 320px phone. -->
+                    <Heading
+                        level={1}
+                        variant="display"
                         id="hero-title"
-                        class="display max-w-4xl text-[2.75rem] font-bold leading-[0.98] text-headline sm:text-7xl lg:text-[4.25rem] xl:text-[4.75rem]"
+                        class="text-3xl leading-9 sm:text-6xl sm:leading-none"
                         data-zabi-entrance="rise"
                     >
-                        Accessible Svelte&nbsp;5 components,
-                        <span class="text-link">themed by tokens.</span>
-                    </h1>
-                    <p
-                        class="mt-8 max-w-lg text-lg leading-8 text-description sm:text-xl sm:leading-9"
+                        A Svelte component library <span class="text-link">you can make your own.</span>
+                    </Heading>
+                    <Text
+                        tone="description"
+                        class="mt-4 max-w-lg sm:mt-8 sm:text-lg sm:leading-8"
                         data-zabi-entrance="rise"
                         style="--zabi-reveal-index: 1"
                     >
-                        {componentCount} components for Svelte and SvelteKit, from buttons and form fields
-                        to tables, charts and app navigation. Keyboard support, typed props and light
-                        and dark themes come built in.
-                    </p>
+                        Forms, charts, navigation and sheets for SvelteKit apps. One theme sets the font, corners,
+                        shadows and colors.
+                    </Text>
 
-                    <div class="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap" data-zabi-entrance="rise" style="--zabi-reveal-index: 2">
-                        <a href="/components" class={primaryLink}>Browse components</a>
-                        <a href="/docs" class={secondaryLink}>Get started</a>
-                    </div>
-
-                    <div class="mt-10" data-zabi-entrance="rise" style="--zabi-reveal-index: 3">
+                    <div
+                        class="mt-6 flex flex-col items-start gap-4 sm:mt-10"
+                        data-zabi-entrance="rise"
+                        style="--zabi-reveal-index: 2"
+                    >
+                        <Button href="/components" size="lg" class="max-sm:w-full">Browse components</Button>
                         <CopyCommand command={INSTALL_COMMAND} />
-                        <ul class="proof mt-3 flex flex-wrap items-center gap-y-1 text-sm text-description">
-                            <li>v{VERSION}</li>
-                            <li>MIT licensed</li>
-                            <li>SSR-safe</li>
-                            <li>Contrast checked on every release</li>
-                        </ul>
-                        <p class="mt-3 text-sm text-description">
-                            Needs Svelte 5.43.8 or newer. Tailwind CSS v4 is optional.
-                        </p>
                     </div>
+
+                    <div data-zabi-entrance="rise" style="--zabi-reveal-index: 3">
+                        <LookPicker legend="Change the look of this page" class="mt-8 max-w-lg" />
+                    </div>
+
+                    <ul
+                        class="mt-8 flex list-none flex-wrap gap-2 p-0"
+                        aria-label="Package facts"
+                        data-zabi-entrance="rise"
+                        style="--zabi-reveal-index: 3"
+                    >
+                        <li><Badge variant="neutral">v{VERSION}</Badge></li>
+                        <li><Badge variant="neutral">MIT license</Badge></li>
+                        <li><Badge variant="neutral">Svelte 5</Badge></li>
+                        <li><Badge variant="neutral">SvelteKit 2 and 3</Badge></li>
+                        <li><Badge variant="neutral">Tailwind CSS 4 or plain CSS</Badge></li>
+                    </ul>
                 </div>
 
                 <!-- The stage. Back to front: a glow, the dotted surface, the
@@ -118,286 +174,227 @@
                     </div>
                     <HeroSatellites />
                 </div>
-            </div>
+            </Container>
         </section>
 
         <!-- A band of the components themselves, moved by the scroll. -->
         <ComponentRiver />
 
-        <!-- New in this release line. Left out when the catalog holds none of them. -->
-        {#if newComponents.length > 0}
-            <section aria-labelledby="new-title">
-                <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-                    <div data-zabi-reveal="rise">
-                        <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
-                            <h2
-                                id="new-title"
-                                class="display text-4xl font-bold leading-tight text-headline sm:text-5xl"
-                            >
-                                New in {NEW_RELEASE}
-                            </h2>
-                            <a
-                                href={CHANGELOG_URL}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="focus-ring relative rounded-sm text-base font-semibold text-link underline underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-3 hover:text-link-hover"
-                                >Changelog<ExternalLink
-                                    size={14}
-                                    class="ml-1 inline-block shrink-0 align-[-0.1em] opacity-70"
-                                    aria-hidden="true"
-                                /><span class="sr-only">(opens in a new tab)</span></a
-                            >
-                        </div>
-                        <p class="mt-4 max-w-lg text-lg leading-8 text-description">
-                            Added in the {NEW_RELEASE} releases. Try four of them here; each one has
-                            a page with examples, the import line and its props.
-                        </p>
-                    </div>
-                    <div class="mt-8 sm:mt-10">
-                        <NewBento components={newComponents} />
+        <!-- Your look -->
+        <section aria-labelledby="theming-title">
+            <Container class="grid items-center gap-10 {band} lg:grid-cols-12 {gutter}">
+                <div class="lg:col-span-6">
+                    {@render intro(
+                        "theming-title",
+                        "One theme file, a different look.",
+                        "Each look is the settings shown plus a font file. With --strict, the generator fails when a text pair is below WCAG AA.",
+                    )}
+                    <div class="mt-8 space-y-4" data-zabi-reveal="rise">
+                        <CodeBlock compact language="bash" code={THEME_COMMAND} copyLabel="Copy theme command" />
+                        {@render go("/theming#generator", "How the generator works")}
                     </div>
                 </div>
-            </section>
-        {/if}
-
-        <!-- Library structure -->
-        <section class="border-t border-border bg-card" aria-labelledby="layers-title">
-            <div class="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-28">
-                <div class="lg:col-span-4">
-                    <div class="lg:sticky lg:top-28" data-zabi-reveal="rise">
-                        <h2
-                            id="layers-title"
-                            class="display text-4xl font-bold leading-tight text-headline sm:text-5xl"
-                        >
-                            Small parts that add up to whole screens.
-                        </h2>
-                        <p class="mt-6 max-w-lg text-lg leading-8 text-description">
-                            Three layers, so you can start as small as you like. Take a single
-                            button, or drop in a complete sidebar already built from those same
-                            buttons.
-                        </p>
-                        <a
-                            href="/components"
-                            class="focus-ring relative mt-8 inline-flex rounded-sm text-base font-semibold text-link underline underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-3 hover:text-link-hover"
-                        >
-                            See every component with props and examples
-                        </a>
-                        <p class="mt-4 max-w-lg text-base leading-7 text-description">
-                            Or try every variant and state in
-                            <a
-                                href={STORYBOOK_URL}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="focus-ring relative rounded-sm font-semibold text-link underline underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-3 hover:text-link-hover"
-                                >Storybook<ExternalLink
-                                    size={14}
-                                    class="ml-1 inline-block shrink-0 align-[-0.1em] opacity-70"
-                                    aria-hidden="true"
-                                /><span class="sr-only">(opens in a new tab)</span></a
-                            >.
-                        </p>
-                    </div>
-                </div>
-
-                <ol class="space-y-4 lg:col-span-8">
-                    {#each layers as layer, index (layer.id)}
-                        <li
-                            class="layer rounded-3xl border border-border bg-background p-6 sm:p-8"
-                            data-zabi-reveal="rise"
-                            style="--depth: {index}"
-                        >
-                            <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-                                <h3 class="display text-3xl font-bold text-headline">
-                                    {layer.title}
-                                </h3>
-                                <p class="text-sm font-semibold text-description">
-                                    {layer.names.length} components
-                                </p>
-                            </div>
-                            <p class="mt-3 max-w-lg text-base leading-7 text-description">
-                                {layer.summary}
-                            </p>
-                            <!-- The best-known of the layer; the catalog index lists every one. -->
-                            <ul class="mt-6 flex flex-wrap gap-2">
-                                {#each layer.featured as name (name)}
-                                    <li>
-                                        <!-- The pseudo-element widens the tap area into the
-                                        gap around each chip (4px past the 1px border on
-                                        every side); the chip itself stays 28px. -->
-                                        <a
-                                            href={`/components/${name}`}
-                                            class="focus-ring relative inline-flex h-7 items-center rounded-lg border border-border bg-card px-3 text-sm font-medium text-body transition-colors before:absolute before:-inset-[5px] hover:border-border-strong hover:text-headline"
-                                        >
-                                            {name}
-                                        </a>
-                                    </li>
-                                {/each}
-                            </ul>
-                            {#if layer.featured.length < layer.names.length}
-                                <a
-                                    href={`/components#group-${layer.id}`}
-                                    class="more focus-ring relative mt-6 inline-flex items-center gap-1 rounded-sm text-sm font-semibold text-link underline underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-3 hover:text-link-hover"
-                                >
-                                    All {layer.names.length} {layer.title.toLowerCase()}
-                                    <ArrowRight size={14} class="arrow shrink-0" aria-hidden="true" />
-                                </a>
-                            {/if}
-                        </li>
-                    {/each}
-                </ol>
-            </div>
-        </section>
-
-        <!-- Theming -->
-        <section class="border-t border-border" aria-labelledby="theming-title">
-            <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-28">
-                <div class="lg:col-span-5" data-zabi-reveal="rise">
-                    <h2
-                        id="theming-title"
-                        class="display text-4xl font-bold leading-tight text-headline sm:text-5xl"
-                    >
-                        Change a few tokens. Every component follows.
-                    </h2>
-                    <p class="mt-6 max-w-lg text-lg leading-8 text-description">
-                        Components never hardcode a color. They read semantic tokens like
-                        <code class="whitespace-nowrap rounded bg-card px-2 py-0.5 text-[0.9em] text-headline">action-primary</code>
-                        and <code class="whitespace-nowrap rounded bg-card px-2 py-0.5 text-[0.9em] text-headline">focus-ring</code>,
-                        so your brand goes in one place: globally, or scoped to a single section.
-                    </p>
-                    <p class="mt-4 max-w-lg text-lg leading-8 text-description">
-                        Each token has a dark value too, so the switch in the top bar re-themes this
-                        whole page.
-                    </p>
-                </div>
-                <div class="lg:col-span-7" data-zabi-reveal="scale" style="--zabi-reveal-index: 1">
+                <div class="lg:col-span-6" data-zabi-reveal="scale" style="--zabi-reveal-index: 1">
                     <RebrandDemo />
                 </div>
-            </div>
+            </Container>
         </section>
 
-        <!-- Guarantees -->
-        <section class="border-t border-border bg-card" aria-labelledby="guarantees-title">
-            <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-                <h2
-                    id="guarantees-title"
-                    class="display max-w-4xl text-4xl font-bold leading-tight text-headline sm:text-5xl"
-                    data-zabi-reveal="rise"
-                >
-                    The details you would otherwise write yourself.
-                </h2>
-                <dl class="mt-14 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-                    {#each guarantees as item, index (item.title)}
-                        <!-- The rule above each item is the group's ::before, drawn
-                        from the left as the item arrives (see .guarantee below). -->
-                        <div class="guarantee relative pt-5" style="--i: {index % 3}">
-                            <dt class="display text-xl font-bold text-headline" data-zabi-reveal="rise" style="--zabi-reveal-index: {index % 3}">
-                                {item.title}
-                            </dt>
-                            <dd class="mt-2 text-base leading-7 text-description" data-zabi-reveal="rise" style="--zabi-reveal-index: {index % 3}">
-                                {item.body}
-                            </dd>
+        <!-- On a phone -->
+        <section class="border-t border-border" aria-labelledby="phone-title">
+            <Container class="grid items-center gap-10 {band} lg:grid-cols-12 {gutter}">
+                <div class="lg:col-span-7">
+                    {@render intro(
+                        "phone-title",
+                        "Ready for phones, too.",
+                        "The button in the demo opens a sheet you can drag.",
+                    )}
+                    <dl class="m-0 mt-8 grid gap-x-8 gap-y-5 sm:grid-cols-2" data-zabi-reveal="rise">
+                        {#each phoneDetails as item (item.title)}
+                            <div>
+                                <dt class="font-semibold text-headline">{item.title}</dt>
+                                <dd class="m-0 mt-1 text-description">{item.body}</dd>
+                            </div>
+                        {/each}
+                    </dl>
+                    <Text tone="description" class="mt-6 max-w-lg">
+                        All four are covered by {@render outInline(repoFolder("playwright"), "browser tests")}. The few
+                        smaller targets are
+                        {@render outInline(repoFile("playwright/touch-targets.spec.ts"), "listed with a reason")}.
+                    </Text>
+                </div>
+                <div class="lg:col-span-5" data-zabi-reveal="scale">
+                    <PhoneDemo />
+                </div>
+            </Container>
+        </section>
+
+        <!-- Your language -->
+        <section class="border-t border-border" aria-labelledby="strings-title">
+            <Container class="grid items-center gap-10 {band} lg:grid-cols-12 {gutter}">
+                <div class="lg:col-span-6">
+                    {@render intro(
+                        "strings-title",
+                        "Your language, set in one place.",
+                        "One provider replaces nearly all the built-in words, on the server too. English is included, and you write the rest.",
+                    )}
+                    <div class="mt-4">
+                        {@render go("/components/ZabiStringsProvider", "How to replace the words")}
+                    </div>
+                </div>
+                <div class="lg:col-span-6" data-zabi-reveal="scale">
+                    <StringsDemo />
+                </div>
+            </Container>
+        </section>
+
+        <!-- What is in it -->
+        <section class="border-t border-border" aria-labelledby="layers-title">
+            <Container class="{band} {gutter}">
+                {@render intro(
+                    "layers-title",
+                    "Svelte UI components, from a button to an app shell.",
+                    "Typed with TypeScript, rendered on the server, in light and dark.",
+                )}
+                <ul class="m-0 mt-10 grid list-none gap-4 p-0 lg:mt-14 lg:grid-cols-3">
+                    {#each layers as layer, index (layer.id)}
+                        <li data-zabi-reveal="rise" style="--zabi-reveal-index: {index}">
+                            <Card size="lg" class="h-full">
+                                <Heading level={3} size={4}>{layer.title}</Heading>
+                                <!-- The best-known of the layer; the catalog index lists every one. -->
+                                <ul class="m-0 mt-4 flex list-none flex-wrap gap-2 p-0">
+                                    {#each layer.featured as name (name)}
+                                        <li class="max-w-full">
+                                            <Button href={`/components/${name}`} variant="outline" size="sm">{name}</Button>
+                                        </li>
+                                    {/each}
+                                </ul>
+                                {#if layer.featured.length < layer.names.length}
+                                    <div class="more mt-4">
+                                        <Button href={`/components#group-${layer.id}`} variant="text" class="-mx-2">
+                                            {layer.allLabel}
+                                            <ArrowRight size={14} class="arrow shrink-0 rtl:-scale-x-100" aria-hidden="true" />
+                                        </Button>
+                                    </div>
+                                {/if}
+                            </Card>
+                        </li>
+                    {/each}
+                </ul>
+            </Container>
+        </section>
+
+        <!-- What the current release line added, and how to get there -->
+        <section class="border-t border-border" aria-labelledby="new-title">
+            <Container class="grid items-center gap-10 {band} lg:grid-cols-12 {gutter}">
+                <div class="lg:col-span-6">
+                    {@render intro(
+                        "new-title",
+                        `New in ${NEW_RELEASE}: command palette, QR code and more.`,
+                        "Coming from version 9? The codemod renames most removed props and lists lines to check.",
+                    )}
+                </div>
+                <div class="flex flex-col gap-4 lg:col-span-6" data-zabi-reveal="rise" style="--zabi-reveal-index: 1">
+                    <ul class="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="New components">
+                        {#each newComponents as entry (entry.name)}
+                            <li class="max-w-full">
+                                <Button href={`/components/${entry.name}`} variant="outline" size="sm">{entry.name}</Button>
+                            </li>
+                        {/each}
+                    </ul>
+                    <CodeBlock compact language="bash" code={CODEMOD_COMMAND} copyLabel="Copy codemod command" />
+                    <div class="flex flex-wrap gap-x-6">
+                        {@render out(MIGRATING_URL, "Migration guide")}
+                        {@render out(CHANGELOG_URL, "Changelog")}
+                    </div>
+                </div>
+            </Container>
+        </section>
+
+        <!-- What it does not do -->
+        <section class="border-t border-border" aria-labelledby="limits-title">
+            <Container class="{band} {gutter}">
+                <Heading level={2} variant="display" fluid id="limits-title" data-zabi-reveal="rise">
+                    What it does not do.
+                </Heading>
+                <dl class="m-0 mt-8 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:mt-10 lg:grid-cols-4" data-zabi-reveal="rise">
+                    {#each limits as item (item.title)}
+                        <div>
+                            <dt class="font-semibold text-headline">{item.title}</dt>
+                            <dd class="m-0 mt-1 text-description">{item.body}</dd>
                         </div>
                     {/each}
                 </dl>
-            </div>
+                <div class="mt-6 flex flex-wrap gap-x-6" data-zabi-reveal="rise">
+                    {@render go(A11Y_RESULTS_PATH, "Accessibility test results")}
+                    {@render out(repoFile("docs/GAPS.md"), "Reported gaps")}
+                </div>
+            </Container>
         </section>
 
-        <!-- Quick start -->
+        <!-- Start -->
         <section class="border-t border-border" aria-labelledby="start-title">
-            <div class="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-28">
-                <div class="lg:col-span-4" data-zabi-reveal="rise">
-                    <h2
-                        id="start-title"
-                        class="display text-4xl font-bold leading-tight text-headline sm:text-5xl"
-                    >
-                        Running in three steps.
-                    </h2>
-                    <p class="mt-6 max-w-lg text-lg leading-8 text-description">
-                        Import the theme CSS once in your global stylesheet. That is what gives
-                        the token classes their values.
-                    </p>
-                    <a
-                        href="/docs"
-                        class="focus-ring relative mt-8 inline-flex rounded-sm text-base font-semibold text-link underline underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-3 hover:text-link-hover"
-                    >
-                        Full setup guide, with theming and dark mode
-                    </a>
+            <Container class="grid gap-12 {band} lg:grid-cols-12 {gutter}">
+                <div class="lg:col-span-4">
+                    {@render intro(
+                        "start-title",
+                        "Start in three steps.",
+                        "With Tailwind CSS 4. The setup guide also covers plain CSS.",
+                    )}
+                    <div class="mt-4">
+                        {@render go("/docs", "Read the setup guide")}
+                    </div>
+                    <Text tone="description" class="mt-4 max-w-lg">
+                        Using a coding agent? The docs for your version are in the package, under dist/docs, and the
+                        site has
+                        <Button href={LLMS_TXT_PATH} variant="link" size="lg">llms.txt</Button>.
+                    </Text>
                 </div>
                 <div class="relative lg:col-span-8">
                     <!-- A rail through the step numbers, drawn downwards as the
                     steps scroll past. From `sm`, where the numbers form a column. -->
                     <span class="rail m-draw-y" aria-hidden="true"></span>
-                    <ol class="relative space-y-8">
-                    {#each quickStart as step, index (step.title)}
-                        <li class="relative grid gap-4 sm:grid-cols-[3rem_1fr]" data-zabi-reveal="rise">
-                            <span
-                                class="display flex size-12 items-center justify-center rounded-full bg-action-primary text-lg font-bold text-action-primary"
-                                aria-hidden="true"
-                            >
-                                {index + 1}
-                            </span>
-                            <div class="min-w-0">
-                                <div class="flex items-end justify-between gap-4">
-                                    <h3 class="display pt-2 text-xl font-bold text-headline">{step.title}</h3>
-                                    <CopyButton text={step.code} subject={`${step.language} code`} />
+                    <ol class="relative m-0 list-none space-y-8 p-0">
+                        {#each quickStart as step, index (step.title)}
+                            <li class="relative grid gap-4 sm:grid-cols-[3rem_1fr]" data-zabi-reveal="rise">
+                                <Badge variant="brand" emphasis="solid" class="step size-12 justify-center rounded-pill text-lg" aria-hidden="true">
+                                    {index + 1}
+                                </Badge>
+                                <div class="min-w-0">
+                                    <Heading level={3} size={4} class="pt-2">{step.title}</Heading>
+                                    <CodeBlock
+                                        class="mt-3"
+                                        compact={!step.code.includes("\n")}
+                                        language={step.language}
+                                        code={step.code}
+                                        copyLabel={step.copyLabel}
+                                    />
                                 </div>
-                                <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-                                <!-- A scrollable region has to be focusable so it can be
-                                scrolled by keyboard (WCAG 2.1.1); the rule cannot tell
-                                that this box scrolls. -->
-                                <pre
-                                    class="focus-ring mt-3 overflow-x-auto rounded-2xl border border-border bg-card p-5 text-sm leading-6 text-headline shadow-sm"
-                                    tabindex="0"
-                                    role="region"
-                                    aria-label={`${step.language} code`}><code>{step.code}</code></pre>
-                            </div>
-                        </li>
-                    {/each}
+                            </li>
+                        {/each}
                     </ol>
                 </div>
-            </div>
+            </Container>
         </section>
 
-        <!-- Final call to action -->
-        <section class="px-4 pb-20 sm:px-6 lg:px-8 lg:pb-28" aria-labelledby="cta-title">
-            <div
-                class="cta relative mx-auto max-w-7xl overflow-clip rounded-[2rem] bg-action-primary px-6 py-16 sm:px-12 lg:py-20"
-                data-zabi-reveal="scale"
-            >
-                <div class="cta-pattern m-drift m-decor" style="--depth: 40" aria-hidden="true"></div>
-                <div class="relative grid items-end gap-10 lg:grid-cols-12">
-                    <div class="lg:col-span-8">
-                        <h2
-                            id="cta-title"
-                            class="display text-4xl font-bold leading-tight text-action-primary sm:text-6xl"
-                        >
-                            Start with one component.
-                        </h2>
-                        <p class="mt-5 max-w-lg text-lg leading-8 text-action-primary">
-                            Every component page lists its props and variants, with examples
-                            you can copy into your app.
-                        </p>
+        <!-- Closing: the action again, and what follows it. -->
+        <section class="border-t border-border" aria-labelledby="cta-title">
+            <Container class="py-16 lg:py-24 {gutter}">
+                <Card tone="brand" size="lg" reveal="scale" class="cta relative overflow-clip rounded-[calc(var(--radius-container)*2.5)] sm:p-12 lg:py-16">
+                    <div class="cta-pattern m-drift m-decor" style="--depth: 40" aria-hidden="true"></div>
+                    <div class="relative grid items-end gap-10 lg:grid-cols-12">
+                        <div class="lg:col-span-7">
+                            <Heading level={2} variant="display" fluid id="cta-title">Find the component you need.</Heading>
+                            <Text size="lg" class="mt-5 max-w-lg">
+                                Each has live examples to copy.
+                            </Text>
+                        </div>
+                        <div class="flex flex-col items-start gap-4 lg:col-span-5 lg:items-end">
+                            <Button href="/components" size="lg" class="max-sm:w-full">Browse components</Button>
+                        </div>
                     </div>
-                    <div class="flex flex-col gap-3 whitespace-nowrap sm:flex-row lg:col-span-4 lg:justify-end">
-                        <a
-                            href="/components"
-                            class="focus-ring inline-flex h-12 items-center justify-center rounded-xl bg-background px-6 text-base font-semibold text-headline transition-opacity hover:opacity-90"
-                        >
-                            Browse components
-                        </a>
-                        <a
-                            href={GITHUB_URL}
-                            class="cta-outline focus-ring inline-flex h-12 items-center justify-center gap-2 rounded-xl border px-6 text-base font-semibold text-action-primary"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            View on GitHub
-                            <ExternalLink size={16} class="shrink-0 opacity-70" aria-hidden="true" />
-                            <span class="sr-only">(opens in a new tab)</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
+                </Card>
+            </Container>
         </section>
     </main>
 
@@ -407,14 +404,10 @@
 <style>
     .landing :global(.display) {
         /* The site sets this token to its display face in +layout.svelte; a
-           brand that sets it (Amber does) changes these headings too. */
+           brand that sets it (a look does) changes these headings too. */
         font-family: var(--font-family-heading);
         letter-spacing: -0.02em;
         text-wrap: balance;
-    }
-
-    .landing h1.display {
-        letter-spacing: -0.035em;
     }
 
     /* Grid children may shrink below their content (long code, flex rows) instead of widening the page. */
@@ -422,23 +415,7 @@
         min-width: 0;
     }
 
-    /* Dot separators as generated content, with empty alt text so they are not announced.
-       Every item carries one and the list is pulled left by its width, so the dot that
-       would open a wrapped line falls outside the clip instead of dangling there. */
-    .proof {
-        margin-left: -1.75rem;
-        clip-path: inset(0 0 0 1.75rem);
-    }
-
-    .proof li::before {
-        content: "·" / "";
-        display: inline-block;
-        width: 1.75rem;
-        text-align: center;
-        color: var(--color-border-strong);
-    }
-
-    /* "All 56 molecules": the arrow leans towards where the link goes. */
+    /* "All molecules": the arrow leans towards where the link goes. */
     @media (prefers-reduced-motion: no-preference) {
         .more :global(.arrow) {
             transition: translate 180ms ease-out;
@@ -447,10 +424,10 @@
         .more:hover :global(.arrow) {
             translate: 3px 0;
         }
-    }
 
-    .landing pre {
-        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        :global([dir="rtl"]) .more:hover :global(.arrow) {
+            translate: -3px 0;
+        }
     }
 
     /* Hero stage. Each plane fills the stage and carries one layer; the
@@ -466,7 +443,7 @@
         inset: -18% -12%;
         background: radial-gradient(
             closest-side,
-            color-mix(in srgb, var(--color-action-primary) 22%, transparent),
+            color-mix(in srgb, var(--color-brand-solid) 22%, transparent),
             transparent
         );
     }
@@ -477,7 +454,7 @@
     .stage-grid {
         position: absolute;
         inset: 0;
-        border-radius: 2rem;
+        border-radius: calc(var(--radius-container) * 2.5);
         background-color: var(--color-action-primary-subtle);
         background-image: radial-gradient(
             color-mix(in srgb, var(--color-brand-700) 55%, transparent) 1px,
@@ -497,44 +474,8 @@
     @media (min-width: 1280px) {
         .stage-grid {
             inset: 0 -40vw 0 -2rem;
-            border-radius: 2rem 0 0 2rem;
-        }
-    }
-
-    .layer {
-        margin-left: calc(var(--depth) * 1.5rem);
-    }
-
-    @media (max-width: 639px) {
-        .layer {
-            margin-left: 0;
-        }
-    }
-
-    /* The rule above a guarantee. A border, so forced colours keep it; a
-       pseudo-element, because a group in a <dl> may hold only dt and dd.
-       Where scroll-driven animations exist it is drawn from the left as the
-       group enters; anywhere else it is simply there. */
-    .guarantee::before {
-        content: "";
-        position: absolute;
-        inset: 0 0 auto;
-        border-top: 2px solid var(--color-headline);
-        transform-origin: left center;
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-        @supports (animation-timeline: view()) {
-            .guarantee {
-                view-timeline: --guarantee block;
-            }
-
-            .guarantee::before {
-                animation: m-draw-x linear both;
-                animation-timeline: --guarantee;
-                animation-range: entry calc(var(--i, 0) * var(--m-step))
-                    entry calc(min(32vh, 260px) + var(--i, 0) * var(--m-step));
-            }
+            border-start-end-radius: 0;
+            border-end-end-radius: 0;
         }
     }
 
@@ -546,7 +487,7 @@
         position: absolute;
         inset: -3rem 0 -3rem 45%;
         background-image: radial-gradient(
-            color-mix(in srgb, var(--color-action-primary-text) 28%, transparent) 1.5px,
+            color-mix(in srgb, var(--color-brand-solid-text) 28%, transparent) 1.5px,
             transparent 1.5px
         );
         background-size: 1.5rem 1.5rem;
@@ -574,18 +515,6 @@
             left: calc(1.5rem - 1px);
             border-left: 2px solid var(--color-border-medium);
         }
-    }
-
-    .cta-outline {
-        border-color: color-mix(in srgb, var(--color-action-primary-text) 70%, transparent);
-    }
-
-    .cta-outline:hover {
-        background: color-mix(in srgb, var(--color-action-primary-text) 10%, transparent);
-    }
-
-    .cta :global(.focus-ring:focus-visible) {
-        outline-color: var(--color-action-primary-text);
     }
 
     @media (prefers-reduced-motion: reduce) {

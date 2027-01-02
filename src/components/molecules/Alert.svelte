@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { DEFAULT_ALERT_TEXTS, zabiStringsFor } from "../util/zabi-strings.js";
     import Check from "@lucide/svelte/icons/check";
     import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
@@ -37,8 +38,19 @@
          * words from a region of its own that was there before the alert
          * (a region added with its text is often not read), so they are not
          * said twice. A `role` given here still wins. Default `true`.
+         *
+         * `"always"` keeps the region in the page while the alert is closed,
+         * empty and out of the flow, so the words are put into a region that
+         * is already there. Use it for an alert that opens in answer to
+         * something, such as a failed save: leave the component in the page
+         * and set `open`, not an `{#if}` around it. The region is an element
+         * around the alert, and has the `role`, `aria-live` and name given
+         * here; `class` and the rest stay on the alert inside it.
+         * Keep `variant` as it will be while the alert is closed, since it
+         * decides the region's role. For words that are only read out, and
+         * not drawn at all, call `announce`.
          */
-        live?: boolean;
+        live?: boolean | "always";
         /**
          * Draws the tinted edge. `false` makes it transparent and keeps the
          * 1px, so the box is the same size either way. The width itself
@@ -49,8 +61,6 @@
          */
         bordered?: boolean;
         class?: string;
-        /** @deprecated use `class` — kept so 7.x call sites keep working. */
-        className?: string;
         onclick?: (event: Event) => void;
     };
 
@@ -65,15 +75,25 @@
         live = true,
         bordered = true,
         class: classProp = "",
-        className = "",
         onclick,
         children,
         ...restProps
     }: Props & { children?: any } = $props();
 
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("Alert", restProps));
+
     /** Each text: the prop, else the app-wide word from a `ZabiStringsProvider` above this one, else English. */
     const provided = zabiStringsFor("alert");
     const closeLabel = $derived(closeLabelGiven ?? provided()?.closeLabel ?? DEFAULT_ALERT_TEXTS.closeLabel);
+
+    /** `live="always"`: what makes the region goes on the element that stays, the rest on the alert. */
+    const regionKept = $derived(live === "always");
+    const boxProps = $derived.by(() => {
+        if (!regionKept) return domProps;
+        const { role: _role, "aria-live": _live, "aria-atomic": _atomic, "aria-relevant": _relevant, "aria-label": _label, "aria-labelledby": _labelledby, ...rest } = domProps;
+        return rest;
+    });
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws
@@ -157,7 +177,7 @@
     {/if}
 {/snippet}
 
-{#if open}
+{#snippet box()}
 <div
     class={cn(
         'relative rounded-container p-4 border-[length:var(--zabi-alert-border-width,1px)]',
@@ -166,11 +186,10 @@
         !bordered && 'border-transparent',
         'transition-colors duration-(--duration-base) motion-reduce:transition-none',
         classProp,
-        className,
     )}
-    role={live ? alertRole : undefined}
-    aria-atomic={live ? "true" : undefined}
-    {...restProps}
+    role={live && !regionKept ? alertRole : undefined}
+    aria-atomic={live && !regionKept ? "true" : undefined}
+    {...boxProps}
 >
     {#if closable}
         <!-- At the end edge (`end-2`), so it is on the left in a right-to-left
@@ -207,4 +226,23 @@
         </div>
     </div>
 </div>
+{/snippet}
+
+{#if regionKept}
+    <!-- Out of the flow while it is empty, so a gap between siblings is not
+    counted for it. Never `hidden`: a hidden region is not a region. -->
+    <div
+        class={open ? (inline ? "inline-block" : "block w-full") : "absolute"}
+        role={domProps.role ?? alertRole}
+        aria-live={domProps["aria-live"]}
+        aria-atomic={domProps["aria-atomic"] ?? "true"}
+        aria-relevant={domProps["aria-relevant"]}
+        aria-label={domProps["aria-label"]}
+        aria-labelledby={domProps["aria-labelledby"]}
+        data-alert-region
+    >
+        {#if open}{@render box()}{/if}
+    </div>
+{:else if open}
+    {@render box()}
 {/if}

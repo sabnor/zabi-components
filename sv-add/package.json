@@ -1,0 +1,53 @@
+{
+  "name": "zabi-components-sv",
+  "version": "10.0.0",
+  "description": "Svelte CLI add-on for zabi-components: npx sv add zabi-components-sv",
+  "type": "module",
+  "license": "MIT",
+  "author": "Zabi Components Team",
+  "homepage": "https://zabi-components.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sabnor/zabi-components.git",
+    "directory": "sv-add"
+  },
+  "bugs": {
+    "url": "https://github.com/sabnor/zabi-components/issues"
+  },
+  "keywords": [
+    "sv-add",
+    "svelte",
+    "sveltekit",
+    "zabi-components",
+    "components",
+    "tailwindcss"
+  ],
+  "exports": {
+    ".": {
+      "default": "./index.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "stylesheet.js",
+    "range.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "sv": "^1.12.1"
+  },
+  "devDependencies": {
+    "sv": "^1.12.1",
+    "vitest": "^5.1.2"
+  }
+}

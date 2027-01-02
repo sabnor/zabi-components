@@ -260,7 +260,8 @@ test.describe("a toast at 320px with the text at 200%", () => {
 
         const text = toast.locator("[data-toast-message]");
         const column = await box(text);
-        expect(column.width, "The text column (202px before)").toBeGreaterThanOrEqual(222);
+        // 13 letters at 32px are up to 237px wide in the fonts a system may bring (Inter 228, DejaVu Sans 237).
+        expect(column.width, "The text column (202px, then 224px before)").toBeGreaterThanOrEqual(240);
 
         const lines = await text.evaluate((el) => {
             const node = el.firstChild!;

@@ -12,6 +12,8 @@
      * than one copy of a demo can be mounted on a page, and a global would be
      * whichever one wrote it last.
      *
+     * An empty `form` keeps an output out of the form: a reset replaces its text.
+     *
      * `data-testid`s: `lab-<name>` around a field, `<name>-value`,
      * `<name>-changes`, `<name>-issue`, `<name>-set-5`, `<name>-clear`.
      */
@@ -67,9 +69,9 @@
 
 {#snippet readout(name: string, value: number | null, set: (next: number | null) => void)}
     <p class="mt-1 text-sm text-description">
-        value <output data-testid="{name}-value">{show(value)}</output>, changes
-        <output data-testid="{name}-changes">{changes[name] ?? 0}</output>, issue
-        <output data-testid="{name}-issue">{issues[name] ?? "none"}</output>
+        value <output form="" data-testid="{name}-value">{show(value)}</output>, changes
+        <output form="" data-testid="{name}-changes">{changes[name] ?? 0}</output>, issue
+        <output form="" data-testid="{name}-issue">{issues[name] ?? "none"}</output>
     </p>
     <div class="mt-1 flex gap-2">
         <button type="button" class="min-h-11 rounded-control border border-border px-3" data-testid="{name}-set-5" onclick={() => set(5)}>Set 5</button>
@@ -107,13 +109,13 @@
                 onissuechange={issue("form")}
             />
             {@render readout("form", form, (next) => (form = next))}
-            <label class="block text-sm">Anteckning <input name="note" class="border border-border" data-testid="form-note" /></label>
+            <label class="block text-sm">Anteckning <input name="note" class="max-w-full border border-border" data-testid="form-note" /></label>
             <div class="flex gap-2">
                 <button type="submit" class="min-h-11 rounded-control border border-border px-3" data-testid="form-submit">Send</button>
                 <button type="reset" class="min-h-11 rounded-control border border-border px-3" data-testid="form-reset">Reset</button>
             </div>
             <p class="text-sm text-description [overflow-wrap:anywhere]">
-                sent <output data-testid="form-sent">{sent}</output>, submits <output data-testid="form-submits">{submits}</output>
+                sent <output form="" data-testid="form-sent">{sent}</output>, submits <output form="" data-testid="form-submits">{submits}</output>
             </p>
         </form>
 
@@ -170,7 +172,7 @@
                 <button type="submit" class="min-h-11 rounded-control border border-border px-3" data-testid="options-submit">Send</button>
             </div>
             <p class="text-sm text-description [overflow-wrap:anywhere]">
-                sent <output data-testid="options-sent">{sent}</output>
+                sent <output form="" data-testid="options-sent">{sent}</output>
             </p>
         </form>
 
@@ -192,7 +194,7 @@
                 <button type="submit" class="min-h-11 rounded-control border border-border px-3" data-testid="plainform-submit">Send</button>
             </div>
             <p class="text-sm text-description [overflow-wrap:anywhere]">
-                sent <output data-testid="plainform-sent">{sent}</output>, submits <output data-testid="plainform-submits">{submits}</output>
+                sent <output form="" data-testid="plainform-sent">{sent}</output>, submits <output form="" data-testid="plainform-submits">{submits}</output>
             </p>
         </form>
 

@@ -13,6 +13,7 @@ public: renaming or removing one is a breaking change (see
 The same guide, with a brand switcher to try it on real components, is on the
 docs site at [/theming](https://zabi-components.vercel.app/theming).
 
+- [Buttons are neutral, the brand marks a choice](#buttons-are-neutral-the-brand-marks-a-choice)
 - [The first thing to know: your colour is not pinned to a step](#the-first-thing-to-know-your-colour-is-not-pinned-to-a-step)
 - [Quick start](#quick-start)
 - [Import order](#import-order)
@@ -26,6 +27,41 @@ docs site at [/theming](https://zabi-components.vercel.app/theming).
 - [Stability](#stability)
 - [Reference: how the theme is built](#reference-how-the-theme-is-built)
 - [For maintainers](#for-maintainers)
+
+## Buttons are neutral, the brand marks a choice
+
+Without a brand of your own, the primary button is near-black in light and
+near-white in dark (`--color-action-primary`, from the neutral ramp). The brand
+colour, ultramarine until you change it, is on what is chosen or current: a
+ticked box, a selected date, a slider, links, the focus ring, the first series
+of a chart, a brand Badge, Card or AppBar. Its solid fill is a role of its own,
+`--color-brand-solid` (`bg-brand-solid`), with `-hover`, `-active` and `-text`.
+
+**A theme from `zabi-theme` has brand buttons**, so an app that runs it sees no
+neutral ones. `--primary neutral` keeps them.
+
+**Buttons in the brand colour, without the generator.** If you set
+`--zabi-brand-*` by hand, or keep the library's own brand, point the primary
+action at the brand:
+
+```css
+/* after the theme imports */
+:root,
+.dark,
+[data-theme="dark"],
+[data-theme="auto"],
+.zabi-theme-scope,
+.zabi-theme-scope.dark,
+.zabi-theme-scope[data-theme] {
+  --color-action-primary: var(--color-brand-solid);
+  --color-action-primary-hover: var(--color-brand-solid-hover);
+  --color-action-primary-active: var(--color-brand-solid-active);
+  --color-action-primary-text: var(--color-on-brand);
+}
+```
+
+All the selectors are needed: dark writes these roles again, and so does a
+[themed subtree](#a-themed-subtree).
 
 ## The first thing to know: your colour is not pinned to a step
 
@@ -128,6 +164,15 @@ If the app has no Tailwind, `zabi-components/css` replaces steps 1 to 3 (see
 [docs/theme-imports.md](./docs/theme-imports.md)); the brand file still goes
 after it.
 
+An app that uses a few components can leave out the classes of the rest. Steps
+2 and 3 become `zabi-components/theme-core` and `zabi-components/theme-dark-core`,
+followed by one `zabi-components/source/<Name>` for each component the app
+imports; the brand file still goes last. The tokens and their values are the
+same, with one difference: Tailwind declares a token on `:root` only when
+something uses it, so a token none of your components or files names is left
+out unless you import `theme-core` with `theme(static)`. See
+[Only the components you use](./docs/theme-imports.md#only-the-components-you-use).
+
 Set the overrides on `:root`, not on an element further down. The roles are
 resolved on the root element, so `--zabi-brand-600` set on a `<section>`
 changes nothing inside it.
@@ -151,17 +196,17 @@ Pitfall 6 in THEME.md. A separate prefix is planned for 10.0, not 9.x.
 
 | Token | Steps | What follows |
 |---|---|---|
-| `--zabi-brand-50` … `--zabi-brand-950` | 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950 | Primary actions, focus rings, links, brand tints, `--color-primary*` |
+| `--zabi-brand-50` … `--zabi-brand-950` | 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950 | What is chosen or current, focus rings, links, brand tints, `--color-primary*`, and the primary buttons of a theme from `zabi-theme` |
 | `--zabi-accent-50` … `--zabi-accent-950` | the same 11 | `--color-accent` and its roles: `bg-accent`, `text-accent`, `border-accent`. Defaults to the citron ramp. |
 | `--zabi-base-50` … `--zabi-base-950` | 50, 75, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 925, 950 | Text, borders, inputs, the page, cards and the four dark surface levels |
-| `--zabi-on-brand` | | Label on a primary fill in light. Default `#ffffff`. |
-| `--zabi-on-brand-dark` | | The same in dark. Default `var(--zabi-on-brand)` (white): the dark primary is the same step as light. Set a dark label here if the dark primary is a pale step. |
+| `--zabi-on-brand` | | Label on a solid brand fill in light. Default `#ffffff`. |
+| `--zabi-on-brand-dark` | | The same in dark. Default `var(--zabi-on-brand)` (white): the dark brand fill is the same step as light. Set a dark label here if the dark fill is a pale step. |
 | `--zabi-on-accent` | | Label on a solid accent fill in light. Default `#ffffff`. |
 | `--zabi-on-accent-dark` | | The same in dark. Default `var(--zabi-accent-950)`. |
 
 Each ramp runs light (50) to dark (950). Light mode puts fills on step 600;
-the primary and danger fills stay on step 600 in dark too (the physical
-`--zabi-*` steps, with a white label), so the main action keeps its colour. The
+the solid brand and danger fills stay on step 600 in dark too (the physical
+`--zabi-*` steps, with a white label), so the brand keeps its colour. The
 other roles mirror the ramp in dark (the ring, links and tints are the light
 steps there). `createTheme({ darkPrimary: "mirror" })` restores the 8.1 pale
 dark fills.
@@ -192,6 +237,24 @@ yourself and set
 on `:root` after the imports. The heading face is applied in the
 base layer, so a `font-*` utility on a heading still wins.
 
+`fit` on Heading and Text measures again when the browser says that a font has
+loaded, as it does for an `@font-face` rule. It says nothing when a script adds
+or removes a `FontFace` that has loaded already. Either add the face first, or
+say so afterwards:
+
+```js
+document.fonts.add(face);
+await face.load();
+
+// or, for a face that has loaded, and after `document.fonts.delete(face)`
+document.fonts.add(loadedFace);
+document.fonts.dispatchEvent(new Event("loadingdone"));
+```
+
+In a table cell with automatic layout, and beside a float, a text with `fit`
+can take one line more than asked for, because the room there depends on the
+text itself. `table-layout: fixed` works.
+
 Tailwind's own font utilities follow these tokens: `font-sans` is
 `--font-family-sans`, `font-mono` is `--font-family-mono`, and `font-heading`
 is `--font-family-heading`, `font-display` is `--font-family-display`. The theme maps Tailwind's `--font-sans` and
@@ -204,10 +267,10 @@ short names: the short ones follow.
 
 | Token | Default | What follows |
 |---|---|---|
-| `--radius-control` | `0.5rem` | Buttons, inputs, selects, toggles |
+| `--radius-control` | `0.5rem` | Buttons, inputs, selects, toggles. The box of a Checkbox too, up to `0.25rem` |
 | `--radius-container` | `0.75rem` | Cards, alerts, panels, list items, code blocks |
 | `--radius-overlay` | `1rem` | Modals, sheets, menus, popovers, toasts |
-| `--radius-pill` | `9999px` | Badges, avatars, status dots |
+| `--radius-pill` | `9999px` | Badges (up to half the height of one line), Progress bars, avatars |
 | `--shadow-color` | `24 24 27` (dark: `0 0 0`) | The colour of `shadow-sm` and `shadow-lg`, as three space-separated RGB channels |
 | `--shadow-opacity` | `0.10` (dark: `0.24`) | The strength of the wide, soft layer of each shadow |
 | `--shadow-opacity-contact` | `0.06` (dark: `0.3`) | The strength of the tight contact layer |
@@ -231,6 +294,29 @@ differ from the next. Use this scale:
 and `font-button-strong` (600, the text variant) both read it, so setting it
 gives every Button one weight. A `rounded-*` class on a Button at the call
 site still wins. There is no preset attribute and no further token.
+
+**The corners of the tab bar.** `BottomTabBar` has two rounded shapes, and
+each reads a property of its own, declared nowhere: set them on `:root`, on
+any ancestor or on the bar.
+
+| Shape | Property | Without it |
+|---|---|---|
+| The pill behind the active icon | `--zabi-tabbar-pill-radius` | `--radius-pill` |
+| The tab: its focus ring and hover fill | `--zabi-tabbar-radius` | `20px` |
+
+The capsule of a `floating` bar takes its corner from the tab: the tab's
+radius plus the gap around it, and square when the tab is square. Write a
+square corner as `0px`, with the unit.
+
+**The active icon of the tab bar.** `--zabi-tabbar-active-icon-color`, set in
+the same places, colours the icon on the active pill (that of the "More" tab
+too) apart from the label, which stays `--color-nav-menu-item-active`. Without
+it they are one colour. The pair is not in the contrast check: hold the icon
+to 3:1 against `--color-tabbar-active`.
+
+The active look fades in over `--duration-base`. To switch it at once, set
+`--duration-base: 0s` on the bar itself. That also stops the other colour
+fades of its tabs, on hover and on a press; there is no property for the pill alone.
 
 The shadow tokens are the only ones here with a separate dark value. A
 `:root` override after the imports replaces both; to keep two values, declare
@@ -329,13 +415,15 @@ the components:
 ## Roles: read them, do not set them
 
 A role says what a colour is for. Components paint with roles, and your own CSS
-should too: `var(--color-action-primary)` or the `bg-action-primary` class, not
+should too: `var(--color-brand-solid)` or the `bg-brand-solid` class, not
 `var(--zabi-brand-600)`. A role is already the right step in each mode.
 
 | Roles | For |
 |---|---|
-| `--color-action-primary`, `-hover`, `-active`, `-text`, `-subtle`, `-subtle-hover` | Primary buttons and controls. The same set exists for `secondary` and `danger`; `--color-action-disabled`, `-disabled-text`, `-disabled-border` for disabled ones. |
-| `--color-on-brand`, `--color-on-accent` | Text on a primary fill and on a solid accent fill |
+| `--color-action-primary`, `-hover`, `-active`, `-text`, `-subtle`, `-subtle-hover` | Primary buttons. `-subtle` is a tint of the brand, the fill of a chosen row or tab. The same set exists for `secondary` and `danger`; `--color-action-disabled`, `-disabled-text`, `-disabled-border` for disabled ones. |
+| `--color-action-secondary-text` | What is written on the secondary fill. It has no value until you set it: the label is then the text role the component writes with (`--color-headline` on a Button), and it follows a colour block or a scope of your own that moves that role. Set it, in both modes, when you set `--color-action-secondary` to a fill of its own. In your own CSS give it a fallback: `var(--color-action-secondary-text, var(--color-headline))` |
+| `--color-brand-solid`, `-hover`, `-active`, `-text` | The brand as a solid fill: what is chosen or current, a brand Badge, Card, Block or AppBar |
+| `--color-on-brand`, `--color-on-accent` | Text on a solid brand fill and on a solid accent fill |
 | `--color-accent`, `-hover`, `-active`, `-subtle`, `-border`, `-text` | The second brand colour |
 | `--color-focus-ring`, `--color-focus-ring-offset`, `--color-focus` | The focus ring and the gap around it |
 | `--color-focus-ring-muted` | The neutral ring of ghost and link controls (`.focus-ring--muted`); 3:1 or more on every surface level |
@@ -423,7 +511,7 @@ custom property that points at another one, and the browser resolves it where
 it is declared. So `--zabi-brand-*` set on a wrapper never reaches a Button
 inside it: the roles were resolved on `:root`, against the page's brand.
 `zabi-theme-scope` re-declares, on the element, every theme declaration that
-holds a `var()` (the action fills and their states, the focus ring, links,
+holds a `var()` (the action fills and their states, the solid brand fill, the focus ring, links,
 `on-brand`, the tints, the surfaces), so they resolve against what is set on
 or above that element. It is a class, not a component.
 
@@ -441,7 +529,8 @@ or above that element. It is a class, not a component.
 Take the 11 steps from a ramp (for example the one `zabi-theme` writes for the
 site's colour), not a single colour: the roles read step 600, 700, 800, the
 tints 50 to 200, and dark mirrors them (`--color-brand-600` is
-`--zabi-brand-400` there).
+`--zabi-brand-400` there). The button is the scope's brand when the page has
+brand buttons; on a page with the library's neutral ones it is neutral too.
 
 Which mode the scope is in:
 
@@ -457,14 +546,27 @@ The scope's own attribute wins over the page's mode. Each of them also sets
 subtree matches. A scope inside another scope declares on its own element and
 wins over the outer one.
 
+An overlay opened from inside a scope is not in it. Modal, SlideUp,
+ConfirmDialog, Drawer, BottomSheet and PhotoViewer render in `document.body`
+(`portal`, on by default; on Modal and SlideUp from 10.0), where only what is
+set on `<html>` or `<body>` reaches them. To keep one in the scope's mode and brand, pass
+`portal={false}`: it is then rendered where it is written, inside the scope.
+An ancestor with a `transform`, a `filter` or clipped overflow can trap an
+overlay rendered in place, which is what the portal is for, so keep the scope
+free of those around it.
+
 - The rules are generated from the same token maps as the theme, and ship in
   every file that carries the tokens: the light half with `theme`,
   `theme-only`, `colors` and `css`, the dark half with the dark files (and
-  `css`, `colors`). The dark half needs the dark file, as `.dark` does.
+  `css`, `colors`). The dark half needs the dark file, as `.dark` does. The
+  two exceptions are `theme-core` and `theme-dark-core`, which leave the rules
+  out: with those, import `zabi-components/theme-scope` after them.
 - Tokens `createTheme` writes on `:root` are not re-resolved. With `pin`, the
   roles that are the brand colour are plain values there, and inside a scope
-  they are replaced by the roles resolving from `--zabi-brand-*` again. So a
-  pinned theme goes on the scope as its own declarations: the scope's light
+  all but the primary buttons and the solid brand are replaced by the roles
+  resolving from `--zabi-brand-*` again. Those two keep the page's pinned colour,
+  also in a scope that sets a ramp of its own. So a pinned theme, or another brand
+  on a page with a pinned one, goes on the scope as its own declarations: the scope's light
   declarations are `tokens`, its dark ones `{ ...tokens, ...darkTokens }`. Set
   them inline on the scope element (declarations on the element win over the
   scope rules), for the mode the scope is in:
@@ -482,8 +584,10 @@ wins over the outer one.
   ```
 
   A scope without `data-theme` that follows the page needs both sets, so give
-  it `data-theme`. Without `pin`, the `--zabi-brand-*` steps alone are enough
-  (cms-admin 34).
+  it `data-theme`. Where neither is pinned, the `--zabi-brand-*` steps alone are enough for
+  everything but the primary buttons. Those take the scope's brand when the page
+  has brand buttons (a file from `zabi-theme`, or
+  [the rule](#buttons-are-neutral-the-brand-marks-a-choice)), and are neutral when it has not.
 - Only declarations with a `var()` are restated, plus the tokens the dark theme
   replaces. A plain value nobody replaces inherits correctly.
 - The scope does not change anything else about the element; give it a
@@ -611,16 +715,17 @@ document.documentElement.classList.toggle("dark");
 
 ## Text and controls on a brand or accent block
 
-A block filled with the brand colour (`bg-action-primary`) or the accent
+A block filled with the brand colour (`bg-brand-solid`) or the accent
 (`bg-accent`) is not a surface level: the text roles (`--color-headline`,
 `--color-body`) are chosen for the page and for cards, and on a brand fill
 they are about 2:1 to 3.7:1. Three things make a block work.
 
-**1. Say what the block is.** Add `on-brand` beside `bg-action-primary`, or
-`on-accent` beside `bg-accent`:
+**1. Say what the block is.** Add `on-brand` beside `bg-brand-solid`, or
+`on-accent` beside `bg-accent` (`bg-action-primary on-brand`, as it was written
+before 10.0, still gives the brand fill):
 
 ```svelte
-<section class="bg-action-primary on-brand rounded-container p-6">
+<section class="bg-brand-solid on-brand rounded-container p-6">
   <Heading level={2} tone="inherit">Dagens quiz</Heading>
   <Text tone="inherit">Tio frågor om Sverige.</Text>
   <Button variant="accent">Spela</Button>
@@ -637,7 +742,7 @@ no fill of its own (see 3).
 | `tone` | Colour | Use |
 |---|---|---|
 | `inherit` | the block's own text colour | inside `on-brand` / `on-accent`, or any block that sets a colour |
-| `on-brand` | `--color-on-brand` | on `bg-action-primary`, wherever the element is |
+| `on-brand` | `--color-on-brand` | on `bg-brand-solid`, wherever the element is |
 | `on-accent` | `--color-on-accent` | on `bg-accent` |
 
 `Heading` is `tone="headline"` by default and `Text` `tone="body"`. Inside a
@@ -666,7 +771,7 @@ block stops re-pointing one, or points it at something that does not read):
 
 | Inside | Default theme, light | Default theme, dark | `#0026EA` pinned + `#FDD715` pinned accent, light | The same, dark |
 |---|---|---|---|---|
-| `on-brand` | 4.86 | 7.21 | 8.52 | 7.07 |
+| `on-brand` | 4.74 | 4.74 | 8.52 | 7.07 |
 | `on-accent` | 5.02 | 7.11 | 11.66 | 11.66 |
 
 That is the label of a Checkbox, Radio, Toggle, Input, Select, Textarea and
@@ -705,18 +810,35 @@ fill against your block. What each block does to the solid fills inside it:
 A surface inside any of them gets the theme's own fills back. The text roles,
 the edges and the rings follow the block in all three.
 
-The Button variants, on a brand block (`bg-action-primary`). "Label" is
+**An edge on a filled button.** A primary Button on a block in a colour close
+to its own is hard to see as a shape. The outline variant's edge is one of the
+roles a block re-points, so a filled Button or IconButton takes it from a class:
+
+```svelte
+<div class="on-fill p-4" style="background: #4338ca; --zabi-on-fill: #fff">
+  <Button class="border border-(--color-action-outline-border)">Get started</Button>
+</div>
+```
+
+The edge is the label colour, so it reads against the block as the label does.
+On the block above, in the default theme, light and dark, the button's fill is
+2.24:1 against the block in light and 7.57:1 in dark, and the edge 7.90:1; on an
+accent block the fill is 3.54:1 in light and 2.20:1 in dark, the edge 5.00:1 and 7.12:1. The button is
+2px wider and as tall as before. A `disabled` button has no edge; one that is
+`loading` or `unavailable` keeps it. Without the class nothing is drawn.
+
+The Button variants, on a brand block (`bg-brand-solid`). "Label" is
 against the button's own fill, or against the block where the button has
 none; "fill" is the button's fill against the block (3:1 for the button to be
 seen as a shape):
 
 | `Button variant` | Default theme, light | Default theme, dark | `#0026EA` + `#FDD715` pinned, light | The same, dark |
 |---|---|---|---|---|
-| `outline`, `ghost`, `link` | label 4.86 | label 7.21 | label 8.52 | label 7.07 |
-| `secondary` | label 5.65 | label 7.75 | label 9.58 | label 7.63 |
-| `accent` | label 5.02, fill 1.03 | label 7.11, fill 1.03 | label 11.66, fill 6.05 | label 11.66, fill 1.60 |
+| `outline`, `ghost`, `link` | label 4.74 | label 4.74 | label 8.52 | label 7.07 |
+| `secondary` | label 5.55 | label 5.55 | label 9.58 | label 7.63 |
+| `accent` | label 5.02, fill 1.05 | label 7.11, fill 2.08 | label 11.66, fill 6.05 | label 11.66, fill 1.60 |
 | `danger` | label 4.78, fill 1.06 | label 7.10, fill 1.04 | label 4.78, fill 1.65 | label 7.10, fill 1.03 |
-| `primary` | inverted: label 4.86, fill 4.86 | label 7.21, fill 7.21 | label 8.52, fill 8.52 | label 7.07, fill 7.07 |
+| `primary` | inverted: label 6.50, fill 4.74 | label 6.50, fill 4.74 | label 8.52, fill 8.52 | label 7.07, fill 7.07 |
 
 On an accent block (`bg-accent`):
 
@@ -724,18 +846,22 @@ On an accent block (`bg-accent`):
 |---|---|---|---|---|
 | `outline`, `ghost`, `link` | label 5.02 | label 7.11 | label 11.66 | label 11.66 |
 | `secondary` | label 5.86 | label 7.73 | label 9.43 | label 11.92 |
-| `primary` | label 4.86, fill 1.03 | label 7.21, fill 1.03 | label 8.52, fill 6.05 | label 7.07, fill 1.60 |
+| `primary` | label 16.97, fill 3.54 | label 19.06, fill 2.20 | label 8.52, fill 6.05 | label 7.07, fill 1.60 |
 | `danger` | label 4.78, fill 1.03 | label 7.10, fill 1.01 | label 4.78, fill 3.66 | label 7.10, fill 1.65 |
 | `accent` | inverted: label 5.02, fill 5.02 | label 7.11, fill 7.11 | label 11.66, fill 11.66 | label 11.66, fill 11.66 |
 
 So the quiet variants (`outline`, `ghost`, `link`, `secondary`) are legible on
-either block in any theme. The block's own family (`primary` on a brand block,
+either block in any theme. A theme that sets a secondary fill and label of its
+own (`--color-action-secondary` and `--color-action-secondary-text`) keeps the
+pair on an accent block and in `on-fill`; on a brand block `secondary` is always
+the dark tint with the block's label. The block's own family (`primary` on a brand block,
 `accent` on an accent block) is inverted, so it is a button in the label
-colour (its hover and pressed fills are mixes of the two and are not
-measured). Another solid one keeps its own label; whether it also
+colour. Its hover and pressed fills are mixes of the two, and its text is the
+block's hover step, one step past the block: 4.68:1 or more on all three in the
+default theme. Another solid one keeps its own label; whether it also
 stands out as a shape depends on how far apart the two brand colours are: an
 ultramarine and a yellow are 6:1 apart in light, the library's own blue and
-citron 1.03:1. Where they are close, use a quiet variant for a second action,
+citron 1.05:1. Where they are close, use a quiet variant for a second action,
 or put the action on a card.
 
 **What a block cannot make legible: put it on a card.** Some parts of a
@@ -767,7 +893,7 @@ background the library cannot recognise (an inline style, a class of your
 own), add `on-surface`:
 
 ```svelte
-<section class="bg-action-primary on-brand p-6">
+<section class="bg-brand-solid on-brand p-6">
   <Button variant="outline">Hoppa över</Button>
   <div class="on-surface rounded-container p-4" style="background: #fffbeb">
     <Checkbox label="Kom ihåg mig" />
@@ -809,7 +935,7 @@ anything around it; they inherit.
 
 | Component | Property | What it colours | Default |
 |---|---|---|---|
-| `Rating` | `--zabi-rating-on` | a filled star | `--color-action-primary`; `--color-accent` with `tone="accent"` |
+| `Rating` | `--zabi-rating-on` | a filled star | `--color-brand-solid`; `--color-accent` with `tone="accent"` |
 | `Rating` | `--zabi-rating-on-hover`, `--zabi-rating-on-active` | the same under the pointer and while pressed | `--zabi-rating-on` if you set it, else the tone's hover and pressed roles |
 | `Rating` | `--zabi-rating-on-edge` | the outline of a filled star | the fill; `--color-accent-text` with `tone="accent"` |
 | `Rating` | `--zabi-rating-off` | the outline of an empty star | `--color-control-border` |
@@ -818,13 +944,13 @@ anything around it; they inherit.
 | `SpeechBubble` | `--zabi-bubble-text` | the quoted text; wins over `tone` (4.5:1 on your fill is yours to check) | the page colour; the headline colour with `tone="paper"` |
 | `SpeechBubble` | `--zabi-bubble-radius` | not a colour: the bubble's corners, any `border-radius` value, the eight-value form included | `1.5rem` |
 | `SpeechBubble` | `--zabi-bubble-tilt` | not a colour: turns the fill and the tail, never the text | `0deg` |
-| `LineChart`, `BarChart`, `PieChart`, `Sparkline` | `--zabi-chart-1` | the first series: a line, the bars, the first slice (3:1 on the surface under it is yours to check) | `--color-action-primary`: the blue a `Progress` fills with |
+| `LineChart`, `BarChart`, `PieChart`, `Sparkline` | `--zabi-chart-1` | the first series: a line, the bars, the first slice (3:1 on the surface under it is yours to check) | `--color-brand-solid`: the blue a `Progress` fills with |
 | `LineChart`, `PieChart` | `--zabi-chart-2` | the second series | `--color-accent-500`: the accent at its middle step |
 | `LineChart`, `PieChart` | `--zabi-chart-3` | the third series | `--color-brand-900`: the brand at its deepest step (its palest in dark) |
 | `LineChart`, `PieChart` | `--zabi-chart-4` | the fourth series | `--color-accent-700`: the accent, deep (pale in dark) |
 | `LineChart`, `PieChart` | `--zabi-chart-5` | the fifth series | `--color-base-500`: the neutral grey |
 | `LineChart`, `PieChart` | `--zabi-chart-6` | the sixth series; a seventh starts again at the first | plum: `--color-brand-700` and `--color-error-700` mixed half and half in OKLCH, the one colour from outside the three ramps |
-| `LineChart` | `--zabi-chart-surface` | paints the ring around each marker. Without it the ring is cut out of the lines, so it shows whatever the chart stands on (a card, a tint, glass) and there is nothing to set | none: the ring is see-through |
+| `LineChart` | `--zabi-chart-surface` | paints the ring around each marker, and a halo behind the words in the plot (the label of a reference line, the text on a point) so a line under them does not run through the letters. Without it the ring is cut out of the lines, so it shows whatever the chart stands on (a card, a tint, glass), the words have no halo, and there is nothing to set | none: the ring is see-through |
 
 The series colours are the library's own: the brand, the accent and the neutral ramp, each at a solid step and a deep one, so a chart sits beside a `Progress` or a `Badge` without a colour of its own. They are categories, not states: none is `--color-success`, `--color-warning`, `--color-error` or `--color-info`. Because they are steps of your ramps they follow light and dark and a brand of your own; they were measured on the default theme only (each 3:1 or more on a card in both modes; any two apart for a reader who does not see red and green). When a series means a state (right, wrong, skipped) give it `color: 'success'`, `'error'`, `'neutral'`; a series without a `color` in the same chart then steps past the series colour nearest to a named one.
 
@@ -838,7 +964,7 @@ The glass under a chart, as distinct from the marks, is the library's thick mate
 <Rating label="Betyg" tone="accent" bind:value />
 
 <!-- or a colour of your own, here for every rating in a block -->
-<section class="bg-action-primary on-brand" style="--zabi-rating-on: var(--color-accent); --zabi-rating-off: var(--color-on-brand)">
+<section class="bg-brand-solid on-brand" style="--zabi-rating-on: var(--color-accent); --zabi-rating-off: var(--color-on-brand)">
   <Rating label="Betyg" bind:value />
 </section>
 ```
@@ -922,9 +1048,10 @@ in dark. The modal scrim `--color-overlay` stays black. Because a role on
 `:root` is one value in both modes, the file restates the dark values under the
 dark selectors, as `--pin` does. A role you set with `--set`, `--set-light` or
 `--set-dark` keeps your value.
-The contrast check does not evaluate these translucent roles, with or without
-the option; the library's own guard (`npm run check:design`) does for the
-defaults.
+The contrast check lays the secondary fill over the page and a card and holds
+the button's label to 4.5:1 on it, at rest, hovered and held. It does not check
+that these faint fills can be seen; the library's own guard
+(`npm run check:design`) does for the defaults.
 
 ### `--pin`: the exact brand colour on buttons
 
@@ -991,9 +1118,13 @@ alone would be one value in both modes. To force a dark value the generator
 declined, write the role in your own dark rule after the file (see
 [One role in dark only](#one-role-in-dark-only)).
 
-A role you pass with `--set` (or `--set-light`, `--set-dark`) is left to you:
-`--pin` does not write it in either mode. With `--set` it is your value in both
-modes; with `--set-light` or `--set-dark`, only in that mode.
+A role you pass with `--set` is left to you: `--pin` does not write it in either
+mode, and it is your value in both. A role you pass with `--set-light` or
+`--set-dark` is yours in that mode only. The other mode is still pinned: with
+`--pin --set-dark "--color-action-primary=#4263eb"` the light fill is the pinned
+colour, not the ramp step. Dark takes a pinned colour only where it passes, as
+above: when it does not, the line `dark keeps the ramp, because the colour fails
+there` on stderr and the file header say so.
 
 ### What it does
 
@@ -1013,7 +1144,13 @@ modes; with `--set-light` or `--set-dark`, only in that mode.
   whichever reaches 4.5:1 on the fill, its hover and its active step. In dark
   the brand label tries white first (the dark primary is step 600), and falls
   back to the 950 step when an app has moved the dark primary to a pale step.
-- **`darkPrimary`.** `"brand"` (default) writes nothing: the library's dark
+- **`primary`.** `"brand"` (default) writes the primary action at the brand
+  steps, in light and under the dark selectors, and the solid brand fill
+  (`--color-brand-solid`) follows it, so a pinned or overridden primary is the
+  colour of a ticked box too. `"neutral"` writes neither: the buttons are the
+  library's near-black and near-white. It cannot be combined with `pin` for the
+  brand or with `darkPrimary: "mirror"`. CLI: `--primary brand|neutral`.
+- **`darkPrimary`.** `"brand"` (default): the dark
   primary and danger are step 600 with a white label. `"mirror"` writes the 8.1
   fills under the dark selectors: primary and danger on the mirrored 600, 700
   and 800 (pale in dark), danger's label as it was, the label chosen by the
@@ -1051,7 +1188,7 @@ A role pair below AA, which only happens when `--set` moves a role or `--pin`
 pins a colour that cannot carry it:
 
 ```
-zabi-theme: warning: light · on-brand label on primary: #2f1b00 on #9b6200 is 3.24:1, needs 4.5:1 (--color-on-brand on --color-action-primary)
+zabi-theme: warning: light · on-brand label on the brand fill: #2f1b00 on #9b6200 is 3.24:1, needs 4.5:1 (--color-on-brand on --color-brand-solid)
 ```
 
 ### `--strict` in CI
@@ -1123,6 +1260,7 @@ const { css, tokens, warnings, closest } = createTheme({
   overrides: { "--color-link": "var(--color-brand-800)" }, // optional; both modes. Or { light, dark, both }
   pin: true, // optional: the exact brand on the primary action; or { brand: true | "nearest-aa", accent: true, dark: "auto" | "force" | "ramp" }
   check: true, // optional: false skips the final check of every role pair (see "Per request")
+  primary: "brand", // optional: "brand" (default, buttons in the brand colour) or "neutral" (the library's near-black and near-white)
   darkPrimary: "brand", // optional: "brand" (default, step 600 in dark too) or "mirror" (the 8.1 pale dark fills)
 });
 
@@ -1135,9 +1273,9 @@ writeFileSync("src/lib/brand.generated.css", css);
 
 | Returned | |
 |---|---|
-| `css` | The stylesheet: a header comment and one `:root { … }` rule. With `pin`, `neutralChroma`, `darkPrimary: "mirror"` or `light` / `dark` overrides, two dark rules follow it. |
+| `css` | The stylesheet: a header comment and one `:root { … }` rule, two dark rules when a role differs in dark (always with brand buttons), and with brand buttons a rule that keeps them in a [themed subtree](#a-themed-subtree). |
 | `tokens` | Every declaration of the `:root` rule, name to value. |
-| `darkTokens` | Only with `pin`, `neutralChroma`, `darkPrimary: "mirror"` or `light` / `dark` overrides: every declaration of the dark rules. |
+| `darkTokens` | Every declaration of the dark rules. Left out when there are none: `primary: "neutral"` and nothing else that differs in dark. |
 | `pinned` | Only with `pin`: `{ brand?, accent? }`, each `{ hex, light: { followed, onRamp, states }, dark: { pinned, followed, onRamp, states?, failed?, policy? } }`. Where `dark.pinned` is `false`, `failed` lists what would fail with the colour. |
 | `labels` | Always: `{ light: { brand, accent? }, dark: { brand, accent? } }`, the resolved `--color-on-brand` (and `--color-on-accent` when `accent` was given) of each mode as lowercase `#rrggbb`. `tokens["--zabi-on-brand"]` can be `var(--zabi-brand-950)`; this is that colour, so a contrast check needs no ramp lookup. E.g. `createTheme({ brand: "#f5c400", pin: true }).labels.light.brand` is the ramp's 950, `#281e00`. |
 | `warnings` | `{ type: "contrast", pair, mode, ratio, required, foreground, background, message }` for each role pair below AA, and `{ type: "input", option, message }` notes about the colours given. Empty when everything passes. |
@@ -1354,6 +1492,45 @@ breaking change gets noticed.
 The CSS export paths (`zabi-components/theme-only` and the rest) are public in
 the same way: removing one is breaking.
 
+### Data attributes
+
+These are the `data-*` attributes an app may write, select on in CSS or look
+for in a test. Renaming or removing one, or one of the values listed, is a
+breaking change. A component's markup carries other `data-*` attributes for
+its own styles; one that is not in these two tables may change in any release.
+
+Written by the app, read by the library:
+
+| Attribute | Values | Where the app puts it | What it does |
+|---|---|---|---|
+| `data-theme` | `light`, `dark`, `auto` | The `html` element, or the root of a [themed subtree](#a-themed-subtree) | Chooses the mode. See [Light, dark and auto](#light-dark-and-auto) |
+| `data-materials` | `opaque` | The root, or any ancestor of what it should apply to | Turns the frosted materials under it into opaque surfaces. See [Materials](#materials) |
+| `data-touch-targets` | `always` | The `html` element, or any part of the page | Controls are at least 44px with a mouse too. See [44px controls with a mouse too](#44px-controls-with-a-mouse-too) |
+| `data-required-marks` | `none` | The `html` element, or any part of the page | Required fields have no asterisk. See [Required fields without an asterisk](#required-fields-without-an-asterisk) |
+| `data-zabi-reveal` | `rise`, `fade`, `scale` | Any element | Shows it as it scrolls into view. See [Reveal and entrance](#reveal-and-entrance) |
+| `data-zabi-entrance` | `rise`, `fade`, `scale` | Any element | Shows it once, when it is first drawn |
+| `data-label` | The column's label | A cell of a `Table` with `stacked` | The label drawn next to the cell's value when rows are laid out as pairs |
+| `data-sheet-no-drag` | None | An element inside a `BottomSheet` or `SlideUp` | A swipe that starts on it does not drag the sheet |
+
+Written by a component:
+
+| Attribute | Values | Which element carries it | What it says |
+|---|---|---|---|
+| `data-scrolled-under` | `true`, `false` | The bar of `AppBar`, `TopNavbar`, `BottomTabBar` and `StickyActionBar` | Whether content is scrolled under the bar, which is when it shows the glass and the hairline |
+| `data-bar-edge` | `bottom` | `BottomTabBar` and `StickyActionBar` | The bar is docked at the bottom, so its hairline is on the top edge. `Toaster` places a snackbar above an element that carries it |
+| `data-scrolled-top`, `data-scrolled-bottom` | `true`, `false` | The host of `AppShell` | Whether content has scrolled under the header, and whether it passes under the footer |
+| `data-navigation-placement` | `auto`, `tabs`, `rail`, `sidebar` | The host of an `AppShell` with a `navigation` | The value of `navigationPlacement` |
+| `data-app-shell-scroller` | None | The element inside `AppShell` that scrolls | Read or set its `scrollTop`. See [AppShell and the browser's Back](#appshell-and-the-browsers-back) |
+| `data-paused` | `true`, `false` | A toast in a `Toaster` | Whether its timer is held by the pointer, a finger or focus |
+| `data-skeleton` | The variant | Each piece a `Skeleton` draws | Which shape the piece is |
+| `data-invalid` | `true`, or absent | The button of `DateField` and `TimeField`, the control of a `PickerField`, the input of a `Radio`, the fieldset of a `CheckboxGroup` and the group of a `ChipGroup` | The field has an error. A button, a radio and a group take no `aria-invalid`, so `[aria-invalid="true"], [data-invalid="true"]` finds every field with one, which is what `focusFirstInvalid` looks for |
+| `data-field-label` | None | The label of every form field that draws one, a `<legend>` too | This text is a label. See [The look of labels and hints](#the-look-of-labels-and-hints) |
+| `data-field-choice` | None | The words beside a checkbox, a radio or a switch, and those of each option in `RadioGroup` and `CheckboxGroup` | This text names a choice |
+| `data-field-hint` | None | The `hint` of a form field, the `description` of `FormField` and the `message` of a `Slider` without a status | This text is a hint |
+
+`tests/data-attributes.test.ts` reads both tables and fails when the source
+no longer writes, or no longer reads, an attribute listed here.
+
 ---
 
 ## Upgrading from 8.x
@@ -1410,9 +1587,9 @@ The brand scale is used throughout the system:
 - **brand-50 to brand-100**: Subtle backgrounds, hover states
 - **brand-300 to brand-400**: Light accents, disabled states
 - **brand-500**: Medium emphasis
-- **brand-600**: **Primary buttons** (`action-primary`) and the focus ring, in both modes
-- **brand-700**: Primary hover, links
-- **brand-800**: Primary active, link hover
+- **brand-600**: **The solid brand fill** (`brand-solid`) and the focus ring, in both modes
+- **brand-700**: Solid brand hover, links
+- **brand-800**: Solid brand active, link hover
 - **brand-900 / 950**: Darkest brand shades
 
 Hover and active always move *toward* the dark end in light mode. The `.dark`
@@ -1698,6 +1875,152 @@ it separately.
 
 Enforced by `scripts/check-control-geometry.js`.
 
+On a touch screen (`pointer: coarse`) `sm` and `md` are 44px tall in all of
+them, and every other control takes a press across 44 by 44px.
+
+#### 44px controls with a mouse too
+
+With a mouse the sizes are the ones in the table. To have the touch sizes
+there as well, put one attribute on `<html>`, or on the part of the page that
+should have them:
+
+```html
+<html data-touch-targets="always">
+```
+
+Without the attribute nothing changes. It is CSS only, so it holds in the
+server's markup and without JavaScript, with `theme`, `theme-only`,
+`theme-core` and `css` alike.
+
+- **The same controls as on a touch screen, by the same rules.** Button,
+  IconButton, Input, Select and the others at `sm` and `md` grow to 44px
+  together, so a row stays aligned. `lg`, `xl` and `tv` are taller already and
+  stay as they are. Text and side padding do not grow.
+- **A control that keeps its size on a touch screen keeps it here.** The switch
+  of a Toggle and the close button of a Modal or an Alert look the same, and an
+  invisible area of 44 by 44px around them takes the press. The rows around
+  them get the same room as on a touch screen, so those areas do not overlap.
+- **The same exceptions.** IconButton `xs` stays 24px, so use `sm` there, and
+  a link Button is as wide as its text.
+- **A smaller height in `class` does not win**, as on a touch screen:
+  `class="h-8"` on a Button is 44px tall.
+- **Layout that belongs to touch comes with it.** The actions of an ImageUpload
+  are shown at all times instead of on hover. What asks for a real touch screen
+  does not change: Select still opens under its field and not as a sheet, and a
+  Textarea can still be resized by its corner.
+- **Overlays.** On `<html>` it reaches them all. On a part of the page, an
+  overlay opened from that part takes the setting with it to `<body>`, as it is
+  when the overlay opens. A `Toaster` has what is set where it is placed.
+- **Your own `pointer-coarse:` classes follow it too** when your Tailwind build
+  imports a theme file: the theme adds the attribute to that variant. For a
+  class that is about the finger and not about size, write
+  `[@media(pointer:coarse)]:` instead. `not-pointer-coarse:` keeps asking for
+  the real pointer, so with a mouse it applies under the setting as well. Put
+  a pseudo-element after the variant: `pointer-coarse:before:` follows the
+  setting, `before:pointer-coarse:` does not.
+- **An app with its own `@custom-variant pointer-coarse`.** Declared before the
+  theme import it is replaced by the theme's. Declared after, it wins, and the
+  library's classes no longer follow the setting unless it has the same second
+  branch.
+- **There is no way to switch it off inside a marked part.** `always` is the
+  only value; any other value on an element inside is ignored and its controls
+  stay 44px. Put the attribute on the parts that need it instead of on `<html>`.
+
+For one control only, use `class` instead: `min-h-11` on a Button, `size-11` on
+an IconButton.
+
+#### One size for every control
+
+`ZabiSizeProvider` sets the size of the controls that do not name one, for the whole app or a part of it:
+
+```svelte
+<ZabiSizeProvider size="lg">
+    {@render children()}
+</ZabiSizeProvider>
+```
+
+It reaches the controls on the height scale above: Button, IconButton, CopyButton, ThemeToggle, Input, Textarea,
+Select, Combobox, MultiSelect, NumberField, DateField, TimeField, MonthField, DateRangeField, PickerField,
+SegmentedControl, Slider, ColorPicker and the button of an ImageUpload. The buttons a ConfirmDialog, an UnsavedChangesBar, a
+ContactForm and a date or time sheet draw follow it too, as do the theme and menu buttons of a TopNavbar.
+
+- A control's own `size` wins. A provider inside another wins for what is in it.
+- A dialog or a sheet follows the provider it is written under, though it is drawn in `<body>`.
+- It is a component and not an attribute on `<html>`: put it in the root layout, where the server renders it too.
+- These keep their own default: Chip (28 to 44px) and CodeField (44 to 56px), whose `size` is another scale; Rating,
+  Stepper, Progress, Badge, Avatar, Icon, Spinner, Stat, Text and Heading, which nobody lines up with a field; Card,
+  Section, EmptyState, Modal, Drawer, QrCode and PieChart, where `size` is the room something takes. So do the small
+  parts a component sizes to fit itself, such as the arrows of a Calendar and the pages of a Pagination.
+- Checkbox, Radio, Toggle, FileUpload and FloatingActionButton have no `size` and stay as they are.
+
+### The look of labels and hints
+
+Every form field that draws a label marks it with `data-field-label`, and its
+hint with `data-field-hint`. One rule for each sets their type in the whole app,
+or in one part of it:
+
+```css
+[data-field-label] {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+[data-field-hint] {
+  font-size: 0.75rem;
+}
+```
+
+Write the rules outside any `@layer`, in a stylesheet the whole app loads. The
+library sets font, size, weight, tracking and case in a layer, so yours win.
+Colour is not in a layer, and there the later of two equal rules wins. Put
+`:root` in front and yours wins wherever it is loaded:
+
+```css
+:root [data-field-label] {
+  color: var(--color-headline);
+}
+```
+
+- **`data-field-label`** is the label above a field, and the `<legend>` of
+  RadioGroup, CheckboxGroup and DateRangeField.
+- **`data-field-choice`** is the words beside a control: Checkbox, Radio, Toggle
+  and the options of the two groups. They are often a whole sentence, so they
+  have an attribute of their own.
+- **Not marked:** the `description` of a Checkbox, Radio, Toggle or option, the
+  error and other status messages, and the character count of a Textarea.
+- **No label to mark:** SegmentedControl uses its `label` as a name only.
+
+### Required fields without an asterisk
+
+A field with `required` or `required="mark"` has an asterisk after its label.
+Where most fields are required an app may mark the optional ones instead. One
+attribute on `<html>`, or on a form or any other part of the page, leaves the
+asterisks out:
+
+```svelte
+<form data-required-marks="none">
+  <Input label="Name" name="name" required />
+  <Input label="Phone (optional)" name="phone" />
+</form>
+```
+
+- **Only the asterisk goes.** `required`, `aria-required` and what a screen
+  reader is told are the same, and no field changes size.
+- **The optional ones are yours to mark**, in the label as above. Without that
+  nobody can see which fields may be left empty.
+- **Every field that draws one:** Input, Textarea, Select, Combobox,
+  MultiSelect, NumberField, CodeField, DateField, TimeField, MonthField,
+  DateRangeField, PickerField, RadioGroup, CheckboxGroup, ChipGroup, Rating,
+  FileUpload and FormField.
+- **Overlays.** A form in a drawer or a sheet opened from a marked part has the
+  setting too, as it is when the overlay opens.
+- **There is no way to switch it off inside a marked part.** `none` is the only
+  value; put the attribute on the parts that need it instead of on `<html>`.
+
+It is CSS only, so it holds in the server's markup and without JavaScript.
+
 ### Materials
 
 Frosted glass is the default for the layer that **floats over content**: bars,
@@ -1770,7 +2093,7 @@ settable per mode:
 |---|---|---|
 | `--color-bar` (read by `material-bar`) | `var(--color-surface-chrome)` | A bar's fill at rest |
 | `--color-bar-border` (`border-bar`) | headline at 10% | The hairline once content is under the bar; decorative |
-| `--color-bar-brand` (`bg-bar-brand`) | `var(--color-action-primary)` | An on-brand AppBar; `--color-on-brand` is held at 4.5:1 on it |
+| `--color-bar-brand` (`bg-bar-brand`) | `var(--color-brand-solid)` | An on-brand AppBar; `--color-on-brand` is held at 4.5:1 on it |
 | `--color-tabbar-active` (`bg-tabbar-active`) | `var(--color-nav-menu-active)` | The active tab's pill; `--color-nav-menu-item-active` is held at 4.5:1 on it |
 
 `--color-bar` and headline are held at 4.5:1 as well. To get the raised bar fill
@@ -1799,6 +2122,7 @@ Two gradients, as tokens, so a rebrand carries through. Contrast is never measur
 - **Solid controls.** `bg-control-gradient` (primary and danger; the veil is neutral) and `bg-control-gradient-accent` lay a veil over the control's own `background-color`: a light neutral at the top, a slight dark one at the bottom (`--color-control-gradient-start|end`, `--color-control-gradient-accent-start|end`), plus an inset top edge (`--shadow-control-highlight`). Hover and pressed fills still show through. The label is held at 4.5:1 on both ends over rest, hover and pressed, for primary, accent and danger. Progress does not take a gradient.
   - Light is darken-only: `--gradient-control-top-strength: 0%` (the top is the control's own colour, so the label keeps its full contrast and your brand colour is not altered) and `--gradient-control-bottom-strength: 14%`. Dark is the same, 0% / 14%. The accent has strengths of its own, `--gradient-control-accent-top-strength` and `-bottom-strength`: in light they follow the shared ones, and in dark they are 22% / 6%, because the dark accent fill is the light step with a dark label, which a darkening veil would fail. To take the darkening off primary and danger buttons in both modes, set `--gradient-control-bottom-strength: 0%` once on `:root`, after the theme imports.
   - The highlight is written to Tailwind's inset-shadow variable, so a `shadow-*` class and `focus-ring` on the same element still draw.
+  - For flat buttons in the whole app, set `--gradient-control: none`, `--gradient-control-accent: none` and `--shadow-control-highlight: 0 0 #0000` on `:root`, after the theme imports. The accent button does not read the first one. One button alone takes `gradient={false}`.
   - To turn the highlight off, set `--shadow-control-highlight: 0 0 #0000`, not `none`. The highlight is one item in a list of shadows that also holds the focus ring, and `none` is not valid inside a list: the browser drops the whole `box-shadow`, ring included. Chromium and Safari read `none` as "no highlight" (a style query in the stylesheet); Firefox does not yet, so `0 0 #0000` is the value that works everywhere.
   - `createTheme` does not hand you a veil that fails: where the darkened bottom takes a dark label under 4.5:1 (a light accent), it flips that veil to lighten-only in that mode (top up to 14%, bottom 0); if no strength passes it writes both as 0%. A strength you set yourself is never moved, only reported.
 - Override per mode with `createTheme` `overrides` and restate dark; a strength too high is reported as a contrast warning.
@@ -1807,13 +2131,13 @@ Two gradients, as tokens, so a rebrand carries through. Contrast is never measur
 
 Tokens and classes the 9.0 Button, Toggle and FloatingActionButton read. All settable like any role; dark is restated.
 
-- **Tonal** (`bg-action-tonal`, `text-action-tonal`): `--color-action-tonal` (the brand tint), `-hover`, `-active`, and `--color-action-tonal-text` (brand step 800, 4.5:1 or more on all three fills in both modes; step 700 fails the pressed fill on a saturated brand).
+- **Tonal** (`bg-action-tonal`, `text-action-tonal`): `--color-action-tonal` (the brand tint), `-hover`, `-active`, and `--color-action-tonal-text` (brand step 800, 4.5:1 or more on all three fills in both modes; step 700 fails the pressed fill on a saturated brand). An edge for tonal Buttons and IconButtons: set `--color-action-tonal-border` (transparent) and `--action-tonal-border-width` (declared nowhere, `0px` without it). It is drawn inside the button, which keeps its size and its focus ring; a disabled button has none.
 - **Outline edge** (`border-action-outline`): `--color-action-outline-border` and `-hover`, the field edge by default (3:1 on the page and a card in both modes). Inside `.on-brand` and `.on-accent` it is the block's label colour.
 - **Button corner and label weight**, apart from fields: `rounded-button` reads `--zabi-button-radius` and falls back to `--radius-control`; `font-button` (500) and `font-button-strong` (600) read `--zabi-button-font-weight`. Declared nowhere, so set them on any ancestor (or in `createTheme` `overrides`).
 - **Off Toggle** (`bg-toggle-track`, `ring-toggle-track`): `--color-toggle-track`, `-hover`, `-active` and `--color-toggle-track-border`. The track is a light tint; its edge is what holds 3:1 on the page and a card (WCAG 1.4.11). `--color-control-track*` is unchanged and still the Slider's. **Toggle knob** (`bg-toggle-thumb`, `bg-toggle-thumb-checked`): the default knob is `--color-toggle-knob` off (light base-500, dark base-700) and `--color-toggle-knob-checked` on (the primary fill's label colour), each 3:1 or more on every track fill it sits on, at rest, hovered and pressed (WCAG 1.4.11; guarded, 3.27:1 at the least in light off, 4.86:1 on). A theme sets those two, light and dark each in their own block, and `scripts/check-contrast.js` holds the pairs. `--color-toggle-thumb` and `--color-toggle-thumb-checked` are declared nowhere, so any ancestor can set them and they win: the first is the knob in both states (the checked state reads it when its own is unset), the second the knob when on only. Contrast of an override is yours to check. The loading ring on the knob is the track colour when off and the on fill when on, chosen against the default knob; `--color-toggle-spinner`, also declared nowhere, sets it for both states, for an app whose own knob needs another colour. In forced colours the knob is a system colour and none of the tokens is read.
 - **Neutral subtle Badge** (`bg-badge-neutral`, `text-badge-neutral`): `--zabi-badge-neutral-fill` and `--zabi-badge-neutral-text`, declared nowhere, read in front of `--color-neutral-subtle` and `--color-neutral-text`. Set them on any ancestor or in the theme (light and dark each in their own block) and the neutral subtle `Badge` moves; `Alert variant="neutral"`, `Skeleton`, `AvatarGroup`, `Header` and the other badge variants do not. Unset, the badge is as it was. Inside `.on-brand`, `.on-accent` and `.on-fill` the text is the theme's body colour again, as for any neutral surface; the fill follows the property. Contrast of the pair is yours to check (the default is 8.2:1 in light).
 - **Skeleton on a colour block** (`tone="on-color"`, `bg-skeleton-on-color`): the fill is the surface's label colour at 24% (`color-mix(in srgb, currentColor 24%, transparent)`), so inside `.on-brand`, `.on-accent`, `.on-fill` or a `Card` with `tone` it follows the block's label colour in light and dark. `--zabi-skeleton-fill`, declared nowhere, replaces it on any ancestor. The class is not in the lists that restore the theme's text on a surface inside a block, on purpose. The default `tone="neutral"` is `bg-neutral-subtle`, unchanged.
-- **Chip** (`bg-chip`, `text-chip-text`): `--color-chip`, `-hover`, `-active` (light base-200, 300, 350; dark base-750, 700, 650) and `--color-chip-text` (the headline, 4.5:1 on all three). Seen on the page and a card without an edge, 1.2:1 or more, guarded. **Selected chip** (`bg-chip-selected`, `text-chip-selected-text`): `--color-chip-selected`, `-hover`, `-active`, `-text`, the tonal role by default, as tokens of their own, with the label held on all three fills.
+- **Chip** (`bg-chip`, `text-chip-text`): `--color-chip`, `-hover`, `-active` (light base-200, 300, 350; dark base-750, 700, 650) and `--color-chip-text` (the headline, 4.5:1 on all three). Seen on the page and a card without an edge, 1.2:1 or more, guarded. **Selected chip** (`bg-chip-selected`, `text-chip-selected-text`): `--color-chip-selected`, `-hover`, `-active`, `-text`, the tonal role by default, as tokens of their own, with the label held on all three fills. Its edge is `--color-chip-selected-border` and `--chip-selected-border-width`, which work as the tonal button's.
 - **Tint card** (`bg-card-tint`): `--color-card-tint`, brand-100 in light and the brand at 8% over the card in dark. Headline, body, label, description, caption and link are held to 4.5:1 on it, and the ring, the field edge and the outline Button's edge to 3:1, in both modes.
 - **Flat card** (`bg-card-flat`): `--color-card-flat`, `-hover`, `-active`. Light is the card, hover and pressed fills, opaque, as before. Dark is the neutral ramp's base-50 at 7%, 11% and 15% over transparent, so a flat card is a lighter layer of whatever is behind it: on the page (#18181b) one layer is #282829, on a card (#1f1f22) #2e2e31, on the overlay (#27272a) #363638, and each nested layer is another 1.2:1 to 1.25:1 step. It is derived from the ramp, so `neutralChroma` tints it. Restore the opaque fill with `overrides: { dark: { '--color-card-flat': 'var(--color-card)' } }` (and `-hover`, `-active` for an interactive flat card). Held in dark: the five text roles, the link and the ring on three layers over the card, two over the overlay and one over the page (the caption is 4.1:1 on three over the overlay, so that stack is not held), and the field edge and the outline Button's edge at 3:1 on one layer over the page (3.03:1; on a layer over a card or an overlay they are 2.8:1 or less, so a field there keeps its own fill). Inside a `tone` card (`.on-brand`, `.on-accent`, `.on-fill`) a flat card is the opaque card with the theme's text, in dark too, as `bg-card` was: a translucent step over the block's fill would carry the theme's text at about 2.3:1, and the label colour at 4.4:1.
 - **Progress track edge** (`border-progress-track-border`): `--color-progress-track-border`, the field edge by default (3:1 on the page and a card in both modes, because the default track is the field fill and does not reach it). `transparent` skips the guard. `createTheme` writes `transparent` for a mode in which you override `--color-progress-track` with a colour that itself reaches 3:1 on the page and the card, unless you set the edge; an edge you set, `transparent` included, is never moved.
@@ -1886,6 +2210,65 @@ tighten tracking as they grow and are `semibold`/`bold`; `Text` takes a
 `weight` prop (`normal` · `medium` · `semibold` · `bold`) so body copy can carry
 emphasis without being promoted to a heading. `tone="label"` defaults to
 `medium`; every other tone defaults to `normal`.
+
+### AppShell and the browser's Back
+
+`AppShell` scrolls an element of its own, not the window. SvelteKit saves and
+restores the window's scroll position only, so on its own it leaves the shell
+where it was: a new page opens part way down, and Back does not return to the
+place. There is no mode where the window scrolls instead. SvelteKit's `snapshot`
+does it, in the layout that holds the `AppShell`:
+
+```svelte
+<script lang="ts">
+  import { snapshot } from "$app/navigation";
+
+  const scroller = () => document.querySelector("[data-app-shell-scroller]");
+  let left = "";
+
+  snapshot({
+    capture: () => {
+      left = location.pathname;
+      return scroller()?.scrollTop ?? 0;
+    },
+    restore: (top) => scroller()?.scrollTo(0, top),
+    // Another page starts at its top; a link to a place on it goes there.
+    reset: () => {
+      if (location.pathname !== left && !location.hash) scroller()?.scrollTo(0, 0);
+    },
+  });
+</script>
+```
+
+Where `$app/navigation` has no `snapshot`, as in SvelteKit 2, export one from the
+same layout and take a new page to its top yourself:
+
+```svelte
+<script lang="ts">
+  import { afterNavigate } from "$app/navigation";
+
+  const scroller = () => document.querySelector("[data-app-shell-scroller]");
+
+  export const snapshot = {
+    capture: () => scroller()?.scrollTop ?? 0,
+    restore: (top: number) => scroller()?.scrollTo(0, top),
+  };
+
+  afterNavigate(({ from, to, type }) => {
+    if (type === "popstate" || type === "enter") return;
+    if (to?.url.pathname !== from?.url.pathname && !to?.url.hash) scroller()?.scrollTo(0, 0);
+  });
+</script>
+```
+
+A change of the address on the same page, such as a filter's `goto("?f=…")`,
+leaves the scroll position alone, with or without `reset: false`; a page number
+in `?page=2` that should start at the top has to scroll there itself. `reset:
+false` to another path still goes to the top.
+
+Both were run with SvelteKit 3.7 in Chromium, with Back, Forward, a reload, a
+filter and links to a place on this page and on another. The content has to be there when the position
+is set: load it in `load`, and await it there, or the page is still too short.
 
 ### Overriding a component's classes
 
@@ -1974,12 +2357,14 @@ three, or if the `auto` copy differs from `.dark`.
 
 ### Dark mode action colours
 
-- **Primary.** The same physical steps as light: `.dark` points
-  `--color-action-primary`, `-hover` and `-active` at `--zabi-brand-600`, `700`
+- **Primary.** The neutral ramp: `--zabi-base-50`, `150` and `250`, with the
+  label on `950`. A theme from `zabi-theme` has the brand steps below.
+- **Solid brand.** The same physical steps as light: `.dark` points
+  `--color-brand-solid`, `-hover` and `-active` at `--zabi-brand-600`, `700`
   and `800` (not the mirrored `--color-brand-*`, which are the pale 400, 300
   and 200). The label is `--color-on-brand`, which `.dark` points at
-  `--zabi-on-brand-dark` (white). The fill is 3.72:1 on the dark page, 3.43:1
-  on a card and 3.10:1 on the overlay, held by guarded pairs. The ring, links,
+  `--zabi-on-brand-dark` (white). The fill is 3.74:1 on the dark page, 3.47:1
+  on a card and 3.14:1 on the overlay, held by guarded pairs. The ring, links,
   the tonal roles and the nav-active roles stay on the mirrored steps (they are
   text, rings and tints on a dark surface).
   `--color-primary*` is unchanged (still mirrored; no component reads it).

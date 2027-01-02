@@ -56,7 +56,7 @@ describe("SidebarNavigation (D127)", () => {
 
 describe("SidebarShell (D127)", () => {
     it("reads the chrome token with a single weak hairline on the content side", () => {
-        render(SidebarShell, { props: { ariaLabel: "Rail" } });
+        render(SidebarShell, { props: { "aria-label": "Rail" } });
         const nav = screen.getByRole("navigation", { name: "Rail" });
         expect(nav.className).toContain("bg-surface-chrome");
         expect(nav.className).toContain("border-r");
@@ -65,7 +65,7 @@ describe("SidebarShell (D127)", () => {
     });
 
     it("the card layout has the edge only, no shadow", () => {
-        render(SidebarShell, { props: { ariaLabel: "Card", layout: "card" } });
+        render(SidebarShell, { props: { "aria-label": "Card", layout: "card" } });
         expect(screen.getByRole("navigation", { name: "Card" }).className).not.toContain("shadow");
     });
 });
@@ -74,7 +74,7 @@ describe("SidebarPanel (D127)", () => {
     it("is a flat card and marks the selected row once", () => {
         render(SidebarPanel, {
             props: {
-                ariaLabel: "Picker",
+                "aria-label": "Picker",
                 items: [{ id: "x", label: "One" }, { id: "y", label: "Two" }],
                 selectedItemId: "x",
             },

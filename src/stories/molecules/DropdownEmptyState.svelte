@@ -4,12 +4,12 @@
     import Button from '../../components/atoms/Button.svelte';
 
     interface Props {
-        isOpen?: boolean;
+        open?: boolean;
         placement?: 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end';
     }
 
     let {
-        isOpen: initialOpen = true,
+        open: initialOpen = true,
         placement = 'bottom-start',
     }: Props = $props();
 

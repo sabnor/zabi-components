@@ -30,7 +30,7 @@
     </svg>
 {/snippet}
 
-<div class={onBlock ? 'bg-action-primary on-brand rounded-container p-6' : 'p-6'} style="inline-size: 22rem; {style}">
+<div class={onBlock ? 'bg-brand-solid on-brand rounded-container p-6' : 'p-6'} style="inline-size: 22rem; {style}">
     <SpeechBubble {label} {labelHidden} {side} {tone} decoration={sparkle ? spark : undefined}>
         <p>{text}</p>
     </SpeechBubble>

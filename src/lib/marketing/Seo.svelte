@@ -24,12 +24,13 @@
 </script>
 
 <script lang="ts">
-    import { page } from "$app/stores";
+    import { page } from "$app/state";
     import {
         GITHUB_URL,
         NPM_URL,
         SITE_NAME,
         SITE_URL,
+        TAGLINE,
         VERSION,
     } from "./content";
 
@@ -54,11 +55,10 @@
      * deployment's own hostname never become a second canonical URL.
      */
     const canonical = $derived(
-        `${SITE_URL}${$page.url.pathname === "/" ? "/" : $page.url.pathname.replace(/\/$/, "")}`,
+        `${SITE_URL}${page.url.pathname === "/" ? "/" : page.url.pathname.replace(/\/$/, "")}`,
     );
     const image = `${SITE_URL}/og.png`;
-    const imageAlt =
-        "Zabi Components: accessible Svelte 5 components, themed by tokens.";
+    const imageAlt = `${SITE_NAME}: ${TAGLINE}`;
 
     /**
      * SoftwareSourceCode rather than SoftwareApplication: the latter only earns

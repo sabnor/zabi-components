@@ -351,9 +351,12 @@ test.describe("Calendar — keyboard", () => {
         await page.keyboard.press("ArrowRight");
         expect(await ring("2026-10-07")).toContain("0px 0px 0px 4px");
         expect(await ring("2026-10-06")).toBe("none");
-        // A press with the mouse shows no ring.
+        // A press with the mouse shows no ring, and the arrows after it do.
         await day(page, "2026-10-20").click();
         expect(await ring("2026-10-20")).toBe("none");
+        await page.keyboard.press("ArrowRight");
+        await expect(day(page, "2026-10-21")).toBeFocused();
+        expect(await ring("2026-10-21")).toContain("0px 0px 0px 4px");
     });
 });
 
@@ -502,8 +505,8 @@ test.describe("Calendar — display modes", () => {
                 const out = {
                     fill: getComputedStyle(face).backgroundColor,
                     text: getComputedStyle(face).color,
-                    primary: token("--color-action-primary"),
-                    onPrimary: token("--color-action-primary-text"),
+                    primary: token("--color-brand-solid"),
+                    onPrimary: token("--color-on-brand"),
                     dot: getComputedStyle(success).backgroundColor,
                     success: token("--color-success"),
                 };
@@ -520,7 +523,7 @@ test.describe("Calendar — display modes", () => {
         expect(light.dot).toBe(light.success);
 
         await page.evaluate(() => document.documentElement.classList.add("dark"));
-        // Since 9.0 (D135) dark keeps the light primary step, so the primary may not change;
+        // Since 9.0 (D135) dark keeps the light brand step, so the fill may not change;
         // the success tone does, which says the dark tokens are in.
         await expect.poll(async () => (await read()).success).not.toBe(light.success);
         const dark = await settled();

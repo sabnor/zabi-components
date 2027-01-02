@@ -33,7 +33,7 @@ export const doc: ComponentDoc = makeDoc({
   searchMode="button"
   items={sidebarNavItems}
   currentPath="/revenue"
-  onSearchClick={() => (panelOpen = true)}
+  onsearchclick={() => (panelOpen = true)}
 />`,
         },
         {

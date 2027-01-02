@@ -43,7 +43,7 @@ const sampleItemsWithIcons = [
 export const EmbeddedHeader: Story = {
     args: {
         embedded: true,
-        ariaLabel: 'Primary',
+        'aria-label': 'Primary',
         navVariant: 'header',
         items: sampleItems,
         currentPath: '/'
@@ -53,7 +53,7 @@ export const EmbeddedHeader: Story = {
 export const EmbeddedWithIcons: Story = {
     args: {
         embedded: true,
-        ariaLabel: 'Primary',
+        'aria-label': 'Primary',
         navVariant: 'header',
         items: sampleItemsWithIcons,
         currentPath: '/'
@@ -63,7 +63,7 @@ export const EmbeddedWithIcons: Story = {
 export const EmbeddedSidebar: Story = {
     args: {
         embedded: true,
-        ariaLabel: 'Section',
+        'aria-label': 'Section',
         navVariant: 'sidebar',
         items: sampleItems,
         currentPath: '/about'
@@ -73,7 +73,7 @@ export const EmbeddedSidebar: Story = {
 export const EmbeddedCurrentPath: Story = {
     args: {
         embedded: true,
-        ariaLabel: 'Primary',
+        'aria-label': 'Primary',
         navVariant: 'header',
         items: sampleItems,
         currentPath: '/services'
@@ -83,7 +83,7 @@ export const EmbeddedCurrentPath: Story = {
 export const EmbeddedEmpty: Story = {
     args: {
         embedded: true,
-        ariaLabel: 'Primary',
+        'aria-label': 'Primary',
         navVariant: 'header',
         items: [],
         currentPath: ''

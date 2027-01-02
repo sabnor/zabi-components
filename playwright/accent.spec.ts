@@ -207,7 +207,7 @@ for (const dark of [false, true]) {
                     const fill = host.querySelector(".rating-glyph-fill")!;
                     return { fill: getComputedStyle(fill).color, edge: getComputedStyle(fill.querySelector("svg")!).stroke };
                 });
-            expect(primary.fill).toBe(await token(page, "--color-action-primary"));
+            expect(primary.fill).toBe(await token(page, "--color-brand-solid"));
             expect(primary.edge).toBe(primary.fill);
         });
 
@@ -247,7 +247,7 @@ for (const dark of [false, true]) {
             await page.evaluate(() => {
                 const host = document.createElement("div");
                 host.innerHTML = `
-                    <div id="brand" class="bg-action-primary on-brand" style="padding:32px">
+                    <div id="brand" class="bg-brand-solid on-brand" style="padding:32px">
                         <h2 id="brand-inherit" class="text-inherit">inherit</h2>
                         <p id="brand-on" class="text-on-brand">on-brand</p>
                         <button id="brand-button" class="focus-ring bg-accent text-on-accent" style="padding:8px 16px">Play</button>
@@ -274,7 +274,7 @@ for (const dark of [false, true]) {
             };
 
             for (const [block, fillToken, onToken] of [
-                ["brand", "--color-action-primary", "--color-on-brand"],
+                ["brand", "--color-brand-solid", "--color-on-brand"],
                 ["accent", "--color-accent", "--color-on-accent"],
             ]) {
                 const fill = await token(page, fillToken);
@@ -293,12 +293,12 @@ for (const dark of [false, true]) {
             expect((await ringOf("brand-ghost")).ring).toBe(await token(page, "--color-on-brand"));
 
             // Outside a block nothing moved; and there, in light, the default ring would not show on the
-            // brand: it is the brand. In dark (D135) the primary is the mid step and the ring stays on the
+            // brand: it is the brand. In dark (D135) the solid brand is the mid step and the ring stays on the
             // mirrored ramp, so they are no longer the same colour there.
             const outside = await ringOf("page-button");
             expect(outside.ring).toBe(await token(page, "--color-focus-ring"));
             if (!dark) {
-                expect(await contrast(page, outside.ring, await token(page, "--color-action-primary"))).toBeLessThan(1.1);
+                expect(await contrast(page, outside.ring, await token(page, "--color-brand-solid"))).toBeLessThan(1.1);
             }
         });
 

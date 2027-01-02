@@ -187,6 +187,22 @@ export const ContentWidth: Story = {
     }
 };
 
+export const LabelsOnOneLine: Story = {
+    args: {
+        label: 'Length',
+        options: ['5', '10', '15', '30', '60'].map((value) => ({ value, label: `${value} min` })),
+        value: '10',
+        wrapLabels: false
+    },
+    parameters: {
+        docs: {
+            description: {
+                story: 'wrapLabels={false} keeps a number and its unit on one line. Where the labels do not all fit, the last segments go to a row below. A no-break space in the label does not do this: the label then breaks inside the word.'
+            }
+        }
+    }
+};
+
 export const InAToolbar: Story = {
     name: 'In a toolbar',
     // The story renders its own control; args only satisfy the required props.

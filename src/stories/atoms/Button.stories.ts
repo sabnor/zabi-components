@@ -69,6 +69,31 @@ export const Disabled: Story = {
     }
 };
 
+/** Looks disabled and ignores a press, but keeps focus and its Tab stop. */
+export const Unavailable: Story = {
+    args: {
+        unavailable: true,
+        text: 'Button'
+    }
+};
+
+/** `sm` and `md` are 44px tall on a touch screen; `min-h-11` makes this one so with a mouse too. */
+export const TallWithAMouse: Story = {
+    args: {
+        class: 'min-h-11',
+        text: 'Button'
+    }
+};
+
+/** Turn `unavailable` on in the controls: it refuses a press at once and is grey after a second. */
+export const UnavailableAfterASecond: Story = {
+    args: {
+        unavailable: false,
+        unavailableLook: 'delayed',
+        text: 'Button'
+    }
+};
+
 export const Outline: Story = {
     args: {
         variant: 'outline',
@@ -91,7 +116,7 @@ export const Tonal: Story = {
     parameters: {
         docs: {
             description: {
-                story: 'A brand-tinted fill with a brand label: the quieter action beside a primary, and a chosen answer.'
+                story: 'A brand-tinted fill with a brand label: the quieter action beside a primary, and a chosen answer. It has no edge unless --color-action-tonal-border and --action-tonal-border-width are set; the edge is drawn inside the button.'
             }
         }
     }
@@ -155,7 +180,7 @@ export const DisabledLink: Story = {
     parameters: {
         docs: {
             description: {
-                story: 'A link cannot be disabled, so while disabled or loading it has no href, is aria-disabled, is not a Tab stop and does nothing when pressed.'
+                story: 'A link cannot be disabled, so while disabled it has no href, is aria-disabled, is not a Tab stop and does nothing when pressed. While loading or unavailable it is the same, but stays a Tab stop.'
             }
         }
     }
@@ -186,6 +211,21 @@ export const LongLabel: Story = {
         docs: {
             description: {
                 story: 'A label that does not fit on one line wraps, balanced over its lines, and the button grows. Narrow the canvas or enlarge the text to see it. A label that fits is 32, 40 or 48px tall as before.'
+            }
+        }
+    }
+};
+
+export const FlushWithTheText: Story = {
+    args: {
+        text: 'Change card',
+        variant: 'text',
+        flush: true
+    },
+    parameters: {
+        docs: {
+            description: {
+                story: 'flush, for text and ghost: the label starts where the text above it does. The hover fill reaches 8px past the label at both sides and the focus ring is drawn inside it, so the column needs 8px of margin.'
             }
         }
     }

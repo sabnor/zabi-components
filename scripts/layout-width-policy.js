@@ -6,7 +6,6 @@
  * Do not add utilities or arbitrary literals without:
  *   1. A mapped use case: docs | demo | marketing | app-shell | chrome | intrinsic
  *   2. PR review confirming Container/Section maxWidth is not enough
- *   3. Update to .cursor/rules/layout-width.mdc if the mental model changes
  *
  * Default when unsure: use <Container> or <Section> with maxWidth — not raw max-w-*.
  */

@@ -177,3 +177,25 @@ export const Translated: Story = {
         }
     }
 };
+
+export const QuietConfirm: Story = {
+    args: {
+        title: 'Leave without saving?',
+        message: 'What you typed is lost.',
+        confirmLabel: 'Leave',
+        cancelLabel: 'Keep writing',
+        confirmVariant: 'ghost',
+        cancelVariant: 'primary',
+    },
+    render: (args) => ({
+        Component: ConfirmDialogStory,
+        props: args,
+    }),
+    parameters: {
+        docs: {
+            description: {
+                story: 'confirmVariant gives the confirm button another Button variant, for a question where staying is the prominent choice. Without it the button is danger for the danger variant and primary for the others.'
+            }
+        }
+    }
+};

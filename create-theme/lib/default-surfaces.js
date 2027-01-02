@@ -28,9 +28,9 @@ export const DEFAULT_SURFACES = {
  */
 export const PINNED_FILL_PAIRS = [
     ['badge solid · brand', 'fill', 'label', 4.5],
-    ['on-brand label on primary', 'fill', 'label', 4.5],
-    ['on-brand label on primary :hover', 'hover', 'label', 4.5],
-    ['on-brand label on primary :active', 'active', 'label', 4.5],
+    ['on-brand label on the brand fill', 'fill', 'label', 4.5],
+    ['on-brand label on the brand fill :hover', 'hover', 'label', 4.5],
+    ['on-brand label on the brand fill :active', 'active', 'label', 4.5],
     ['button primary', 'fill', 'label', 4.5],
     ['button primary :hover', 'hover', 'label', 4.5],
     ['button primary :active', 'active', 'label', 4.5],
@@ -41,6 +41,8 @@ export const PINNED_FILL_PAIRS = [
     ['focus offset gap on primary button', 'fill', 'card', 3],
     ['primary fill against the page', 'fill', 'page', 3],
     ['primary fill against a card', 'fill', 'card', 3],
+    ['brand fill against the page', 'fill', 'page', 3],
+    ['brand fill against a card', 'fill', 'card', 3],
     ['progress fill on track', 'fill', 'track', 3],
     ['pinned primary fill against the page', 'fill', 'page', 3],
     ['pinned primary fill against a card', 'fill', 'card', 3],

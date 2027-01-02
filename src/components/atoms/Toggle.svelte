@@ -3,8 +3,9 @@
     import type { HTMLButtonAttributes } from "svelte/elements";
     import { generateId } from "../util/ssr-safe.js";
     import { cn } from "../util/cn.js";
+    import { playHaptic, zabiPlatform } from "../util/platform.js";
     import { TOUCH_HIT_AREA } from "../util/touch-target.js";
-    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError } from "../util/field.js";
     import FieldMessages from "./FieldMessages.svelte";
 
     /** Other attributes (`data-*`, `aria-*`, ...) land on the switch, which is a `<button>`. */
@@ -59,8 +60,9 @@
         /**
          * An error under the switch, announced as an alert. It marks the
          * switch invalid and is tied to it with `aria-describedby`.
+         * One message, or a list, of which the first is shown; an empty list is no error.
          */
-        error?: string;
+        error?: FieldError;
         onclick?: (event: MouseEvent) => void;
         onchange?: (event: { checked: boolean }) => void;
     };
@@ -81,11 +83,14 @@
         "aria-label": ariaLabel,
         "aria-labelledby": ariaLabelledby,
         hint = "",
-        error = "",
+        error: errorGiven = "",
         onclick,
         onchange,
         ...restProps
     }: Props = $props();
+
+    /** The one message shown: `error`, or the first of a list. */
+    const error = $derived(firstFieldError(errorGiven));
 
     // No fallback on a bindable prop: Svelte refuses `bind:…={undefined}` on
     // one that has a fallback (`props_invalid_value`), and a page that throws
@@ -117,9 +122,12 @@
     // `switch` takes `aria-invalid`, as the checkbox role it comes from does.
     const invalid = $derived(status.variant === "error");
 
+    const platform = zabiPlatform();
+
     function handleClick(event: MouseEvent) {
         if (isDisabled) return;
         checked = !checked;
+        playHaptic(platform, "toggle");
 
         if (onclick) onclick(event);
         if (onchange) onchange({ checked });
@@ -138,7 +146,7 @@
         // `--zabi-toggle-checked-border-width` (no edge by default). It wears the control veil, as a primary Button does, but
         // not when disabled (a flat, dimmed switch).
         const colorClass = checked
-            ? `${isDisabled ? "" : "bg-control-gradient "}toggle-track-checked ring-toggle-track-checked bg-(color:--color-toggle-track-checked,var(--color-action-primary)) hover:bg-(color:--color-toggle-track-checked-hover,var(--color-toggle-track-checked,var(--color-action-primary-hover))) active:bg-(color:--color-toggle-track-checked-active,var(--color-toggle-track-checked-hover,var(--color-toggle-track-checked,var(--color-action-primary-active))))`
+            ? `${isDisabled ? "" : "bg-control-gradient "}toggle-track-checked ring-toggle-track-checked bg-(color:--color-toggle-track-checked,var(--color-brand-solid)) hover:bg-(color:--color-toggle-track-checked-hover,var(--color-toggle-track-checked,var(--color-brand-solid-hover))) active:bg-(color:--color-toggle-track-checked-active,var(--color-toggle-track-checked-hover,var(--color-toggle-track-checked,var(--color-brand-solid-active))))`
             : isDisabled
               ? "bg-(--color-toggle-track) ring-toggle-track"
               : "bg-toggle-track ring-toggle-track";
@@ -196,7 +204,7 @@
                      `--color-toggle-spinner` to a colour that reads on it. -->
                 <span
                     class="inline-block size-3 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-pulse {checked
-                        ? 'text-[color:var(--color-toggle-spinner,var(--color-toggle-track-checked,var(--color-action-primary)))]'
+                        ? 'text-[color:var(--color-toggle-spinner,var(--color-toggle-track-checked,var(--color-brand-solid)))]'
                         : 'text-[color:var(--color-toggle-spinner,var(--color-toggle-track))]'}"
                     aria-hidden="true"
                 ></span>
@@ -211,6 +219,7 @@
     {#if label || leading}
         <label
             for={toggleId}
+            data-field-choice={label && !leading && !showDescription ? "" : undefined}
             class="text-sm font-medium text-label {leading
                 ? 'inline-flex items-center gap-3 '
                 : ''}{showDescription ? 'mt-0.5 ' : ''}{isDisabled
@@ -224,7 +233,7 @@
             {/if}
             {#if showDescription}
                 <span class="flex flex-col gap-1">
-                    <span>{label}</span>
+                    <span data-field-choice>{label}</span>
                     <!-- aria-hidden keeps it out of the name; aria-describedby still reads it,
                          or reads the spoken words in its place. -->
                     <span id={descriptionSpoken ? undefined : descriptionId} class="font-normal text-description" aria-hidden="true">
@@ -234,6 +243,9 @@
                         <span id={descriptionId} hidden>{descriptionSpoken}</span>
                     {/if}
                 </span>
+            {:else if leading && label}
+                <!-- An element of its own, so that `data-field-choice` is the words and not what leads them. -->
+                <span data-field-choice>{label}</span>
             {:else}
                 {label}
             {/if}

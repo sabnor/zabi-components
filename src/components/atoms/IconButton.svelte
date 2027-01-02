@@ -2,7 +2,9 @@
     import { tick, untrack, type Snippet } from "svelte";
     import type { HTMLAnchorAttributes, HTMLButtonAttributes } from "svelte/elements";
     import type { ButtonVariant, SizeVariant } from "../types/variants.js";
+    import { defaultControlSize } from "../util/control-size.js";
     import { cn } from "../util/cn.js";
+    import { UNAVAILABLE_LOOK_DELAY, withoutPressed } from "../util/unavailable-look.js";
     import { isDevBuild } from "../util/app-shell.js";
     import { badgeText, defaultBadgeLabel } from "../util/bottom-tab-bar.js";
     import Badge from "./Badge.svelte";
@@ -20,8 +22,8 @@
         /**
          * Where the link goes. Makes this an `<a>` that looks the same;
          * without it, it is a `<button>`. A link cannot be disabled: while
-         * `disabled` or `loading` it has no `href`, is `aria-disabled` and
-         * does nothing when pressed. A link is not
+         * `disabled`, `loading` or `unavailable` it has no `href`, is
+         * `aria-disabled` and does nothing when pressed. A link is not
          * a toggle: `pressed` is ignored.
          */
         href?: string;
@@ -39,6 +41,9 @@
          * `xs` is a 24px box for dense, pointer-first layouts (card headers,
          * table rows). That is the WCAG 2.2 minimum target size and no more:
          * where the primary input is touch, use `sm` or larger.
+         * `sm` and `md` are 44px on a touch screen; `class="size-11"` makes
+         * the box 44px with a mouse too, beside a Button with `min-h-11`.
+         * Without it, that of the nearest `ZabiSizeProvider`, or `md`.
          */
         size?: IconButtonSize;
         /**
@@ -56,7 +61,36 @@
          * plain button.
          */
         pressed?: boolean;
+        /**
+         * Shows a spinner in place of the icon and makes the button
+         * unavailable without taking focus from it: `aria-disabled` and
+         * `aria-busy`, still a Tab stop, and a press does nothing. Do not
+         * pass `disabled` for the same wait: `disabled` wins, and the button
+         * loses the focus it had.
+         */
         loading?: boolean;
+        /**
+         * Cannot be used for a moment, without the spinner. It looks as
+         * `disabled` does and a press does nothing (no `onclick`, no toggle,
+         * no submit or reset, no link followed), but it keeps focus and
+         * stays a Tab stop, as `aria-disabled`. Use it where the button may
+         * have focus when it turns (another player's turn, a limit that is
+         * reached), and where a tooltip or a description on it says why. Use
+         * `disabled` for a button nobody has to find, and `loading` while
+         * its own action runs: both win over this. The press is stopped by
+         * script, so a submit button still submits before the page has
+         * hydrated.
+         */
+        unavailable?: boolean;
+        /**
+         * When `unavailable` shows. `"immediate"` (default): at once.
+         * `"delayed"`: after a second, for a button that is held for a
+         * moment after every press and would flash grey each time. It is
+         * `aria-disabled` and ignores a press from the start all the same. A
+         * button that is `unavailable` when it is first drawn, or comes from
+         * `loading` or `disabled`, shows it at once.
+         */
+        unavailableLook?: "immediate" | "delayed";
         /** Required for icon-only usage (no visible text). */
         label?: string;
         /**
@@ -78,11 +112,13 @@
 
     let {
         variant = "primary",
-        size = "md",
+        size: sizeGiven,
         tone = "default",
         pressed = $bindable(),
         disabled = false,
         loading = false,
+        unavailable = false,
+        unavailableLook = "immediate",
         type,
         href,
         label = "",
@@ -95,7 +131,10 @@
         ...restProps
     }: Props = $props();
 
-    const isDisabled = $derived(!!disabled || loading);
+    const defaultSize = defaultControlSize();
+    const size = $derived(sizeGiven ?? defaultSize());
+
+    const isDisabled = $derived(!!disabled || loading || unavailable);
 
     /** A count is drawn only for a positive number, and not while loading. */
     const hasCount = $derived(typeof count === "number" && count > 0);
@@ -113,35 +152,55 @@
         );
     });
     /**
-     * Loading without `disabled`: unavailable, and still where focus is.
+     * Loading or `unavailable`, without `disabled`: it cannot be pressed, and is still where focus is.
      *
      * `disabled` on a button, or no `href` on a link, makes the element
      * unfocusable, and the browser then drops focus on `<body>`: whoever
      * pressed Save with the keyboard was at the top of the page when the
-     * save came back. So a loading control says it the ARIA way
-     * (`aria-disabled`, `aria-busy`), stays a Tab stop, and swallows the
+     * save came back. So such a control says it the ARIA way
+     * (`aria-disabled`, and `aria-busy` while loading), stays a Tab stop, and swallows the
      * press. `disabled` is the platform's: out of the Tab order.
      */
-    const isBusy = $derived(loading && !disabled);
+    const isHeld = $derived((loading || unavailable) && !disabled);
     const isLink = $derived(href !== undefined && href !== null);
     const isToggle = $derived(pressed !== undefined && !isLink);
 
     /**
-     * A loading link has no `href`, so it is a Tab stop only by `tabindex`.
+     * A held link has no `href`, so it is a Tab stop only by `tabindex`.
      * The browser takes focus from an element the moment it stops being
      * focusable, so the two attributes must never both be missing: the
      * `tabindex` goes on before the `href` comes off (their order in the
-     * markup), and when loading ends it stays until the `href` is back, one
+     * markup), and when that ends it stays until the `href` is back, one
      * update longer.
      */
     let keepsTabStop = $state(false);
     $effect.pre(() => {
-        if (isBusy) {
+        if (isHeld) {
             keepsTabStop = true;
         } else if (untrack(() => keepsTabStop)) {
             void tick().then(() => (keepsTabStop = false));
         }
     });
+
+    /**
+     * `unavailableLook="delayed"`: whether the disabled look is due. True to
+     * begin with for a button that is drawn unavailable, and while it is
+     * `loading` or `disabled`, so what is grey already does not turn back.
+     */
+    let lookIsDue = $state(untrack(() => isDisabled));
+    $effect.pre(() => {
+        if (unavailableLook !== "delayed") return;
+        if (!unavailable || loading || disabled) {
+            lookIsDue = isDisabled;
+            return;
+        }
+        if (untrack(() => lookIsDue)) return;
+        const timer = setTimeout(() => (lookIsDue = true), UNAVAILABLE_LOOK_DELAY);
+        return () => clearTimeout(timer);
+    });
+    /** Unavailable, and still drawn as if it were not. */
+    const keepsLook = $derived(unavailable && unavailableLook === "delayed" && !lookIsDue && !loading && !disabled);
+    const looksDisabled = $derived(isDisabled && !keepsLook);
 
     /** A disabled link has no `href`, but a pointer can still press it. */
     function handleLinkClick(event: MouseEvent) {
@@ -156,9 +215,9 @@
     function handleClick(
         event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement },
     ) {
-        // A loading button is not `disabled`, so the press reaches it: it
+        // A held button is not `disabled`, so the press reaches it: it
         // ends here, toggles nothing and submits nothing.
-        if (isBusy) {
+        if (isHeld) {
             event.preventDefault();
             event.stopPropagation();
             return;
@@ -194,6 +253,9 @@
     const disabledClass =
         "disabled:bg-action-disabled disabled:text-action-disabled-text disabled:border-transparent disabled:bg-none disabled:inset-shadow-none disabled:shadow-none disabled:cursor-not-allowed disabled:active:scale-100";
 
+    /** Forced colours: the browser greys a `disabled` button by itself, and nothing else. */
+    const FORCED_DISABLED = "forced-colors:text-[color:GrayText]! forced-colors:border-[color:GrayText]";
+
     const isDangerTone = $derived(
         tone === "danger" && (variant === "ghost" || variant === "outline"),
     );
@@ -213,9 +275,9 @@
         }
         switch (variant) {
             case "secondary":
-                return "bg-action-secondary text-headline hover:bg-action-secondary-hover active:bg-action-secondary-active active:scale-[0.98] motion-reduce:active:scale-100";
+                return "bg-action-secondary text-(color:--color-action-secondary-text,var(--color-headline)) hover:bg-action-secondary-hover active:bg-action-secondary-active active:scale-[0.98] motion-reduce:active:scale-100";
             case "tonal":
-                return "bg-action-tonal text-action-tonal active:scale-[0.98] motion-reduce:active:scale-100";
+                return "bg-action-tonal text-action-tonal action-tonal-edge active:scale-[0.98] motion-reduce:active:scale-100";
             case "danger":
                 return `${veil}bg-action-danger text-action-danger-text hover:bg-action-danger-hover active:bg-action-danger-active active:scale-[0.98] motion-reduce:active:scale-100 focus-ring--danger`;
             case "ghost":
@@ -244,9 +306,10 @@
      * outline, not a ring: `.focus-ring` owns `box-shadow`, and an outline also
      * survives forced-colors mode.
      */
+    const PRESSED_OUTLINE = "outline-2 -outline-offset-2 outline-current";
     const pressedClass = $derived.by(() => {
         if (!pressed) return "";
-        const outline = "outline-2 -outline-offset-2 outline-current";
+        const outline = PRESSED_OUTLINE;
         if (isDangerTone) {
             return `bg-action-danger-subtle hover:bg-action-danger-subtle-hover active:bg-action-danger-subtle-active ${outline}`;
         }
@@ -276,16 +339,22 @@
         const base =
             "inline-flex focus-ring items-center justify-center rounded-control shrink-0 transition-colors duration-(--duration-base) cursor-pointer select-none";
         // `disabled:` does not match an `<a>`: a disabled link wears the
-        // disabled pair itself, in place of its variant. So does a loading
+        // disabled pair itself, in place of its variant. So does a held
         // button, which is not `:disabled` (it keeps focus): with the
         // variant's classes left out, none of its hover or pressed fills can
         // show. The box is a fixed square, so the border changes no size.
+        // The transparent border is seen in forced colours only. There a
+        // `disabled` button has one when it is an outline, and so does this.
+        const edge = !isLink && !loading && variant !== "outline" ? "" : "border border-transparent";
+        // On is still on while it cannot be pressed, as on a disabled toggle.
+        const stillOn = isToggle && pressed && !loading ? PRESSED_OUTLINE : "";
         const state =
-            isDisabled && (isLink || isBusy)
-                ? "bg-(--color-action-disabled) text-action-disabled-text border border-transparent cursor-not-allowed"
+            looksDisabled && (isLink || isHeld)
+                ? `bg-(--color-action-disabled) text-action-disabled-text ${edge} cursor-not-allowed ${FORCED_DISABLED} ${stillOn}`
                 : `${variantClass} ${isLink ? "" : pressedClass} ${disabledClass}`;
         // Relative only for the badge: it is placed against the button's own box.
-        return cn(`${base} ${showCount ? "relative " : ""}${sizeClass.box} ${state} ${className}`);
+        const classes = cn(`${base} ${showCount ? "relative " : ""}${sizeClass.box} ${state} ${className}`);
+        return keepsLook ? withoutPressed(classes) : classes;
     });
 </script>
 
@@ -324,10 +393,10 @@
 {/snippet}
 
 {#if isLink}
-    <!-- A loading link is given its Tab stop back, so focus stays on it:
+    <!-- A held link is given its Tab stop back, so focus stays on it:
     `tabindex` is written before `href` is taken away, in that order. -->
     <a
-        tabindex={isBusy || keepsTabStop ? 0 : undefined}
+        tabindex={isHeld || keepsTabStop ? 0 : undefined}
         href={isDisabled ? undefined : href}
         class={buttonClasses}
         role={isDisabled ? "link" : undefined}
@@ -344,7 +413,7 @@
         type={type ?? "button"}
         class={buttonClasses}
         disabled={!!disabled}
-        aria-disabled={isBusy ? "true" : undefined}
+        aria-disabled={isHeld ? "true" : undefined}
         aria-busy={loading ? "true" : undefined}
         aria-pressed={pressed}
         onclick={handleClick}

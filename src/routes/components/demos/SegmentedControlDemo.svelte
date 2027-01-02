@@ -15,6 +15,8 @@
     let plan = $state<string | undefined>("free");
     let toolbarPeriod = $state<string | undefined>("week");
 
+    let minutes = $state<string | undefined>("10");
+
     const views = [
         { value: "list", label: "List" },
         { value: "month", label: "Month" },
@@ -94,6 +96,15 @@
                 { value: "year", label: "This year" },
             ]}
             bind:value={toolbarPeriod}
+        />
+    </div>
+{:else if exampleIndex === 6}
+    <div class="w-full">
+        <SegmentedControl
+            label="Length"
+            wrapLabels={false}
+            options={["5", "10", "15", "30", "60"].map((value) => ({ value, label: `${value} min` }))}
+            bind:value={minutes}
         />
     </div>
 {:else}

@@ -49,7 +49,7 @@
         variant?: ImageUploadVariant;
         /** `variant="button"`: the trigger's `Button` variant. */
         buttonVariant?: ButtonVariant;
-        /** `variant="button"`: the trigger's `Button` size. */
+        /** `variant="button"`: the trigger's `Button` size. Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
         buttonSize?: ButtonSize;
         /** The largest file taken, in bytes. A larger one goes to `onfilereject` with `"size"`. */
         maxSize?: number;
@@ -120,7 +120,7 @@
         class: className = "",
         variant = "dropzone",
         buttonVariant = "secondary",
-        buttonSize = "md",
+        buttonSize,
         maxSize,
         multiple = false,
         maxFiles,
@@ -450,6 +450,7 @@
             <label
                 id={labelId}
                 for={controlId}
+                data-field-label
                 class={cn("block text-sm font-medium text-label", disabled && "opacity-60")}
             >
                 {label}
@@ -506,7 +507,7 @@
                             actionsInStrip
                                 ? "bottom-auto"
                                 : "pointer-coarse:bottom-auto [@media(hover:none)]:bottom-auto",
-                            isDragOver && "opacity-100 border-action-primary",
+                            isDragOver && "opacity-100 border-brand-solid",
                         )}
                         data-testid="image-upload-actions"
                     >
@@ -543,11 +544,11 @@
                     type="button"
                     id={controlId}
                     class={cn(
-                        "focus-ring block w-full border-2 border-dashed border-input-border rounded-container p-6 text-center enabled:hover:border-action-primary enabled:active:bg-surface-active transition-colors",
+                        "focus-ring block w-full border-2 border-dashed border-input-border rounded-container p-6 text-center enabled:hover:border-brand-solid enabled:active:bg-surface-active transition-colors",
                         // Disabled form controls can swallow pointer events; let a
                         // drag land on the wrapper, which cancels it.
                         disabled ? "pointer-events-none opacity-50" : "cursor-pointer",
-                        isDragOver && "border-action-primary bg-action-primary-subtle",
+                        isDragOver && "border-brand-solid bg-action-primary-subtle",
                     )}
                     onclick={triggerFileSelect}
                     {disabled}
@@ -559,7 +560,7 @@
                         <span
                             class="w-12 h-12 mx-auto bg-action-secondary rounded-control flex items-center justify-center"
                         >
-                            <Image size={24} class="text-description" aria-hidden="true" />
+                            <Image size={24} class="text-(color:--color-action-secondary-text,var(--color-description))" aria-hidden="true" />
                         </span>
                         <span id={hintId} class="block">
                             <span class="block font-medium text-headline">{placeholder}</span>

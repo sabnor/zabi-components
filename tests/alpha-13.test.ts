@@ -27,20 +27,20 @@ describe("selection control touch target", () => {
 
 describe("BottomSheet", () => {
     it("takes a share for fitMax", () => {
-        render(BottomSheet, { props: { isOpen: true, title: "T", fit: true, fitMax: 0.85 } });
+        render(BottomSheet, { props: { open: true, title: "T", fit: true, fitMax: 0.85 } });
         expect(screen.getByRole("dialog").style.maxHeight).toContain("85%");
     });
     it("focuses the panel with focusOnOpen=panel", async () => {
-        render(BottomSheet, { props: { isOpen: true, title: "T", focusOnOpen: "panel" } });
+        render(BottomSheet, { props: { open: true, title: "T", focusOnOpen: "panel" } });
         await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("dialog")));
     });
     it("still focuses the first control by default", async () => {
-        render(BottomSheet, { props: { isOpen: true, title: "T" } });
+        render(BottomSheet, { props: { open: true, title: "T" } });
         await waitFor(() => expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(true));
         expect(document.activeElement).not.toBe(screen.getByRole("dialog"));
     });
     it("draws the hairline only while scrolled", async () => {
-        render(BottomSheet, { props: { isOpen: true, title: "T", headerHairline: true } });
+        render(BottomSheet, { props: { open: true, title: "T", headerHairline: true } });
         const box = document.querySelector<HTMLElement>("[data-bottom-sheet-content]")!;
         expect(document.querySelector("[data-sheet-hairline]")).toBeNull();
         box.scrollTop = 20;

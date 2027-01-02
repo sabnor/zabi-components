@@ -50,6 +50,16 @@ export function opensAsSheet(presentation: DropdownPresentation): boolean {
     );
 }
 
+/**
+ * What the user did to close the menu. `escape`: the Escape key. `outside`: a
+ * press outside the pop-over. `tab`: Tab took focus out of the list. In a
+ * sheet (`presentation`): `escape`, `backdrop`, `close-button` and `swipe`,
+ * as BottomSheet reports them. `back`: the browser's Back, only inside an
+ * overlay whose `createBackToClose` has `pickersFirst`. Choosing an item is not one: the menu does not
+ * close itself then, the handler of the item does.
+ */
+export type DropdownCloseReason = "escape" | "outside" | "tab" | "backdrop" | "close-button" | "swipe" | "back";
+
 /** What a Dropdown tells the items inside it. */
 export interface DropdownContext {
     /** `option` inside a listbox, `menuitem` inside a menu. */

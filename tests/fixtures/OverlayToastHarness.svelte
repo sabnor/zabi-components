@@ -27,7 +27,7 @@
 
 {#if kind === "modal"}
     <Modal
-        bind:isOpen={open}
+        bind:open={open}
         title="Round"
         fullScreen
         footer={withFooter ? actions : undefined}
@@ -38,7 +38,7 @@
     </Modal>
 {:else if kind === "sheet"}
     <BottomSheet
-        bind:isOpen={open}
+        bind:open={open}
         title="Round"
         portal={false}
         snapPoints={["full"]}
@@ -50,7 +50,7 @@
     </BottomSheet>
 {:else if kind === "drawer"}
     <Drawer
-        bind:isOpen={open}
+        bind:open={open}
         title="Round"
         portal={false}
         footer={withFooter ? actions : undefined}
@@ -60,7 +60,7 @@
         <label>Name <input data-testid="field" /></label>
     </Drawer>
 {:else}
-    <SlideUp bind:isOpen={open} title="Round">
+    <SlideUp bind:open={open} title="Round">
         <label>Name <input data-testid="field" /></label>
         <button type="button" data-testid="save" onclick={() => (open = false)}>Save</button>
     </SlideUp>

@@ -22,7 +22,11 @@ export interface SidebarFooterStrings {
     accountAndSettings: string;
     /** Accessible name of the profile button in a collapsed rail. */
     openAccountPanel: string;
-    /** The same button in an expanded sidebar, with the profile's name. */
+    /**
+     * The same button in an expanded sidebar. `name` is what the button shows:
+     * the profile's name, its e-mail address, or both with a comma between,
+     * so the accessible name holds the visible text (WCAG 2.5.3).
+     */
     openAccountPanelFor: (name: string) => string;
 }
 

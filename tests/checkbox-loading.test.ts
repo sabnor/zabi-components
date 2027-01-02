@@ -55,7 +55,7 @@ describe("Checkbox loading", () => {
 
         await rerender({ checked: true });
         // On the checked fill it takes the tick's colour.
-        expect(classesOf(ringOf(container))).toContain("text-action-primary");
+        expect(classesOf(ringOf(container))).toContain("text-brand-solid-text");
         expect(classesOf(ringOf(container))).not.toContain("text-brand-500");
     });
 

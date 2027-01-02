@@ -5,6 +5,7 @@
     import type { HTMLAttributes } from "svelte/elements";
     import Ellipsis from "@lucide/svelte/icons/ellipsis";
     import { cn } from "../util/cn.js";
+    import { playHaptic, zabiPlatform } from "../util/platform.js";
     import { isInsideToastRegion } from "../util/focus-utils.js";
     import {
         createVelocityTracker,
@@ -126,7 +127,10 @@
         group?.querySelector<HTMLElement>("button")?.focus();
     }
 
+    const platform = zabiPlatform();
+
     function select(action: SwipeableListItemAction) {
+        playHaptic(platform, "swipe-action");
         try {
             action.onselect();
         } finally {
@@ -261,7 +265,7 @@
             "flex min-h-11 min-w-[72px] cursor-pointer flex-col items-center justify-center gap-[4px] px-[12px] py-[8px] text-center text-xs font-medium transition-colors motion-reduce:transition-none focus:outline-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current forced-colors:border forced-colors:border-[ButtonText]",
             tone === "danger"
                 ? "bg-action-danger text-action-danger-text hover:bg-action-danger-hover active:bg-action-danger-active"
-                : "bg-action-secondary text-headline hover:bg-action-secondary-hover active:bg-action-secondary-active",
+                : "bg-action-secondary text-(color:--color-action-secondary-text,var(--color-headline)) hover:bg-action-secondary-hover active:bg-action-secondary-active",
         );
 </script>
 

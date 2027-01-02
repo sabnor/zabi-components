@@ -2,6 +2,8 @@
     import Pencil from "@lucide/svelte/icons/pencil";
     import FloatingActionButton from "../../src/components/atoms/FloatingActionButton.svelte";
     import SlideUp from "../../src/components/molecules/SlideUp.svelte";
+    import House from "@lucide/svelte/icons/house";
+    import BottomTabBar from "../../src/components/molecules/BottomTabBar.svelte";
     import StickyActionBar from "../../src/components/molecules/StickyActionBar.svelte";
     import AppShell from "../../src/components/organisms/AppShell.svelte";
 
@@ -17,12 +19,17 @@
         inScroller?: boolean;
         barClass?: string;
         barStyle?: string;
+        aboveTabBar?: boolean;
+        /** A BottomTabBar after the form, with no shell around either. */
+        withTabs?: boolean;
+        tabsPosition?: "fixed" | "static";
         extended?: boolean;
         position?: "bottom-end" | "bottom-start" | "bottom-center";
         swipeToClose?: boolean;
         title?: string;
         initialOpen?: boolean;
         onclick?: (event: Event) => void;
+        onclose?: (detail: { reason: string }) => void;
         onsave?: () => void;
     }
 
@@ -32,12 +39,16 @@
         inScroller = true,
         barClass,
         barStyle,
+        aboveTabBar,
+        withTabs = false,
+        tabsPosition,
         extended,
         position,
         swipeToClose,
         title = "Release notes",
         initialOpen = false,
         onclick,
+        onclose,
         onsave,
     }: Props = $props();
 
@@ -50,7 +61,7 @@
         Name
         <input type="text" data-testid="field" />
     </label>
-    <StickyActionBar {label} class={barClass} style={barStyle} data-testid="bar">
+    <StickyActionBar {label} {aboveTabBar} class={barClass} style={barStyle} data-testid="bar">
         <button type="button" onclick={onsave}>Save visit</button>
     </StickyActionBar>
 {/snippet}
@@ -63,6 +74,18 @@
     {:else}
         {@render bar()}
     {/if}
+    {#if withTabs}
+        <BottomTabBar
+            position={tabsPosition}
+            active="/"
+            data-testid="tabs"
+            items={[
+                { href: "/", label: "Home", icon: House },
+                { href: "/quiz", label: "Quiz", icon: House },
+                { href: "/me", label: "Me", icon: House },
+            ]}
+        />
+    {/if}
 {:else if piece === "fab-in-shell"}
     <AppShell data-testid="shell">
         <p>Rounds</p>
@@ -71,7 +94,7 @@
 {:else}
     <button type="button" data-testid="opener" onclick={() => (open = true)}>Open notes</button>
     <output data-testid="state">{open ? "open" : "closed"}</output>
-    <SlideUp bind:isOpen={open} {title} {swipeToClose} {onclick}>
+    <SlideUp bind:open={open} {title} {swipeToClose} {onclose}>
         <p>Fixes and small improvements.</p>
         <button type="button">Read more</button>
     </SlideUp>

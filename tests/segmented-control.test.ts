@@ -318,6 +318,14 @@ describe("SegmentedControl", () => {
 });
 
 describe("SegmentedControl option attrs (G3)", () => {
+    it("calls an option's own onchangecapture, and still changes", async () => {
+        const onchangecapture = vi.fn();
+        render(SegmentedControl, { props: { label: "Pick", value: "a", options: [{ value: "a", label: "A" }, { value: "b", label: "B", attrs: { onchangecapture } }] } });
+        await userEvent.click(segment("B"));
+        expect(onchangecapture).toHaveBeenCalledOnce();
+        expect(checked()).toEqual(["b"]);
+    });
+
     it("puts an option's attrs on its radio, and keeps the control's own", async () => {
         const { default: Harness } = await import("./fixtures/HostAttrsHarness.svelte");
         render(Harness);
@@ -349,7 +357,7 @@ describe("SegmentedControl option attrs (G3)", () => {
     });
 });
 
-describe("SegmentedControl text tone, option lang (music-bingo)", () => {
+describe("SegmentedControl text tone, option lang (from an app's gaps list)", () => {
     it("tone text marks the host, with a native radio group and 44px faces by CSS", () => {
         render(SegmentedControl, { props: { label: "Period", options: four, value: "day", tone: "text" } });
         expect(group().getAttribute("data-tone")).toBe("text");

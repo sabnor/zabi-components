@@ -44,7 +44,7 @@ function routes(): string[] {
     const components = Object.values(componentsCatalog)
         .flat()
         .map((component) => `/components/${component.name}`);
-    return ["/", "/docs", "/theming", ...components, ...labRoutes("chaos-lab"), ...labRoutes("phone-lab")];
+    return ["/", "/docs", "/theming", "/accessibility", ...components, ...labRoutes("chaos-lab"), ...labRoutes("phone-lab")];
 }
 
 export default async function globalSetup(config: FullConfig): Promise<void> {

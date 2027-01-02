@@ -534,6 +534,8 @@ test.describe("the bar does not cover what is focused", () => {
      * 640x360 cases failed against round0's bar, on the overlap check.
      */
     async function clear(page: Page) {
+        // WebKit scrolls to what Tab reached with the next frame.
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
         const facts = await page.evaluate(() => {
             const active = document.activeElement as HTMLElement;
             const rect = active.getBoundingClientRect();

@@ -48,7 +48,7 @@ export const StandaloneItemWithoutArrow: Story = {
     }
 };
 
-/** Icon, avatar, and text-only rows via `item` fields. */
+/** Icon, avatar, and text-only rows via `item` fields, and a row with `labelContent` and `descriptionContent`. */
 export const WithIconAvatarAndPlain = {
     render: () => ({
         Component: ListItemCompositionDemo
@@ -63,9 +63,25 @@ export const ButtonRow: Story = {
     }
 };
 
+/** `unavailable`: a press does nothing, and the row can still be focused, so the reason in its description is read. */
+export const UnavailableRow: Story = {
+    args: {
+        item: { id: 'invoice', label: 'Invoice', description: 'From the second order', unavailable: true },
+        onclick: () => {}
+    }
+};
+
 /** With neither `href` nor `onclick` the row has nothing to do: plain content, no arrow, not focusable. */
 export const PlainRow: Story = {
     args: {
         item: { id: 'team', label: 'Team plan', description: 'Shared workspace for 8 people' }
+    }
+};
+
+/** `flush`: no padding at the sides and square corners, for a list in line with the page's text. */
+export const FlushRow: Story = {
+    args: {
+        item: baseItem,
+        flush: true
     }
 };

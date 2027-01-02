@@ -37,7 +37,7 @@ export const HandCut: Story = {
 };
 
 export const CustomPair: Story = {
-    args: { style: '--zabi-bubble-fill: var(--color-action-primary); --zabi-bubble-text: var(--color-on-brand)' }
+    args: { style: '--zabi-bubble-fill: var(--color-brand-solid); --zabi-bubble-text: var(--color-on-brand)' }
 };
 
 export const LongText: Story = {

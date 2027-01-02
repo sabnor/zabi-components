@@ -10,7 +10,7 @@
     import type { DropdownOption } from '../../components/util/dropdown.js';
 
     interface Props {
-        isOpen?: boolean;
+        open?: boolean;
         placement?: 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end';
         /** Render the items as `DropdownItem` children instead of `options`. */
         custom?: boolean;
@@ -18,7 +18,7 @@
     }
 
     let {
-        isOpen: initialOpen = true,
+        open: initialOpen = true,
         placement = 'bottom-start',
         custom = false,
         presentation = 'popover',

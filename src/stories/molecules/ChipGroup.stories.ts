@@ -9,7 +9,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'A named set of chips. layout="wrap" breaks onto as many lines as it needs; layout="row" is one line that scrolls sideways, with the chosen chip brought into view on load and an edge fade on the side that has more chips beyond it (edge="none" turns it off). type="radio" or "checkbox" makes the chips inputs that share the group\'s name and value; without a type the group only lays out links and toggle buttons. A ChipGroup inside a ChipGroup is a named sub-group in the same row, with a wider gap around it. Every group has an accessible name through label, aria-label or aria-labelledby.'
+                    'A named set of chips. layout="wrap" breaks onto as many lines as it needs; layout="row" is one line that scrolls sideways, with the chosen chip brought into view on load and when another is chosen, and an edge fade on the side that has more chips beyond it (edge="none" turns it off). type="radio" or "checkbox" makes the chips inputs that share the group\'s name and value; without a type the group only lays out links and toggle buttons. A ChipGroup inside a ChipGroup is a named sub-group in the same row, with a wider gap around it. Every group has an accessible name through label, aria-label or aria-labelledby.'
             }
         }
     },
@@ -44,12 +44,23 @@ export const RadioGroup: Story = {
     }
 };
 
+export const OneChoiceOrNone: Story = {
+    args: { scenario: 'clearable' },
+    parameters: {
+        docs: {
+            description: {
+                story: 'type="radio" with clearable: a press on the chosen chip, or Space, leaves none chosen. The chips are checkboxes, of which one at most is ticked, so Tab reaches each and a screen reader hears that a chip can be cleared. value is a string, or undefined for none.'
+            }
+        }
+    }
+};
+
 export const OneRowOfLinkChips: Story = {
     args: { scenario: 'row-links' },
     parameters: {
         docs: {
             description: {
-                story: '13 link chips in a 360px container, the 11th selected. The row scrolls sideways (only the row, never the page), the selected chip is in view on load without animation, and a fade marks the side with more chips. Each chip is a plain link, so the row works with JavaScript off.'
+                story: '13 link chips in a 360px container, the 11th selected. The row scrolls sideways (only the row, never the page), the selected chip is in view on load without animation, a press on one that is cut off at the edge brings the rest of it, and a fade marks the side with more chips. Each chip is a plain link, so the row works with JavaScript off.'
             }
         }
     }

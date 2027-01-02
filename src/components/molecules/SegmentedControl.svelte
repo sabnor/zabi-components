@@ -2,11 +2,14 @@
     import { tick, untrack } from "svelte";
     import type { HTMLAttributes } from "svelte/elements";
     import type { SizeVariant } from "../types/variants.js";
+    import { defaultControlSize } from "../util/control-size.js";
     import { cn } from "../util/cn.js";
-    import { fieldDescribedBy, fieldMessageState } from "../util/field.js";
+    import { playHaptic, zabiPlatform } from "../util/platform.js";
+    import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired } from "../util/field.js";
     import FieldMessages from "../atoms/FieldMessages.svelte";
     import { resetValueOf, groupBinding } from "../util/hydration.js";
     import { isRtl, radioKeyIndex } from "../util/radio-keys.js";
+    import { keepRadiosReachable } from "../util/radio-reach.js";
     import type { SegmentedControlOption } from "../util/segmented-control.js";
     import { generateId } from "../util/ssr-safe.js";
     import {
@@ -33,7 +36,7 @@
         "aria-label"?: string;
         /** Id of a visible element that names the group, in place of `label`. */
         "aria-labelledby"?: string;
-        /** Height, on the scale Input and Button use. At least 44px on a touch screen. */
+        /** Height, on the scale Input and Button use. At least 44px on a touch screen. Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
         size?: SizeVariant;
         /**
          * On (the default): equal-width segments that fill the width of the
@@ -46,6 +49,15 @@
          * its items `flex-wrap: wrap`.
          */
         fullWidth?: boolean;
+        /**
+         * On (the default): a label that does not fit its segment wraps onto
+         * a second line. Off: each label stays on one line, which suits a
+         * number and its unit ("30 min"). A segment is then at least as wide
+         * as its label, and the segments that do not fit go to a row below.
+         * Only a label that is wider than the whole control still wraps, so
+         * nothing is cut or runs outside.
+         */
+        wrapLabels?: boolean;
         /**
          * Name the value is submitted under in a form. Without a name the
          * control is not part of the form around it: it submits nothing and a
@@ -71,14 +83,19 @@
         /**
          * An error under the control, announced as an alert. It marks the
          * group invalid and is tied to it with `aria-describedby`.
+         * One message, or a list, of which the first is shown; an empty list is no error.
          */
-        error?: string;
+        error?: FieldError;
         /**
          * One of the segments has to be chosen. Said by the group
          * (`aria-required`); with a `name`, the radios are `required` too, so
          * the form around them does not submit without a choice.
+         * `"mark"` only says so: no native `required`, and the app does the
+         * checking. Either way the group says `aria-required`. No asterisk is
+         * drawn: the control has no label that is shown (`label` is its name
+         * for a screen reader), so mark the text you put beside it.
          */
-        required?: boolean;
+        required?: FieldRequired;
         /** Called with the new value when the user picks another segment. */
         onchange?: (value: string) => void;
     };
@@ -90,17 +107,24 @@
         label = "",
         "aria-label": ariaLabel,
         "aria-labelledby": ariaLabelledby,
-        size = "md",
+        size: sizeGiven,
         fullWidth = true,
+        wrapLabels = true,
         name = "",
         tone = "neutral",
         disabled = false,
         hint = "",
-        error = "",
+        error: errorGiven = "",
         required = false,
         onchange,
         ...restProps
     }: Props = $props();
+
+    const defaultSize = defaultControlSize();
+    const size = $derived(sizeGiven ?? defaultSize());
+
+    /** The one message shown: `error`, or the first of a list. */
+    const error = $derived(firstFieldError(errorGiven));
 
     $effect(() => {
         if (import.meta.env?.DEV && (options.length < 2 || options.length > 6)) {
@@ -128,7 +152,7 @@
     const describedBy = $derived(fieldDescribedBy(fallbackName, status, restProps["aria-describedby"]));
     const invalid = $derived(status.variant === "error");
     // Without a name the radios belong to no form, and there is nothing to hold back.
-    const nativeRequired = $derived(required && !!name ? true : undefined);
+    const nativeRequired = $derived(required === true && !!name ? true : undefined);
 
     const enabled = $derived(
         options.filter((option) => !disabled && !option.disabled),
@@ -155,7 +179,7 @@
 
     // After the DOM has followed a change of selection, options, size or look.
     $effect(() => {
-        void [options, size, fullWidth, tone, host, value];
+        void [options, size, fullWidth, wrapLabels, tone, host, value];
         measure();
     });
 
@@ -193,10 +217,23 @@
         void tick().then(() => inputs[focused]?.focus());
     });
 
+    // Whatever changed, the options (also in place) or the choice: Tab reaches one of them.
+    $effect(() => {
+        void [value, tabStop, disabled, options.map((option) => option.disabled)];
+        const required = nativeRequired ?? options.some((option) => option.attrs?.required);
+        keepRadiosReachable(options.map((option) => inputs[option.value]), groupName, required);
+    });
+
+    const platform = zabiPlatform();
+
+    /** A radio is reporting a change. Not so while the page hydrates and takes over what was picked before: see `chosen`. */
+    let changing = false;
+
     /** A press on the selected segment is not a change: a single selection never clears. */
-    function select(next: string) {
+    function select(next: string, byPress: boolean) {
         if (disabled || next === value) return;
         value = next;
+        if (byPress) playHaptic(platform, "selection");
         onchange?.(next);
     }
 
@@ -204,12 +241,16 @@
      * The radios are bound, so a segment picked before the page hydrated is
      * kept: Svelte's binding hands it over here instead of overwriting it
      * (see util/hydration.ts), and it goes through `select` like any other
-     * choice, `onchange` included. A form reset empties the selection, as it
+     * choice, `onchange` included, but without a vibration: the press is long
+     * over. A form reset empties the selection, as it
      * empties a bound native input.
      */
     const chosen = groupBinding<string>(
         () => value,
-        (next) => select(next),
+        (next) => {
+            select(next, changing);
+            changing = false;
+        },
         () => {
             if (!disabled) value = resetValueOf<string>(Object.values(inputs));
         },
@@ -226,7 +267,7 @@
         );
         if (next === -1) return;
         event.preventDefault();
-        select(enabled[next].value);
+        select(enabled[next].value, true);
         inputs[enabled[next].value]?.focus();
     }
 </script>
@@ -242,6 +283,7 @@ one changes nothing, and the value goes with a form. -->
     data-indicator-motion={indicator && indicatorMotion ? "" : undefined}
     bind:this={host}
     data-full-width={fullWidth ? "" : undefined}
+    data-one-line={wrapLabels ? undefined : ""}
     role="radiogroup"
     aria-label={ariaLabelledby ? undefined : label || ariaLabel}
     aria-labelledby={ariaLabelledby}
@@ -254,13 +296,16 @@ one changes nothing, and the value goes with a form. -->
 >
     {#if indicator}
         <!-- Under the segments (it comes first and they are positioned), and never in their way. -->
+        <!-- The text tone sizes and places its underline in the stylesheet, from the numbers alone: an inline size would win. -->
         <span
             class="segment-indicator"
             aria-hidden="true"
             data-disabled={disabled || options.find((option) => option.value === value)?.disabled
                 ? ""
                 : undefined}
-            style="transform: translate({indicator.x}px, {indicator.y}px); width: {indicator.width}px; height: {indicator.height}px; --ind-x: {indicator.x}; --ind-y: {indicator.y}; --ind-w: {indicator.width}; --ind-h: {indicator.height};"
+            style="{tone === 'text'
+                ? ''
+                : `transform: translate(${indicator.x}px, ${indicator.y}px); width: ${indicator.width}px; height: ${indicator.height}px; `}--ind-x: {indicator.x}; --ind-y: {indicator.y}; --ind-w: {indicator.width}; --ind-h: {indicator.height};"
         ></span>
     {/if}
     {#each options as option (option.value)}
@@ -279,13 +324,17 @@ one changes nothing, and the value goes with a form. -->
                 disabled={optionDisabled}
                 required={nativeRequired ?? option.attrs?.required}
                 tabindex={option.value === tabStop ? 0 : -1}
+                onchangecapture={(event) => {
+                    changing = true;
+                    option.attrs?.onchangecapture?.(event);
+                }}
                 onkeydown={(event) => handleKeydown(event, option.value)}
             />
             <span class="segment-face text-sm font-medium">
                 {#if Icon}
                     <span class="flex shrink-0" aria-hidden="true"><Icon size={16} /></span>
                 {/if}
-                <span class="segment-label" lang={option.lang}>{option.label}</span>
+                <span class="segment-label" lang={option.lang} data-label={wrapLabels ? undefined : option.label}>{option.label}</span>
             </span>
         </label>
     {/each}
@@ -341,6 +390,8 @@ one changes nothing, and the value goes with a form. -->
         border: 1px solid var(--color-border);
         border-radius: var(--radius-control);
         background: var(--color-action-secondary);
+        /* What the unselected labels are written in on that fill. */
+        --zabi-segment-text: var(--color-action-secondary-text, var(--color-body));
         /* The sliding indicator is placed against the padding box. */
         position: relative;
     }
@@ -367,6 +418,57 @@ one changes nothing, and the value goes with a form. -->
         max-width: max-content;
     }
 
+    /*
+     * `wrapLabels={false}`. A segment is never narrower than its label (the
+     * automatic minimum width of a flex item), and the segments that do not
+     * fit wrap to a row below. Full width: they start from the same 3.5rem and
+     * grow alike, so they are equally wide unless a label needs more than its
+     * share. The side padding is only the least there is, since the label is
+     * centred in what the segment has: 6px keeps five short labels in one row
+     * on a phone.
+     */
+    .segmented[data-one-line] {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .segmented[data-one-line]:not([data-full-width]) {
+        display: inline-flex;
+    }
+
+    .segmented[data-one-line] .segment {
+        flex: 1 1 var(--zabi-segment-min);
+        min-width: auto;
+        max-width: 100%;
+    }
+
+    .segmented[data-one-line][data-full-width] .segment-face {
+        padding-inline: 6px;
+    }
+
+    .segmented[data-one-line]:not([data-full-width]) .segment {
+        flex: 0 1 auto;
+    }
+
+    .segmented[data-one-line]:not([data-full-width]) .segment-face {
+        min-width: var(--zabi-segment-min);
+    }
+
+    /*
+     * An unseen copy of the label on one line, with no height: it gives the
+     * segment its minimum width. The label itself is still free to wrap, for
+     * when it is alone in its row and wider than that (`nowrap` on the label
+     * would run outside the control there).
+     */
+    .segmented[data-one-line] .segment-label::before {
+        content: attr(data-label);
+        display: block;
+        height: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        visibility: hidden;
+    }
+
     .segmented[data-size="sm"] {
         --zabi-segment-height: 1.625rem;
         --zabi-segment-pad: 8px;
@@ -383,6 +485,12 @@ one changes nothing, and the value goes with a form. -->
         .segmented[data-size] {
             --zabi-segment-height: 2.75rem;
         }
+    }
+
+    /* The same with a mouse, where the app asks for it (`data-touch-targets`, THEMING.md). */
+    .segmented:global(:where([data-touch-targets="always"], [data-touch-targets="always"] *)),
+    .segmented[data-size]:global(:where([data-touch-targets="always"], [data-touch-targets="always"] *)) {
+        --zabi-segment-height: 2.75rem;
     }
 
     .segment {
@@ -407,7 +515,7 @@ one changes nothing, and the value goes with a form. -->
         /* Nested corners: the track's radius less what lies between its edge and
            the segment, which is the track's padding and its 1px border. */
         border-radius: calc(var(--radius-control) - var(--zabi-segment-inset) - 1px);
-        color: var(--color-body);
+        color: var(--zabi-segment-text);
         line-height: 1.25;
         text-align: center;
         transition:
@@ -448,8 +556,8 @@ one changes nothing, and the value goes with a form. -->
     }
 
     :where(.segmented[data-tone="primary"]) input:checked + .segment-face {
-        background: var(--color-action-primary);
-        color: var(--color-action-primary-text);
+        background: var(--color-brand-solid);
+        color: var(--color-brand-solid-text);
         box-shadow: none;
     }
 
@@ -474,7 +582,7 @@ one changes nothing, and the value goes with a form. -->
     }
 
     .segmented[data-tone="primary"] .segment-indicator {
-        background: var(--color-action-primary);
+        background: var(--color-brand-solid);
         box-shadow: none;
     }
 
@@ -497,6 +605,7 @@ one changes nothing, and the value goes with a form. -->
     .segmented[data-tone="text"] {
         --zabi-segment-inset: 0px;
         --zabi-segment-pad: 8px;
+        --zabi-segment-text: var(--color-body);
         border: 0;
         background: transparent;
     }

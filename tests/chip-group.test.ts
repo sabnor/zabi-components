@@ -120,7 +120,7 @@ describe("ChipGroup layouts", () => {
     it("row is one line that scrolls sideways, keeps room for the focus ring, and hides its scrollbar", () => {
         render(ChipGroup, { props: { label: "A", layout: "row" } });
         const own = screen.getByRole("group").className.split(/\s+/);
-        expect(own).toEqual(expect.arrayContaining(["flex-nowrap", "overflow-x-auto", "overscroll-x-contain", "p-1", "-m-1", "scroll-px-8", "chip-row"]));
+        expect(own).toEqual(expect.arrayContaining(["flex-nowrap", "overflow-x-auto", "overscroll-x-contain", "px-1", "-mx-1", "py-(--chip-row-room)", "-my-(--chip-row-room)", "scroll-px-8", "chip-row"]));
         expect(own).not.toContain("flex-wrap");
     });
 
@@ -209,6 +209,56 @@ describe("ChipGroup edge cue and the chosen chip in view", () => {
         expect(row.read()).toBe(412);
         expect(scrollIntoView).not.toHaveBeenCalled();
         delete (Element.prototype as unknown as Record<string, unknown>).scrollIntoView;
+    });
+
+    describe("when the choice changes", () => {
+        function rects(chosen: { left: number; right: number }) {
+            vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+                const span = this.getAttribute("role") === "group" ? { left: 0, right: 300 } : this.getAttribute("aria-current") ? chosen : { left: 0, right: 0 };
+                return { ...span, top: 0, bottom: 32, width: span.right - span.left, height: 32 } as DOMRect;
+            });
+        }
+        const props = { scenario: "row", chosen: 1 } as const;
+
+        it("a link chip chosen by the app is brought into view, with no value in the group", async () => {
+            const row = mockRow(900, 300);
+            rects({ left: 10, right: 90 });
+            const { rerender } = render(ChipGroupHarness, { props });
+            rects({ left: 600, right: 680 });
+            await rerender({ ...props, chosen: 3 });
+            await later();
+            expect(row.read()).toBe(412);
+        });
+
+        it("scrollSelectedIntoView false leaves the row where it is", async () => {
+            const row = mockRow(900, 300);
+            rects({ left: 600, right: 680 });
+            const { rerender } = render(ChipGroupHarness, { props: { ...props, scrollSelectedIntoView: false } });
+            await rerender({ ...props, scrollSelectedIntoView: false, chosen: 3 });
+            await later();
+            expect(row.read()).toBe(0);
+        });
+
+        it("a row under a finger that has moved it is left alone, and followed again after", async () => {
+            const row = mockRow(900, 300);
+            rects({ left: 10, right: 90 });
+            const { rerender } = render(ChipGroupHarness, { props });
+            const host = screen.getByRole("group", { name: "Filter" });
+            for (const type of ["touchstart", "touchmove", "scroll"]) host.dispatchEvent(new Event(type));
+            const start = row.read();
+            rects({ left: 600, right: 680 });
+            await rerender({ ...props, chosen: 3 });
+            await later();
+            expect(row.read()).toBe(start);
+            // At rest under the finger before it lifts: still where the person put it.
+            await new Promise((resolve) => setTimeout(resolve, 200));
+            host.dispatchEvent(new Event("touchend"));
+            await later();
+            expect(row.read()).toBe(start);
+            await rerender({ ...props, chosen: 2 });
+            await later();
+            expect(row.read()).toBe(start + 412);
+        });
     });
 
     it("scrollSelectedIntoView false leaves the row where it is", () => {

@@ -17,6 +17,12 @@
         { label: "Result + notes", description: "Score and what happened" },
     ];
     /** An app passes its own words (its translations) through `strings`. */
+    /** Each step is a page of the flow; here the page is this example, at another step. */
+    const pages = [
+        { label: "Cart", description: "Three items", href: "#stepper-demo-cart" },
+        { label: "Delivery", description: "Address and time", href: "#stepper-demo-delivery" },
+        { label: "Payment", description: "Card or invoice", href: "#stepper-demo-payment" },
+    ];
     const stateWords = { completed: "done", current: "you are here", upcoming: "still to do" };
 
     let basic = $state(1);
@@ -146,6 +152,14 @@
         <Stepper {steps} current={1} size="sm" data-testid="stepper-demo-sm" />
         <Stepper {steps} current={1} size="lg" data-testid="stepper-demo-lg" />
         <Stepper steps={described} current={1} data-testid="stepper-demo-described" />
+    </div>
+{:else if exampleIndex === 5}
+    <div class="w-full max-w-xs">
+        <Stepper steps={described} current={1} orientation="vertical" data-testid="stepper-demo-vertical" />
+    </div>
+{:else if exampleIndex === 6}
+    <div class="w-full max-w-xs">
+        <Stepper steps={pages} current={1} orientation="vertical" label="Checkout" data-testid="stepper-demo-links" />
     </div>
 {:else}
     <div class="w-full space-y-3">

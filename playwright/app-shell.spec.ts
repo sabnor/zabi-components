@@ -15,6 +15,8 @@ import { waitForHydration } from "./helpers/hydration";
  * the way it does in an app.
  */
 
+/** Firefox reads 7.99998 where the layout has 8. */
+const ROUNDING = 0.01;
 const PHONE = { width: 375, height: 740 };
 const NARROW = { width: 320, height: 568 };
 
@@ -192,7 +194,7 @@ test.describe("AppShell on a phone", () => {
             }
             for (let index = 1; index < rects.length; index += 1) {
                 const gap = rects[index].x - (rects[index - 1].x + rects[index - 1].width);
-                expect(gap).toBeGreaterThanOrEqual(8);
+                expect(gap).toBeGreaterThanOrEqual(8 - ROUNDING);
             }
 
             // The same for the controls in the top bar.
@@ -208,7 +210,7 @@ test.describe("AppShell on a phone", () => {
             for (let index = 1; index < controls.length; index += 1) {
                 const gap =
                     controls[index].x - (controls[index - 1].x + controls[index - 1].width);
-                expect(gap).toBeGreaterThanOrEqual(8);
+                expect(gap).toBeGreaterThanOrEqual(8 - ROUNDING);
             }
         });
     }
@@ -616,7 +618,7 @@ test.describe("AppShell: notch, writing direction, enlarged text and focus", () 
         for (const link of await tabs(page).getByRole("link").all()) rects.push(await box(link));
         for (let index = 1; index < rects.length; index += 1) {
             const gap = rects[index].x - (rects[index - 1].x + rects[index - 1].width);
-            expect(gap).toBeGreaterThanOrEqual(8);
+            expect(gap).toBeGreaterThanOrEqual(8 - ROUNDING);
             expect(gap).toBeLessThan(10);
         }
         for (const name of ["Home", "Quiz", "Teams", "Inbox, 3 new", "Me"]) {

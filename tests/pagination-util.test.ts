@@ -6,6 +6,7 @@ import {
     normalizePageCount,
     normalizeSiblings,
     paginationRange,
+    paginationRow,
     type PaginationItem,
 } from "../src/components/util/pagination";
 
@@ -208,4 +209,35 @@ describe("paginationRange", () => {
             }
         }
     }, 30_000);
+});
+
+describe("paginationRow: the full row and a phone's shorter one in the same markup", () => {
+    const plain = (items: PaginationItem[]) => items.map((item) => (item.type === "page" ? item.page : item.key));
+
+    it("each of the two is exactly what paginationRange gives", () => {
+        for (const siblings of [0, 1, 2, 5]) {
+            for (let total = 0; total <= 24; total += 1) {
+                for (let current = 1; current <= Math.max(1, total); current += 1) {
+                    const where = `page ${current} of ${total}, siblings ${siblings}`;
+                    const row = paginationRow({ current, total, siblings });
+                    expect(plain(row.filter((item) => item.on !== "narrow" && item.on !== "cramped")), where).toEqual(
+                        plain(paginationRange({ current, total, siblings })),
+                    );
+                    expect(plain(row.filter((item) => item.on !== "wide" && item.on !== "cramped")), where).toEqual(
+                        plain(paginationRange({ current, total, siblings: 0 })),
+                    );
+                    // In less room still: the first, the current and the last page, and a gap for what is between.
+                    const cramped = plain(row.filter((item) => item.on !== "wide" && !item.spare));
+                    const expected: (number | string)[] = total ? [1] : [];
+                    if (current > 2) expected.push("gap-start");
+                    if (current > 1 && current < total) expected.push(current);
+                    if (current < total - 1) expected.push("gap-end");
+                    if (total > 1) expected.push(total);
+                    expect(cramped, where).toEqual(expected);
+                    // Keys are unique: the row is a keyed list.
+                    expect(new Set(plain(row)).size, where).toBe(row.length);
+                }
+            }
+        }
+    });
 });

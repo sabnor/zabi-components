@@ -47,7 +47,7 @@
 
 import data from './theme-data.js';
 import { RAMP_STEPS, hexAt, cieL, toOklch } from './lib/ramp-math.js';
-import { resolveTokenColor, resolveTokenPaint, compositeOver, dimBackdrop, backdropBrightness } from './lib/resolve.js';
+import { resolveTokenColor, resolveTokenPaint, pairForeground, compositeOver, dimBackdrop, backdropBrightness } from './lib/resolve.js';
 import { luminance, contrastExact, failingRatioLabel } from './lib/wcag.js';
 import { parseHex, describe, MIN_USEFUL_CHROMA } from './lib/brand-ramp.js';
 import { generateBrandRamp, closestStep, accessibleBrand } from './color.js';
@@ -145,6 +145,9 @@ function readOverrides(overrides) {
  * override; for a token set in `light` alone, dark's own value without it; for
  * one also set in `both`, that value. `own` is that dark value, from what the
  * file writes already, then the library's dark theme, then its light default.
+ * `skip` is, per mode, the roles the app set for that mode (or for both): what
+ * the generator leaves alone there. A role set for one mode only is still the
+ * generator's to write in the other.
  */
 function overrideMaps({ light, dark, both }, tokens, darkTokens) {
     const root = { ...both, ...light };
@@ -154,7 +157,7 @@ function overrideMaps({ light, dark, both }, tokens, darkTokens) {
         out[name] = both[name] ?? darkTokens[name] ?? data.darkOnly[name] ?? tokens[name] ?? data.light[name];
     }
     for (const name of Object.keys(out)) if (out[name] === undefined) delete out[name];
-    const skip = new Set([...Object.keys(root), ...Object.keys(dark)]);
+    const skip = { light: new Set(Object.keys(root)), dark: new Set([...Object.keys(both), ...Object.keys(dark)]) };
     return { root, dark: out, skip };
 }
 
@@ -288,7 +291,8 @@ function checkPairs(tokens, darkTokens = {}, extraPairs = [], { gradients = true
                 // `layers`: the same paint stacked, each laid over the last (nested translucent cards).
                 for (let layer = 0; layer < (pair.layers ?? 1) && bg; layer += 1) bg = compositeOver(paint, bg);
             }
-            let fg = colorIn(mode, pair.fg);
+            const fgToken = pairForeground(maps[mode], pair);
+            let fg = colorIn(mode, fgToken);
             if (behind && pair.fgPaint) {
                 // `fgPaint`: the foreground is a fill too (a pressed field against the resting one), laid over the same backdrop.
                 const fgPaint = paintIn(mode, pair.fg);
@@ -310,13 +314,82 @@ function checkPairs(tokens, darkTokens = {}, extraPairs = [], { gradients = true
                 mode,
                 ratio,
                 required: pair.min,
-                foreground: { token: pair.fg, value: fg },
+                foreground: { token: fgToken, value: fg },
                 background: { token: pair.bg, value: bg },
-                message: `${mode} · ${pair.name}: ${fg} on ${bg} is ${ratio}:1, needs ${pair.min}:1 (${pair.fg} on ${pair.bg}${behind ? ` over ${behind}` : ''})`,
+                message: `${mode} · ${pair.name}: ${fg} on ${bg} is ${ratio}:1, needs ${pair.min}:1 (${fgToken} on ${pair.bg}${behind ? ` over ${behind}` : ''})`,
             });
         }
     }
     return { warnings, checked };
+}
+
+/* ---------- primary buttons ---------- */
+
+/**
+ * The library's own primary action is its ink (near-black in light, near-white
+ * in dark) and the brand marks what is chosen (`--color-brand-solid`). A theme
+ * made from a brand colour has brand buttons, so it says so: the primary action
+ * takes the brand steps, and the solid brand fill follows the primary action,
+ * so a pinned, mirrored or overridden primary is the same colour everywhere.
+ * `primary: 'neutral'` leaves both at the library's own.
+ */
+const BRAND_SOLID = {
+    '--color-brand-solid': 'var(--color-action-primary)',
+    '--color-brand-solid-hover': 'var(--color-action-primary-hover)',
+    '--color-brand-solid-active': 'var(--color-action-primary-active)',
+};
+const BRAND_PRIMARY = {
+    light: {
+        '--color-action-primary': 'var(--color-brand-600)',
+        '--color-action-primary-hover': 'var(--color-brand-700)',
+        '--color-action-primary-active': 'var(--color-brand-800)',
+        '--color-action-primary-text': 'var(--color-on-brand)',
+        ...BRAND_SOLID,
+    },
+    dark: {
+        '--color-action-primary': 'var(--zabi-brand-600)',
+        '--color-action-primary-hover': 'var(--zabi-brand-700)',
+        '--color-action-primary-active': 'var(--zabi-brand-800)',
+        '--color-action-primary-text': 'var(--color-on-brand)',
+        ...BRAND_SOLID,
+    },
+};
+
+/**
+ * The same buttons inside a `.zabi-theme-scope`, which declares the library's
+ * roles again on its own element: the values this theme ends up with, so a
+ * pinned, mirrored or overridden primary is the page's there too. A value that
+ * is a ramp step resolves on the scope, so one with a ramp of its own has its
+ * own brand on them. The selectors are those of the library's scope rules
+ * (scripts/theme-scope.js), which this file comes after.
+ */
+function scopeRule(tokens, darkTokens, media) {
+    const roles = [...Object.keys(BRAND_PRIMARY.light), '--color-brand-solid-text'];
+    // The library's scope rule points the dark label back at the light one, so
+    // a theme with a label of its own in dark has to say it here as well. One
+    // that has none leaves it, so a scope's own --zabi-on-brand reaches dark.
+    const label = tokens['--zabi-on-brand-dark'];
+    if (label && label !== 'var(--zabi-on-brand)' && label !== tokens['--zabi-on-brand']) roles.push('--zabi-on-brand-dark');
+    const pick = (map) => roles.filter((role) => role in map).map((role) => `  ${role}: ${map[role]};`);
+    const block = (selectors, lines) => `\n${selectors.join(',\n')} {\n${lines.join('\n')}\n}\n`;
+    // In light --color-brand-600 is --zabi-brand-600, which is how dark names the same step.
+    const light = pick(tokens).map((line) => line.replace(/var\(--color-brand-(\d+)\)/g, 'var(--zabi-brand-$1)'));
+    const dark = pick({ ...tokens, ...darkTokens });
+    const S = '.zabi-theme-scope';
+    if (light.join() === dark.join()) return block([S, `${S}.dark`, `${S}[data-theme]`], light);
+    return (
+        block([S, `${S}[data-theme="light"]`, `${S}[data-theme="auto"]`], light) +
+        block([`:where(.dark, [data-theme="dark"]) ${S}`, `${S}.dark`, `${S}[data-theme="dark"]`], dark) +
+        `\n@media ${media} {${block([`:where([data-theme="auto"]) ${S}`, `${S}[data-theme="auto"]`], dark)}}\n`
+    );
+}
+
+function readPrimary(value) {
+    if (value === undefined || value === null) return 'brand';
+    if (value !== 'brand' && value !== 'neutral') {
+        throw new TypeError(`${TOOL}: primary must be "brand" or "neutral" (got ${typeof value === 'string' ? `"${value}"` : JSON.stringify(value)})`);
+    }
+    return value;
 }
 
 /* ---------- "on" colours ---------- */
@@ -324,7 +397,7 @@ function checkPairs(tokens, darkTokens = {}, extraPairs = [], { gradients = true
 const ON_ROLES = {
     brand: {
         role: '--color-on-brand',
-        fills: ['--color-action-primary', '--color-action-primary-hover', '--color-action-primary-active'],
+        fills: ['--color-brand-solid', '--color-brand-solid-hover', '--color-brand-solid-active'],
     },
     accent: {
         role: '--color-on-accent',
@@ -497,7 +570,10 @@ const failing = (warnings, mode) => new Set(warnings.filter((w) => w.mode === mo
  */
 function pinColour(name, colour, tokens, earlierDark, userOverrides, extraPairs, skip, darkPrimary = 'brand', darkPolicy = 'auto') {
     const roles = PIN_ROLES[name];
-    const keep = (group) => Object.fromEntries(Object.entries(group).filter(([role]) => !skip.has(role)));
+    // A role the app set for a mode is not written in that mode. The other mode
+    // still takes the pin: a role set for dark only keeps the colour in light.
+    const keepIn = (mode) => (group) => Object.fromEntries(Object.entries(group).filter(([role]) => !skip[mode].has(role)));
+    const keep = { light: keepIn('light'), dark: keepIn('dark') };
     // What dark has for a role without the pin: what the file already says for
     // dark (the mirrored fills under darkPrimary: 'mirror'), then the library.
     const libraryDark = (role) => earlierDark[role] ?? data.darkOnly[role] ?? data.light[role];
@@ -530,7 +606,7 @@ function pinColour(name, colour, tokens, earlierDark, userOverrides, extraPairs,
         for (const direction of SHADE_DIRECTIONS[recipe(mode)]) {
             const states = shades(colour, recipe(mode), direction);
             if (!states) continue;
-            const result = tryWith(keep(roles.fill(colour.hex, states)));
+            const result = tryWith(keep[mode](roles.fill(colour.hex, states)));
             if (!best || result.failures.size < best.result.failures.size) best = { direction, states, result };
         }
         return best;
@@ -544,11 +620,11 @@ function pinColour(name, colour, tokens, earlierDark, userOverrides, extraPairs,
 
     // Light.
     const lightFill = bestFill('light', (group) => attempt('light', group, restatedFor(group)));
-    Object.assign(light, keep(roles.fill(colour.hex, lightFill.states)));
+    Object.assign(light, keep.light(roles.fill(colour.hex, lightFill.states)));
     report.light.states = lightFill.direction;
     let current = attempt('light', light, restated());
     for (const [label, build] of Object.entries(roles.follow)) {
-        const group = keep(build(colour.hex, lightFill.states));
+        const group = keep.light(build(colour.hex, lightFill.states));
         const next = attempt('light', { ...light, ...group }, restated());
         if (noWorse(next.failures, current.failures)) {
             Object.assign(light, group);
@@ -564,8 +640,10 @@ function pinColour(name, colour, tokens, earlierDark, userOverrides, extraPairs,
     const unpinned = attempt('dark', light, restated());
     if (darkPolicy === 'fill') {
         // Only the fill roles, with light's own values and nothing else moved.
-        const fillRoles = Object.keys(roles.fill(colour.hex, [colour.hex, colour.hex, colour.hex])).filter((role) => role.startsWith(name === 'brand' ? '--color-action-primary' : '--color-accent') && role in light);
-        const darkFill = Object.fromEntries(fillRoles.map((role) => [role, light[role]]));
+        // Light's values are the pinned ones even for a role the app set in light only.
+        const lightFillRoles = roles.fill(colour.hex, lightFill.states);
+        const fillRoles = Object.keys(keep.dark(lightFillRoles)).filter((role) => role.startsWith(name === 'brand' ? '--color-action-primary' : '--color-accent'));
+        const darkFill = Object.fromEntries(fillRoles.map((role) => [role, lightFillRoles[role]]));
         const root = { ...tokens, ...knobs, ...light, ...userOverrides };
         const darkRule = { ...earlierDark, ...restated(), ...darkFill };
         const surfaces = themeMaps(root, darkRule).dark;
@@ -604,7 +682,7 @@ function pinColour(name, colour, tokens, earlierDark, userOverrides, extraPairs,
         return { light, dark: { ...restated(), ...dark }, knobs, report };
     }
     const darkBest = bestFill('dark', (group) => attempt('dark', light, { ...restated(), ...group }));
-    const darkFill = keep(roles.fill(colour.hex, darkBest.states));
+    const darkFill = keep.dark(roles.fill(colour.hex, darkBest.states));
     let darkCurrent = darkBest.result;
     // "No worse than the ramp" is not enough when the ramp fails too, which a
     // stored `brandRamp` can: the fill itself has to be seen on the page and a card.
@@ -614,7 +692,7 @@ function pinColour(name, colour, tokens, earlierDark, userOverrides, extraPairs,
         report.dark.pinned = true;
         report.dark.states = darkBest.direction;
         for (const [label, build] of Object.entries(roles.follow)) {
-            const group = keep(build(colour.hex, darkBest.states));
+            const group = keep.dark(build(colour.hex, darkBest.states));
             const next = attempt('dark', light, { ...restated(), ...dark, ...group });
             // Only where light followed too: a role that is the brand colour in
             // one mode and a ramp step in the other would be two brands.
@@ -815,7 +893,7 @@ function rampTokens(name, ramp, steps) {
     return Object.fromEntries(steps.map((step) => [`--zabi-${name}-${step}`, ramp[step]]));
 }
 
-function render({ inputs, closest, tokens, darkTokens, pinned, neutralChroma, darkPrimary, contrastWarnings, checked, skippedCheck, givenRamp }) {
+function render({ inputs, primary, closest, tokens, darkTokens, pinned, neutralChroma, darkPrimary, contrastWarnings, checked, skippedCheck, givenRamp }) {
     const describeInput = (name) =>
         inputs[name]
             ? `${inputs[name]}  closest step ${closest[name].step} (${closest[name].hex}, ` +
@@ -850,6 +928,7 @@ function render({ inputs, closest, tokens, darkTokens, pinned, neutralChroma, da
         ' * is not pinned to a step: the exact hex may not appear below.',
         ]),
         ' *',
+        ...(inputs.brand && primary === 'neutral' ? [" * Primary buttons are the library's own (primary: neutral).", ' *'] : []),
         ' * Import after zabi-components/theme-only and zabi-components/theme-dark-only.',
         ' * One file covers light and dark.',
         ' *',
@@ -863,7 +942,8 @@ function render({ inputs, closest, tokens, darkTokens, pinned, neutralChroma, da
     ];
     const body = Object.entries(tokens).map(([name, value]) => `  ${name}: ${value};`);
     const root = `${header.join('\n')}\n:root {\n${body.join('\n')}\n}\n`;
-    if (!pinned && Object.keys(darkTokens).length === 0) return root;
+    const scope = inputs.brand && primary === 'brand' ? scopeRule(tokens, darkTokens, data.darkSelectors.media) : '';
+    if (!pinned && Object.keys(darkTokens).length === 0) return root + scope;
     // A role on `:root` is one value in light and in dark, so dark says its own,
     // under each selector the dark theme is published under.
     const dark = Object.entries(darkTokens).map(([name, value]) => `${name}: ${value};`);
@@ -871,7 +951,8 @@ function render({ inputs, closest, tokens, darkTokens, pinned, neutralChroma, da
     return (
         root +
         `\n${always} {\n${dark.map((line) => `  ${line}`).join('\n')}\n}\n` +
-        `\n@media ${media} {\n  ${auto} {\n${dark.map((line) => `    ${line}`).join('\n')}\n  }\n}\n`
+        `\n@media ${media} {\n  ${auto} {\n${dark.map((line) => `    ${line}`).join('\n')}\n  }\n}\n` +
+        scope
     );
 }
 
@@ -995,6 +1076,10 @@ export function createTheme(options) {
     const pin = readPin(options.pin);
     if (pin.accent && !inputs.accent) throw new TypeError(`${TOOL}: pin.accent needs an accent colour`);
     const pinning = pin.brand || pin.accent;
+    const primary = readPrimary(options.primary);
+    if (primary === 'neutral' && (pin.brand || darkPrimary === 'mirror')) {
+        throw new TypeError(`${TOOL}: primary "neutral" leaves the buttons at the library's own colour, so it cannot be combined with ${pin.brand ? 'pin' : 'darkPrimary "mirror"'}`);
+    }
 
     const warnings = [];
     const closest = {};
@@ -1048,6 +1133,15 @@ export function createTheme(options) {
         }
     }
 
+    if (inputs.brand && primary === 'brand') {
+        tokens = { ...tokens, ...BRAND_PRIMARY.light };
+        // A role the app sets once for both modes is left alone in dark, or the
+        // brand step written there would undo it.
+        for (const [role, value] of Object.entries(BRAND_PRIMARY.dark)) {
+            if (!(role in modes.both)) darkTokens = { ...darkTokens, [role]: value };
+        }
+    }
+
     // darkPrimary: 'mirror' writes the 8.1 dark fills under the dark selectors,
     // except for a role the app sets itself in dark or in both modes.
     if (darkPrimary === 'mirror') {
@@ -1094,6 +1188,13 @@ export function createTheme(options) {
     tokens = { ...tokens, ...own.root };
     darkTokens = { ...darkTokens, ...own.dark };
 
+    // A tick or a solid Badge is on the primary's fill, so it has a label the app set for it.
+    if (inputs.brand && primary === 'brand') {
+        const label = { '--color-brand-solid-text': 'var(--color-action-primary-text)' };
+        if ('--color-action-primary-text' in own.root) tokens = { ...tokens, ...label };
+        if ('--color-action-primary-text' in own.dark) darkTokens = { ...darkTokens, ...label };
+    }
+
     // What the generator settles once the app's own values are in place.
     if (!pin.brand) ({ tokens, darkTokens } = followPrimaryWithLink(tokens, darkTokens, modes));
     ({ tokens, darkTokens } = followFocusWithTints(tokens, darkTokens, modes));
@@ -1104,6 +1205,7 @@ export function createTheme(options) {
     warnings.push(...contrastWarnings);
 
     const css = render({
+        primary,
         inputs,
         closest,
         tokens,

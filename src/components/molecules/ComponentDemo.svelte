@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
     import CodeBlock from "../atoms/CodeBlock.svelte";
@@ -19,8 +20,6 @@
         /** The words of the switch between the preview and the code. */
         strings?: Partial<ComponentDemoStrings>;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
     }
 
     let {
@@ -30,14 +29,14 @@
         language = "svelte",
         strings,
         class: classAttr = "",
-        className: legacyClass = "",
         children,
         ...restProps
-    } = $props<Props & { children?: any }>();
+    }: Props & { children?: any } = $props();
 
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(cn(`${classAttr} ${legacyClass}`));
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("ComponentDemo", restProps));
+
+    const className = $derived(cn(classAttr));
 
     let showCode = $state(false);
 
@@ -49,14 +48,16 @@
     <Card
         size="lg"
         fullWidth={true}
-        className="overflow-visible {className}"
-        {...restProps}
+        class="overflow-visible max-sm:p-4 {className}"
+        {...domProps}
     >
-        <CardHeader {title} {description} />
+        <!-- Room at the right for the Code button, which is drawn over the header's corner:
+             a title as wide as the card would run under it. -->
+        <CardHeader {title} {description} class="[&_:is(h1,h2,h3)]:pr-24" />
         <CardContent>
             <button
                 onclick={() => (showCode = !showCode)}
-                class="absolute top-8 right-8 z-10 flex cursor-pointer items-center gap-2 rounded-control px-3 py-2 pointer-coarse:min-h-11 text-sm text-description transition-colors duration-(--duration-moderate) hover:bg-surface-hover hover:text-body active:bg-surface-active"
+                class="absolute top-1.5 right-1 z-10 sm:top-6.5 sm:right-5 flex cursor-pointer items-center gap-2 rounded-control px-3 py-2 pointer-coarse:min-h-11 text-sm text-description transition-colors duration-(--duration-moderate) hover:bg-surface-hover hover:text-body active:bg-surface-active"
                 aria-label={showCode ? text.showPreview : text.showCode}
             >
                 {#if showCode}
@@ -101,7 +102,7 @@
             {#if showCode}
                 <CodeBlock {code} {language} />
             {:else}
-                <div class="min-h-[100px] w-full min-w-0 py-4">
+                <div class="min-h-[100px] w-full min-w-0 py-4" data-demo-preview>
                     {@render children?.()}
                 </div>
             {/if}

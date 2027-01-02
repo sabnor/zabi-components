@@ -1,0 +1,14 @@
+{
+  "name": "zabi-components",
+  "description": "The zabi-components skill for coding agents that build UI with the library",
+  "owner": {
+    "name": "Zabi Components Team"
+  },
+  "plugins": [
+    {
+      "name": "zabi-components",
+      "source": "./",
+      "description": "Skill for building UI with the zabi-components Svelte component library: reads the docs of the installed version from node_modules before using a component."
+    }
+  ]
+}

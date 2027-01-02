@@ -1,3 +1,4 @@
+import { watchLateFonts } from "./late-fonts.js";
 /**
  * An attachment for text that is cut with an ellipsis or a line clamp: while
  * the text is cut, the element's `title` holds the whole of it, so a pointer
@@ -44,12 +45,11 @@ export function cutTitle(node: HTMLElement): (() => void) | void {
     const words = new MutationObserver(update);
     words.observe(node, { characterData: true, childList: true, subtree: true });
     // A web font that arrives late makes the text wider in a box that keeps its width.
-    const fonts = typeof document !== "undefined" ? document.fonts : undefined;
-    fonts?.addEventListener?.("loadingdone", update);
+    const stopFonts = watchLateFonts(update);
     return () => {
         sizes.disconnect();
         words.disconnect();
-        fonts?.removeEventListener?.("loadingdone", update);
+        stopFonts();
         node.removeAttribute("title");
     };
 }

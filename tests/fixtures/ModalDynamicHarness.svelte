@@ -9,7 +9,7 @@
     Open untitled dialog
 </button>
 
-<Modal bind:isOpen data-testid="dynamic-modal">
+<Modal bind:open={isOpen} data-testid="dynamic-modal">
     <button type="button" data-testid="add-late" onclick={() => (extra = true)}>
         Add late content
     </button>

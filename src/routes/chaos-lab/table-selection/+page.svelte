@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { page } from "$app/stores";
+    import { page } from "$app/state";
     import Button from "../../../components/atoms/Button.svelte";
     import Table, { type TableStacked } from "../../../components/atoms/Table.svelte";
     import TableRowSelect from "../../../components/atoms/TableRowSelect.svelte";
@@ -29,7 +29,7 @@
      *   cells without padding (`px-0`) so the box is flush with the table's edge: the box's hit area must
      *   not add sideways scroll to the table, its scrollers or the page.
      */
-    const params = $derived($page.url.searchParams);
+    const params = $derived(page.url.searchParams);
     const stackedParam = $derived(params.get("stacked"));
     const stacked = $derived<TableStacked>(
         stackedParam === "true" ? true : stackedParam === "sm" ? "sm" : false,

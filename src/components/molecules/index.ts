@@ -4,9 +4,11 @@ export { default as ContactForm } from './ContactForm.svelte';
 export { default as Dropdown } from './Dropdown.svelte';
 export { default as DropdownItem } from './DropdownItem.svelte';
 export type {
+    DropdownCloseReason,
     DropdownItemIcon,
     DropdownItemTone,
     DropdownOption,
+    DropdownPresentation,
 } from '../util/dropdown.js';
 export { default as Form } from './Form.svelte';
 export { default as ImageUpload } from './ImageUpload.svelte';
@@ -21,6 +23,9 @@ export type {
     MediaGridStrings,
 } from '../util/media-grid.js';
 export { default as Modal } from './Modal.svelte';
+export type { ModalCloseReason, ModalPresentation } from '../util/modal.js';
+export type { SlideUpCloseReason } from '../util/slide-up.js';
+export type { ReturnFocusTarget } from '../util/focus-utils.js';
 export { default as NavigationMenu } from './NavigationMenu.svelte';
 export { default as NavigationMenuList } from './NavigationMenuList.svelte';
 export { default as NavigationMenuItem } from './NavigationMenuItem.svelte';
@@ -39,6 +44,10 @@ export { default as Header } from './Header.svelte';
 export { default as EmptyState } from './EmptyState.svelte';
 export { default as Toaster } from './Toaster.svelte';
 export { default as RadioGroup } from './RadioGroup.svelte';
+export type { RadioGroupOption, RadioGroupOptionState } from '../util/radio-group.js';
+export { default as CheckboxGroup } from './CheckboxGroup.svelte';
+export { CHECKBOX_GROUP_STRINGS } from '../util/checkbox-group.js';
+export type { CheckboxGroupOption, CheckboxGroupChangeDetail, CheckboxGroupStrings } from '../util/checkbox-group.js';
 export { default as ChipGroup } from './ChipGroup.svelte';
 export { default as SegmentedControl } from './SegmentedControl.svelte';
 export type {
@@ -99,6 +108,18 @@ export type {
 } from '../util/calendar.js';
 export { default as Combobox } from './Combobox.svelte';
 export type { ComboboxItem, ComboboxStrings } from '../util/combobox.js';
+export { default as CommandPalette } from './CommandPalette.svelte';
+export { DEFAULT_COMMAND_PALETTE_STRINGS } from '../util/command-palette.js';
+export type {
+    CommandPaletteCloseReason,
+    CommandPaletteIcon,
+    CommandPaletteItem,
+    CommandPaletteSelectDetail,
+    CommandPaletteStrings,
+} from '../util/command-palette.js';
+export { default as ConnectionStatus } from './ConnectionStatus.svelte';
+export { DEFAULT_CONNECTION_STATUS_STRINGS } from '../util/connection-status.js';
+export type { ConnectionStatusStrings } from '../util/connection-status.js';
 export { default as MultiSelect } from './MultiSelect.svelte';
 export type { MultiSelectOption, MultiSelectStrings } from '../util/multi-select.js';
 export { default as DateRangeField } from './DateRangeField.svelte';
@@ -132,6 +153,7 @@ export { default as Stepper } from './Stepper.svelte';
 export type {
     StepperItem,
     StepperLayout,
+    StepperOrientation,
     StepperStep,
     StepperStepState,
     StepperStrings,

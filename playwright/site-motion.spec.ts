@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { hasScrollTimelines } from "./helpers/browser";
 import { gotoHydrated, holdScripts } from "./helpers/hydration";
 
 /**
@@ -95,13 +96,15 @@ test.describe("reduced motion", () => {
     test("every section of the home page is visible without scrolling to it", async ({ page }) => {
         await gotoHydrated(page, "/");
         for (const name of [
-            /^Accessible Svelte/,
+            /^A Svelte component library/,
+            "Ready for phones, too.",
+            "One theme file, a different look.",
+            "Your language, set in one place.",
+            "Svelte UI components, from a button to an app shell.",
             /^New in/,
-            "Small parts that add up to whole screens.",
-            "Change a few tokens. Every component follows.",
-            "The details you would otherwise write yourself.",
-            "Running in three steps.",
-            "Start with one component.",
+            "What it does not do.",
+            "Start in three steps.",
+            "Find the component you need.",
         ]) {
             await expect(page.getByRole("heading", { name })).toBeVisible();
         }
@@ -135,7 +138,7 @@ test.describe("reduced motion", () => {
                 return start(update);
             }) as typeof document.startViewTransition;
         });
-        await page.getByRole("link", { name: "Get started" }).click();
+        await page.getByRole("link", { name: "Read the setup guide" }).click();
         await expect(page.getByRole("heading", { level: 1, name: "Get started" })).toBeVisible();
         expect(await page.evaluate(() => (window as unknown as { transitions: number }).transitions)).toBe(0);
     });
@@ -149,10 +152,12 @@ test("nothing is hidden while the scripts are still loading", async ({ page }) =
     // The entrance is CSS and has run by now; reveals further down are
     // scroll-driven, so each block is checked where a reader would see it.
     for (const name of [
+        "Ready for phones, too.",
+        "Your language, set in one place.",
+        "Svelte UI components, from a button to an app shell.",
         /^New in/,
-        "Small parts that add up to whole screens.",
-        "The details you would otherwise write yourself.",
-        "Start with one component.",
+        "What it does not do.",
+        "Find the component you need.",
     ]) {
         const heading = page.getByRole("heading", { name });
         await heading.evaluate((element) => element.scrollIntoView({ block: "center" }));
@@ -179,7 +184,7 @@ test("nothing is hidden while the scripts are still loading", async ({ page }) =
 test.describe("with motion", () => {
     test("a block arrives as it is scrolled to, and is whole once it is in view", async ({ page }) => {
         await gotoHydrated(page, "/");
-        const heading = page.getByRole("heading", { name: "The details you would otherwise write yourself." });
+        const heading = page.getByRole("heading", { name: "What it does not do." });
 
         // Far below the fold it has not arrived.
         expect(await heading.evaluate((element) => getComputedStyle(element).opacity)).toBe("0");
@@ -196,7 +201,7 @@ test.describe("with motion", () => {
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
         const panel = page.locator(".cta");
         await expect.poll(() => panel.evaluate((element) => getComputedStyle(element).opacity)).toBe("1");
-        await expect(page.getByRole("heading", { name: "Start with one component." })).toBeVisible();
+        await expect(page.getByRole("heading", { name: "Find the component you need." })).toBeVisible();
     });
 
     test("the hero's planes part as the page scrolls", async ({ page }) => {
@@ -208,6 +213,13 @@ test.describe("with motion", () => {
         expect(await translateY(page, ".satellite-stat")).toBe(0);
 
         await page.evaluate(() => window.scrollTo(0, 700));
+        if (!(await hasScrollTimelines(page))) {
+            // Nothing to scrub them: they stay where they are drawn.
+            await page.waitForTimeout(300);
+            expect(await translateY(page, '[data-testid="hero-surface"]')).toBe(0);
+            expect(await translateY(page, ".satellite-stat")).toBe(0);
+            return;
+        }
         // The surface lags behind the page; the satellite above the form runs ahead.
         await expect.poll(() => translateY(page, '[data-testid="hero-surface"]')).toBeGreaterThan(5);
         await expect.poll(() => translateY(page, ".satellite-stat")).toBeLessThan(-5);
@@ -227,7 +239,7 @@ test.describe("with motion", () => {
 
     test("a link that takes focus is shown whole, wherever it is in its reveal", async ({ page }) => {
         await gotoHydrated(page, "/");
-        const link = page.getByRole("link", { name: "TableBulkBar" }).first();
+        const link = page.getByRole("link", { name: "BottomSheet", exact: true });
         const tile = page.locator("li[data-zabi-reveal]", { has: link });
         expect(await tile.evaluate((element) => getComputedStyle(element).opacity)).toBe("0");
         // Focus without scrolling: the worst case, the block still out of its range.
@@ -250,6 +262,11 @@ test.describe("with motion", () => {
         await river.evaluate((element) => element.scrollIntoView({ block: "end" }));
         const before = await offsets();
         await river.evaluate((element) => element.scrollIntoView({ block: "start" }));
+        if (!(await hasScrollTimelines(page))) {
+            await page.waitForTimeout(300);
+            expect(await offsets(), "At rest without scroll-driven animations").toEqual(before);
+            return;
+        }
         await expect
             .poll(async () => {
                 const after = await offsets();
@@ -264,6 +281,11 @@ test.describe("with motion", () => {
         const bar = page.locator(".m-progress");
         const scale = () => bar.evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).a);
         await expect(bar).toHaveAttribute("aria-hidden", "true");
+        if (!(await hasScrollTimelines(page))) {
+            // Shown only where it can move.
+            await expect(bar).toBeHidden();
+            return;
+        }
         expect(await scale()).toBe(0);
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
         await expect.poll(scale).toBeGreaterThan(0.99);
@@ -306,7 +328,7 @@ test.describe("with motion", () => {
                 return start(update);
             }) as typeof document.startViewTransition;
         });
-        await page.getByRole("link", { name: "Get started" }).click();
+        await page.getByRole("link", { name: "Read the setup guide" }).click();
         await expect(page).toHaveURL(/\/docs$/);
         await expect(page.getByRole("heading", { level: 1, name: "Get started" })).toBeVisible();
         expect(await page.evaluate(() => (window as unknown as { transitions: number }).transitions)).toBe(1);
@@ -342,7 +364,7 @@ test.describe("without scroll-driven animations", () => {
         await gotoHydrated(page, "/");
         await withoutScrollTimelines(page);
         const later = page.locator("[data-zabi-reveal]", {
-            has: page.getByRole("heading", { name: "Running in three steps." }),
+            has: page.getByRole("heading", { name: "Start in three steps." }),
         });
         await expect(later).toHaveAttribute("data-zabi-reveal-state", "pending");
         await expect.poll(() => later.evaluate((element) => getComputedStyle(element).opacity)).toBe("0");
@@ -363,7 +385,7 @@ test.describe("without scroll-driven animations", () => {
     test("a waiting block is shown as soon as something in it takes focus", async ({ page }) => {
         await gotoHydrated(page, "/");
         await withoutScrollTimelines(page);
-        const link = page.getByRole("link", { name: "TableBulkBar" }).first();
+        const link = page.getByRole("link", { name: "BottomSheet", exact: true });
         const tile = page.locator("li[data-zabi-reveal]", { has: link });
         await expect(tile).toHaveAttribute("data-zabi-reveal-state", "pending");
         await link.evaluate((element: HTMLElement) => element.focus({ preventScroll: true }));
@@ -383,46 +405,16 @@ test.describe("without scroll-driven animations", () => {
 });
 
 test.describe("live components on the home page", () => {
-    test("the new components work in their tiles", async ({ page }) => {
-        await gotoHydrated(page, "/");
-
-        const pages = page.getByRole("navigation", { name: "Sample pages" });
-        await pages.scrollIntoViewIfNeeded();
-        await pages.getByRole("button", { name: "Page 5" }).click();
-        await expect(page.getByText("Showing page 5 of 12")).toBeVisible();
-
-        const trail = page.getByRole("navigation", { name: "Sample breadcrumb" });
-        await trail.getByRole("button").click();
-        await expect(trail.getByRole("link", { name: "Molecules" })).toBeVisible();
-    });
-
-    for (const width of [390, 1280]) {
-        test(`the list MultiSelect opens is not covered by the next tile, ${width}px`, async ({ page }) => {
-            await page.setViewportSize({ width, height: 800 });
-            await gotoHydrated(page, "/");
-            const field = page.getByRole("combobox", { name: "Your stack" });
-            await field.evaluate((element) => element.scrollIntoView({ block: "center" }));
-            await field.click();
-
-            const options = page.getByRole("option");
-            await expect(options.first()).toBeVisible();
-            // The lowest options hang over the tiles below; each must be what a press there reaches.
-            for (const name of ["Vitest", "Playwright"]) {
-                const option = page.getByRole("option", { name });
-                const reached = await option.evaluate((element) => {
-                    const box = element.getBoundingClientRect();
-                    const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-                    return element === top || element.contains(top);
-                });
-                expect(reached, `${name} is on top`).toBe(true);
-            }
-        });
-    }
-
     test("the satellites are working controls", async ({ page }) => {
         await gotoHydrated(page, "/");
         const group = page.getByRole("group", { name: "More live components" });
         await expect(group.getByText("128")).toBeVisible();
+        // They move into place first; a press on something that moves from under it is not a press.
+        await group.evaluate((el) => Promise.all(
+            el.getAnimations({ subtree: true })
+                .filter((one) => one.timeline === document.timeline && one.effect?.getComputedTiming().iterations !== Infinity)
+                .map((one) => one.finished.catch(() => {})),
+        ));
         await group.getByText("Month", { exact: true }).click();
         await expect(group.getByRole("radio", { name: "Month" })).toBeChecked();
         await expect(group.getByText("512")).toBeVisible();
@@ -459,4 +451,23 @@ test.describe("layout", () => {
             expect(levels[index] - levels[index - 1], `heading ${index}`).toBeLessThanOrEqual(1);
         }
     });
+});
+
+test("right to left, the arrow after All molecules points and moves the other way", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await gotoHydrated(page, "/");
+    const link = page.getByRole("link", { name: "All molecules" });
+    const style = () =>
+        link.locator(".arrow").evaluate((arrow) => ({ scale: getComputedStyle(arrow).scale, move: getComputedStyle(arrow).translate }));
+    // The page scrolls smoothly: the pointer is put on the link again until the page stands still under it.
+    const hovered = (move: string) =>
+        expect(async () => {
+            await link.hover();
+            expect((await style()).move).toBe(move);
+        }).toPass({ timeout: 15_000 });
+    expect((await style()).scale).toBe("none");
+    await hovered("3px");
+    await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"));
+    expect((await style()).scale).toBe("-1 1");
+    await hovered("-3px");
 });

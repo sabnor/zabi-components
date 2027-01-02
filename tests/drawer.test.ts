@@ -105,12 +105,16 @@ describe("Drawer semantics", () => {
 });
 
 describe("Drawer side, size and surface", () => {
+    /** At most the screen; wider by the notch, which is 0 but on a phone on its side (playwright/drawer-safe-area.spec.ts). */
+    const WIDTH = "w-[min(100%,calc(var(--drawer-size)+var(--drawer-near)))]";
+
     it("defaults to the right edge at the md width", () => {
         render(DrawerHarness, { props: { initialOpen: true } });
         const panel = drawer();
         expect(panel.getAttribute("data-side")).toBe("right");
         expect(panel.className).toContain("right-0");
-        expect(panel.className).toContain("w-[min(100%,28rem)]");
+        expect(panel.className).toContain(WIDTH);
+        expect(panel.className).toContain("[--drawer-size:28rem]");
     });
 
     it.each([
@@ -123,10 +127,11 @@ describe("Drawer side, size and surface", () => {
     });
 
     it.each([
-        ["sm", "w-[min(100%,20rem)]"],
-        ["lg", "w-[min(100%,42rem)]"],
+        ["sm", "[--drawer-size:20rem]"],
+        ["lg", "[--drawer-size:42rem]"],
     ] as const)("caps the %s width to the viewport", (size, width) => {
         render(DrawerHarness, { props: { initialOpen: true, size } });
+        expect(drawer().className).toContain(WIDTH);
         expect(drawer().className).toContain(width);
     });
 
@@ -481,9 +486,10 @@ describe("Drawer stacking with Modal", () => {
         0;
 
     it("lifts an in-place modal opened while a portalled drawer is open", async () => {
-        const modal = render(Modal, { props: { isOpen: false, title: "Confirm" } });
-        render(Drawer, { props: { isOpen: true, title: "Projects" } });
-        await modal.rerender({ isOpen: true });
+        // In place, which is no longer the default: the case is a modal that is earlier in the document.
+        const modal = render(Modal, { props: { open: false, title: "Confirm", portal: false } });
+        render(Drawer, { props: { open: true, title: "Projects" } });
+        await modal.rerender({ open: true });
 
         // The modal is earlier in the document, so only its z-index puts it on top.
         expect(precedes("Confirm", "Projects")).toBe(true);
@@ -495,10 +501,10 @@ describe("Drawer stacking with Modal", () => {
 
     it("lifts an in-place drawer opened while a portalled modal is open", async () => {
         const later = render(Drawer, {
-            props: { isOpen: false, title: "Projects", portal: false },
+            props: { open: false, title: "Projects", portal: false },
         });
-        render(Modal, { props: { isOpen: true, title: "Editor", portal: true } });
-        await later.rerender({ isOpen: true });
+        render(Modal, { props: { open: true, title: "Editor", portal: true } });
+        await later.rerender({ open: true });
 
         expect(precedes("Projects", "Editor")).toBe(true);
         expect(depth("Editor")).toBe(0);
@@ -507,11 +513,11 @@ describe("Drawer stacking with Modal", () => {
     });
 
     it("releases its place in the stack when it closes", async () => {
-        const first = render(Drawer, { props: { isOpen: true, title: "Projects" } });
+        const first = render(Drawer, { props: { open: true, title: "Projects" } });
         expect(depth("Projects")).toBe(0);
         first.unmount();
 
-        render(Modal, { props: { isOpen: true, title: "Alone" } });
+        render(Modal, { props: { open: true, title: "Alone" } });
         expect(depth("Alone")).toBe(0);
         expect(overlayOf("Alone").style.zIndex).toBe("");
     });

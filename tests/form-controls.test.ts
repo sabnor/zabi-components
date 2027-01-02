@@ -14,6 +14,7 @@ import Select from "../src/components/atoms/Select.svelte";
 import Table from "../src/components/atoms/Table.svelte";
 import Textarea from "../src/components/atoms/Textarea.svelte";
 import Toggle from "../src/components/atoms/Toggle.svelte";
+import CheckboxGroup from "../src/components/molecules/CheckboxGroup.svelte";
 import RadioGroup from "../src/components/molecules/RadioGroup.svelte";
 import { fieldDescribedBy, fieldMessageState } from "../src/components/util/field";
 import FormHarness from "./fixtures/FormHarness.svelte";
@@ -453,7 +454,7 @@ describe("Button: labels wrap, and the press respects reduced motion", () => {
     });
 });
 
-describe("Checkbox, Radio and RadioGroup: the real input takes the press", () => {
+describe("Checkbox, Radio, RadioGroup and CheckboxGroup: the real input takes the press", () => {
     const cases = [
         { name: "Checkbox", show: () => render(Checkbox, { props: { label: "Villkor" } }), input: () => screen.getByRole("checkbox") },
         { name: "Radio", show: () => render(Radio, { props: { label: "Ja" } }), input: () => screen.getByRole("radio") },
@@ -461,6 +462,11 @@ describe("Checkbox, Radio and RadioGroup: the real input takes the press", () =>
             name: "RadioGroup",
             show: () => render(RadioGroup, { props: { label: "Svar", options: [{ value: "a", label: "A" }, { value: "b", label: "B" }] } }),
             input: () => screen.getAllByRole("radio")[0],
+        },
+        {
+            name: "CheckboxGroup",
+            show: () => render(CheckboxGroup, { props: { label: "Dagar", options: [{ value: "a", label: "A" }, { value: "b", label: "B" }] } }),
+            input: () => screen.getAllByRole("checkbox")[1],
         },
     ];
 

@@ -558,11 +558,15 @@ export function fitBlock(
     { gap = 4, margin = 8 }: { gap?: number; margin?: number } = {},
 ): BlockFit {
     const saved = panel.style.maxHeight;
-    const scrolled = panel.scrollTop;
+    // The panel scrolls, or the list directly inside it does (MultiSelect).
+    const scrollers = [panel, ...panel.children];
+    const scrolled = scrollers.map((element) => element.scrollTop);
     panel.style.maxHeight = "";
     const height = panel.getBoundingClientRect().height;
     panel.style.maxHeight = saved;
-    panel.scrollTop = scrolled;
+    scrollers.forEach((element, index) => {
+        if (element.scrollTop !== scrolled[index]) element.scrollTop = scrolled[index];
+    });
     if (!height) return { block: "bottom", maxHeight: null };
 
     const box = anchor.getBoundingClientRect();

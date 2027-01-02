@@ -27,8 +27,13 @@ import type { AppNavigationStrings } from "./bottom-tab-bar.js";
 import type { AvatarGroupStrings } from "./avatar.js";
 import type { BreadcrumbsStrings } from "./breadcrumbs.js";
 import type { CalendarStrings } from "./calendar.js";
+import type { CheckboxGroupStrings } from "./checkbox-group.js";
+import type { ChipStrings } from "./chip.js";
 import type { ComboboxStrings } from "./combobox.js";
+import type { CommandPaletteStrings } from "./command-palette.js";
+import type { ConnectionStatusStrings } from "./connection-status.js";
 import type { DateFieldStrings, TimeFieldStrings } from "./temporal-field.js";
+import type { MonthFieldStrings } from "./month-field.js";
 import type { DateRangeFieldStrings } from "./date-range.js";
 import type { FileUploadStrings } from "./file-upload.js";
 import type { MapViewStrings } from "./map-view.js";
@@ -88,7 +93,7 @@ export interface ZabiCommonStrings {
     cancel: string;
     /** Read out while ConfirmDialog waits for its action (`loadingLabel`). */
     working: string;
-    /** The sign-out row of a sidebar's footer and account panel (`logoutLabel`). */
+    /** The sign-out row of SidebarAccountPanel (`logoutLabel`). */
     signOut: string;
     /** A chart's data table: the heading over the names (`categoryTitle`). */
     chartCategory: string;
@@ -96,6 +101,12 @@ export interface ZabiCommonStrings {
     chartValue: string;
     /** PieChart's heading over each slice's share of the whole (`shareTitle`). */
     chartShare: string;
+    /** LineChart's heading over the texts of its labelled points (`noteTitle`). */
+    chartNote: string;
+    /** BarChart's heading over the second value of each bar, and the word in its key (`compareTitle`). */
+    chartCompare: string;
+    /** BarChart's heading over the estimated part of each value, and the words in its key (`estimatedTitle`). */
+    chartEstimated: string;
 }
 
 export const DEFAULT_ZABI_COMMON_STRINGS: ZabiCommonStrings = {
@@ -113,6 +124,9 @@ export const DEFAULT_ZABI_COMMON_STRINGS: ZabiCommonStrings = {
     chartCategory: "Category",
     chartValue: "Value",
     chartShare: "Share",
+    chartNote: "Note",
+    chartCompare: "Comparison",
+    chartEstimated: "Estimated part",
 };
 
 /*
@@ -132,14 +146,28 @@ export interface AlertTexts {
 }
 export const DEFAULT_ALERT_TEXTS: AlertTexts = { closeLabel: "Close alert" };
 
-/** CodeBlock's own texts: the copy button's name, and what is announced once copied. */
+/** CopyButton's own texts: its name, and what it says once the text is copied or the browser refused. */
+export interface CopyButtonTexts {
+    copyLabel: string;
+    copiedLabel: string;
+    failedLabel: string;
+}
+export const DEFAULT_COPY_BUTTON_TEXTS: CopyButtonTexts = {
+    copyLabel: "Copy",
+    copiedLabel: "Copied",
+    failedLabel: "Could not copy",
+};
+
+/** CodeBlock's own texts: the copy button's name, and what is announced once copied or refused. */
 export interface CodeBlockTexts {
     copyLabel: string;
     copiedLabel: string;
+    failedLabel: string;
 }
 export const DEFAULT_CODE_BLOCK_TEXTS: CodeBlockTexts = {
     copyLabel: "Copy code to clipboard",
     copiedLabel: "Code copied to clipboard",
+    failedLabel: "Could not copy the code",
 };
 
 /** ImageUpload's own texts, by the name of the prop each one is. */
@@ -186,18 +214,24 @@ export interface ZabiStrings {
     avatarGroup?: Partial<AvatarGroupStrings>;
     breadcrumbs?: Partial<BreadcrumbsStrings>;
     calendar?: Partial<CalendarStrings>;
+    checkboxGroup?: Partial<CheckboxGroupStrings>;
+    chip?: Partial<ChipStrings>;
     codeBlock?: Partial<CodeBlockTexts>;
     codeField?: Partial<CodeFieldStrings>;
     colorPicker?: Partial<ColorPickerStrings>;
     combobox?: Partial<ComboboxStrings>;
+    commandPalette?: Partial<CommandPaletteStrings>;
+    connectionStatus?: Partial<ConnectionStatusStrings>;
     dateField?: Partial<DateFieldStrings>;
     dateRangeField?: Partial<DateRangeFieldStrings>;
     componentDemo?: Partial<ComponentDemoStrings>;
     contactForm?: Partial<ContactFormStrings>;
+    copyButton?: Partial<CopyButtonTexts>;
     fileUpload?: Partial<FileUploadStrings>;
     imageUpload?: Partial<ImageUploadTexts>;
     mapView?: Partial<MapViewStrings>;
     mediaGrid?: Partial<MediaGridStrings>;
+    monthField?: Partial<MonthFieldStrings>;
     multiSelect?: Partial<MultiSelectStrings>;
     numberField?: Partial<NumberFieldStrings>;
     photoGrid?: Partial<PhotoGridStrings>;

@@ -50,7 +50,7 @@ describe("Card with href", () => {
 
     it("with href and onclick it is a link and onclick runs on activation", async () => {
         const onclick = vi.fn((e: MouseEvent) => e.preventDefault());
-        render(Card, { href: "/x", onclick, ariaLabel: "x" });
+        render(Card, { href: "/x", onclick, "aria-label": "x" });
         const link = screen.getByRole("link");
         await fireEvent.click(link);
         expect(onclick).toHaveBeenCalledTimes(1);
@@ -72,11 +72,11 @@ describe("Card with href", () => {
         render(ToneHarness, { scenario: "link", tone: "brand" });
         const classes = classesOf(screen.getByTestId("card"));
         expect(classes).not.toContain("text-body");
-        expect(classes).toEqual(expect.arrayContaining(["bg-action-primary", "on-brand", "focus-ring"]));
+        expect(classes).toEqual(expect.arrayContaining(["bg-brand-solid", "on-brand", "focus-ring"]));
     });
 
     it("the neutral onclick card is unchanged: a button with hover and pressed fills", () => {
-        render(Card, { onclick: () => {}, ariaLabel: "Kort" });
+        render(Card, { onclick: () => {}, "aria-label": "Kort" });
         const card = screen.getByRole("button", { name: "Kort" });
         expect(card.tagName).toBe("DIV");
         expect(card.getAttribute("tabindex")).toBe("0");

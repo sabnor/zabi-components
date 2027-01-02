@@ -9,7 +9,8 @@
     import ExternalLink from "@lucide/svelte/icons/external-link";
     import { asset } from "$app/paths";
     import { GITHUB_URL } from "$lib/marketing/content";
-    import { generatedTheme } from "$lib/marketing/brand-accents";
+    import { ACCENTS, generatedTheme } from "$lib/marketing/brand-accents";
+    import { brand } from "$lib/marketing/brand-state.svelte";
     import {
         COLOR_TOKENS,
         ROLE_TOKENS,
@@ -32,11 +33,12 @@
         { id: "stability", label: "Stability" },
     ];
 
-    // What createTheme returned for the site's second brand, at build time.
-    const amber = generatedTheme("amber");
-    const amberOptions = amber?.options;
+    // What createTheme returned, at build time, for the look the site is wearing (Ledger while it wears the default).
+    const shownLook = $derived(brand.accent === "default" ? "ledger" : brand.accent);
+    const shownFile = $derived(generatedTheme(shownLook));
+    const shownLabel = $derived(ACCENTS.find((item) => item.id === shownLook)?.label);
     // The guide's two examples of where a color lands, from the same source.
-    const landings = [generatedTheme("cobalt"), amber].filter((theme) => !!theme);
+    const landings = [generatedTheme("cobalt"), generatedTheme("amber")].filter((theme) => !!theme);
 
     const generateCode = `npx zabi-theme --brand "#C17B00" --neutral "#78716c" --out src/lib/brand.generated.css`;
 
@@ -128,7 +130,7 @@ writeFileSync("src/lib/brand.generated.css", css);`;
     // A token name is one word, so it moves to the next line whole instead of
     // breaking at a hyphen.
     const inlineCode =
-        "whitespace-nowrap rounded bg-card px-2 py-0.5 text-[0.9em] text-headline";
+        "whitespace-nowrap max-sm:inline-block max-sm:max-w-full max-sm:whitespace-normal max-sm:wrap-anywhere rounded bg-card px-2 py-0.5 text-[0.9em] text-headline";
     // A cell holding several names has to wrap between them.
     const cellCode = "text-[0.9em] text-headline";
     // The cell classes the Table example in the catalog uses.
@@ -137,8 +139,13 @@ writeFileSync("src/lib/brand.generated.css", css);`;
     const textLink =
         "focus-ring rounded-sm font-semibold text-link underline underline-offset-4 hover:text-link-hover";
     const note =
-        "mt-6 max-w-3xl rounded-2xl border border-border bg-card shadow-sm p-5 text-base leading-7 text-body";
+        "mt-6 max-w-3xl rounded-container border border-border bg-card shadow-sm p-5 text-base leading-7 text-body";
 </script>
+
+<!-- Each name whole on its line: a browser breaks after a hyphen, which left "-" and "active" on two. -->
+{#snippet tokenNames(names: string)}
+    <code class={cellCode}>{#each names.split(", ") as name, index (name)}{index > 0 ? ", " : ""}<span class="inline-block max-w-full wrap-anywhere">{name}</span>{/each}</code>
+{/snippet}
 
 <Seo
     title="Theming Zabi Components: one generated file, light and dark"
@@ -149,7 +156,7 @@ writeFileSync("src/lib/brand.generated.css", css);`;
 <svelte:head>
     <link
         rel="preload"
-        href={asset("/fonts/familjen-grotesk-latin.woff2")}
+        href={asset("fonts/familjen-grotesk-latin.woff2")}
         as="font"
         type="font/woff2"
         crossorigin="anonymous"
@@ -162,7 +169,7 @@ writeFileSync("src/lib/brand.generated.css", css);`;
         pickers, and a section that fades in is a stacking context: what it
         opens would be painted under the section after it. -->
         <header class="max-w-3xl">
-            <h1 class="display text-5xl font-bold leading-none text-headline sm:text-6xl" data-zabi-entrance="rise">
+            <h1 class="display wrap-break-word text-5xl font-bold leading-none text-headline sm:text-6xl" data-zabi-entrance="rise">
                 Theming
             </h1>
             <p class="mt-6 text-lg leading-8 text-description sm:text-xl sm:leading-9" data-zabi-entrance="rise" style="--zabi-reveal-index: 1">
@@ -178,20 +185,19 @@ writeFileSync("src/lib/brand.generated.css", css);`;
                 <section id="try" aria-labelledby="try-title">
                     <h2 id="try-title" class="display text-3xl font-bold text-headline">Try it</h2>
                     <p class="mt-4 max-w-3xl text-lg leading-8 text-description">
-                        Switch the brand. The whole site follows, this page and the top bar
-                        included, because the brand is set once on the document. Amber is not
-                        written by hand: it is what the generator returns for one warm color and
-                        one warm gray.
+                        Pick a look. The whole site follows, this page and the top bar included:
+                        font, corners, depth and color. No look has CSS of its own. Each is what
+                        the generator returns for the settings shown here. The site loads the font files.
                     </p>
                     <div class="mt-6">
                         <ThemeDemo />
                     </div>
-                    {#if amber && amberOptions}
-                        <details class="group mt-6 rounded-2xl border border-border bg-card shadow-sm">
+                    {#if shownFile}
+                        <details class="group mt-6 rounded-container border border-border bg-card shadow-sm">
                             <summary
-                                class="focus-ring flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-3 text-sm font-semibold text-headline [&::-webkit-details-marker]:hidden"
+                                class="focus-ring flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-container px-5 py-3 text-sm font-semibold text-headline [&::-webkit-details-marker]:hidden"
                             >
-                                The generated Amber file, all {Object.keys(amber.tokens).length} declarations
+                                The generated {shownLabel} file, all {Object.keys(shownFile.tokens).length} declarations
                                 <ChevronDown
                                     size={16}
                                     class="shrink-0 text-description transition-transform group-open:rotate-180"
@@ -199,7 +205,7 @@ writeFileSync("src/lib/brand.generated.css", css);`;
                                 />
                             </summary>
                             <div class="border-t border-border p-4">
-                                <CodeBlock code={amber.css} language="css" />
+                                <CodeBlock code={shownFile.css} language="css" />
                             </div>
                         </details>
                     {/if}
@@ -286,7 +292,7 @@ writeFileSync("src/lib/brand.generated.css", css);`;
                     </p>
                     <ol class="mt-6 space-y-3">
                         {#each importOrder as item, index (item.step)}
-                            <li class="flex gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm">
+                            <li class="flex gap-4 rounded-container border border-border bg-card p-5 shadow-sm">
                                 <span class="text-base font-semibold text-headline" aria-hidden="true"
                                     >{index + 1}</span
                                 >
@@ -329,7 +335,7 @@ writeFileSync("src/lib/brand.generated.css", css);`;
                                 <tbody class="divide-y divide-border">
                                     {#each table.rows as row (rowLabel(row))}
                                         <tr>
-                                            <td class={cell} data-label="Token"><code class={cellCode}>{rowLabel(row)}</code></td>
+                                            <td class={cell} data-label="Token">{@render tokenNames(rowLabel(row))}</td>
                                             <td class={cell} data-label={table.valueLabel}>{row.value}</td>
                                             <td class={cell} data-label="What follows">{row.follows}</td>
                                         </tr>
@@ -364,7 +370,7 @@ writeFileSync("src/lib/brand.generated.css", css);`;
                             <tbody class="divide-y divide-border">
                                 {#each ROLE_TOKENS as row (rowLabel(row))}
                                     <tr>
-                                        <td class={cell} data-label="Roles"><code class={cellCode}>{rowLabel(row)}</code></td>
+                                        <td class={cell} data-label="Roles">{@render tokenNames(rowLabel(row))}</td>
                                         <td class={cell} data-label="For">{row.follows}</td>
                                     </tr>
                                 {/each}
@@ -548,7 +554,7 @@ writeFileSync("src/lib/brand.generated.css", css);`;
 <style>
     .guide :global(.display) {
         /* The site sets this token to its display face in +layout.svelte; a
-           brand that sets it (Amber does) changes these headings too. */
+           brand that sets it (a look does) changes these headings too. */
         font-family: var(--font-family-heading);
         letter-spacing: -0.02em;
         text-wrap: balance;

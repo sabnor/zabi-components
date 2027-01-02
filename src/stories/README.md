@@ -17,7 +17,7 @@ npm run build:site         # site build, with Storybook copied into static/story
 |---|---|
 | `Introduction.mdx` | First page: install, theme import, how to use the toolbar |
 | `Colors.mdx` | Ramps and semantic tokens, read from `src/app.css` through `tokens.ts` |
-| `atoms/` | ActionPanel, Badge, Button, Card, Checkbox, CodeBlock, ColorPicker, Container, DateField, Divider, FeatureCard, FloatingActionButton, Heading, IconButton, Input, List, ListItem, OptimizedImage, Progress, Rating, Select, Skeleton, Slider, Spinner, Table, Text, Textarea, ThemeToggle, TimeField, Toast, Toggle, Tooltip |
+| `atoms/` | ActionPanel, Badge, Button, Card, Checkbox, CodeBlock, ColorPicker, Container, DateField, Divider, FeatureCard, FloatingActionButton, Heading, IconButton, Input, List, ListItem, MonthField, OptimizedImage, Progress, Rating, Select, Skeleton, Slider, Spinner, Table, Text, Textarea, ThemeToggle, TimeField, Toast, Toggle, Tooltip |
 | `molecules/` | Alert, AppBar, BottomSheet, BottomTabBar, Calendar, Collapsible, ConfirmDialog, ContactForm, DateRangeField, Drawer, Dropdown, EmptyState, Form, FormField, ImageUpload, MediaGrid, Modal, MultiSelect, NavigationMenu, Page, PhotoGrid, PhotoViewer, Section, SegmentedControl, SlideUp, SortableList, Stepper, StickyActionBar, Tabs, Toaster, UnsavedChangesBar |
 | `organisms/` | AppShell, AppShell (9.0), SidebarNavigation, SidebarNavigation/Account panel, SidebarPanel, TopNavbar, TopNavbar/Inline nav |
 

@@ -54,8 +54,8 @@ export function trapTabKey(container: HTMLElement | undefined, event: KeyboardEv
  * Watches a scrolling box in an overlay and reports whether it has to be a
  * Tab stop itself: true when its content is taller than it and holds nothing
  * that can take focus, so the keyboard would otherwise have no way to scroll
- * it. The answer changes with the viewport and with the content, so it is
- * reported again whenever either does.
+ * it. The answer changes with the viewport and with the content (a picture that
+ * arrives late too), so it is reported again whenever either does.
  *
  * Call it when the overlay opens, in the browser; the returned function stops it.
  */
@@ -64,16 +64,157 @@ export function watchScrollerNeedsFocus(
     onChange: (needsFocus: boolean) => void,
 ): () => void {
     const measure = () => {
-        onChange(box.scrollHeight > box.clientHeight && getFocusableElements(box).length === 0);
+        // A pixel over is rounding.
+        onChange(box.scrollHeight > box.clientHeight + 1 && getFocusableElements(box).length === 0);
     };
     measure();
     const resize = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : undefined;
-    resize?.observe(box);
-    const mutation = new MutationObserver(measure);
-    mutation.observe(box, { childList: true, subtree: true, characterData: true });
+    // The box keeps its size when what is in it grows: the content is watched as well.
+    const watchSizes = () => {
+        resize?.disconnect();
+        for (const element of [box, ...box.children]) resize?.observe(element);
+    };
+    watchSizes();
+    const mutation = new MutationObserver(() => {
+        watchSizes();
+        measure();
+    });
+    mutation.observe(box, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+        // A control that is disabled, or in a part that is, no longer takes focus.
+        attributes: true,
+        attributeFilter: ["disabled", "hidden", "inert"],
+    });
     return () => {
         resize?.disconnect();
         mutation.disconnect();
+    };
+}
+
+/** Room kept under the field, so its focus ring is not cut by the footer. */
+const FIELD_ROOM = 8;
+
+/** Whether some of the field can be seen in the box that scrolls it, were the box this high. */
+function showsIn(box: HTMLElement, field: HTMLElement, height: number): boolean {
+    const top = box.getBoundingClientRect().top + box.clientTop;
+    const rect = field.getBoundingClientRect();
+    return rect.bottom > top && rect.top < top + height;
+}
+
+/**
+ * Keeps the field that has focus in view when a part of the overlay that
+ * scrolls gets lower around it: the footer grows by an error line or a button,
+ * or the browser shrinks the page by itself for the on-screen keyboard. The
+ * browser moves nothing then, and the field ends up under the footer.
+ *
+ * Only that part is scrolled, never the page. A field the reader has scrolled
+ * out of view is left there. While a sheet is dragged, and until it has come
+ * to rest, nothing is scrolled: a pull on the content moves the sheet only
+ * while the content is at its top.
+ */
+function keepFocusedFieldInView(root: HTMLElement): () => void {
+    if (typeof ResizeObserver !== "function") return () => {};
+    let field: HTMLElement | undefined;
+    let frame = 0;
+    /**
+     * The parts that scroll around the field, each with the height it had
+     * last, and whether the reader has scrolled the field out of view in it.
+     * That is noted as the field takes focus, as they scroll and as the part
+     * gets higher: once it is lower it cannot be told from a field that new
+     * text above has pushed down.
+     */
+    const boxes = new Map<HTMLElement, { height: number; away: boolean }>();
+    const reveal = () => {
+        if (!field) return;
+        for (const [box, last] of boxes) {
+            const height = box.clientHeight;
+            const lower = height < last.height;
+            if (height > last.height && showsIn(box, field, height)) last.away = false;
+            last.height = height;
+            if (!lower || last.away) continue;
+            const top = box.getBoundingClientRect().top + box.clientTop;
+            const rect = field.getBoundingClientRect();
+            // What a bar at the bottom of the box has reserved for itself (StickyActionBar).
+            const reserved = parseFloat(getComputedStyle(box).scrollPaddingBottom) || 0;
+            const hidden = rect.bottom + FIELD_ROOM - (top + height - reserved);
+            // No further than the field's own top: one taller than the room shows its start.
+            const move = Math.min(hidden, rect.top - top);
+            if (move > 0) box.scrollTop += Math.ceil(move);
+        }
+    };
+    /** The sheet around the field while a finger moves it. */
+    const dragged = () => field?.closest<HTMLElement>('[role][data-dragging="true"]');
+    const onResize = () => {
+        if (frame) return;
+        const panel = dragged();
+        if (!panel) return reveal();
+        const rest = () => {
+            const moving =
+                dragged() ||
+                panel.getAnimations?.().some(
+                    ({ playState, effect }) =>
+                        // One without an end is not the sheet coming to rest.
+                        playState === "running" &&
+                        effect?.getComputedTiming().iterations !== Infinity,
+                );
+            frame = moving ? requestAnimationFrame(rest) : 0;
+            if (!moving) reveal();
+        };
+        frame = requestAnimationFrame(rest);
+    };
+    const observer = new ResizeObserver(onResize);
+    const onScroll = (event: Event) => {
+        const box = event.currentTarget as HTMLElement;
+        const last = boxes.get(box);
+        // By the height it had: it may have got lower since, in the same frame.
+        if (field && last) last.away = !showsIn(box, field, last.height);
+    };
+    const release = () => {
+        observer.disconnect();
+        cancelAnimationFrame(frame);
+        frame = 0;
+        for (const box of boxes.keys()) box.removeEventListener("scroll", onScroll);
+        boxes.clear();
+        field = undefined;
+    };
+    const watch = (target: EventTarget | null) => {
+        release();
+        if (!(target instanceof HTMLElement) || target === root || !root.contains(target)) return;
+        field = target;
+        /** Something on the way sticks to the next box, and does not move as that one scrolls. */
+        let stuck = false;
+        for (
+            let node: HTMLElement | null = target;
+            node && node !== root;
+            node = node.parentElement
+        ) {
+            const { overflowY, position, top, bottom } = getComputedStyle(node);
+            if (node !== target && (overflowY === "auto" || overflowY === "scroll")) {
+                if (!stuck) {
+                    boxes.set(node, {
+                        height: node.clientHeight,
+                        away: !showsIn(node, target, node.clientHeight),
+                    });
+                    observer.observe(node);
+                    node.addEventListener("scroll", onScroll, { passive: true });
+                }
+                stuck = false;
+            }
+            if (position === "fixed") break;
+            // Not one that sticks sideways only, such as the first column of a table.
+            if (position === "sticky" && (top !== "auto" || bottom !== "auto")) stuck = true;
+        }
+    };
+    const onFocusIn = (event: FocusEvent) => watch(event.target);
+    watch(document.activeElement);
+    root.addEventListener("focusin", onFocusIn);
+    root.addEventListener("focusout", release);
+    return () => {
+        root.removeEventListener("focusin", onFocusIn);
+        root.removeEventListener("focusout", release);
+        release();
     };
 }
 
@@ -87,7 +228,9 @@ export function watchScrollerNeedsFocus(
  * screen), so everything laid out against the root follows: a sheet's height,
  * a pinned footer, a drawer's end. `data-keyboard-open` is set on the root
  * meanwhile. The field that has focus is scrolled back into view once the
- * root has its new size. Where the page shrinks by itself, nothing is done.
+ * root has its new size. Where the page shrinks by itself, the root is left
+ * alone, and the field is kept in view as the part that scrolls gets lower
+ * (`keepFocusedFieldInView`).
  *
  * The root is usually the backdrop as well: while it is moved, its dimming is
  * carried on past its edges, so the page does not show undimmed where the
@@ -142,6 +285,7 @@ export function followKeyboard(root: HTMLElement): () => void {
         }
     };
     update();
+    const stopKeeping = keepFocusedFieldInView(root);
     viewport?.addEventListener("resize", update);
     viewport?.addEventListener("scroll", update);
     window.addEventListener("resize", update);
@@ -149,6 +293,7 @@ export function followKeyboard(root: HTMLElement): () => void {
         viewport?.removeEventListener("resize", update);
         viewport?.removeEventListener("scroll", update);
         window.removeEventListener("resize", update);
+        stopKeeping();
         restore();
     };
 }

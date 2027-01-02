@@ -515,4 +515,52 @@ describe("ConfirmDialog loading announcement", () => {
         expect(cancelButton().className).toContain("bg-action-tonal");
         expect(cancelButton().className).not.toContain("border-action-outline");
     });
+
+    it("draws confirm by the variant of the dialog unless confirmVariant says otherwise", () => {
+        const classes = (props: Record<string, unknown>) => {
+            render(ConfirmDialogHarness, { props: { initialOpen: true, ...props } });
+            const found = confirmButton().className;
+            cleanup();
+            return found;
+        };
+        const primary = classes({});
+        const danger = classes({ variant: "danger" });
+        expect(danger).not.toBe(primary);
+        expect(classes({ confirmVariant: undefined })).toBe(primary);
+        expect(classes({ variant: "danger", confirmVariant: undefined })).toBe(danger);
+
+        const outline = classes({ confirmVariant: "outline" });
+        expect(outline).toContain("border-action-outline");
+        // It wins over `danger` too.
+        expect(classes({ variant: "danger", confirmVariant: "outline" })).toBe(outline);
+    });
+});
+
+describe("ConfirmDialog and a double press", () => {
+    // user-event puts every press at 0,0. An app's test or a play function
+    // that opens and answers at once must go on working, in a browser too.
+    // What a real double tap does is in playwright/confirm-dialog-double-press.spec.ts.
+    it.each(["jsdom", "a browser"])("user-event, with the layout of %s: opened and answered at once", async (where) => {
+        if (where === "a browser") {
+            vi.spyOn(document.documentElement, "getBoundingClientRect").mockReturnValue({ width: 375 } as DOMRect);
+            // Not painted yet.
+            vi.stubGlobal("requestAnimationFrame", () => 0);
+        }
+        const user = userEvent.setup();
+        const press = (target: Element) => user.pointer({ keys: "[MouseLeft]", target, coords: { clientX: 0, clientY: 0 } });
+        const onconfirm = vi.fn();
+        const oncancel = vi.fn();
+        render(ConfirmDialogHarness, { props: { onconfirm, oncancel } });
+
+        await press(opener());
+        await press(confirmButton());
+        expect(onconfirm).toHaveBeenCalledTimes(1);
+        await settled();
+        await press(opener());
+        await press(cancelButton());
+        await press(opener());
+        await press(dialog().parentElement!);
+        expect(oncancel.mock.calls).toEqual([[{ reason: "cancel-button" }], [{ reason: "backdrop" }]]);
+        expect(screen.queryByRole("alertdialog")).toBeNull();
+    });
 });

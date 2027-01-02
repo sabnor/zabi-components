@@ -10,8 +10,12 @@
  * its own value back when the last request is released.
  */
 
+import { typingPossible } from "./short-screen.js";
+import { isGecko, isWebKit } from "./webkit.js";
+
 interface Reservation {
     original: string;
+    unwatch: () => void;
     requests: Map<symbol, number>;
 }
 
@@ -20,6 +24,66 @@ const reservations = new WeakMap<HTMLElement, Reservation>();
 function apply(container: HTMLElement, reservation: Reservation): void {
     const largest = Math.max(0, ...reservation.requests.values());
     container.style.scrollPaddingBottom = `${largest}px`;
+}
+
+/** Whether `container` is what scrolls `field`: no other box does, and nothing on the way is fixed over the page or can stick to it. */
+function scrollsIn(field: HTMLElement, container: HTMLElement): boolean {
+    for (let node: HTMLElement | null = field; node && node !== container; node = node.parentElement) {
+        const { position, overflowY } = getComputedStyle(node);
+        if (position === "fixed" || position === "sticky") return false;
+        if (node !== field && node !== document.body && (overflowY === "auto" || overflowY === "scroll")) return false;
+    }
+    return true;
+}
+
+/**
+ * WebKit brings the line of the caret into view when a text field takes focus,
+ * not the field: its lower edge stays under what lies over the box. This
+ * scrolls the rest of it clear. Only where the browser has scrolled to the
+ * field, or Tab went to it: anything else (a press, `preventScroll`) asked for
+ * no scrolling. A field taller than half the free space is left alone: what
+ * lies over the top of the box is not known here, and the caret could go under it.
+ *
+ * Firefox scrolls to a control only when none of it can be seen, so Tab can
+ * stop at any control that is half covered: there it is for every control, not
+ * for text fields alone, within the same limits.
+ */
+function revealWholeField(container: HTMLElement): () => void {
+    const gecko = isGecko();
+    if (!gecko && !isWebKit()) return () => {};
+    let tabbed = false;
+    let frame = 0;
+    const onkeydown = (event: KeyboardEvent) => (tabbed = event.key === "Tab");
+    const onpointerdown = () => (tabbed = false);
+    const onfocusin = (event: Event) => {
+        const field = event.target as HTMLElement;
+        const byTab = tabbed;
+        const from = container.scrollTop;
+        tabbed = false;
+        cancelAnimationFrame(frame);
+        if ((!gecko && !typingPossible()) || !scrollsIn(field, container)) return;
+        const reveal = () => {
+            if (document.activeElement !== field || (!byTab && container.scrollTop === from)) return;
+            const start = container === document.documentElement ? 0 : container.getBoundingClientRect().top + container.clientTop;
+            const free = container.clientHeight - (parseFloat(getComputedStyle(container).scrollPaddingBottom) || 0);
+            const { top, bottom, height } = field.getBoundingClientRect();
+            const edge = start + free;
+            if (top < edge && bottom > edge && height <= free / 2) container.scrollTop += Math.ceil(bottom - edge);
+        };
+        // Firefox does not scroll at all for a control it can see some of.
+        if (gecko) return reveal();
+        // Its own scrolling comes with the next frame.
+        frame = requestAnimationFrame(() => (frame = requestAnimationFrame(reveal)));
+    };
+    document.addEventListener("keydown", onkeydown, true);
+    document.addEventListener("pointerdown", onpointerdown, true);
+    container.addEventListener("focusin", onfocusin);
+    return () => {
+        cancelAnimationFrame(frame);
+        document.removeEventListener("keydown", onkeydown, true);
+        document.removeEventListener("pointerdown", onpointerdown, true);
+        container.removeEventListener("focusin", onfocusin);
+    };
 }
 
 /**
@@ -33,7 +97,7 @@ export function reserveScrollPaddingBottom(container: HTMLElement): {
     const key = Symbol("scroll-padding");
     let reservation = reservations.get(container);
     if (!reservation) {
-        reservation = { original: container.style.scrollPaddingBottom, requests: new Map() };
+        reservation = { original: container.style.scrollPaddingBottom, unwatch: revealWholeField(container), requests: new Map() };
         reservations.set(container, reservation);
     }
     const mine = reservation;
@@ -48,6 +112,7 @@ export function reserveScrollPaddingBottom(container: HTMLElement): {
                 apply(container, mine);
                 return;
             }
+            mine.unwatch();
             container.style.scrollPaddingBottom = mine.original;
             reservations.delete(container);
         },

@@ -210,7 +210,9 @@
     </div>
 
     <!-- The library's own Table, so the numbers look like every other table in the app. -->
-    <Table class={showTable ? "" : "sr-only"}>
+    <!-- Hidden from view, the table is clipped and has nothing to scroll:
+    `overflow-hidden` takes the place of the box's own sideways scrolling. -->
+    <Table class={showTable ? "" : "sr-only overflow-hidden"}>
         <thead class="border-border bg-surface-elevated border-b">
             <tr>
                 <th class="text-headline px-4 py-3 text-start font-medium" scope="col">{categoryTitle}</th>
@@ -366,7 +368,8 @@
         grid-column: 1 / -1;
         grid-template-columns: subgrid;
         align-items: center;
-        column-gap: 0.75rem;
+        /* 12px, and no more than that on a small phone with enlarged text. */
+        column-gap: min(0.75rem, 4vw);
         padding-block: 0.75rem;
         border-block-end: 1px solid var(--zabi-list-divider-color, var(--color-border));
     }

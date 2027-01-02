@@ -10,12 +10,21 @@ vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServe
 const cls = (body: string) => /class="([^"]*)"/.exec(body)![1].split(/\s+/);
 
 describe("Heading variant display (server render)", () => {
-    it("leaves the default output byte for byte as before", () => {
+    it("leaves the default output free of the display voice", () => {
         const plain = renderOnServer(Heading, { props: { level: 1, text: "Hej" } }).body;
         const explicit = renderOnServer(Heading, { props: { level: 1, text: "Hej", variant: "heading" } }).body;
         expect(explicit).toBe(plain);
-        expect(plain).toContain('<h1 class="text-headline text-4xl leading-10 tracking-[-0.02em] font-[weight:var(--zabi-heading-font-weight,700)]">');
+        expect(plain).toContain('<h1 class="text-headline text-4xl leading-10 tracking-[-0.02em] font-[weight:var(--zabi-heading-font-weight,700)] wrap-break-word">');
         expect(plain).not.toContain("font-display");
+    });
+
+    it("breaks a long word, and leaves that to fit's own rule where fit is on", () => {
+        for (const variant of ["heading", "display"] as const) {
+            const body = (fit: boolean) => renderOnServer(Heading, { props: { level: 1, text: "x", variant, fit } }).body;
+            expect(body(false)).toContain("wrap-break-word");
+            expect(body(true)).not.toContain("wrap-break-word");
+            expect(body(true)).toContain("[overflow-wrap:anywhere]");
+        }
     });
 
     it.each([

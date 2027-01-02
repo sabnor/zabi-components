@@ -92,3 +92,15 @@ describe("Select on the server", () => {
         expect(neutral(render({ presentation: "sheet", value: "weekly" }))).toBe(popover);
     });
 });
+
+describe('Select on the server with an option whose value is ""', () => {
+    it("has that option as the empty one, chosen while there is no value", () => {
+        for (const value of ["", undefined, null]) {
+            const body = render({ value, placeholder: "Pick", options: [{ value: "", label: "None" }, ...options] });
+            const select = body.slice(body.indexOf("<select"), body.indexOf("</select>"));
+            expect(select.match(/value=""/g)).toHaveLength(1);
+            expect(select).not.toContain("Pick");
+            expect(/<option([^>]*)>\s*None/.exec(select)![1]).toMatch(/\sselected/);
+        }
+    });
+});

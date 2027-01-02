@@ -108,3 +108,44 @@ export function paginationRange({
     if (at >= count - s - 2) return [...pages(1, 1), gapStart, ...pages(count - 2 * s - 2, count)];
     return [...pages(1, 1), gapStart, ...pages(at - s, at + s), gapEnd, ...pages(count, count)];
 }
+
+/**
+ * `paginationRange`, with what a narrow touch screen leaves out. Controls are
+ * 44px wide under a finger, and a row with siblings is wider than a phone: it
+ * wrapped, with Next alone on a second line. There the row shows what it would
+ * with no siblings: the first, the current and the last page, the pages next to
+ * an end, and the gaps.
+ *
+ * The markup holds both rows, and CSS chooses: the server does not know the
+ * screen. `on` says where an entry shows: everywhere, or only in the `wide` or
+ * the `narrow` row. The pages of the narrow row are all in the wide one.
+ *
+ * Where the narrow row is still too wide, in a padded card for one, the
+ * component leaves out every page but the first, the current and the last
+ * (`spare` is true on the others). A gap only that row needs is `cramped`:
+ * it may stand for a single page.
+ */
+export function paginationRow(
+    options: Parameters<typeof paginationRange>[0],
+): (PaginationItem & { on: "all" | "wide" | "narrow" | "cramped"; spare?: true })[] {
+    const wide = paginationRange(options);
+    const narrow = paginationRange({ ...options, siblings: 0 });
+    const keyOf = (item: PaginationItem) => (item.type === "page" ? item.page : item.key);
+    const inNarrow = new Set(narrow.map(keyOf));
+    const inWide = new Set(wide.map(keyOf));
+    const row: ReturnType<typeof paginationRow> = wide.map((item) => ({ ...item, on: inNarrow.has(keyOf(item)) ? "all" : "wide" }));
+    // A gap the wide row does not need: after the first page, or before the last.
+    for (const item of narrow) {
+        if (item.type !== "gap" || inWide.has(item.key)) continue;
+        row.splice(item.key === "gap-start" ? 1 : row.length - 1, 0, { ...item, on: "narrow" });
+    }
+    const count = normalizePageCount(options.total);
+    const at = clampPage(options.current, count);
+    for (const item of row) {
+        if (item.type === "page" && !item.current && item.page !== 1 && item.page !== count) item.spare = true;
+    }
+    const has = (key: string) => row.some((item) => item.type === "gap" && item.key === key);
+    if (at > 2 && !has("gap-start")) row.splice(1, 0, { type: "gap", key: "gap-start", on: "cramped" });
+    if (at > 0 && at < count - 1 && !has("gap-end")) row.splice(row.length - 1, 0, { type: "gap", key: "gap-end", on: "cramped" });
+    return row;
+}

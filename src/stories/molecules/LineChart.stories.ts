@@ -72,3 +72,39 @@ export const ManyPoints: Story = {
         series: [{ name: 'Spelade', points: Array.from({ length: 30 }, (_, index) => 40 + Math.round(25 * Math.sin(index / 4))) }]
     }
 };
+
+/** A floor as a reference line, the worse scenario dashed, and a text on the lowest point. All three are in the table too. */
+export const FloorScenarioAndLowestPoint: Story = {
+    args: {
+        label: 'Kassa per månad',
+        xTitle: 'Månad',
+        xLabels: ['Mar', 'Apr', 'Maj', 'Jun', 'Jul'],
+        series: [
+            { name: 'Väntat', points: [82000, 61000, 14200, 38000, 70000] },
+            { name: 'Sämsta fall', points: [82000, 52000, 30000, 21000, 44000], dashed: true }
+        ],
+        references: [{ value: 50000, label: 'Golv' }],
+        annotations: [{ series: 'Väntat', index: 2, label: 'Lägst, 25 maj' }],
+        noteTitle: 'Anmärkning',
+        showTable: true
+    }
+};
+
+/** Texts on the first and the last point are moved inwards, so neither is cut at the edge of the plot. */
+export const TextsAtTheEdges: Story = {
+    args: {
+        label: 'Rätt svar per vecka',
+        xLabels,
+        series: [series[0]],
+        yFormat: 'percent',
+        annotations: [
+            { index: 0, label: 'Första veckan med nya frågor' },
+            { index: xLabels.length - 1, label: 'Bästa veckan hittills' }
+        ]
+    }
+};
+
+/** A reference above the data: the axis grows to hold it. */
+export const ReferenceOutsideTheData: Story = {
+    args: { label: 'Rätt svar per vecka', xLabels, series: [series[0]], yFormat: 'percent', references: [{ value: 95, label: 'Mål' }] }
+};

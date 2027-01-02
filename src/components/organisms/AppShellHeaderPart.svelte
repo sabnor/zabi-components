@@ -160,4 +160,8 @@ takes the hairline off every stuck part but the lowest. -->
     :global([data-app-shell-header] > [data-app-shell-part]:first-child:not(:has([data-appbar]))) {
         padding-top: env(safe-area-inset-top, 0px);
     }
+    /* So a TopNavbar in a part makes no room of its own. */
+    :global([data-app-shell-part]) {
+        --topnavbar-inset-top: 0px;
+    }
 </style>

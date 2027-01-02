@@ -29,7 +29,7 @@ export const COLOR_TOKENS: TokenRow[] = [
         tokens: ramp("brand", RAMP_STEPS),
         label: "--zabi-brand-50 … 950",
         value: "11 steps",
-        follows: "Primary actions, focus rings, links, brand tints",
+        follows: "What is chosen or current, focus rings, links, brand tints",
     },
     {
         tokens: ramp("accent", RAMP_STEPS),
@@ -45,8 +45,8 @@ export const COLOR_TOKENS: TokenRow[] = [
     },
     {
         tokens: ["--zabi-on-brand", "--zabi-on-brand-dark"],
-        value: "#ffffff, brand 950",
-        follows: "The label on a primary fill, in light and in dark",
+        value: "#ffffff",
+        follows: "The label on a solid brand fill, in light and in dark",
     },
     {
         tokens: ["--zabi-on-accent", "--zabi-on-accent-dark"],
@@ -109,7 +109,7 @@ export const ROLE_TOKENS: TokenRow[] = [
         label: "--color-action-primary, -hover, -active, -text",
         follows: "Primary buttons. The same set exists for secondary and danger.",
     },
-    { tokens: ["--color-on-brand", "--color-on-accent"], follows: "Text on a primary fill, and on a solid accent fill" },
+    { tokens: ["--color-on-brand", "--color-on-accent"], follows: "Text on a solid brand fill, and on a solid accent fill" },
     { tokens: ["--color-focus-ring"], follows: "The focus ring" },
     { tokens: ["--color-link", "--color-link-hover"], follows: "Links" },
     {

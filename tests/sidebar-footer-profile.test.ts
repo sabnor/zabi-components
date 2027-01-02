@@ -31,7 +31,8 @@ describe("SidebarFooter profile without an identity", () => {
 
     it("names the button after the profile and takes initials from the name", () => {
         render(SidebarFooter, { props: { profileName: "Anna Lind", profileEmail: "anna@example.com" } });
-        const button = screen.getByRole("button", { name: "Open account panel for Anna Lind" });
+        // The name holds what the button shows, the address too (WCAG 2.5.3).
+        const button = screen.getByRole("button", { name: "Open account panel for Anna Lind, anna@example.com" });
         expect(button.textContent).toContain("AL");
         expect(button.textContent).toContain("Anna Lind");
         expect(button.textContent).toContain("anna@example.com");
@@ -59,6 +60,44 @@ describe("SidebarFooter profile without an identity", () => {
     it("skips punctuation when it takes initials from the name", () => {
         const { container } = render(SidebarFooter, { props: { profileName: "(anna) o'neil – lind" } });
         expect(container.querySelector("button [aria-hidden='true']")?.textContent?.trim()).toBe("AO");
+    });
+});
+
+/**
+ * The profile button is all the footer draws. Until 10.0 two props of rows it
+ * does not have (`showLogout`, `showThemeToggle`, both on by default) kept an
+ * empty footer, a line with nothing under it, when the button was turned off.
+ */
+describe("the footer is there when the profile button is", () => {
+    it("SidebarFooter: drawn by default, and nothing at all with showProfile={false}", () => {
+        const shown = render(SidebarFooter, { props: {} });
+        expect(shown.container.querySelector("footer")).not.toBeNull();
+        expect(shown.container.querySelectorAll("footer button")).toHaveLength(1);
+        cleanup();
+
+        const hidden = render(SidebarFooter, { props: { showProfile: false } });
+        expect(hidden.container.querySelector("footer")).toBeNull();
+        expect(hidden.container.querySelector("[data-sidebar-flyout-root]")).toBeNull();
+        expect(hidden.container.textContent?.trim()).toBe("");
+    });
+
+    it("SidebarNavigation: the same, and the links stay", () => {
+        const items = [{ id: "home", label: "Home", href: "#home" }];
+        const shown = render(SidebarNavigation, { props: { items, showSearch: false } });
+        expect(shown.container.querySelector("footer")).not.toBeNull();
+        cleanup();
+
+        const hidden = render(SidebarNavigation, { props: { items, showSearch: false, showProfile: false } });
+        expect(hidden.container.querySelector("footer")).toBeNull();
+        expect(screen.queryByRole("button", { name: "Open account panel" })).toBeNull();
+        expect(screen.getByRole("link", { name: "Home" })).toBeTruthy();
+    });
+
+    it("a removed showLogout or showThemeToggle from untyped code brings no empty footer back", () => {
+        const { container } = render(SidebarFooter, {
+            props: { showProfile: false, showLogout: true, showThemeToggle: true } as Record<string, unknown>,
+        });
+        expect(container.querySelector("footer")).toBeNull();
     });
 });
 

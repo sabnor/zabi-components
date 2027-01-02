@@ -20,6 +20,7 @@ export { default as IconButtonStories } from './atoms/IconButton.stories';
 export { default as InputStories } from './atoms/Input.stories';
 export { default as ListStories } from './atoms/List.stories';
 export { default as ListItemStories } from './atoms/ListItem.stories';
+export { default as MonthFieldStories } from './atoms/MonthField.stories';
 export { default as OptimizedImageStories } from './atoms/OptimizedImage.stories';
 export { default as ProgressStories } from './atoms/Progress.stories';
 export { default as RatingStories } from './atoms/Rating.stories';
@@ -96,6 +97,7 @@ export const storyCategories = {
         'Input',
         'List',
         'ListItem',
+        'MonthField',
         'OptimizedImage',
         'Progress',
         'Rating',

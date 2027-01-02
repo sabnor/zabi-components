@@ -10,10 +10,12 @@
         GITHUB_URL,
         INSTALL_COMMAND,
         ISSUES_URL,
+        MIGRATING_URL,
         STORYBOOK_URL,
         componentCount,
         quickStart,
     } from "$lib/marketing/content";
+    import { CODEMOD_COMMAND } from "$lib/marketing/v10-links";
 
     const [, themeStep, usageStep] = quickStart;
 
@@ -32,6 +34,7 @@
 
     const noTailwindCode = `@import "zabi-components/css";`;
 
+    const viewportCode = `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />`;
     const darkModeCode = `<html lang="en" class="dark">`;
 
     const darkToggleCode = `document.documentElement.classList.toggle("dark");`;
@@ -48,6 +51,8 @@
     const scopedCode = `.checkout {
   --color-action-primary: #b45309;
   --color-action-primary-hover: #92400e;
+  --color-action-primary-active: #78350f;
+  --color-action-primary-text: #ffffff;
 }`;
 
     const importsCode = `// Everything from the package root. Start here.
@@ -67,7 +72,7 @@ import { MapView } from "zabi-components/map";`;
     // A token name is one word, so it moves to the next line whole instead of
     // breaking at a hyphen.
     const inlineCode =
-        "whitespace-nowrap rounded bg-card px-2 py-0.5 text-[0.9em] text-headline";
+        "whitespace-nowrap max-sm:inline-block max-sm:max-w-full max-sm:whitespace-normal max-sm:wrap-anywhere rounded bg-card px-2 py-0.5 text-[0.9em] text-headline";
     const textLink =
         "focus-ring rounded-sm font-semibold text-link underline underline-offset-4 hover:text-link-hover";
 </script>
@@ -82,7 +87,7 @@ import { MapView } from "zabi-components/map";`;
     the document instead of after the first layout. -->
     <link
         rel="preload"
-        href={asset("/fonts/familjen-grotesk-latin.woff2")}
+        href={asset("fonts/familjen-grotesk-latin.woff2")}
         as="font"
         type="font/woff2"
         crossorigin="anonymous"
@@ -92,7 +97,7 @@ import { MapView } from "zabi-components/map";`;
 <div class="guide bg-background text-body">
     <main class="mx-auto max-w-7xl px-4 pb-20 pt-14 sm:px-6 sm:pt-20 lg:px-8 lg:pb-28">
         <header class="max-w-3xl">
-            <h1 class="display text-5xl font-bold leading-none text-headline sm:text-6xl" data-zabi-entrance="rise">
+            <h1 class="display wrap-break-word text-5xl font-bold leading-none text-headline sm:text-6xl" data-zabi-entrance="rise">
                 Get started
             </h1>
             <p class="mt-6 text-lg leading-8 text-description sm:text-xl sm:leading-9" data-zabi-entrance="rise" style="--zabi-reveal-index: 1">
@@ -113,20 +118,20 @@ import { MapView } from "zabi-components/map";`;
                         Requirements
                     </h2>
                     <dl class="mt-6 grid gap-4 sm:grid-cols-3">
-                        <div class="rounded-2xl border border-border bg-card shadow-sm p-5">
+                        <div class="rounded-container border border-border bg-card shadow-sm p-5">
                             <dt class="text-sm font-semibold text-headline">Svelte</dt>
                             <dd class="mt-1 text-base leading-7 text-description">
                                 5.43.8 or newer. Components use runes.
                             </dd>
                         </div>
-                        <div class="rounded-2xl border border-border bg-card shadow-sm p-5">
+                        <div class="rounded-container border border-border bg-card shadow-sm p-5">
                             <dt class="text-sm font-semibold text-headline">Tailwind CSS</dt>
                             <dd class="mt-1 text-base leading-7 text-description">
                                 v4 is recommended. There is a
                                 <a href="#theme" class={textLink}>stylesheet without it</a>.
                             </dd>
                         </div>
-                        <div class="rounded-2xl border border-border bg-card shadow-sm p-5">
+                        <div class="rounded-container border border-border bg-card shadow-sm p-5">
                             <dt class="text-sm font-semibold text-headline">SvelteKit</dt>
                             <dd class="mt-1 text-base leading-7 text-description">
                                 Optional. Version 2 or 3 if you use it; components render on the server.
@@ -169,7 +174,7 @@ import { MapView } from "zabi-components/map";`;
                     </p>
                     <CodeBlock class="mt-6" code={themeStep.code} language="css" />
                     <p
-                        class="mt-6 max-w-3xl rounded-2xl border border-border bg-card shadow-sm p-5 text-base leading-7 text-body"
+                        class="mt-6 max-w-3xl rounded-container border border-border bg-card shadow-sm p-5 text-base leading-7 text-body"
                     >
                         <strong class="font-semibold text-headline">Components look unstyled?</strong>
                         The theme import is missing, or the package is 8.0.0 or older.
@@ -199,6 +204,13 @@ import { MapView } from "zabi-components/map";`;
                         <a href="/components" class={textLink}>Browse all {componentCount} components</a>
                         for props, variants and examples you can copy.
                     </p>
+                    <p class="mt-6 max-w-3xl text-base leading-7 text-description">
+                        For phones with a notch or a home indicator, put
+                        <code class={inlineCode}>viewport-fit=cover</code> in the viewport meta tag in
+                        <code class={inlineCode}>src/app.html</code>. Until then the browser gives the
+                        bars and sheets no safe areas to keep clear of.
+                    </p>
+                    <CodeBlock class="mt-4" code={viewportCode} language="html" />
                 </section>
 
                 <section data-zabi-reveal="fade" id="dark-mode" aria-labelledby="dark-mode-title">
@@ -265,7 +277,7 @@ import { MapView } from "zabi-components/map";`;
                         has the full reference: every role, surfaces, radius, shadows and type.
                     </p>
                     <p
-                        class="mt-6 max-w-3xl rounded-2xl border border-border bg-card shadow-sm p-5 text-base leading-7 text-body"
+                        class="mt-6 max-w-3xl rounded-container border border-border bg-card shadow-sm p-5 text-base leading-7 text-body"
                     >
                         <strong class="font-semibold text-headline">Check the colors you change.</strong>
                         The generator checks the contrast of the brand it writes. Tokens you set
@@ -287,7 +299,9 @@ import { MapView } from "zabi-components/map";`;
                         <code class={inlineCode}>maplibre-gl</code> is an optional peer
                         dependency, version 5 or newer. Install it only if you use
                         <code class={inlineCode}>MapView</code>, which is in no other entry
-                        of the package.
+                        of the package. MapLibre 6 keeps its worker in a file of its own:
+                        <a class={textLink} href="/docs/map-worker.md">Setting up the map worker</a>
+                        says how to hand it over with Vite.
                     </p>
                 </section>
 
@@ -296,7 +310,7 @@ import { MapView } from "zabi-components/map";`;
                         Next steps
                     </h2>
                     <div class="mt-6 grid gap-4 sm:grid-cols-2">
-                        <div class="rounded-3xl border border-border bg-card shadow-sm p-6 sm:p-8">
+                        <div class="rounded-overlay border border-border bg-card shadow-sm p-6 sm:p-8">
                             <h3 class="display text-xl font-bold text-headline">
                                 Pick your first component
                             </h3>
@@ -317,19 +331,19 @@ import { MapView } from "zabi-components/map";`;
                             </p>
                             <a
                                 href="/components"
-                                class="focus-ring mt-6 inline-flex h-12 items-center justify-center rounded-xl bg-action-primary px-6 text-base font-semibold text-action-primary transition-colors hover:bg-action-primary-hover"
+                                class="focus-ring mt-6 inline-flex min-h-12 max-w-full items-center justify-center rounded-control py-2 text-center bg-action-primary px-6 text-base font-semibold text-action-primary transition-colors hover:bg-action-primary-hover"
                             >
                                 Browse components
                             </a>
                         </div>
-                        <div class="rounded-3xl border border-border bg-card shadow-sm p-6 sm:p-8">
+                        <div class="rounded-overlay border border-border bg-card shadow-sm p-6 sm:p-8">
                             <h3 class="display text-xl font-bold text-headline">Stuck on something?</h3>
                             <p class="mt-2 text-base leading-7 text-description">
                                 Open an issue on GitHub with what you tried and what you expected.
                             </p>
                             <a
                                 href={ISSUES_URL}
-                                class="focus-ring mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-border-medium px-6 text-base font-semibold text-headline transition-colors hover:bg-surface-hover"
+                                class="focus-ring mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-control border border-border-medium px-6 text-base font-semibold text-headline transition-colors hover:bg-surface-hover"
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >
@@ -353,6 +367,39 @@ import { MapView } from "zabi-components/map";`;
                             /><span class="sr-only">(opens in a new tab)</span></a
                         >.
                     </p>
+                    <p class="mt-4 max-w-3xl text-base leading-7 text-description">
+                        Coming from 9? Version 10 removes the prop names that 9.2.0 deprecated.
+                        <!-- Longer than a phone is wide: this one may break, the others stay on a line. -->
+                        <code class="rounded bg-card px-2 py-0.5 text-[0.9em] text-headline box-decoration-clone">{CODEMOD_COMMAND}</code> rewrites them,
+                        and the
+                        <a
+                            href={MIGRATING_URL}
+                            class={textLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >migration guide on GitHub<ExternalLink
+                                size={14}
+                                class="ml-1 inline-block shrink-0 align-[-0.1em] opacity-70"
+                                aria-hidden="true"
+                            /><span class="sr-only">(opens in a new tab)</span></a
+                        >
+                        has the steps.
+                    </p>
+                    <p class="mt-4 max-w-3xl text-base leading-7 text-description">
+                        What has been tested for accessibility, and what has not, is on the
+                        <a href="/accessibility" class={textLink}>accessibility test results</a>
+                        page: what axe found on each component and which ones have a keyboard test.
+                    </p>
+                    <p class="mt-4 max-w-3xl text-base leading-7 text-description">
+                        Working with a coding agent? The package holds Markdown
+                        documentation for the version that is installed: one file per
+                        component with its props, a list of them all, and short guides.
+                        Point the agent at
+                        <code class={inlineCode}>dist/docs/AGENTS.md</code> in
+                        <code class={inlineCode}>node_modules/zabi-components</code>. The
+                        same pages for the latest release are listed in
+                        <a href="/llms.txt" class={textLink} data-sveltekit-reload>llms.txt</a>.
+                    </p>
                 </section>
             </div>
         </div>
@@ -364,7 +411,7 @@ import { MapView } from "zabi-components/map";`;
 <style>
     .guide :global(.display) {
         /* The site sets this token to its display face in +layout.svelte; a
-           brand that sets it (Amber does) changes these headings too. */
+           brand that sets it (a look does) changes these headings too. */
         font-family: var(--font-family-heading);
         letter-spacing: -0.02em;
         text-wrap: balance;

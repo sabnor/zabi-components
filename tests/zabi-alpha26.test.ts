@@ -42,7 +42,8 @@ describe("busy Card and toast track in forced colours (D242)", () => {
     it("a busy button card carries GrayText text and a dashed GrayText edge, only under forced colours", () => {
         render(Card, { props: { type: "button", loading: true } });
         const names = screen.getByRole("button").className.split(/\s+/);
-        expect(names).toContain("forced-colors:text-[color:GrayText]");
+        // Important: the card also carries the role class `text-body`, which is outside the layers.
+        expect(names).toContain("forced-colors:text-[color:GrayText]!");
         expect(names).toContain("forced-colors:outline-dashed");
         expect(names).toContain("forced-colors:outline-[color:GrayText]");
         expect(names.filter((n) => /outline/.test(n)).every((n) => n.startsWith("forced-colors:"))).toBe(true);

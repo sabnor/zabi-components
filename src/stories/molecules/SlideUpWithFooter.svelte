@@ -4,12 +4,12 @@
     import SlideUp from '../../components/molecules/SlideUp.svelte';
 
     interface Props {
-        isOpen?: boolean;
+        open?: boolean;
         title?: string;
         swipeToClose?: boolean;
     }
 
-    let { isOpen: initialOpen = true, title = 'Edit note', swipeToClose = false }: Props = $props();
+    let { open: initialOpen = true, title = 'Edit note', swipeToClose = false }: Props = $props();
 
     // svelte-ignore state_referenced_locally
     let isOpen = $state(initialOpen);

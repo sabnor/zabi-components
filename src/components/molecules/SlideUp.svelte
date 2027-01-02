@@ -1,5 +1,6 @@
 <script lang="ts">
-    import { createOpenAlias } from "../util/open-alias.js";
+    import { withoutRemovedProps } from "../util/removed-props.js";
+    import { createCloseGate } from "../util/before-close.js";
     import { topLayerOverlay } from "../util/float.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import type { Snippet } from 'svelte';
@@ -7,7 +8,8 @@
         focusFirstElement,
         joinOverlayStack,
         recoverStrayFocus,
-        returnFocus,
+        restoreFocus,
+        type ReturnFocusTarget,
         saveFocus,
     } from '../util/focus-utils.js';
     import {
@@ -16,9 +18,11 @@
         registerOverlayFooter,
         registerOverlayHeader,
         trapTabKey,
+        watchScrollerNeedsFocus,
     } from '../util/overlay.js';
     import { TOUCH_HIT_AREA } from '../util/touch-target.js';
     import { generateId } from "../util/ssr-safe.js";
+    import { portal as portalTo } from "../util/portal.js";
     import { cn } from "../util/cn.js";
     import {
         OVERLAY_CHROME,
@@ -29,14 +33,13 @@
         textIsEnlarged,
     } from "../util/overlay-chrome.js";
     import { attachSheetDrag, FLICK_VELOCITY } from "../util/sheet-drag.js";
+    import type { SlideUpCloseReason } from "../util/slide-up.js";
 
     interface Props {
         /** Extra classes for the host element. */
         class?: string;
-        /** Whether it is open. Bindable. The name going forward; wins if `isOpen` is given too. */
+        /** Whether it is open. Bindable. */
         open?: boolean;
-        /** @deprecated Use `open`. Still bindable, and removed in the next major. */
-        isOpen?: boolean;
         title?: string;
         /** Accessible name of the close button. */
         closeLabel?: string;
@@ -46,6 +49,23 @@
          */
         initialFocus?: string;
         /**
+         * Where focus goes when it closes, instead of back to what opened it:
+         * an element, a CSS selector, or a function returning either, called
+         * as it closes, once the page has been updated (so a row that was
+         * added can be found). `false` leaves focus alone, for you to place.
+         * A target that is missing, hidden, disabled or inert falls back to
+         * the opener, then to the nearest ancestor of it that can hold focus.
+         */
+        returnFocus?: ReturnFocusTarget;
+        /**
+         * Render the overlay in `document.body`, so an ancestor with a
+         * transform, filter or clipped overflow cannot trap it; pass `false`
+         * to render in place. On by default from 10.0, as on Modal, Drawer,
+         * BottomSheet and PhotoViewer. The theme class belongs on `<html>` or
+         * `<body>`; set lower, it does not reach a portalled sheet.
+         */
+        portal?: boolean;
+        /**
          * Adds a grip at the top and lets a swipe down close the sheet. The
          * grip drags from anywhere; a swipe on the content closes only when
          * the content is at its top, and scrolls it otherwise. The close
@@ -54,11 +74,23 @@
          */
         swipeToClose?: boolean;
         /**
-         * Runs when the sheet closes itself, with the event that closed it:
-         * the click, the Escape keydown, or the end of a swipe.
+         * Asked before the sheet closes itself, with what the user did. Return
+         * `false` to keep it open, or a promise that resolves to `false`: ask
+         * "Leave without saving?" and answer when the user has. Anything else,
+         * nothing at all included, closes it. While a promise is pending the
+         * sheet stays open and other ways to close it do nothing; one that
+         * rejects, or a handler that throws, keeps it open and is reported.
+         * Not asked when you set `open` yourself: a Cancel button of your own
+         * does its own asking.
          */
-        onclick?: (event: Event) => void;
-        onkeydown?: (event: Event) => void;
+        onbeforeclose?: (detail: { reason: SlideUpCloseReason }) => unknown;
+        /** Fired when the sheet closes itself, with what the user did. */
+        onclose?: (detail: { reason: SlideUpCloseReason }) => void;
+        /**
+         * Hears every keydown in the sheet, after the sheet has handled
+         * Escape. The Tab cycle is kept either way.
+         */
+        onkeydown?: (event: KeyboardEvent) => void;
         children?: Snippet;
         /**
          * Pinned to the bottom of the sheet, below the content, which then
@@ -71,18 +103,25 @@
 
     let {
         class: className = "",
-        isOpen: isOpenProp = $bindable<Exclude<Props["isOpen"], undefined>>(),
-        open: openProp = $bindable<Exclude<Props["open"], undefined>>(),
+        open = $bindable<Exclude<Props["open"], undefined>>(),
         title = '',
         closeLabel: closeLabelGiven,
         initialFocus,
+        returnFocus: returnFocusTo,
+        portal = true,
         swipeToClose = false,
-        onclick,
+        onbeforeclose,
+        onclose,
         onkeydown,
         children,
         footer,
         ...restProps
     }: Props = $props();
+
+    // Unknown props for the DOM, without the names 10.0 removed. `onclick`
+    // reported a close until then; it is kept off the panel, where a callback
+    // written for the close would run on every click inside the sheet.
+    const domProps = $derived(withoutRemovedProps("SlideUp", restProps));
 
     /** Words many components share: a `ZabiStringsProvider` above this one may give them; else English. */
     const common = zabiCommonStrings();
@@ -93,23 +132,8 @@
     // while it hydrates never becomes interactive. The default is applied
     // here instead: at once, for the server and the first render, and again
     // whenever a parent hands back `undefined`.
-    // `open` and `isOpen` are one switch, and the state is kept here: see util/open-alias.ts.
-    const openAlias = createOpenAlias();
-    // svelte-ignore state_referenced_locally
-    let isOpen = $state(openAlias.start(openProp, isOpenProp));
-    const syncOpen = () => {
-        const value = openAlias.next(openProp, isOpenProp, isOpen);
-        if (isOpen !== value) isOpen = value;
-        if (isOpenProp !== value) isOpenProp = value;
-        if (openProp !== value) openProp = value;
-    };
-    /** A change the component makes itself reaches a bound variable of the parent at once. */
-    const setOpen = (value: boolean) => {
-        isOpen = value;
-        syncOpen();
-    };
     const applyDefaults = () => {
-        syncOpen();
+        if (open === undefined) open = false;
     };
     applyDefaults();
     $effect.pre(applyDefaults);
@@ -127,10 +151,24 @@
      */
     let enlargedText = $state(false);
     $effect(() => {
-        if (isOpen) enlargedText = textIsEnlarged();
+        if (open) enlargedText = textIsEnlarged();
     });
     /** With a footer: the content, which is then what scrolls. */
     let scroller = $state<HTMLDivElement>();
+    /**
+     * With nothing in it that takes focus (a long text), the keyboard could not
+     * scroll it, so it is a Tab stop itself for as long as that is true. Without
+     * a footer the sheet scrolls as a whole, from any control in it.
+     */
+    let scrollerNeedsFocus = $state(false);
+    $effect(() => {
+        const box = scroller;
+        if (!open || !box) {
+            scrollerNeedsFocus = false;
+            return;
+        }
+        return watchScrollerNeedsFocus(box, (needsFocus) => (scrollerNeedsFocus = needsFocus));
+    });
     /** How far a swipe has pulled the sheet down, in px. */
     let dragOffset = $state(0);
     let dragging = $state(false);
@@ -138,21 +176,35 @@
     /** Position among the open overlays; lifts a sheet opened later above the earlier ones. */
     let depth = $state(0);
 
-    function closeSlideUp(event?: Event) {
-        setOpen(false);
-        if (focusActive) {
+    const gate = createCloseGate();
+
+    /** A way out the user took. The app is asked first, when it wants to be. */
+    function closeSlideUp(reason: SlideUpCloseReason) {
+        gate.request({
+            handler: onbeforeclose,
+            detail: { reason },
+            panel: slideUpContainer,
+            isOpen: () => !!open,
+            close: () => finishClose(reason),
+        });
+    }
+
+    function finishClose(reason: SlideUpCloseReason) {
+        open = false;
+        // With `returnFocus`, focus moves as the panel leaves (the effect
+        // below), once the page has been updated: what the close handler
+        // adds is there to be found.
+        if (focusActive && returnFocusTo === undefined) {
             focusActive = false;
-            returnFocus();
+            restoreFocus(undefined, slideUpContainer);
         }
-        if (onclick && event) {
-            onclick(event);
-        }
+        onclose?.({ reason });
     }
 
     $effect(() => {
         const container = slideUpContainer;
-        if (isOpen && container) {
-            saveFocus();
+        if (open && container) {
+            saveFocus(container);
             focusActive = true;
             const unlockScroll = lockBodyScroll();
             const overlay = joinOverlayStack(container);
@@ -164,12 +216,12 @@
                 const active = document.activeElement;
                 const inside = !!active && active !== container && container.contains(active);
                 if (inside && !(initialFocus && container.querySelector(initialFocus))) return;
-                focusFirstElement(container, initialFocus);
+                focusFirstElement(container, initialFocus, scroller);
             }, 0);
             // If the focused control is disabled or removed, focus lands on
             // `<body>`; take Tab and Escape back from there.
             const stopRecovery = recoverStrayFocus(container, {
-                onEscape: (event) => closeSlideUp(event),
+                onEscape: () => closeSlideUp('escape'),
             });
             // Where the on-screen keyboard covers the page, the overlay
             // keeps to what is left above it.
@@ -181,10 +233,11 @@
                 stopRecovery();
                 stopKeyboard?.();
                 overlay.leave();
+                gate.forget();
                 unlockScroll();
                 if (focusActive) {
                     focusActive = false;
-                    returnFocus();
+                    restoreFocus(returnFocusTo, container);
                 }
             };
         }
@@ -194,12 +247,12 @@
     // button, and stays off a pinned footer.
     $effect(() => {
         const top = headerElement;
-        if (!isOpen || !top) return;
+        if (!open || !top) return;
         return registerOverlayHeader(top);
     });
     $effect(() => {
         const pinned = footerElement;
-        if (!isOpen || !pinned) return;
+        if (!open || !pinned) return;
         return registerOverlayFooter(pinned);
     });
 
@@ -208,7 +261,7 @@
         const zone = grip;
         // With a footer the content scrolls, not the panel.
         const scrolls = footer ? scroller : container;
-        if (!isOpen || !swipeToClose || !container || !zone || !scrolls) return;
+        if (!open || !swipeToClose || !container || !zone || !scrolls) return;
         const settle = () => {
             dragging = false;
             dragOffset = 0;
@@ -220,10 +273,10 @@
                 onStart: () => (dragging = true),
                 // Down only: there is nowhere for it to go upwards.
                 onMove: (distance) => (dragOffset = Math.max(0, distance)),
-                onEnd(distance, velocity, event) {
+                onEnd(distance, velocity) {
                     const far = distance > container.getBoundingClientRect().height * 0.3;
                     settle();
-                    if (distance > 0 && (far || velocity >= FLICK_VELOCITY)) closeSlideUp(event);
+                    if (distance > 0 && (far || velocity >= FLICK_VELOCITY)) closeSlideUp('swipe');
                 },
                 onCancel: settle,
             },
@@ -236,24 +289,24 @@
 
     function handleBackdropClick(event: Event) {
         if (event.target === event.currentTarget) {
-            closeSlideUp(event);
+            closeSlideUp('backdrop');
         }
     }
 
-    function handleKeydown(event: Event) {
-        const keyboardEvent = event as KeyboardEvent;
-        if (keyboardEvent.key === 'Escape' && !keyboardEvent.defaultPrevented) {
-            keyboardEvent.preventDefault();
-            closeSlideUp(event);
+    function handleKeydown(event: KeyboardEvent) {
+        if (event.key === 'Escape' && !event.defaultPrevented) {
+            event.preventDefault();
+            closeSlideUp('escape');
         }
         onkeydown?.(event);
     }
 </script>
 
-{#if isOpen}
+{#if open}
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <div
         class="group/overlay fixed inset-0 z-modal cursor-pointer bg-overlay"
+        use:portalTo={portal}
         use:topLayerOverlay
         style:z-index={depth > 0 ? `calc(var(--z-modal) + ${depth})` : undefined}
         data-overlay-depth={depth}
@@ -281,7 +334,7 @@
             aria-labelledby={title ? slideTitleId : undefined}
             tabindex="-1"
             onkeydown={(event) => trapTabKey(slideUpContainer, event)}
-            {...restProps}
+            {...domProps}
         >
             {#if swipeToClose}
                 <!-- Decorative: it adds a gesture, and the close button is the
@@ -318,7 +371,7 @@
                     </h2>
                     <button
                         type="button"
-                        onclick={closeSlideUp}
+                        onclick={() => closeSlideUp('close-button')}
                         class="focus-ring pointer-coarse:relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full {OVERLAY_CLOSE_GLYPH} text-description transition-colors hover:bg-surface-overlay-hover hover:text-headline active:bg-surface-active {TOUCH_HIT_AREA}"
                         aria-label={closeLabel}
                     >
@@ -330,10 +383,18 @@
             {#if footer}
                 <!-- `pt-1`: a scroll container clips, and the focus ring of a
                 first control needs the room. -->
+                <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
                 <div
                     bind:this={scroller}
                     data-slide-up-content
-                    class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-[24px] pt-[4px] pb-[16px]"
+                    class={cn(
+                        "min-h-0 flex-1 overflow-y-auto overscroll-contain px-[24px] pt-[4px] pb-[16px]",
+                        scrollerNeedsFocus &&
+                            "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring",
+                    )}
+                    tabindex={scrollerNeedsFocus ? 0 : undefined}
+                    role={scrollerNeedsFocus && title ? "group" : undefined}
+                    aria-labelledby={scrollerNeedsFocus && title ? slideTitleId : undefined}
                 >
                     {@render children?.()}
                 </div>

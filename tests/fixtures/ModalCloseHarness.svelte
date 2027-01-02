@@ -13,6 +13,7 @@
         initialFocus?: string;
         initialOpen?: boolean;
         onclose?: (detail: { reason: string }) => void;
+        /** Not a prop of Modal since 10.0: passed on to show that it is not called. */
         onclick?: (event: Event) => void;
     }
     let {
@@ -41,7 +42,7 @@
     </button>
 
     <Modal
-        bind:isOpen
+        bind:open={isOpen}
         title="Closing dialog"
         {portal}
         role={nested ? "dialog" : role}
@@ -73,7 +74,7 @@
                 Open inner
             </button>
             <Modal
-                bind:isOpen={innerOpen}
+                bind:open={innerOpen}
                 title="Inner dialog"
                 {portal}
                 {role}

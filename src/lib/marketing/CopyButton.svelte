@@ -51,7 +51,7 @@
 the tap area to 44px. -->
 <button
     type="button"
-    class="focus-ring relative flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-description transition-colors before:absolute before:-inset-1 hover:bg-surface-hover hover:text-headline {className}"
+    class="focus-ring relative flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-control text-description transition-colors before:absolute before:-inset-1 hover:bg-surface-hover hover:text-headline {className}"
     onclick={copy}
     aria-label={copied
         ? `${subject.charAt(0).toUpperCase()}${subject.slice(1)} copied`

@@ -13,19 +13,15 @@
     import { generateId } from "../../components/util/ssr-safe.js";
 
     /**
-     * Site-wide accent switcher for the marketing header.
-     *
-     * The RebrandDemo on the landing page scopes an accent to one card to show
-     * that components read tokens rather than hardcoding colour. This does the
-     * same thing to the whole document, so the claim is testable on every page
-     * rather than inside a single specimen. Both read the same map from
-     * `brand-accents.ts`.
+     * Changes the look of the whole site from the top bar: font, corners,
+     * depth and colour, so what the library says about theming can be tried on
+     * every page. LookPicker sets the same state from inside a page.
      *
      * Not persisted: the choice lives in `brand-state.svelte.ts`, so it
      * survives client-side navigation and is shared with the mobile-menu copy
-     * of this component and the theming page. A reload returns to Iris, which
+     * of this component and the two pages that offer it. A reload returns to the default, which
      * is what a first-time visitor sees, unless the address says otherwise:
-     * `?brand=amber` opens any page in that brand.
+     * `?brand=ledger` opens any page in that brand.
      */
 
     /**
@@ -92,11 +88,11 @@
     <!-- Radios, so the arrow keys and the group semantics are the browser's.
     Choosing the selected one again changes nothing: a single selection never clears. -->
     <fieldset class="m-0 min-w-0 border-0 p-0">
-        <legend id={legendId} class="mb-2 p-0 text-sm font-medium text-headline">Brand accent</legend>
+        <legend id={legendId} class="mb-2 p-0 text-sm font-medium text-headline">Look</legend>
         <div class="grid grid-cols-2 gap-2">
             {#each ACCENTS as item (item.id)}
                 <label
-                    class="relative flex min-h-11 cursor-pointer items-center gap-3 rounded-control border border-border px-3 py-2 text-sm text-body transition-colors has-[:checked]:border-action-primary has-[:checked]:bg-surface-hover has-[:checked]:font-semibold has-[:checked]:text-headline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus-ring hover:bg-surface-hover"
+                    class="relative flex min-h-11 cursor-pointer items-center gap-3 rounded-control border border-border px-3 py-2 text-sm text-body transition-colors has-[:checked]:border-brand-solid has-[:checked]:bg-surface-hover has-[:checked]:font-semibold has-[:checked]:text-headline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus-ring hover:bg-surface-hover"
                 >
                     <input
                         type="radio"
@@ -107,13 +103,13 @@
                         onchange={() => selectAccent(item.id)}
                     />
                     <span
-                        class="size-6 shrink-0 rounded-pill border border-border"
-                        style="background: {item.swatch}"
+                        class="size-6 shrink-0"
+                        style="background: {item.swatch}; border-radius: {item.corner}"
                         aria-hidden="true"
                     ></span>
                     <span class="min-w-0 flex-1 truncate">{item.label}</span>
                     {#if item.id === accent}
-                        <Check size={16} aria-hidden="true" class="shrink-0 text-action-primary" />
+                        <Check size={16} aria-hidden="true" class="shrink-0 text-link" />
                     {/if}
                 </label>
             {/each}
@@ -122,7 +118,7 @@
 {:else}
 <Dropdown
     bind:open={isOpen}
-    aria-label="Brand accent"
+    aria-label="Look"
     menuRole="menu"
     placement={atEndOfBar ? "bottom-end" : "bottom-start"}
 >
@@ -135,11 +131,11 @@
         >
             <Palette size={16} aria-hidden="true" />
             <span
-                class="size-3 shrink-0 rounded-pill border border-border"
-                style="background: {current.swatch}"
+                class="size-3 shrink-0"
+                style="background: {current.swatch}; border-radius: {current.corner}"
                 aria-hidden="true"
             ></span>
-            <span class="sr-only">Brand accent:</span>
+            <span class="sr-only">Look:</span>
             <!-- Below lg the top bar has no room to spare, so the name is kept
             for screen readers and the swatch carries it visually. -->
             <span class="sr-only lg:not-sr-only">{current.label}</span>
@@ -156,13 +152,13 @@
                 onclick={() => selectAccent(item.id)}
             >
                 <span
-                    class="size-4 shrink-0 rounded-pill border border-border"
-                    style="background: {item.swatch}"
+                    class="size-4 shrink-0"
+                    style="background: {item.swatch}; border-radius: {item.corner}"
                     aria-hidden="true"
                 ></span>
                 <span class="flex-1">{item.label}</span>
                 {#if item.id === accent}
-                    <Check size={16} aria-hidden="true" class="text-action-primary" />
+                    <Check size={16} aria-hidden="true" class="text-link" />
                 {/if}
             </button>
         {/each}

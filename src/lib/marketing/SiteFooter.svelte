@@ -1,10 +1,11 @@
 <script lang="ts">
     import ExternalLink from "@lucide/svelte/icons/external-link";
-    import { page } from "$app/stores";
+    import { page } from "$app/state";
     import Badge from "../../components/atoms/Badge.svelte";
     import Heading from "../../components/atoms/Heading.svelte";
     import Text from "../../components/atoms/Text.svelte";
-    import { CHANGELOG_URL, GITHUB_URL, NPM_URL, STORYBOOK_URL, SITE_NAME, VERSION } from "./content";
+    import ZabiLogo from "./ZabiLogo.svelte";
+    import { CHANGELOG_URL, GITHUB_URL, NPM_URL, STORYBOOK_URL, SITE_NAME, TAGLINE, VERSION } from "./content";
 
     interface FooterLink {
         label: string;
@@ -19,6 +20,7 @@
                 { label: "Components", href: "/components" },
                 { label: "Docs", href: "/docs" },
                 { label: "Theming", href: "/theming" },
+                { label: "Accessibility", href: "/accessibility" },
             ],
         },
         {
@@ -44,20 +46,20 @@
     <div class="mx-auto max-w-7xl px-4 pt-12 pb-8 sm:px-6 lg:px-8">
         <div class="flex flex-col gap-10 md:flex-row md:justify-between md:gap-16">
             <div class="max-w-sm">
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-x-3">
                     <a
                         href="/"
-                        class="focus-ring display rounded-sm text-xl font-bold text-headline"
-                        >{SITE_NAME}</a
+                        class="focus-ring block rounded-sm text-headline"
+                        ><ZabiLogo /><span class="sr-only">{SITE_NAME}</span></a
                     >
                     <Badge size="sm">v{VERSION}</Badge>
                 </div>
                 <Text size="sm" tone="description" class="mt-3"
-                    >Accessible Svelte 5 components, themed by tokens.</Text
+                    >{TAGLINE}</Text
                 >
             </div>
 
-            <div class="grid grid-cols-2 gap-x-10 gap-y-8 sm:gap-x-16">
+            <div class="flex flex-wrap gap-x-10 gap-y-8 max-sm:*:min-w-28 max-sm:*:flex-1 sm:gap-x-16">
                 {#each columns as column (column.title)}
                     <nav aria-label={column.title}>
                         <Heading level={2} size={6} class="text-sm!">{column.title}</Heading>
@@ -69,7 +71,7 @@
                                     <a
                                         class="focus-ring relative inline-flex items-center rounded-sm before:absolute before:-inset-x-2 before:-inset-y-3 hover:text-headline"
                                         href={link.href}
-                                        aria-current={!link.external && isCurrent(link.href, $page.url.pathname)
+                                        aria-current={!link.external && isCurrent(link.href, page.url.pathname)
                                             ? "page"
                                             : undefined}
                                         target={link.external ? "_blank" : undefined}

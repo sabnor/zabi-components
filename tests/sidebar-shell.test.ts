@@ -73,6 +73,20 @@ describe("SidebarShell", () => {
         expect(screen.queryByRole("dialog")).toBeNull();
     });
 
+    it("drawer: the trigger snippet gets open, and isOpen as the same value, before and after it opens", async () => {
+        screenWidth(false);
+        const user = userEvent.setup();
+        render(SidebarShellHarness, { mobile: "drawer", drawerTitle: "Menu" });
+        const button = screen.getByRole("button", { name: "Menu" });
+        expect(button.getAttribute("data-open")).toBe("false");
+        expect(button.getAttribute("data-is-open")).toBe("false");
+        await user.click(button);
+        await screen.findByRole("dialog", { name: "Menu" });
+        expect(button.getAttribute("data-open")).toBe("true");
+        expect(button.getAttribute("data-is-open")).toBe("true");
+        expect(button.getAttribute("aria-expanded")).toBe("true");
+    });
+
     it("drawer: the trigger opens a dialog named by drawerTitle with the same regions, spelled out", async () => {
         screenWidth(false);
         const user = userEvent.setup();
@@ -92,7 +106,7 @@ describe("SidebarShell", () => {
         expect(isOpen()).toBe("true");
     });
 
-    it("drawer: without drawerTitle the dialog is named by ariaLabel; a button of the app's own opens it too", async () => {
+    it("drawer: without drawerTitle the dialog is named by aria-label; a button of the app's own opens it too", async () => {
         screenWidth(false);
         const user = userEvent.setup();
         render(SidebarShellHarness, { mobile: "drawer", withTrigger: false });

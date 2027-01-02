@@ -33,10 +33,13 @@ listed is implemented; there is no "planned" behaviour in this file.
 - [Button](#button)
 - [Calendar](#calendar)
 - [Card](#card)
+- [CheckboxGroup](#checkboxgroup)
 - [Collapsible and CollapsibleGroup](#collapsible-and-collapsiblegroup)
 - [Combobox](#combobox)
+- [CommandPalette](#commandpalette)
 - [ConfirmDialog](#confirmdialog)
 - [DateField and TimeField](#datefield-and-timefield)
+- [MonthField](#monthfield)
 - [Drawer](#drawer)
 - [Dropdown](#dropdown)
 - [FloatingActionButton](#floatingactionbutton)
@@ -194,6 +197,11 @@ loading submit button does not submit its form, also not through Enter in one
 of the form's fields.
 `variant="link"` with `href` is a text link inside its sentence.
 
+A row of List or ListItem with `unavailable` on its item keeps its place in the
+Tab order too, as `aria-disabled`, and Enter, Space and a click do nothing, so
+the reason in its description can be read. A row with `disabled` is not a Tab
+stop.
+
 **Usage:**
 ```svelte
 <Button onclick={handleClick}>Click me</Button>
@@ -268,8 +276,38 @@ by itself. A card without `onclick` is a plain container and takes no focus.
 ```
 
 **Best Practices:**
-- Give an interactive card a name with `ariaLabel` when its content does not say what it does
-- Do not put a button or a link inside an interactive card: a control inside a `role="button"` cannot be reached reliably. Make the card a plain container and put the action on a control in it
+- Give an interactive card a name with `aria-label` when its content does not say what it does
+- Do not put a button or a link inside an interactive card: a control inside a `role="button"` cannot be reached reliably. Make the card a plain container and put the action on a control in it, on its title for instance, beside the others
+- A key pressed on a control that is inside all the same is that control's alone, and so is a click on it, also when the control has no handler of its own
+
+---
+
+### CheckboxGroup
+
+**Keyboard support** (native `<input type="checkbox">`, one per option):
+- ✅ **Tab / Shift + Tab**: To the next / previous box. Every box that is not disabled is a Tab stop of its own
+- ✅ **Space**: Tick or untick the focused box
+
+There are no arrow keys and no roving focus: that is the pattern of a radio
+group, where one choice replaces another. Each box here is a choice by itself,
+so it is reached and answered by itself, as a single Checkbox is. Enter does
+not tick a box; in a form it submits, as it does from any native checkbox.
+
+Focus stays on the box that was ticked. With `max`, the boxes that are not
+ticked are disabled once the limit is reached and leave the Tab order until
+one is unticked; the ticked ones stay reachable, so the way back is always
+there.
+
+**Usage:**
+```svelte
+<CheckboxGroup legend="Days" name="days" {options} bind:value={days} />
+```
+
+**Best Practices:**
+- Give it a `legend`, or `aria-label` / `aria-labelledby` when a heading above it already names it: the name is read when focus enters the group
+- Put what has to be ticked in the `hint` ("Choose at least one") and what is wrong in the `error`: `required`, `min` and `max` have no words of their own
+- For one choice out of the list, use RadioGroup
+- The focus ring is drawn around the row of the focused box
 
 ---
 
@@ -387,6 +425,49 @@ arrow key opens the list again, and typing searches again.
 
 ---
 
+### CommandPalette
+
+**Keyboard support** (a Modal holding an `<input role="combobox">` over a `role="listbox"`; focus stays in the field and the active command is named by `aria-activedescendant`):
+- ✅ **The shortcut** (`shortcut`, none by default): Open the palette from anywhere on the page; pressed again, close it. A shortcut without Control, Command or Alt is left alone while focus is in a text field, and none is taken while another modal overlay is open over the page or over the palette. A letter or a digit is matched by what the key types and, on a layout that types something else there (Cyrillic, Greek, a letter with Option on macOS), by the key's place
+- ✅ **Typing**: Narrow the list to the commands whose label or keywords hold the text, whatever the case and the accents. The first command that can be run becomes the active one
+- ✅ **Arrow Down / Arrow Up**: The next or the previous command. Wraps. Nothing while `loading` is set
+- ✅ **Home / End**: The first or the last command. Nothing while `loading` is set
+- ✅ **Enter**: Run the active command and close the palette. A command with an `href` is followed as a link, and its `onselect` is called as well. With no command listed, or while `loading` is set, it does nothing
+- ✅ **Shift, Control, Command or Alt with any of those five keys**: The text field's, not the list's. Shift + Home selects to the start of the text, and Control + Enter runs nothing
+- ✅ **Escape**: With a text in the field, clear the text and keep the palette open. With none, close the palette
+- ✅ **Tab / Shift + Tab**: Move between the field and the close button; focus stays in the palette
+
+The arrow keys, Home and End pass a disabled command. Home and End are the
+list's here, not the text caret's: the field is short, and the left and right
+arrows still move through it. When the palette opens, the first command that
+can be run is the active one, so Enter runs the top match without an arrow
+key. While `loading` is set there is no active command and the field has no
+`aria-activedescendant`: what is listed is the answer to an earlier text, and
+Enter pressed right after typing would run its first row. When `loading` is
+cleared, the first command that can be run is the active one. A press on a
+command runs it at any time. A key pressed while a text is being composed (an input method) is left
+to the composition: the Enter that takes a suggestion runs no command, and
+the Escape that cancels one neither clears the text nor closes the palette. When the palette closes, focus goes back to what had it,
+or to `returnFocus`, as on Modal; see [Where focus goes on close](#where-focus-goes-on-close).
+
+**Usage:**
+```svelte
+<CommandPalette
+    bind:open
+    {items}
+    shortcut="mod+k"
+    onselect={({ item }) => run(item)}
+/>
+```
+
+**Best Practices:**
+- Give the palette a button that opens it as well: a shortcut is not shown anywhere, and a phone has no keys
+- `mod+k` is Command K on an Apple device and Control K elsewhere. A browser may use the same keys for something of its own; the palette takes the key first
+- Put what a user might type and the label does not say in `keywords`
+- The number of commands listed, the loading state and the empty state are read out in a live region; translate them with `strings`
+
+---
+
 ### ConfirmDialog
 
 **Keyboard support:**
@@ -444,6 +525,18 @@ On a phone, a tap opens the system picker. The library adds the label, the
 hint and the error, wired to the field as in Input, and nothing in between the
 user and the native control.
 
+With `locale` or `picker="library"` the field is the library's own control
+instead: a select-only combobox (since 10.0.0; a button before) that shows the
+value in the page's language.
+
+- ✅ **Enter / Space / Arrow Down / Alt + Arrow Down**: Open the calendar or the time picker
+- ✅ **Escape**: Close it and return to the field, value unchanged
+- ✅ In the calendar: the keys under [Calendar](#calendar); **Enter** chooses the day and closes
+
+The control is named by its label; a screen reader reads the value as the
+combobox's value. It has `aria-required` when required and `aria-invalid`
+when it has an error.
+
 The value is always `YYYY-MM-DD` or 24-hour `HH:mm` (an empty string while
 empty), whatever the field shows. The field shows the browser's or the
 device's own format, not the page's, and cannot be told otherwise. Use
@@ -463,6 +556,60 @@ device's own format, not the page's, and cannot be told otherwise. Use
 
 ---
 
+### MonthField
+
+**Keyboard support:**
+- ✅ **Tab**: Reach the field: one Tab stop
+- ✅ **Enter / Space**: Open the sheet; focus goes to the chosen month, else to this month, else to the first month that can be chosen
+- ✅ **Tab** (in the sheet): To the previous and next year buttons, then to one month in the grid, then to Clear and Close: the grid is one Tab stop, and focus stays in the sheet
+- ✅ **Arrow Left / Right**: The month before / after (swapped in a right-to-left page)
+- ✅ **Arrow Up / Down**: The month a row up / down: three months before / after
+- ✅ **Home / End**: The first / last month of the row
+- ✅ **Ctrl + Home / End**: January / December of the year shown
+- ✅ **Page Up / Page Down**: The same month a year before / after
+- ✅ **Shift + Page Up / Page Down**: The same month ten years before / after
+- ✅ **Enter / Space** (on a month): Choose it, close the sheet and return focus to the field
+- ✅ **Escape**: Close the sheet without changing the value; focus returns to the field
+
+The arrows run on past December and January into the next and the previous
+year: the grid changes year and focus stays on the month arrived at. The keys
+stop at `min` and `max`. Moving does not choose.
+
+The grid is the same pattern as Calendar's, a step coarser: an ARIA grid
+(`role="grid"` on a table, four rows of three) named by the year above it.
+The year is a polite live region, so a change of year is announced whether it
+comes from a button or from the keys. Each month is a button in a grid cell,
+named by its full name and year and then what is true of it: "October 2026,
+this month, selected". The chosen cell also has `aria-selected`, and the month
+it is now `aria-current="date"`. A month outside `min` and `max` is
+`aria-disabled` and says "unavailable": it can still be focused and read. The
+same goes for a year button with nowhere to go, so focus is never dropped.
+The month names come from `Intl.DateTimeFormat` in the field's `locale` (the
+page's language without one); the other words come from `strings`.
+
+The field itself is the control DateField shows when it has a `locale`
+(PickerField), in every browser and with or without a `locale`: a native
+month input has a picker in some browsers only. The native
+`<input type="month">` stays in the form as the control that holds and
+submits the value (`YYYY-MM`), out of sight, the tab order and the
+accessibility tree. Before the page has run, and without scripts, it is what
+shows: the browser's own keys apply then, and where the browser draws it as a
+text field, `YYYY-MM` is typed into it.
+
+**Usage:**
+```svelte
+<MonthField label="Expires" name="expires" bind:value={month} min="2026-12" required />
+<p>{formatMonth(month, "sv")}</p>
+```
+
+**Best Practices:**
+- Give every field a `label`, or put it in a FormField with `hideLabel` and the props FormField hands over
+- Pass `locale` where the page has no `lang`, or more than one language
+- Say what `min` and `max` are in the `hint`
+- Translate `strings`, or set `monthField` once on a ZabiStringsProvider
+
+---
+
 ### Drawer
 
 **Keyboard support:**
@@ -474,6 +621,10 @@ When the drawer opens, focus moves to the control `initialFocus` selects, or to
 the first control (the close button) when it is not set. When the drawer
 closes, focus returns to the element that opened it. The page behind does not
 scroll while the drawer is open.
+
+`returnFocus` says where focus goes instead: an element, a CSS selector, a
+function that returns either, or `false`. See
+[Where focus goes on close](#where-focus-goes-on-close).
 
 With other overlays: a Drawer can open over a Modal and a Modal can open from a
 Drawer. Escape closes only the topmost one, Tab stays inside it, and focus goes
@@ -552,7 +703,7 @@ scrolls the focused item is brought into view.
 
 **Best Practices:**
 - Spread the props the `trigger` snippet receives on a real `<button>`
-- Name the menu with `ariaLabel`
+- Name the menu with `aria-label`
 - Give radio-like items `role="menuitemradio"` and `aria-checked`
 
 ---
@@ -688,7 +839,84 @@ When the modal closes, focus returns to the element that had it before. The
 page behind does not scroll while the modal is open.
 
 A click on the backdrop closes it too. `onclose` reports what the user did:
-`escape`, `backdrop` or `close-button`.
+`escape`, `backdrop` or `close-button`, and `swipe` from the sheet
+presentation.
+
+#### Where focus goes on close
+
+Back to the opener is wrong when the dialog removed the row it was opened
+from, or added a row that should have focus next. `returnFocus` on Modal,
+Drawer, SlideUp, BottomSheet, PhotoViewer, ConfirmDialog and Dropdown says
+where it goes:
+
+```svelte
+<!-- The row that was added: looked up as the modal closes, once the page has been updated. -->
+<Modal bind:open title="New trip" returnFocus={() => document.querySelector("[data-trip]:last-child a")}>…</Modal>
+
+<!-- The opener is deleted: the heading of the list takes focus (it has tabindex="-1"). -->
+<ConfirmDialog bind:open title="Delete this trip?" onconfirm={removeTrip} returnFocus="#trips-heading" />
+
+<!-- You place focus yourself, after the close. -->
+<Drawer bind:open title="Filters" returnFocus={false}>…</Drawer>
+```
+
+It takes an element, a CSS selector (looked up in the document as the overlay
+closes), a function that returns either (called as the overlay closes, after
+the page has been updated), or `false`, which leaves focus alone. Without the
+prop nothing changes.
+
+With the prop, the first of these that takes focus has it:
+
+1. the target;
+2. the opener: what had focus when the overlay opened (for Dropdown, its trigger);
+3. the element that now carries the opener's `id`;
+4. the nearest ancestor the opener had that is still in the document and can
+   hold focus: a dialog panel, a region with `tabindex="-1"`;
+5. the panel of the modal overlay that is still open on top, if there is one.
+
+A step is skipped when its element is missing, out of the document,
+`disabled`, hidden (`hidden`, `display: none`, `visibility: hidden`) or
+`inert`, when it does not take the focus it is given (a `<p>` with no
+`tabindex`), and, while another modal overlay is open, when it is outside that
+overlay: closing a dialog opened from a dialog always lands in the outer one.
+When every step is skipped nothing is focused and focus is on `<body>`, never
+on a removed node; give the list a heading or a region with `tabindex="-1"`
+so that step 4 has somewhere to land. A target that is in the page only after
+something asynchronous (a save that adds the row later) is not there when the
+function is called: close the overlay after the row is in, or pass `false`
+and focus it yourself.
+
+Dropdown uses the chain only when the menu closes with focus in it and
+nothing else has taken focus since: an item whose handler opens a dialog
+keeps the focus it moved. An item that removes the row its own menu is in
+ends the same way: the chain is walked once the row has left the page.
+
+Two overlays closed in the same turn (one handler sets both to closed) each
+take back their own entry, and the one that was opened first has the last
+word. An overlay that closes while another stays open on top with focus
+inside it leaves focus where it is. When focus is on `<body>` instead, it
+goes to the panel of the overlay that stays open, never behind it.
+
+`returnFocus={undefined}`, or no prop, is the default: back to the opener,
+with no chain. One case has a second step: while another modal overlay is
+open on top and the opener is not inside it (the overlay that closes was
+under it, or was opened from the action of a toast), focus that is on
+`<body>` goes to the panel of that overlay, as in step 5, and focus that is
+anywhere else is not moved. `null`, and a function that returns nothing, are a target that
+is missing: the chain starts at step 2.
+
+#### A sheet on a phone
+
+`presentation="auto"` shows the same modal in a BottomSheet on a touch screen
+narrower than 640px, and as the dialog everywhere else (`"sheet"` and
+`"dialog"` are always the one or the other; `"dialog"` is the default). The
+keys do not change: Tab stays inside, Escape closes, focus goes in on open
+and back on close, `initialFocus`, `returnFocus` and `dismissible` mean the
+same. The sheet adds a grip to drag and a swipe down to close, neither of
+which is the only way: the close button, the backdrop and Escape stay, and a
+modal that is not `dismissible` cannot be swiped away either. Which one it is
+is decided as it opens and kept until it closes, so turning the phone or
+resizing the window never moves focus or closes it.
 
 With `dismissible={false}`, Escape, the backdrop and the close button do
 nothing. The close button stays in the Tab order, marked `aria-disabled`, so
@@ -808,7 +1036,8 @@ focused field is scrolled into view.
 - Point `initialFocus` at the field the user came for, or at the safe choice in a confirmation; otherwise focus starts on the first control, usually the close button
 - With `dismissible={false}`, give the modal its own way out
 - Translate the close button through `closeLabel`
-- Use `portal` when an ancestor has a transform, a filter or clipped overflow; the theme class then has to be on `<html>` or `<body>`
+- The modal is rendered in `document.body` (`portal`, on by default from 10.0), so an ancestor with a transform, a filter or clipped overflow cannot trap it; the theme class has to be on `<html>` or `<body>` to reach it. `portal={false}` renders it in place
+- When closing leaves the opener gone or stale, say where focus goes with `returnFocus`
 
 ---
 
@@ -886,6 +1115,21 @@ closes the menu, not the viewer.
 - Confirm a destructive action yourself (a ConfirmDialog opens over the viewer); the viewer moves to the photo that takes the deleted one's place
 - Translate `strings` and `label` together with the action labels
 - Keep captions short: two lines show, and the rest is behind a "More" button
+
+---
+
+### RadioGroup
+
+**Keyboard support:**
+- ✅ **Tab**: Moves to the chosen option; with nothing chosen, to the first that is not disabled
+- ✅ **Arrow keys**: Move to the next or previous option and choose it
+- ✅ **Home / End**: Move to the first or last option and choose it
+- ✅ **Space**: Chooses the focused option
+
+A `disabled` option is skipped. An `unavailable` one is `aria-disabled`: the
+arrow keys, Home and End stop on it without choosing it, so the reason in its
+description can be read, and Space and a press do nothing. The earlier choice
+stays chosen, and Tab comes back to that one.
 
 ---
 
@@ -1052,6 +1296,29 @@ move down, Home and End; a screen reader may then read the handle's name and
 description again before the announcement. The description is one short
 sentence for that reason; keep a translated one short too.
 
+A move puts the neighbour's button where the pressed one was, so the second tap
+of a double tap would undo the move. A pointer press on that one button is
+ignored until half a second has passed since the last press there. Keys, a
+screen reader's click, the moved row's own buttons and all other rows are not
+held off.
+
+A key held down goes on moving the item until it reaches the end, and stops
+there. With Enter on a move button, focus has then gone to the row's other
+button; the item moves back only when Enter is let go and pressed again.
+
+`onreorder` can refuse a move by returning `false`, or answer later with a
+promise. While a promise is pending the row has `aria-busy`, and every handle
+and move button in the list has `aria-disabled` instead of `disabled`, so focus
+stays where it is and a press does nothing. The move is announced when it is
+accepted. When it is refused the previous order comes back, focus stays on the
+same control and the live region says so ("Hero section, move not saved, now at
+position 1 of 5").
+
+An app that saves on its own can hold the list in the same way with
+`unavailable`. Focus and the Tab stops stay, where `disabled` drops both. A drag
+that is under way is then cancelled and announced as cancelled, as it is when the list
+or the dragged item is disabled.
+
 **Usage:**
 ```svelte
 <SortableList
@@ -1074,6 +1341,7 @@ sentence for that reason; keep a translated one short too.
 - Translate the button names, the handle description and the announcements through `strings`
 - With `controls="manual"`, put `row.handle` and `row.moveButtons` beside a header toggle, never inside another `<button>` or link: a button inside a button is invalid markup and cannot be reached by keyboard
 - A click on the handle or a move button does not bubble (Enter and Space produce a click too), so a card header with its own click handler is not toggled by them; use `onreorder` to observe a move
+- For a button such as "Move to first" in the row, call `row.moveTo(0)` instead of changing `items`: the move is then announced and focus is kept. If the button is disabled in its new place, focus goes to the row's handle
 
 ---
 
@@ -1083,6 +1351,8 @@ sentence for that reason; keep a translated one short too.
 - ✅ **Nothing to operate by default**: it shows progress, and has no Tab stop
 - ✅ **Tab / Shift + Tab** (with `interactive`): Through the completed steps, in order
 - ✅ **Enter / Space** (with `interactive`): Go back to that step
+- ✅ **Tab / Shift + Tab** (steps with an `href`): Through the links, in order: the completed steps and the current one
+- ✅ **Enter** (on a step that is a link): Go to that step's page
 
 It is a navigation landmark ("Progress") holding one ordered list. Each step
 is read as its number, label and state: "Step 1 of 3: Details, completed",
@@ -1094,6 +1364,15 @@ With `interactive`, only completed steps are buttons. The current step and the
 ones after it are not, so a press never lands on the current step and nothing
 can be skipped. A pressed step becomes the current one and keeps focus, as
 plain text that is not a Tab stop.
+
+A step with an `href` is a link while it is completed or current, and plain
+text while it is upcoming, so nothing can be skipped this way either. The
+link goes to the step's page and changes nothing else: the page it leads to
+renders the Stepper with its own `current`. The current step's link has
+`aria-current="step"` (the list item then does not, so it is read once).
+With `interactive` as well, a completed step with an `href` is the link, not
+a button. `orientation="vertical"` changes the drawing only: the list, the
+names and the keys are the same.
 
 When the step changes it is read out once, politely ("Step 2 of 3: Ratings"),
 and focus is not moved. Moving focus to the new step's heading is the app's
@@ -1182,7 +1461,8 @@ When the tabs do not fit their row, the list scrolls sideways. The tab that
 takes focus from a key is scrolled into view, with room to spare for its focus
 ring, and so is the selected tab when the list first appears; only the list
 moves, never the page, and it moves at once under `prefers-reduced-motion`.
-The tablist is still one Tab stop: the box that scrolls is not focusable.
+The tablist is still one Tab stop: the box that scrolls is the tablist itself
+(since 10.0.0) and is not in the Tab order.
 
 **Usage:**
 ```svelte
@@ -1196,7 +1476,7 @@ The tablist is still one Tab stop: the box that scrolls is not focusable.
 ```
 
 **Best Practices:**
-- The component sets the roles (`tablist`, `tab`, `tabpanel`), `aria-selected`, `aria-controls` and the roving `tabindex` itself
+- The component sets the roles (`tablist`, `tab`, `tabpanel`), `aria-selected`, `aria-controls` (on the selected tab, whose panel is the one in the page) and the roving `tabindex` itself
 - Selection follows focus: an arrow key selects the tab it lands on, and a disabled tab is skipped
 - Tabs are horizontal only; there is no vertical orientation
 
@@ -1293,7 +1573,7 @@ See [NAVIGATION_MENU.md](./NAVIGATION_MENU.md).
 ```
 
 **Best Practices:**
-- Give each `<nav>` on a page its own `ariaLabel`
+- Give each `<nav>` on a page its own `aria-label`
 - Pass `currentPath` so the current page is marked
 - Set `collapseAt` to the first width at which every link fits in the row
 - Keep the links of the phone menu few enough to read in half a screen; a longer list scrolls inside the sheet. `menu="inline"` keeps the panel under the bar

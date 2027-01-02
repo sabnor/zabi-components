@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import type { Snippet } from "svelte";
     import { getContext } from "svelte";
     import { cn } from "../util/cn.js";
@@ -11,8 +12,6 @@
         href?: string;
         asChild?: boolean;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
         children?: Snippet;
     }
 
@@ -20,14 +19,12 @@
         href = "#",
         asChild = false,
         class: classAttr = "",
-        className: legacyClass = "",
         children,
         ...restProps
     }: Props = $props();
 
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(cn(`${classAttr} ${legacyClass}`));
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("NavigationMenuLink", restProps));
 
     const context = getContext<NavigationMenuContextValue>(
         NAVIGATION_MENU_CONTEXT_KEY,
@@ -37,8 +34,12 @@
         context?.setActiveItem(null);
     }
 
-    const linkClasses =
-        "focus-ring focus-ring--nav block cursor-pointer rounded-control px-4 py-2 pointer-coarse:py-3 text-sm text-nav-menu-item no-underline transition-colors duration-(--duration-base) outline-none hover:bg-nav-menu-hover hover:text-nav-menu-item-hover active:bg-nav-menu-active {className}";
+    const linkClasses = $derived(
+        cn(
+            "focus-ring focus-ring--nav block cursor-pointer rounded-control px-4 py-2 pointer-coarse:py-3 text-sm text-nav-menu-item no-underline transition-colors duration-(--duration-base) outline-none hover:bg-nav-menu-hover hover:text-nav-menu-item-hover active:bg-nav-menu-active",
+            classAttr,
+        ),
+    );
 </script>
 
 {#if asChild}
@@ -46,7 +47,7 @@
         class={linkClasses}
         onclick={handleClick}
         data-navigation-menu-link
-        {...restProps}
+        {...domProps}
     >
         {@render children?.()}
     </div>
@@ -56,7 +57,7 @@
         class={linkClasses}
         onclick={handleClick}
         data-navigation-menu-link
-        {...restProps}
+        {...domProps}
     >
         {@render children?.()}
     </a>

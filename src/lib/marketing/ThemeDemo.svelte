@@ -8,52 +8,26 @@
     import Progress from "../../components/atoms/Progress.svelte";
     import Text from "../../components/atoms/Text.svelte";
     import ThemeToggle from "../../components/atoms/ThemeToggle.svelte";
-    import SegmentedControl from "../../components/molecules/SegmentedControl.svelte";
+    import CodeBlock from "../../components/atoms/CodeBlock.svelte";
 
-    import { ACCENTS, generatedTheme } from "./brand-accents";
-    import { brand, isAccent } from "./brand-state.svelte";
+    import LookPicker from "./LookPicker.svelte";
+    import { settingsCode } from "./brand-accents";
+    import { brand } from "./brand-state.svelte";
 
     /**
-     * The two-brand proof on the theming page.
-     *
-     * The switch sets the same state as the menu in the top bar, so the brand
-     * goes on the document: the whole page, the top bar and every other page
-     * follow, in light and in dark. That is the only way a generated brand
-     * can be shown, because it replaces the ramps the roles are resolved from
-     * on the root element.
-     *
-     * Only the default and the generated brands are offered here. Pine and
-     * Citron, in the top bar, re-point roles and are not what the guide
-     * describes.
+     * The live demo on the theming page. The picker sets the same state as the
+     * menu in the top bar, so the look goes on the document: the whole page,
+     * the top bar and every other page follow, in light and in dark.
      */
-    const options = ACCENTS.filter((item) => item.kind !== "roles").map((item) => ({
-        value: item.id,
-        label: item.kind === "default" ? "Default" : item.label,
-    }));
-
     let remember = $state(true);
-
-    const theme = $derived(generatedTheme(brand.accent));
-
-    function choose(value: string) {
-        if (isAccent(value)) brand.accent = value;
-    }
 </script>
 
 <div
     class="rounded-container border border-border bg-surface-raised p-4 shadow-sm sm:p-6"
     data-testid="theme-demo"
 >
-    <div class="flex flex-wrap items-end justify-between gap-4">
-        <div class="min-w-0 grow sm:max-w-xs">
-            <p id="theme-demo-brand" class="mb-2 text-sm font-semibold text-label">Brand</p>
-            <SegmentedControl
-                {options}
-                value={brand.accent}
-                onchange={choose}
-                aria-labelledby="theme-demo-brand"
-            />
-        </div>
+    <div class="flex flex-col gap-6">
+        <LookPicker legend="Look" />
         <div class="flex items-center gap-3">
             <span class="text-sm font-semibold text-label">Light or dark</span>
             <ThemeToggle variant="outline" />
@@ -73,7 +47,7 @@
             </div>
             <Input label="Team name" placeholder="The Night Owls" class="min-w-0" />
             <div class="flex flex-wrap items-center gap-6">
-                <Checkbox label="Remember this team" bind:checked={remember} />
+                <Checkbox class="min-w-0" label="Remember this team" bind:checked={remember} />
                 <a
                     class="focus-ring relative rounded-sm text-sm font-semibold text-link underline underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-3 hover:text-link-hover"
                     href="#tokens"
@@ -89,19 +63,14 @@
         </div>
     </Card>
 
-    <p class="mt-6 text-sm leading-6 text-description" aria-live="polite">
-        {#if theme}
-            Generated from <code class="text-headline">{theme.options.brand}</code
-            >{#if theme.options.neutral}
-                {" "}and the neutral <code class="text-headline">{theme.options.neutral}</code
-                >{/if}. The brand is
-            {theme.closest.brand.exact ? "exactly" : "closest to"} step
-            {theme.closest.brand.step}; the primary button is step 600,
-            <code class="text-headline">{theme.tokens["--zabi-brand-600"]}</code>, in light and
-            step 400, <code class="text-headline">{theme.tokens["--zabi-brand-400"]}</code>, in
-            dark.
-        {:else}
-            The theme as it ships. Nothing is overridden.
-        {/if}
-    </p>
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+    <div
+        class="focus-ring mt-6 h-64 overflow-y-auto rounded-container"
+        tabindex={brand.accent === "default" ? undefined : 0}
+        role="region"
+        aria-label="Settings of this look"
+        data-testid="look-settings"
+    >
+        <CodeBlock class="[&_pre]:whitespace-pre-wrap [&_pre]:wrap-anywhere" code={settingsCode(brand.accent)} language="js" copyLabel="Copy the settings of this look" />
+    </div>
 </div>

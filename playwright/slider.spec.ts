@@ -87,7 +87,7 @@ test.describe("Slider — rendering, keyboard and pointer", () => {
     }) => {
         const input = volume(page);
         const width = (await input.boundingBox())!.width;
-        const fill = await token(page, "--color-action-primary");
+        const fill = await token(page, "--color-brand-solid");
         const rest = await token(page, "--color-control-track");
         expect(near(fill, rest), "The two tokens must differ, or this proves nothing").toBe(false);
 
@@ -113,7 +113,7 @@ test.describe("Slider — rendering, keyboard and pointer", () => {
         const input = volume(page);
         await input.evaluate((el) => el.closest("div")!.setAttribute("dir", "rtl"));
         const width = (await input.boundingBox())!.width;
-        const fill = await token(page, "--color-action-primary");
+        const fill = await token(page, "--color-brand-solid");
         const rest = await token(page, "--color-control-track");
 
         expect(near(await pixel(page, input, width * 0.9), fill)).toBe(true);
@@ -122,6 +122,13 @@ test.describe("Slider — rendering, keyboard and pointer", () => {
         await input.focus();
         await page.keyboard.press("ArrowLeft");
         await expect(page.getByTestId("slider-demo-volume-value")).toHaveText("41");
+        await page.keyboard.press("ArrowRight");
+        await page.keyboard.press("ArrowRight");
+        await expect(page.getByTestId("slider-demo-volume-value")).toHaveText("39");
+        // Past the end nothing more happens.
+        await page.keyboard.press("End");
+        await page.keyboard.press("ArrowLeft");
+        await expect(page.getByTestId("slider-demo-volume-value")).toHaveText("100");
     });
 
     test("keyboard: the native keys move by the step, and the shown value and valuetext follow", async ({
@@ -182,8 +189,10 @@ test.describe("Slider — rendering, keyboard and pointer", () => {
         await page.mouse.move(0, 0);
         expect(await ringNear(), "A mouse click does not draw the focus ring").toBe(false);
 
-        await input.blur();
-        await input.focus();
+        // Reached with Tab: focus given by script after a click is no keyboard focus to Firefox.
+        await page.keyboard.press("Shift+Tab");
+        await page.keyboard.press("Tab");
+        await expect(input).toBeFocused();
         await page.keyboard.press("ArrowRight");
         await page.keyboard.press("ArrowLeft");
         await expect(input).toHaveValue("40");
@@ -259,7 +268,7 @@ test.describe("Slider — dark theme", () => {
         await page.evaluate(() => document.documentElement.classList.add("dark"));
         const input = volume(page);
         const width = (await input.boundingBox())!.width;
-        const fill = await token(page, "--color-action-primary");
+        const fill = await token(page, "--color-brand-solid");
         const rest = await token(page, "--color-control-track");
         expect(near(await pixel(page, input, width * 0.2), fill)).toBe(true);
         expect(near(await pixel(page, input, width * 0.8), rest)).toBe(true);

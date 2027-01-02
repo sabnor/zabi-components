@@ -1,0 +1,233 @@
+{
+    "Button": [
+        "playwright/button-flush.spec.ts"
+    ],
+    "IconButton": [
+        "tests/icon-button.test.ts"
+    ],
+    "CodeField": [
+        "tests/code-field.test.ts"
+    ],
+    "NumberField": [
+        "playwright/number-field.spec.ts",
+        "tests/number-field-edge-values.test.ts",
+        "tests/number-field-forms-and-messages.test.ts",
+        "tests/number-field-options.test.ts",
+        "tests/number-field.test.ts"
+    ],
+    "Card": [
+        "playwright/card.spec.ts",
+        "tests/card-button.test.ts",
+        "tests/card-controls.test.ts",
+        "tests/card-link.test.ts"
+    ],
+    "ColorPicker": [
+        "playwright/color-picker.spec.ts",
+        "tests/color-picker-commit.test.ts",
+        "tests/color-picker.test.ts"
+    ],
+    "List": [
+        "playwright/list-item-unavailable.spec.ts"
+    ],
+    "Chip": [
+        "tests/chip-submit.test.ts",
+        "tests/chip.test.ts"
+    ],
+    "Checkbox": [
+        "playwright/form-controls.spec.ts"
+    ],
+    "Radio": [
+        "tests/radio-chosen-ring.test.ts"
+    ],
+    "Select": [
+        "playwright/select-form.spec.ts",
+        "playwright/select-hydration.spec.ts",
+        "playwright/touch-menus.spec.ts",
+        "tests/select-combobox.test.ts"
+    ],
+    "PickerField": [
+        "tests/picker-field.test.ts"
+    ],
+    "Slider": [
+        "playwright/slider.spec.ts"
+    ],
+    "Rating": [
+        "playwright/rating.spec.ts",
+        "tests/rating.test.ts"
+    ],
+    "Tooltip": [
+        "playwright/qf-overlays.spec.ts"
+    ],
+    "Table": [
+        "playwright/table-selection.spec.ts",
+        "tests/table-selection-bar.test.ts",
+        "tests/table-selection.test.ts"
+    ],
+    "Toggle": [
+        "tests/widgets.test.ts"
+    ],
+    "FloatingActionButton": [
+        "playwright/floating-action-button.spec.ts",
+        "tests/floating-action-button.test.ts"
+    ],
+    "DateField": [
+        "playwright/date-time-field.spec.ts",
+        "tests/temporal-locale.test.ts"
+    ],
+    "TimeField": [
+        "playwright/date-time-field.spec.ts",
+        "tests/temporal-locale.test.ts"
+    ],
+    "MonthField": [
+        "playwright/month-field.spec.ts",
+        "tests/month-field.test.ts"
+    ],
+    "Dropdown": [
+        "playwright/dropdown-clipping.spec.ts",
+        "playwright/dropdown-viewport.spec.ts",
+        "playwright/dropdown.spec.ts",
+        "tests/dropdown-keyboard.test.ts",
+        "tests/dropdown-onclose.test.ts",
+        "tests/dropdown-presentation.test.ts"
+    ],
+    "Form": [
+        "playwright/form-docs.spec.ts"
+    ],
+    "MediaGrid": [
+        "playwright/media-grid.spec.ts",
+        "tests/media-grid.test.ts"
+    ],
+    "Modal": [
+        "playwright/chaos.spec.ts",
+        "playwright/modal-long-content.spec.ts",
+        "playwright/modal-presentation.spec.ts",
+        "playwright/modal-scroll-keyboard.spec.ts",
+        "tests/modal-presentation.test.ts"
+    ],
+    "SlideUp": [
+        "tests/slide-up-portal.test.ts",
+        "tests/slide-up-swipe.test.ts"
+    ],
+    "Tabs": [
+        "playwright/tabs-overflow.spec.ts",
+        "tests/tabs-overflow.test.ts",
+        "tests/widgets.test.ts"
+    ],
+    "NavigationMenu": [
+        "playwright/chaos.spec.ts",
+        "playwright/navigation-menu.spec.ts"
+    ],
+    "Toaster": [
+        "playwright/qf-overlays.spec.ts"
+    ],
+    "RadioGroup": [
+        "playwright/radio-group-unavailable.spec.ts",
+        "tests/radio-group-unavailable.test.ts"
+    ],
+    "CheckboxGroup": [
+        "playwright/checkbox-group.spec.ts",
+        "tests/checkbox-group.test.ts"
+    ],
+    "ChipGroup": [
+        "playwright/chip-group-clearable.spec.ts",
+        "playwright/chip-group.spec.ts",
+        "tests/chip-group-clearable.test.ts",
+        "tests/chip-group.test.ts"
+    ],
+    "SegmentedControl": [
+        "playwright/segmented-control.spec.ts",
+        "tests/segmented-control.test.ts"
+    ],
+    "Combobox": [
+        "tests/combobox.test.ts"
+    ],
+    "MultiSelect": [
+        "playwright/multi-select-chip-row.spec.ts",
+        "playwright/multi-select.spec.ts",
+        "tests/multi-select.test.ts"
+    ],
+    "SortableList": [
+        "playwright/sortable-list-answer.spec.ts",
+        "playwright/sortable-list-double-press.spec.ts",
+        "playwright/sortable-list-hold.spec.ts",
+        "playwright/sortable-list.spec.ts",
+        "tests/sortable-list-answer.test.ts",
+        "tests/sortable-list.test.ts"
+    ],
+    "Collapsible": [
+        "playwright/collapsible.spec.ts",
+        "tests/collapsible.test.ts"
+    ],
+    "CommandPalette": [
+        "playwright/command-palette.spec.ts",
+        "tests/command-palette.test.ts"
+    ],
+    "ConfirmDialog": [
+        "playwright/confirm-dialog-double-press.spec.ts",
+        "playwright/confirm-dialog.spec.ts",
+        "tests/confirm-dialog.test.ts"
+    ],
+    "Drawer": [
+        "playwright/drawer.spec.ts",
+        "tests/drawer.test.ts"
+    ],
+    "UnsavedChangesBar": [
+        "playwright/unsaved-changes-bar.spec.ts",
+        "tests/unsaved-changes-bar.test.ts"
+    ],
+    "AppBar": [
+        "playwright/app-bar-title.spec.ts",
+        "tests/app-bar.test.ts"
+    ],
+    "BottomTabBar": [
+        "tests/bottom-tab-bar.test.ts"
+    ],
+    "BottomSheet": [
+        "playwright/bottom-sheet.spec.ts",
+        "tests/bottom-sheet.test.ts"
+    ],
+    "StickyActionBar": [
+        "tests/sticky-action-bar.test.ts"
+    ],
+    "DateRangeField": [
+        "playwright/date-range-field.spec.ts"
+    ],
+    "Calendar": [
+        "playwright/calendar.spec.ts",
+        "tests/calendar.test.ts"
+    ],
+    "PhotoGrid": [
+        "tests/photo-grid.test.ts"
+    ],
+    "PhotoViewer": [
+        "playwright/photo-viewer-menu.spec.ts",
+        "playwright/photo-viewer.spec.ts",
+        "tests/photo-viewer.test.ts"
+    ],
+    "Stepper": [
+        "playwright/stepper-vertical-links.spec.ts",
+        "playwright/stepper.spec.ts",
+        "tests/stepper-vertical-links.test.ts",
+        "tests/stepper.test.ts"
+    ],
+    "Pagination": [
+        "playwright/pagination.spec.ts",
+        "tests/pagination.test.ts"
+    ],
+    "Breadcrumbs": [
+        "playwright/breadcrumbs.spec.ts",
+        "tests/breadcrumbs.test.ts"
+    ],
+    "TopNavbar": [
+        "playwright/top-navbar.spec.ts",
+        "tests/top-navbar-menu.test.ts",
+        "tests/top-navbar-sheet.test.ts"
+    ],
+    "SidebarShell": [
+        "tests/sidebar-shell.test.ts"
+    ],
+    "AppShell": [
+        "playwright/app-shell.spec.ts",
+        "tests/app-shell.test.ts"
+    ]
+}

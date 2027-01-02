@@ -161,7 +161,7 @@ export const EmptyState: Story = {
         emptyStateTitle: 'Create your first option',
         emptyStateDescription: 'Add an option to start organizing and selecting values.',
         emptyStateActionLabel: 'Add Option',
-        onEmptyStateAction: () => {
+        onemptystateaction: () => {
             console.log('Empty state primary action clicked');
         },
         options: []

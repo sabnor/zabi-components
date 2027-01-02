@@ -5,6 +5,14 @@ export interface StepperStep {
     label: string;
     /** A short line under the label in the full layout, and under the current step's name in the compact one. */
     description?: string;
+    /**
+     * Makes the step a link to this address while it is completed or current:
+     * for a flow whose steps are pages. An upcoming step is plain text
+     * whatever it has. The link only goes there: it does not change `current`
+     * or call `onstepchange`, since the page it leads to says where it is. On
+     * the current step the link has `aria-current="step"`.
+     */
+    href?: string;
 }
 
 /** A step as the `steps` prop takes it. */
@@ -14,6 +22,8 @@ export type StepperItem = string | StepperStep;
 export type StepperStepState = "completed" | "current" | "upcoming";
 
 export type StepperLayout = "auto" | "full" | "compact";
+
+export type StepperOrientation = "horizontal" | "vertical";
 
 /**
  * Every built-in string. Pass a partial object to `strings` to translate.

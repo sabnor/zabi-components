@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { gotoHydrated } from "./helpers/hydration";
 
 /**
- * Controls inside a brand block (`bg-action-primary on-brand`) and an accent
+ * Controls inside a brand block (`bg-brand-solid on-brand`) and an accent
  * block (`bg-accent on-accent`).
  *
  * The page's text roles are chosen for the page and for cards. On a brand

@@ -52,10 +52,20 @@ export interface CreateThemeBaseOptions {
      * black. Dark values are written under the dark selectors, as with `pin`.
      * Omitted: the output is exactly what it is without the option.
      *
-     * The contrast check does not evaluate these translucent roles, with or
-     * without the option.
+     * The contrast check holds the label of a secondary button to 4.5:1 on its
+     * fill, with or without the option. It does not check that these faint
+     * fills can be seen.
      */
     neutralChroma?: number;
+    /**
+     * What the primary buttons are. `'brand'` (the default): the brand colour,
+     * in light and dark, and the solid brand fill (`--color-brand-solid`: a
+     * ticked box, a selected date, a brand Badge) is the same colour.
+     * `'neutral'`: the library's own near-black and near-white buttons, and the
+     * brand marks what is chosen, links and focus. `'neutral'` cannot be
+     * combined with `pin` for the brand or with `darkPrimary: 'mirror'`.
+     */
+    primary?: 'brand' | 'neutral';
     /**
      * What the dark primary and danger fills are. `'brand'` (the default) is
      * what the library does: the same steps as light (600, 700, 800) with a
@@ -85,6 +95,10 @@ export interface CreateThemeBaseOptions {
      * check uses each mode's own values. A token the library defines no dark
      * value for (or one you invented) cannot be put back in dark: it stays what
      * `light` says there unless you also set it in `dark`.
+     *
+     * With `pin`, a role set in one mode only is yours in that mode and still
+     * pinned in the other (where that mode takes the pin). A role in `both`,
+     * or a flat key, is yours in both.
      *
      * @example
      * overrides: { light: { "--color-surface-raised": "#f8faff" } }
@@ -227,15 +241,15 @@ export interface ClosestStep {
 
 export interface CreateThemeResult {
     /**
-     * The stylesheet: a header comment and one `:root { … }` rule. With `pin`,
-     * `neutralChroma`, `darkPrimary: 'mirror'` or `light` / `dark` overrides, two more rules follow, with the dark values of those roles:
+     * The stylesheet: a header comment and one `:root { … }` rule. Unless `primary` is `'neutral'` and
+     * nothing else differs between the modes, two more rules follow, with the dark values of the roles that do:
      * `.dark, [data-theme="dark"] { … }` and the same declarations for
      * `[data-theme="auto"]` inside `@media (prefers-color-scheme: dark)`.
      */
     css: string;
     /** Every declaration of the `:root` rule, name to value, in output order. */
     tokens: Record<string, string>;
-    /** Only with `pin`, `neutralChroma`, `darkPrimary: 'mirror'` or `light` / `dark` overrides: every declaration of the dark rules. */
+    /** Every declaration of the dark rules, when there are any (always with brand buttons, `primary: 'brand'`). */
     darkTokens?: Record<string, string>;
     /**
      * The label colour as `#rrggbb` (lowercase) that the page computes in each

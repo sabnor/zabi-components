@@ -86,7 +86,7 @@ describe("Dropdown presentation", () => {
         expect(options[2].getAttribute("aria-selected")).toBe("true");
     });
 
-    it("sheet without sheetTitle is named by ariaLabel, and starts on the first item of a menu", async () => {
+    it("sheet without sheetTitle is named by aria-label, and starts on the first item of a menu", async () => {
         device(false);
         const user = userEvent.setup();
         render(DropdownOptionsHarness, { presentation: "sheet" });

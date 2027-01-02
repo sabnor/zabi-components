@@ -1,0 +1,25 @@
+{
+  "about": "Read by compat/generate-pages.js. Every exported component is drawn by the docs examples of a page of the compatibility app, except the ones named here. `extra`: no live example of the docs site draws it, so the app has a page written by hand. `none`: no page draws it. `notExported`: a name a docs example imports from inside src/components that the package does not export; `copy` takes the helper's file into the app, `write` is what an app writes in place of the import.",
+  "extra": {
+    "MapView": { "route": "/extra/MapView", "reason": "The docs site has no live example and no example in the catalogue. The page uses a style without tiles, so it asks the network for nothing." }
+  },
+  "none": {},
+  "notExported": {
+    "util/fixed-sidebar-flyout.ts fixedSidebarFlyout": {
+      "copy": true,
+      "reason": "The action that places SidebarPanel beside the sidebar in the SidebarNavigation and SidebarPanel examples. The package does not export it."
+    },
+    "util/photo.ts photoKey": {
+      "copy": true,
+      "reason": "The PhotoGrid and PhotoViewer examples work out a photo's key with it (`photo.id ?? photo.src`). The package exports the type PhotoKey and not the function."
+    },
+    "util/date-range.ts rangeLength": {
+      "copy": true,
+      "reason": "The DateRangeField example counts the days of the range with it. The package does not export it."
+    },
+    "atoms/ListItem.svelte ListItemData": {
+      "write": "import type { ComponentProps } from \"svelte\";\n    import type { ListItem as ListItemComponent } from \"zabi-components\";\n    type ListItemData = ComponentProps<typeof ListItemComponent>[\"item\"]",
+      "reason": "The type of a row of List and ListItem. The docs name it and the package does not export it, so an app takes it from the component's props."
+    }
+  }
+}

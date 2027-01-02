@@ -128,6 +128,37 @@
         </BottomSheet>
         <p class="text-sm text-description">{outcome}</p>
     </div>
+{:else if exampleIndex === 3}
+    <!-- `transform-gpu`: a box with a transform is what its fixed descendants
+    are placed in, so the tab bar is fixed to this frame and not to the page. -->
+    <div
+        class="relative mx-auto h-96 transform-gpu overflow-hidden rounded-container border border-border sm:w-96"
+        data-testid="sticky-action-bar-demo-tabs"
+    >
+        <form class="h-full overflow-y-auto" onsubmit={save}>
+            <div class="space-y-4 p-4">
+                {@render fields("sticky-tabs-demo")}
+            </div>
+            <StickyActionBar aboveTabBar data-testid="sticky-action-bar-demo-above-tabs">
+                <Button type="submit" size="lg" fullWidth>Save visit</Button>
+            </StickyActionBar>
+            <div class="h-16"></div>
+        </form>
+        <BottomTabBar items={tabs} active="/quiz" label="Example tabs" onclick={stayHere} />
+    </div>
+{:else if exampleIndex === 4}
+    <form
+        class="mx-auto h-80 w-full overflow-y-auto rounded-container border border-border sm:w-96"
+        onsubmit={save}
+    >
+        <div class="space-y-4 p-4">
+            {@render fields("sticky-short-demo")}
+        </div>
+        <StickyActionBar label="Visit" shortScreen={{ maxHeight: "32rem" }} data-testid="sticky-action-bar-demo-short">
+            <Button variant="ghost" size="lg" onclick={() => (outcome = "Draft kept.")}>Save draft</Button>
+            <Button type="submit" size="lg">Save visit</Button>
+        </StickyActionBar>
+    </form>
 {:else if fullScreen}
     <!-- Over the whole page, so the shell is as tall as the screen and the
     keyboard of a phone comes up over it. -->

@@ -1,6 +1,7 @@
 /** Types and pure helpers for `SortableList`. Kept out of the component so they can be tested without a DOM. */
 
 import type { Snippet } from "svelte";
+import type { SizeVariant } from "../types/variants.js";
 
 /** Payload of `onreorder`: which item moved, and between which zero-based indexes. */
 export interface SortableListReorderDetail<T> {
@@ -26,6 +27,22 @@ export interface SortableListRow {
     dragging: boolean;
     /** True when the list or this item is disabled. */
     disabled: boolean;
+    /** True while this row's move waits for the promise `onreorder` returned. */
+    busy: boolean;
+    /**
+     * True on every row while any move waits for its answer or the list is
+     * `unavailable`, when `moveTo` does nothing. Give it to a button of your own as `unavailable`, which
+     * keeps focus where `disabled` drops it.
+     */
+    held: boolean;
+    /**
+     * Moves this item to a zero-based index, for a button of your own such as
+     * "Move to first". The same as any other move: animated, announced, with
+     * focus kept in the row and `onreorder` called. An index outside the list
+     * is clamped. Does nothing when the item is already there, when `disabled`
+     * is true, or while the row is `held`.
+     */
+    moveTo: (index: number) => void;
     /** The drag handle. Render it yourself when `controls="manual"`. */
     handle: Snippet;
     /** The move up / move down buttons. Render them yourself when `controls="manual"`. */
@@ -40,8 +57,10 @@ export interface SortableListStrings {
     handleDescription: string;
     moveUp: (label: string) => string;
     moveDown: (label: string) => string;
-    /** Announced after every move. */
+    /** Announced after every move, once `onreorder` has accepted it. */
     moved: (detail: SortableListAnnouncement) => string;
+    /** Announced when `onreorder` refuses a move. `position` is where the item is after that. */
+    refused: (detail: SortableListAnnouncement) => string;
     /** Announced when Escape (or a cancelled pointer) abandons a drag. */
     cancelled: (detail: SortableListAnnouncement) => string;
     /** Announced when Arrow Up or Home is pressed on the first item. */
@@ -60,11 +79,31 @@ export const SORTABLE_LIST_STRINGS: SortableListStrings = {
     moveDown: (label) => `Move ${label} down`,
     moved: ({ label, position, total }) =>
         `${label}, moved to position ${position} of ${total}`,
+    refused: ({ label, position, total }) =>
+        `${label}, move not saved, now at position ${position} of ${total}`,
     cancelled: ({ label, position, total }) =>
         `${label}, move cancelled, still at position ${position} of ${total}`,
     atStart: ({ label }) => `${label}, already first`,
     atEnd: ({ label }) => `${label}, already last`,
 };
+
+/** The classes of one size of the handle and the move buttons. */
+export interface SortableControlSize {
+    box: string;
+    /** Puts the 32px first line of a row's content on the centre of its controls. */
+    content: string;
+    icon: number;
+}
+
+/**
+ * The shared control scale: 32 / 40 / 48px, and 44px on a coarse pointer
+ * where it is less. `scripts/check-control-geometry.js` reads it here.
+ */
+export function sortableControlSize(size: SizeVariant): SortableControlSize {
+    if (size === "sm") return { box: "size-8 pointer-coarse:min-h-11 pointer-coarse:min-w-11", content: "pointer-coarse:mt-1.5", icon: 16 };
+    if (size === "lg") return { box: "size-12", content: "mt-2", icon: 20 };
+    return { box: "size-10 pointer-coarse:min-h-11 pointer-coarse:min-w-11", content: "mt-1 pointer-coarse:mt-1.5", icon: 16 };
+}
 
 /** A copy of `items` with the entry at `from` moved to `to`. Out-of-range indexes are clamped. */
 export function moveItem<T>(items: readonly T[], from: number, to: number): T[] {
@@ -110,4 +149,27 @@ export function dropIndex(
         else break;
     }
     return to;
+}
+
+/**
+ * Takes one refused move back in a list that may have changed since. `previous`
+ * and `moved` are the keys before and after the move, `current` those of the
+ * list now. Gives the keys in their new order, with the item after the
+ * neighbour it had, and what was added or removed meanwhile left as it is.
+ * `undefined` when there is nothing to take back: the item is gone, or the
+ * rest is no longer in the order the move gave it, which the app then set.
+ */
+export function undoMove<K>(current: readonly K[], previous: readonly K[], moved: readonly K[], key: K): K[] | undefined {
+    const now = new Set(current);
+    const then = new Set(moved);
+    const kept = current.filter((entry) => then.has(entry));
+    const expected = moved.filter((entry) => now.has(entry));
+    if (!now.has(key) || kept.length !== expected.length || kept.some((entry, index) => entry !== expected[index])) return undefined;
+    const rest = current.filter((entry) => entry !== key);
+    const place = previous.indexOf(key);
+    const before = previous.slice(0, place).filter((entry) => now.has(entry)).at(-1);
+    const after = previous.slice(place + 1).find((entry) => now.has(entry));
+    const index = before !== undefined ? rest.indexOf(before) + 1 : after !== undefined ? rest.indexOf(after) : 0;
+    rest.splice(index, 0, key);
+    return rest;
 }

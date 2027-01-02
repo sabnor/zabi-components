@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+import { hasScrollTimelines } from "./helpers/browser";
 import { gotoHydrated, holdScripts } from "./helpers/hydration";
 
 /**
@@ -60,10 +61,12 @@ test.describe("with motion", () => {
             const card = page.getByTestId(`reveal-${effect}`);
             expect(await opacity(card), effect).toBe("0");
         }
-        // The rise starts lower down, the scale smaller; the fade only transparent.
-        expect(await transform(page.getByTestId("reveal-rise"))).toMatch(/^matrix\(1, 0, 0, 1, 0, 24\)$/);
+        // The rise starts lower down, the scale smaller; the fade only transparent. Without scroll-driven
+        // animations a waiting card is only transparent, and moves as it arrives.
+        const scrubbed = await hasScrollTimelines(page);
+        expect(await transform(page.getByTestId("reveal-rise"))).toMatch(scrubbed ? /^matrix\(1, 0, 0, 1, 0, 24\)$/ : /^none$/);
         expect(await transform(page.getByTestId("reveal-fade"))).toBe("none");
-        expect(await transform(page.getByTestId("reveal-scale"))).toMatch(/^matrix\(0\.94, 0, 0, 0\.94, 0, 0\)$/);
+        expect(await transform(page.getByTestId("reveal-scale"))).toMatch(scrubbed ? /^matrix\(0\.94, 0, 0, 0\.94, 0, 0\)$/ : /^none$/);
 
         await center(page.getByTestId("reveal-rise"));
         for (const effect of ["rise", "fade", "scale"]) {
@@ -74,6 +77,7 @@ test.describe("with motion", () => {
     test("the stagger pushes each card further down the scroll, from sm up", async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 800 });
         await gotoHydrated(page, LAB);
+        test.skip(!(await hasScrollTimelines(page)), "The range is of a scroll-driven animation.");
         const start = (id: string) =>
             page.getByTestId(id).evaluate((element) => getComputedStyle(element).animationRangeStart);
         expect(await start("reveal-rise")).toMatch(/^entry (0px|min\(50%, 0px\))$/);
@@ -292,9 +296,10 @@ test.describe("the catalog's cards", () => {
         await expect(page.locator("main [data-zabi-reveal]")).toHaveCount(0);
         const shown = page.locator("main ul a");
         expect(await shown.count()).toBeGreaterThan(0);
-        expect(
-            await shown.evaluateAll((links) => links.filter((link) => getComputedStyle(link).opacity !== "1").length),
-        ).toBe(0);
+        // A card that was waiting (no scroll-driven animations) fades in with its own 150ms transition.
+        await expect
+            .poll(() => shown.evaluateAll((links) => links.filter((link) => getComputedStyle(link).opacity !== "1").length))
+            .toBe(0);
         // Cleared, the full list comes back without reveals to replay.
         await page.getByLabel("Filter this list").fill("");
         await expect(page.locator("main [data-zabi-reveal]")).toHaveCount(0);

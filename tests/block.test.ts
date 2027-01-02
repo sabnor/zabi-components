@@ -36,7 +36,7 @@ describe("Block", () => {
 
     it.each([
         ["tint", ["bg-card-tint"]],
-        ["brand", ["bg-action-primary", "on-brand"]],
+        ["brand", ["bg-brand-solid", "on-brand"]],
         ["accent", ["bg-accent", "on-accent"]],
     ] as const)("tone %s", (tone, wanted) => {
         render(ToneHarness, { scenario: "block", tone });

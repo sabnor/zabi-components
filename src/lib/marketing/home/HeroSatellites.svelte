@@ -86,7 +86,7 @@
         gap: 0.75rem;
         padding: 0.625rem 0.875rem;
         border: 1px solid var(--color-border);
-        border-radius: 1rem;
+        border-radius: var(--radius-container);
         background-color: var(--color-card);
         box-shadow: var(--shadow-lg);
     }

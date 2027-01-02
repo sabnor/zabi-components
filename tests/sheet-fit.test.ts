@@ -56,7 +56,7 @@ describe("BottomSheet fit", () => {
     const content = createRawSnippet(() => ({ render: () => `<p>Short</p>` }));
 
     it("is auto-high, capped at half, with one resting height and no expand button", async () => {
-        render(BottomSheet, { props: { isOpen: true, title: "Pick", fit: true, children: content } });
+        render(BottomSheet, { props: { open: true, title: "Pick", fit: true, children: content } });
         const panel = document.querySelector<HTMLElement>('[role="dialog"]')!;
         expect(panel.style.height).toBe("auto");
         expect(panel.style.maxHeight).toContain("50%");
@@ -65,7 +65,7 @@ describe("BottomSheet fit", () => {
     });
 
     it("grows to the full height with fitMax full, and still has one resting height", () => {
-        render(BottomSheet, { props: { isOpen: true, title: "Pick", fit: true, fitMax: "full", children: content } });
+        render(BottomSheet, { props: { open: true, title: "Pick", fit: true, fitMax: "full", children: content } });
         const panel = document.querySelector<HTMLElement>('[role="dialog"]')!;
         expect(panel.style.height).toBe("auto");
         expect(panel.style.maxHeight).toContain("100%");
@@ -74,7 +74,7 @@ describe("BottomSheet fit", () => {
     });
 
     it("is half the screen without fit, as before", () => {
-        render(BottomSheet, { props: { isOpen: true, title: "Pick", children: content } });
+        render(BottomSheet, { props: { open: true, title: "Pick", children: content } });
         const panel = document.querySelector<HTMLElement>('[role="dialog"]')!;
         expect(panel.style.height).not.toBe("auto");
         expect(panel.style.maxHeight).toBe("");

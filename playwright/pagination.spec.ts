@@ -25,7 +25,8 @@ const previousOf = (host: Locator) => host.locator("[data-pagination-previous]")
 const nextOf = (host: Locator) => host.locator("[data-pagination-next]");
 const pageOf = (host: Locator, n: number) => host.locator(`[data-page="${n}"]`);
 const currentOf = (host: Locator) => host.locator('[aria-current="page"]');
-const controlsOf = (host: Locator) => host.locator("button, a[href], a[aria-disabled]");
+/** The ones on screen: a narrow touch screen leaves the siblings out. */
+const controlsOf = (host: Locator) => host.locator("button, a[href], a[aria-disabled]").filter({ visible: true });
 
 async function gotoHydrated(page: Page) {
     await page.goto("/components/Pagination", { waitUntil: "domcontentloaded" });
@@ -113,9 +114,50 @@ test.describe("Pagination on a phone, touch", () => {
     });
 
     test("a tap goes to the page", async ({ page }) => {
-        await pageOf(basic(page), 3).tap();
-        await expect(basicValue(page)).toHaveText("3");
-        await expect(pageOf(basic(page), 3)).toHaveAttribute("aria-current", "page");
+        // 320px is less than the phone row needs here: the first, the current and the last page show, on one line.
+        const last = basic(page).locator("[data-page]").last();
+        await expect(last).toBeVisible();
+        const number = (await last.getAttribute("data-page"))!;
+        await last.tap();
+        await expect(basicValue(page)).toHaveText(number);
+        await expect(last).toHaveAttribute("aria-current", "page");
+        await basic(page).getByRole("button", { name: /previous/i }).tap();
+        await expect(basicValue(page)).toHaveText(String(Number(number) - 1));
+        const rows = new Set((await boxes(controlsOf(basic(page)))).map((box) => Math.round(box.y)));
+        expect(rows.size).toBe(1);
+    });
+});
+
+test.describe("Pagination on a phone of 390px, touch", () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+    test("every row is one line, whatever its siblings, with the gaps the shorter row needs", async ({ page }) => {
+        await gotoHydrated(page);
+        for (const host of [basic(page), links(page), translated(page), ...(await large(page).locator("nav").all())]) {
+            const rows = new Set((await boxes(controlsOf(host))).map((box) => Math.round(box.y)));
+            expect(rows.size).toBe(1);
+            await expect(currentOf(host)).toBeVisible();
+            await expect(previousOf(host)).toBeVisible();
+            await expect(nextOf(host)).toBeVisible();
+        }
+        // Page 4 of 12: 1 … 4 … 12, where the full row is 1 2 3 4 5 … 12.
+        await expect(translated(page).locator("[data-pagination-gap]").filter({ visible: true })).toHaveCount(2);
+        await expect(pageOf(translated(page), 3)).toBeHidden();
+    });
+
+    test("focus on a page that the shorter row then leaves out goes to the current page", async ({ page }) => {
+        await gotoHydrated(page);
+        // Buttons: page 4 has focus, and the page becomes 5 by a press that does not move focus.
+        await pageOf(translated(page), 4).focus();
+        await nextOf(translated(page)).evaluate((next: HTMLElement) => next.click());
+        await expect(pageOf(translated(page), 4)).toBeHidden();
+        await expect(pageOf(translated(page), 5)).toBeFocused();
+
+        // Links: page 2 of 1 2 3 … 12 has focus, and the app goes to page 7.
+        await pageOf(links(page), 2).focus();
+        await page.evaluate(() => (window.location.hash = "#page-7"));
+        await expect(pageOf(links(page), 2)).toBeHidden();
+        await expect(pageOf(links(page), 7)).toBeFocused();
     });
 });
 
@@ -629,6 +671,24 @@ test.describe("Pagination with href keeps focus after a SvelteKit navigation, wi
         await pageOf(navControl(page), 5).focus();
         await page.keyboard.press("Enter");
         await expect(page.getByTestId("nav-data-page")).toHaveText("5");
+        await expect(navControl(page).locator(":focus")).toHaveCount(0);
+    });
+
+    test("Back after the navigation: focus is not pulled back to the pressed link, which is no longer current", async ({
+        page,
+    }) => {
+        await gotoNavLab(page, "unbound");
+        const pressed = pageOf(navControl(page), 5);
+        await pressed.focus();
+        await page.keyboard.press("Enter");
+        await expect(page.getByTestId("nav-data-page")).toHaveText("5");
+        await expect(pressed).toBeFocused();
+        // The browser's own Back: no key and no pointer reaches the page.
+        await page.goBack();
+        await expect(page.getByTestId("nav-data-page")).toHaveText("3");
+        await expect(currentOf(navControl(page))).toHaveAttribute("data-page", "3");
+        // Past anything the component could still do about it.
+        await page.waitForTimeout(300);
         await expect(navControl(page).locator(":focus")).toHaveCount(0);
     });
 });

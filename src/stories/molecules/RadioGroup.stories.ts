@@ -52,6 +52,25 @@ export const DescriptionAndCentredRows: Story = {
     }
 };
 
+export const UnavailableOption: Story = {
+    args: {
+        legend: 'Delivery',
+        options: [
+            { value: 'post', label: 'By post' },
+            { value: 'courier', label: 'Courier', unavailable: true, description: 'Not on a Sunday' },
+            { value: 'collect', label: 'Collect it yourself' }
+        ],
+        defaultValue: 'post'
+    },
+    parameters: {
+        docs: {
+            description: {
+                story: 'The arrow keys stop on an unavailable option without choosing it, so its description can say why. A press or Space on it does nothing.'
+            }
+        }
+    }
+};
+
 const radii: Record<string, string> = {
     none: '0',
     sm: '0.25rem',

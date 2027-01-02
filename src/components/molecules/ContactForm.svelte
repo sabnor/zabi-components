@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { warnRemovedProps } from "../util/removed-props.js";
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
     import Form from "./Form.svelte";
@@ -23,8 +24,6 @@
      */
     interface Props {
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
         /** Every label, placeholder, error and the heading, for another language. */
         strings?: Partial<ContactFormStrings>;
         onsubmit?: (event: SubmitEvent) => void;
@@ -32,18 +31,19 @@
 
     let {
         class: classAttr = "",
-        className: legacyClass = "",
         strings,
         onsubmit,
+        ...unknownProps
     }: Props = $props();
+
+    // Nothing unknown is spread here; a name 10.0 removed is only reported, in a dev build.
+    warnRemovedProps("ContactForm", () => unknownProps);
 
     /** The app-wide words for this component, from a `ZabiStringsProvider` above it, if there is one. */
     const provided = zabiStringsFor("contactForm");
     const text = $derived(mergeStrings(DEFAULT_CONTACT_FORM_STRINGS, provided(), strings));
 
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(cn(`${classAttr} ${legacyClass}`));
+    const className = $derived(cn(classAttr));
 
     let formData = $state<ContactFormData>({
         name: "",
@@ -103,7 +103,7 @@
     <Card size="md" fullWidth={true}>
         <CardHeader title={text.heading} />
         <CardContent>
-            <Form onsubmit={handleFormSubmit} className="space-y-4">
+            <Form onsubmit={handleFormSubmit} class="space-y-4">
                 {#if formErrorMessage}
                 <div
                     class="rounded-control border border-error px-4 py-3 text-sm text-error"
@@ -161,7 +161,7 @@
                     />
                 </div>
                 <div class="pt-4">
-                    <Button type="submit" variant="primary" size="md">
+                    <Button type="submit" variant="primary">
                         {text.submit}
                     </Button>
                 </div>

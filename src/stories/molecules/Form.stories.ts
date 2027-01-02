@@ -21,6 +21,6 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
     args: {
         method: 'post',
-        className: 'space-y-4'
+        class: 'space-y-4'
     }
 };

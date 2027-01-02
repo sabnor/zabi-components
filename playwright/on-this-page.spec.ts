@@ -251,12 +251,12 @@ test.describe("on this page: the mark is not colour alone, and has contrast", ()
 
     for (const viewport of VIEWPORTS) {
         for (const mode of ["light", "dark"] as const) {
-            for (const brand of ["default", "amber"] as const) {
+            for (const brand of ["default", "ledger"] as const) {
                 test(`${viewport.name}, ${mode}, ${brand}`, async ({ page }) => {
                     await page.setViewportSize({ width: viewport.width, height: viewport.height });
                     await page.addInitScript((theme) => localStorage.setItem("theme", theme), mode);
                     test.setTimeout(150_000);
-                    await page.goto(brand === "amber" ? "/theming?brand=amber" : "/theming", {
+                    await page.goto(brand === "ledger" ? "/theming?brand=ledger" : "/theming", {
                         waitUntil: "load",
                     });
                     await expect(list(page)).toHaveAttribute("data-tracking", "", { timeout: 60_000 });
@@ -270,7 +270,7 @@ test.describe("on this page: the mark is not colour alone, and has contrast", ()
                                 ),
                             { timeout: 30_000 },
                         )
-                        .toBe(brand === "amber");
+                        .toBe(brand === "ledger");
                     await reveal(page, viewport.phone);
 
                     const measured = await measure(page);

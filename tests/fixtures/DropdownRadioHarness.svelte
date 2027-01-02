@@ -7,7 +7,7 @@
     let selected = $state("Iris");
 </script>
 
-<Dropdown bind:isOpen ariaLabel="Brand accent" menuRole="menu">
+<Dropdown bind:open={isOpen} aria-label="Brand accent" menuRole="menu">
     {#snippet trigger(props)}
         <button type="button" onclick={() => (isOpen = !isOpen)} {...props}>
             {selected}

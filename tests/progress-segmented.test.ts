@@ -44,7 +44,7 @@ describe("Progress segmented", () => {
         const empty = segments()[4];
         expect(empty.className).toContain("bg-progress-track");
         expect(empty.className).toContain("border-progress-track-border");
-        expect(empty.className).toContain("rounded-full");
+        expect(empty.className).toContain("rounded-pill");
         expect(screen.getByRole("progressbar").className).toContain("gap-1");
         cleanup();
         render(Progress, { value: 1, max: 13, segmented: true });

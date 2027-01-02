@@ -12,6 +12,7 @@ export const GITHUB_URL = "https://github.com/sabnor/zabi-components";
 export const NPM_URL = "https://www.npmjs.com/package/zabi-components";
 export const ISSUES_URL = `${GITHUB_URL}/issues`;
 export const CHANGELOG_URL = `${GITHUB_URL}/blob/main/CHANGELOG.md`;
+export const MIGRATING_URL = `${GITHUB_URL}/blob/main/docs/MIGRATING-10.md`;
 /**
  * Storybook is built into static/storybook by `npm run build:site`, so it is a
  * file on this origin rather than a route. The explicit index.html makes the
@@ -19,9 +20,19 @@ export const CHANGELOG_URL = `${GITHUB_URL}/blob/main/CHANGELOG.md`;
  */
 export const STORYBOOK_URL = "/storybook/index.html";
 
+/** The site's one line about the library: the home page headline, the footer and the sharing image. */
+export const TAGLINE = "A Svelte component library you can make your own.";
+/** A file in the repository, as a link to GitHub. */
+export const repoFile = (file: string) => `${GITHUB_URL}/blob/main/${file}`;
+/** A folder in the repository, as a link to GitHub. */
+export const repoFolder = (folder: string) => `${GITHUB_URL}/tree/main/${folder}`;
+
 export interface Layer {
     id: ComponentMetadata["category"];
     title: string;
+    /** The link to the whole layer in the catalog. */
+    allLabel: string;
+    /** What the catalog index says the layer holds. */
     summary: string;
     names: string[];
     /** The names the home page shows for the layer; the catalog index lists them all. */
@@ -47,49 +58,36 @@ export const layers: Layer[] = [
     {
         id: "atoms",
         title: "Atoms",
+        allLabel: "All atoms",
         summary:
             "Single controls and text: buttons, inputs, number fields, checkboxes, badges, tables and tooltips.",
         names: namesFor("atoms"),
         featured: featuredFor("atoms", [
             "Button",
             "Input",
+            "Select",
             "Checkbox",
             "Toggle",
-            "Select",
             "Slider",
-            "NumberField",
-            "Badge",
-            "Chip",
-            "Avatar",
             "Card",
             "Table",
             "Tooltip",
-            "Rating",
-            "Progress",
-            "Sparkline",
         ]),
     },
     {
         id: "molecules",
         title: "Molecules",
+        allLabel: "All molecules",
         summary:
             "Atoms combined into patterns: form fields, date ranges, file upload, pagination, modals, charts and toasts.",
         names: namesFor("molecules"),
         featured: featuredFor("molecules", [
+            "BottomSheet",
             "Modal",
-            "Drawer",
-            "Dropdown",
             "Tabs",
             "Combobox",
-            "MultiSelect",
             "Calendar",
-            "DateRangeField",
             "FileUpload",
-            "Pagination",
-            "Breadcrumbs",
-            "SegmentedControl",
-            "RadioGroup",
-            "AvatarGroup",
             "LineChart",
             "Toaster",
         ]),
@@ -97,10 +95,11 @@ export const layers: Layer[] = [
     {
         id: "organisms",
         title: "Organisms",
+        allLabel: "All organisms",
         summary:
             "Whole regions of an app: a top navigation bar, a sidebar with search and an account panel, and an app shell for phone layouts.",
         names: namesFor("organisms"),
-        featured: namesFor("organisms"),
+        featured: featuredFor("organisms", ["AppShell", "TopNavbar", "SidebarNavigation", "SidebarShell"]),
     },
 ];
 
@@ -119,25 +118,14 @@ export const componentCount = layers.reduce(
 );
 
 /** The release line the "new" markers refer to, as it is written on the site. */
-export const NEW_RELEASE = "9.1";
+export const NEW_RELEASE = "10.0";
 
 /**
  * Components added in the NEW_RELEASE line, in the order the site lists them.
  * A name that is not in the catalog yet is left out everywhere, so one can be
  * written here before its page exists and shows up the day it does.
  */
-const NEW_COMPONENT_NAMES = [
-    "FileUpload",
-    "NumberField",
-    "DateRangeField",
-    "MultiSelect",
-    "Pagination",
-    "Breadcrumbs",
-    "TableSortHeader",
-    "TableSelectAll",
-    "TableRowSelect",
-    "TableBulkBar",
-];
+const NEW_COMPONENT_NAMES = ["MonthField", "CheckboxGroup", "CommandPalette", "ConnectionStatus", "CopyButton", "QrCode"];
 
 export interface CatalogEntry {
     name: string;
@@ -165,47 +153,42 @@ export const newComponents: CatalogEntry[] = NEW_COMPONENT_NAMES.flatMap(
     (name) => catalogEntries.find((entry) => entry.name === name) ?? [],
 );
 
-export interface Guarantee {
+/** A heading and one line under it. */
+export interface Point {
     title: string;
     body: string;
 }
 
-export const guarantees: Guarantee[] = [
+/** What the phone section says the components do. Each is measured by a test in playwright/. */
+export const phoneDetails: Point[] = [
+    { title: "Safe areas", body: "Bars and sheets keep clear of the notch and the home indicator once your page sets viewport-fit=cover." },
+    { title: "Touch targets", body: "On a touch screen, controls take a touch across at least 44 by 44px, even when they look smaller." },
+    { title: "On-screen keyboard", body: "Sheets and dialogs stay above it while you type." },
+    { title: "Selects", body: "Select opens its list as a sheet on a small touch screen." },
+];
+
+/** What the library does not do, said where a visitor would otherwise assume it. */
+export const limits: Point[] = [
+    { title: "No data grid", body: "Table has sort buttons and row selection. Your app sorts the rows. It does not filter, resize columns or virtualize." },
+    { title: "No translations", body: "Only English is included." },
     {
-        title: "Labels and messages",
-        body: "Input, Textarea and Select connect labels, hints and errors to the control, so screen readers read them together.",
+        title: "Not tested by hand",
+        body: "The checks are automated. Nobody has gone through the components with a screen reader or on a physical phone.",
     },
-    {
-        title: "Keyboard",
-        body: "RadioGroup moves with the arrow keys, and Dropdown handles arrows, Home, End and Escape, so the keyboard work that is easy to skip is already done.",
-    },
-    {
-        title: "Focus",
-        body: "Modal keeps focus inside while open and returns it to the button that opened it, even when modals are nested.",
-    },
-    {
-        title: "Server rendering",
-        body: "Components render in SvelteKit on the server. Browser-only APIs are guarded so pages hydrate cleanly.",
-    },
-    {
-        title: "Types",
-        body: "Props are typed with TypeScript, so your editor suggests variants, sizes and callbacks as you write.",
-    },
-    {
-        title: "Dark mode",
-        body: "Every color token has a dark value. Add the dark class to the html element and the whole interface follows.",
-    },
+    { title: "Few right-to-left tests", body: "Some components are tested right to left. Most are not." },
 ];
 
 export const quickStart = [
     {
         title: "Install the package",
         language: "bash",
+        copyLabel: "Copy install command",
         code: INSTALL_COMMAND,
     },
     {
         title: "Import the theme in your global CSS",
         language: "css",
+        copyLabel: "Copy CSS imports",
         code: `@import "tailwindcss";
 @import "zabi-components/theme-only";
 @import "zabi-components/theme-dark-only";`,
@@ -213,6 +196,7 @@ export const quickStart = [
     {
         title: "Use a component",
         language: "svelte",
+        copyLabel: "Copy component example",
         code: `<script lang="ts">
   import { Button, Input } from "zabi-components";
   let name = $state("");
@@ -222,3 +206,12 @@ export const quickStart = [
 <Button onclick={() => console.log(name)}>Save</Button>`,
     },
 ];
+
+/**
+ * The theme generator with its contrast gate on, as THEMING.md gives it. The
+ * package is named because a reader of the home page may not have installed
+ * it: a bare `npx zabi-theme` would then ask the registry for a package of
+ * that name.
+ */
+export const THEME_COMMAND =
+    'npx -p zabi-components zabi-theme --brand "#C17B00" --neutral "#78716c" --strict --out src/lib/brand.generated.css';

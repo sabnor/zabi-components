@@ -1,0 +1,65 @@
+{
+  "about": "Read by compat/run.js (npm run test:compat). A profile is a set of versions the compatibility app is installed with: `set` replaces versions of compat/sveltekit-2/package.json, which holds the floor. `devOutput` lists what `vite dev` and the browser console are expected to write in that profile, each with the reason; anything else they write fails the profile. RELEASING.md says how to add a profile and how to move the floor.",
+  "profiles": {
+    "floor": {
+      "description": "the lowest versions the package supports, as pinned in compat/sveltekit-2/package.json",
+      "devOutput": [
+        {
+          "match": "^\\[vite-plugin-svelte\\] You are using Svelte 5\\.\\d+\\.\\d+ with vite-plugin-svelte@3\\.",
+          "reason": "vite-plugin-svelte 3 says that Svelte 5 support has moved to version 4. SvelteKit 2.0 accepts only version 3."
+        },
+        {
+          "match": "^\\[vite-plugin-svelte\\] \\.svelte-kit/generated/root\\.svelte:\\d+:\\d+ `<svelte:component>` is deprecated",
+          "reason": "SvelteKit 2.0 writes its own root component with <svelte:component>, which Svelte 5 calls deprecated. The file is SvelteKit's."
+        },
+        {
+          "match": "binding_property_non_reactive .*\\(\\.svelte-kit/generated/root\\.svelte:\\d+:\\d+\\)",
+          "reason": "The same root component of SvelteKit 2.0, in the browser console: its bind:this is on a property Svelte 5 does not track."
+        },
+        {
+          "match": "^src/routes/.*\\+layout\\.svelte `<slot />` missing",
+          "reason": "SvelteKit 2.0 looks for <slot /> in a layout and does not know {@render children()}, which the layouts of the app use. The content is rendered."
+        },
+        {
+          "match": "^\\[vite-plugin-svelte\\] node_modules/zabi-components/dist/(atoms/NumberField|molecules/Pagination|molecules/Breadcrumbs)\\.svelte:\\d+:\\d+ .* https://svelte\\.dev/e/(state_referenced_locally|non_reactive_update)$",
+          "reason": "Compiler warnings for three components of the package. Their sources silence them with svelte-ignore comments, and vitePreprocess() of vite-plugin-svelte 3 runs every script through esbuild, which drops comments. Nothing differs at run time."
+        },
+        {
+          "match": "^✘ \\[ERROR\\] The build was canceled$",
+          "sometimes": true,
+          "reason": "esbuild, when Vite starts its dependency scan again after finding the package. Vite's own."
+        }
+      ]
+    },
+    "kit2-latest": {
+      "description": "the newest SvelteKit 2 and the newest Svelte 5, with the tools they take",
+      "set": {
+        "@sveltejs/kit": "^2.0.0",
+        "svelte": "^5.43.8",
+        "@sveltejs/adapter-node": "^5.0.0",
+        "@sveltejs/vite-plugin-svelte": "^7.0.0",
+        "vite": "^8.0.0",
+        "@tailwindcss/vite": "^4.1.13",
+        "tailwindcss": "^4.1.13",
+        "typescript": "^6.0.0",
+        "svelte-check": "^4.0.0",
+        "@lucide/svelte": ">=0.544.0 <1.0.0",
+        "maplibre-gl": "^6.0.0"
+      },
+      "devOutput": [
+        {
+          "match": "^\\[vite-plugin-svelte\\] \\.svelte-kit/generated/root\\.svelte:\\d+:\\d+ `\\{@const \\.\\.\\.\\}` is deprecated",
+          "reason": "SvelteKit 2 writes its own root component with {@const}, which the newest Svelte calls deprecated. The file is SvelteKit's."
+        },
+        {
+          "match": "^\\[vite-plugin-svelte\\] src/routes/components/(ComponentShowcaseExampleDemos|demos/\\w+)\\.svelte:\\d+:\\d+ .* https://svelte\\.dev/e/(const_tag_deprecated|action_deprecated)$",
+          "reason": "The docs site's example files, copied into the app, use {@const} and use:, which the newest Svelte calls deprecated. They are the site's files, not the package's."
+        },
+        {
+          "match": "^\\[vite-plugin-svelte\\] src/routes/kit/form/\\+page\\.svelte:\\d+:\\d+ .* https://svelte\\.dev/e/action_deprecated$",
+          "reason": "The form page has a <form use:enhance> on purpose: it is what is being checked. The newest Svelte calls use: deprecated."
+        }
+      ]
+    }
+  }
+}

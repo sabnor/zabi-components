@@ -47,6 +47,17 @@
             Last action: {lastAction}
         </p>
     </div>
+{:else if exampleIndex === 2}
+    <div class="mx-auto w-full overflow-hidden rounded-container border border-border sm:w-96">
+        <AppBar
+            title="Round 3"
+            headingLevel={2}
+            backHref="/components"
+            backText="Components"
+            data-testid="app-bar-demo-back-text"
+        />
+        <p class="p-4 text-sm text-description">Ten questions, one point each.</p>
+    </div>
 {:else}
     <!-- A scroll container of its own, so the bar has something to follow
     inside this example. In an app that is AppShell, or the page. -->

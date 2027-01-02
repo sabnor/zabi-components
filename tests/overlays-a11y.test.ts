@@ -142,11 +142,10 @@ describe("Modal closing", () => {
             "close-button",
             () => fireEvent.click(screen.getByRole("button", { name: "Close" })),
         ],
-    ] as const)("reports %s through onclose and still calls onclick", async (reason, close) => {
+    ] as const)("reports %s through onclose", async (reason, close) => {
         const user = userEvent.setup();
         const onclose = vi.fn();
-        const onclick = vi.fn();
-        render(ModalCloseHarness, { onclose, onclick });
+        render(ModalCloseHarness, { onclose });
         await user.click(screen.getByTestId("open-modal"));
         const dialog = await screen.findByRole("dialog");
 
@@ -154,9 +153,6 @@ describe("Modal closing", () => {
         await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
         expect(onclose).toHaveBeenCalledTimes(1);
         expect(onclose).toHaveBeenCalledWith({ reason });
-        // Backwards compatible: the event still reaches `onclick`.
-        expect(onclick).toHaveBeenCalledTimes(1);
-        expect(onclick.mock.calls[0][0]).toBeInstanceOf(Event);
     });
 
     it("does not fire onclose for a click inside the panel or a close by the parent", async () => {
@@ -176,8 +172,7 @@ describe("Modal closing", () => {
     it("ignores Escape, the backdrop and the close button when not dismissible", async () => {
         const user = userEvent.setup();
         const onclose = vi.fn();
-        const onclick = vi.fn();
-        render(ModalCloseHarness, { dismissible: false, onclose, onclick });
+        render(ModalCloseHarness, { dismissible: false, onclose });
         await user.click(screen.getByTestId("open-modal"));
         const dialog = await screen.findByRole("dialog");
 
@@ -188,10 +183,9 @@ describe("Modal closing", () => {
 
         expect(screen.getByRole("dialog")).toBeTruthy();
         expect(onclose).not.toHaveBeenCalled();
-        expect(onclick).not.toHaveBeenCalled();
         expect(document.body.style.overflow).toBe("hidden");
 
-        // The parent still owns `isOpen`.
+        // The parent still owns `open`.
         await user.click(screen.getByTestId("close-from-parent"));
         await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     });
@@ -548,7 +542,7 @@ describe("Modal portal", () => {
 
 describe("SlideUp semantics", () => {
     it("puts role=dialog on the sheet and locks scroll until unmount", async () => {
-        const { unmount } = render(SlideUp, { isOpen: true, title: "Sheet" });
+        const { unmount } = render(SlideUp, { open: true, title: "Sheet" });
         const dialog = await screen.findByRole("dialog", { name: "Sheet" });
         expect(dialog.parentElement?.getAttribute("role")).toBe("presentation");
         expect(document.body.style.overflow).toBe("hidden");
@@ -558,11 +552,11 @@ describe("SlideUp semantics", () => {
     });
 
     it("names the close button Close, or what closeLabel says", async () => {
-        const first = render(SlideUp, { isOpen: true, title: "Sheet" });
+        const first = render(SlideUp, { open: true, title: "Sheet" });
         expect(await screen.findByRole("button", { name: "Close" })).toBeTruthy();
         first.unmount();
 
-        render(SlideUp, { isOpen: true, title: "Sheet", closeLabel: "Stäng" });
+        render(SlideUp, { open: true, title: "Sheet", closeLabel: "Stäng" });
         expect(await screen.findByRole("button", { name: "Stäng" })).toBeTruthy();
         expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
     });
@@ -572,7 +566,7 @@ describe("SlideUp semantics", () => {
             render: () => `<div><button type="button">First</button><input id="sheet-search" aria-label="Search" /></div>`,
         }));
         render(SlideUp, {
-            isOpen: true,
+            open: true,
             title: "Sheet",
             initialFocus: "#sheet-search",
             children: field,
@@ -584,7 +578,7 @@ describe("SlideUp semantics", () => {
 
     it("takes Tab back when focus has fallen out of the sheet", async () => {
         const user = userEvent.setup();
-        render(SlideUp, { isOpen: true, title: "Sheet" });
+        render(SlideUp, { open: true, title: "Sheet" });
         const dialog = await screen.findByRole("dialog", { name: "Sheet" });
         const close = screen.getByRole("button", { name: "Close" });
         await waitFor(() => expect(document.activeElement).toBe(close));
@@ -599,7 +593,7 @@ describe("SlideUp semantics", () => {
 
     it("still closes on Escape when focus has fallen out of the sheet", async () => {
         const user = userEvent.setup();
-        render(SlideUp, { isOpen: true, title: "Sheet" });
+        render(SlideUp, { open: true, title: "Sheet" });
         await screen.findByRole("dialog", { name: "Sheet" });
         const close = screen.getByRole("button", { name: "Close" });
         await waitFor(() => expect(document.activeElement).toBe(close));

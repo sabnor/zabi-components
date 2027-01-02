@@ -14,9 +14,9 @@ import { waitForHydration } from "./helpers/hydration";
  */
 
 const trigger = (page: Page) =>
-    page.getByRole("button", { name: /Brand accent/ }).filter({ visible: true }).first();
+    page.getByRole("button", { name: /^Look:/ }).filter({ visible: true }).first();
 const menu = (page: Page) =>
-    page.getByRole("menu", { name: "Brand accent" }).filter({ visible: true }).first();
+    page.getByRole("menu", { name: "Look" }).filter({ visible: true }).first();
 
 /** The page is usable before it hydrates; a click that lands early is lost. */
 async function openMenu(page: Page): Promise<void> {
@@ -57,7 +57,7 @@ for (const width of [375, 768, 1023]) {
         await page.goto("/docs", { waitUntil: "domcontentloaded" });
         await waitForHydration(page);
         await page.getByRole("button", { name: "Open menu" }).click();
-        const group = page.getByRole("dialog").getByRole("group", { name: "Brand accent" });
+        const group = page.getByRole("dialog").getByRole("group", { name: "Look" });
         await expect(group).toBeVisible();
         expect(await group.getByRole("radio").count()).toBeGreaterThan(1);
         const box = (await group.boundingBox())!;

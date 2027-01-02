@@ -4,15 +4,13 @@
      * library build takes only `.ts` from this folder): each exported `*Props`
      * interface must be assignable to the component it describes. A prop whose
      * type has drifted from the component fails svelte-check here.
-     *
-     * Deprecated members are left out where their type is not one the
-     * component takes; they were never props.
      */
     import Badge from "../components/atoms/Badge.svelte";
     import Stat from "../components/atoms/Stat.svelte";
     import SpeechBubble from "../components/atoms/SpeechBubble.svelte";
     import Chip from "../components/atoms/Chip.svelte";
     import ChipGroup from "../components/molecules/ChipGroup.svelte";
+    import CheckboxGroup from "../components/molecules/CheckboxGroup.svelte";
     import Button from "../components/atoms/Button.svelte";
     import Card from "../components/atoms/Card.svelte";
     import Checkbox from "../components/atoms/Checkbox.svelte";
@@ -45,6 +43,7 @@
     import DateRangeField from "../components/molecules/DateRangeField.svelte";
     import MultiSelect from "../components/molecules/MultiSelect.svelte";
     import TimeField from "../components/atoms/TimeField.svelte";
+    import MonthField from "../components/atoms/MonthField.svelte";
     import Calendar from "../components/molecules/Calendar.svelte";
     import PhotoGrid from "../components/molecules/PhotoGrid.svelte";
     import PhotoViewer from "../components/molecules/PhotoViewer.svelte";
@@ -57,6 +56,7 @@
     import BarChart from "../components/molecules/BarChart.svelte";
     import PieChart from "../components/molecules/PieChart.svelte";
     import Sparkline from "../components/atoms/Sparkline.svelte";
+    import QrCode from "../components/atoms/QrCode.svelte";
     import type {
         AlertProps,
         BadgeProps,
@@ -64,6 +64,7 @@
         SpeechBubbleProps,
         ChipProps,
         ChipGroupProps,
+        CheckboxGroupProps,
         ButtonProps,
         CardProps,
         CheckboxProps,
@@ -95,6 +96,7 @@
         DateRangeFieldProps,
         MultiSelectProps,
         TimeFieldProps,
+        MonthFieldProps,
         CalendarProps,
         PhotoGridProps,
         PhotoViewerProps,
@@ -107,6 +109,7 @@
         BarChartProps,
         PieChartProps,
         SparklineProps,
+        QrCodeProps,
     } from "./index";
 
     interface Props {
@@ -116,8 +119,8 @@
         speechBubble?: SpeechBubbleProps;
         chip?: ChipProps;
         chipGroup?: ChipGroupProps;
-        /** `variant` still lists four values Button never had; see the interface. */
-        button?: Omit<ButtonProps, "variant">;
+        checkboxGroup?: CheckboxGroupProps;
+        button?: ButtonProps;
         card?: CardProps;
         checkbox?: CheckboxProps;
         heading?: HeadingProps;
@@ -148,6 +151,7 @@
         dateRangeField?: DateRangeFieldProps;
         multiSelect?: MultiSelectProps;
         timeField?: TimeFieldProps;
+        monthField?: MonthFieldProps;
         calendar?: CalendarProps;
         photoGrid?: PhotoGridProps;
         photoViewer?: PhotoViewerProps;
@@ -160,6 +164,7 @@
         barChart?: BarChartProps;
         pieChart?: PieChartProps;
         sparkline?: SparklineProps;
+        qrCode?: QrCodeProps;
     }
 
     let {
@@ -169,6 +174,7 @@
         speechBubble = {},
         chip = {},
         chipGroup = {},
+        checkboxGroup = { options: [] },
         button = {},
         card = {},
         checkbox = {},
@@ -200,6 +206,7 @@
         dateRangeField = { label: "Period" },
         multiSelect = { options: [] },
         timeField = {},
+        monthField = {},
         calendar = {},
         photoGrid = { photos: [] },
         photoViewer = { photos: [] },
@@ -212,6 +219,7 @@
         barChart,
         pieChart,
         sparkline,
+        qrCode,
     }: Props = $props();
 </script>
 
@@ -221,6 +229,7 @@
 <SpeechBubble {...speechBubble} />
 <Chip {...chip} />
 <ChipGroup {...chipGroup} />
+<CheckboxGroup {...checkboxGroup} />
 <Button {...button} />
 <Card {...card} />
 <Checkbox {...checkbox} />
@@ -252,6 +261,7 @@
 <DateRangeField {...dateRangeField} />
 <MultiSelect {...multiSelect} />
 <TimeField {...timeField} />
+<MonthField {...monthField} />
 <Calendar {...calendar} />
 <PhotoGrid {...photoGrid} />
 <PhotoViewer {...photoViewer} />
@@ -264,3 +274,4 @@
 {#if barChart}<BarChart {...barChart} />{/if}
 {#if pieChart}<PieChart {...pieChart} />{/if}
 {#if sparkline}<Sparkline {...sparkline} />{/if}
+{#if qrCode}<QrCode {...qrCode} />{/if}

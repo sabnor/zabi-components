@@ -2,7 +2,6 @@
     import ComponentDemo from "../../components/molecules/ComponentDemo.svelte";
     import { getComponentDemo } from "./demos/registry";
     import Button from "../../components/atoms/Button.svelte";
-    import IconButton from "../../components/atoms/IconButton.svelte";
     import Card from "../../components/atoms/Card.svelte";
     import CardHeader from "../../components/atoms/CardHeader.svelte";
     import CardContent from "../../components/atoms/CardContent.svelte";
@@ -10,18 +9,11 @@
     import Textarea from "../../components/atoms/Textarea.svelte";
     import Alert from "../../components/molecules/Alert.svelte";
     import Badge from "../../components/atoms/Badge.svelte";
-    import Checkbox from "../../components/atoms/Checkbox.svelte";
     import Select from "../../components/atoms/Select.svelte";
     import Toggle from "../../components/atoms/Toggle.svelte";
-    import Progress from "../../components/atoms/Progress.svelte";
-    import Heading from "../../components/atoms/Heading.svelte";
     import Modal from "../../components/molecules/Modal.svelte";
     import Dropdown from "../../components/molecules/Dropdown.svelte";
-    import Tabs from "../../components/molecules/Tabs.svelte";
-    import ColorPicker from "../../components/atoms/ColorPicker.svelte";
-    import CodeBlock from "../../components/atoms/CodeBlock.svelte";
-    import FeatureCard from "../../components/atoms/FeatureCard.svelte";
-    import OptimizedImage from "../../components/atoms/OptimizedImage.svelte";
+    import CopyButton from "../../components/atoms/CopyButton.svelte";
     import Skeleton from "../../components/atoms/Skeleton.svelte";
     import SkeletonGroup from "../../components/atoms/SkeletonGroup.svelte";
     import Toast from "../../components/atoms/Toast.svelte";
@@ -29,8 +21,6 @@
     import { pushToast } from "../../components/molecules/toast-store.js";
     import Tooltip from "../../components/atoms/Tooltip.svelte";
     import ContactForm from "../../components/molecules/ContactForm.svelte";
-    import Form from "../../components/molecules/Form.svelte";
-    import ImageUpload from "../../components/molecules/ImageUpload.svelte";
     import SlideUp from "../../components/molecules/SlideUp.svelte";
     import NavigationMenu from "../../components/molecules/NavigationMenu.svelte";
     import NavigationMenuList from "../../components/molecules/NavigationMenuList.svelte";
@@ -38,13 +28,11 @@
     import NavigationMenuTrigger from "../../components/molecules/NavigationMenuTrigger.svelte";
     import NavigationMenuContent from "../../components/molecules/NavigationMenuContent.svelte";
     import NavigationMenuLink from "../../components/molecules/NavigationMenuLink.svelte";
-    import TopNavbar from "../../components/organisms/TopNavbar.svelte";
     import SidebarNavigation from "../../components/organisms/SidebarNavigation.svelte";
     import SidebarAccountPanel from "../../components/organisms/SidebarAccountPanel.svelte";
     import SidebarPanel from "../../components/organisms/SidebarPanel.svelte";
     import Table from "../../components/atoms/Table.svelte";
     import CardFooter from "../../components/atoms/CardFooter.svelte";
-    import ThemeToggle from "../../components/atoms/ThemeToggle.svelte";
     import Divider from "../../components/atoms/Divider.svelte";
     import Container from "../../components/atoms/Container.svelte";
     import Text from "../../components/atoms/Text.svelte";
@@ -52,31 +40,20 @@
     import RadioGroup from "../../components/molecules/RadioGroup.svelte";
     import FormField from "../../components/molecules/FormField.svelte";
     import Header from "../../components/molecules/Header.svelte";
-    import EmptyState from "../../components/molecules/EmptyState.svelte";
     import Page from "../../components/molecules/Page.svelte";
     import Section from "../../components/molecules/Section.svelte";
     import SidebarBrandHeader from "../../components/molecules/SidebarBrandHeader.svelte";
     import SidebarFooter from "../../components/molecules/SidebarFooter.svelte";
     import SidebarNavSection from "../../components/molecules/SidebarNavSection.svelte";
     import { fixedSidebarFlyout } from "../../components/util/fixed-sidebar-flyout.js";
-    import CircleCheck from "@lucide/svelte/icons/circle-check";
-    import CircleQuestionMark from "@lucide/svelte/icons/circle-question-mark";
-    import Circle from "@lucide/svelte/icons/circle";
-    import Heart from "@lucide/svelte/icons/heart";
-    import Bold from "@lucide/svelte/icons/bold";
-    import Italic from "@lucide/svelte/icons/italic";
     import Trash2 from "@lucide/svelte/icons/trash-2";
     import Pencil from "@lucide/svelte/icons/pencil";
     import Copy from "@lucide/svelte/icons/copy";
     import Archive from "@lucide/svelte/icons/archive";
     import type { DropdownOption } from "../../components/util/dropdown.js";
-    import Zap from "@lucide/svelte/icons/zap";
-    import ShieldCheck from "@lucide/svelte/icons/shield-check";
-    import Sparkles from "@lucide/svelte/icons/sparkles";
     import type { ComponentMetadata } from "../../types/page.types";
     import {
         selectOptions,
-        sampleCode,
         sidebarAppShellDemoItems,
         sidebarNavItems,
         sidebarProjectItems,
@@ -110,7 +87,6 @@
 
     /** Local state for the SidebarNavigation “app shell” demo only. */
     let appShellPath = $state("/workspace/overview");
-    let appShellLightMode = $state(false);
     let appShellSearchValue = $state("");
 
     /** SidebarNavigation profile-panel demo (matches project picker behavior). */
@@ -122,13 +98,14 @@
     let appShellAccountPanelOpen = $state(false);
     let appShellAccountLightMode = $state(false);
 
-    /** IconButton toolbar-toggle demo. */
-    let iconButtonBold = $state(true);
-    let iconButtonItalic = $state(false);
 
+    let alertDemoFailed = $state(false);
+    let copyFailed = $state(false);
     let dropdownDemoAOpen = $state(false);
     let dropdownDemoBOpen = $state(false);
     let dropdownDemoCOpen = $state(false);
+    let dropdownDemoDOpen = $state(false);
+    let dropdownDemoDCloses = $state(0);
     const dropdownDemoOptions: DropdownOption[] = [
         { value: "edit", label: "Edit", icon: Pencil },
         {
@@ -266,154 +243,6 @@
                         />
                     </div>
                 </div>
-            {:else if component.name === "IconButton"}
-                <div class="space-y-4">
-                    <div class="flex flex-wrap gap-4 items-center">
-                        <div class="flex flex-col items-center gap-1">
-                            <span class="text-xs font-medium text-headline">
-                                primary
-                            </span>
-                            <IconButton variant="primary" label="Favorite">
-                                <Heart />
-                            </IconButton>
-                        </div>
-                        <div class="flex flex-col items-center gap-1">
-                            <span class="text-xs font-medium text-headline">
-                                secondary
-                            </span>
-                            <IconButton variant="secondary" label="Favorite">
-                                <Heart />
-                            </IconButton>
-                        </div>
-                        <div class="flex flex-col items-center gap-1">
-                            <span class="text-xs font-medium text-headline">
-                                ghost
-                            </span>
-                            <IconButton variant="ghost" label="Favorite">
-                                <Heart />
-                            </IconButton>
-                        </div>
-                        <div class="flex flex-col items-center gap-1">
-                            <span class="text-xs font-medium text-headline">
-                                outline
-                            </span>
-                            <IconButton variant="outline" label="Favorite">
-                                <Heart />
-                            </IconButton>
-                        </div>
-                        <div class="flex flex-col items-center gap-1">
-                            <span class="text-xs font-medium text-headline">
-                                danger
-                            </span>
-                            <IconButton variant="danger" label="Remove">
-                                <Heart />
-                            </IconButton>
-                        </div>
-                    </div>
-                    <div class="flex flex-wrap gap-4 items-center">
-                        <IconButton variant="primary" disabled label="Favorite">
-                            <Heart />
-                        </IconButton>
-                        <IconButton
-                            variant="secondary"
-                            disabled
-                            label="Favorite"
-                        >
-                            <Heart />
-                        </IconButton>
-                        <IconButton variant="danger" disabled label="Remove">
-                            <Heart />
-                        </IconButton>
-                    </div>
-                    <div class="flex flex-wrap gap-4 items-end">
-                        <div class="flex flex-col items-center gap-1">
-                            <span class="text-xs font-medium text-headline">
-                                xs
-                            </span>
-                            <IconButton
-                                variant="outline"
-                                size="xs"
-                                label="Favorite"
-                            >
-                                <Heart size={14} />
-                            </IconButton>
-                        </div>
-                        <div class="flex flex-col items-center gap-1">
-                            <span class="text-xs font-medium text-headline">
-                                sm
-                            </span>
-                            <IconButton
-                                variant="outline"
-                                size="sm"
-                                label="Favorite"
-                            >
-                                <Heart size={16} />
-                            </IconButton>
-                        </div>
-                        <div class="flex flex-col items-center gap-1">
-                            <span class="text-xs font-medium text-headline">
-                                md
-                            </span>
-                            <IconButton variant="outline" label="Favorite">
-                                <Heart size={20} />
-                            </IconButton>
-                        </div>
-                        <div class="flex flex-col items-center gap-1">
-                            <span class="text-xs font-medium text-headline">
-                                lg
-                            </span>
-                            <IconButton
-                                variant="outline"
-                                size="lg"
-                                label="Favorite"
-                            >
-                                <Heart />
-                            </IconButton>
-                        </div>
-                    </div>
-                    <div class="flex flex-wrap gap-4 items-center">
-                        <div
-                            class="flex items-center gap-1"
-                            role="toolbar"
-                            aria-label="Text formatting"
-                        >
-                            <IconButton
-                                variant="ghost"
-                                size="sm"
-                                label="Bold"
-                                bind:pressed={iconButtonBold}
-                            >
-                                <Bold size={16} />
-                            </IconButton>
-                            <IconButton
-                                variant="ghost"
-                                size="sm"
-                                label="Italic"
-                                bind:pressed={iconButtonItalic}
-                            >
-                                <Italic size={16} />
-                            </IconButton>
-                        </div>
-                        <IconButton variant="ghost" tone="danger" label="Delete">
-                            <Trash2 size={20} />
-                        </IconButton>
-                        <IconButton
-                            variant="outline"
-                            tone="danger"
-                            label="Delete"
-                        >
-                            <Trash2 size={20} />
-                        </IconButton>
-                        <IconButton
-                            variant="ghost"
-                            tone="danger"
-                            size="xs"
-                            label="Delete"
-                        >
-                            <Trash2 size={14} />
-                        </IconButton>
-                    </div>
-                </div>
             {:else if component.name === "Input"}
                 <div class="w-full space-y-4">
                     <Input
@@ -473,7 +302,7 @@
                             </p>
                         </CardContent>
                     </Card>
-                    <Card href="#card-link" aria-label="Link card">
+                    <Card href="#card-link">
                         <CardHeader title="Link" />
                         <CardContent>
                             <p class="text-description">
@@ -506,6 +335,18 @@
                             </p>
                         </CardContent>
                     </Card>
+                </div>
+            {:else if component.name === "Alert" && exampleIndex === 1}
+                <div class="w-full space-y-4">
+                    <Button text="Save" onclick={() => (alertDemoFailed = true)} />
+                    <Alert
+                        variant="error"
+                        live="always"
+                        bind:open={alertDemoFailed}
+                        title="Not saved"
+                        message="Check your connection and try again."
+                        closable
+                    />
                 </div>
             {:else if component.name === "Alert"}
                 <div class="space-y-4">
@@ -541,7 +382,8 @@
                     <ContactForm />
                 </div>
             {:else if component.name === "Dropdown"}
-                <div class="w-full space-y-4">
+                {#if exampleIndex === 0}
+                <div class="flex w-full flex-wrap gap-4">
                     <Dropdown bind:open={dropdownDemoAOpen}>
                         {#snippet trigger(aria)}
                             <Button
@@ -604,6 +446,8 @@
                             </div>
                         {/snippet}
                     </Dropdown>
+                </div>
+                {:else if exampleIndex === 1}
                     <Dropdown
                         bind:open={dropdownDemoCOpen}
                         aria-label="Project actions"
@@ -620,33 +464,33 @@
                             />
                         {/snippet}
                     </Dropdown>
-                </div>
-            {:else if component.name === "Form"}
-                <div class="w-full">
-                    <Form>
-                        <div class="space-y-4">
-                            <Input label="Name" placeholder="Enter your name" />
-                            <Input
-                                label="Email"
-                                type="email"
-                                placeholder="Enter your email"
+                {:else}
+                <div class="flex w-full flex-col items-start gap-3">
+                    <Dropdown
+                        open={dropdownDemoDOpen}
+                        aria-label="Row actions"
+                        options={dropdownDemoOptions}
+                        onoptionclick={() => (dropdownDemoDOpen = false)}
+                        onclose={() => {
+                            dropdownDemoDOpen = false;
+                            dropdownDemoDCloses += 1;
+                        }}
+                    >
+                        {#snippet trigger(aria)}
+                            <Button
+                                text="Actions"
+                                variant="secondary"
+                                onclick={() =>
+                                    (dropdownDemoDOpen = !dropdownDemoDOpen)}
+                                {...aria}
                             />
-                            <Textarea
-                                label="Message"
-                                placeholder="Enter your message"
-                            />
-                            <Button type="submit" text="Submit" />
-                        </div>
-                    </Form>
+                        {/snippet}
+                    </Dropdown>
+                    <p class="text-sm text-description">
+                        Closed itself: {dropdownDemoDCloses}
+                    </p>
                 </div>
-            {:else if component.name === "ImageUpload"}
-                <div class="w-full">
-                    <ImageUpload
-                        label="Cover image"
-                        accept="image/jpeg,image/png,image/gif"
-                        placeholder="Choose an image"
-                    />
-                </div>
+                {/if}
             {:else if component.name === "Modal"}
                 <div class="space-y-4">
                     <Button
@@ -692,351 +536,6 @@
                             />
                         </div>
                     </SlideUp>
-                </div>
-            {:else if component.name === "Tabs"}
-                <div class="w-full">
-                    <Tabs
-                        tabs={[
-                            {
-                                id: "tab1",
-                                label: "Overview",
-                            },
-                            {
-                                id: "tab2",
-                                label: "Details",
-                            },
-                            {
-                                id: "tab3",
-                                label: "Settings",
-                            },
-                        ]}
-                        activeTab="tab1"
-                    >
-                        {#if activeTab === "tab1"}
-                            <p>This is the overview tab content.</p>
-                        {:else if activeTab === "tab2"}
-                            <p>This is the details tab content.</p>
-                        {:else if activeTab === "tab3"}
-                            <p>This is the settings tab content.</p>
-                        {/if}
-                    </Tabs>
-                </div>
-            {:else if component.name === "NavigationMenu"}
-                <div class="space-y-6">
-                    <div>
-                        <h4 class="text-sm font-medium text-headline mb-4">
-                            Data-Driven API
-                        </h4>
-                        <NavigationMenu
-                            items={[
-                                {
-                                    value: "home",
-                                    label: "Home",
-                                    content: [
-                                        {
-                                            href: "/docs",
-                                            label: "Introduction",
-                                            description:
-                                                "Re-usable components built using Svelte and Tailwind CSS.",
-                                        },
-                                        {
-                                            href: "/docs/installation",
-                                            label: "Installation",
-                                            description:
-                                                "How to install dependencies and structure your app.",
-                                        },
-                                    ],
-                                },
-                                {
-                                    value: "components",
-                                    label: "Components",
-                                    content: [
-                                        {
-                                            href: "/components/button",
-                                            label: "Button",
-                                            description:
-                                                "A clickable button component with multiple variants.",
-                                        },
-                                        {
-                                            href: "/components/input",
-                                            label: "Input",
-                                            description:
-                                                "A form input component with validation support.",
-                                        },
-                                    ],
-                                },
-                                {
-                                    value: "docs",
-                                    label: "Docs",
-                                    href: "/docs",
-                                },
-                            ]}
-                        />
-                    </div>
-                    <div>
-                        <h4 class="text-sm font-medium text-headline mb-4">
-                            Compound Component API
-                        </h4>
-                        <NavigationMenu>
-                            <NavigationMenuList>
-                                <NavigationMenuItem value="home">
-                                    <NavigationMenuTrigger value="home"
-                                        >Home</NavigationMenuTrigger
-                                    >
-                                    <NavigationMenuContent value="home">
-                                        <ul
-                                            class="grid gap-2 md:w-[400px] lg:w-[500px] lg:grid-cols-[.75fr_1fr]"
-                                        >
-                                            <li class="row-span-3">
-                                                <NavigationMenuLink asChild>
-                                                    <a
-                                                        class="flex h-full w-full flex-col justify-end rounded-md bg-linear-to-b from-muted/50 to-muted p-4 no-underline outline-none focus:shadow-md md:p-6"
-                                                        href="/"
-                                                    >
-                                                        <div
-                                                            class="mb-2 text-lg font-medium"
-                                                        >
-                                                            zabi-components
-                                                        </div>
-                                                        <p
-                                                            class="text-sm leading-tight text-description"
-                                                        >
-                                                            Beautifully designed
-                                                            components built
-                                                            with Tailwind CSS.
-                                                        </p>
-                                                    </a>
-                                                </NavigationMenuLink>
-                                            </li>
-                                            <NavigationMenuLink href="/docs">
-                                                <div
-                                                    class="text-sm font-medium leading-none"
-                                                >
-                                                    Introduction
-                                                </div>
-                                                <p
-                                                    class="line-clamp-2 text-sm leading-snug text-description"
-                                                >
-                                                    Re-usable components built
-                                                    using Svelte and Tailwind
-                                                    CSS.
-                                                </p>
-                                            </NavigationMenuLink>
-                                            <NavigationMenuLink
-                                                href="/docs/installation"
-                                            >
-                                                <div
-                                                    class="text-sm font-medium leading-none"
-                                                >
-                                                    Installation
-                                                </div>
-                                                <p
-                                                    class="line-clamp-2 text-sm leading-snug text-description"
-                                                >
-                                                    How to install dependencies
-                                                    and structure your app.
-                                                </p>
-                                            </NavigationMenuLink>
-                                            <NavigationMenuLink
-                                                href="/docs/primitives/typography"
-                                            >
-                                                <div
-                                                    class="text-sm font-medium leading-none"
-                                                >
-                                                    Typography
-                                                </div>
-                                                <p
-                                                    class="line-clamp-2 text-sm leading-snug text-description"
-                                                >
-                                                    Styles for headings,
-                                                    paragraphs, lists...etc
-                                                </p>
-                                            </NavigationMenuLink>
-                                        </ul>
-                                    </NavigationMenuContent>
-                                </NavigationMenuItem>
-                                <NavigationMenuItem value="components">
-                                    <NavigationMenuTrigger value="components"
-                                        >Components</NavigationMenuTrigger
-                                    >
-                                    <NavigationMenuContent value="components">
-                                        <ul
-                                            class="grid gap-2 sm:w-[400px] md:w-[500px] md:grid-cols-2 lg:w-[600px]"
-                                        >
-                                            <NavigationMenuLink
-                                                href="/components/button"
-                                            >
-                                                <div
-                                                    class="text-sm font-medium leading-none"
-                                                >
-                                                    Button
-                                                </div>
-                                                <p
-                                                    class="line-clamp-2 text-sm leading-snug text-description"
-                                                >
-                                                    A clickable button component
-                                                    with multiple variants.
-                                                </p>
-                                            </NavigationMenuLink>
-                                            <NavigationMenuLink
-                                                href="/components/input"
-                                            >
-                                                <div
-                                                    class="text-sm font-medium leading-none"
-                                                >
-                                                    Input
-                                                </div>
-                                                <p
-                                                    class="line-clamp-2 text-sm leading-snug text-description"
-                                                >
-                                                    A form input component with
-                                                    validation support.
-                                                </p>
-                                            </NavigationMenuLink>
-                                            <NavigationMenuLink
-                                                href="/components/card"
-                                            >
-                                                <div
-                                                    class="text-sm font-medium leading-none"
-                                                >
-                                                    Card
-                                                </div>
-                                                <p
-                                                    class="line-clamp-2 text-sm leading-snug text-description"
-                                                >
-                                                    A flexible card container
-                                                    with semantic variants.
-                                                </p>
-                                            </NavigationMenuLink>
-                                            <NavigationMenuLink
-                                                href="/components/modal"
-                                            >
-                                                <div
-                                                    class="text-sm font-medium leading-none"
-                                                >
-                                                    Modal
-                                                </div>
-                                                <p
-                                                    class="line-clamp-2 text-sm leading-snug text-description"
-                                                >
-                                                    A modal dialog with backdrop
-                                                    and customizable content.
-                                                </p>
-                                            </NavigationMenuLink>
-                                        </ul>
-                                    </NavigationMenuContent>
-                                </NavigationMenuItem>
-                                <NavigationMenuItem value="docs">
-                                    <NavigationMenuLink href="/docs"
-                                        >Docs</NavigationMenuLink
-                                    >
-                                </NavigationMenuItem>
-                            </NavigationMenuList>
-                        </NavigationMenu>
-                    </div>
-                    <div>
-                        <h4 class="text-sm font-medium text-headline mb-4">
-                            With Icons
-                        </h4>
-                        <NavigationMenu>
-                            <NavigationMenuList>
-                                <NavigationMenuItem value="status">
-                                    <NavigationMenuTrigger value="status"
-                                        >Status</NavigationMenuTrigger
-                                    >
-                                    <NavigationMenuContent value="status">
-                                        <ul class="grid w-[200px] gap-4">
-                                            <li>
-                                                <NavigationMenuLink
-                                                    href="#"
-                                                    className="flex flex-row items-center gap-2"
-                                                >
-                                                    <CircleQuestionMark
-                                                        class="h-4 w-4"
-                                                    />
-                                                    Backlog
-                                                </NavigationMenuLink>
-                                                <NavigationMenuLink
-                                                    href="#"
-                                                    className="flex flex-row items-center gap-2"
-                                                >
-                                                    <Circle class="h-4 w-4" />
-                                                    To Do
-                                                </NavigationMenuLink>
-                                                <NavigationMenuLink
-                                                    href="#"
-                                                    className="flex flex-row items-center gap-2"
-                                                >
-                                                    <CircleCheck
-                                                        class="h-4 w-4"
-                                                    />
-                                                    Done
-                                                </NavigationMenuLink>
-                                            </li>
-                                        </ul>
-                                    </NavigationMenuContent>
-                                </NavigationMenuItem>
-                            </NavigationMenuList>
-                        </NavigationMenu>
-                    </div>
-                </div>
-            {:else if component.name === "TopNavbar"}
-                <div class="space-y-6">
-                    <div>
-                        <h4 class="text-sm font-medium text-headline mb-2">
-                            Full bar with inline links
-                        </h4>
-                        <TopNavbar
-                            brand="Zabi Components"
-                            brandHref="/"
-                            showThemeToggle={false}
-                            items={[
-                                {
-                                    label: "Home",
-                                    href: "/",
-                                },
-                                {
-                                    label: "Components",
-                                    href: "/components",
-                                },
-                                {
-                                    label: "Docs",
-                                    href: "/docs",
-                                },
-                            ]}
-                            navVariant="header"
-                            currentPath="/components"
-                        />
-                    </div>
-                    <div>
-                        <h4 class="text-sm font-medium text-headline mb-2">
-                            Embedded link list
-                        </h4>
-                        <div
-                            class="rounded-lg border border-border bg-surface-inset p-4"
-                        >
-                            <TopNavbar
-                                embedded
-                                aria-label="Demo navigation"
-                                navVariant="header"
-                                items={[
-                                    {
-                                        label: "Home",
-                                        href: "/",
-                                    },
-                                    {
-                                        label: "About",
-                                        href: "/about",
-                                    },
-                                    {
-                                        label: "Contact",
-                                        href: "/contact",
-                                    },
-                                ]}
-                                currentPath="/about"
-                            />
-                        </div>
-                    </div>
                 </div>
             {:else if component.name === "SidebarNavigation"}
                 <div class="space-y-10">
@@ -1156,7 +655,7 @@
                             {/snippet}
                             <SidebarNavigation
                                 layout="card"
-                                className="min-h-[min(480px,60vh)] shrink-0 md:min-h-0 md:max-w-[280px]"
+                                class="min-h-[min(480px,60vh)] shrink-0 md:min-h-0 md:max-w-[280px]"
                                 brandName="Northwind"
                                 logoSrc="/favicon.png"
                                 logoAlt="Northwind"
@@ -1168,7 +667,6 @@
                                 profileName="Alex Rivera"
                                 profileEmail="alex@northwind.app"
                                 profileInitials="AR"
-                                bind:isLightMode={appShellLightMode}
                                 onprofileclick={toggleAppShellAccountPanel}
                                 profilePanelOpen={appShellAccountPanelOpen}
                                 profilePanelControlsId={appShellAccountPanelId}
@@ -1337,8 +835,9 @@
                     </div>
                 </div>
             {:else if component.name === "SidebarPanel"}
-                <div class="space-y-6">
+                <div class="w-full space-y-6">
                     <SidebarPanel
+                        widthClass="w-full sm:w-80"
                         title="Project picker"
                         subtitle="Search and switch projects"
                         searchPlaceholder="Search projects..."
@@ -1348,6 +847,7 @@
                         bind:selectedItemId={selectedProjectId}
                     />
                     <SidebarPanel
+                        widthClass="w-full sm:w-80"
                         title="Empty list"
                         subtitle="First-time setup state"
                         searchPlaceholder="Search…"
@@ -1356,29 +856,6 @@
                         emptyStateTitle="No items yet"
                         emptyStateDescription="Create your first item to get started."
                     />
-                </div>
-            {:else if component.name === "ColorPicker"}
-                <div class="w-full space-y-6">
-                    <ColorPicker label="Choose a color" />
-                    <ColorPicker value="#3b82f6" label="Background Color" />
-                    <ColorPicker disabled={true} label="Disabled Picker" />
-                </div>
-            {:else if component.name === "Badge"}
-                <div class="flex flex-wrap gap-2 items-center">
-                    <Badge text="Default" />
-                    <Badge variant="success" text="Success" />
-                    <Badge variant="warning" text="Warning" />
-                    <Badge variant="error" text="Error" />
-                    <Badge variant="info" text="Info" />
-                    <Badge variant="accent" text="Accent" />
-                    <Badge variant="accent" emphasis="solid" text="Accent solid" />
-                </div>
-            {:else if component.name === "Checkbox"}
-                <div class="w-full space-y-4">
-                    <Checkbox label="Accept terms and conditions" />
-                    <Checkbox label="Email verified" checked={true} />
-                    <Checkbox label="Review required" />
-                    <Checkbox disabled={true} label="Disabled option" />
                 </div>
             {:else if component.name === "Select"}
                 <div class="w-full space-y-6">
@@ -1434,54 +911,27 @@
                         options={selectOptions}
                     />
                 </div>
-            {:else if component.name === "CodeBlock"}
-                <div class="w-full">
-                    <CodeBlock
-                        code={sampleCode}
-                        language="javascript"
-                        showLineNumbers={true}
-                    />
-                </div>
-            {:else if component.name === "FeatureCard"}
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FeatureCard
-                        icon={Zap}
-                        title="Fast performance"
-                        description="Lightning fast loading times with optimised code."
-                    />
-                    <FeatureCard
-                        icon={ShieldCheck}
-                        title="Secure by default"
-                        description="End-to-end encryption and security best practices."
-                    />
-                    <FeatureCard
-                        icon={Sparkles}
-                        title="Easy to use"
-                        description="Intuitive interface designed for productivity."
-                    />
-                </div>
-            {:else if component.name === "Heading"}
-                <div class="space-y-4">
-                    <Heading level={1} text="Display Heading" />
-                    <Heading level={2} text="Section Heading" />
-                    <Heading level={3} text="Subtitle Heading" />
-                    <Heading level={4} text="Subsection" />
-                </div>
-            {:else if component.name === "OptimizedImage"}
-                <div class="w-full space-y-4">
-                    <OptimizedImage
-                        src="/vite.svg"
-                        alt="Vite Logo"
-                        width={200}
-                        height={200}
-                    />
-                    <OptimizedImage
-                        src="/svelte.svg"
-                        alt="Svelte Logo"
-                        width={150}
-                        height={150}
-                    />
-                </div>
+            {:else if component.name === "CopyButton"}
+                {#if exampleIndex === 0}
+                    <p class="flex flex-wrap items-center gap-2">
+                        <span class="font-mono text-sm [overflow-wrap:anywhere]">https://example.com/join/7F3K</span>
+                        <CopyButton
+                            value="https://example.com/join/7F3K"
+                            copyLabel="Copy the invite link"
+                            copiedLabel="Link copied"
+                        />
+                    </p>
+                {:else if exampleIndex === 1}
+                    <CopyButton value="7F3K" showLabel variant="outline" copyLabel="Copy the code" />
+                {:else}
+                    <div class="flex w-full flex-col gap-2">
+                        <p class="flex items-center gap-2">
+                            <span class="font-mono text-sm">7F3K</span>
+                            <CopyButton value="7F3K" copyLabel="Copy the code" onresult={({ copied }) => (copyFailed = !copied)} />
+                        </p>
+                        <Alert variant="warning" live="always" open={copyFailed} message="Select the code and copy it by hand." />
+                    </div>
+                {/if}
             {:else if component.name === "Skeleton"}
                 {#if exampleIndex === 0}
                     <div class="w-full">
@@ -1499,7 +949,7 @@
                     <div class="w-full space-y-3">
                         <Skeleton width="50%" />
                         <Skeleton width={240} height={8} />
-                        <Skeleton variant="block" class="w-64" />
+                        <Skeleton variant="block" class="w-64 max-w-full" />
                     </div>
                 {:else if exampleIndex === 4}
                     <div class="flex w-full items-center gap-3">
@@ -1528,7 +978,7 @@
                         <Skeleton lines={3} />
                     </div>
                 {:else if exampleIndex === 8}
-                    <div class="on-brand w-full rounded-container bg-action-primary p-4">
+                    <div class="on-brand w-full rounded-container bg-brand-solid p-4">
                         <Skeleton variant="block" tone="on-color" />
                     </div>
                 {/if}
@@ -1683,18 +1133,21 @@
                     <Toggle label="Disabled" disabled />
                 </div>
             {:else if component.name === "Textarea"}
-                <div class="space-y-3">
-                    <Textarea
-                        label="Project notes"
-                        placeholder="Add context for your team…"
-                        rows={4}
-                    />
-                </div>
-            {:else if component.name === "Progress"}
-                <div class="space-y-4">
-                    <Progress value={62} max={100} label="Storage used" />
-                    <Progress value={20} max={100} size="sm" />
-                </div>
+                {#if exampleIndex === 2}
+                    <div class="w-full space-y-3">
+                        <Textarea label="Small" size="sm" rows={2} placeholder="Padding and text as on a small Input" />
+                        <Textarea label="Medium" rows={2} placeholder="The default" />
+                        <Textarea label="Large" size="lg" rows={2} placeholder="Padding and text as on a large Input" />
+                    </div>
+                {:else}
+                    <div class="space-y-3">
+                        <Textarea
+                            label="Project notes"
+                            placeholder="Add context for your team…"
+                            rows={4}
+                        />
+                    </div>
+                {/if}
             {:else if component.name === "CardHeader" || component.name === "CardContent" || component.name === "CardFooter"}
                 <div class="">
                     <Card>
@@ -1709,23 +1162,6 @@
                         </CardFooter>
                     </Card>
                 </div>
-            {:else if component.name === "ThemeToggle"}
-                <div class="space-y-3">
-                    <div class="flex items-center gap-3">
-                        <ThemeToggle />
-                        <Text tone="description" size="sm"
-                            >Syncs with the site theme.</Text
-                        >
-                    </div>
-                    <!-- A key of its own: this demo must not overwrite the
-                    choice the site's own toggle stores under "theme". -->
-                    <div class="flex items-center gap-3" data-testid="theme-toggle-three">
-                        <ThemeToggle modes="three" storageKey="zabi-docs-theme-demo" />
-                        <Text tone="description" size="sm"
-                            >System, light, dark: writes data-theme.</Text
-                        >
-                    </div>
-                </div>
             {:else if component.name === "Divider"}
                 <div class="space-y-4">
                     <p class="text-sm text-body">Section A</p>
@@ -1739,11 +1175,6 @@
                 >
                     <Text tone="caption">Centered max-width container</Text>
                 </Container>
-            {:else if component.name === "Text"}
-                <Text tone="headline" size="lg">Headline style</Text>
-                <Text tone="description">
-                    Supporting body copy uses the description tone.
-                </Text>
             {:else if component.name === "ActionPanel"}
                 <ActionPanel
                     title="Webhooks"
@@ -1783,34 +1214,36 @@
                         />
                     </div>
                 {:else}
-                <Button
-                    text="Push sample toast"
-                    onclick={() =>
-                        pushToast({
-                            message: "Your changes were saved.",
-                            type: "success",
-                            title: "Saved",
-                        })}
-                />
-                <Button
-                    variant="outline"
-                    text="Push toast with Undo"
-                    onclick={() =>
-                        pushToast({
-                            title: "Project archived",
-                            message:
-                                "It is still in the archive, where you can restore it.",
-                            type: "success",
-                            action: {
-                                label: "Undo",
-                                onclick: () =>
-                                    pushToast({
-                                        message: "Project restored.",
-                                        type: "info",
-                                    }),
-                            },
-                        })}
-                />
+                    <div class="flex flex-wrap gap-2">
+                        <Button
+                            text="Push sample toast"
+                            onclick={() =>
+                                pushToast({
+                                    message: "Your changes were saved.",
+                                    type: "success",
+                                    title: "Saved",
+                                })}
+                        />
+                        <Button
+                            variant="outline"
+                            text="Push toast with Undo"
+                            onclick={() =>
+                                pushToast({
+                                    title: "Project archived",
+                                    message:
+                                        "It is still in the archive, where you can restore it.",
+                                    type: "success",
+                                    action: {
+                                        label: "Undo",
+                                        onclick: () =>
+                                            pushToast({
+                                                message: "Project restored.",
+                                                type: "info",
+                                            }),
+                                    },
+                                })}
+                        />
+                    </div>
                 {/if}
             {:else if component.name === "RadioGroup"}
                 <RadioGroup
@@ -1854,28 +1287,11 @@
                         "ghost",
                     ]}
                 />
-            {:else if component.name === "EmptyState"}
-                <EmptyState
-                    title="No reports yet"
-                    description="Create a report to see data here."
-                >
-                    {#snippet action()}
-                        <Button variant="primary" text="Create report" />
-                    {/snippet}
-                </EmptyState>
-                <div class="mt-6 rounded-container border border-border">
-                    <EmptyState
-                        size="compact"
-                        headingLevel={3}
-                        title="No comments"
-                        description="Comments on this report will show up here."
-                    />
-                </div>
             {:else if component.name === "Page"}
-                <Page className="max-w-lg">
+                <Page class="max-w-lg">
                     <p class="text-sm text-description">
                         Wrap <code class="font-mono text-xs">Page</code> or pass
-                        <code class="font-mono text-xs">className</code> so the route
+                        <code class="font-mono text-xs">class</code> so the route
                         sets reading width (<code class="font-mono text-xs"
                             >max-w-4xl</code
                         >
@@ -1914,18 +1330,18 @@
                     </NavigationMenu>
                 </div>
             {:else if component.name === "SidebarBrandHeader"}
-                <div class="w-64 rounded-xl border border-border bg-card p-3">
+                <div class="w-64 max-w-full rounded-xl border border-border bg-card p-3">
                     <SidebarBrandHeader brandName="Zabi" />
                 </div>
             {:else if component.name === "SidebarFooter"}
-                <div class="w-64 rounded-xl border border-border bg-card">
+                <div class="w-64 max-w-full rounded-xl border border-border bg-card">
                     <SidebarFooter
                         collapsed={false}
                         profileName="Alex Rivera"
                     />
                 </div>
             {:else if component.name === "SidebarNavSection"}
-                <div class="w-64 rounded-xl border border-border bg-card p-2">
+                <div class="w-64 max-w-full rounded-xl border border-border bg-card p-2">
                     <SidebarNavSection
                         title="Workspace"
                         listAriaLabel="Workspace navigation"
@@ -1942,7 +1358,7 @@
                 <div
                     class="rounded-lg border border-dashed border-border bg-surface-inset p-4"
                 >
-                    <p class="mb-3 text-sm text-description">
+                    <p class="mb-3 text-sm wrap-break-word text-description">
                         This site wraps each example in ComponentDemo: title,
                         preview, and a code toggle.
                     </p>
@@ -1956,10 +1372,11 @@
                         profileName="Alex Rivera"
                         profileEmail="alex@example.com"
                         variant="elevated"
+                        widthClass="w-full sm:w-[320px]"
                     />
                 </div>
             {:else if component.name === "Tooltip"}
-                <div class="flex gap-4 items-center">
+                <div class="flex flex-wrap gap-4 items-center">
                     <Tooltip content="This is a tooltip">
                         <Button text="Hover me" />
                     </Tooltip>

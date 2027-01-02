@@ -156,7 +156,7 @@ test.describe("Rating: touch, keyboard and small screens", () => {
             const stars = [...host.querySelectorAll(".rating-star")];
             const fill = (star: Element) => star.querySelector(".rating-glyph-fill")!;
             return {
-                on: probe("--color-action-primary"),
+                on: probe("--color-brand-solid"),
                 off: probe("--color-control-border"),
                 filled: getComputedStyle(fill(stars[0])).color,
                 filledWidth: fill(stars[1]).getBoundingClientRect().width,

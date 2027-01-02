@@ -388,7 +388,7 @@
                     class={cn(
                         tileButton,
                         on
-                            ? "outline-2 -outline-offset-2 outline-(--color-action-primary)"
+                            ? "outline-2 -outline-offset-2 outline-(--color-brand-solid)"
                             : "outline-1 -outline-offset-1 outline-(--color-border) hover:outline-(--color-border-medium) active:scale-[0.98] motion-reduce:active:scale-100",
                     )}
                     aria-label={more ? `${name}, ${text.morePhotos(counts.hidden)}` : nameWithStatus(photo, name)}
@@ -432,7 +432,7 @@
                     {/if}
                     {#if on}
                         <span
-                            class={cn(cornerMark, "start-[4px] top-[4px] size-6 bg-action-primary text-action-primary")}
+                            class={cn(cornerMark, "start-[4px] top-[4px] size-6 bg-brand-solid text-brand-solid-text")}
                             data-photo-grid-check
                         >
                             <Check size={14} aria-hidden="true" />
@@ -466,16 +466,21 @@
                         <!-- In the top corner the check mark does not use, on an
                         opaque plate as the open button is, so it reads on any
                         photo in either theme. The name says it in words; a word
-                        too long for the tile is cut short here only. -->
-                        <span
-                            class={cn(
-                                cornerMark,
-                                "end-[4px] top-[4px] h-6 [max-inline-size:calc(100%-8px)] border border-control-border bg-surface-overlay px-2 text-xs font-semibold text-headline",
-                            )}
-                            aria-hidden="true"
-                            data-photo-grid-marked
-                        >
-                            <span class="truncate">{text.marked}</span>
+                        too long for the tile is cut short here only.
+                        The text grows with the reader's text size as far as
+                        the tile has room for the word, and is never smaller
+                        than 12px; the plate is in em, so it follows. -->
+                        <span class="@container pointer-events-none absolute inset-x-[4px] top-[4px] flex justify-end">
+                            <span
+                                class={cn(
+                                    cornerMark,
+                                    "static h-[2em] [max-inline-size:100%] border border-control-border bg-surface-overlay px-[0.6667em] text-[length:min(0.75rem,max(12px,14cqi))] leading-[1.3333] font-semibold text-headline",
+                                )}
+                                aria-hidden="true"
+                                data-photo-grid-marked
+                            >
+                                <span class="truncate">{text.marked}</span>
+                            </span>
                         </span>
                     {/if}
                     {#if more}

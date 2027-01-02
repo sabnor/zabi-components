@@ -9,6 +9,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { dynamicElementLines } from './dynamic-elements.js';
 import { findLucideBarrelImports, lucideBarrelLines } from './lucide-barrel.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -50,22 +51,12 @@ if (violations.length > 0) {
 }
 console.log('✓ Component import paths (types) OK');
 
-// A dynamic element is taken out and put back when the page hydrates. A field
-// or a link inside it that the user had already focused is blurred on the way,
-// and what they type next is lost (playwright/hydration-focus.spec.ts). Write
-// one branch per tag over a shared snippet instead. Comments may name it.
-const dynamicElementRe = /<svelte:element[\s>/]/;
+// See scripts/dynamic-elements.js for why.
 const dynamicElements = [];
 for (const filePath of files) {
-  const lines = fs
-    .readFileSync(filePath, 'utf8')
-    .replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, ' '))
-    .split('\n');
-  lines.forEach((line, index) => {
-    if (dynamicElementRe.test(line)) {
-      dynamicElements.push(`${path.relative(path.join(__dirname, '..'), filePath)}:${index + 1}`);
-    }
-  });
+  for (const line of dynamicElementLines(fs.readFileSync(filePath, 'utf8'))) {
+    dynamicElements.push(`${path.relative(path.join(__dirname, '..'), filePath)}:${line}`);
+  }
 }
 if (dynamicElements.length > 0) {
   console.error(

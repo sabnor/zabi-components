@@ -23,7 +23,9 @@ afterEach(() => {
 });
 
 const tablist = () => screen.getByRole("tablist");
-const scroller = () => tablist().querySelector<HTMLElement>(".tabs-list")!;
+/** The tablist is the scrolling box; the row around it carries the line. */
+const scroller = () => tablist();
+const row = () => tablist().parentElement!;
 const classes = (element: Element) => element.className.split(/\s+/);
 
 /** Give the scrolling box a width, a content width and a position. */
@@ -47,16 +49,36 @@ function scrollMetrics(element: HTMLElement, clientWidth: number, scrollWidth: n
 const fades = () => [scroller().hasAttribute("data-fade-left"), scroller().hasAttribute("data-fade-right")];
 
 describe("Tabs structure", () => {
-    it("keeps the tabs in the tablist, inside a scrolling box that is not a Tab stop", () => {
+    it("makes the scrolling box the tablist, with nothing but tabs in it, and not a Tab stop", () => {
         render(Tabs, { props: { tabs, activeTab: "a" } });
-        // The line under the tabs stays on the tablist.
-        expect(classes(tablist())).toEqual(expect.arrayContaining(["border-b", "border-border"]));
-        expect(scroller().getAttribute("role")).toBe("presentation");
+        // The line under the tabs is on the row around the tablist and has no role.
+        expect(row().hasAttribute("data-tabs-row")).toBe(true);
+        expect(classes(row())).toEqual(expect.arrayContaining(["border-b", "border-border"]));
+        expect(row().hasAttribute("role")).toBe(false);
+        expect(row().hasAttribute("tabindex")).toBe(false);
+        expect(classes(scroller())).toContain("tabs-list");
         expect(scroller().getAttribute("tabindex")).toBe("-1");
         expect(screen.getAllByRole("tab")).toHaveLength(3);
-        for (const tab of screen.getAllByRole("tab")) expect(scroller().contains(tab)).toBe(true);
+        // A tablist owns tabs only: every element child is a tab, with no box in between.
+        for (const child of scroller().children) {
+            if (child.getAttribute("aria-hidden") === "true") continue;
+            expect(child.getAttribute("role")).toBe("tab");
+        }
         // One Tab stop: the selected tab.
         expect(screen.getAllByRole("tab").map((tab) => tab.tabIndex)).toEqual([0, -1, -1]);
+    });
+
+    it("only the selected tab says which panel it controls: the others have no panel in the page to point at", async () => {
+        render(Tabs, { props: { tabs, activeTab: "a" } });
+        const panel = screen.getByRole("tabpanel");
+        const controls = () => screen.getAllByRole("tab").map((tab) => tab.getAttribute("aria-controls"));
+        expect(controls()).toEqual([panel.id, null, null]);
+        // Every id a tab points at is an element of the page.
+        for (const id of controls().filter(Boolean)) expect(document.getElementById(id!)).not.toBeNull();
+        await fireEvent.click(screen.getAllByRole("tab")[1]);
+        const next = screen.getByRole("tabpanel");
+        expect(controls()).toEqual([null, next.id, null]);
+        expect(next.getAttribute("aria-labelledby")).toBe(screen.getAllByRole("tab")[1].id);
     });
 
     it("lets a tab keep its width so the list scrolls instead of squeezing it", () => {

@@ -69,7 +69,13 @@ interface Pair {
  * Pairs that are allowed to break the rule, and why. `inner` and `outer` are
  * tested against "file|class" of each element.
  */
-const EXCEPTIONS: { inner: RegExp; outer: RegExp; why: string }[] = [];
+const EXCEPTIONS: { inner: RegExp; outer: RegExp; why: string }[] = [
+    {
+        inner: /Checkbox\.svelte\|.*\banimate-spin\b/,
+        outer: /SelectionControl\.svelte\|/,
+        why: "The spinner of a loading box: a 12px circle in the middle, not a corner inside a corner. Turned, its bounding box is larger than the circle.",
+    },
+];
 
 /** Classes from src/app.css that are a rounded shell for library components, wherever they are written. */
 const LIBRARY_SHELLS = /(?:^|\s)list-group(?:\s|$)/;

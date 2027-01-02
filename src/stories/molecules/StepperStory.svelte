@@ -9,7 +9,10 @@
         start?: number;
         size?: "sm" | "md" | "lg";
         layout?: "auto" | "full" | "compact";
+        orientation?: "horizontal" | "vertical";
         interactive?: boolean;
+        /** Every step is a link to a page of its own. */
+        links?: boolean;
         /** A line under each label. */
         descriptions?: boolean;
         /** Swedish labels and strings. */
@@ -23,7 +26,9 @@
         start = 1,
         size = "md",
         layout = "auto",
+        orientation = "horizontal",
         interactive = false,
+        links = false,
         descriptions = false,
         swedish = false,
         frameWidth = 640,
@@ -52,7 +57,13 @@
     const steps = $derived(
         (swedish ? translated : english)
             .slice(0, count)
-            .map((step) => (descriptions ? step : step.label)),
+            .map((step, index) =>
+                links
+                    ? { label: step.label, description: descriptions ? step.description : undefined, href: `#step-${index + 1}` }
+                    : descriptions
+                      ? step
+                      : step.label,
+            ),
     );
 
     // svelte-ignore state_referenced_locally
@@ -65,6 +76,7 @@
         bind:current
         {size}
         {layout}
+        {orientation}
         {interactive}
         label={swedish ? "Förlopp" : undefined}
         strings={swedish

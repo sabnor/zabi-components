@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { warnRemovedProps } from "../util/removed-props.js";
     import { zabiStringsFor } from "../util/zabi-strings.js";
     import { cn } from "../util/cn.js";
     import { cutTitle } from "../util/cut-title.js";
@@ -15,8 +16,6 @@
         /** `brandAlt`: the logo's alt text when neither `logoAlt` nor `brandName` is given. */
         strings?: Partial<SidebarBrandHeaderStrings>;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
     }
 
     let {
@@ -25,15 +24,14 @@
         logoSrc = "",
         logoAlt = "",
         strings,
-        class: classAttr = "",
-        className: legacyClass = "",
+        class: className = "",
+        ...unknownProps
     }: Props = $props();
 
-    const provided = zabiStringsFor("sidebarBrandHeader");
+    // Nothing unknown is spread here; a name 10.0 removed is only reported, in a dev build.
+    warnRemovedProps("SidebarBrandHeader", () => unknownProps);
 
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(`${classAttr} ${legacyClass}`.trim());
+    const provided = zabiStringsFor("sidebarBrandHeader");
 
     const trimmedName = $derived(brandName.trim());
     const monogram = $derived(

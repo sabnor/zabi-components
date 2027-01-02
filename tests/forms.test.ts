@@ -458,7 +458,7 @@ describe("ImageUpload", () => {
 
         const dropzone = screen.getByRole("button", { name: /No image selected/ });
         await fireEvent.dragEnter(dropzone, { dataTransfer: { types: ["Files"] } });
-        expect(dropzone.className).toContain("border-action-primary");
+        expect(dropzone.className).toContain("border-brand-solid");
         expect(dropzone.className).toContain("bg-action-primary-subtle");
 
         const first = new File(["a"], "a.png", { type: "image/png" });
@@ -493,7 +493,7 @@ describe("ImageUpload", () => {
         await fireEvent.dragEnter(dropzone(), { dataTransfer: { types: ["Files"] } });
         expect(dropzone().className).not.toContain("bg-action-primary-subtle");
         // The primary border on hover is for a dropzone that can be used.
-        expect(dropzone().className.split(/\s+/)).not.toContain("hover:border-action-primary");
+        expect(dropzone().className.split(/\s+/)).not.toContain("hover:border-brand-solid");
         // fireEvent returns false when a handler cancelled the event: the drop
         // is swallowed, not left for the browser to open the file.
         const disabledDrop = dropOf(new File(["a"], "a.png", { type: "image/png" }));

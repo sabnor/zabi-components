@@ -40,19 +40,19 @@
         </div>
     {/if}
 {:else if exampleIndex === 0}
-    <div class="flex items-center gap-3">
+    <div class="flex flex-wrap items-center gap-3">
         <Avatar name="Ada Lovelace" src={picture} />
         <Avatar name="Grace Hopper" />
         <Avatar name="Plato" />
     </div>
 {:else if exampleIndex === 1}
-    <div class="flex items-center gap-3">
+    <div class="flex flex-wrap items-center gap-3">
         <Avatar name="Ada Lovelace" size="sm" />
         <Avatar name="Ada Lovelace" size="md" />
         <Avatar name="Ada Lovelace" size="lg" />
     </div>
 {:else}
-    <div class="flex items-center gap-3">
+    <div class="flex flex-wrap items-center gap-3">
         <!-- A picture that does not load, a name that is empty, and a name printed beside its avatar. -->
         <Avatar name="Alan Turing" src="/media/missing.jpg" />
         <Avatar name="" alt="Unknown member" />

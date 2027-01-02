@@ -1,15 +1,18 @@
 <script lang="ts">
     import "../app.css";
     import "$lib/marketing/motion.css";
+    import "$lib/marketing/looks.css";
     import type { Snippet } from "svelte";
     import { afterNavigate, onNavigate } from "$app/navigation";
-    import { page } from "$app/stores";
+    import { page } from "$app/state";
     import { shouldCrossFade } from "$lib/marketing/motion";
     import { watchReveals } from "../components/util/reveal.js";
     import TopNavbar, { type TopNavbarNavItem } from "../components/organisms/TopNavbar.svelte";
     import BrandSwitcher from "$lib/marketing/BrandSwitcher.svelte";
+    import ZabiLogo from "$lib/marketing/ZabiLogo.svelte";
     import { GITHUB_URL, STORYBOOK_URL } from "$lib/marketing/content";
     import { watchDarkMode } from "$lib/marketing/brand-accents";
+    import { brand } from "$lib/marketing/brand-state.svelte";
 
     interface Props {
         children: Snippet;
@@ -32,25 +35,35 @@
      * The catalog keeps its sidebar inside the content area, so its skip
      * target is the `main` beside that sidebar (src/routes/components/+layout.svelte).
      */
-    const inCatalog = $derived($page.url.pathname.startsWith("/components"));
+    const inCatalog = $derived(page.url.pathname.startsWith("/components"));
 
     /** QA pages that render whole app screens; see the note on safe areas below. */
     const isLab = $derived(
-        $page.url.pathname.startsWith("/chaos-lab") || $page.url.pathname.startsWith("/phone-lab"),
+        page.url.pathname.startsWith("/chaos-lab") || page.url.pathname.startsWith("/phone-lab"),
     );
 
     /** The page background of each theme: `--color-surface-base`. */
-    const THEME_COLOR = { light: "#ececee", dark: "#18181b" };
+    const THEME_COLOR = { light: "#fafafa", dark: "#18181b" };
 
     // Null until the page is running. After that the theme is whatever the
     // `dark` class says, which the toggle controls and the OS only seeds.
     let themeColor = $state<string | null>(null);
 
-    $effect(() =>
-        watchDarkMode((dark) => {
-            themeColor = dark ? THEME_COLOR.dark : THEME_COLOR.light;
-        }),
-    );
+    // Read from the page a frame later, when the look and the mode are both on it.
+    $effect(() => {
+        void brand.accent;
+        let frame = 0;
+        const stop = watchDarkMode(() => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => {
+                themeColor = getComputedStyle(document.documentElement).backgroundColor;
+            });
+        });
+        return () => {
+            cancelAnimationFrame(frame);
+            stop();
+        };
+    });
 
     // The page is served as markup and looks ready before its handlers are
     // attached: a click that lands in between does nothing. This runs once
@@ -114,20 +127,24 @@
      table selection lab: this sticky site header would cover the focused control, and the lab asks
      whether the table's own bar does. -->
 {#if
-    $page.url.pathname !== "/chaos-lab" &&
-    $page.url.pathname !== "/chaos-lab/top-navbar" &&
-    $page.url.pathname !== "/chaos-lab/table-selection"
+    page.url.pathname !== "/chaos-lab" &&
+    page.url.pathname !== "/chaos-lab/top-navbar" &&
+    page.url.pathname !== "/chaos-lab/top-navbar-safe-area" &&
+    page.url.pathname !== "/chaos-lab/table-selection"
 }
     <TopNavbar
         brand="Zabi Components"
         brandHref="/"
+        class="z-fixed"
         aria-label="Main navigation"
-        className="pt-[env(safe-area-inset-top,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
         items={navItems}
         navVariant="header"
         collapseAt="lg"
-        currentPath={$page.url.pathname}
+        currentPath={page.url.pathname}
     >
+        {#snippet logo()}
+            <ZabiLogo />
+        {/snippet}
         {#snippet actions()}
             <BrandSwitcher />
         {/snippet}
@@ -135,7 +152,7 @@
 {/if}
 
 <!-- Reading progress, drawn by the page's own scroll position (motion.css).
-     The catalog scrolls inside its own area, so the page never moves there. -->
+     The catalog scrolls inside its own area on a wide screen, so it has none. -->
 {#if !isLab && !inCatalog}
     <div class="m-progress site-progress" aria-hidden="true"></div>
 {/if}
@@ -146,7 +163,8 @@
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <!-- -1 keeps it out of the tab order; it only lets the skip link move
     focus here, so the next Tab starts in the page. -->
-    <div class="site-content" id={inCatalog ? undefined : "content"} tabindex={inCatalog ? undefined : -1}>
+    <!-- A word wider than the screen breaks instead of making the page wider. Not in the live examples: there a component shows what it does in an app. -->
+    <div class="site-content wrap-break-word [&_[data-demo-preview]]:wrap-normal" id={inCatalog ? undefined : "content"} tabindex={inCatalog ? undefined : -1}>
         {@render children()}
     </div>
 {/if}
@@ -157,8 +175,8 @@
      * so on a phone with a notch or a home indicator the page reaches under
      * them and has to keep its own content clear.
      *
-     * - The header's bar runs edge to edge; its content is padded by the top,
-     *   left and right insets (classes on the TopNavbar above).
+     * - The header's bar runs edge to edge; TopNavbar keeps its content clear
+     *   by itself.
      * - Page content is padded left and right here. The strips beside it show
      *   the document background, which is the page surface.
      * - The footer and the component catalog's scroll area add the bottom
@@ -175,7 +193,7 @@
      * The site's heading face, set the way an app sets it: through the token.
      * Marketing headings (`.display`) and every component heading read it, so
      * a brand that sets --font-family-heading restyles all of them. The inline
-     * values a generated brand puts on <html> win over this rule.
+     * values a look puts on <html> win over this rule.
      */
     :global(:root) {
         --font-family-heading:
@@ -226,15 +244,17 @@
     }
 
     /* Right under the header, and one step below it in the stack: the
-       header and the menus it opens are drawn over the bar, never under it. */
+       header and the menus it opens are drawn over the bar, never under it.
+       The header is `z-fixed`, a step above the bars in the live examples:
+       theirs are `z-sticky`, and come later in the page. */
     .site-progress {
         position: fixed;
         top: var(--site-header-height);
         left: 0;
         right: 0;
-        z-index: calc(var(--z-sticky) - 1);
+        z-index: calc(var(--z-fixed) - 1);
         height: 2px;
-        background-color: var(--color-action-primary);
+        background-color: var(--color-brand-solid);
         pointer-events: none;
     }
 

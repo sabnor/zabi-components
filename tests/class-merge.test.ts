@@ -81,7 +81,7 @@ describe("cn", () => {
 describe("call-site class overrides", () => {
     it("Card: the default variant is a bordered card without a shadow, like outlined", () => {
         const classes = (variant?: "outlined" | "elevated") => {
-            const { container } = render(Card, { props: { ariaLabel: "card", variant } });
+            const { container } = render(Card, { props: { "aria-label": "card", variant } });
             return (container.firstElementChild as HTMLElement).className;
         };
         expect(classes()).toContain("border-border");
@@ -93,7 +93,7 @@ describe("call-site class overrides", () => {
 
     it("Card: a call-site radius replaces the component's own", () => {
         const { container } = render(Card, {
-            props: { ariaLabel: "card", class: "rounded-pill" },
+            props: { "aria-label": "card", class: "rounded-pill" },
         });
         const card = container.querySelector('[aria-label="card"]') ?? container.firstElementChild;
         expect(card?.className).toContain("rounded-pill");

@@ -21,7 +21,7 @@
 
 <button type="button" data-testid="opener" onclick={() => (open = true)}>Open</button>
 <SlideUp
-    bind:isOpen={open}
+    bind:open={open}
     title={withTitle ? "Edit note" : ""}
     {swipeToClose}
     footer={withFooter ? actions : undefined}

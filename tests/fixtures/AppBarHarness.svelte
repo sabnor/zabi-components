@@ -8,6 +8,7 @@
         backHref?: string;
         onback?: (event: MouseEvent) => void;
         backLabel?: string;
+        backText?: string;
         collapseOnScroll?: boolean;
         withActions?: boolean;
         withLeading?: boolean;
@@ -26,6 +27,7 @@
         backHref,
         onback,
         backLabel,
+        backText,
         collapseOnScroll,
         withActions = false,
         withLeading = false,
@@ -45,6 +47,7 @@
         {backHref}
         {onback}
         {backLabel}
+        {backText}
         {collapseOnScroll}
         {titleLines}
         {largeTitle}

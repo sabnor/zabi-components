@@ -50,6 +50,24 @@ export const WithRows: Story = {
     }
 };
 
+export const Small: Story = {
+    args: {
+        label: 'Small textarea',
+        placeholder: 'Padding and text as on a small Input',
+        size: 'sm',
+        rows: 2
+    }
+};
+
+export const Large: Story = {
+    args: {
+        label: 'Large textarea',
+        placeholder: 'Padding and text as on a large Input',
+        size: 'lg',
+        rows: 2
+    }
+};
+
 export const Autogrow: Story = {
     args: {
         label: 'Note',

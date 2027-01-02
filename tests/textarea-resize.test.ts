@@ -40,17 +40,28 @@ describe("Textarea autogrow", () => {
         });
         expect(classesOf(field())).toContain("resize-none");
         // Two and six 1.5rem lines, 1rem of padding, two 1px borders.
-        expect(field().style.minHeight).toContain("4rem");
-        expect(field().style.maxHeight).toContain("10rem");
+        // In custom properties the classes read, not inline heights: an inline
+        // `min-height` would beat the 44px minimum of a touch screen.
+        expect(field().style.getPropertyValue("--zabi-textarea-min")).toContain("4rem");
+        expect(field().style.getPropertyValue("--zabi-textarea-max")).toContain("10rem");
+        expect(field().style.minHeight).toBe("");
+        expect(field().style.maxHeight).toBe("");
+        expect(classesOf(field())).toEqual(
+            expect.arrayContaining(["min-h-(--zabi-textarea-min)", "max-h-(--zabi-textarea-max)"]),
+        );
         expect(field().style.overflowY).toBe("auto");
     });
 
     it("has no upper limit without maxRows, and no limits at all without autogrow", () => {
         render(Textarea, { props: { label: "Notes", autogrow: true } });
-        expect(field().style.minHeight).toContain("7rem");
-        expect(field().style.maxHeight).toBe("");
+        expect(field().style.getPropertyValue("--zabi-textarea-min")).toContain("7rem");
+        expect(field().style.getPropertyValue("--zabi-textarea-max")).toBe("");
+        expect(classesOf(field())).not.toContain("max-h-(--zabi-textarea-max)");
         cleanup();
         render(Textarea, { props: { label: "Notes", maxRows: 6 } });
+        expect(field().style.getPropertyValue("--zabi-textarea-min")).toBe("");
+        expect(field().style.getPropertyValue("--zabi-textarea-max")).toBe("");
+        expect(classesOf(field()).some((name) => name.includes("--zabi-textarea"))).toBe(false);
         expect(field().style.minHeight).toBe("");
         expect(field().style.maxHeight).toBe("");
         expect(field().style.height).toBe("");

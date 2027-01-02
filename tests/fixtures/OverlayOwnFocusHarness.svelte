@@ -36,11 +36,11 @@
 {/snippet}
 
 {#if kind === "modal"}
-    <Modal bind:isOpen title="Overlay" {initialFocus}>{@render content()}</Modal>
+    <Modal bind:open={isOpen} title="Overlay" {initialFocus}>{@render content()}</Modal>
 {:else if kind === "drawer"}
-    <Drawer bind:isOpen title="Overlay" {initialFocus}>{@render content()}</Drawer>
+    <Drawer bind:open={isOpen} title="Overlay" {initialFocus}>{@render content()}</Drawer>
 {:else if kind === "slide-up"}
-    <SlideUp bind:isOpen title="Overlay" {initialFocus}>{@render content()}</SlideUp>
+    <SlideUp bind:open={isOpen} title="Overlay" {initialFocus}>{@render content()}</SlideUp>
 {:else}
-    <BottomSheet bind:isOpen title="Overlay" {initialFocus}>{@render content()}</BottomSheet>
+    <BottomSheet bind:open={isOpen} title="Overlay" {initialFocus}>{@render content()}</BottomSheet>
 {/if}

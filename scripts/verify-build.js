@@ -1,4 +1,5 @@
 import fs from 'fs';
+import os from 'os';
 import { findLucideBarrelImports } from './lucide-barrel.js';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
@@ -10,6 +11,10 @@ import {
   buildThemeData,
   renderThemeData,
 } from './build-create-theme.js';
+import { CODEMOD_FILES } from './build-codemod.js';
+import { MCP_FILES } from './build-mcp.js';
+import { componentSources } from './component-sources.js';
+import { AGENT_DOCS_DIR, AGENT_DOCS_ENTRY, generateAgentDocs, listFiles } from './build-agent-docs.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -21,7 +26,11 @@ const requiredThemeFiles = [
   'zabi-components-theme.css',
   'zabi-components-theme-only.css',
   'zabi-components-theme-dark.css',
-  'zabi-components-theme-dark-only.css'
+  'zabi-components-theme-dark-only.css',
+  // G8: the same two without the `@source` line and the scope, and the scope by itself.
+  'zabi-components-theme-core.css',
+  'zabi-components-theme-dark-core.css',
+  'zabi-components-theme-scope.css'
 ];
 
 // Required component files
@@ -52,6 +61,9 @@ const minFileSizes = {
   'zabi-components-theme-only.css': 1000,
   'zabi-components-theme-dark.css': 500,
   'zabi-components-theme-dark-only.css': 500,
+  'zabi-components-theme-core.css': 1000,
+  'zabi-components-theme-dark-core.css': 500,
+  'zabi-components-theme-scope.css': 500,
   'zabi-components.css': 10000,
   'zabi-components-colors.css': 500,
   'index.js': 100,
@@ -98,7 +110,7 @@ function verifyFile(fileName, isRequired = true) {
     }
     
     // Check for @theme in theme files
-    if (fileName.includes('theme') && !fileName.includes('dark')) {
+    if (fileName.includes('theme') && !fileName.includes('dark') && !fileName.includes('scope')) {
       if (!content.includes('@theme')) {
         console.error(`❌ Theme file missing @theme block: ${fileName}`);
         return false;
@@ -195,6 +207,156 @@ function verifyThemeGenerator() {
   return ok;
 }
 
+/**
+ * The codemods: the `zabi-codemod` bin. Like the theme generator it runs from
+ * dist/ under plain Node in an app's project, so it is run here from dist,
+ * on a file with one prop to rename.
+ */
+function verifyCodemod() {
+  const dir = path.join(distDir, 'codemod');
+  let ok = true;
+  const fail = (message) => {
+    console.error(`❌ ${message}`);
+    ok = false;
+  };
+
+  for (const file of CODEMOD_FILES) {
+    if (!fs.existsSync(path.join(dir, file))) fail(`Codemod file missing: codemod/${file}`);
+  }
+  if (!ok) return false;
+
+  const packageJson = JSON.parse(fs.readFileSync(path.join(__dirname, '../package.json'), 'utf8'));
+  const bin = packageJson.bin?.['zabi-codemod'];
+  const cli = path.join(dir, 'cli.js');
+  if (!bin || path.resolve(__dirname, '..', bin) !== cli) {
+    fail(`package.json bin "zabi-codemod" must point at ./dist/codemod/cli.js (found ${bin})`);
+  }
+  if (!fs.readFileSync(cli, 'utf8').startsWith('#!/usr/bin/env node')) fail('codemod/cli.js has no node shebang');
+  if (!packageJson.peerDependencies?.svelte || packageJson.peerDependenciesMeta?.svelte?.optional !== false) {
+    fail('svelte must be a required peer dependency: the published codemod parses with svelte/compiler');
+  }
+
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'zabi-codemod-verify-'));
+  try {
+    const file = path.join(scratch, 'Page.svelte');
+    fs.writeFileSync(file, "<script>\n  import { Modal } from 'zabi-components';\n</script>\n\n<Modal isOpen />\n");
+    const check = spawnSync(process.execPath, [cli, 'v10', scratch, '--check'], { encoding: 'utf8' });
+    if (check.status !== 1) fail(`zabi-codemod v10 --check exited ${check.status} with a rename pending (expected 1):\n${check.stderr}`);
+    const run = spawnSync(process.execPath, [cli, 'v10', scratch], { encoding: 'utf8' });
+    if (run.status !== 0) fail(`zabi-codemod v10 exited ${run.status}:\n${run.stderr}`);
+    else if (!fs.readFileSync(file, 'utf8').includes('<Modal open />')) fail('zabi-codemod v10 ran but did not rewrite isOpen to open');
+  } finally {
+    fs.rmSync(scratch, { recursive: true, force: true });
+  }
+
+  if (ok) console.log('✓ Codemod verified (files, bin, runs from dist)');
+  return ok;
+}
+
+/**
+ * The MCP server: the `zabi-mcp` bin. It runs from dist/ under plain Node and
+ * answers from dist/docs, so it is started here from dist and asked for one
+ * component over its stdin. Call this after the docs have been verified.
+ */
+function verifyMcp() {
+  const dir = path.join(distDir, 'mcp');
+  let ok = true;
+  const fail = (message) => {
+    console.error(`❌ ${message}`);
+    ok = false;
+  };
+
+  for (const file of MCP_FILES) {
+    if (!fs.existsSync(path.join(dir, file))) fail(`MCP server file missing: mcp/${file}`);
+  }
+  if (!ok) return false;
+
+  const packageJson = JSON.parse(fs.readFileSync(path.join(__dirname, '../package.json'), 'utf8'));
+  const cli = path.join(dir, 'cli.js');
+  const bin = packageJson.bin?.['zabi-mcp'];
+  if (!bin || path.resolve(__dirname, '..', bin) !== cli) fail(`package.json bin "zabi-mcp" must point at ./dist/mcp/cli.js (found ${bin})`);
+  // One name for the server: a bin named after the package would be a second one to keep through the major.
+  if (packageJson.bin?.[packageJson.name]) fail(`package.json has a bin named "${packageJson.name}"; the server's bin is zabi-mcp only`);
+  if (!fs.readFileSync(cli, 'utf8').startsWith('#!/usr/bin/env node')) fail('mcp/cli.js has no node shebang');
+
+  const input = [
+    { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'verify-build', version: '0' } } },
+    { jsonrpc: '2.0', method: 'notifications/initialized' },
+    { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'get_component', arguments: { name: 'Button' } } },
+  ]
+    .map((message) => JSON.stringify(message))
+    .join('\n');
+  // From dist, so the docs it finds are its own: a zabi-components installed above the repository is not this build.
+  const run = spawnSync(process.execPath, [cli, '--docs', path.join(distDir, 'docs')], { encoding: 'utf8', input: `${input}\n` });
+  if (run.status !== 0) fail(`zabi-mcp exited ${run.status}:\n${run.stderr}`);
+  else {
+    try {
+      const [initialized, called] = run.stdout.trim().split('\n').map((line) => JSON.parse(line));
+      if (initialized.result?.serverInfo?.version !== packageJson.version) fail(`zabi-mcp says it is ${initialized.result?.serverInfo?.version}, package.json is ${packageJson.version}`);
+      if (!called.result?.content?.[0]?.text?.startsWith('# Button')) fail('zabi-mcp get_component "Button" did not return the Button docs');
+    } catch (error) {
+      fail(`zabi-mcp wrote something that is not a protocol message: ${error.message}`);
+    }
+  }
+
+  if (ok) console.log('✓ MCP server verified (files, bin, answers from dist)');
+  return ok;
+}
+
+/**
+ * The documentation for coding agents: dist/docs.
+ *
+ * It is generated, and it states a version, so what is in dist has to be what
+ * the generator writes from this checkout: the same files with the same bytes.
+ * A file left from an earlier build (a component since removed) fails too,
+ * since an agent would read it as part of this version.
+ */
+async function verifyAgentDocs() {
+  const dir = path.join(__dirname, '..', AGENT_DOCS_DIR);
+  let ok = true;
+  const fail = (message) => {
+    console.error(`❌ ${message}`);
+    ok = false;
+  };
+
+  const expected = await generateAgentDocs();
+  const expectedNames = Object.keys(expected).sort();
+  const found = listFiles(dir).sort();
+  if (found.length === 0) {
+    fail(`${AGENT_DOCS_DIR} is missing. Run node scripts/build-agent-docs.js.`);
+    return false;
+  }
+
+  const missing = expectedNames.filter((name) => !found.includes(name));
+  const extra = found.filter((name) => !expectedNames.includes(name));
+  const stale = expectedNames.filter(
+    (name) => found.includes(name) && fs.readFileSync(path.join(dir, name), 'utf8') !== expected[name],
+  );
+  if (missing.length > 0) fail(`${AGENT_DOCS_DIR} lacks ${missing.length} file(s): ${missing.slice(0, 5).join(', ')}`);
+  if (extra.length > 0) fail(`${AGENT_DOCS_DIR} has ${extra.length} file(s) the generator does not write: ${extra.slice(0, 5).join(', ')}`);
+  if (stale.length > 0) fail(`${AGENT_DOCS_DIR} is stale in ${stale.length} file(s): ${stale.slice(0, 5).join(', ')}. Run node scripts/build-agent-docs.js.`);
+
+  const packageJson = JSON.parse(fs.readFileSync(path.join(__dirname, '../package.json'), 'utf8'));
+  if (!expectedNames.includes(AGENT_DOCS_ENTRY)) fail(`The generator writes no ${AGENT_DOCS_ENTRY}`);
+  if (packageJson.exports?.['./catalog.json'] !== `./${AGENT_DOCS_DIR}/catalog.json`) {
+    fail(`package.json export "./catalog.json" must point at ./${AGENT_DOCS_DIR}/catalog.json`);
+  }
+  if (ok) {
+    const catalog = JSON.parse(fs.readFileSync(path.join(dir, 'catalog.json'), 'utf8'));
+    if (catalog.version !== packageJson.version) {
+      fail(`catalog.json is for ${catalog.version}, package.json is ${packageJson.version}`);
+    }
+    const componentFiles = expectedNames.filter((name) => name.startsWith('components/'));
+    if (catalog.components.length !== componentFiles.length) {
+      fail(`catalog.json has ${catalog.components.length} components, ${AGENT_DOCS_DIR}/components has ${componentFiles.length} files`);
+    }
+    if (ok) {
+      console.log(`✓ ${AGENT_DOCS_DIR} matches the generator (${expectedNames.length} files, ${componentFiles.length} components, version ${catalog.version})`);
+    }
+  }
+  return ok;
+}
+
 function verifyPackageExports() {
   const packageJsonPath = path.join(__dirname, '../package.json');
   const docsPath = path.join(__dirname, '../docs/theme-imports.md');
@@ -217,6 +379,10 @@ function verifyPackageExports() {
     './theme-only',
     './theme-dark',
     './theme-dark-only',
+    './theme-core',
+    './theme-dark-core',
+    './theme-scope',
+    './source/*',
     './colors',
     './css'
   ];
@@ -226,6 +392,12 @@ function verifyPackageExports() {
     if (!exports[exportPath]) {
       console.error(`❌ Missing export in package.json: ${exportPath}`);
       allExportsValid = false;
+    } else if (exportPath.includes('*')) {
+      // A pattern: its files are checked one by one in verifySourceFiles.
+      if (exports[exportPath] !== './dist/source/*.css') {
+        console.error(`❌ Export ${exportPath} must point at ./dist/source/*.css (found ${exports[exportPath]})`);
+        allExportsValid = false;
+      }
     } else {
       const exportFile = exports[exportPath].replace('./dist/', '');
       if (!fs.existsSync(path.join(distDir, exportFile))) {
@@ -246,7 +418,7 @@ function verifyPackageExports() {
   for (const [exportPath, targetPath] of cssExportEntries) {
     const distRelative = targetPath.replace('./dist/', '');
     const outputPath = path.join(distDir, distRelative);
-    if (!fs.existsSync(outputPath)) {
+    if (!exportPath.includes('*') && !fs.existsSync(outputPath)) {
       console.error(`❌ CSS export points to missing file: ${exportPath} -> ${targetPath}`);
       allExportsValid = false;
     }
@@ -281,6 +453,53 @@ function verifyPackageExports() {
   }
 
   return allExportsValid;
+}
+
+/**
+ * dist/source/<Name>.css (G8): one per exported component and one per layer, each a list
+ * of `@source` lines. A line that names a file dist/ does not have would make
+ * Tailwind skip that file's classes without a word, so every line is followed.
+ */
+function verifySourceFiles() {
+  const sourceDir = path.join(distDir, 'source');
+  if (!fs.existsSync(sourceDir)) {
+    console.error('❌ dist/source is missing (scripts/build-css.js writes it)');
+    return false;
+  }
+  let ok = true;
+  const files = fs.readdirSync(sourceDir).filter((name) => name.endsWith('.css'));
+  const names = new Set(files.map((name) => name.slice(0, -'.css'.length)));
+  // One per exported component and per layer, and none for a file the
+  // components only use between themselves: `source/<Name>` is a public path.
+  const sources = componentSources();
+  for (const name of [...Object.keys(sources.components), ...Object.keys(sources.layers), ...Object.keys(sources.helpers)]) {
+    if (!names.has(name)) {
+      console.error(`❌ dist/source/${name}.css is missing`);
+      ok = false;
+    }
+  }
+  for (const name of Object.keys(sources.internal)) {
+    if (names.has(name)) {
+      console.error(`❌ dist/source/${name}.css exists, and ${name} is not exported: it would be a public import path`);
+      ok = false;
+    }
+  }
+  for (const file of files) {
+    const lines = fs.readFileSync(path.join(sourceDir, file), 'utf8').split('\n').filter((line) => line.startsWith('@source'));
+    if (lines.length === 0) {
+      console.error(`❌ dist/source/${file} has no @source line`);
+      ok = false;
+    }
+    for (const line of lines) {
+      const target = /^@source "(\.\.\/[^"*]+)";$/.exec(line)?.[1];
+      if (!target || !fs.existsSync(path.join(sourceDir, target))) {
+        console.error(`❌ dist/source/${file}: ${line} does not name a file in dist/`);
+        ok = false;
+      }
+    }
+  }
+  if (ok) console.log(`✓ Source files verified (${files.length} files, every @source line names a file in dist/)`);
+  return ok;
 }
 
 /** Ensure shared util imports resolve under dist/util (not above dist/). */
@@ -497,6 +716,11 @@ async function verifyBuild() {
     allValid = false;
   }
 
+  console.log('\n🔁 Verifying codemod...');
+  if (!verifyCodemod()) {
+    allValid = false;
+  }
+
   // Verify package exports
   console.log('\n📦 Verifying package exports...');
   const exportsValid = verifyPackageExports();
@@ -535,6 +759,21 @@ async function verifyBuild() {
     allValid = false;
   } else {
     console.log(`✓ Relative links in ${documents.join(', ')} all lead to packaged files`);
+  }
+
+  console.log('\n📦 Verifying the per-component source files...');
+  if (!verifySourceFiles()) {
+    allValid = false;
+  }
+
+  console.log('\n📦 Verifying the documentation for coding agents...');
+  if (!(await verifyAgentDocs())) {
+    allValid = false;
+  }
+
+  console.log('\n🔌 Verifying MCP server...');
+  if (!verifyMcp()) {
+    allValid = false;
   }
 
   console.log('\n📦 Verifying dist/components/types runtime modules...');

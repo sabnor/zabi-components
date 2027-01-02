@@ -1,9 +1,11 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import type { Snippet } from "svelte";
     import type { HTMLAnchorAttributes, HTMLAttributes } from "svelte/elements";
     import type { CardVariant, SizeVariant, SurfaceTone } from "../types/variants.js";
 
     import { cn } from "../util/cn.js";
+    import { isOwnPress } from "../util/own-press.js";
     import { toneSurface } from "../util/tone-surface.js";
     import {
         resolveRevealEffect,
@@ -13,6 +15,13 @@
         type RevealTrigger,
     } from "../util/reveal.js";
     type Props = Omit<HTMLAttributes<HTMLDivElement>, "class"> & {
+        /**
+         * Makes the whole card a control (`role="button"`, a Tab stop, Enter
+         * and Space) for content that is only read. It must not hold a link, a
+         * button or a field (see `href` for a card with actions). A press
+         * on one that is there all the same is that control's alone, also when
+         * the control has no handler of its own.
+         */
         onclick?: (event: MouseEvent) => void | Promise<void>;
         size?: SizeVariant;
         /** The look of a `neutral` card. With a `tone` or a `fill` the fill is the edge: no border, and a shadow only for `elevated`. */
@@ -35,8 +44,10 @@
         /**
          * With `href` the card itself is an `<a>`: the whole card is the link,
          * and it works without scripts. A link card must not contain other
-         * interactive elements (a link or a button in a link is invalid and
-         * unreachable); a card with actions inside takes `onclick` or none.
+         * interactive elements: a link or a button in a link is invalid and
+         * unreachable, and so is one in the `role="button"` that `onclick`
+         * makes. A card with actions inside takes neither: put a link or a
+         * button in it, on its title for instance, beside the others.
          * With `onclick` too, it is a link and `onclick` runs on activation.
          */
         href?: string;
@@ -70,8 +81,6 @@
         loading?: boolean;
         fullWidth?: boolean;
         class?: string;
-        /** @deprecated use `class` — kept so 7.x call sites keep working. */
-        className?: string;
         /**
          * The card arrives with motion: `true` or `"rise"` (moves up into
          * place), `"fade"` or `"scale"`. Off by default. By default it is
@@ -96,8 +105,6 @@
         revealIndex?: number;
         /** Names the card when it is interactive and its content does not (the content names a link well enough in most cases). */
         "aria-label"?: string | null;
-        /** @deprecated Use `aria-label`. Removed in the next major. */
-        ariaLabel?: string;
         children?: Snippet;
     };
 
@@ -119,9 +126,7 @@
         loading = false,
         fullWidth = true,
         class: classProp = "",
-        className = "",
-        ariaLabel: ariaLabelGiven,
-        "aria-label": ariaLabelAttr,
+        "aria-label": ariaLabel,
         reveal = false,
         revealOn = "scroll",
         revealIndex,
@@ -130,8 +135,8 @@
         ...restProps
     }: Props = $props();
 
-    // `aria-label` is the name going forward; `ariaLabel` is the older prop the code below reads.
-    const ariaLabel = $derived(ariaLabelAttr ?? ariaLabelGiven);
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("Card", restProps));
 
     /** Size changes the padding. It does NOT change the corner — see
      * `--radius-container`. A large card is a bigger box, not a rounder one. */
@@ -174,7 +179,7 @@
             // The pressed look, held: no hover or pressed rule is left to change it.
             // Forced colours drop the fills the held look is made of: GrayText text and a dashed inset edge say it there.
             const held =
-                "cursor-progress focus-ring forced-colors:text-[color:GrayText] forced-colors:outline-1 forced-colors:outline-dashed forced-colors:-outline-offset-1 forced-colors:outline-[color:GrayText]";
+                "cursor-progress focus-ring forced-colors:text-[color:GrayText]! forced-colors:outline-1 forced-colors:outline-dashed forced-colors:-outline-offset-1 forced-colors:outline-[color:GrayText]";
             if (surface.filled) return `${held} relative after:absolute after:inset-0 after:rounded-[inherit] after:bg-current after:opacity-12 after:pointer-events-none`;
             switch (variant) {
                 case "elevated":
@@ -218,7 +223,6 @@
             fullWidth ? "w-full" : "",
             sizeClass,
             classProp,
-            className,
         ),
     );
 
@@ -248,7 +252,14 @@
         onclick?.(event);
     }
 
+    /** A press on a control inside the card is that control's, not the card's too. */
+    function handleClick(event: MouseEvent) {
+        if (isOwnPress(event, event.currentTarget)) onclick?.(event);
+    }
+
+    /** A key goes to what has focus: the card's own is one pressed while the card itself has it. */
     function handleKeydown(event: KeyboardEvent) {
+        if (event.target !== event.currentTarget) return;
         if (onclick && (event.key === "Enter" || event.key === " ")) {
             event.preventDefault();
             onclick(event as unknown as MouseEvent);
@@ -269,7 +280,7 @@
         aria-label={ariaLabel}
         {...revealAttributes}
         {@attach revealAttachment}
-        {...restProps as HTMLAnchorAttributes}
+        {...domProps as HTMLAnchorAttributes}
     >
         {@render children?.()}
     </a>
@@ -287,7 +298,7 @@
         aria-disabled={isBusy ? "true" : undefined}
         {...revealAttributes}
         {@attach revealAttachment}
-        {...restProps as HTMLAttributes<HTMLButtonElement>}
+        {...domProps as HTMLAttributes<HTMLButtonElement>}
         onclick={handleButtonClick}
     >
         {@render children?.()}
@@ -296,14 +307,14 @@
     <div
         class={cardClasses}
         style={cardStyle}
-        {onclick}
+        onclick={onclick ? handleClick : undefined}
         role={cardRole}
         {...onclick ? { tabindex: 0 } : {}}
         aria-label={ariaLabel}
         onkeydown={onclick ? handleKeydown : undefined}
         {...revealAttributes}
         {@attach revealAttachment}
-        {...restProps}
+        {...domProps}
     >
         {@render children?.()}
     </div>

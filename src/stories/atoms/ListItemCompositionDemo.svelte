@@ -29,11 +29,19 @@
 </script>
 
 <!--
-  Storybook helper: data-driven icon, avatar, and text-only rows.
+  Storybook helper: data-driven icon, avatar and text-only rows, and one with markup of its own.
 -->
 
 <div class="flex w-full max-w-lg flex-col gap-2">
     <ListItem item={itemIcon} />
     <ListItem item={itemAvatar} />
     <ListItem item={itemPlain} showArrow={false} />
+    <ListItem item={{ id: "mira", label: "Mira", href: "/messages/mira" }}>
+        {#snippet labelContent()}
+            <bdi translate="no">Mira</bdi> <span class="font-normal text-description">sent a photo</span>
+        {/snippet}
+        {#snippet descriptionContent()}
+            <strong class="font-semibold text-headline">New</strong> · <time datetime="2026-12-24T18:05">24 December</time>
+        {/snippet}
+    </ListItem>
 </div>

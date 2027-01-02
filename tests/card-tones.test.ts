@@ -38,7 +38,7 @@ describe("Card tone", () => {
 
     it.each([
         ["tint", ["bg-card-tint"], []],
-        ["brand", ["bg-action-primary", "on-brand"], []],
+        ["brand", ["bg-brand-solid", "on-brand"], []],
         ["accent", ["bg-accent", "on-accent"], []],
     ] as const)("%s has its fill and no border or shadow", (tone, wanted) => {
         render(ToneHarness, { scenario: "tone", tone });
@@ -59,7 +59,7 @@ describe("Card tone", () => {
         render(ToneHarness, { scenario: "tone", tone: "brand", fill: "var(--group-colour)", onFill: "#fff" });
         const card = screen.getByTestId("card");
         expect(classesOf(card)).toContain("on-fill");
-        expect(classesOf(card)).not.toContain("bg-action-primary");
+        expect(classesOf(card)).not.toContain("bg-brand-solid");
         const style = card.getAttribute("style")!;
         expect(style).toContain("--zabi-fill: var(--group-colour)");
         expect(style).toContain("--zabi-on-fill: #fff");
@@ -78,7 +78,7 @@ describe("Card tone", () => {
     });
 
     it("an interactive tinted card hovers with a veil of its own text colour, not a fill", () => {
-        render(Card, { tone: "accent", onclick: () => {}, ariaLabel: "x" });
+        render(Card, { tone: "accent", onclick: () => {}, "aria-label": "x" });
         const classes = classesOf(screen.getByRole("button"));
         expect(classes).toEqual(expect.arrayContaining(["relative", "after:bg-current", "after:rounded-[inherit]", "motion-reduce:after:transition-none"]));
         expect(classes).not.toContain("hover:bg-card-hover");
@@ -123,11 +123,12 @@ describe("what sits inside a brand, accent or custom block", () => {
         render(Button, { text: "p" });
         render(Badge, { variant: "brand", emphasis: "solid", text: "b" });
         expect(classesOf(screen.getByRole("button", { name: "p" }))).toContain("bg-action-primary");
-        expect(classesOf(screen.getByText("b"))).toContain("bg-action-primary");
+        expect(classesOf(screen.getByText("b"))).toContain("bg-brand-solid");
         // brand block: the family of the block is inverted, the label colour is the fill.
         // Not on an element that is a block itself: a brand block inside an accent block keeps its fill.
         expect(css).toMatch(/:where\(\.bg-action-primary:not\(\.on-brand, \.on-accent, \.on-fill\)\):where\(\.on-brand \*, \.on-accent \*, \.on-fill \*\)\s*\{[^}]*--color-action-primary: var\(--zabi-inv-primary\)/);
-        expect(css).toMatch(/:where\(\.on-brand\)\s*\{[^}]*--zabi-inv-primary: var\(--color-on-brand\)[^}]*--zabi-inv-primary-text: var\(--color-action-primary\)/);
+        expect(css).toMatch(/:where\(\.on-brand\)\s*\{[^}]*--zabi-inv-primary: var\(--color-on-brand\)[^}]*--zabi-inv-primary-text: var\(--color-brand-solid-hover\)/);
+        expect(css).toMatch(/:where\(\.on-brand\)\s*\{[^}]*--zabi-inv-brand: var\(--zabi-inv-primary\)/);
         // A fill the app chooses keeps the primary fill; only `on-fill on-fill-invert` inverts it (9.0 behaviour).
         expect(css).toMatch(/:where\(\.on-fill\.on-fill-invert\)\s*\{[^}]*--zabi-inv-primary: var\(--zabi-on-fill, currentColor\)[^}]*--zabi-inv-primary-text: var\(--zabi-fill, var\(--color-card\)\)/);
         expect(css).not.toMatch(/:where\(\.on-fill\)\s*\{[^}]*--zabi-inv-primary/);
@@ -146,7 +147,7 @@ describe("what sits inside a brand, accent or custom block", () => {
     it("the accent family is inverted in an accent block, and a surface inside gives it all back", () => {
         expect(css).toMatch(/:where\(\.on-accent\)\s*\{[^}]*--zabi-inv-accent: var\(--color-on-accent\)/);
         const surfaceBody = css.match(/--color-action-outline-border-hover: var\(--zabi-theme-action-outline-border-hover\);\n([^}]*)\}/)![1];
-        for (const key of ["--zabi-inv-primary: var(--color-action-primary)", "--zabi-inv-accent: var(--color-accent)", "--zabi-inv-star: initial"]) {
+        for (const key of ["--zabi-inv-primary: var(--color-action-primary)", "--zabi-inv-brand: var(--color-brand-solid)", "--zabi-inv-primary-veil: var(--gradient-control)", "--zabi-inv-accent: var(--color-accent)", "--zabi-inv-star: initial"]) {
             expect(surfaceBody).toContain(key);
         }
     });

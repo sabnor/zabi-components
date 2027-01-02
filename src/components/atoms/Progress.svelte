@@ -96,6 +96,13 @@
     let valueText = $derived(asSegments ? text.valueText(filled, safeMax) : undefined);
 
     $effect(() => {
+        if (!isDevBuild() || label || ariaLabel || ariaLabelledby) return;
+        console.warn(
+            "[zabi-components] Progress: a progressbar needs a name. Give it `label`, `aria-label` or `aria-labelledby`.",
+        );
+    });
+
+    $effect(() => {
         if (!isDevBuild() || !segmented || canSegment(max)) return;
         console.warn(
             "[zabi-components] Progress: `segmented` needs a whole-number `max` from 2 to 24; drawing the continuous bar instead.",
@@ -130,9 +137,9 @@
             {#each { length: safeMax } as _, index (index)}
                 <!-- Presentational: the count is said once, by the progressbar. -->
                 <span
-                    class="h-full flex-1 min-w-0 rounded-full {index < filled
+                    class="h-full flex-1 min-w-0 rounded-pill {index < filled
                         ? 'bg-progress-fill forced-colors:bg-[Highlight]'
-                        : 'bg-progress-track border border-progress-track-border forced-colors:border-[CanvasText]'}"
+                        : 'bg-progress-track border border-progress-track-border forced-colors:border-[CanvasText]!'}"
                     aria-hidden="true"
                 ></span>
             {/each}
@@ -140,7 +147,7 @@
     {:else}
         <div
             id={progressId}
-            class="w-full border border-progress-track-border bg-progress-track rounded-full overflow-hidden {sizeClasses[size]}"
+            class="w-full border border-progress-track-border bg-progress-track rounded-pill overflow-hidden {sizeClasses[size]}"
             role="progressbar"
             aria-label={ariaLabel}
             aria-labelledby={labelledby}
@@ -149,7 +156,7 @@
             aria-valuemax={safeMax}
         >
             <div
-                class="h-full bg-progress-fill rounded-full"
+                class="h-full bg-progress-fill rounded-pill"
                 style="width: {percentage}%"
             ></div>
         </div>

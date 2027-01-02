@@ -21,7 +21,7 @@ const selected = (box: HTMLElement) => box.querySelector('[aria-selected="true"]
 const tabStop = (box: HTMLElement) => box.querySelector<HTMLElement>('[role="option"][tabindex="0"]')!.dataset.value;
 const openField = async (props: Record<string, unknown>) => {
     render(DateHarness, { props: { piece: "time", locale: "sv", ...props } });
-    await userEvent.click(await screen.findByRole("button", { name: /^Starts/, expanded: false }));
+    await userEvent.click(await screen.findByRole("combobox", { name: /^Starts/, expanded: false }));
     await screen.findByRole("dialog");
 };
 

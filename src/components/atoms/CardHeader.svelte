@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import type { Snippet } from "svelte";
     import { cn } from "../util/cn.js";
 
@@ -12,8 +13,6 @@
         descriptionId?: string;
         level?: 1 | 2 | 3 | 4 | 5 | 6;
         class?: string;
-        /** @deprecated use `class`. */
-        className?: string;
         children?: Snippet;
     }
 
@@ -24,22 +23,23 @@
         subtitleId,
         descriptionId,
         level = 3,
-        class: classAttr = "",
-        className: legacyClass = "",
+        class: className = "",
         children,
         ...restProps
     }: Props = $props();
 
-    /** `class` is the public prop; `className` is a deprecated alias.
-     * Both are merged here so existing call sites keep working. */
-    const className = $derived(cn(`${classAttr} ${legacyClass}`));
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("CardHeader", restProps));
 
     const headingClasses = $derived(() => {
         return "text-2xl font-semibold leading-none tracking-tight text-headline";
     });
 </script>
 
-<header class={cn(`flex flex-col space-y-2 pb-4 ${className}`)} {...restProps}>
+<!-- `role="none"`: a `<header>` that is not inside `main` or a sectioning
+element is the page's banner landmark, and a card's header never is. That is
+where the header of a Modal ends up, since the dialog is moved to `<body>`. -->
+<header class={cn(`flex flex-col space-y-2 pb-4`, className)} role="none" {...domProps}>
     {#if title}
         <!-- One branch per level, not a dynamic element: hydration takes a dynamic
         element out and puts it back, which blurs a control inside it that the user

@@ -18,7 +18,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { resolveTokenColor, resolveTokenValue, resolveTokenPaint, compositeOver, dimBackdrop, backdropBrightness } from './resolve-tokens.js';
+import { resolveTokenColor, resolveTokenValue, resolveTokenPaint, pairForeground, compositeOver, dimBackdrop, backdropBrightness } from './resolve-tokens.js';
 import { BLOCKS, BLOCK_ROLES, SURFACE_CLASS, behindToken, buildPairs } from './contrast-pairs.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -521,7 +521,7 @@ function main() {
             const behind = behindToken(pair, themeName);
             // A token that is not declared at all is a renamed or deleted role,
             // not an alpha value: skipping it would drop its pairs silently.
-            const undeclared = [pair.bg, pair.fg, ...(pair.orFg ? [pair.orFg] : []), ...(behind ? [behind] : [])].find((token) => !(token in map));
+            const undeclared = [pair.bg, pair.fg, ...(pair.orFg ? [pair.orFg] : []), ...(pair.fgDefault ? [pair.fgDefault] : []), ...(behind ? [behind] : [])].find((token) => !(token in map));
             if (undeclared) {
                 failures.push(`${themeName} · ${pair.name}: ${undeclared} is not declared, so the pair cannot be checked`);
                 continue;
@@ -541,7 +541,7 @@ function main() {
                 // `layers`: the same paint stacked, each laid over the last (nested translucent cards).
                 for (let layer = 0; layer < (pair.layers ?? 1); layer += 1) bg = compositeOver(paint, bg);
             }
-            let fg = resolve(map, pair.fg);
+            let fg = resolve(map, pairForeground(map, pair));
             if (behind && pair.fgPaint) {
                 // `fgPaint`: the foreground is a fill too (a pressed field against the resting one), laid over the same backdrop.
                 const fgPaint = resolveTokenPaint(map, pair.fg);
@@ -568,15 +568,15 @@ function main() {
         }
     }
 
-    // Components paint the label with --color-action-primary-text; apps set it
+    // Components paint the label with --color-brand-solid-text; apps set it
     // through --color-on-brand (--zabi-on-brand / --zabi-on-brand-dark). If the
     // two ever come apart, the documented knob stops reaching the button.
     for (const themeName of ['light', 'dark']) {
-        const label = resolve(themes[themeName], '--color-action-primary-text');
+        const label = resolve(themes[themeName], '--color-brand-solid-text');
         const onBrand = resolve(themes[themeName], '--color-on-brand');
         if (!label || label !== onBrand) {
             failures.push(
-                `${themeName} · --color-action-primary-text (${label}) must follow --color-on-brand (${onBrand})`,
+                `${themeName} · --color-brand-solid-text (${label}) must follow --color-on-brand (${onBrand})`,
             );
         }
     }

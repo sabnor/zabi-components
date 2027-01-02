@@ -1,6 +1,7 @@
 <script lang="ts">
-    import { createOpenAlias } from "../util/open-alias.js";
+    import { withoutRemovedProps } from "../util/removed-props.js";
     import { asksForReducedMotion } from "../util/motion.js";
+    import { createCloseGate } from "../util/before-close.js";
     import { topLayerOverlay } from "../util/float.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import type { Snippet } from "svelte";
@@ -16,10 +17,10 @@
     } from "../util/overlay-chrome.js";
     import {
         focusFirstElement,
-        getFocusableElements,
         joinOverlayStack,
         recoverStrayFocus,
-        returnFocus,
+        restoreFocus,
+        type ReturnFocusTarget,
         saveFocus,
     } from "../util/focus-utils.js";
     import {
@@ -28,6 +29,7 @@
         registerOverlayFooter,
         registerOverlayHeader,
         trapTabKey,
+        watchScrollerNeedsFocus,
     } from "../util/overlay.js";
     import { TOUCH_HIT_AREA } from "../util/touch-target.js";
     import { portal as portalTo } from "../util/portal.js";
@@ -45,10 +47,8 @@
         // `onclose` is also a DOM event handler; ours carries a reason instead.
         "class" | "title" | "onclose" | "onkeydown"
     > & {
-        /** Whether it is open. Bindable. The name going forward; wins if `isOpen` is given too. */
+        /** Whether it is open. Bindable. */
         open?: boolean;
-        /** @deprecated Use `open`. Still bindable, and removed in the next major. */
-        isOpen?: boolean;
         /** Heading of the drawer, and its accessible name. */
         title: string;
         description?: string;
@@ -68,10 +68,21 @@
         portal?: boolean;
         /**
          * When false, Escape, a backdrop click and the close button do not
-         * close the drawer. Focus stays trapped, and setting `isOpen` yourself
+         * close the drawer. Focus stays trapped, and setting `open` yourself
          * still closes it.
          */
         dismissible?: boolean;
+        /**
+         * Asked before the drawer closes itself, with what the user did. Return
+         * `false` to keep it open, or a promise that resolves to `false`: ask
+         * "Leave without saving?" and answer when the user has. Anything else,
+         * nothing at all included, closes it. While a promise is pending the
+         * drawer stays open and other ways to close it do nothing; one that
+         * rejects, or a handler that throws, keeps it open and is reported.
+         * Not asked with `dismissible={false}`, which closes nothing, or when
+         * you set `open` yourself: a Cancel button of your own does its own asking.
+         */
+        onbeforeclose?: (detail: { reason: DrawerCloseReason }) => unknown;
         /** Fired when the drawer closes itself, with what the user did. */
         onclose?: (detail: { reason: DrawerCloseReason }) => void;
         /**
@@ -87,7 +98,21 @@
          * with no match, the first control does: the close button.
          */
         initialFocus?: string;
-        /** Extra classes for the dialog panel. */
+        /**
+         * Where focus goes when it closes, instead of back to what opened it:
+         * an element, a CSS selector, or a function returning either, called
+         * as it closes, once the page has been updated (so a row that was
+         * added can be found). `false` leaves focus alone, for you to place.
+         * A target that is missing, hidden, disabled or inert falls back to
+         * the opener, then to the nearest ancestor of it that can hold focus.
+         */
+        returnFocus?: ReturnFocusTarget;
+        /**
+         * Extra classes for the dialog panel. A `pt-*` or `p-*` takes the
+         * place of the room for the status bar. For a drawer as wide as the
+         * screen, `[--drawer-size:100vw]` and not `w-full`, so that what is
+         * inside clears the notch on both edges.
+         */
         class?: string;
         children?: Snippet;
         /** Pinned to the bottom of the panel, below the scrolling content. */
@@ -95,23 +120,27 @@
     };
 
     let {
-        isOpen: isOpenProp = $bindable<Exclude<Props["isOpen"], undefined>>(),
-        open: openProp = $bindable<Exclude<Props["open"], undefined>>(),
+        open = $bindable<Exclude<Props["open"], undefined>>(),
         title,
         description = "",
         side = "right",
         size = "md",
         portal = true,
         dismissible = true,
+        onbeforeclose,
         onclose,
         onkeydown,
         closeLabel: closeLabelGiven,
         initialFocus,
+        returnFocus: returnFocusTo,
         class: className = "",
         children,
         footer,
         ...restProps
     }: Props = $props();
+
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("Drawer", restProps));
 
     /** Words many components share: a `ZabiStringsProvider` above this one may give them; else English. */
     const common = zabiCommonStrings();
@@ -122,23 +151,8 @@
     // while it hydrates never becomes interactive. The default is applied
     // here instead: at once, for the server and the first render, and again
     // whenever a parent hands back `undefined`.
-    // `open` and `isOpen` are one switch, and the state is kept here: see util/open-alias.ts.
-    const openAlias = createOpenAlias();
-    // svelte-ignore state_referenced_locally
-    let isOpen = $state(openAlias.start(openProp, isOpenProp));
-    const syncOpen = () => {
-        const value = openAlias.next(openProp, isOpenProp, isOpen);
-        if (isOpen !== value) isOpen = value;
-        if (isOpenProp !== value) isOpenProp = value;
-        if (openProp !== value) openProp = value;
-    };
-    /** A change the component makes itself reaches a bound variable of the parent at once. */
-    const setOpen = (value: boolean) => {
-        isOpen = value;
-        syncOpen();
-    };
     const applyDefaults = () => {
-        syncOpen();
+        if (open === undefined) open = false;
     };
     applyDefaults();
     $effect.pre(applyDefaults);
@@ -159,7 +173,7 @@
      */
     let enlargedText = $state(false);
     $effect(() => {
-        if (isOpen) enlargedText = textIsEnlarged();
+        if (open) enlargedText = textIsEnlarged();
     });
     let headerElement = $state<HTMLDivElement>();
     let focusActive = false;
@@ -173,14 +187,20 @@
     /** Position among the open overlays; lifts a drawer opened later above the earlier ones. */
     let depth = $state(0);
 
-    /** `100%` is the overlay, which is the viewport: the cap for phones. */
     const sizeClasses = $derived(
         {
-            "sm": "w-[min(100%,20rem)]",
-            "md": "w-[min(100%,28rem)]",
-            "lg": "w-[min(100%,42rem)]",
-        }[size] ?? "w-[min(100%,28rem)]",
+            "sm": "[--drawer-size:20rem]",
+            "md": "[--drawer-size:28rem]",
+            "lg": "[--drawer-size:42rem]",
+        }[size] ?? "[--drawer-size:28rem]",
     );
+
+    /**
+     * `100%` is the overlay, which is the viewport: the cap for phones. On a
+     * phone on its side the panel is wider by the notch on its edge
+     * (`--drawer-near`), so what is inside keeps its width.
+     */
+    const WIDTH = "w-[min(100%,calc(var(--drawer-size)+var(--drawer-near)))]";
 
     /** The edge the panel is attached to. The rim comes from the material. */
     const sideClasses = $derived(
@@ -192,12 +212,51 @@
         }[side] ?? "right-0",
     );
 
+    /**
+     * The room for the notch on either side of the panel, `--drawer-left` and
+     * `--drawer-right`: all of it on the panel's edge, and on the other side
+     * only as much as the panel reaches into. The header, the scroller and the
+     * footer add it to their gutters. It is not padding of the panel, where a
+     * `ps-*` or `pe-*` in `class` would lose to a `pl-*` or `pr-*` of ours.
+     */
+    const AT_LEFT =
+        "[--drawer-near:env(safe-area-inset-left,0px)] [--drawer-left:var(--drawer-near)] [--drawer-right:clamp(0px,calc(var(--drawer-near)+var(--drawer-size)+env(safe-area-inset-right,0px)-100vw),env(safe-area-inset-right,0px))]";
+    const AT_RIGHT =
+        "[--drawer-near:env(safe-area-inset-right,0px)] [--drawer-right:var(--drawer-near)] [--drawer-left:clamp(0px,calc(var(--drawer-near)+var(--drawer-size)+env(safe-area-inset-left,0px)-100vw),env(safe-area-inset-left,0px))]";
+    const RTL_AT_LEFT =
+        "[&:dir(rtl)]:[--drawer-near:env(safe-area-inset-left,0px)] [&:dir(rtl)]:[--drawer-left:var(--drawer-near)] [&:dir(rtl)]:[--drawer-right:clamp(0px,calc(var(--drawer-near)+var(--drawer-size)+env(safe-area-inset-right,0px)-100vw),env(safe-area-inset-right,0px))]";
+    const RTL_AT_RIGHT =
+        "[&:dir(rtl)]:[--drawer-near:env(safe-area-inset-right,0px)] [&:dir(rtl)]:[--drawer-right:var(--drawer-near)] [&:dir(rtl)]:[--drawer-left:clamp(0px,calc(var(--drawer-near)+var(--drawer-size)+env(safe-area-inset-left,0px)-100vw),env(safe-area-inset-left,0px))]";
+    const insetClasses = $derived.by(() => {
+        if (side === "left") return AT_LEFT;
+        if (side === "start") return `${AT_LEFT} ${RTL_AT_RIGHT}`;
+        if (side === "end") return `${AT_RIGHT} ${RTL_AT_LEFT}`;
+        return AT_RIGHT;
+    });
+    const GUTTERS = "pl-[calc(24px+var(--drawer-left))] pr-[calc(24px+var(--drawer-right))]";
+
+    const gate = createCloseGate();
+
+    /** A way out the user took. The app is asked first, when it wants to be. */
     function close(reason: DrawerCloseReason) {
         if (!dismissible) return;
-        setOpen(false);
-        if (focusActive) {
+        gate.request({
+            handler: onbeforeclose,
+            detail: { reason },
+            panel: panel,
+            isOpen: () => !!open,
+            close: () => finishClose(reason),
+        });
+    }
+
+    function finishClose(reason: DrawerCloseReason) {
+        open = false;
+        // With `returnFocus`, focus moves as the panel leaves (the effect
+        // below), once the page has been updated: what the close handler
+        // adds is there to be found.
+        if (focusActive && returnFocusTo === undefined) {
             focusActive = false;
-            returnFocus();
+            restoreFocus(undefined, panel);
         }
         onclose?.({ reason });
     }
@@ -230,32 +289,17 @@
 
     $effect(() => {
         const box = scroller;
-        if (!isOpen || !box) {
+        if (!open || !box) {
             scrollerNeedsFocus = false;
             return;
         }
-        const measure = () => {
-            scrollerNeedsFocus =
-                box.scrollHeight > box.clientHeight &&
-                getFocusableElements(box).length === 0;
-        };
-        measure();
-        // The answer changes with the viewport and with the content.
-        const resize =
-            typeof ResizeObserver === "function" ? new ResizeObserver(measure) : undefined;
-        resize?.observe(box);
-        const mutation = new MutationObserver(measure);
-        mutation.observe(box, { childList: true, subtree: true, characterData: true });
-        return () => {
-            resize?.disconnect();
-            mutation.disconnect();
-        };
+        return watchScrollerNeedsFocus(box, (needsFocus) => (scrollerNeedsFocus = needsFocus));
     });
 
     $effect(() => {
         const container = panel;
-        if (isOpen && container) {
-            saveFocus();
+        if (open && container) {
+            saveFocus(container);
             focusActive = true;
             const unlockScroll = lockBodyScroll();
             const overlay = joinOverlayStack(container);
@@ -285,10 +329,11 @@
                 stopRecovery();
                 stopKeyboard?.();
                 overlay.leave();
+                gate.forget();
                 unlockScroll();
                 if (focusActive) {
                     focusActive = false;
-                    returnFocus();
+                    restoreFocus(returnFocusTo, container);
                 }
             };
         }
@@ -297,14 +342,14 @@
     // For the toast stack, which stays off a pinned footer.
     $effect(() => {
         const pinned = footerElement;
-        if (!isOpen || !pinned) return;
+        if (!open || !pinned) return;
         return registerOverlayFooter(pinned);
     });
 
     // And the header, with the close button, which the stack starts below.
     $effect(() => {
         const top = headerElement;
-        if (!isOpen || !top) return;
+        if (!open || !top) return;
         return registerOverlayHeader(top);
     });
 
@@ -326,7 +371,7 @@
     }
 </script>
 
-{#if isOpen}
+{#if open}
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <!-- `overflow-clip`, not `hidden` (as in BottomSheet): a clipped box is a
     scroll container nobody can scroll, and WebKit scrolls one to a focused
@@ -348,12 +393,17 @@
                 // the panel: a backdrop-filter would make the panel the containing
                 // block of every fixed-position popover inside it.
                 "material-layer-thick absolute inset-y-0 flex cursor-default flex-col",
+                // Below the status bar. On the panel and not on the header, so
+                // a `pt-*` an app has put in `class` for it takes its place.
+                "pt-[env(safe-area-inset-top,0px)]",
                 // Above the home indicator: the last row, or the footer, ends
                 // where a finger can reach it. Over a keyboard that is under
                 // the keyboard.
                 "pb-[env(safe-area-inset-bottom,0px)] group-data-keyboard-open/overlay:pb-0",
+                WIDTH,
                 sizeClasses,
                 sideClasses,
+                insetClasses,
                 className,
             )}
             role="dialog"
@@ -362,14 +412,14 @@
             aria-describedby={description ? descriptionId : undefined}
             tabindex="-1"
             data-side={side}
-            {...restProps}
+            {...domProps}
             onkeydown={(event) => trapTabKey(panel, event)}
         >
             <!-- Chrome: laid out in px, with a title that stops at 1.3 times its
             size (util/overlay-chrome.ts). -->
             <div
                 bind:this={headerElement}
-                class="flex items-start justify-between gap-4 px-6 pb-3 pt-6 {OVERLAY_CHROME}"
+                class="flex items-start justify-between gap-4 pb-3 pt-6 {GUTTERS} {OVERLAY_CHROME}"
             >
                 <div class="min-w-0 flex-1">
                     <h2
@@ -407,7 +457,8 @@
             <div
                 bind:this={scroller}
                 class={cn(
-                    "min-h-0 flex-1 overflow-y-auto px-[24px] pb-[24px] pt-[4px]",
+                    "min-h-0 flex-1 overflow-y-auto pb-[24px] pt-[4px]",
+                    GUTTERS,
                     // Inset: a ring outside the box would be cut off at
                     // the screen edge the drawer sits on.
                     scrollerNeedsFocus &&
@@ -423,7 +474,7 @@
             {#if footer}
                 <div
                     bind:this={footerElement}
-                    class="flex shrink-0 justify-end gap-[12px] border-t border-border-overlay px-[24px] py-[16px]"
+                    class="flex shrink-0 justify-end gap-[12px] border-t border-border-overlay py-[16px] {GUTTERS}"
                 >
                     {@render footer()}
                 </div>

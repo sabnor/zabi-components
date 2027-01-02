@@ -256,7 +256,8 @@ export function probeLayout(root: Element): LayoutFinding[] {
         // Content spilling out of a box that does not scroll. A few px past a
         // visible edge is optical alignment (a negative margin on an icon
         // button), not lost content; past a hidden edge, any amount is cut.
-        const spill = el.scrollWidth - el.clientWidth;
+        // An inline box has no client width: Firefox gives it a scroll width all the same, Chromium 0.
+        const spill = style.display === "inline" ? 0 : el.scrollWidth - el.clientWidth;
         if (!scrolls && (hides ? spill > TOL : spill > 4)) {
             overflowing.push(el);
             continue;

@@ -252,12 +252,22 @@ test.describe("a change from outside", () => {
 });
 
 test.describe("paste", () => {
-    test.use({ permissions: ["clipboard-read", "clipboard-write"] });
+    /** Copies the text as a person does, from a field with the keyboard: that asks no permission in any browser. */
+    async function copy(page: Page, text: string) {
+        await page.evaluate((text) => {
+            const from = document.createElement("textarea");
+            from.value = text;
+            document.body.append(from);
+            from.select();
+        }, text);
+        await page.keyboard.press("ControlOrMeta+C");
+        await page.evaluate(() => document.body.lastElementChild!.remove());
+    }
 
     test("reads a pasted amount with a currency, no-break spaces and the Unicode minus", async ({ page }) => {
         await gotoHydrated(page, LAB);
         const field = input(lab(page, "plain"));
-        await page.evaluate((text) => navigator.clipboard.writeText(text), `−${"1"}${NBSP}234,50 kr`);
+        await copy(page, `−${"1"}${NBSP}234,50 kr`);
         await field.click();
         await field.press("ControlOrMeta+A");
         await field.press("ControlOrMeta+V");
@@ -271,7 +281,7 @@ test.describe("paste", () => {
     test("reads a narrow no-break space, and a code before the number", async ({ page }) => {
         await gotoHydrated(page, LAB);
         const field = input(lab(page, "plain"));
-        await page.evaluate((text) => navigator.clipboard.writeText(text), "SEK 9 876,5");
+        await copy(page, "SEK 9 876,5");
         await field.click();
         await field.press("ControlOrMeta+A");
         await field.press("ControlOrMeta+V");
@@ -974,7 +984,8 @@ test.describe("layout", () => {
         await page.setViewportSize({ width: 320, height: 700 });
         await gotoHydrated(page, LAB);
         await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
-        expect(await overflow(page)).toBeLessThanOrEqual(0);
+        // The page is laid out again by the resize it observes, a frame after the text has grown.
+        await expect.poll(() => overflow(page)).toBeLessThanOrEqual(0);
         const scope = lab(page, "plain");
         const field = input(scope);
         const box = await field.boundingBox();

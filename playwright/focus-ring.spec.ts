@@ -78,7 +78,12 @@ function audit(page: Page): Promise<{ checked: number; findings: Finding[] }> {
             const shadow = focused.boxShadow;
             const ring = rgb(focused.getPropertyValue("--zabi-focus-ring-color"));
             const gap = rgb(focused.getPropertyValue("--zabi-focus-ring-offset-color"));
-            if (!shadow.includes(`${ring} 0px 0px 0px 4px`)) {
+            // A flush row or button is drawn to the edge of what may clip it: its ring is inside, with no gap (util/inner-ring.ts).
+            if (element.className.includes("[--tw-ring-offset-shadow:inset_")) {
+                if (!shadow.includes(`${ring} 0px 0px 0px 2px inset`)) {
+                    findings.push({ id: describe(element), problem: `no 2px ring inside, in ${ring}; box-shadow is "${shadow}"` });
+                }
+            } else if (!shadow.includes(`${ring} 0px 0px 0px 4px`)) {
                 findings.push({ id: describe(element), problem: `no 4px ring in ${ring}; box-shadow is "${shadow}"` });
             } else if (!shadow.includes(`${gap} 0px 0px 0px 2px`)) {
                 findings.push({ id: describe(element), problem: `no 2px gap in ${gap}; box-shadow is "${shadow}"` });

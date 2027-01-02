@@ -59,7 +59,7 @@ describe("LineChart", () => {
         const { container } = render(LineChart, { props });
         const groups = Array.from(container.querySelectorAll<SVGGElement>("svg.plot g.series"));
         expect(groups).toHaveLength(2);
-        expect(groups[0].style.getPropertyValue("--_c")).toBe("var(--zabi-chart-1, var(--color-action-primary))");
+        expect(groups[0].style.getPropertyValue("--_c")).toBe("var(--zabi-chart-1, var(--color-brand-solid))");
         expect(groups[1].style.getPropertyValue("--_c")).toBe("var(--zabi-chart-2, var(--color-accent-500))");
         expect(groups[0].querySelector("path.line")!.getAttribute("d")!.match(/M/g)).toHaveLength(1);
         expect(groups[1].querySelector("path.line")!.getAttribute("d")!.match(/M/g)).toHaveLength(2);
@@ -273,7 +273,7 @@ describe("BarChart", () => {
         expect(heights[1]).toBeGreaterThan(heights[0]);
         expect(heights[0]).toBeGreaterThan(heights[2]);
         expect(span(bars[0]).base).toBeCloseTo(span(bars[1]).base);
-        expect(bars[0].style.getPropertyValue("--_c")).toBe("var(--zabi-chart-1, var(--color-action-primary))");
+        expect(bars[0].style.getPropertyValue("--_c")).toBe("var(--zabi-chart-1, var(--color-brand-solid))");
         expect(bars[2].style.getPropertyValue("--_c")).toBe(bars[0].style.getPropertyValue("--_c"));
         expect(bars[1].style.getPropertyValue("--_c")).toBe("var(--color-success)");
     });
@@ -467,7 +467,7 @@ describe("Sparkline", () => {
         expect(svg.getAttribute("role")).toBe("img");
         expect(svg.getAttribute("aria-label")).toBe("Stigande");
         expect(svg.hasAttribute("aria-hidden")).toBe(false);
-        expect(svg.style.getPropertyValue("--_c")).toBe("var(--zabi-chart-1, var(--color-action-primary))");
+        expect(svg.style.getPropertyValue("--_c")).toBe("var(--zabi-chart-1, var(--color-brand-solid))");
         expect(svg.getAttribute("preserveAspectRatio")).toBe("none");
     });
 

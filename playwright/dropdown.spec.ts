@@ -46,8 +46,7 @@ test.describe("Dropdown — focus when the menu closes", () => {
     });
 
     // Choosing with the mouse is covered on the Select below and in the unit
-    // tests: this showcase page renders the demo once per example with one
-    // shared open state, so a mousedown in one copy closes them all first.
+    // tests.
 
     test("a click elsewhere closes the menu and leaves focus where the click put it", async ({
         page,

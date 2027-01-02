@@ -123,6 +123,26 @@ each control is a full touch target. Nothing changes with a mouse. `sm` and
 `md` therefore look alike on a phone; use `lg` (48px) for the main action
 there.
 
+For 44px with a mouse too, in every control of the app or of a part of it, put
+`data-touch-targets="always"` on `<html>` or on that part
+([THEMING.md](../THEMING.md#44px-controls-with-a-mouse-too)).
+
+For a single control, without the larger text of `lg`, set the height with
+`class`, which wins over the component's own: `min-h-11` on a Button (it still
+grows when its label wraps), `size-11` on an IconButton and `h-11` on an Input
+that stand in a row with it. The text and the padding stay those of `md`. There
+is no size name for it: `md` with this class looks as `md` does on a touch
+screen. The `class` of a Select or a Slider goes on the box around it and does
+not change its height; beside those, use `lg`.
+
+```svelte
+<div class="flex items-center gap-2">
+    <Input class="h-11" aria-label="Place" bind:value={place} />
+    <Button class="min-h-11">Search</Button>
+    <IconButton class="size-11" variant="outline" label="Filter"><Filter size={16} /></IconButton>
+</div>
+```
+
 A few components have sizes of their own, because the shared three do not fit
 them:
 
@@ -131,7 +151,7 @@ them:
 - **Drawer** takes `sm` | `md` | `lg` for the width of the panel, not a control height.
 - **SegmentedControl** is 32, 40 and 48px tall as the controls above, and never less than 44px a segment on a touch screen, where the three sizes therefore look alike.
 - **Rating** takes `sm` | `md` | `lg` for the star (20, 24 and 32px); the target around an interactive star stays at 44px or more.
-- **DateField** and **TimeField** take the three sizes of Input and are exactly as tall, on a touch screen too.
+- **DateField**, **TimeField** and **MonthField** take the three sizes of Input and are exactly as tall, on a touch screen too. The months in MonthField's sheet are at least 44px tall at every size.
 - **Calendar** has no `size`: it is as wide as its container, in seven equal columns, with days at least 44px tall. Give it a width where the container is wide.
 - **Badge** is 20, 24 and 28px tall for a label on one line, and taller when the label wraps; its corner stays that of one line, so a one-line badge has round ends and a wrapped one is a rounded rectangle.
 - **Button** is 32, 40 and 48px tall for a label on one line, and taller when the label wraps: the size is a minimum height. **IconButton**, **Input** and **Select** are fixed at the same three heights.
@@ -216,9 +236,13 @@ export type SizeVariant = 'sm' | 'md' | 'lg';
 - Variants: `default`, `elevated`, `outlined`, `flat`
 - Sizes: `sm`, `md`, `lg`
 
-### Input / Textarea
+### Input
 - Variants: `default`, `success`, `warning`, `error`
 - Sizes: `sm`, `md`, `lg`
+
+### Textarea
+- Variants: `default`, `success`, `warning`, `error`
+- Sizes: `sm`, `md`, `lg` (the padding and the text size, as on Input; the height comes from `rows`)
 
 ### Badge
 - Variants: `default`, `success`, `warning`, `error`, `info`, `neutral`, `energetic`, `accent`, `brand`
@@ -235,6 +259,11 @@ export type SizeVariant = 'sm' | 'md' | 'lg';
 - Sizes: `sm`, `md`, `lg`
 - States: `error` (with a message), `readonly`, `disabled`, `required`
 
+### MonthField
+- Sizes: `sm`, `md`, `lg`
+- States: `error` (with a message), `readonly`, `disabled`, `required`
+- States of a month in the sheet: this month, selected, unavailable (`min`, `max`)
+
 ### Calendar
 - Event tones: `default`, `success`, `warning`, `danger`, `accent` (the colour of a day's dot)
 - States of a day: today, selected, unavailable (`min`, `max`, `isDateDisabled`)
@@ -246,12 +275,14 @@ export type SizeVariant = 'sm' | 'md' | 'lg';
 ### SegmentedControl
 - Sizes: `sm`, `md`, `lg`
 - Width: `fullWidth` (default) or as wide as its labels
+- Labels: wrap onto a second line (default), or stay on one line with `wrapLabels={false}`, and the segments that do not fit go to a row below
 
 ### Stepper
 - Sizes: `sm`, `md`, `lg`
 - Layouts: `auto` (default: compact while the Stepper itself is narrower than 30rem, or than its labels need to keep every word whole when that is more; full from there), `full`, `compact`
+- Orientations: `horizontal` (default), `vertical` (the steps under each other, the description under each label, the line between steps drawn downwards; always the full drawing, so `layout` is not read)
 - States of a step: completed, current, upcoming (set by `current`, not by a prop of the step)
-- Modes: `interactive` (completed steps are buttons that go back)
+- Modes: `interactive` (completed steps are buttons that go back); a step with an `href` is a link while it is completed or current
 
 ### Spinner
 - Sizes: `xs`, `sm`, `md`, `lg`

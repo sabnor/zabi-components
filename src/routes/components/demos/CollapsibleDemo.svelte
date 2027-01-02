@@ -32,8 +32,8 @@
     <Card fullWidth={true}>
         <Collapsible bind:open={billingOpen} panelClass="pt-4">
             {#snippet trigger(props, state)}
-                <div class="flex items-center gap-2">
-                    <h3 class="min-w-0 flex-1 text-sm font-medium text-headline">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="min-w-0 flex-[1_1_4rem] text-sm font-medium text-headline">
                         Billing details
                     </h3>
                     <Badge text="Draft" />

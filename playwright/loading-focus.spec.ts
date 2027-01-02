@@ -47,17 +47,18 @@ async function pressAndCheck(page: Page, control: Locator, id: string, key = "En
     expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false);
     expect((await presses(page))[id]).toBe(1);
 
+    // Still a Tab stop: Shift+Tab and Tab come back to it. Before the click
+    // below: WebKit starts the next Tab from the place that was clicked.
+    await page.keyboard.press("Shift+Tab");
+    await expect(control).not.toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(control, "A loading control stays in the Tab order").toBeFocused();
+
     // Pressed again while it loads: nothing.
     await page.keyboard.press("Enter");
     await page.keyboard.press("Space");
     await control.click({ force: true });
     expect((await presses(page))[id], "A press while loading does nothing").toBe(1);
-
-    // Still a Tab stop: Shift+Tab and Tab come back to it.
-    await page.keyboard.press("Shift+Tab");
-    await expect(control).not.toBeFocused();
-    await page.keyboard.press("Tab");
-    await expect(control, "A loading control stays in the Tab order").toBeFocused();
 
     await page.clock.runFor(1000);
     await expect(control).not.toHaveAttribute("aria-busy", "true");

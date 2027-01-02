@@ -1,5 +1,6 @@
 <script lang="ts">
-    import { createOpenAlias } from "../util/open-alias.js";
+    import { withoutRemovedProps } from "../util/removed-props.js";
+    import { createCloseGate } from "../util/before-close.js";
     import { topLayerOverlay } from "../util/float.js";
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import type { Snippet } from "svelte";
@@ -24,7 +25,8 @@
         focusFirstElement,
         joinOverlayStack,
         recoverStrayFocus,
-        returnFocus,
+        restoreFocus,
+        type ReturnFocusTarget,
         saveFocus,
     } from "../util/focus-utils.js";
     import {
@@ -49,7 +51,7 @@
      * return focus to what opened it.
      *
      * ```svelte
-     * <BottomSheet bind:open={isOpen} title="Filters" bind:snap>
+     * <BottomSheet bind:open title="Filters" bind:snap>
      *     …
      *     {#snippet footer()}
      *         <Button onclick={apply}>Show results</Button>
@@ -76,12 +78,23 @@
         // `onclose` is also a DOM event handler; ours carries a reason instead.
         "class" | "title" | "onclose" | "onkeydown"
     > & {
-        /** Whether it is open. Bindable. The name going forward; wins if `isOpen` is given too. */
+        /**
+         * Whether it is open. Bindable. The browser's Back leaves the page
+         * with the sheet open; `createBackToClose` makes it close the sheet.
+         */
         open?: boolean;
-        /** @deprecated Use `open`. Still bindable, and removed in the next major. */
-        isOpen?: boolean;
-        /** Heading of the sheet, and its accessible name. */
+        /**
+         * Heading of the sheet, and its accessible name. With an empty one
+         * and no `titleContent` there is no heading: name the sheet with
+         * `aria-label` then.
+         */
         title: string;
+        /**
+         * Drawn in place of the title text, for markup of your own: a
+         * name in `<bdi translate=no>`, say. It is still the name of the
+         * sheet.
+         */
+        titleContent?: Snippet;
         /**
          * A picture before the title, in the header row: an inline drawing,
          * up to 40 × 40px, centred on the title's first line. It is
@@ -141,10 +154,28 @@
         /**
          * When false, Escape, a backdrop click, the close button and a swipe
          * down do not close the sheet. Focus stays trapped, the grip still
-         * moves it between snap points, and setting `isOpen` yourself still
+         * moves it between snap points, and setting `open` yourself still
          * closes it.
          */
         dismissible?: boolean;
+        /**
+         * When false, a swipe down does not close the sheet: for a long form,
+         * where a scroll that goes too far would. Escape, the backdrop and the
+         * close button still do, and the grip still moves the sheet between
+         * snap points. On by default.
+         */
+        swipeToClose?: boolean;
+        /**
+         * Asked before the sheet closes itself, with what the user did. Return
+         * `false` to keep it open, or a promise that resolves to `false`: ask
+         * "Leave without saving?" and answer when the user has. Anything else,
+         * nothing at all included, closes it. While a promise is pending the
+         * sheet stays open and other ways to close it do nothing; one that
+         * rejects, or a handler that throws, keeps it open and is reported.
+         * Not asked with `dismissible={false}`, which closes nothing, or when
+         * you set `open` yourself: a Cancel button of your own does its own asking.
+         */
+        onbeforeclose?: (detail: { reason: BottomSheetCloseReason }) => unknown;
         /** Fired when the sheet closes itself, with what the user did. */
         onclose?: (detail: { reason: BottomSheetCloseReason }) => void;
         /**
@@ -152,6 +183,11 @@
          * Escape. The Tab cycle is kept either way.
          */
         onkeydown?: (event: KeyboardEvent) => void;
+        /**
+         * `false` leaves the close button out, for a sheet whose own buttons
+         * close it. Escape, the backdrop and the swipe stay.
+         */
+        showClose?: boolean;
         /** Accessible name of the close button. */
         closeLabel?: string;
         /** Accessible name of the grip while its button takes the sheet up a step. */
@@ -164,6 +200,15 @@
          * with no match, the first control does: the grip, or the close button.
          */
         initialFocus?: string;
+        /**
+         * Where focus goes when it closes, instead of back to what opened it:
+         * an element, a CSS selector, or a function returning either, called
+         * as it closes, once the page has been updated (so a row that was
+         * added can be found). `false` leaves focus alone, for you to place.
+         * A target that is missing, hidden, disabled or inert falls back to
+         * the opener, then to the nearest ancestor of it that can hold focus.
+         */
+        returnFocus?: ReturnFocusTarget;
         /** Extra classes for the dialog panel. */
         class?: string;
         children?: Snippet;
@@ -172,9 +217,9 @@
     };
 
     let {
-        isOpen: isOpenProp = $bindable<Exclude<Props["isOpen"], undefined>>(),
-        open: openProp = $bindable<Exclude<Props["open"], undefined>>(),
+        open = $bindable<Exclude<Props["open"], undefined>>(),
         title,
+        titleContent,
         titlePicture,
         titleClass = "",
         description = "",
@@ -186,17 +231,24 @@
         focusOnOpen = "first",
         portal = true,
         dismissible = true,
+        swipeToClose = true,
+        onbeforeclose,
         onclose,
         onkeydown,
+        showClose = true,
         closeLabel: closeLabelGiven,
         expandLabel: expandLabelGiven,
         collapseLabel: collapseLabelGiven,
         initialFocus,
+        returnFocus: returnFocusTo,
         class: className = "",
         children,
         footer,
         ...restProps
     }: Props = $props();
+
+    // Unknown props for the DOM, without the names 10.0 removed.
+    const domProps = $derived(withoutRemovedProps("BottomSheet", restProps));
 
     /** Words many components share: a `ZabiStringsProvider` above this one may give them; else English. */
     const common = zabiCommonStrings();
@@ -209,23 +261,8 @@
     // while it hydrates never becomes interactive. The default is applied
     // here instead: at once, for the server and the first render, and again
     // whenever a parent hands back `undefined`.
-    // `open` and `isOpen` are one switch, and the state is kept here: see util/open-alias.ts.
-    const openAlias = createOpenAlias();
-    // svelte-ignore state_referenced_locally
-    let isOpen = $state(openAlias.start(openProp, isOpenProp));
-    const syncOpen = () => {
-        const value = openAlias.next(openProp, isOpenProp, isOpen);
-        if (isOpen !== value) isOpen = value;
-        if (isOpenProp !== value) isOpenProp = value;
-        if (openProp !== value) openProp = value;
-    };
-    /** A change the component makes itself reaches a bound variable of the parent at once. */
-    const setOpen = (value: boolean) => {
-        isOpen = value;
-        syncOpen();
-    };
     const applyDefaults = () => {
-        syncOpen();
+        if (open === undefined) open = false;
     };
     applyDefaults();
     $effect.pre(applyDefaults);
@@ -234,6 +271,7 @@
     const SLIDE_MS = 300;
 
     const titleId = generateId("bottom-sheet-title");
+    const hasTitle = $derived(!!title || !!titleContent);
     const descriptionId = generateId("bottom-sheet-description");
 
     let root = $state<HTMLDivElement>();
@@ -247,8 +285,14 @@
      * title is hyphenated before it is cut (util/overlay-chrome.ts).
      */
     let enlargedText = $state(false);
+    const titleClasses = $derived(
+        cn(
+            `min-w-0 flex-1 ${OVERLAY_TITLE_XL} font-semibold text-headline ${OVERLAY_TITLE_WRAP} ${enlargedText ? OVERLAY_TITLE_HYPHENS : ""}`,
+            titleClass,
+        ),
+    );
     $effect(() => {
-        if (isOpen) enlargedText = textIsEnlarged();
+        if (open) enlargedText = textIsEnlarged();
     });
     let focusActive = false;
     let scrollerNeedsFocus = $state(false);
@@ -290,12 +334,28 @@
      */
     let arrived = $state(false);
 
+    const gate = createCloseGate();
+
+    /** A way out the user took. The app is asked first, when it wants to be. */
     function close(reason: BottomSheetCloseReason) {
         if (!dismissible) return;
-        setOpen(false);
-        if (focusActive) {
+        gate.request({
+            handler: onbeforeclose,
+            detail: { reason },
+            panel: panel,
+            isOpen: () => !!open,
+            close: () => finishClose(reason),
+        });
+    }
+
+    function finishClose(reason: BottomSheetCloseReason) {
+        open = false;
+        // With `returnFocus`, focus moves as the panel leaves (the effect
+        // below), once the page has been updated: what the close handler
+        // adds is there to be found.
+        if (focusActive && returnFocusTo === undefined) {
             focusActive = false;
-            returnFocus();
+            restoreFocus(undefined, panel);
         }
         onclose?.({ reason });
     }
@@ -348,7 +408,7 @@
 
     $effect(() => {
         const box = scroller;
-        if (!isOpen || !box) {
+        if (!open || !box) {
             scrollerNeedsFocus = false;
             return;
         }
@@ -357,7 +417,7 @@
 
     $effect(() => {
         const box = scroller;
-        if (!isOpen || !box || !headerHairline) {
+        if (!open || !box || !headerHairline) {
             scrolledUnder = false;
             return;
         }
@@ -372,28 +432,28 @@
     // is half of what can be seen, and the footer stays above the keyboard.
     $effect(() => {
         const overlay = root;
-        if (!isOpen || !overlay) return;
+        if (!open || !overlay) return;
         return followKeyboard(overlay);
     });
 
     // For the toast stack, which stays off a pinned footer.
     $effect(() => {
         const pinned = footerElement;
-        if (!isOpen || !pinned) return;
+        if (!open || !pinned) return;
         return registerOverlayFooter(pinned);
     });
 
     // And the header, with the close button, which the stack starts below.
     $effect(() => {
         const top = header;
-        if (!isOpen || !top) return;
+        if (!open || !top) return;
         return registerOverlayHeader(top);
     });
 
     $effect(() => {
         const container = panel;
-        if (isOpen && container) {
-            saveFocus();
+        if (open && container) {
+            saveFocus(container);
             focusActive = true;
             const unlockScroll = lockBodyScroll();
             const overlay = joinOverlayStack(container);
@@ -424,22 +484,26 @@
                 arrived = false;
                 stopRecovery();
                 overlay.leave();
+                gate.forget();
                 unlockScroll();
                 dragging = false;
                 dragHeight = null;
                 dragOffset = 0;
                 if (focusActive) {
                     focusActive = false;
-                    returnFocus();
+                    restoreFocus(returnFocusTo, container);
                 }
             };
         }
     });
 
+    /** Whether a drag past the lowest snap point closes the sheet. */
+    const dragCloses = $derived(dismissible && swipeToClose);
+
     $effect(() => {
         const zone = header;
         const container = panel;
-        if (!isOpen || !zone || !container) return;
+        if (!open || !zone || !container) return;
 
         let heights: number[] = [];
         let startHeight = 0;
@@ -469,7 +533,7 @@
                     // Below the lowest snap point the sheet keeps its size and
                     // slides off; one that cannot be closed only gives a little.
                     dragHeight = lowest;
-                    dragOffset = (lowest - height) * (dismissible ? 1 : 0.2);
+                    dragOffset = (lowest - height) * (dragCloses ? 1 : 0.2);
                 },
                 onEnd(distance, velocity) {
                     const index = settleSnap({
@@ -478,7 +542,7 @@
                         height: shown(distance),
                         velocity,
                         flick: FLICK_VELOCITY,
-                        canClose: dismissible,
+                        canClose: dragCloses,
                     });
                     dragging = false;
                     dragHeight = null;
@@ -538,7 +602,7 @@ a background is dropped there, and the grip would be gone. -->
     ></span>
 {/snippet}
 
-{#if isOpen}
+{#if open}
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <!-- `overflow-clip`, not `hidden`: a clipped box is a scroll container
     nobody can scroll. The panel waits below the screen while it slides in, so
@@ -590,12 +654,12 @@ a background is dropped there, and the grip would be gone. -->
             style:transition={dragging || !arrived ? "none" : undefined}
             role="dialog"
             aria-modal="true"
-            aria-labelledby={titleId}
+            aria-labelledby={hasTitle ? titleId : undefined}
             aria-describedby={description ? descriptionId : undefined}
             tabindex="-1"
             data-snap={currentSnap}
             data-dragging={dragging ? "true" : undefined}
-            {...restProps}
+            {...domProps}
             onkeydown={(event) => trapTabKey(panel, event)}
         >
             <!-- The whole header drags the sheet, in both directions.
@@ -635,30 +699,34 @@ a background is dropped there, and the grip would be gone. -->
                                 </div>
                             </div>
                         {/if}
-                        <h2
-                            id={titleId}
-                            class={cn(
-                                `min-w-0 flex-1 ${OVERLAY_TITLE_XL} font-semibold text-headline ${OVERLAY_TITLE_WRAP} ${enlargedText ? OVERLAY_TITLE_HYPHENS : ""}`,
-                                titleClass,
-                            )}
-                        >
-                            {title}
-                        </h2>
+                        <!-- Two headings, not one with a branch inside: the
+                        title text stays the first thing in its heading. -->
+                        {#if titleContent}
+                            <h2 id={titleId} class={titleClasses}>
+                                {@render titleContent()}
+                            </h2>
+                        {:else if title}
+                            <h2 id={titleId} class={titleClasses}>
+                                {title}
+                            </h2>
+                        {/if}
                     </div>
                     <!-- `aria-disabled`, not `disabled` or removed: the button may hold focus when `dismissible` turns false, and a disabled or missing element would drop focus out of the trap. -->
                     <!-- 8px in from the end edge of the panel: its radius
                     (control) plus that is the panel's (overlay). -->
-                    <button
-                        type="button"
-                        onclick={() => close("close-button")}
-                        class="focus-ring -mt-2 -me-2 flex size-11 shrink-0 items-center justify-center rounded-control text-description transition-colors motion-reduce:transition-none {dismissible
-                            ? 'cursor-pointer hover:bg-surface-overlay-hover hover:text-headline'
-                            : 'cursor-not-allowed opacity-50'}"
-                        aria-label={closeLabel}
-                        aria-disabled={dismissible ? undefined : "true"}
-                    >
-                        <X size={20} aria-hidden="true" />
-                    </button>
+                    {#if showClose}
+                        <button
+                            type="button"
+                            onclick={() => close("close-button")}
+                            class="focus-ring -mt-2 -me-2 flex size-11 shrink-0 items-center justify-center rounded-control text-description transition-colors motion-reduce:transition-none {dismissible
+                                ? 'cursor-pointer hover:bg-surface-overlay-hover hover:text-headline'
+                                : 'cursor-not-allowed opacity-50'}"
+                            aria-label={closeLabel}
+                            aria-disabled={dismissible ? undefined : "true"}
+                        >
+                            <X size={20} aria-hidden="true" />
+                        </button>
+                    {/if}
                 </div>
                 {#if scrolledUnder}
                     <span class="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-border-overlay" aria-hidden="true" data-sheet-hairline></span>
@@ -678,8 +746,8 @@ a background is dropped there, and the grip would be gone. -->
                         "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring",
                 )}
                 tabindex={scrollerNeedsFocus ? 0 : undefined}
-                role={scrollerNeedsFocus ? "group" : undefined}
-                aria-labelledby={scrollerNeedsFocus ? titleId : undefined}
+                role={scrollerNeedsFocus && hasTitle ? "group" : undefined}
+                aria-labelledby={scrollerNeedsFocus && hasTitle ? titleId : undefined}
             >
                 <!-- With the content, not in the header: at half height on a
                 small screen every fixed line is taken from the content. -->
