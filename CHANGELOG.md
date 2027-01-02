@@ -450,6 +450,8 @@ component looks, so they are made in 10.0.
 
 ### Fixed
 
+- **CodeField**: when the app sets or clears the value, the focus mark goes to the box the next character lands in, and
+  the same code entered again after it was cleared calls `oncomplete` again (#28).
 - **A plain brand block** (`on-brand` on an element that is not a link or a button) no longer changes colour under the
   pointer or when pressed.
 - **A primary Button on a brand block** kept a label under 4.5:1 where its shading was darkest, and when hovered and

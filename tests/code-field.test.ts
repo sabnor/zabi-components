@@ -336,3 +336,31 @@ describe("CodeField", () => {
         expect(screen.getByRole("textbox", { name: "Kod" })).toBeTruthy();
     });
 });
+
+describe("CodeField: a value set from outside", () => {
+    const marked = () =>
+        Array.from(document.querySelectorAll("[data-code-cell]")).findIndex((cell) => cell.hasAttribute("data-active"));
+
+    it("moves the mark to where the next character goes", async () => {
+        const view = render(CodeField, { value: "", name: "code" });
+        const input = screen.getByRole("textbox") as HTMLInputElement;
+        await userEvent.type(input, "123456");
+        expect(marked()).toBe(5);
+        await view.rerender({ value: "" });
+        expect(input.selectionStart).toBe(0);
+        expect(marked()).toBe(0);
+        await view.rerender({ value: "12" });
+        expect(marked()).toBe(input.selectionStart);
+    });
+
+    it("calls oncomplete again for the same code after it was cleared", async () => {
+        const oncomplete = vi.fn();
+        const view = render(CodeField, { value: "", name: "code", oncomplete });
+        const input = screen.getByRole("textbox") as HTMLInputElement;
+        input.focus();
+        pasteText(input, "123456");
+        await view.rerender({ value: "" });
+        pasteText(input, "123456");
+        expect(oncomplete).toHaveBeenCalledTimes(2);
+    });
+});

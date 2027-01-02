@@ -225,6 +225,14 @@
         if (input) caret = input.selectionStart ?? input.value.length;
     }
 
+    // A value set from outside (cleared after a wrong code, filled by the app)
+    // moves the caret of the input without an event, and a code that is no
+    // longer whole is a new one when it is typed or pasted again.
+    $effect(() => {
+        if ((value ?? "").length < length) complete = "";
+        syncCaret();
+    });
+
     function handleInput(event: OnInput<Event>) {
         oninput?.(event);
         const field = event.currentTarget;
