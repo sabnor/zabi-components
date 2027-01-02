@@ -119,10 +119,15 @@ export function paginationRange({
  * The markup holds both rows, and CSS chooses: the server does not know the
  * screen. `on` says where an entry shows: everywhere, or only in the `wide` or
  * the `narrow` row. The pages of the narrow row are all in the wide one.
+ *
+ * Where the narrow row is still too wide, in a padded card for one, the
+ * component leaves out every page but the first, the current and the last
+ * (`spare` is true on the others). A gap only that row needs is `cramped`:
+ * it may stand for a single page.
  */
 export function paginationRow(
     options: Parameters<typeof paginationRange>[0],
-): (PaginationItem & { on: "all" | "wide" | "narrow" })[] {
+): (PaginationItem & { on: "all" | "wide" | "narrow" | "cramped"; spare?: true })[] {
     const wide = paginationRange(options);
     const narrow = paginationRange({ ...options, siblings: 0 });
     const keyOf = (item: PaginationItem) => (item.type === "page" ? item.page : item.key);
@@ -134,5 +139,13 @@ export function paginationRow(
         if (item.type !== "gap" || inWide.has(item.key)) continue;
         row.splice(item.key === "gap-start" ? 1 : row.length - 1, 0, { ...item, on: "narrow" });
     }
+    const count = normalizePageCount(options.total);
+    const at = clampPage(options.current, count);
+    for (const item of row) {
+        if (item.type === "page" && !item.current && item.page !== 1 && item.page !== count) item.spare = true;
+    }
+    const has = (key: string) => row.some((item) => item.type === "gap" && item.key === key);
+    if (at > 2 && !has("gap-start")) row.splice(1, 0, { type: "gap", key: "gap-start", on: "cramped" });
+    if (at > 0 && at < count - 1 && !has("gap-end")) row.splice(row.length - 1, 0, { type: "gap", key: "gap-end", on: "cramped" });
     return row;
 }

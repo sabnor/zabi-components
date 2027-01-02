@@ -35,7 +35,7 @@
 
 <!-- A phone-sized frame. In an app the shell fills the screen and has no frame. -->
 <div
-    class="mx-auto h-[30rem] w-full overflow-hidden rounded-container border border-border-medium bg-background sm:w-96"
+    class="mx-auto h-96 w-full overflow-hidden rounded-container border border-border-medium bg-background sm:w-96"
     data-testid="phone-demo"
 >
     <!-- `div`, because the page has its own `<main>`. In an app, leave it out. -->

@@ -122,6 +122,7 @@
     <TopNavbar
         brand="Zabi Components"
         brandHref="/"
+        class="z-fixed"
         aria-label="Main navigation"
         items={navItems}
         navVariant="header"
@@ -227,13 +228,15 @@
     }
 
     /* Right under the header, and one step below it in the stack: the
-       header and the menus it opens are drawn over the bar, never under it. */
+       header and the menus it opens are drawn over the bar, never under it.
+       The header is `z-fixed`, a step above the bars in the live examples:
+       theirs are `z-sticky`, and come later in the page. */
     .site-progress {
         position: fixed;
         top: var(--site-header-height);
         left: 0;
         right: 0;
-        z-index: calc(var(--z-sticky) - 1);
+        z-index: calc(var(--z-fixed) - 1);
         height: 2px;
         background-color: var(--color-action-primary);
         pointer-events: none;

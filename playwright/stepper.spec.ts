@@ -203,7 +203,9 @@ test.describe("Stepper on a desktop, 1280px", () => {
             });
             const lineStyles = await host
                 .locator(".stepper-connector")
-                .evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).borderTopStyle));
+                .evaluateAll((nodes) =>
+                    nodes.map((node) => (!(getComputedStyle(node).maskImage.includes("linear-gradient") && getComputedStyle(node).maskRepeat === "round") ? getComputedStyle(node).borderTopStyle : "dashed")),
+                );
             expect(lineStyles, "solid up to the current step, dashed after it").toEqual(["solid", "dashed"]);
 
             // The current marker stands in a ring: its fill stops short of its edge.
@@ -429,7 +431,9 @@ test.describe("Stepper on a desktop, 1280px", () => {
         expect(lines[0].x + lines[0].width).toBeLessThan(marks[0].x);
         const lineStyles = await host
             .locator(".stepper-connector")
-            .evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).borderTopStyle));
+            .evaluateAll((nodes) =>
+                nodes.map((node) => (!(getComputedStyle(node).maskImage.includes("linear-gradient") && getComputedStyle(node).maskRepeat === "round") ? getComputedStyle(node).borderTopStyle : "dashed")),
+            );
         expect(lineStyles).toEqual(["solid", "dashed"]);
         await expectNoSidewaysScroll(page, host);
     });
@@ -466,7 +470,9 @@ test.describe("Stepper on a desktop, 1280px", () => {
         expect(clips).toEqual(["border-box", "content-box", "border-box"]);
         const lineStyles = await host
             .locator(".stepper-connector")
-            .evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).borderTopStyle));
+            .evaluateAll((nodes) =>
+                nodes.map((node) => (!(getComputedStyle(node).maskImage.includes("linear-gradient") && getComputedStyle(node).maskRepeat === "round") ? getComputedStyle(node).borderTopStyle : "dashed")),
+            );
         expect(lineStyles).toEqual(["solid", "dashed"]);
     });
 

@@ -78,3 +78,53 @@ for (const width of [320, 390]) {
         }
     });
 }
+
+test.describe("the home page on a phone of 390px", () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+    test("the site's header stays on top of the live examples that are scrolled under it", async ({ page }) => {
+        for (const [path, bar] of [
+            ["/", '[data-testid="phone-demo"] [role="group"]'],
+            ["/components/StickyActionBar", '[data-demo-preview] [data-bar-edge="bottom"]'],
+        ]) {
+            await page.goto(path, { waitUntil: "load" });
+            await waitForHydration(page);
+            const covered = await page.locator(bar).first().evaluate((element) => {
+                // The bar's own middle, put in the middle of the header.
+                const box = element.getBoundingClientRect();
+                window.scrollBy({ top: box.top + box.height / 2 - 32, behavior: "instant" });
+                const now = element.getBoundingClientRect();
+                const top = document.elementFromPoint(now.left + now.width / 2, 32);
+                return { under: now.top < 64 && now.bottom > 0, header: !!top?.closest('nav[aria-label="Main navigation"]') };
+            });
+            expect(covered, path).toEqual({ under: true, header: true });
+        }
+    });
+
+    test("the pages of the Pagination in a card are on one line, each 44px, and a page is still one tap away", async ({ page }) => {
+        await page.goto("/", { waitUntil: "load" });
+        await waitForHydration(page);
+        const row = page.getByTestId("strings-demo").locator("[data-pagination]");
+        await row.scrollIntoViewIfNeeded();
+        const controls = row.locator("button").filter({ visible: true });
+        const read = () => controls.evaluateAll((all) => all.map((one) => {
+            const box = one.getBoundingClientRect();
+            return { top: Math.round(box.top), width: Math.round(box.width) };
+        }));
+        for (const target of ["1", "5"]) {
+            const boxes = await read();
+            expect(new Set(boxes.map((box) => box.top)).size).toBe(1);
+            expect(Math.min(...boxes.map((box) => box.width))).toBeGreaterThanOrEqual(44);
+            await row.locator(`[data-page="${target}"]`).tap();
+            await expect(row.locator(`[data-page="${target}"]`)).toHaveAttribute("aria-current", "page");
+        }
+        // With more room the left-out pages come back.
+        await page.setViewportSize({ width: 600, height: 844 });
+        await expect(row.locator('[data-page="3"]')).toBeVisible();
+        // A page that has focus and is left out again hands focus to the current page.
+        await row.locator('[data-page="3"]').focus();
+        await page.setViewportSize({ width: 390, height: 844 });
+        await expect(row.locator('[data-page="3"]')).toBeHidden();
+        await expect(row.locator('[aria-current="page"]')).toBeFocused();
+    });
+});

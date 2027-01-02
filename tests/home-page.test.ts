@@ -79,7 +79,7 @@ describe("the home page on the server", () => {
     it("names every section by its heading", () => {
         const main = /<main[\s\S]*<\/main>/.exec(body)?.[0] ?? "";
         const labelled = [...main.matchAll(/<section[^>]*aria-labelledby="([^"]+)"/g)].map((match) => match[1]);
-        expect(labelled.length).toBeGreaterThanOrEqual(10);
+        expect(labelled.length).toBeGreaterThanOrEqual(8);
         for (const id of labelled) {
             expect(main, id).toMatch(new RegExp(`<h[12][^>]*id="${id}"`));
         }
@@ -102,8 +102,9 @@ describe("the home page on the server", () => {
         expect(guide).toEqual(["Read the setup guide"]);
     });
 
-    it("gives the install command as the quieter second action, in the opening and the closing", () => {
-        expect(body.match(/<code[^>]*>npm install zabi-components<\/code>/g)).toHaveLength(2);
+    it("gives the install command as the quieter second action, in the opening and the first step", () => {
+        expect(readable_(body).match(/npm install zabi-components/g)?.length).toBeGreaterThanOrEqual(2);
+        expect(body.match(/<code[^>]*>npm install zabi-components<\/code>/g)).toHaveLength(1);
     });
 
     it("has a title, a description and sharing tags of its own", () => {
@@ -122,12 +123,25 @@ describe("the home page on the server", () => {
         expect(exists("static/og.png")).toBe(true);
     });
 
+    it("is short: a visitor on a phone is not handed an essay", () => {
+        const main = /<main[\s\S]*<\/main>/.exec(body)?.[0] ?? "";
+        // What is read on the page, code, labels and the live examples included. It was 1,900 words once.
+        expect(readable_(main).trim().split(" ").length).toBeLessThan(900);
+        // No block of text is longer than two or three short sentences.
+        for (const [, text] of main.matchAll(/<(?:p|dd)\b[^>]*>([\s\S]*?)<\/(?:p|dd)>/g)) {
+            expect(readable_(text).trim().split(" ").length, readable_(text)).toBeLessThanOrEqual(35);
+        }
+    });
+
+    it("leads its title and its headline with what people search for", () => {
+        expect(/<title>([^<]*)<\/title>/.exec(head)?.[1]).toMatch(/^Svelte component library/);
+        expect(content.TAGLINE).toContain("Svelte component library");
+    });
+
     it("says its claims in the markup: nothing waits for a script", () => {
         const text = readable_(body);
         for (const claim of [
-            "One npm package.",
-            "Three runtime dependencies",
-            "declares SvelteKit 2 and 3 as peers",
+            "SvelteKit 2 and 3",
             "--strict",
             "the built-in words",
             "44 by 44px",
@@ -227,8 +241,6 @@ describe("links on the home page", () => {
         const linked = hrefs().includes(links.A11Y_RESULTS_PATH);
         expect(linked).toBe(links.A11Y_RESULTS_LIVE);
         const text = readable_(body);
-        if (links.A11Y_RESULTS_LIVE) expect(text).toContain("automated and keyboard results");
-        else expect(text).not.toContain("results");
         // Said either way: no person has done the manual part.
         expect(text).toContain("with a screen reader or on a physical phone");
     });
@@ -248,7 +260,6 @@ describe("links that stand alone are 44px tall on the site", () => {
     const read = (file: string) => fs.readFileSync(path.join(root, file), "utf-8");
     it.each([
         ["the component links of the accessibility table", "src/routes/accessibility/+page.svelte", /<a href="\/components\/\{row\.name\}" class="([^"]+)"/],
-        ["the tile links of what is new on the home page", "src/lib/marketing/home/NewBento.svelte", /<a href=\{`\/components\/\$\{entry\.name\}`\} class="([^"]+)"/],
     ])("%s", (_name, file, pattern) => {
         const classes = pattern.exec(read(file))?.[1].split(/\s+/) ?? [];
         expect(classes).toEqual(expect.arrayContaining(["inline-flex", "min-h-11", "items-center"]));
@@ -256,18 +267,12 @@ describe("links that stand alone are 44px tall on the site", () => {
 });
 
 describe("claims the page backs", () => {
-    it("names SvelteKit 2 and 3 in the badge, and says which checks run on which", () => {
-        const text = readable_(body);
-        // The badge row: SvelteKit 2 and 3 stands between the Svelte badge and the Tailwind one.
-        expect(text.replace(/\s+/g, " ")).toMatch(/Svelte 5\.43\.8 or newer\s+SvelteKit 2 and 3\s+Tailwind CSS 4/);
-        expect(text).toContain("declares SvelteKit 2 and 3 as peers");
-        // The badge is backed by the compatibility gate (npm run test:compat), and the page does not say
-        // more than the gate does: the browser suite is SvelteKit 3's.
-        expect(text.replace(/\s+/g, " ")).toContain(
-            "The browser tests run on SvelteKit 3; on SvelteKit 2 the packed package is built, rendered and hydrated in a test app before a release.",
-        );
+    it("names SvelteKit 2 and 3 in the badge, and the repository has the check behind it", () => {
+        expect(readable_(body)).toMatch(/Svelte 5\s+SvelteKit 2 and 3\s+Tailwind CSS 4/);
+        // The compatibility gate (npm run test:compat), and the README, which says what it does and does not cover.
         expect(pkg.scripts["test:compat"]).toBe("node compat/run.js");
         expect(exists("compat/sveltekit-2/package.json")).toBe(true);
+        expect(pkg.peerDependencies["@sveltejs/kit"]).toMatch(/\^2[\s\S]*\^3/);
     });
 
     it("gives no count of components in the hero or the description", () => {
@@ -278,27 +283,21 @@ describe("claims the page backs", () => {
     it("says what the current release added, under its number, and counts nothing", () => {
         expect(content.NEW_RELEASE).toBe(pkg.version.split(".").slice(0, 2).join("."));
         const text = readable_(body).replace(/\s+/g, " ");
-        expect(text).toContain(`Added in ${content.NEW_RELEASE}`);
-        expect(text).not.toContain("Added in 9.1");
+        expect(text).toContain(`New in ${content.NEW_RELEASE}`);
         const section = body.slice(body.indexOf('aria-labelledby="new-title"'), body.indexOf('aria-labelledby="limits-title"'));
         expect(readable_(section)).not.toMatch(/\b(two|three|four|five|six|seven|eight|nine|ten|\d+) (new )?(components|additions|props)\b/i);
-        // Every addition links to the page of its component, and each one it shows working is there.
-        for (const { entry } of content.newAdditions) {
+        for (const entry of content.newComponents) {
             expect(section, entry.name).toContain(`href="/components/${entry.name}"`);
         }
-        const names = content.newAdditions.map(({ entry }) => entry.name);
-        expect(names).toEqual(expect.arrayContaining(["MonthField", "CheckboxGroup", "CommandPalette", "Stepper", "Modal"]));
         // What the catalog marks as new is what the changelog of this release calls a new component.
         expect(content.newComponents.map((entry) => entry.name)).toEqual(["MonthField", "CheckboxGroup", "CommandPalette", "ConnectionStatus", "CopyButton", "QrCode"]);
     });
 
-    it("says of right-to-left what the browser tests back, and of labels what the markup does", () => {
-        const limit = content.limits.find((item) => item.title.startsWith("Right-to-left"))!;
-        expect(limit.title).toBe("Right-to-left is partly checked");
+    it("says of right-to-left what the browser tests back", () => {
+        const limit = content.limits.find((item) => item.title.includes("right-to-left"))!;
+        expect(limit.body).toBe("Some components are tested right to left. Most are not.");
         for (const spec of ["playwright/stepper-vertical-links.spec.ts", "playwright/charts-additions.spec.ts"]) {
             expect(fs.readFileSync(path.join(root, spec), "utf-8"), spec).toMatch(/rtl/);
         }
-        const labels = content.guarantees.find((item) => item.title === "Labels and messages")!;
-        expect(labels.body).not.toMatch(/screen readers? read/i);
     });
 });

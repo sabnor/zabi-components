@@ -34,6 +34,7 @@
 
     const noTailwindCode = `@import "zabi-components/css";`;
 
+    const viewportCode = `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />`;
     const darkModeCode = `<html lang="en" class="dark">`;
 
     const darkToggleCode = `document.documentElement.classList.toggle("dark");`;
@@ -201,6 +202,13 @@ import { MapView } from "zabi-components/map";`;
                         <a href="/components" class={textLink}>Browse all {componentCount} components</a>
                         for props, variants and examples you can copy.
                     </p>
+                    <p class="mt-6 max-w-3xl text-base leading-7 text-description">
+                        For phones with a notch or a home indicator, put
+                        <code class={inlineCode}>viewport-fit=cover</code> in the viewport meta tag in
+                        <code class={inlineCode}>src/app.html</code>. Until then the browser gives the
+                        bars and sheets no safe areas to keep clear of.
+                    </p>
+                    <CodeBlock class="mt-4" code={viewportCode} language="html" />
                 </section>
 
                 <section data-zabi-reveal="fade" id="dark-mode" aria-labelledby="dark-mode-title">

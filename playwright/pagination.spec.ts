@@ -114,9 +114,17 @@ test.describe("Pagination on a phone, touch", () => {
     });
 
     test("a tap goes to the page", async ({ page }) => {
-        await pageOf(basic(page), 3).tap();
-        await expect(basicValue(page)).toHaveText("3");
-        await expect(pageOf(basic(page), 3)).toHaveAttribute("aria-current", "page");
+        // 320px is less than the phone row needs here: the first, the current and the last page show, on one line.
+        const last = basic(page).locator("[data-page]").last();
+        await expect(last).toBeVisible();
+        const number = (await last.getAttribute("data-page"))!;
+        await last.tap();
+        await expect(basicValue(page)).toHaveText(number);
+        await expect(last).toHaveAttribute("aria-current", "page");
+        await basic(page).getByRole("button", { name: /previous/i }).tap();
+        await expect(basicValue(page)).toHaveText(String(Number(number) - 1));
+        const rows = new Set((await boxes(controlsOf(basic(page)))).map((box) => Math.round(box.y)));
+        expect(rows.size).toBe(1);
     });
 });
 

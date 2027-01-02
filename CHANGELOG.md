@@ -402,8 +402,12 @@ component looks, so they are made in 10.0.
   padding you took away (`p-0`), give it its room: `class="p-6 pt-0"`.
 - **Pagination on a narrow touch screen** shows what `siblings={0}` does: the first, the current and the last page,
   and the pages next to an end. Its controls are 44px wide there, and the row wrapped with Next alone on a second line.
-  It now stays on one line where it has 320px of room (a 352px screen with 16px at the sides); with less it still wraps. The markup holds
+  It now stays on one line where it has 320px of room (a 352px screen with 16px at the sides). The markup holds
   both rows and CSS chooses, so the server sends the same page to every screen.
+- **Pagination in a narrow box on a touch screen**, such as a padded card on a phone: where the shorter row still does
+  not fit on one line it shows the first, the current and the last page with gaps between, so Next is not alone on a
+  second line. It is measured, and the pages come back with the room. Under about 280px the row still wraps.
+- **Stepper:** the dashes after the current step are even. Browsers draw shorter ones at the ends of a dashed border.
 - **The search field of a Select or Dropdown in a sheet** has no strip of another colour behind it until the list
   scrolls under it, in a browser with scroll-driven animations; without them, with reduced motion or in forced colours, the strip is there.
 - **ComponentDemo and Header on a phone:** ComponentDemo has 16px of padding, and its Code button is nearer the corner (6px up
@@ -1099,12 +1103,9 @@ component looks, so they are made in 10.0.
   `validation` on Form, `onTabChange` and a `content` key on Tabs, `showLineNumbers` on CodeBlock, and the removed
   `onSearchClick` on SidebarNavigation. They show the real props now (`onsubmit`, children, `bind:activeTab`,
   `showCopyButton`, `onsearchclick`). SidebarAccountPanel's `themeModes` names its callbacks as they are spelled.
-- The home page section on what is new is "Added in 10.0": MonthField, CheckboxGroup, CommandPalette, the
-  vertical Stepper with link steps and Modal `presentation="auto"` work in its tiles, and the other additions
-  (the charts, Textarea sizes, the overlays' `onclose`, the form fields' `error` lists and `required="mark"`,
-  FileUpload `bind:files`, ListItem `actions`) link to their pages. On
-  `/components`, "New in 10.0" lists MonthField, CheckboxGroup and CommandPalette, the components this release
-  adds.
+- The home page has less than half as many words. The live examples say what the text did, and the title and headline name
+  what the library is. What the release added is a list of links, with the codemod beside it.
+- The site's header stays over a live example's sticky bar that is scrolled under it.
 
 ### Known limits
 

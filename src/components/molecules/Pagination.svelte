@@ -216,6 +216,60 @@
         focused = root && active instanceof HTMLElement && root.contains(active) ? active : null;
     });
 
+    // svelte-ignore non_reactive_update
+    let list: HTMLElement | undefined;
+    /**
+     * Whether the row fits on one line is measured: it depends on the box the
+     * row is in, not on the screen. The attribute is set and read in one go,
+     * before the browser paints. A container query would need `container-type`
+     * on the `<nav>`, which has no width of its own in a flex row then.
+     */
+    function fitRow() {
+        if (!list) return;
+        list.removeAttribute("data-cramped");
+        const first = list.firstElementChild as HTMLElement | null;
+        const last = list.lastElementChild as HTMLElement | null;
+        if (first && last && last.offsetTop >= first.offsetTop + first.offsetHeight && first.offsetHeight > 0) {
+            list.setAttribute("data-cramped", "");
+        }
+    }
+
+    // Before the effect that looks after focus: that one asks which controls are hidden.
+    $effect(() => {
+        void [shown, total, siblings, linked, text];
+        fitRow();
+    });
+
+    $effect(() => {
+        if (total < 2 || !root || typeof ResizeObserver === "undefined") return;
+        let frame = 0;
+        const refit = () => {
+            const active = document.activeElement;
+            fitRow();
+            // A page that has focus and no longer shows would take focus with it.
+            if (active instanceof HTMLElement && root?.contains(active) && isHidden(active)) {
+                root.querySelector<HTMLElement>('[aria-current="page"]')?.focus({ preventScroll: true });
+            }
+        };
+        // In the next frame: the row's height changes with it, and a box may not change size while sizes are reported.
+        const observer = new ResizeObserver(() => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(refit);
+        });
+        observer.observe(root);
+        // The row can be narrower than its room (in a flex row): more room is then only seen on the parent,
+        // or on the first one that has a box, or only on the window where that one fits its content too.
+        let parent = root.parentElement;
+        while (parent && getComputedStyle(parent).display === "contents") parent = parent.parentElement;
+        if (parent) observer.observe(parent);
+        window.addEventListener("resize", refit);
+        return () => {
+            cancelAnimationFrame(frame);
+            window.removeEventListener("resize", refit);
+            observer.disconnect();
+        };
+    });
+
     $effect(() => {
         void [shown, total, siblings, linked];
         movedFocus = false;
@@ -405,7 +459,10 @@
         all: "flex",
         wide: "flex max-sm:pointer-coarse:hidden",
         narrow: "hidden max-sm:pointer-coarse:flex",
+        cramped: "hidden max-sm:pointer-coarse:group-data-cramped/pages:flex",
     };
+    /** A page the cramped row leaves out. */
+    const SPARE = "max-sm:pointer-coarse:group-data-cramped/pages:hidden";
     /** The same on every control; the box is the Button's, 32px and 44px on a coarse pointer. */
     const PAGE_BOX = "min-w-8 px-2 tabular-nums pointer-coarse:min-w-11 max-sm:pointer-coarse:px-1";
     /**
@@ -436,8 +493,9 @@
         <!-- `role`, because a list without bullets loses its role in Safari.
         The row wraps instead of overflowing. On a narrow touch screen it is
         first made shorter (`SHOWN`) and tighter: seven controls of 44px fit
-        on one line from 352px. -->
-        <ul class="m-0 flex min-w-0 list-none flex-wrap items-center justify-center gap-1 p-0 max-sm:pointer-coarse:*:-mx-px" role="list">
+        on one line from 352px. In less room than that, such as a padded card,
+        it shows the first, the current and the last page (`data-cramped`). -->
+        <ul bind:this={list} class="group/pages m-0 flex min-w-0 list-none flex-wrap items-center justify-center gap-1 p-0 max-sm:pointer-coarse:*:-mx-px" role="list">
             <li class="flex">
                 <Button
                     variant="outline"
@@ -455,7 +513,7 @@
             </li>
             {#each items as item (item.type === "page" ? item.page : item.key)}
                 {#if item.type === "page"}
-                    <li class={SHOWN[item.on]}>
+                    <li class={item.spare ? `${SHOWN[item.on]} ${SPARE}` : SHOWN[item.on]}>
                         <Button
                             variant={item.current ? "primary" : "ghost"}
                             size="sm"

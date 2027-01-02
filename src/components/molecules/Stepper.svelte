@@ -575,6 +575,23 @@
         transition: border-color 150ms;
     }
 
+    /* A browser fits a dashed border to its length with shorter dashes at the
+       ends, which shows on a line this short. So the line is solid and a mask
+       cuts it: 4px dashes, 4px apart, a whole number of them (`round`) with
+       half a gap at each end. The border style stays `dashed` where there is
+       no mask. */
+    @supports (mask-repeat: round) {
+        .stepper-step:not([data-state="completed"]) > .stepper-connector {
+            border-block-start-style: solid;
+            mask: linear-gradient(to right, transparent 25%, black 25% 75%, transparent 75%) 0 0 / 8px 100% round;
+        }
+
+        .stepper[data-orientation="vertical"] .stepper-step:not([data-state="completed"]) > .stepper-connector {
+            border-inline-start-style: solid;
+            mask: linear-gradient(to bottom, transparent 25%, black 25% 75%, transparent 75%) 0 0 / 100% 8px round;
+        }
+    }
+
     .stepper-step[data-state="completed"] > .stepper-connector {
         border-block-start: 2px solid var(--color-action-primary);
     }

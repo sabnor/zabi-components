@@ -117,7 +117,7 @@ test.describe("Stepper, vertical, on a desktop", () => {
         const styles = await connectors(vertical(page)).evaluateAll((lines) =>
             lines.map((line) => {
                 const style = getComputedStyle(line);
-                return { start: style.borderInlineStartStyle, top: style.borderTopStyle, width: style.borderInlineStartWidth };
+                return { start: !(style.maskImage.includes("linear-gradient") && style.maskRepeat === "round") ? style.borderInlineStartStyle : "dashed", top: style.borderTopStyle, width: style.borderInlineStartWidth };
             }),
         );
         expect(styles).toEqual([
@@ -152,7 +152,7 @@ test.describe("Stepper, vertical, on a desktop", () => {
         await page.emulateMedia({ forcedColors: "active" });
         await goto(page);
         const lines = await connectors(vertical(page)).evaluateAll((nodes) =>
-            nodes.map((node) => getComputedStyle(node).borderInlineStartStyle),
+            nodes.map((node) => (!(getComputedStyle(node).maskImage.includes("linear-gradient") && getComputedStyle(node).maskRepeat === "round") ? getComputedStyle(node).borderInlineStartStyle : "dashed")),
         );
         expect(lines).toEqual(["solid", "dashed"]);
     });

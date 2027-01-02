@@ -145,11 +145,4 @@ test.describe("/components/Input", () => {
         await expect(example.getByRole("alert")).toHaveCount(0);
         await expect(field).not.toHaveAttribute("aria-invalid", "true");
     });
-
-    test("the home page tile for Input leads to that example's page", async ({ page }) => {
-        await gotoHydrated(page, "/");
-        const tile = page.getByRole("link", { name: /Input/ }).filter({ hasText: 'required="mark"' });
-        await expect(tile).toHaveCount(1);
-        await expect(tile).toHaveAttribute("href", "/components/Input");
-    });
 });
