@@ -14,7 +14,7 @@ const dark: Record<string, string> = { ...maps.light, ...maps.darkOnly };
 /** The rule both guides give for brand buttons without the generator. */
 function documentedRule(file: string): Record<string, string> {
     const text = readFileSync(file, "utf8");
-    const rule = /:root,\n\.dark,\n\[data-theme="dark"\],\n\[data-theme="auto"\] \{\n([^}]*)\}/.exec(text);
+    const rule = /:root,\n\.dark,\n\[data-theme="dark"\],\n\[data-theme="auto"\],\n\.zabi-theme-scope,\n\.zabi-theme-scope\.dark,\n\.zabi-theme-scope\[data-theme\] \{\n([^}]*)\}/.exec(text);
     if (!rule) throw new Error(`${file} does not have the rule`);
     return Object.fromEntries([...rule[1].matchAll(/(--[\w-]+): ([^;]+);/g)].map(([, name, value]) => [name, value]));
 }
