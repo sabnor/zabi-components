@@ -826,12 +826,14 @@ test('the migration guide names every rename the codemod makes, and its anchors 
       ),
     );
   const changelog = anchors(fs.readFileSync(path.join(projectRoot, 'CHANGELOG.md'), 'utf8'));
+  const theming = anchors(fs.readFileSync(path.join(projectRoot, 'THEMING.md'), 'utf8'));
   const own = anchors(guide);
+  const targets = { '': own, '../CHANGELOG.md': changelog, '../THEMING.md': theming };
   const links = [...guide.matchAll(/\]\(([^)\s]*)#([^)\s]+)\)/g)];
   assert.ok(links.length >= 6);
   for (const [, file, anchor] of links) {
-    assert.ok(file === '' || file === '../CHANGELOG.md', `unexpected link target ${file}`);
-    assert.ok((file === '' ? own : changelog).has(anchor), `no heading for ${file}#${anchor}`);
+    assert.ok(file in targets, `unexpected link target ${file}`);
+    assert.ok(targets[file].has(anchor), `no heading for ${file}#${anchor}`);
   }
 });
 

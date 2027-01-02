@@ -190,6 +190,11 @@ test("Button: an app can select the states that cannot be used, and give them an
 for (const dark of [false, true]) {
     test(`Button: the outline edge from a class sets a filled button off from a colour block, ${dark ? "dark" : "light"}`, async ({ page }) => {
         await open(page, 390);
+        // With brand buttons, as a theme from zabi-theme has them: those are the ones that disappear
+        // into a block. The neutral buttons of the default theme stand out on some blocks by themselves.
+        await page.addStyleTag({
+            content: ":root, .dark { --color-action-primary: var(--color-brand-solid); --color-action-primary-text: var(--color-on-brand); }",
+        });
         await page.evaluate((on) => document.documentElement.classList.toggle("dark", on), dark);
         await page.waitForTimeout(400);
         const blocks = await page.evaluate(() => {
