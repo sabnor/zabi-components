@@ -673,7 +673,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         type: "boolean",
                         required: false,
                         defaultValue: "false",
-                        description: "True when FormField supplies the visible label.",
+                        description: "The label is not drawn and stays as the field's name. Inside a FormField, whose label names the field, nothing is added.",
                     },
                     {
                         name: "placeholder",
@@ -2421,7 +2421,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "false",
                         description:
-                            "Leaves the label out when FormField supplies it.",
+                            "The label is not drawn and stays as the field's name. Inside a FormField, whose label names the field, nothing is added.",
                     },
                     {
                         name: "showValue",
@@ -4787,7 +4787,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "false",
                         description:
-                            "True when FormField supplies the visible label.",
+                            "The label is not drawn and stays as the field's name. Inside a FormField, whose label names the field, nothing is added.",
                     },
                     {
                         name: "class",
@@ -5028,7 +5028,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "false",
                         description:
-                            "True when FormField supplies the visible label.",
+                            "The label is not drawn and stays as the field's name. Inside a FormField, whose label names the field, nothing is added.",
                     },
                     {
                         name: "class",
@@ -5259,7 +5259,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "false",
                         description:
-                            "True when FormField supplies the visible label.",
+                            "The label is not drawn and stays as the field's name. Inside a FormField, whose label names the field, nothing is added.",
                     },
                     {
                         name: "class",

@@ -732,7 +732,7 @@
                             onclick={() => toggle(option)}
                             data-multi-select-option
                         >
-                            <span class="min-w-0 flex-1">{option.label}</span>
+                            <span class="min-w-0 flex-1 wrap-break-word">{option.label}</span>
                             {#if picked}
                                 <Check size={16} class="shrink-0" aria-hidden="true" />
                             {/if}

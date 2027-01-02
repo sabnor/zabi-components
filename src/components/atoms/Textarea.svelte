@@ -2,6 +2,7 @@
     import type { HTMLTextareaAttributes } from 'svelte/elements';
     import type { SemanticVariant, SizeVariant } from '../types/variants.js';
     import { generateId } from "../util/ssr-safe.js";
+    import { formFieldId } from "../util/form-field.js";
     import { defaultControlSize } from "../util/control-size.js";
     import { cn } from "../util/cn.js";
     import { fieldDescribedBy, fieldMessageState, type TextareaCount, type FieldError, firstFieldError, type FieldRequired, fieldRequiredState } from "../util/field.js";
@@ -29,6 +30,10 @@
         name?: string;
         class?: string;
         label?: string;
+        /**
+         * The label is not drawn and stays as the field's name. Inside a
+         * FormField, whose label names the field, nothing is added.
+         */
         hideLabel?: boolean;
         placeholder?: string;
         /** The field has to be filled in: the native `required`. `"mark"` only says so, with `aria-required` and the asterisk on the label: no native `required`, and the app does the checking. */
@@ -126,6 +131,12 @@
 
     const fallbackId = generateId('textarea');
     const textareaId = $derived(idProp ?? fallbackId);
+    const labelledBy = formFieldId();
+    /** The name of a field whose label is not drawn. One the app gives wins, and so does a FormField's label. */
+    const hiddenName = $derived(
+        restProps["aria-label"] ??
+            (hideLabel && label && !restProps["aria-labelledby"] && labelledBy() !== textareaId ? label : undefined),
+    );
     const isDisabled = $derived(disabled || loading);
 
     const status = $derived(fieldMessageState({ variant, message, hint, error }));
@@ -222,7 +233,8 @@
     // 16px below `sm`: iOS Safari zooms the page when a focused field is smaller.
     const textareaClasses = $derived(() => {
         const baseClasses =
-            'focus-ring w-full border bg-input hover:bg-input-hover focus-visible:bg-input-focus disabled:bg-input-disabled rounded-control transition-colors duration-(--duration-base) placeholder:text-input-placeholder text-body focus:outline-none focus-visible:outline-none disabled:text-action-disabled-text disabled:cursor-not-allowed';
+            // `block`: as an inline box it stood on a text line, which left 7px of room under it.
+            'focus-ring block w-full border bg-input hover:bg-input-hover focus-visible:bg-input-focus disabled:bg-input-disabled rounded-control transition-colors duration-(--duration-base) placeholder:text-input-placeholder text-body focus:outline-none focus-visible:outline-none disabled:text-action-disabled-text disabled:cursor-not-allowed';
 
         return cn(`${baseClasses} ${sizing.box} ${heightClasses} ${resizeClass} ${variantClass()} ${className}`);
     });
@@ -241,11 +253,14 @@
     }
 </script>
 
-<div>
+<!-- `field-sizing: content` makes the longest word the least width of the field, and a grid
+or a flex row around it grew to that. Contained, the field only grows in height; 12rem is
+what it asks for where the width comes from the content. -->
+<div class={autogrow ? 'min-w-0' : undefined}>
     {#if label && !hideLabel}
         <label for={textareaId} data-field-label class={labelClasses()}>{label}</label>
     {/if}
-    <div class="relative">
+    <div class={cn('relative', autogrow && '[contain:inline-size] [contain-intrinsic-inline-size:12rem]')}>
         <textarea
             bind:this={element}
             id={textareaId}
@@ -266,6 +281,7 @@
             aria-busy={loading ? 'true' : undefined}
             aria-describedby={fieldDescription}
             {...restProps}
+            aria-label={hiddenName}
         ></textarea>
         {#if loading}
             <span

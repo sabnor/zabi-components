@@ -374,6 +374,7 @@ Found by the axe scan of the component pages, by a review of the components in a
 No prop changed, and nothing to rewrite: these are to look at. 10.x promises no intentional change to how a
 component looks, so they are made in 10.0.
 
+- **Textarea** has no gap of about 7px under it. It was an inline box, and stood higher than a button beside it (#35).
 - **Drawer clear of the status bar and the notch** (`docs/GAPS.md` G79). In a page or an app that draws under the
   status bar (`viewport-fit=cover`), the title and the close button lay under it. The panel now has
   `env(safe-area-inset-top)` of padding, as a BottomSheet has. On a phone on its side the header, the content and the
@@ -454,6 +455,11 @@ component looks, so they are made in 10.0.
   they are square. They had corners of their own. Nothing changes in the default theme.
 - **CodeField**: when the app sets or clears the value, the focus mark goes to the box the next character lands in, and
   the same code entered again after it was cleared calls `oncomplete` again (#28).
+- **Input and Textarea with `hideLabel`** keep `label` as the field's name. It was dropped, and the field was named by its
+  placeholder or by nothing. Inside a FormField, whose label names the field, nothing is added (#29).
+- **Select, MultiSelect and Combobox**: a long word in an option breaks, and no longer runs out of the list (#34).
+- **Textarea with `autogrow`** no longer gets as wide as its longest word in a grid or a flex row. Where its width comes
+  from the content it is 12rem; give what it is in a width for another (#35).
 - **A plain brand block** (`on-brand` on an element that is not a link or a button) no longer changes colour under the
   pointer or when pressed.
 - **A primary Button on a brand block** kept a label under 4.5:1 where its shading was darkest, and when hovered and

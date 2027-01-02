@@ -698,7 +698,7 @@
                                     onclick={() =>
                                         handleOptionClick(option.value)}
                                 >
-                                    <span class="min-w-0 flex-1">{option.label}</span>
+                                    <span class="min-w-0 flex-1 wrap-break-word">{option.label}</span>
                                     <!-- The chosen option's mark: a check and a
                                     fill. It used to be an edge in the action
                                     colour, which is what the focus ring draws:

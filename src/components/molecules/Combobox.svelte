@@ -366,9 +366,9 @@
                         {#if itemSnippet}
                             {@render itemSnippet(option)}
                         {:else}
-                            <span>{option.label}</span>
+                            <span class="wrap-break-word">{option.label}</span>
                             {#if option.description}
-                                <span class="text-xs text-description">{option.description}</span>
+                                <span class="wrap-break-word text-xs text-description">{option.description}</span>
                             {/if}
                         {/if}
                     </li>

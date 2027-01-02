@@ -9,6 +9,7 @@
     import { cn } from "../util/cn.js";
     import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired, fieldRequiredState } from "../util/field.js";
     import { generateId } from "../util/ssr-safe.js";
+    import { formFieldId } from "../util/form-field.js";
     import FieldMessages from "./FieldMessages.svelte";
     import IconButton from "./IconButton.svelte";
 
@@ -39,7 +40,10 @@
         name?: string;
         class?: string;
         label?: string;
-        /** True when FormField supplies the visible `<label>`. */
+        /**
+         * The label is not drawn and stays as the field's name. Inside a
+         * FormField, whose label names the field, nothing is added.
+         */
         hideLabel?: boolean;
         placeholder?: string;
         /** The field has to be filled in: the native `required`. `"mark"` only says so, with `aria-required` and the asterisk on the label: no native `required`, and the app does the checking. */
@@ -133,6 +137,12 @@
 
     const fallbackId = generateId("input");
     const inputId = $derived(idProp ?? fallbackId);
+    const labelledBy = formFieldId();
+    /** The name of a field whose label is not drawn. One the app gives wins, and so does a FormField's label. */
+    const hiddenName = $derived(
+        restProps["aria-label"] ??
+            (hideLabel && label && !restProps["aria-labelledby"] && labelledBy() !== inputId ? label : undefined),
+    );
     const isDisabled = $derived(disabled || loading);
 
     const status = $derived(fieldMessageState({ variant, message, hint, error }));
@@ -323,6 +333,7 @@
             aria-busy={loading ? "true" : undefined}
             aria-describedby={fieldDescribedBy(inputId, status, describedBy)}
             {...restProps}
+            aria-label={hiddenName}
         />
         {#if leading}
             <span

@@ -3,6 +3,7 @@
     import { zabiCommonStrings } from "../util/zabi-strings.js";
     import type { Snippet } from 'svelte';
     import { generateId } from "../util/ssr-safe.js";
+    import { provideFormFieldId } from "../util/form-field.js";
 
     import { cn } from "../util/cn.js";
     export type FormFieldControlProps = {
@@ -55,6 +56,8 @@
 
     const fallbackId = generateId('field');
     const fieldId = $derived(idProp ?? fallbackId);
+    // A field with `hideLabel` and this id is named by the label below.
+    provideFormFieldId(() => fieldId);
     const descriptionId = $derived(
         description ? `${fieldId}-description` : undefined,
     );

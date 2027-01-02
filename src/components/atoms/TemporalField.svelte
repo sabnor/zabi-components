@@ -486,8 +486,8 @@
         type={kind}
         bind:value
         {name}
-        {label}
-        hideLabel={hideLabel || enhanced}
+        label={enhanced ? "" : label}
+        {hideLabel}
         {required}
         {disabled}
         {size}
