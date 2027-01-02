@@ -16,7 +16,7 @@
             <Button variant="outline" href="#block-demo-terms" text="Join" />
         </div>
     </Block>
-    <Block tone="tint" id="block-demo-terms">
+    <Block tone="tint" id="block-demo-terms" class="scroll-mt-24">
         <Text>Members get the summer league schedule a week early.</Text>
     </Block>
 </div>

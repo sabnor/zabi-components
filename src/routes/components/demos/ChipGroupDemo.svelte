@@ -8,6 +8,12 @@
     let plan = $state<string | string[] | undefined>("basic");
     let distance = $state<string | string[] | undefined>("5");
     const filters = ["All", "Open", "Quiz tonight", "Outdoor seating", "Live music", "Serves food"];
+    let chosen = $state("Open");
+    /** The chips are real links; this page has nothing to filter. */
+    function choose(event: MouseEvent, filter: string) {
+        event.preventDefault();
+        chosen = filter;
+    }
 </script>
 
 <div class="w-full min-w-0">
@@ -23,8 +29,8 @@
         </ChipGroup>
     {:else}
         <ChipGroup label="Filter" layout="row">
-            {#each filters as filter, index (filter)}
-                <Chip href="?filter={index}" selected={index === 1}>{filter}</Chip>
+            {#each filters as filter (filter)}
+                <Chip href="?filter={encodeURIComponent(filter)}" selected={chosen === filter} onclick={(event: MouseEvent) => choose(event, filter)}>{filter}</Chip>
             {/each}
         </ChipGroup>
     {/if}

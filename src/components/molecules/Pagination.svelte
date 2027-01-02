@@ -400,13 +400,13 @@
         return () => clearTimeout(timer);
     });
 
-    /** The same on every control; the box is the Button's, 32px and 44px on a coarse pointer. */
     /** Where an entry of the row shows: see `paginationRow`. */
     const SHOWN = {
         all: "flex",
         wide: "flex max-sm:pointer-coarse:hidden",
         narrow: "hidden max-sm:pointer-coarse:flex",
     };
+    /** The same on every control; the box is the Button's, 32px and 44px on a coarse pointer. */
     const PAGE_BOX = "min-w-8 px-2 tabular-nums pointer-coarse:min-w-11 max-sm:pointer-coarse:px-1";
     /**
      * The current page is told apart by its fill, which forced colours take

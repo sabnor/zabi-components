@@ -30,7 +30,7 @@ export const Medium: Story = { args: { value: '4,0', label: 'Snittbetyg', size: 
 export const Large: Story = { args: { value: '12', label: 'Poäng', size: 'lg' } };
 
 export const WithUnit: Story = {
-    args: { value: '4', unit: 'av 19', label: 'pubar besökta', size: 'lg' }
+    args: { value: '4', unit: 'of 19', label: 'pubs visited', size: 'lg' }
 };
 
 export const LabelAbove: Story = {

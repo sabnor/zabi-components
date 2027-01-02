@@ -29,7 +29,7 @@
     </BottomSheet>
 {:else}
     <div class="w-full">
-        <!-- This page has no page for picking, so the link leads to the props. -->
+        <!-- This page has no page for picking, so the link leads to the props below. -->
         <PickerField label="Pub" placeholder="Choose a pub" href="#props" />
     </div>
 {/if}

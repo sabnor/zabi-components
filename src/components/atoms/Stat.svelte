@@ -10,7 +10,7 @@
         /** The figure, shown as given: the app formats numbers for its locale. */
         value: string | number;
         label?: string;
-        /** Drawn after the value, smaller, on the same baseline ("av 19"). */
+        /** Drawn after the value, smaller, on the same baseline ("of 19"). */
         unit?: string;
         size?: StatSize;
         align?: "start" | "center" | "end";

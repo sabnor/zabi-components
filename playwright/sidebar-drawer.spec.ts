@@ -47,7 +47,7 @@ for (const width of [375, 768, 1023]) {
             await expect(drawer(page)).toHaveCount(0);
             // The content column starts at the screen's edge.
             const content = await page.locator("main h1").first().evaluate((heading) => {
-                const scroller = heading.closest(".overflow-y-auto")!;
+                const scroller = heading.closest("[data-testid=catalog-content]")!;
                 return scroller.getBoundingClientRect().left;
             });
             expect(content).toBe(0);
@@ -140,7 +140,7 @@ for (const width of [1024, 1280]) {
             await expect(menuButton(page)).toBeHidden();
             await expect(drawer(page)).toHaveCount(0);
             const content = await page.locator("main h1").first().evaluate((heading) => {
-                return heading.closest(".overflow-y-auto")!.getBoundingClientRect().left;
+                return heading.closest("[data-testid=catalog-content]")!.getBoundingClientRect().left;
             });
             expect(content).toBe(266);
             expect(await overflow(page)).toBe(0);

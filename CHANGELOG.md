@@ -400,12 +400,14 @@ component looks, so they are made in 10.0.
 - **CardFooter** has room above it (16px) and none at its sides. It added 24px inside a Card that has padding of its
   own, so a button in it stood further in than the text above and directly under it. In a Card whose own
   padding you took away (`p-0`), give it its room: `class="p-6 pt-0"`.
-- **Pagination on a narrow touch screen** shows the first, the current and the last page, whatever `siblings` is, on
-  one line. Its controls are 44px wide there, and the row wrapped with Next alone on a second line. The markup holds
+- **Pagination on a narrow touch screen** shows what `siblings={0}` does: the first, the current and the last page,
+  and the pages next to an end. Its controls are 44px wide there, and the row wrapped with Next alone on a second line.
+  It now stays on one line where it has 320px of room (a 352px screen with 16px at the sides); with less it still wraps. The markup holds
   both rows and CSS chooses, so the server sends the same page to every screen.
 - **The search field of a Select or Dropdown in a sheet** has no strip of another colour behind it until the list
   scrolls under it, in a browser with scroll-driven animations; without them, or with reduced motion, the strip is there.
-- **ComponentDemo and Header on a phone:** ComponentDemo has 16px of padding, and a title word wider than the screen
+- **ComponentDemo and Header on a phone:** ComponentDemo has 16px of padding, and its Code button is nearer the corner (6px up
+  and 12px out on a wide screen too). A title word wider than the screen
   breaks in Header instead of making the page wider.
 - **Rating and ChipGroup draw the asterisk of a required field.** A Rating with `required` and a label that is
   shown, and a radio ChipGroup with `required` and `showLabel`, said `aria-required` and drew nothing. Their

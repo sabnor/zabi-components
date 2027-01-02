@@ -930,20 +930,20 @@
 
     /* A header (Select's search field) stays under the sheet's own header
        while the list scrolls beneath it. From edge to edge of the sheet (its
-       padding is 1rem), so neither a row nor its focus ring shows beside it. */
+       padding is 16px, whatever the text size), so neither a row nor its focus ring shows beside it. */
     .dropdown-sheet-header {
         position: sticky;
         top: 0;
         z-index: 1;
-        margin-inline: -1rem;
-        padding-inline: 1rem;
+        margin-inline: -16px;
+        padding-inline: 16px;
         background-color: var(--color-surface-overlay);
     }
     /* The sheet is translucent and this fill is not, so at rest it was a strip
        of another colour behind the field. Where the browser can tie it to the
        scroll, it is there only once a row is under it. */
     @supports (animation-timeline: scroll()) {
-        @media (prefers-reduced-motion: no-preference) {
+        @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
             .dropdown-sheet-header {
                 background-color: transparent;
                 animation: dropdown-sheet-header-fill linear both;

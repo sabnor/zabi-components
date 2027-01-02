@@ -4,6 +4,13 @@
 
     let { exampleIndex }: DemoRendererProps = $props();
 
+    let filter = $state("open");
+    /** The chips are real links; this page has nothing to filter. */
+    function choose(event: MouseEvent, value: string) {
+        event.preventDefault();
+        filter = value;
+    }
+
     let openNow = $state(true);
     let loadingOpen = $state(true);
     let nearMe = $state(false);
@@ -12,8 +19,8 @@
 
 <div class="flex w-full flex-wrap gap-2">
     {#if exampleIndex === 0}
-        <Chip href="?filter=open" selected>Open</Chip>
-        <Chip href="?filter=all">All</Chip>
+        <Chip href="?filter=open" selected={filter === "open"} onclick={(event: MouseEvent) => choose(event, "open")}>Open</Chip>
+        <Chip href="?filter=all" selected={filter === "all"} onclick={(event: MouseEvent) => choose(event, "all")}>All</Chip>
     {:else if exampleIndex === 1}
         <Chip bind:selected={openNow}>Open now</Chip>
     {:else if exampleIndex === 2}

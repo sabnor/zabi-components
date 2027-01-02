@@ -136,6 +136,21 @@ test.describe("Pagination on a phone of 390px, touch", () => {
         await expect(translated(page).locator("[data-pagination-gap]").filter({ visible: true })).toHaveCount(2);
         await expect(pageOf(translated(page), 3)).toBeHidden();
     });
+
+    test("focus on a page that the shorter row then leaves out goes to the current page", async ({ page }) => {
+        await gotoHydrated(page);
+        // Buttons: page 4 has focus, and the page becomes 5 by a press that does not move focus.
+        await pageOf(translated(page), 4).focus();
+        await nextOf(translated(page)).evaluate((next: HTMLElement) => next.click());
+        await expect(pageOf(translated(page), 4)).toBeHidden();
+        await expect(pageOf(translated(page), 5)).toBeFocused();
+
+        // Links: page 2 of 1 2 3 … 12 has focus, and the app goes to page 7.
+        await pageOf(links(page), 2).focus();
+        await page.evaluate(() => (window.location.hash = "#page-7"));
+        await expect(pageOf(links(page), 2)).toBeHidden();
+        await expect(pageOf(links(page), 7)).toBeFocused();
+    });
 });
 
 test.describe("Pagination, focus at the two ends", () => {

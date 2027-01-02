@@ -162,6 +162,7 @@
             document itself: blank space to scroll through under the page. -->
             <div
                 class="relative flex flex-1 flex-col lg:min-h-0 lg:overflow-y-auto lg:overscroll-y-contain"
+                data-testid="catalog-content"
             >
                 <!-- The site's skip link lands here, past the top bar and the catalog. -->
                 <main id="content" tabindex="-1" class="flex-1 p-4 sm:p-8">

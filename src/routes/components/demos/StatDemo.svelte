@@ -6,4 +6,4 @@
     const _props: DemoRendererProps = $props();
 </script>
 
-<Stat value="4" unit="av 19" label="pubar besökta" size="lg" />
+<Stat value="4" unit="of 19" label="pubs visited" size="lg" />

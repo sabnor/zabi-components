@@ -2,8 +2,8 @@
     import type { Snippet } from "svelte";
 
     /**
-     * The pages under /extra draw the exported components that no live example of the docs site draws
-     * (compat/coverage.json names each). They are written by hand, from the example in the component's docs.
+     * Pages written by hand: the exported components that no live example of the docs site draws
+     * (compat/coverage.json names each), and a few whose tests need a page of their own.
      */
     let { children }: { children: Snippet } = $props();
 </script>

@@ -1,9 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { waitForHydration } from "./helpers/hydration";
 import { componentsCatalog } from "../src/lib/showcase/components-catalog";
 
 /**
- * Every page of the site at the width of a phone. Two things went wrong here
+ * Every page a visitor is led to (not the test fixtures, such as /phone-lab) at the width of a phone. Two things went wrong here
  * without a test noticing: the component pages scrolled inside a box of their
  * own, which hid what was wider than the screen, and the props tables gave a
  * description 90px.
@@ -26,7 +27,7 @@ async function measure(page: Page) {
             documentScrolls: root.scrollHeight > window.innerHeight,
             descriptionWidth: descriptions.length ? Math.min(...descriptions.map((cell) => cell.clientWidth)) : null,
             emptyPreviews: [...document.querySelectorAll<HTMLElement>("[data-demo-preview]")].filter(
-                (preview) => preview.childElementCount === 0,
+                (preview) => !preview.innerText.trim() && !preview.querySelector("svg, img, input, button, [role], [aria-hidden]"),
             ).length,
         };
     });
@@ -41,13 +42,14 @@ for (const width of [320, 390]) {
                 test.setTimeout(240_000);
                 for (const path of PAGES.filter((_, index) => index % GROUPS === group)) {
                     await page.goto(path, { waitUntil: "load" });
+                    await waitForHydration(page);
                     const found = await measure(page);
                     // `client` grows with the content on a phone: the browser zooms out.
                     expect.soft(found.client, `${path}: zoomed out to fit`).toBe(width);
                     expect.soft(found.scroll, `${path}: scrolls sideways`).toBeLessThanOrEqual(width);
                     expect.soft(found.documentScrolls, `${path}: scrolls in a box of its own`).toBe(true);
-                    if (found.descriptionWidth !== null) {
-                        expect.soft(found.descriptionWidth, `${path}: props descriptions squeezed`).toBeGreaterThan(width * 0.7);
+                    if (path.startsWith("/components/")) {
+                        expect.soft(found.descriptionWidth ?? 0, `${path}: props descriptions squeezed or missing`).toBeGreaterThan(width * 0.7);
                     }
                     if (!EMPTY_BY_NATURE.has(path.split("/").at(-1) ?? "")) {
                         expect.soft(found.emptyPreviews, `${path}: an example with nothing in it`).toBe(0);

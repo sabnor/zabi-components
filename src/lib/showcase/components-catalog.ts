@@ -1357,7 +1357,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         name: "unit",
                         type: "string",
                         required: false,
-                        description: "Drawn after the value, smaller, on the same baseline: value 4 and unit av 19.",
+                        description: "Drawn after the value, smaller, on the same baseline: value 4 and unit of 19.",
                     },
                     {
                         name: "size",
@@ -1392,7 +1392,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                     {
                         title: "Value, unit and label",
                         description: "A score with its total",
-                        code: '&lt;Stat value="4" unit="av 19" label="pubar besökta" size="lg" /&gt;',
+                        code: '&lt;Stat value="4" unit="of 19" label="pubs visited" size="lg" /&gt;',
                     },
                 ],
             },
