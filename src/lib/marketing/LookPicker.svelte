@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Check from "@lucide/svelte/icons/check";
     import { ACCENTS } from "./brand-accents";
     import { brand } from "./brand-state.svelte";
     import { generateId } from "../../components/util/ssr-safe.js";
@@ -39,7 +40,10 @@
                         style="background: {item.swatch}; border-radius: {item.corner}"
                         aria-hidden="true"
                     ></span>
-                    <span class="min-w-0 truncate">{item.label}</span>
+                    <span class="min-w-0 flex-1 truncate">{item.label}</span>
+                    {#if item.id === brand.accent}
+                        <Check size={14} aria-hidden="true" class="shrink-0 text-link" />
+                    {/if}
                 </span>
                 <span class="mt-0.5 text-xs text-description">{item.summary}</span>
             </label>

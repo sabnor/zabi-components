@@ -365,10 +365,15 @@ const BRAND_PRIMARY = {
  */
 function scopeRule(tokens, darkTokens, media) {
     const roles = [...Object.keys(BRAND_PRIMARY.light), '--color-brand-solid-text'];
+    // The library's scope rule points the dark label back at the light one, so
+    // a theme with a label of its own in dark has to say it here as well. One
+    // that has none leaves it, so a scope's own --zabi-on-brand reaches dark.
+    const label = tokens['--zabi-on-brand-dark'];
+    if (label && label !== 'var(--zabi-on-brand)' && label !== tokens['--zabi-on-brand']) roles.push('--zabi-on-brand-dark');
     const pick = (map) => roles.filter((role) => role in map).map((role) => `  ${role}: ${map[role]};`);
     const block = (selectors, lines) => `\n${selectors.join(',\n')} {\n${lines.join('\n')}\n}\n`;
     // In light --color-brand-600 is --zabi-brand-600, which is how dark names the same step.
-    const light = pick(tokens).map((line) => line.replace('var(--color-brand-', 'var(--zabi-brand-'));
+    const light = pick(tokens).map((line) => line.replace(/var\(--color-brand-(\d+)\)/g, 'var(--zabi-brand-$1)'));
     const dark = pick({ ...tokens, ...darkTokens });
     const S = '.zabi-theme-scope';
     if (light.join() === dark.join()) return block([S, `${S}.dark`, `${S}[data-theme]`], light);

@@ -187,7 +187,7 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                     {@render intro(
                         "theming-title",
                         "One theme file, a different look.",
-                        "Pick a look. The settings shown are all it took. With --strict, the generator fails when a text pair in the theme is below WCAG AA.",
+                        "Pick a look. The settings shown and a font file are all it took. With --strict, the generator fails when a text pair in the theme is below WCAG AA.",
                     )}
                     <div class="mt-8 space-y-4" data-zabi-reveal="rise">
                         <CodeBlock compact language="bash" code={THEME_COMMAND} copyLabel="Copy theme command" />

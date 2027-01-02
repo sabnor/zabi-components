@@ -492,6 +492,7 @@ ultramarine (`#4362ff` at step 600) where it was periwinkle (`#4f68da`).
 | has such a file with `--pin` | its own button colour with **a label that may not be readable** (near-white on a yellow, say), and ticked boxes and other chosen things on the nearest ramp step | run `zabi-theme` again before you release |
 | sets `--zabi-brand-*` by hand | its own brand, but neutral buttons | add the rule below |
 | sets `--color-action-primary` by hand | its own button colour, but the label and any state you did not set are the neutral ones, so **a label may not be readable**; ticked boxes, sliders, progress bars and charts in the brand step | in each mode, set `--color-action-primary-hover`, `-active` and `-text` too, and `--color-brand-solid`, `-hover`, `-active` and `-text` for what is chosen |
+| has a pinned theme on the page, and shows another brand in a `.zabi-theme-scope` by setting only `--zabi-brand-*` there | the page's pinned colour on the buttons in that part | put the other theme's `tokens` on the scope: see [A themed subtree](../THEMING.md#a-themed-subtree) |
 
 To have brand buttons without the generator, after the theme imports:
 

@@ -1,6 +1,6 @@
 # zabi-components-sv
 
-The [Svelte CLI](https://svelte.dev/docs/cli) add-on for [zabi-components](https://www.npmjs.com/package/zabi-components), a Svelte 5 component library for SvelteKit apps used on phones.
+The [Svelte CLI](https://svelte.dev/docs/cli) add-on for [zabi-components](https://www.npmjs.com/package/zabi-components), a Svelte 5 component library you can make your own: one theme sets the font, corners, shadows and colors.
 
 ```bash
 npx sv add zabi-components-sv

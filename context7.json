@@ -1,7 +1,7 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "zabi-components",
-  "description": "Svelte 5 component library for SvelteKit apps used on phones, styled with Tailwind CSS v4 design tokens: form fields, overlays, navigation, lists, tables and charts, with light and dark themes, built-in texts that can be replaced from one place, TypeScript types and server rendering.",
+  "description": "Svelte 5 component library you can make your own: one theme sets the font, corners, shadows and colors, in light and dark. Form fields, overlays, navigation, lists, tables and charts, styled with Tailwind CSS v4 design tokens, with built-in texts that can be replaced from one place, TypeScript types and server rendering.",
   "excludeFolders": [
     "tests",
     "playwright",

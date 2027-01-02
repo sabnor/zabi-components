@@ -1661,7 +1661,7 @@ test('the new options change nothing when they are not given: output is byte-ide
     [{ brand: '#0026EA' }, '66ee61a3182bcb73'],
     [{ brand: '#C17B00', accent: '#0a8f6a', neutral: '#607296', neutralChroma: 0.05, pin: { brand: true, accent: true } }, 'b4691bcee45c933c'],
     [{ brand: '#128978', pin: true }, '9a9cf7a52b1b1eae'],
-    [{ brand: '#0026EA', darkPrimary: 'mirror', overrides: { light: { '--color-link': '#123456' } } }, 'e635650851a9afeb'],
+    [{ brand: '#0026EA', darkPrimary: 'mirror', overrides: { light: { '--color-link': '#123456' } } }, 'b19a630a637fbde1'],
   ];
   for (const [options, expected] of cases) assert.equal(sha(createTheme(options)), expected, JSON.stringify(options));
   // Spelling the defaults out is the same as leaving them out.
@@ -2274,7 +2274,7 @@ const G9_UNCHANGED = [
   [{"brand":"#0026EA","overrides":{"light":{"--color-action-primary":"#0033aa"}}}, '3fb142dd4aac301d'],
   [{"brand":"#C17B00","accent":"#0a8f6a","pin":{"brand":true,"accent":true,"dark":"force"},"overrides":{"--color-accent":"#0a7a5b"}}, 'f04fe80160255ead'],
   [{"brand":"#2563eb","pin":{"brand":true,"dark":"fill"},"overrides":{"dark":{"--color-surface-raised":"#101826"},"both":{"--color-focus":"#1d4ed8"}}}, 'ba2417501ef61d05'],
-  [{"brand":"#0026EA","darkPrimary":"mirror","pin":{"brand":true,"dark":"ramp"},"neutral":"#607296","neutralChroma":0.05,"overrides":{"dark":{"--color-surface-hover":"rgba(255, 255, 255, 0.2)"}}}, 'b6da7d823e2ac687'],
+  [{"brand":"#0026EA","darkPrimary":"mirror","pin":{"brand":true,"dark":"ramp"},"neutral":"#607296","neutralChroma":0.05,"overrides":{"dark":{"--color-surface-hover":"rgba(255, 255, 255, 0.2)"}}}, '9162c755b5bed847'],
 ];
 
 test('a role set for both modes, or not at all, gives the bytes it gave before G9', () => {
@@ -2300,4 +2300,11 @@ test('brand buttons: a themed subtree keeps them, and a label set for the primar
     assert.equal(map['--color-brand-solid-text'], 'var(--color-action-primary-text)');
     assert.equal(map['--color-action-primary-text'], '#3e2723');
   }
+});
+
+test('a shadow set for light only leaves dark with the library\'s own', () => {
+  const { tokens, darkTokens } = createTheme({ brand: '#0a8f6a', overrides: { light: { '--shadow-opacity': '0.3', '--shadow-color': '1 2 3' } } });
+  assert.equal(tokens['--shadow-opacity'], '0.3');
+  assert.equal(darkTokens['--shadow-opacity'], '0.5');
+  assert.equal(darkTokens['--shadow-color'], '0 0 0');
 });

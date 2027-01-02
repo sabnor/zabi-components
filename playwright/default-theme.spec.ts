@@ -34,10 +34,14 @@ async function paint(page: Page, dark: boolean, css = "") {
             <div class="bg-action-primary on-brand">old block</div>
             <div class="bg-brand-solid">solid</div>
             <button class="bg-action-primary text-on-brand" disabled>old disabled</button>
+            <button class="bg-brand-solid" disabled>solid disabled</button>
             <button class="bg-action-primary text-action-primary" disabled>disabled</button>`;
         document.body.append(host);
         return Object.fromEntries(
-            [...host.querySelectorAll("button, div:not(.zabi-theme-scope)")].map((el) => [el.textContent, getComputedStyle(el).backgroundColor]),
+            [...host.querySelectorAll("button, div:not(.zabi-theme-scope)")].flatMap((el) => [
+                [el.textContent, getComputedStyle(el).backgroundColor],
+                [`${el.textContent} label`, getComputedStyle(el).color],
+            ]),
         );
     }, dark);
 }
@@ -54,6 +58,7 @@ for (const dark of [false, true]) {
             // A label that says on-brand does not take the disabled look away.
             expect(fills["old disabled"]).toBe(fills.disabled);
             expect(fills["old disabled"]).not.toBe(fills.solid);
+            expect(fills["solid disabled"]).toBe(fills.disabled);
         });
 
         test("the documented rule puts the brand on every button, in a themed subtree too", async ({ page }) => {
@@ -101,7 +106,13 @@ test("a generated theme keeps its buttons in a themed subtree: from the ramp, pi
     // The generator reads data its build writes, so the built one is what can be run.
     execFileSync(process.execPath, ["scripts/build-create-theme.js"]);
     const { createTheme } = await import(pathToFileURL("dist/create-theme/index.js").href);
-    for (const options of [{ brand: "#0a8f6a" }, { brand: "#ffd54f", pin: true }, { brand: "#0a8f6a", darkPrimary: "mirror" }]) {
+    for (const options of [
+        { brand: "#0a8f6a" },
+        { brand: "#ffd54f", pin: true },
+        { brand: "#ffd54f", pin: { brand: true, dark: "ramp" } },
+        { brand: "#0a8f6a", darkPrimary: "mirror" },
+        { brand: "#0a8f6a", overrides: { "--color-brand-solid": "#7a1fa2", "--color-action-primary": "var(--color-brand-solid)" } },
+    ]) {
         const { css } = createTheme(options);
         const light = await paint(page, false, css);
         const dark = await paint(page, true, css);
@@ -111,6 +122,9 @@ test("a generated theme keeps its buttons in a themed subtree: from the ramp, pi
             expect(fills.scope, name).toBe(fills.page);
             expect(fills.light, name).toBe(light.page);
             expect(fills.dark, name).toBe(dark.page);
+            expect(fills["scope label"], name).toBe(fills["page label"]);
+            expect(fills["light label"], name).toBe(light["page label"]);
+            expect(fills["dark label"], name).toBe(dark["page label"]);
         }
     }
 });

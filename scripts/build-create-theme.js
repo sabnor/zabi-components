@@ -54,7 +54,9 @@ export const THEME_DATA_FILE = 'theme-data.js';
 // The control veils' strengths, the material backdrop brightness and the material alphas are numbers, not colours, but the veil stops are
 // color-mix() of them: without the strengths the generator cannot resolve a
 // gradient pair, and would skip it without a word.
+// The shadow values have a dark half of their own, which a light-only override must not reach.
 const isColourToken = (name) =>
+    /^--shadow-(color|opacity|opacity-contact)$/.test(name) ||
     name.startsWith('--color-') || name.startsWith('--zabi-') || /^--gradient-control-.*-strength$/.test(name) || name === '--material-backdrop-brightness' || /^--material-alpha-/.test(name);
 const pick = (map) => Object.fromEntries(Object.entries(map).filter(([name]) => isColourToken(name)));
 

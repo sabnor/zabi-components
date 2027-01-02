@@ -29,11 +29,11 @@
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div
         class="focus-ring mt-8 h-64 overflow-y-auto rounded-container"
-        tabindex="0"
+        tabindex={brand.accent === "default" ? undefined : 0}
         role="region"
         aria-label="Settings of this look"
         data-testid="look-settings"
     >
-        <CodeBlock code={settingsCode(brand.accent)} language="js" copyLabel="Copy the settings of this look" />
+        <CodeBlock class="[&_pre]:whitespace-pre-wrap [&_pre]:wrap-anywhere" code={settingsCode(brand.accent)} language="js" copyLabel="Copy the settings of this look" />
     </div>
 </Card>

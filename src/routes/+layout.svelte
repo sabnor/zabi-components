@@ -12,6 +12,7 @@
     import ZabiLogo from "$lib/marketing/ZabiLogo.svelte";
     import { GITHUB_URL, STORYBOOK_URL } from "$lib/marketing/content";
     import { watchDarkMode } from "$lib/marketing/brand-accents";
+    import { brand } from "$lib/marketing/brand-state.svelte";
 
     interface Props {
         children: Snippet;
@@ -42,17 +43,27 @@
     );
 
     /** The page background of each theme: `--color-surface-base`. */
-    const THEME_COLOR = { light: "#ececee", dark: "#18181b" };
+    const THEME_COLOR = { light: "#fafafa", dark: "#18181b" };
 
     // Null until the page is running. After that the theme is whatever the
     // `dark` class says, which the toggle controls and the OS only seeds.
     let themeColor = $state<string | null>(null);
 
-    $effect(() =>
-        watchDarkMode((dark) => {
-            themeColor = dark ? THEME_COLOR.dark : THEME_COLOR.light;
-        }),
-    );
+    // Read from the page a frame later, when the look and the mode are both on it.
+    $effect(() => {
+        void brand.accent;
+        let frame = 0;
+        const stop = watchDarkMode(() => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => {
+                themeColor = getComputedStyle(document.documentElement).backgroundColor;
+            });
+        });
+        return () => {
+            cancelAnimationFrame(frame);
+            stop();
+        };
+    });
 
     // The page is served as markup and looks ready before its handlers are
     // attached: a click that lands in between does nothing. This runs once

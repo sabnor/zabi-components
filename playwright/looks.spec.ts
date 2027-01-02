@@ -12,6 +12,9 @@ const read = () => {
         font: style("main h1").fontFamily.split(",")[0].replaceAll('"', ""),
         button: style('main a[href="/components"]').borderRadius,
         field: style('main input[type="email"]').borderRadius,
+        check: getComputedStyle(document.querySelector('main input[type="checkbox"]')!.parentElement!).borderRadius,
+        progress: style('main [role="progressbar"]').borderRadius,
+        browserBar: document.querySelector('meta[name="theme-color"]')!.getAttribute("content") === getComputedStyle(document.documentElement).backgroundColor,
         badge: style('ul[aria-label="Package facts"] li > *').borderRadius,
         fill: style('main a[href="/components"]').backgroundColor,
     };
@@ -24,9 +27,9 @@ test("each look chosen on the home page changes font, corners and colour, and th
     expect(before).toMatchObject({ font: "Familjen Grotesk", button: "8px", badge: "12px" });
 
     const expected = {
-        Ledger: { font: "Newsreader", button: "0px", field: "0px", badge: "0px" },
-        Candy: { font: "Nunito", button: "9999px", field: "16px", badge: "12px" },
-        Terminal: { font: "JetBrains Mono", button: "2px", field: "2px", badge: "2px" },
+        Ledger: { font: "Newsreader", button: "0px", field: "0px", badge: "0px", check: "0px", progress: "0px", browserBar: true },
+        Candy: { font: "Nunito", button: "9999px", field: "16px", badge: "12px", check: "4px", progress: "9999px", browserBar: true },
+        Terminal: { font: "JetBrains Mono", button: "2px", field: "2px", badge: "2px", check: "2px", progress: "2px", browserBar: true },
     };
     for (const [name, look] of Object.entries(expected)) {
         await picker.getByText(name, { exact: true }).click();
