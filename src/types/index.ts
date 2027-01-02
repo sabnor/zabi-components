@@ -265,7 +265,10 @@ export interface InputProps
     value?: string;
     name?: string;
     label?: string;
-    /** True when a FormField supplies the visible label. */
+    /**
+     * The label is not drawn and stays as the field's name. Inside a
+     * FormField, whose label names the field, nothing is added.
+     */
     hideLabel?: boolean;
     placeholder?: string;
     required?: FieldRequired;
@@ -585,6 +588,10 @@ export interface TextareaProps
     value?: string;
     name?: string;
     label?: string;
+    /**
+     * The label is not drawn and stays as the field's name. Inside a
+     * FormField, whose label names the field, nothing is added.
+     */
     hideLabel?: boolean;
     placeholder?: string;
     required?: FieldRequired;

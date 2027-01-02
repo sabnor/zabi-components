@@ -459,7 +459,7 @@ component looks, so they are made in 10.0.
 - **Input, Textarea and Slider with `hideLabel`** keep `label` as the field's name. It was dropped, and the field was named by its
   placeholder or by nothing. Inside a FormField, whose label names the field, nothing is added; DateField,
   TimeField and MonthField follow that too. With a `<label for>` of your own, leave `label` out, or it is the name (#29).
-- **DateField, TimeField and MonthField** with a `locale` keep an `aria-label` or `aria-labelledby` from the app. It went
+- **DateField and TimeField with a `locale`, and MonthField** keep an `aria-label` or `aria-labelledby` from the app. It went
   to the hidden native input, and the field shown had no name.
 - **Select, MultiSelect and Combobox**: a long word in an option breaks, and no longer runs out of the list (#34).
 - **Textarea with `autogrow`** no longer gets as wide as its longest word in a grid or a flex row: the word breaks (#35).
