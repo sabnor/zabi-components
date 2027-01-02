@@ -85,18 +85,22 @@ The NavigationMenu consists of several sub-components that work together:
       <NavigationMenuTrigger value="components">Components</NavigationMenuTrigger>
       <NavigationMenuContent value="components">
         <ul class="grid gap-2 md:w-[500px] md:grid-cols-2">
-          <NavigationMenuLink href="/components/button">
-            <div class="text-sm font-medium">Button</div>
-            <p class="text-sm text-description">
-              A clickable button component with multiple variants.
-            </p>
-          </NavigationMenuLink>
-          <NavigationMenuLink href="/components/input">
-            <div class="text-sm font-medium">Input</div>
-            <p class="text-sm text-description">
-              A form input component with validation support.
-            </p>
-          </NavigationMenuLink>
+          <li>
+            <NavigationMenuLink href="/components/button">
+              <div class="text-sm font-medium">Button</div>
+              <p class="text-sm text-description">
+                A clickable button component with multiple variants.
+              </p>
+            </NavigationMenuLink>
+          </li>
+          <li>
+            <NavigationMenuLink href="/components/input">
+              <div class="text-sm font-medium">Input</div>
+              <p class="text-sm text-description">
+                A form input component with validation support.
+              </p>
+            </NavigationMenuLink>
+          </li>
         </ul>
       </NavigationMenuContent>
     </NavigationMenuItem>
@@ -108,7 +112,9 @@ The NavigationMenu consists of several sub-components that work together:
 
 ```svelte
 <script>
-  import { CircleCheck, CircleHelp, Circle } from 'lucide-svelte';
+  import CircleCheck from '@lucide/svelte/icons/circle-check';
+  import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark';
+  import Circle from '@lucide/svelte/icons/circle';
 </script>
 
 <NavigationMenu>
@@ -117,18 +123,24 @@ The NavigationMenu consists of several sub-components that work together:
       <NavigationMenuTrigger value="status">Status</NavigationMenuTrigger>
       <NavigationMenuContent value="status">
         <ul class="grid gap-4">
-          <NavigationMenuLink href="#" class="flex items-center gap-2">
-            <CircleHelp class="h-4 w-4" />
-            Backlog
-          </NavigationMenuLink>
-          <NavigationMenuLink href="#" class="flex items-center gap-2">
-            <Circle class="h-4 w-4" />
-            To Do
-          </NavigationMenuLink>
-          <NavigationMenuLink href="#" class="flex items-center gap-2">
-            <CircleCheck class="h-4 w-4" />
-            Done
-          </NavigationMenuLink>
+          <li>
+            <NavigationMenuLink href="#" class="flex items-center gap-2">
+              <CircleQuestionMark class="h-4 w-4" />
+              Backlog
+            </NavigationMenuLink>
+          </li>
+          <li>
+            <NavigationMenuLink href="#" class="flex items-center gap-2">
+              <Circle class="h-4 w-4" />
+              To Do
+            </NavigationMenuLink>
+          </li>
+          <li>
+            <NavigationMenuLink href="#" class="flex items-center gap-2">
+              <CircleCheck class="h-4 w-4" />
+              Done
+            </NavigationMenuLink>
+          </li>
         </ul>
       </NavigationMenuContent>
     </NavigationMenuItem>

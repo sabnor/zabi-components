@@ -131,13 +131,12 @@
                                 <div
                                     class="text-sm font-medium leading-none"
                                 >
-                                    Typography
+                                    Theming
                                 </div>
                                 <p
                                     class="line-clamp-2 text-sm leading-snug text-description"
                                 >
-                                    Styles for headings,
-                                    paragraphs, lists...etc
+                                    Change the colors, the radius and the fonts.
                                 </p>
                             </NavigationMenuLink>
                         </li>
