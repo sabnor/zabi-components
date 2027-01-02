@@ -2,7 +2,6 @@
     import Bell from "@lucide/svelte/icons/bell";
     import CreditCard from "@lucide/svelte/icons/credit-card";
     import Pencil from "@lucide/svelte/icons/pencil";
-    import ReceiptText from "@lucide/svelte/icons/receipt-text";
     import Shield from "@lucide/svelte/icons/shield";
     import Trash2 from "@lucide/svelte/icons/trash-2";
     import Badge from "../../../components/atoms/Badge.svelte";
@@ -23,16 +22,16 @@
     ];
     let paysWith = $state("nothing yet");
     const payItems: ListItemData[] = [
-        { id: "card", label: "Card", description: "Visa ending in 4242", icon: CreditCard },
-        { id: "invoice", label: "Invoice", description: "From the second order", icon: ReceiptText, unavailable: true },
+        { id: "card", label: "Card", description: "Visa ending in 4242" },
+        { id: "invoice", label: "Invoice", description: "From the second order", unavailable: true },
     ];
     let paid = $state<string[]>(["rent"]);
     let removed = $state("nothing yet");
     /** Newest first. `by` is the person who wrote a note; what the system logged has none. */
     const log = [
-        { id: "answer", title: "Offer accepted", date: "2026-12-18", day: "18 December", by: "" },
-        { id: "call", title: "Called about the price", date: "2026-12-16", day: "16 December", by: "Mira", text: "They want to start in February." },
-        { id: "sent", title: "Offer sent", date: "2026-12-12", day: "12 December", by: "" },
+        { id: "answer", title: "Offer accepted", date: "2026-12-18", day: "18 December 2026", by: "" },
+        { id: "call", title: "Called about the price", date: "2026-12-16", day: "16 December 2026", by: "Mira", text: "They want to start in February." },
+        { id: "sent", title: "Offer sent", date: "2026-12-12", day: "12 December 2026", by: "" },
     ];
     let correcting = $state("");
     function togglePaid(id: string) {
@@ -102,7 +101,7 @@
     const planItem: ListItemData = {
         id: "team",
         label: "Team plan",
-        description: "Shared workspace for up to 8 people",
+        description: "Shared workspace for 8 people",
     };
 
     const invoiceItem: ListItemData = {

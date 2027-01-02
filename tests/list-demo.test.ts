@@ -12,10 +12,15 @@ const draw = (title: string) => {
 
 describe("the live examples of List are the ones their titles name", () => {
     it.each([
+        ["Minimal rows", "Quick settings"],
         ["Helper line under the label", "Account settings"],
         ["Leading icons", "Security and notifications"],
         ["Leading avatars", "People"],
         ["Active row and list chrome", "Settings sections"],
+        ["Trailing slot (manual ListItem)", "Plans"],
+        ["Item fields + trailing snippet", "Recent invoices"],
+        ["In line with the page's text", "Account settings, flush"],
+        ["More than plain text in a row", "Messages"],
         ["A row that opens, with actions beside it", "Budget posts"],
         ["A row that cannot be used now", "Ways to pay"],
     ])("%s", (title, name) => {

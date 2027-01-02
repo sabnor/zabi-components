@@ -293,10 +293,14 @@ export const doc: ComponentDoc = makeDoc({
 
   // Newest first. \`by\` is the person who wrote a note; what the system logged has none.
   const log = [
-    { id: "answer", title: "Offer accepted", date: "2026-12-18", day: "18 December", by: "" },
-    { id: "call", title: "Called about the price", date: "2026-12-16", day: "16 December", by: "Mira", text: "They want to start in February." },
-    { id: "sent", title: "Offer sent", date: "2026-12-12", day: "12 December", by: "" },
+    { id: "answer", title: "Offer accepted", date: "2026-12-18", day: "18 December 2026", by: "" },
+    { id: "call", title: "Called about the price", date: "2026-12-16", day: "16 December 2026", by: "Mira", text: "They want to start in February." },
+    { id: "sent", title: "Offer sent", date: "2026-12-12", day: "12 December 2026", by: "" },
   ];
+
+  function correct(id: string) {
+    // Open your own form for this entry.
+  }
 </script>
 
 <ol role="list" aria-label="What has happened" class="m-0 list-none p-0">
