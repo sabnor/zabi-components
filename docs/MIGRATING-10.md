@@ -150,6 +150,7 @@ code.
 - Tests and CSS of your own that find a component by a role or an accessible name 10.0 changed:
   `getByRole("button", { name: /Date/ })`, `[role="tablist"]`, the name "Open Billing". These are not props, and
   they are by hand: see [Markup and accessible names](#markup-and-accessible-names).
+- Theme colours anywhere but in a `.css` file: a `<style>` block, a `style` attribute, a `bg-action-primary` in markup.
 - Old names in text: comments, strings, Markdown.
 - Type-level references such as `ModalProps['isOpen']`.
 
@@ -486,9 +487,9 @@ ultramarine (`#4362ff` at step 600) where it was periwinkle (`#4f68da`).
 |---|---|---|
 | has no brand of its own | neutral buttons and the new blue | nothing, or the rule below |
 | has a file from `zabi-theme` or `createTheme`, without `--pin` | its own brand, but neutral buttons | run `zabi-theme` again with the same options: the buttons are the brand again |
-| has such a file with `--pin` | its buttons as before; ticked boxes and other chosen things on the nearest ramp step | run `zabi-theme` again |
+| has such a file with `--pin` | its own button colour with **a label that may not be readable** (near-white on a yellow, say), and ticked boxes and other chosen things on the nearest ramp step | run `zabi-theme` again before you release |
 | sets `--zabi-brand-*` by hand | its own brand, but neutral buttons | add the rule below |
-| sets `--color-action-primary` by hand | its buttons as before; ticked boxes, sliders, progress bars and charts in the brand step | set `--color-brand-solid`, `-hover` and `-active` as well, in each mode you set the first, and `--color-action-primary-text` if you relied on the white label |
+| sets `--color-action-primary` by hand | its own button colour, but the label and any state you did not set are the neutral ones, so **a label may not be readable**; ticked boxes, sliders, progress bars and charts in the brand step | in each mode, set `--color-action-primary-hover`, `-active` and `-text` too, and `--color-brand-solid`, `-hover` and `-active` for what is chosen |
 
 To have brand buttons without the generator, after the theme imports:
 
@@ -497,13 +498,18 @@ To have brand buttons without the generator, after the theme imports:
 :root,
 .dark,
 [data-theme="dark"],
-[data-theme="auto"] {
+[data-theme="auto"],
+.zabi-theme-scope,
+.zabi-theme-scope.dark,
+.zabi-theme-scope[data-theme] {
   --color-action-primary: var(--color-brand-solid);
   --color-action-primary-hover: var(--color-brand-solid-hover);
   --color-action-primary-active: var(--color-brand-solid-active);
   --color-action-primary-text: var(--color-on-brand);
 }
 ```
+
+The codemod reports a stylesheet that has one of the last four (`?`), without changing it.
 
 In your own CSS and markup, `bg-action-primary` and `var(--color-action-primary)` are the button colour now. Where you
 used them for the brand, write `bg-brand-solid` and `var(--color-brand-solid)`. `bg-action-primary` on the same element

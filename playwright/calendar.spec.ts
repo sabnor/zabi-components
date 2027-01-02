@@ -505,8 +505,8 @@ test.describe("Calendar — display modes", () => {
                 const out = {
                     fill: getComputedStyle(face).backgroundColor,
                     text: getComputedStyle(face).color,
-                    primary: token("--color-action-primary"),
-                    onPrimary: token("--color-action-primary-text"),
+                    primary: token("--color-brand-solid"),
+                    onPrimary: token("--color-on-brand"),
                     dot: getComputedStyle(success).backgroundColor,
                     success: token("--color-success"),
                 };
@@ -523,7 +523,7 @@ test.describe("Calendar — display modes", () => {
         expect(light.dot).toBe(light.success);
 
         await page.evaluate(() => document.documentElement.classList.add("dark"));
-        // Since 9.0 (D135) dark keeps the light primary step, so the primary may not change;
+        // Since 9.0 (D135) dark keeps the light brand step, so the fill may not change;
         // the success tone does, which says the dark tokens are in.
         await expect.poll(async () => (await read()).success).not.toBe(light.success);
         const dark = await settled();

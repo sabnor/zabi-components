@@ -87,7 +87,7 @@ test.describe("Slider — rendering, keyboard and pointer", () => {
     }) => {
         const input = volume(page);
         const width = (await input.boundingBox())!.width;
-        const fill = await token(page, "--color-action-primary");
+        const fill = await token(page, "--color-brand-solid");
         const rest = await token(page, "--color-control-track");
         expect(near(fill, rest), "The two tokens must differ, or this proves nothing").toBe(false);
 
@@ -113,7 +113,7 @@ test.describe("Slider — rendering, keyboard and pointer", () => {
         const input = volume(page);
         await input.evaluate((el) => el.closest("div")!.setAttribute("dir", "rtl"));
         const width = (await input.boundingBox())!.width;
-        const fill = await token(page, "--color-action-primary");
+        const fill = await token(page, "--color-brand-solid");
         const rest = await token(page, "--color-control-track");
 
         expect(near(await pixel(page, input, width * 0.9), fill)).toBe(true);
@@ -268,7 +268,7 @@ test.describe("Slider — dark theme", () => {
         await page.evaluate(() => document.documentElement.classList.add("dark"));
         const input = volume(page);
         const width = (await input.boundingBox())!.width;
-        const fill = await token(page, "--color-action-primary");
+        const fill = await token(page, "--color-brand-solid");
         const rest = await token(page, "--color-control-track");
         expect(near(await pixel(page, input, width * 0.2), fill)).toBe(true);
         expect(near(await pixel(page, input, width * 0.8), rest)).toBe(true);

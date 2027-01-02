@@ -72,7 +72,7 @@ describe("Card with href", () => {
         render(ToneHarness, { scenario: "link", tone: "brand" });
         const classes = classesOf(screen.getByTestId("card"));
         expect(classes).not.toContain("text-body");
-        expect(classes).toEqual(expect.arrayContaining(["bg-action-primary", "on-brand", "focus-ring"]));
+        expect(classes).toEqual(expect.arrayContaining(["bg-brand-solid", "on-brand", "focus-ring"]));
     });
 
     it("the neutral onclick card is unchanged: a button with hover and pressed fills", () => {

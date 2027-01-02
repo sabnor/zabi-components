@@ -28,8 +28,8 @@ export const light = create({
     base: 'light',
     ...shared,
 
-    colorPrimary: '#4f68da', // brand-600, --color-action-primary
-    colorSecondary: '#4f68da',
+    colorPrimary: '#4362ff', // brand-600, --color-brand-solid
+    colorSecondary: '#4362ff',
 
     appBg: '#fafafa', // base-50, --color-surface-base
     appContentBg: '#ffffff', // --color-surface-raised
@@ -42,8 +42,8 @@ export const light = create({
 
     barBg: '#ffffff',
     barTextColor: '#52525b',
-    barHoverColor: '#3c52ba', // brand-700, --color-link
-    barSelectedColor: '#4f68da',
+    barHoverColor: '#3141f7', // brand-700, --color-link
+    barSelectedColor: '#4362ff',
 
     inputBg: '#ffffff',
     inputBorder: '#71717a', // base-500, --color-input-border
@@ -59,9 +59,9 @@ export const dark = create({
     base: 'dark',
     ...shared,
 
-    colorPrimary: '#4f68da', // brand-600, the dark --color-action-primary (it keeps its hue in dark)
-    // Selected rows put white text on this: the same step (4.9:1).
-    colorSecondary: '#4f68da',
+    colorPrimary: '#4362ff', // brand-600, the dark --color-brand-solid (it keeps its hue in dark)
+    // Selected rows put white text on this: the same step (4.7:1).
+    colorSecondary: '#4362ff',
 
     appBg: '#18181b', // dark --color-surface-base
     appContentBg: '#1f1f22', // dark --color-surface-raised
@@ -74,8 +74,8 @@ export const dark = create({
 
     barBg: '#18181b',
     barTextColor: '#a1a1aa',
-    barHoverColor: '#b5c6ff', // brand-300
-    barSelectedColor: '#92a9ff',
+    barHoverColor: '#b2c7ff', // brand-300
+    barSelectedColor: '#8daaff',
 
     inputBg: '#1f1f22',
     inputBorder: '#52525b', // base-600

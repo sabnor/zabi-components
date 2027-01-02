@@ -84,7 +84,7 @@ describe("Badge", () => {
         render(Badge, { props: { text: "Medlem", variant: "brand", showIcon: true } });
         render(Badge, { props: { text: "Solid", variant: "brand", emphasis: "solid" } });
         expect(classes("Medlem")).toEqual(expect.arrayContaining(["bg-[color:var(--zabi-badge-fill,var(--color-action-primary-subtle))]", "text-[color:var(--zabi-badge-text,var(--color-link))]"]));
-        expect(classes("Solid")).toEqual(expect.arrayContaining(["bg-action-primary", "text-action-primary"]));
+        expect(classes("Solid")).toEqual(expect.arrayContaining(["bg-brand-solid", "text-brand-solid-text"]));
         expect(screen.getByText("Medlem").querySelector("svg")).not.toBeNull();
     });
 });

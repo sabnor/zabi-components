@@ -615,7 +615,7 @@ describe("MapView: the viewer's dot is found at a glance (Z-144)", () => {
         expect(dot.className).toContain("size-[20px]");
         expect(dot.className).toContain("border-[3px]");
         expect(dot.className).toContain("ring-1");
-        expect(dot.className).toContain("bg-(--map-viewer-fill,var(--color-action-primary))");
+        expect(dot.className).toContain("bg-(--map-viewer-fill,var(--color-brand-solid))");
         expect(dot.className).not.toMatch(/animate-|transition/);
         // Centred on the position: the map has jumped there, the middle of its 400 by 300 box.
         expect(dot.style.transform).toBe("translate(190px, 140px)");

@@ -29,8 +29,8 @@ ${Object.values(transforms)
     .join('\n')}
 
 Options
-  <path>              A directory or a file. Reads .svelte, .ts and .js files; skips node_modules,
-                      build output and directories whose name starts with a dot.
+  <path>              A directory or a file. Reads .svelte, .ts, .js and .css files; skips
+                      node_modules, build output and directories whose name starts with a dot.
   --dry               Change nothing. Print each line that would change, before and after.
   --check             Change nothing. Exit 1 if a rewrite is pending or a line needs a change
                       by hand; exit 0 otherwise. For a pre-merge gate.
@@ -42,7 +42,9 @@ What it reports
   rewritten           A prop renamed in place. The same value, the same meaning.
   by hand   (!)       A line it will not rewrite because the new prop is not a plain rename.
   to check  (?)       A spread ({...props}) on a component with renamed props: it cannot see
-                      what the object carries. Does not affect the exit code.
+                      what the object carries. And a stylesheet whose theme has to be
+                      looked at: primary buttons are neutral in 10.0. Does not affect
+                      the exit code.
 
 Only components imported from zabi-components are touched. Running it twice changes nothing more.
 `;

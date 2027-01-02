@@ -28,8 +28,8 @@ export const RADIO_GROUP_OPTION_LABEL_ROW =
 
 /**
  * Control shell: border/fill/hover/checked/disabled. `group/control` drives inner mark states.
- * The checked fill is the primary action fill, so a ticked box and a primary
- * button are the same colour; it used to be a step paler (2.8:1 on the page).
+ * The checked fill is the solid brand, the step the primary button also has in a
+ * theme from `zabi-theme`; it used to be a step paler (2.8:1 on the page).
  *
  * Settable roles, declared nowhere (read through a fallback, like the Toggle
  * thumb): `--color-control-checked` (fill), `-hover`, `-border`, `-text` (tick and

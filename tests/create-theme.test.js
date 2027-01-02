@@ -475,6 +475,8 @@ test('a pinned file carries its dark half under every selector the dark theme is
     ':root',
     '.dark, [data-theme="dark"]',
     '@media (prefers-color-scheme: dark) [data-theme="auto"]',
+    // The brand buttons again where a themed subtree restates the library's.
+    '.zabi-theme-scope, .zabi-theme-scope.dark, .zabi-theme-scope[data-theme]',
   ]);
   assert.deepEqual(rules[0][1], tokens);
   assert.deepEqual(rules[1][1], darkTokens);
@@ -733,7 +735,7 @@ test('with neutralChroma the ink roles are mixes of the neutral ramp, and dark s
   const root = postcss.parse(result.css);
   const rules = [];
   root.walkRules((rule) => rules.push(rule.selector));
-  assert.deepEqual(rules, [':root', '.dark,\n[data-theme="dark"]', '[data-theme="auto"]']);
+  assert.deepEqual(rules, [':root', '.dark,\n[data-theme="dark"]', '[data-theme="auto"]', '.zabi-theme-scope,\n.zabi-theme-scope.dark,\n.zabi-theme-scope[data-theme]']);
   const dark = {};
   root.walkRules('.dark,\n[data-theme="dark"]', (rule) => rule.walkDecls((d) => { dark[d.prop] = d.value; }));
   assert.deepEqual(dark, result.darkTokens);
@@ -831,18 +833,18 @@ test('without light or dark overrides the bytes are what they were before the op
   // Then for 10.0: a theme from a brand writes its brand buttons and the solid brand fill in both modes, because the library's own primary is the neutral ink. Every guarded pair resolves to the colours it had (32 themes compared, pinned, mirrored and overridden ones included).
   // Then for the label on the secondary fill (six pairs per mode), so the header counts 12 more; the `flat` case, whose card is light in dark too, also lists its three dark ones. No declaration moved.
   const before = {
-    plain: [{ brand: '#0026EA' }, '3f7ce937a75aee866fdd3109e38d0cb79e936b68c08bde833ebd23c879e67f99'],
+    plain: [{ brand: '#0026EA' }, '2560d6fd3401cb118010d901b7b50bde88680829dd19e51d5633eadcddb6de69'],
     flat: [
       { brand: '#0026EA', overrides: { '--color-surface-raised': '#f8faff', '--color-link': 'var(--color-brand-800)' } },
-      '13e4fd00b255e4a08e4a5e95bf689e2e9e56bd10f2b8b47973db4b37b22a5c24',
+      '3bf297647ea19e7c2fd7d24ce17eb799dc1101fcadaf3f02b56f735446f34865',
     ],
     pinned: [
       { brand: '#C17B00', accent: '#ff3366', pin: true, overrides: { '--color-link': 'var(--color-brand-800)' } },
-      '9aa085d27d3dfc0291e13237fae0f39eeafe050067382a64eb8b7ff106be6dd7',
+      'dd97e03276c36a987f70e0f3e267738fe2dd386d54eadba3602f9fa5ed94e64f',
     ],
     neutral: [
       { brand: '#0026EA', neutral: '#607296', neutralChroma: 0.05, pin: { brand: true }, overrides: { '--shadow-color': '1 2 3' } },
-      'd677c2350508e29aa8e6027e675bc18af3250f9ecf10fbd9640825d4f8fb5c28',
+      'e39874dfd1cf6ed1f9e646f261fe3b148a41183a4f7da2cd4f9ae5c2321e7afc',
     ],
   };
   for (const [name, [options, hash]] of Object.entries(before)) {
@@ -1654,10 +1656,10 @@ test('the new options change nothing when they are not given: output is byte-ide
   // `labels` came after those hashes; everything else in the result is what they cover.
   const sha = ({ labels, ...value }) => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
   const cases = [
-    [{ brand: '#0026EA' }, '6cb0f7c12520455c'],
-    [{ brand: '#C17B00', accent: '#0a8f6a', neutral: '#607296', neutralChroma: 0.05, pin: { brand: true, accent: true } }, '75470e0be556f794'],
-    [{ brand: '#128978', pin: true }, 'e47aefc34cb6e07b'],
-    [{ brand: '#0026EA', darkPrimary: 'mirror', overrides: { light: { '--color-link': '#123456' } } }, 'c04140ccd91e7a34'],
+    [{ brand: '#0026EA' }, '1bada2c84416022a'],
+    [{ brand: '#C17B00', accent: '#0a8f6a', neutral: '#607296', neutralChroma: 0.05, pin: { brand: true, accent: true } }, '4db4ff8a57d93ad2'],
+    [{ brand: '#128978', pin: true }, 'b2b0e51de1626719'],
+    [{ brand: '#0026EA', darkPrimary: 'mirror', overrides: { light: { '--color-link': '#123456' } } }, '511975eee6d36e7b'],
   ];
   for (const [options, expected] of cases) assert.equal(sha(createTheme(options)), expected, JSON.stringify(options));
   // Spelling the defaults out is the same as leaving them out.
@@ -2258,19 +2260,19 @@ test('the bin says which mode is not pinned when a role is set for the other one
 });
 
 const G9_UNCHANGED = [
-  [{"brand":"#0026EA","pin":true}, 'def5061aa9304b01'],
-  [{"brand":"#2563eb","pin":true}, '4636012c1f8427c1'],
-  [{"brand":"#0026EA","pin":true,"overrides":{"--color-link":"var(--color-brand-800)"}}, '3d73713b25fbb64e'],
-  [{"brand":"#0026EA","pin":true,"overrides":{"--color-action-primary":"#0033aa"}}, 'de34372feb98478e'],
-  [{"brand":"#2563eb","pin":true,"overrides":{"both":{"--color-action-primary-hover":"#1d4ed8"}}}, 'b19113688c65d97e'],
-  [{"brand":"#2563eb","pin":true,"overrides":{"light":{"--color-action-primary":"#1d4ed8"},"dark":{"--color-action-primary":"#3b82f6"}}}, '68dfef79ac09ed72'],
-  [{"brand":"#2563eb","pin":true,"overrides":{"light":{"--color-surface-raised":"#f8faff"}}}, '7df18a2bcd79cfc4'],
-  [{"brand":"#0026EA","pin":true,"overrides":{"dark":{"--color-surface-raised":"#101826"}}}, 'e90a495b843ad45b'],
-  [{"brand":"#0026EA","overrides":{"dark":{"--color-action-primary":"#4f6dff"}}}, '9faf01a77ebe7302'],
-  [{"brand":"#0026EA","overrides":{"light":{"--color-action-primary":"#0033aa"}}}, '483b5135fd7471a7'],
-  [{"brand":"#C17B00","accent":"#0a8f6a","pin":{"brand":true,"accent":true,"dark":"force"},"overrides":{"--color-accent":"#0a7a5b"}}, '66bb57600c3f97af'],
-  [{"brand":"#2563eb","pin":{"brand":true,"dark":"fill"},"overrides":{"dark":{"--color-surface-raised":"#101826"},"both":{"--color-focus":"#1d4ed8"}}}, 'cc1cd60083c9a6eb'],
-  [{"brand":"#0026EA","darkPrimary":"mirror","pin":{"brand":true,"dark":"ramp"},"neutral":"#607296","neutralChroma":0.05,"overrides":{"dark":{"--color-surface-hover":"rgba(255, 255, 255, 0.2)"}}}, 'd2d0b953491f65b7'],
+  [{"brand":"#0026EA","pin":true}, '0561aeb5ad22bfd0'],
+  [{"brand":"#2563eb","pin":true}, '80af4483a2f1dadd'],
+  [{"brand":"#0026EA","pin":true,"overrides":{"--color-link":"var(--color-brand-800)"}}, 'bfffc14a2554d204'],
+  [{"brand":"#0026EA","pin":true,"overrides":{"--color-action-primary":"#0033aa"}}, 'ade5eb593995bb80'],
+  [{"brand":"#2563eb","pin":true,"overrides":{"both":{"--color-action-primary-hover":"#1d4ed8"}}}, '54b996510b2fd840'],
+  [{"brand":"#2563eb","pin":true,"overrides":{"light":{"--color-action-primary":"#1d4ed8"},"dark":{"--color-action-primary":"#3b82f6"}}}, 'c5a2f73a0d7de383'],
+  [{"brand":"#2563eb","pin":true,"overrides":{"light":{"--color-surface-raised":"#f8faff"}}}, '1b783de829b5c515'],
+  [{"brand":"#0026EA","pin":true,"overrides":{"dark":{"--color-surface-raised":"#101826"}}}, '386a01892f435265'],
+  [{"brand":"#0026EA","overrides":{"dark":{"--color-action-primary":"#4f6dff"}}}, '5b888f334cbb3efc'],
+  [{"brand":"#0026EA","overrides":{"light":{"--color-action-primary":"#0033aa"}}}, 'e6c95a2d1972a516'],
+  [{"brand":"#C17B00","accent":"#0a8f6a","pin":{"brand":true,"accent":true,"dark":"force"},"overrides":{"--color-accent":"#0a7a5b"}}, '14e6cfab20fd9394'],
+  [{"brand":"#2563eb","pin":{"brand":true,"dark":"fill"},"overrides":{"dark":{"--color-surface-raised":"#101826"},"both":{"--color-focus":"#1d4ed8"}}}, 'b9c9ff23ac672433'],
+  [{"brand":"#0026EA","darkPrimary":"mirror","pin":{"brand":true,"dark":"ramp"},"neutral":"#607296","neutralChroma":0.05,"overrides":{"dark":{"--color-surface-hover":"rgba(255, 255, 255, 0.2)"}}}, '6f20e141dabebb20'],
 ];
 
 test('a role set for both modes, or not at all, gives the bytes it gave before G9', () => {
@@ -2278,4 +2280,15 @@ test('a role set for both modes, or not at all, gives the bytes it gave before G
   // whose themes also write the brand buttons; the colours they resolve to did not move.
   const sha = (value) => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
   for (const [options, expected] of G9_UNCHANGED) assert.equal(sha(createTheme(options)), expected, JSON.stringify(options));
+});
+
+test('brand buttons: a themed subtree keeps them, and a label set for the primary is on the solid brand too', () => {
+  const scope = /\.zabi-theme-scope,\n\.zabi-theme-scope\.dark,\n\.zabi-theme-scope\[data-theme\] \{\n  --color-action-primary: var\(--zabi-brand-600\);/;
+  assert.match(createTheme({ brand: '#0a8f6a' }).css, scope);
+  assert.doesNotMatch(createTheme({ brand: '#0a8f6a', primary: 'neutral' }).css, /zabi-theme-scope/);
+  const own = createTheme({ brand: '#0a8f6a', overrides: { '--color-action-primary': '#ffd54f', '--color-action-primary-text': '#3e2723' } });
+  for (const map of [own.tokens, { ...own.tokens, ...own.darkTokens }]) {
+    assert.equal(map['--color-brand-solid-text'], 'var(--color-action-primary-text)');
+    assert.equal(map['--color-action-primary-text'], '#3e2723');
+  }
 });

@@ -42,6 +42,7 @@ const NOT_TOKENS = new Set([
     "--set-light",
     "--set-dark",
     "--neutral-chroma",
+    "--primary",
     "--dark-primary",
     "--help",
     "--pin",

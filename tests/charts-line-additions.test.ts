@@ -174,7 +174,7 @@ describe("LineChart: a text on a point", () => {
         expect(number(rings[0], "cy")).toBeCloseTo(point.y);
         // Wider than the marker it goes round, and in the colour of its series.
         expect(number(rings[0], "r")).toBeGreaterThan(4);
-        expect(rings[0].style.getPropertyValue("--_c")).toBe("var(--zabi-chart-1, var(--color-action-primary))");
+        expect(rings[0].style.getPropertyValue("--_c")).toBe("var(--zabi-chart-1, var(--color-brand-solid))");
         const text = container.querySelector("svg.plot text.note")!;
         expect(text.textContent).toBe("Lowest: 14,200, 25 May");
         expect(number(text, "x")).toBeCloseTo(point.x);

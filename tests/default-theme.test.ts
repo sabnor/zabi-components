@@ -41,7 +41,7 @@ describe("the default theme", () => {
     });
 
     it("gives a brand block its fill, also as it was written before 10.0", () => {
-        expect(css).toMatch(/\.bg-brand-solid,\n\.bg-action-primary:is\(\.on-brand, \.text-on-brand\) \{\n\s*background-color: var\(--color-brand-solid\);/);
+        expect(css).toMatch(/\.bg-brand-solid,\n\.bg-action-primary:is\(\.on-brand, \.text-on-brand\):not\(:disabled\) \{\n\s*background-color: var\(--color-brand-solid\);/);
     });
 });
 

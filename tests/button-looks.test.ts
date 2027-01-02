@@ -178,7 +178,7 @@ describe("Toggle looks (9.0)", () => {
         render(Toggle, { label: "Go", checked: true });
         classes = classesOf(screen.getByRole("switch"));
         expect(classes).toContain("bg-control-gradient");
-        expect(classes).toContain("bg-(color:--color-toggle-track-checked,var(--color-action-primary))");
+        expect(classes).toContain("bg-(color:--color-toggle-track-checked,var(--color-brand-solid))");
         expect(classes).not.toContain("ring-toggle-track");
     });
 

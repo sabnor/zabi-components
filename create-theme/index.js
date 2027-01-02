@@ -355,6 +355,19 @@ const BRAND_PRIMARY = {
     },
 };
 
+/**
+ * The same buttons inside a `.zabi-theme-scope`, which declares the library's
+ * roles again on its own element. The steps are the same in light and dark, and
+ * they resolve there, so a scope with a ramp of its own has its own brand on them.
+ */
+const SCOPE_RULE = `
+.zabi-theme-scope,
+.zabi-theme-scope.dark,
+.zabi-theme-scope[data-theme] {
+${['', '-hover', '-active'].map((state, i) => `  --color-action-primary${state}: var(--zabi-brand-${600 + i * 100});\n`).join('')}  --color-action-primary-text: var(--color-on-brand);
+}
+`;
+
 function readPrimary(value) {
     if (value === undefined || value === null) return 'brand';
     if (value !== 'brand' && value !== 'neutral') {
@@ -864,7 +877,7 @@ function rampTokens(name, ramp, steps) {
     return Object.fromEntries(steps.map((step) => [`--zabi-${name}-${step}`, ramp[step]]));
 }
 
-function render({ inputs, closest, tokens, darkTokens, pinned, neutralChroma, darkPrimary, contrastWarnings, checked, skippedCheck, givenRamp }) {
+function render({ inputs, primary, closest, tokens, darkTokens, pinned, neutralChroma, darkPrimary, contrastWarnings, checked, skippedCheck, givenRamp }) {
     const describeInput = (name) =>
         inputs[name]
             ? `${inputs[name]}  closest step ${closest[name].step} (${closest[name].hex}, ` +
@@ -912,7 +925,8 @@ function render({ inputs, closest, tokens, darkTokens, pinned, neutralChroma, da
     ];
     const body = Object.entries(tokens).map(([name, value]) => `  ${name}: ${value};`);
     const root = `${header.join('\n')}\n:root {\n${body.join('\n')}\n}\n`;
-    if (!pinned && Object.keys(darkTokens).length === 0) return root;
+    const scope = inputs.brand && primary === 'brand' ? SCOPE_RULE : '';
+    if (!pinned && Object.keys(darkTokens).length === 0) return root + scope;
     // A role on `:root` is one value in light and in dark, so dark says its own,
     // under each selector the dark theme is published under.
     const dark = Object.entries(darkTokens).map(([name, value]) => `${name}: ${value};`);
@@ -920,7 +934,8 @@ function render({ inputs, closest, tokens, darkTokens, pinned, neutralChroma, da
     return (
         root +
         `\n${always} {\n${dark.map((line) => `  ${line}`).join('\n')}\n}\n` +
-        `\n@media ${media} {\n  ${auto} {\n${dark.map((line) => `    ${line}`).join('\n')}\n  }\n}\n`
+        `\n@media ${media} {\n  ${auto} {\n${dark.map((line) => `    ${line}`).join('\n')}\n  }\n}\n` +
+        scope
     );
 }
 
@@ -1156,6 +1171,13 @@ export function createTheme(options) {
     tokens = { ...tokens, ...own.root };
     darkTokens = { ...darkTokens, ...own.dark };
 
+    // A tick or a solid Badge is on the primary's fill, so it has a label the app set for it.
+    if (inputs.brand && primary === 'brand') {
+        const label = { '--color-brand-solid-text': 'var(--color-action-primary-text)' };
+        if ('--color-action-primary-text' in own.root) tokens = { ...tokens, ...label };
+        if ('--color-action-primary-text' in own.dark) darkTokens = { ...darkTokens, ...label };
+    }
+
     // What the generator settles once the app's own values are in place.
     if (!pin.brand) ({ tokens, darkTokens } = followPrimaryWithLink(tokens, darkTokens, modes));
     ({ tokens, darkTokens } = followFocusWithTints(tokens, darkTokens, modes));
@@ -1166,6 +1188,7 @@ export function createTheme(options) {
     warnings.push(...contrastWarnings);
 
     const css = render({
+        primary,
         inputs,
         closest,
         tokens,

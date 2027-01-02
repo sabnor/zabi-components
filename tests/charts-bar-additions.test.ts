@@ -74,7 +74,7 @@ describe("BarChart: bars that lie", () => {
         expect(new Set(drawn.map((bar) => bar.thick)).size).toBe(1);
         // The colours as when they stand.
         expect((bars(container)[1] as SVGPathElement).style.getPropertyValue("--_c")).toBe("var(--color-success)");
-        expect((bars(container)[0] as SVGPathElement).style.getPropertyValue("--_c")).toBe("var(--zabi-chart-1, var(--color-action-primary))");
+        expect((bars(container)[0] as SVGPathElement).style.getPropertyValue("--_c")).toBe("var(--zabi-chart-1, var(--color-brand-solid))");
     });
 
     it("rounds a bar at its far end and leaves it square where it starts", () => {

@@ -109,7 +109,7 @@ export const ROLE_TOKENS: TokenRow[] = [
         label: "--color-action-primary, -hover, -active, -text",
         follows: "Primary buttons. The same set exists for secondary and danger.",
     },
-    { tokens: ["--color-on-brand", "--color-on-accent"], follows: "Text on a primary fill, and on a solid accent fill" },
+    { tokens: ["--color-on-brand", "--color-on-accent"], follows: "Text on a solid brand fill, and on a solid accent fill" },
     { tokens: ["--color-focus-ring"], follows: "The focus ring" },
     { tokens: ["--color-link", "--color-link-hover"], follows: "Links" },
     {

@@ -644,6 +644,7 @@ component looks, so they are made in 10.0.
 ### Added
 
 - **TopNavbar `logo`**: a snippet drawn in place of the name. `brand` stays the accessible name.
+- **`zabi-codemod v10` reads `.css` files** and reports a theme that needs a look after the upgrade. It changes none.
 - **`createTheme({ primary })` and `zabi-theme --primary brand|neutral`**: `neutral` keeps the library's near-black and
   near-white buttons under your brand.
 - **`ZabiPlatformProvider`** hands the library an app's own functions, each optional: `haptic({ moment })` for a

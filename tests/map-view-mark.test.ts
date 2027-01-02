@@ -79,7 +79,7 @@ describe("MapView marks", () => {
         await mount([at("a", 100)]);
         const span = buttons()[0].querySelector("span")!;
         expect(span.className).toBe(
-            "size-[20px] rounded-full border-[3px] border-action-primary bg-surface-overlay ring-2 ring-(--color-surface-overlay)",
+            "size-[20px] rounded-full border-[3px] border-brand-solid bg-surface-overlay ring-2 ring-(--color-surface-overlay)",
         );
         expect(span.hasAttribute("data-map-mark-shape")).toBe(false);
         expect(buttons()[0].querySelector("svg")).toBeNull();
@@ -92,7 +92,7 @@ describe("MapView marks", () => {
         expect(span.style.getPropertyValue("--map-mark-line")).toBe("#c00");
         expect(span.style.getPropertyValue("--map-mark-fill")).toBe("#fee");
         expect(span.className).toContain("rounded-full");
-        expect(span.className).toContain("border-(--map-mark-line,var(--color-action-primary))");
+        expect(span.className).toContain("border-(--map-mark-line,var(--color-brand-solid))");
         expect(span.querySelector("svg")).toBeNull();
     });
 
@@ -159,7 +159,7 @@ describe("MapView marks", () => {
     it("keeps the count marker as before without clusterPoint or when it answers nothing", async () => {
         await mount(group());
         const plain =
-            "flex h-[28px] min-w-[28px] items-center justify-center rounded-full border-2 border-action-primary bg-surface-overlay px-[6px] text-[13px] leading-none font-semibold text-headline tabular-nums ring-2 ring-(--color-surface-overlay)";
+            "flex h-[28px] min-w-[28px] items-center justify-center rounded-full border-2 border-brand-solid bg-surface-overlay px-[6px] text-[13px] leading-none font-semibold text-headline tabular-nums ring-2 ring-(--color-surface-overlay)";
         expect(buttons()[0].querySelector("span")!.className.startsWith(plain)).toBe(true);
         expect(buttons()[0].querySelector("svg")).toBeNull();
         cleanup();

@@ -249,8 +249,7 @@ test.describe("FloatingActionButton — display modes", () => {
         expect(light.text).toBe(light.onPrimary);
 
         await page.evaluate(() => document.documentElement.classList.add("dark"));
-        // Since 9.0 (D135) dark keeps the light primary step, so the fill may not change:
-        // what matters is that it is the dark theme's primary with its own label colour.
+        // It is the dark theme's primary with its own label colour, which are not light's.
         await expect
             .poll(async () => {
                 const now = await colours();
@@ -259,6 +258,7 @@ test.describe("FloatingActionButton — display modes", () => {
             .toBe(true);
         const dark = await colours();
         expect(dark.fill).toBe(dark.primary);
+        expect(dark.fill).not.toBe(light.fill);
         expect(dark.text).toBe(dark.onPrimary);
     });
 });

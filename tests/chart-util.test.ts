@@ -20,14 +20,14 @@ import {
 
 describe("chart colours", () => {
     it("gives a series the property of its place, falling back to a theme token, and starts again after six", () => {
-        expect(chartColor(undefined, 0)).toBe("var(--zabi-chart-1, var(--color-action-primary))");
+        expect(chartColor(undefined, 0)).toBe("var(--zabi-chart-1, var(--color-brand-solid))");
         expect(chartColor(undefined, 4)).toBe("var(--zabi-chart-5, var(--color-base-500))");
         expect(chartColor(undefined, 6)).toBe(chartColor(undefined, 0));
     });
 
     it("maps a named colour to its token and passes any other CSS colour through", () => {
         expect(chartColor("success", 0)).toBe("var(--color-success)");
-        expect(chartColor("primary", 3)).toBe("var(--color-action-primary)");
+        expect(chartColor("primary", 3)).toBe("var(--color-brand-solid)");
         expect(chartColor("#c2410c", 0)).toBe("#c2410c");
         expect(chartColor("neutral", 2)).toBe("var(--color-neutral)");
         expect(chartColor("var(--color-brand-800)", 2)).toBe("var(--color-brand-800)");
@@ -50,9 +50,9 @@ describe("chart colours", () => {
         // `neutral` sits next to the grey in fifth place.
         expect(chartColors(["neutral", undefined, undefined, undefined, undefined])).toEqual(["var(--color-neutral)", place(1), place(2), place(3), place(5)]);
         // `primary` is the first series colour itself.
-        expect(chartColors([undefined, "primary"])).toEqual([place(1), "var(--color-action-primary)"]);
+        expect(chartColors([undefined, "primary"])).toEqual([place(1), "var(--color-brand-solid)"]);
         // The colour moved to is not one another series already has.
-        expect(chartColors([undefined, undefined, "primary"])).toEqual([place(2), place(1), "var(--color-action-primary)"]);
+        expect(chartColors([undefined, undefined, "primary"])).toEqual([place(2), place(1), "var(--color-brand-solid)"]);
         // A name that is only a word, not a theme colour, moves nothing.
         expect(chartColors(["toString", undefined])).toEqual(["toString", place(1)]);
         expect(chartColors([])).toEqual([]);

@@ -49,7 +49,10 @@ action at the brand:
 :root,
 .dark,
 [data-theme="dark"],
-[data-theme="auto"] {
+[data-theme="auto"],
+.zabi-theme-scope,
+.zabi-theme-scope.dark,
+.zabi-theme-scope[data-theme] {
   --color-action-primary: var(--color-brand-solid);
   --color-action-primary-hover: var(--color-brand-solid-hover);
   --color-action-primary-active: var(--color-brand-solid-active);
@@ -57,7 +60,8 @@ action at the brand:
 }
 ```
 
-All four selectors are needed: dark writes these roles again.
+All the selectors are needed: dark writes these roles again, and so does a
+[themed subtree](#a-themed-subtree).
 
 ## The first thing to know: your colour is not pinned to a step
 
@@ -507,7 +511,7 @@ custom property that points at another one, and the browser resolves it where
 it is declared. So `--zabi-brand-*` set on a wrapper never reaches a Button
 inside it: the roles were resolved on `:root`, against the page's brand.
 `zabi-theme-scope` re-declares, on the element, every theme declaration that
-holds a `var()` (the action fills and their states, the focus ring, links,
+holds a `var()` (the action fills and their states, the solid brand fill, the focus ring, links,
 `on-brand`, the tints, the surfaces), so they resolve against what is set on
 or above that element. It is a class, not a component.
 
@@ -525,7 +529,8 @@ or above that element. It is a class, not a component.
 Take the 11 steps from a ramp (for example the one `zabi-theme` writes for the
 site's colour), not a single colour: the roles read step 600, 700, 800, the
 tints 50 to 200, and dark mirrors them (`--color-brand-600` is
-`--zabi-brand-400` there).
+`--zabi-brand-400` there). The button is the scope's brand when the page has
+brand buttons; on a page with the library's neutral ones it is neutral too.
 
 Which mode the scope is in:
 
@@ -577,8 +582,10 @@ free of those around it.
   ```
 
   A scope without `data-theme` that follows the page needs both sets, so give
-  it `data-theme`. Without `pin`, the `--zabi-brand-*` steps alone are enough
-  (gap 34).
+  it `data-theme`. Without `pin`, the `--zabi-brand-*` steps alone are enough for
+  everything but the primary buttons. Those take the scope's brand when the page
+  has brand buttons (a file from `zabi-theme`, or
+  [the rule](#buttons-are-neutral-the-brand-marks-a-choice)), and are neutral when it has not.
 - Only declarations with a `var()` are restated, plus the tokens the dark theme
   replaces. A plain value nobody replaces inherits correctly.
 - The scope does not change anything else about the element; give it a
@@ -1264,7 +1271,7 @@ writeFileSync("src/lib/brand.generated.css", css);
 
 | Returned | |
 |---|---|
-| `css` | The stylesheet: a header comment and one `:root { … }` rule, and two dark rules when a role differs in dark (always with brand buttons). |
+| `css` | The stylesheet: a header comment and one `:root { … }` rule, two dark rules when a role differs in dark (always with brand buttons), and with brand buttons a rule that keeps them in a [themed subtree](#a-themed-subtree). |
 | `tokens` | Every declaration of the `:root` rule, name to value. |
 | `darkTokens` | Every declaration of the dark rules. Left out when there are none: `primary: "neutral"` and nothing else that differs in dark. |
 | `pinned` | Only with `pin`: `{ brand?, accent? }`, each `{ hex, light: { followed, onRamp, states }, dark: { pinned, followed, onRamp, states?, failed?, policy? } }`. Where `dark.pinned` is `false`, `failed` lists what would fail with the colour. |

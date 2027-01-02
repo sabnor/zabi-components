@@ -51,6 +51,7 @@
     const scopedCode = `.checkout {
   --color-action-primary: #b45309;
   --color-action-primary-hover: #92400e;
+  --color-action-primary-active: #78350f;
   --color-action-primary-text: #ffffff;
 }`;
 

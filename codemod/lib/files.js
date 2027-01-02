@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const SKIPPED_DIRECTORIES = new Set(['node_modules', 'dist', 'build', 'coverage', 'storybook-static']);
-const EXTENSIONS = ['.svelte', '.ts', '.js', '.mts', '.mjs'];
+const EXTENSIONS = ['.svelte', '.ts', '.js', '.mts', '.mjs', '.css'];
 
 const wanted = (file) => EXTENSIONS.some((extension) => file.endsWith(extension)) && !/\.d\.[cm]?ts$/.test(file);
 

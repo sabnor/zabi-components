@@ -218,7 +218,7 @@ describe("state variants that used to lose to a hand-written colour class", () =
         ).map(classesOf);
 
         expect(selected).toEqual(
-            expect.arrayContaining(["bg-action-primary-subtle", "border-action-primary"]),
+            expect.arrayContaining(["bg-action-primary-subtle", "border-brand-solid"]),
         );
         expect(selected).not.toContain("border-border");
         expect(selected).not.toContain("focus-visible:bg-surface-hover");
@@ -237,24 +237,24 @@ describe("checked controls use the primary action fill", () => {
 
         expect(shell).toEqual(
             expect.arrayContaining([
-                "has-[:checked]:bg-(color:--color-control-checked,var(--color-action-primary))",
-                "has-[:checked]:border-(color:--color-control-checked-border,var(--color-control-checked,var(--color-action-primary)))",
-                "has-[:checked]:group-hover:bg-(color:--color-control-checked-hover,var(--color-control-checked,var(--color-action-primary-hover)))",
+                "has-[:checked]:bg-(color:--color-control-checked,var(--color-brand-solid))",
+                "has-[:checked]:border-(color:--color-control-checked-border,var(--color-control-checked,var(--color-brand-solid)))",
+                "has-[:checked]:group-hover:bg-(color:--color-control-checked-hover,var(--color-control-checked,var(--color-brand-solid-hover)))",
             ]),
         );
         expect(shell.join(" ")).not.toContain("has-[:checked]:bg-brand-500");
         // The tick is the primary button's text colour, in both themes.
-        expect(classesOf(container.querySelector("svg"))).toContain("text-(color:--color-control-checked-text,var(--color-action-primary-text))");
+        expect(classesOf(container.querySelector("svg"))).toContain("text-(color:--color-control-checked-text,var(--color-brand-solid-text))");
     });
 
     it("Radio", () => {
         const { container } = render(Radio, { props: { label: "Pro", checked: true } });
 
         expect(classesOf(container.querySelector(".group\\/control"))).toContain(
-            "has-[:checked]:bg-(color:--color-control-checked,var(--color-action-primary))",
+            "has-[:checked]:bg-(color:--color-control-checked,var(--color-brand-solid))",
         );
         const dot = classesOf(container.querySelector(".size-2"));
-        expect(dot).toContain("bg-(color:--color-control-checked-text,var(--color-action-primary-text))");
+        expect(dot).toContain("bg-(color:--color-control-checked-text,var(--color-brand-solid-text))");
         expect(dot).not.toContain("bg-base-50");
     });
 });

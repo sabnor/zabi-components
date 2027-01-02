@@ -68,7 +68,7 @@
    
    📍 QUICK REFERENCE - Where to change bg-action-primary:
       → Physical brand ramp: --zabi-brand-* in @theme (declared once; .dark only remaps roles)
-      → Semantic tokens: --color-action-primary uses --color-brand-* (see @theme / .dark)
+      → Semantic tokens: --color-brand-solid uses --color-brand-* (see @theme / .dark)
       → Utility class: .bg-action-primary (utility section below)
    
    All color scales, semantic tokens, and theme values are defined here.
@@ -446,13 +446,13 @@
   /* Toggle knob, by default 3:1 or more on every track fill it sits on (WCAG
    * 1.4.11). Off, a dark knob on the light track: base-500 is 3.81:1 on the
    * resting track, 3.53:1 hovered and 3.27:1 pressed. On, the label colour of
-   * the primary fill: 4.86:1 at rest, 6.76:1 hovered and 9.44:1 pressed. The consumer's
+   * the brand fill: 4.74:1 at rest, 6.50:1 hovered and 9.13:1 pressed. The consumer's
    * own `--color-toggle-thumb` and `--color-toggle-thumb-checked` (declared
    * nowhere) come first; see `.bg-toggle-thumb`. */
   --color-toggle-knob: var(--color-base-500);
   --color-toggle-knob-checked: var(--color-brand-solid-text);
 
-  /* Progress — the bar of Progress. The fill is the primary action, so it
+  /* Progress — the bar of Progress. The fill is the solid brand, so it
    * follows a pinned primary; the track is the field fill it always was. */
   --color-progress-fill: var(--color-brand-solid);
   --color-progress-track: var(--color-input);
@@ -3484,19 +3484,19 @@ label:has([data-zabi-focus-visible]:focus) {
    primary action was the brand: it still gives the brand fill, which is the
    one that label is made for. */
 .bg-brand-solid,
-.bg-action-primary:is(.on-brand, .text-on-brand) {
+.bg-action-primary:is(.on-brand, .text-on-brand):not(:disabled) {
   background-color: var(--color-brand-solid);
 }
 
 @media (hover: hover) {
 .bg-brand-solid:hover,
-.bg-action-primary:is(.on-brand, .text-on-brand):hover {
+.bg-action-primary:is(.on-brand, .text-on-brand):not(:disabled):hover {
   background-color: var(--color-brand-solid-hover);
 }
 }
 
 .bg-brand-solid:active,
-.bg-action-primary:is(.on-brand, .text-on-brand):active {
+.bg-action-primary:is(.on-brand, .text-on-brand):not(:disabled):active {
   background-color: var(--color-brand-solid-active);
 }
 

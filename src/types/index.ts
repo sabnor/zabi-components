@@ -1219,7 +1219,7 @@ export interface RatingProps
     'aria-labelledby'?: string;
     /** `xl` is 40px stars; `display` is a display-size compact score (`xl` as a row of stars). */
     size?: 'sm' | 'md' | 'lg' | 'xl' | 'display';
-    /** Colour of a filled star: the primary action colour, or the app's accent. */
+    /** Colour of a filled star: the solid brand colour, or the app's accent. */
     tone?: 'primary' | 'accent';
     /** Shows a score: one image with one name, and stars can be partly filled. */
     readonly?: boolean;
@@ -1270,7 +1270,7 @@ export interface SegmentedControlProps
     /** `false` keeps each label on one line; the segments that do not fit go to a row below. Default `true`. */
     wrapLabels?: boolean;
     name?: string;
-    /** Look of the selected segment: a card-coloured thumb (`neutral`, default) or the solid primary fill. */
+    /** Look of the selected segment: a card-coloured thumb (`neutral`, default) or the solid brand fill. */
     tone?: 'neutral' | 'primary' | 'text';
     disabled?: boolean;
     /** Help text under the control, read out with the group (`aria-describedby`). */

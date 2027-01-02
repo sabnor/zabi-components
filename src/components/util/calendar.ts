@@ -2,7 +2,7 @@
 
 import { addDays, addMonths, endOfWeek, startOfWeek } from "./date.js";
 
-/** The colour of an event's dot. `default` is the primary action colour. */
+/** The colour of an event's dot. `default` is the solid brand colour. */
 export type CalendarTone = "default" | "success" | "warning" | "danger" | "accent";
 
 /** Something that happens on a day. */

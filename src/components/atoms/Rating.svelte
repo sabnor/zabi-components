@@ -49,7 +49,7 @@
          */
         size?: RatingSize;
         /**
-         * Colour of a filled star: the primary action colour, or the app's
+         * Colour of a filled star: the solid brand colour, or the app's
          * accent (`--color-accent`). An app can also set the colours itself:
          * `--zabi-rating-on` and `--zabi-rating-off`, see THEMING.md.
          */

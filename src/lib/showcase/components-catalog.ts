@@ -2595,7 +2595,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "primary",
                         description:
-                            "Colour of a filled star: the primary action colour or the app's accent. For any other colour set --zabi-rating-on (and --zabi-rating-off for the empty star) on the component or around it.",
+                            "Colour of a filled star: the solid brand colour or the app's accent. For any other colour set --zabi-rating-on (and --zabi-rating-off for the empty star) on the component or around it.",
                     },
                     {
                         name: "size",
@@ -3696,7 +3696,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                 name: "Toggle",
                 category: "atoms",
                 description:
-                    "Accessible switch-style toggle with optional label and loading state. The off track is a light tint with a 1px edge; the on track is the primary fill.",
+                    "Accessible switch-style toggle with optional label and loading state. The off track is a light tint with a 1px edge; the on track is the solid brand fill.",
                 props: [
                     {
                         name: "aria-label",
@@ -7705,7 +7705,7 @@ pushToast({
                         required: false,
                         defaultValue: "neutral",
                         description:
-                            "Look of the selected segment. neutral: a card-coloured thumb with the headline colour on a tinted track. primary: the solid primary fill, as in 8.1. text: no track or thumb; the chosen label in the headline colour with a sliding underline, 44px faces. --zabi-segment-thumb-edge (default 1px) sets the neutral thumb's edge width; --zabi-segment-underline (default 2px) the text underline.",
+                            "Look of the selected segment. neutral: a card-coloured thumb with the headline colour on a tinted track. primary: the solid brand fill, as in 8.1. text: no track or thumb; the chosen label in the headline colour with a sliding underline, 44px faces. --zabi-segment-thumb-edge (default 1px) sets the neutral thumb's edge width; --zabi-segment-underline (default 2px) the text underline.",
                     },
                     {
                         name: "disabled",
