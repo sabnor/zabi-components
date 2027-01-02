@@ -86,7 +86,7 @@ callback.
 
 `--color-action-primary` is the neutral ink now, and the brand marks what is chosen or current through a new role,
 `--color-brand-solid` (`-hover`, `-active`, `-text`; `bg-brand-solid`): Checkbox, Radio, Toggle, Slider, Progress, Calendar, Stepper,
-charts, Rating, and the `brand` tone of Badge, Card, Section and AppBar. The default brand ramp is ultramarine
+Pagination's current page, charts, Rating, and the `brand` look of Badge, Card, Block and AppBar. The default brand ramp is ultramarine
 (`#4362ff` at step 600) in place of periwinkle (`#4f68da`).
 
 A theme from `zabi-theme` or `createTheme` has brand buttons, as before: **run it again after the upgrade**. Every
@@ -450,6 +450,8 @@ component looks, so they are made in 10.0.
 
 ### Fixed
 
+- **A plain brand block** (`on-brand` on an element that is not a link or a button) no longer changes colour under the
+  pointer or when pressed.
 - **A primary Button on a brand block** kept a label under 4.5:1 where its shading was darkest, and when hovered and
   pressed. The inverted button is flat and its text one step darker: 4.68:1 or more in every state of the default theme.
 - **ChipGroup `layout="row"`** on a touch screen: a chip takes a touch over 44px of height. The row cut it to 40px for an

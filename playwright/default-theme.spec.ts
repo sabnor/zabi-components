@@ -58,5 +58,39 @@ for (const dark of [false, true]) {
             const fills = await paint(page, dark, `:root { --zabi-brand-600: ${BRAND}; }\n${documentedRule()}`);
             for (const name of ["page", "scope", "light", "dark"]) expect(fills[name], name).toBe(BRAND);
         });
+
+        test("the current page of a Pagination is the brand, its label readable", async ({ page }) => {
+            await page.goto("/components/Pagination", { waitUntil: "load" });
+            await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });
+            await page.evaluate((on) => document.documentElement.classList.toggle("dark", on), dark);
+            const current = page.locator('main [data-page][aria-current="page"]').first();
+            await expect(current).toHaveCSS("background-color", "rgb(67, 98, 255)");
+            await expect(current).toHaveCSS("color", "rgb(255, 255, 255)");
+            await current.hover();
+            await expect(current).toHaveCSS("background-color", "rgb(49, 65, 247)");
+        });
+
+        test("a plain brand block keeps its fill under the pointer, a link in that look answers", async ({ page }) => {
+            await page.goto("/components/Heading", { waitUntil: "load" });
+            await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });
+            await page.evaluate((on) => {
+                document.documentElement.classList.toggle("dark", on);
+                const host = document.createElement("div");
+                host.style.cssText = "position:fixed;inset:0;z-index:99999;background:white";
+                host.innerHTML = ["bg-brand-solid on-brand", "bg-action-primary on-brand"]
+                    .map((look, i) => `<div id="block${i}" class="${look} p-6">block</div><a id="link${i}" href="#x" class="${look} block p-6">link</a>`)
+                    .join("");
+                document.body.append(host);
+            }, dark);
+            for (const i of [0, 1]) {
+                await page.locator(`#block${i}`).hover();
+                await expect(page.locator(`#block${i}`)).toHaveCSS("background-color", "rgb(67, 98, 255)");
+                await page.mouse.down();
+                await expect(page.locator(`#block${i}`)).toHaveCSS("background-color", "rgb(67, 98, 255)");
+                await page.mouse.up();
+                await page.locator(`#link${i}`).hover();
+                await expect(page.locator(`#link${i}`)).toHaveCSS("background-color", "rgb(49, 65, 247)");
+            }
+        });
     });
 }

@@ -422,7 +422,7 @@ should too: `var(--color-brand-solid)` or the `bg-brand-solid` class, not
 |---|---|
 | `--color-action-primary`, `-hover`, `-active`, `-text`, `-subtle`, `-subtle-hover` | Primary buttons. `-subtle` is a tint of the brand, the fill of a chosen row or tab. The same set exists for `secondary` and `danger`; `--color-action-disabled`, `-disabled-text`, `-disabled-border` for disabled ones. |
 | `--color-action-secondary-text` | What is written on the secondary fill. It has no value until you set it: the label is then the text role the component writes with (`--color-headline` on a Button), and it follows a colour block or a scope of your own that moves that role. Set it, in both modes, when you set `--color-action-secondary` to a fill of its own. In your own CSS give it a fallback: `var(--color-action-secondary-text, var(--color-headline))` |
-| `--color-brand-solid`, `-hover`, `-active`, `-text` | The brand as a solid fill: what is chosen or current, a brand Badge, Card, Section or AppBar |
+| `--color-brand-solid`, `-hover`, `-active`, `-text` | The brand as a solid fill: what is chosen or current, a brand Badge, Card, Block or AppBar |
 | `--color-on-brand`, `--color-on-accent` | Text on a solid brand fill and on a solid accent fill |
 | `--color-accent`, `-hover`, `-active`, `-subtle`, `-border`, `-text` | The second brand colour |
 | `--color-focus-ring`, `--color-focus-ring-offset`, `--color-focus` | The focus ring and the gap around it |

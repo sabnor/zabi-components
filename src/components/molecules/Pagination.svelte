@@ -475,6 +475,10 @@
      */
     const CURRENT_MARK =
         "forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[color:Highlight] forced-colors:underline forced-colors:decoration-2 forced-colors:underline-offset-4";
+
+    /** The current page is a choice, not an action: the solid brand in place of the button's own fill. */
+    const CURRENT_FILL =
+        "bg-brand-solid text-brand-solid-text hover:bg-brand-solid-hover active:bg-brand-solid-active";
 </script>
 
 {#if total > 1}
@@ -517,7 +521,7 @@
                         <Button
                             variant={item.current ? "primary" : "ghost"}
                             size="sm"
-                            class={item.current ? `${PAGE_BOX} ${CURRENT_MARK}` : PAGE_BOX}
+                            class={item.current ? `${PAGE_BOX} ${CURRENT_FILL} ${CURRENT_MARK}` : PAGE_BOX}
                             href={href ? href(item.page) : undefined}
                             aria-label={text.pageLabel(item.page, total)}
                             aria-current={item.current ? "page" : undefined}

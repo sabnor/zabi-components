@@ -409,6 +409,12 @@ test.describe("live components on the home page", () => {
         await gotoHydrated(page, "/");
         const group = page.getByRole("group", { name: "More live components" });
         await expect(group.getByText("128")).toBeVisible();
+        // They move into place first; a press on something that moves from under it is not a press.
+        await group.evaluate((el) => Promise.all(
+            el.getAnimations({ subtree: true })
+                .filter((one) => one.timeline === document.timeline && one.effect?.getComputedTiming().iterations !== Infinity)
+                .map((one) => one.finished.catch(() => {})),
+        ));
         await group.getByText("Month", { exact: true }).click();
         await expect(group.getByRole("radio", { name: "Month" })).toBeChecked();
         await expect(group.getByText("512")).toBeVisible();

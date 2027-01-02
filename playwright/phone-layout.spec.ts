@@ -107,10 +107,10 @@ test.describe("the home page on a phone of 390px", () => {
         const row = page.getByTestId("strings-demo").locator("[data-pagination]");
         await row.scrollIntoViewIfNeeded();
         const controls = row.locator("button").filter({ visible: true });
-        const read = () => controls.evaluateAll((all) => all.map((one) => {
-            const box = one.getBoundingClientRect();
-            return { top: Math.round(box.top), width: Math.round(box.width) };
-        }));
+        // The laid-out width: the card is scaled while it scrolls into view, and where that has come to is the scroll's.
+        const read = () => controls.evaluateAll((all) => all.map((one) => (
+            { top: Math.round(one.getBoundingClientRect().top), width: (one as HTMLElement).offsetWidth }
+        )));
         for (const target of ["1", "5"]) {
             const boxes = await read();
             expect(new Set(boxes.map((box) => box.top)).size).toBe(1);

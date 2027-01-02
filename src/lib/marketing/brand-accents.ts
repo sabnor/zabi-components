@@ -109,6 +109,14 @@ export const DEFAULT_THEME: { light: TokenMap; dark: TokenMap } = {
 };
 
 /**
+ * The accent's ramp in the brand's place, so a role no map below names (a
+ * tonal label, a tinted card) follows the accent as well.
+ */
+const RAMP_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+const asBrandRamp = (name: "pine" | "citron"): TokenMap =>
+    Object.fromEntries(RAMP_STEPS.map((step) => [`--zabi-brand-${step}`, `var(--zabi-${name}-${step})`]));
+
+/**
  * A role the stylesheet derives from another (`--color-progress-fill:
  * var(--color-brand-solid)`) is resolved where it is declared, on the
  * root, so an element scoped to an accent inherits the root's result and does
@@ -131,6 +139,7 @@ export const ACCENT_OVERRIDES: Record<
 > = {
     pine: {
         light: {
+            ...asBrandRamp("pine"),
             "--color-action-primary": "var(--zabi-pine-600)",
             "--color-action-primary-hover": "var(--zabi-pine-700)",
             "--color-action-primary-active": "var(--zabi-pine-800)",
@@ -180,6 +189,7 @@ export const ACCENT_OVERRIDES: Record<
     },
     citron: {
         light: {
+            ...asBrandRamp("citron"),
             "--color-action-primary": "var(--zabi-citron-600)",
             "--color-action-primary-hover": "var(--zabi-citron-700)",
             "--color-action-primary-active": "var(--zabi-citron-800)",
