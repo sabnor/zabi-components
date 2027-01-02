@@ -27,7 +27,7 @@
                             "Re-usable components built using Svelte and Tailwind CSS.",
                     },
                     {
-                        href: "/docs/installation",
+                        href: "/docs#install",
                         label: "Installation",
                         description:
                             "How to install dependencies and structure your app.",
@@ -91,50 +91,56 @@
                                 </a>
                             </NavigationMenuLink>
                         </li>
-                        <NavigationMenuLink href="/docs">
-                            <div
-                                class="text-sm font-medium leading-none"
+                        <li>
+                            <NavigationMenuLink href="/docs">
+                                <div
+                                    class="text-sm font-medium leading-none"
+                                >
+                                    Introduction
+                                </div>
+                                <p
+                                    class="line-clamp-2 text-sm leading-snug text-description"
+                                >
+                                    Re-usable components built
+                                    using Svelte and Tailwind
+                                    CSS.
+                                </p>
+                            </NavigationMenuLink>
+                        </li>
+                        <li>
+                            <NavigationMenuLink
+                                href="/docs#install"
                             >
-                                Introduction
-                            </div>
-                            <p
-                                class="line-clamp-2 text-sm leading-snug text-description"
+                                <div
+                                    class="text-sm font-medium leading-none"
+                                >
+                                    Installation
+                                </div>
+                                <p
+                                    class="line-clamp-2 text-sm leading-snug text-description"
+                                >
+                                    How to install dependencies
+                                    and structure your app.
+                                </p>
+                            </NavigationMenuLink>
+                        </li>
+                        <li>
+                            <NavigationMenuLink
+                                href="/theming"
                             >
-                                Re-usable components built
-                                using Svelte and Tailwind
-                                CSS.
-                            </p>
-                        </NavigationMenuLink>
-                        <NavigationMenuLink
-                            href="/docs/installation"
-                        >
-                            <div
-                                class="text-sm font-medium leading-none"
-                            >
-                                Installation
-                            </div>
-                            <p
-                                class="line-clamp-2 text-sm leading-snug text-description"
-                            >
-                                How to install dependencies
-                                and structure your app.
-                            </p>
-                        </NavigationMenuLink>
-                        <NavigationMenuLink
-                            href="/docs/primitives/typography"
-                        >
-                            <div
-                                class="text-sm font-medium leading-none"
-                            >
-                                Typography
-                            </div>
-                            <p
-                                class="line-clamp-2 text-sm leading-snug text-description"
-                            >
-                                Styles for headings,
-                                paragraphs, lists...etc
-                            </p>
-                        </NavigationMenuLink>
+                                <div
+                                    class="text-sm font-medium leading-none"
+                                >
+                                    Typography
+                                </div>
+                                <p
+                                    class="line-clamp-2 text-sm leading-snug text-description"
+                                >
+                                    Styles for headings,
+                                    paragraphs, lists...etc
+                                </p>
+                            </NavigationMenuLink>
+                        </li>
                     </ul>
                 </NavigationMenuContent>
             </NavigationMenuItem>
@@ -146,66 +152,74 @@
                     <ul
                         class="grid gap-2 sm:w-[400px] md:w-[500px] md:grid-cols-2 lg:w-[600px]"
                     >
-                        <NavigationMenuLink
-                            href="/components/button"
-                        >
-                            <div
-                                class="text-sm font-medium leading-none"
+                        <li>
+                            <NavigationMenuLink
+                                href="/components/button"
                             >
-                                Button
-                            </div>
-                            <p
-                                class="line-clamp-2 text-sm leading-snug text-description"
+                                <div
+                                    class="text-sm font-medium leading-none"
+                                >
+                                    Button
+                                </div>
+                                <p
+                                    class="line-clamp-2 text-sm leading-snug text-description"
+                                >
+                                    A clickable button component
+                                    with multiple variants.
+                                </p>
+                            </NavigationMenuLink>
+                        </li>
+                        <li>
+                            <NavigationMenuLink
+                                href="/components/input"
                             >
-                                A clickable button component
-                                with multiple variants.
-                            </p>
-                        </NavigationMenuLink>
-                        <NavigationMenuLink
-                            href="/components/input"
-                        >
-                            <div
-                                class="text-sm font-medium leading-none"
+                                <div
+                                    class="text-sm font-medium leading-none"
+                                >
+                                    Input
+                                </div>
+                                <p
+                                    class="line-clamp-2 text-sm leading-snug text-description"
+                                >
+                                    A form input component with
+                                    validation support.
+                                </p>
+                            </NavigationMenuLink>
+                        </li>
+                        <li>
+                            <NavigationMenuLink
+                                href="/components/card"
                             >
-                                Input
-                            </div>
-                            <p
-                                class="line-clamp-2 text-sm leading-snug text-description"
+                                <div
+                                    class="text-sm font-medium leading-none"
+                                >
+                                    Card
+                                </div>
+                                <p
+                                    class="line-clamp-2 text-sm leading-snug text-description"
+                                >
+                                    A flexible card container
+                                    with semantic variants.
+                                </p>
+                            </NavigationMenuLink>
+                        </li>
+                        <li>
+                            <NavigationMenuLink
+                                href="/components/modal"
                             >
-                                A form input component with
-                                validation support.
-                            </p>
-                        </NavigationMenuLink>
-                        <NavigationMenuLink
-                            href="/components/card"
-                        >
-                            <div
-                                class="text-sm font-medium leading-none"
-                            >
-                                Card
-                            </div>
-                            <p
-                                class="line-clamp-2 text-sm leading-snug text-description"
-                            >
-                                A flexible card container
-                                with semantic variants.
-                            </p>
-                        </NavigationMenuLink>
-                        <NavigationMenuLink
-                            href="/components/modal"
-                        >
-                            <div
-                                class="text-sm font-medium leading-none"
-                            >
-                                Modal
-                            </div>
-                            <p
-                                class="line-clamp-2 text-sm leading-snug text-description"
-                            >
-                                A modal dialog with backdrop
-                                and customizable content.
-                            </p>
-                        </NavigationMenuLink>
+                                <div
+                                    class="text-sm font-medium leading-none"
+                                >
+                                    Modal
+                                </div>
+                                <p
+                                    class="line-clamp-2 text-sm leading-snug text-description"
+                                >
+                                    A modal dialog with backdrop
+                                    and customizable content.
+                                </p>
+                            </NavigationMenuLink>
+                        </li>
                     </ul>
                 </NavigationMenuContent>
             </NavigationMenuItem>
@@ -227,7 +241,7 @@
                     <ul class="grid w-[200px] gap-4">
                         <li>
                             <NavigationMenuLink
-                                href="#"
+                                href="/components"
                                 class="flex flex-row items-center gap-2"
                             >
                                 <CircleQuestionMark
@@ -235,15 +249,19 @@
                                 />
                                 Backlog
                             </NavigationMenuLink>
+                        </li>
+                        <li>
                             <NavigationMenuLink
-                                href="#"
+                                href="/components"
                                 class="flex flex-row items-center gap-2"
                             >
                                 <Circle class="h-4 w-4" />
                                 To Do
                             </NavigationMenuLink>
+                        </li>
+                        <li>
                             <NavigationMenuLink
-                                href="#"
+                                href="/components"
                                 class="flex flex-row items-center gap-2"
                             >
                                 <CircleCheck

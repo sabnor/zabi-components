@@ -18,6 +18,15 @@ describe("Heading variant display (server render)", () => {
         expect(plain).not.toContain("font-display");
     });
 
+    it("breaks a long word, and leaves that to fit's own rule where fit is on", () => {
+        for (const variant of ["heading", "display"] as const) {
+            const body = (fit: boolean) => renderOnServer(Heading, { props: { level: 1, text: "x", variant, fit } }).body;
+            expect(body(false)).toContain("wrap-break-word");
+            expect(body(true)).not.toContain("wrap-break-word");
+            expect(body(true)).toContain("[overflow-wrap:anywhere]");
+        }
+    });
+
     it.each([
         [1, ["text-5xl", "sm:text-6xl", "leading-[1.0]"]],
         [2, ["text-4xl", "sm:text-5xl", "leading-[1.05]"]],

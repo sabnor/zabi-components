@@ -26,8 +26,6 @@
     // Unknown props for the DOM, without the names 10.0 removed.
     const domProps = $derived(withoutRemovedProps("NavigationMenuLink", restProps));
 
-    const className = $derived(cn(classAttr));
-
     const context = getContext<NavigationMenuContextValue>(
         NAVIGATION_MENU_CONTEXT_KEY,
     );
@@ -36,8 +34,12 @@
         context?.setActiveItem(null);
     }
 
-    const linkClasses =
-        "focus-ring focus-ring--nav block cursor-pointer rounded-control px-4 py-2 pointer-coarse:py-3 text-sm text-nav-menu-item no-underline transition-colors duration-(--duration-base) outline-none hover:bg-nav-menu-hover hover:text-nav-menu-item-hover active:bg-nav-menu-active {className}";
+    const linkClasses = $derived(
+        cn(
+            "focus-ring focus-ring--nav block cursor-pointer rounded-control px-4 py-2 pointer-coarse:py-3 text-sm text-nav-menu-item no-underline transition-colors duration-(--duration-base) outline-none hover:bg-nav-menu-hover hover:text-nav-menu-item-hover active:bg-nav-menu-active",
+            classAttr,
+        ),
+    );
 </script>
 
 {#if asChild}

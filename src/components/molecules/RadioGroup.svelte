@@ -349,7 +349,7 @@
 </script>
 
 <fieldset
-    class={cn("min-w-0 space-y-3", className)}
+    class={cn("min-w-auto space-y-3", className)}
     aria-disabled={disabled ? "true" : undefined}
     role={groupRole}
     aria-required={required ? "true" : undefined}

@@ -171,14 +171,15 @@
         (fluid ? fluidDisplaySizeClasses[visualSize] : undefined) ?? displaySizeClasses[visualSize] ?? displaySizeClasses[6],
     );
 
-    const fitPart = $derived(fit ? `${fitClasses(fit)} ` : "");
+    // A word wider than the box breaks. With `fit` its own, stronger rule does that.
+    const fitPart = $derived(fit ? `${fitClasses(fit)} ` : "wrap-break-word ");
 
     const headingClasses = $derived(
         variant === "display"
             ? cn(
-                  `${toneClasses[tone] ?? toneClasses.headline} font-display text-balance wrap-break-word ${displayVoice} ${displaySize} ${fitPart}${className}`,
+                  `${toneClasses[tone] ?? toneClasses.headline} font-display text-balance ${displayVoice} ${displaySize} ${fitPart}${className}`,
               )
-            : cn(`${toneClasses[tone] ?? toneClasses.headline} ${sizeClasses[visualSize] ?? sizeClasses[6]} wrap-break-word ${fitPart}${className}`),
+            : cn(`${toneClasses[tone] ?? toneClasses.headline} ${sizeClasses[visualSize] ?? sizeClasses[6]} ${fitPart}${className}`),
     );
 </script>
 

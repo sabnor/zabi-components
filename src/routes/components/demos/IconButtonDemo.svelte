@@ -40,7 +40,7 @@
         </div>
     </div>
 {:else if exampleIndex === 2}
-    <div class="flex items-center gap-1" role="toolbar" aria-label="Text formatting">
+    <div class="flex items-center gap-1" role="group" aria-label="Text formatting">
         <IconButton variant="ghost" size="sm" label="Bold" bind:pressed={bold}>
             <Bold size={16} />
         </IconButton>
