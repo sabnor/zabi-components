@@ -21,7 +21,7 @@
     <form class="grid gap-4" data-testid="form">
         <Input label="Title" />
         <Textarea label="Notes" autogrow rows={1} bind:value={notes} />
-        <Select label="List" {options} bind:value={chosen} native={false} />
+        <Select label="List" {options} bind:value={chosen} />
         <MultiSelect label="Lists" {options} bind:value={many} />
         <Combobox label="Find" search={() => options} bind:value={found} />
     </form>
