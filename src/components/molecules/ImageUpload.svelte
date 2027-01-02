@@ -507,7 +507,7 @@
                             actionsInStrip
                                 ? "bottom-auto"
                                 : "pointer-coarse:bottom-auto [@media(hover:none)]:bottom-auto",
-                            isDragOver && "opacity-100 border-action-primary",
+                            isDragOver && "opacity-100 border-brand-solid",
                         )}
                         data-testid="image-upload-actions"
                     >
@@ -544,11 +544,11 @@
                     type="button"
                     id={controlId}
                     class={cn(
-                        "focus-ring block w-full border-2 border-dashed border-input-border rounded-container p-6 text-center enabled:hover:border-action-primary enabled:active:bg-surface-active transition-colors",
+                        "focus-ring block w-full border-2 border-dashed border-input-border rounded-container p-6 text-center enabled:hover:border-brand-solid enabled:active:bg-surface-active transition-colors",
                         // Disabled form controls can swallow pointer events; let a
                         // drag land on the wrapper, which cancels it.
                         disabled ? "pointer-events-none opacity-50" : "cursor-pointer",
-                        isDragOver && "border-action-primary bg-action-primary-subtle",
+                        isDragOver && "border-brand-solid bg-action-primary-subtle",
                     )}
                     onclick={triggerFileSelect}
                     {disabled}

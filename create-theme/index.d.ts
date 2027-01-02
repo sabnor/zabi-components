@@ -58,6 +58,15 @@ export interface CreateThemeBaseOptions {
      */
     neutralChroma?: number;
     /**
+     * What the primary buttons are. `'brand'` (the default): the brand colour,
+     * in light and dark, and the solid brand fill (`--color-brand-solid`: a
+     * ticked box, a selected date, a brand Badge) is the same colour.
+     * `'neutral'`: the library's own near-black and near-white buttons, and the
+     * brand marks what is chosen, links and focus. `'neutral'` cannot be
+     * combined with `pin` for the brand or with `darkPrimary: 'mirror'`.
+     */
+    primary?: 'brand' | 'neutral';
+    /**
      * What the dark primary and danger fills are. `'brand'` (the default) is
      * what the library does: the same steps as light (600, 700, 800) with a
      * white label, so the main action keeps its colour in dark, and nothing
@@ -232,15 +241,15 @@ export interface ClosestStep {
 
 export interface CreateThemeResult {
     /**
-     * The stylesheet: a header comment and one `:root { … }` rule. With `pin`,
-     * `neutralChroma`, `darkPrimary: 'mirror'` or `light` / `dark` overrides, two more rules follow, with the dark values of those roles:
+     * The stylesheet: a header comment and one `:root { … }` rule. Unless `primary` is `'neutral'` and
+     * nothing else differs between the modes, two more rules follow, with the dark values of the roles that do:
      * `.dark, [data-theme="dark"] { … }` and the same declarations for
      * `[data-theme="auto"]` inside `@media (prefers-color-scheme: dark)`.
      */
     css: string;
     /** Every declaration of the `:root` rule, name to value, in output order. */
     tokens: Record<string, string>;
-    /** Only with `pin`, `neutralChroma`, `darkPrimary: 'mirror'` or `light` / `dark` overrides: every declaration of the dark rules. */
+    /** Every declaration of the dark rules, when there are any (always with brand buttons, `primary: 'brand'`). */
     darkTokens?: Record<string, string>;
     /**
      * The label colour as `#rrggbb` (lowercase) that the page computes in each

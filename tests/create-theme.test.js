@@ -66,20 +66,21 @@ test('the build puts every generator file in dist, with fresh theme data', () =>
 test('createTheme returns css, tokens, warnings and closest', () => {
   const result = createTheme({ brand: '#0026EA' });
   assert.equal(defaultExport, createTheme);
-  assert.deepEqual(Object.keys(result).sort(), ['closest', 'css', 'labels', 'tokens', 'warnings']);
+  assert.deepEqual(Object.keys(result).sort(), ['closest', 'css', 'darkTokens', 'labels', 'tokens', 'warnings']);
   assert.equal(typeof result.css, 'string');
   assert.ok(Array.isArray(result.warnings));
 
   assert.deepEqual(Object.keys(result.tokens), [
     ...RAMP_STEPS.map((step) => `--zabi-brand-${step}`),
+    ...BRAND_BUTTON_ROLES,
     '--zabi-on-brand',
     '--zabi-on-brand-dark',
   ]);
   for (const step of RAMP_STEPS) assert.match(result.tokens[`--zabi-brand-${step}`], /^#[0-9a-f]{6}$/);
 
   // The css is the tokens, on :root, under a header comment and nothing else.
-  const body = /^\/\*[\s\S]*?\*\/\n:root \{\n([\s\S]*)\n\}\n$/.exec(result.css);
-  assert.ok(body, 'css is not a header comment followed by one :root rule');
+  const body = /^\/\*[\s\S]*?\*\/\n:root \{\n([^}]*)\n\}\n/.exec(result.css);
+  assert.ok(body, 'css is not a header comment followed by a :root rule');
   assert.deepEqual(
     body[1].split('\n'),
     Object.entries(result.tokens).map(([name, value]) => `  ${name}: ${value};`),
@@ -119,8 +120,9 @@ for (const brand of BRANDS) {
   });
 
   test(`${brand}: imported after the theme, it restyles light and dark`, () => {
-    const { tokens } = createTheme({ brand });
-    const { light, dark } = themed(tokens);
+    const result = createTheme({ brand });
+    const { tokens } = result;
+    const { light, dark } = themedPinned(result);
     const step = (n) => tokens[`--zabi-brand-${n}`];
     assert.equal(resolveTokenColor(light, '--color-action-primary'), step(600));
     assert.equal(resolveTokenColor(light, '--color-action-primary-hover'), step(700));
@@ -366,6 +368,12 @@ function themedPinned(result) {
   };
 }
 
+/** The roles a theme with brand buttons writes in both modes, in order. */
+const BRAND_BUTTON_ROLES = [
+  '--color-action-primary', '--color-action-primary-hover', '--color-action-primary-active', '--color-action-primary-text',
+  '--color-brand-solid', '--color-brand-solid-hover', '--color-brand-solid-active',
+];
+
 function ratio(a, b) {
   const lum = (hex) => {
     const [r, g, b2] = [1, 3, 5].map((i) => {
@@ -381,21 +389,21 @@ function ratio(a, b) {
 /** Every token a guarded pair reads, so "dark is as it was" can be said of all of them. */
 const guardedTokens = [...new Set(buildThemeData().pairs.flatMap((pair) => [pair.bg, pair.fg]))];
 
-test('without pin the output is what it was: no dark rule, no new fields', () => {
+test('without pin dark only restates the brand buttons, and there is no pin report', () => {
   for (const options of [{ brand: '#0026EA' }, { brand: '#C17B00', accent: '#ff3366', neutral: '#78716c' }]) {
     const plain = createTheme(options);
     for (const off of [false, undefined, null, {}, { brand: false }]) {
       assert.deepEqual(createTheme({ ...options, pin: off }), plain);
     }
-    assert.deepEqual(Object.keys(plain), ['css', 'tokens', 'warnings', 'closest', 'labels']);
-    assert.ok(!plain.css.includes('.dark'));
+    assert.deepEqual(Object.keys(plain), ['css', 'tokens', 'darkTokens', 'warnings', 'closest', 'labels']);
+    // Dark says the brand buttons again (10.0), and nothing else.
+    assert.deepEqual(Object.keys(plain.darkTokens), BRAND_BUTTON_ROLES);
     assert.ok(!plain.css.includes('PINNED'));
-    assert.equal(plain.css.match(/\{/g).length, 1, 'one rule, :root');
   }
   // The frozen bytes of the unpinned ultramarine theme: the header and the first and last declarations.
   const { css } = createTheme({ brand: '#0026EA' });
   assert.ok(css.includes(' * is not pinned to a step: the exact hex may not appear below.\n'));
-  assert.ok(css.endsWith('  --zabi-on-brand-dark: #ffffff;\n}\n'));
+  assert.ok(css.includes('  --zabi-on-brand-dark: #ffffff;\n}\n\n.dark,'));
 });
 
 test('pin puts the exact colour on the light primary action and leaves dark as it was', () => {
@@ -434,7 +442,7 @@ test('pin puts the exact colour on the light primary action and leaves dark as i
   // every guarded token resolves exactly as it does without pin.
   assert.equal(pinned.pinned.brand.dark.pinned, false);
   assert.ok(pinned.pinned.brand.dark.failed.includes('pinned primary fill against the page'));
-  const plainDark = themed(plain.tokens).dark;
+  const plainDark = themedPinned(plain).dark;
   for (const token of guardedTokens) {
     assert.equal(resolveTokenColor(dark, token), resolveTokenColor(plainDark, token), `dark ${token}`);
   }
@@ -442,7 +450,7 @@ test('pin puts the exact colour on the light primary action and leaves dark as i
   assert.equal(resolveTokenColor(dark, '--color-link'), plain.tokens['--zabi-brand-300']);
   // The dark rule only remaps roles: no hex, as in the library's own dark block.
   for (const [role, value] of Object.entries(pinned.darkTokens)) {
-    assert.match(value, /^var\(--(color|zabi)-brand-\d+\)$/, `${role}: ${value}`);
+    assert.match(value, /^var\(--(color|zabi)-(brand-\d+|on-brand|action-primary(-hover|-active)?)\)$/, `${role}: ${value}`);
     assert.ok(role in pinned.tokens, `${role} is restated in dark without being set on :root`);
   }
 
@@ -512,6 +520,8 @@ test('a colour that cannot be a light button is pinned anyway, and every failing
     'light focus offset gap on primary button',
     // A pale yellow fill is not seen against the white page or card, and the
     // progress bar follows the primary, so it is as pale on its track.
+    'light brand fill against the page',
+    'light brand fill against a card',
     'light primary fill against the page',
     'light primary fill against a card',
     'light progress fill on track',
@@ -545,7 +555,7 @@ test('pin.accent pins the solid accent fill; bad pin values are TypeErrors', () 
   // Accent alone.
   const accentOnly = createTheme({ brand: '#0026EA', accent: '#B4005A', pin: { accent: true } });
   assert.equal(accentOnly.tokens['--color-accent'], '#b4005a');
-  assert.ok(!('--color-action-primary' in accentOnly.tokens));
+  assert.equal(accentOnly.tokens['--color-action-primary'], 'var(--color-brand-600)');
 
   assert.throws(() => createTheme({ brand: '#0026EA', pin: { accent: true } }), /pin\.accent needs an accent colour/);
   assert.throws(() => createTheme({ brand: '#0026EA', pin: 'yes' }), /pin must be true, false or \{ brand, accent \}/);
@@ -667,8 +677,7 @@ test('without neutralChroma nothing about the ink roles or the dark rules appear
   for (const options of [{ brand: '#0026EA' }, { brand: '#0026EA', neutral: '#0026EA' }]) {
     const plain = createTheme(options);
     assert.ok(!plain.css.includes('color-mix'));
-    assert.ok(!plain.css.includes('.dark'));
-    assert.ok(!('darkTokens' in plain));
+    assert.deepEqual(Object.keys(plain.darkTokens), BRAND_BUTTON_ROLES);
     for (const role of [...INK_ROLES, '--shadow-color']) assert.ok(!(role in plain.tokens), role);
     // Null and undefined are "not given".
     assert.equal(createTheme({ ...options, neutralChroma: undefined }).css, plain.css);
@@ -819,20 +828,21 @@ test('without light or dark overrides the bytes are what they were before the op
   // Then for Z-078: the dark field is a translucent step (and its placeholder moved), with its dark-only pairs over the page, a card and the overlay; light's bytes did not move.
   // Then for Z-121 (alpha.26): the toggle knob pairs (six per mode), so the header counts more pairs; nothing else in the output moved.
   // Then for 16c: the material alphas and the backdrop brightness reach the generator, so the default material pairs are checked (and can warn), and the dark filters are restated.
+  // Then for 10.0: a theme from a brand writes its brand buttons and the solid brand fill in both modes, because the library's own primary is the neutral ink. Every guarded pair resolves to the colours it had (32 themes compared, pinned, mirrored and overridden ones included).
   // Then for the label on the secondary fill (six pairs per mode), so the header counts 12 more; the `flat` case, whose card is light in dark too, also lists its three dark ones. No declaration moved.
   const before = {
-    plain: [{ brand: '#0026EA' }, 'b9640c323d76991fb0b83bfc9377aa2cee52b6c77c31dac6caff324c7af712b6'],
+    plain: [{ brand: '#0026EA' }, '3f7ce937a75aee866fdd3109e38d0cb79e936b68c08bde833ebd23c879e67f99'],
     flat: [
       { brand: '#0026EA', overrides: { '--color-surface-raised': '#f8faff', '--color-link': 'var(--color-brand-800)' } },
-      '92dc0d9522c8091dde21f26b5b63d5b30c3849a3297289a4bf0791eaa86d6567',
+      '13e4fd00b255e4a08e4a5e95bf689e2e9e56bd10f2b8b47973db4b37b22a5c24',
     ],
     pinned: [
       { brand: '#C17B00', accent: '#ff3366', pin: true, overrides: { '--color-link': 'var(--color-brand-800)' } },
-      '66333ba2d6ccd033a193f1d27f57182b74e00b6b6e08d8e134cf44c45e51d8e9',
+      '9aa085d27d3dfc0291e13237fae0f39eeafe050067382a64eb8b7ff106be6dd7',
     ],
     neutral: [
       { brand: '#0026EA', neutral: '#607296', neutralChroma: 0.05, pin: { brand: true }, overrides: { '--shadow-color': '1 2 3' } },
-      '5be0f116e00538141325e1694b686e5026da4e9879f1a8b0276763e21ab1af82',
+      'd677c2350508e29aa8e6027e675bc18af3250f9ecf10fbd9640825d4f8fb5c28',
     ],
   };
   for (const [name, [options, hash]] of Object.entries(before)) {
@@ -843,7 +853,9 @@ test('without light or dark overrides the bytes are what they were before the op
   const css = createTheme({ brand: '#0026EA', overrides: flat }).css;
   assert.equal(createTheme({ brand: '#0026EA', overrides: { both: flat } }).css, css);
   assert.equal(createTheme({ brand: '#0026EA', overrides: { ...flat, light: {}, dark: {} } }).css, css);
-  assert.equal(createTheme({ brand: '#0026EA', overrides: { both: flat } }).darkTokens, undefined);
+  // Dark holds the brand buttons and nothing of the override.
+  assert.deepEqual(createTheme({ brand: '#0026EA', overrides: { both: flat } }).darkTokens, createTheme({ brand: '#0026EA' }).darkTokens);
+  assert.equal(createTheme({ brand: '#0026EA', primary: 'neutral', overrides: { both: flat } }).darkTokens, undefined);
 });
 
 test('a light override stays in light: :root has it and every dark block restates the library dark value', () => {
@@ -895,7 +907,7 @@ test('the page and the chrome surface are settable per mode, with dark restated'
 });
 
 test('the bar tokens (D124) default from existing tokens, are restated in dark, and are settable per mode', () => {
-  const defaultsOf = { '--color-bar': 'var(--color-surface-chrome)', '--color-bar-brand': 'var(--color-action-primary)', '--color-tabbar-active': 'var(--color-nav-menu-active)' };
+  const defaultsOf = { '--color-bar': 'var(--color-surface-chrome)', '--color-bar-brand': 'var(--color-brand-solid)', '--color-tabbar-active': 'var(--color-nav-menu-active)' };
   for (const [name, value] of Object.entries(defaultsOf)) {
     assert.equal(defaults.light[name], value, name);
     assert.equal(defaults.darkOnly[name], value, `${name} in dark`);
@@ -958,7 +970,7 @@ test('per-mode overrides take part in the "on" colours and leave pin and the ink
   // colour fails as a fill, keeps the value it has without pin (a colour that passes is pinned: G9).
   const pinned = createTheme({ brand: '#0026EA', pin: true, overrides: { light: { '--color-action-primary': '#123456' } } });
   assert.equal(pinned.tokens['--color-action-primary'], '#123456');
-  assert.equal(pinned.darkTokens['--color-action-primary'], defaults.darkOnly['--color-action-primary'] ?? defaults.light['--color-action-primary']);
+  assert.equal(pinned.darkTokens['--color-action-primary'], 'var(--zabi-brand-600)');
   // An ink role set in dark only is not replaced by the neutral-chroma ink in dark.
   const ink = createTheme({
     brand: '#0026EA', neutral: '#607296', neutralChroma: 0.05,
@@ -998,7 +1010,7 @@ test('the bin takes --set-light and --set-dark, and --set alone is still the fla
     light.stdout,
     createTheme({ brand: '#0026EA', overrides: { light: { '--color-surface-raised': '#f8faff', '--color-surface-overlay': '#f8faff' } } }).css,
   );
-  assert.match(light.stdout, /\.dark,\n\[data-theme="dark"\] \{\n {2}--color-surface-raised: var\(--zabi-base-850\)/);
+  assert.match(light.stdout, /\.dark,\n\[data-theme="dark"\] \{\n[^}]* {2}--color-surface-raised: var\(--zabi-base-850\)/);
 
   const mixed = run('--brand', '#0026EA', '--set', '--color-link=var(--color-brand-800)', '--set-dark', '--color-surface-raised=#101820');
   assert.equal(mixed.status, 0, mixed.stderr);
@@ -1165,7 +1177,7 @@ test('the default call emits no gradient strengths and no link role', () => {
   for (const name of Object.keys(result.tokens)) {
     assert.ok(!/^--gradient-control-/.test(name) && name !== '--color-link', name);
   }
-  assert.equal(result.darkTokens, undefined);
+  assert.deepEqual(Object.keys(result.darkTokens), BRAND_BUTTON_ROLES);
   // The veil pairs are checked by the generator now (the strengths are in its data),
   // for primary, accent and danger, and all pass.
   const veil = buildThemeData().pairs.filter((pair) => pair.gradient);
@@ -1419,12 +1431,29 @@ const flatDarkOverrides = {
 };
 const appInput = { brand: '#0026EA', accent: '#EB8FFE', neutral: '#607296', neutralChroma: 0.08 };
 
-test('darkPrimary "brand" is the default and writes nothing extra; bad values are TypeErrors', () => {
+test('primary "neutral" leaves the buttons at the library\'s own colour; the brand is what marks a choice', () => {
+  for (const brand of BRANDS) {
+    const result = createTheme({ brand, primary: 'neutral' });
+    assert.deepEqual(contrastWarnings(result), [], brand);
+    assert.equal(result.darkTokens, undefined);
+    const { light, dark } = themedPinned(result);
+    for (const [map, mode] of [[light, modeMaps.light], [dark, modeMaps.dark]]) {
+      assert.equal(resolveTokenColor(map, '--color-action-primary'), resolveTokenColor(mode, '--color-action-primary'));
+      assert.equal(resolveTokenColor(map, '--color-brand-solid'), result.tokens['--zabi-brand-600']);
+    }
+  }
+  assert.deepEqual(createTheme({ brand: '#0026EA', primary: 'brand' }), createTheme({ brand: '#0026EA' }));
+  assert.throws(() => createTheme({ brand: '#0026EA', primary: 'neutral', pin: true }), /primary "neutral".*pin/);
+  assert.throws(() => createTheme({ brand: '#0026EA', primary: 'neutral', darkPrimary: 'mirror' }), /darkPrimary "mirror"/);
+  assert.throws(() => createTheme({ brand: '#0026EA', primary: 'ink' }), /primary must be "brand" or "neutral"/);
+  assert.equal(run('--brand', '#0026EA', '--primary', 'neutral').stdout, createTheme({ brand: '#0026EA', primary: 'neutral' }).css);
+});
+
+test('darkPrimary "brand" is the default and writes only the brand buttons; bad values are TypeErrors', () => {
   const plain = createTheme({ brand: '#0026EA' });
   assert.deepEqual(createTheme({ brand: '#0026EA', darkPrimary: 'brand' }), plain);
   assert.deepEqual(createTheme({ brand: '#0026EA', darkPrimary: undefined }), plain);
-  assert.equal(plain.darkTokens, undefined);
-  assert.ok(!plain.css.includes('.dark'));
+  assert.deepEqual(Object.keys(plain.darkTokens), BRAND_BUTTON_ROLES);
   for (const bad of ['Mirror', 'light', true, 1, {}]) {
     assert.throws(() => createTheme({ brand: '#0026EA', darkPrimary: bad }), (error) => error instanceof TypeError && /darkPrimary must be "brand" or "mirror"/.test(error.message), String(bad));
   }
@@ -1438,6 +1467,10 @@ test('darkPrimary "mirror" restores the 8.1 dark fills, label and veil, and ever
       '--color-action-primary': 'var(--color-brand-600)',
       '--color-action-primary-hover': 'var(--color-brand-700)',
       '--color-action-primary-active': 'var(--color-brand-800)',
+      '--color-action-primary-text': 'var(--color-on-brand)',
+      '--color-brand-solid': 'var(--color-action-primary)',
+      '--color-brand-solid-hover': 'var(--color-action-primary-hover)',
+      '--color-brand-solid-active': 'var(--color-action-primary-active)',
       '--color-action-danger': 'var(--color-error-600)',
       '--color-action-danger-hover': 'var(--color-error-700)',
       '--color-action-danger-active': 'var(--color-error-800)',
@@ -1616,14 +1649,15 @@ test('meetsAA: 4.5 for text, 3 for ui', () => {
 });
 
 test('the new options change nothing when they are not given: output is byte-identical to 9.1.0-alpha.8', () => {
-  // Hashes of JSON.stringify(createTheme(options)) taken before the options existed.
+  // Hashes of JSON.stringify(createTheme(options)) taken before the options existed, and again for
+  // 10.0, whose themes also write the brand buttons.
   // `labels` came after those hashes; everything else in the result is what they cover.
   const sha = ({ labels, ...value }) => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
   const cases = [
-    [{ brand: '#0026EA' }, '6dece87015cbcad0'],
-    [{ brand: '#C17B00', accent: '#0a8f6a', neutral: '#607296', neutralChroma: 0.05, pin: { brand: true, accent: true } }, '7b1289c5ac695a9f'],
-    [{ brand: '#128978', pin: true }, 'c258ac1a92435090'],
-    [{ brand: '#0026EA', darkPrimary: 'mirror', overrides: { light: { '--color-link': '#123456' } } }, '8228b75dc19740e3'],
+    [{ brand: '#0026EA' }, '6cb0f7c12520455c'],
+    [{ brand: '#C17B00', accent: '#0a8f6a', neutral: '#607296', neutralChroma: 0.05, pin: { brand: true, accent: true } }, '75470e0be556f794'],
+    [{ brand: '#128978', pin: true }, 'e47aefc34cb6e07b'],
+    [{ brand: '#0026EA', darkPrimary: 'mirror', overrides: { light: { '--color-link': '#123456' } } }, 'c04140ccd91e7a34'],
   ];
   for (const [options, expected] of cases) assert.equal(sha(createTheme(options)), expected, JSON.stringify(options));
   // Spelling the defaults out is the same as leaving them out.
@@ -1745,6 +1779,7 @@ const modeMaps = { light: defaults.light, dark: { ...defaults.light, ...defaults
 function fillClosure(map) {
   const roots = [
     '--color-action-primary', '--color-action-primary-hover', '--color-action-primary-active',
+    '--color-brand-solid', '--color-brand-solid-hover', '--color-brand-solid-active', '--color-action-primary-text',
     '--color-primary', '--color-primary-weak', '--color-primary-medium', '--color-primary-strong',
     '--zabi-on-brand', '--zabi-on-brand-dark', '--color-on-brand',
   ];
@@ -1789,6 +1824,7 @@ test('the helper\'s constants are what the built theme data resolves to, so a to
   // Held to the sides too: which of fill, hover, active, label or a surface each pair measures.
   const side = {
     '--color-action-primary': 'fill', '--color-action-primary-hover': 'hover', '--color-action-primary-active': 'active',
+    '--color-brand-solid': 'fill', '--color-brand-solid-hover': 'hover', '--color-brand-solid-active': 'active', '--color-brand-solid-text': 'label',
     '--color-bar-brand': 'fill', '--color-progress-fill': 'fill',
     '--color-on-brand': 'label', '--color-action-primary-text': 'label', '--color-toggle-knob-checked': 'label',
     '--color-surface-base': 'page', '--color-surface-raised': 'card', '--color-focus-ring-offset': 'card', '--color-progress-track': 'track',
@@ -2222,23 +2258,24 @@ test('the bin says which mode is not pinned when a role is set for the other one
 });
 
 const G9_UNCHANGED = [
-  [{"brand":"#0026EA","pin":true}, '6a5eb70a33bf52c4'],
-  [{"brand":"#2563eb","pin":true}, '3b58f138ebef2d2e'],
-  [{"brand":"#0026EA","pin":true,"overrides":{"--color-link":"var(--color-brand-800)"}}, '971953ab45a47f78'],
-  [{"brand":"#0026EA","pin":true,"overrides":{"--color-action-primary":"#0033aa"}}, '126650e231c011a5'],
-  [{"brand":"#2563eb","pin":true,"overrides":{"both":{"--color-action-primary-hover":"#1d4ed8"}}}, 'a7b37a483ebe73d2'],
-  [{"brand":"#2563eb","pin":true,"overrides":{"light":{"--color-action-primary":"#1d4ed8"},"dark":{"--color-action-primary":"#3b82f6"}}}, '8e3c64765c9a9a72'],
-  [{"brand":"#2563eb","pin":true,"overrides":{"light":{"--color-surface-raised":"#f8faff"}}}, 'c7073eec5751a435'],
-  [{"brand":"#0026EA","pin":true,"overrides":{"dark":{"--color-surface-raised":"#101826"}}}, 'aad566b8b8754839'],
-  [{"brand":"#0026EA","overrides":{"dark":{"--color-action-primary":"#4f6dff"}}}, 'a9beac38501c4aa0'],
-  [{"brand":"#0026EA","overrides":{"light":{"--color-action-primary":"#0033aa"}}}, '45d7845ef6ee2950'],
-  [{"brand":"#C17B00","accent":"#0a8f6a","pin":{"brand":true,"accent":true,"dark":"force"},"overrides":{"--color-accent":"#0a7a5b"}}, '10ad7958bb7776fa'],
-  [{"brand":"#2563eb","pin":{"brand":true,"dark":"fill"},"overrides":{"dark":{"--color-surface-raised":"#101826"},"both":{"--color-focus":"#1d4ed8"}}}, 'a6a7a72d8201816e'],
-  [{"brand":"#0026EA","darkPrimary":"mirror","pin":{"brand":true,"dark":"ramp"},"neutral":"#607296","neutralChroma":0.05,"overrides":{"dark":{"--color-surface-hover":"rgba(255, 255, 255, 0.2)"}}}, '2696ce694e892f73'],
+  [{"brand":"#0026EA","pin":true}, 'def5061aa9304b01'],
+  [{"brand":"#2563eb","pin":true}, '4636012c1f8427c1'],
+  [{"brand":"#0026EA","pin":true,"overrides":{"--color-link":"var(--color-brand-800)"}}, '3d73713b25fbb64e'],
+  [{"brand":"#0026EA","pin":true,"overrides":{"--color-action-primary":"#0033aa"}}, 'de34372feb98478e'],
+  [{"brand":"#2563eb","pin":true,"overrides":{"both":{"--color-action-primary-hover":"#1d4ed8"}}}, 'b19113688c65d97e'],
+  [{"brand":"#2563eb","pin":true,"overrides":{"light":{"--color-action-primary":"#1d4ed8"},"dark":{"--color-action-primary":"#3b82f6"}}}, '68dfef79ac09ed72'],
+  [{"brand":"#2563eb","pin":true,"overrides":{"light":{"--color-surface-raised":"#f8faff"}}}, '7df18a2bcd79cfc4'],
+  [{"brand":"#0026EA","pin":true,"overrides":{"dark":{"--color-surface-raised":"#101826"}}}, 'e90a495b843ad45b'],
+  [{"brand":"#0026EA","overrides":{"dark":{"--color-action-primary":"#4f6dff"}}}, '9faf01a77ebe7302'],
+  [{"brand":"#0026EA","overrides":{"light":{"--color-action-primary":"#0033aa"}}}, '483b5135fd7471a7'],
+  [{"brand":"#C17B00","accent":"#0a8f6a","pin":{"brand":true,"accent":true,"dark":"force"},"overrides":{"--color-accent":"#0a7a5b"}}, '66bb57600c3f97af'],
+  [{"brand":"#2563eb","pin":{"brand":true,"dark":"fill"},"overrides":{"dark":{"--color-surface-raised":"#101826"},"both":{"--color-focus":"#1d4ed8"}}}, 'cc1cd60083c9a6eb'],
+  [{"brand":"#0026EA","darkPrimary":"mirror","pin":{"brand":true,"dark":"ramp"},"neutral":"#607296","neutralChroma":0.05,"overrides":{"dark":{"--color-surface-hover":"rgba(255, 255, 255, 0.2)"}}}, 'd2d0b953491f65b7'],
 ];
 
 test('a role set for both modes, or not at all, gives the bytes it gave before G9', () => {
-  // Hashes of JSON.stringify(createTheme(options)) taken on 9.2.0, before the fix.
+  // Hashes of JSON.stringify(createTheme(options)) taken on 9.2.0, before the fix, and again for 10.0,
+  // whose themes also write the brand buttons; the colours they resolve to did not move.
   const sha = (value) => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
   for (const [options, expected] of G9_UNCHANGED) assert.equal(sha(createTheme(options)), expected, JSON.stringify(options));
 });

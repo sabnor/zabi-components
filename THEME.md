@@ -117,9 +117,10 @@ already the right value in each mode. Use the same roles in your own CSS.
 - `--color-surface-inset` - A recessed area on a card (a well); see THEMING.md, Surface elevation levels
 - `--color-headline`, `--color-body`, `--color-description`, `--color-caption` - Text
 - `--color-border` - Borders and dividers
-- `--color-action-primary`, `-hover`, `-active` - Primary actions. The brand step 600, 700 and 800 in light and in dark (the fill keeps its hue; the label is white in both). `createTheme({ darkPrimary: 'mirror' })` restores the 8.1 pale dark fills. Danger follows the same rule
+- `--color-action-primary`, `-hover`, `-active`, `-text` - Primary buttons. Neutral: near-black in light, near-white in dark. A theme from `zabi-theme` puts the brand here
+- `--color-brand-solid`, `-hover`, `-active`, `-text` (`bg-brand-solid`) - The brand as a solid fill: what is chosen or current. The brand step 600, 700 and 800 in light and in dark (the fill keeps its hue; the label is white in both). `createTheme({ darkPrimary: 'mirror' })` restores the 8.1 pale dark fills. Danger follows the same rule
 - `--font-family-display` (`font-display`) - A second face for `Heading variant="display"`; follows `--font-family-heading` until set
-- `--color-on-brand` - Text on a primary fill (`--color-action-primary-text` follows it)
+- `--color-on-brand` - Text on a solid brand fill (`--color-brand-solid-text` follows it)
 - `--color-action-tonal`, `-hover`, `-active`, `-text` (`bg-action-tonal`, `text-action-tonal`) - A brand tint with a brand label, for a quieter action beside a primary or a chosen answer. Label held to 4.5:1 on all three fills
 - `--color-action-tonal-border`, `--action-tonal-border-width` - The edge of a tonal Button or IconButton, drawn inside it: transparent and 0px, so there is none until both are set
 - `--color-action-secondary`, `-hover`, `-active`, `-text` (`bg-action-secondary`) - The fill of a secondary button and what is written on it. `-text` has no value until you set it: the label is then `--color-headline`, or the block's own colour on a colour block. Set it with the fill when your fill is not a faint tint of the page. It colours the label of a secondary `Button`, `IconButton` and `SwipeableListItem` action, the unselected labels of a `SegmentedControl`, and the icons of `ThemeToggle` and `ImageUpload`. Reading it in your own CSS needs a fallback: `var(--color-action-secondary-text, var(--color-headline))`
@@ -141,7 +142,7 @@ already the right value in each mode. Use the same roles in your own CSS.
 - `--color-input`, `-hover`, `-focus`, `-active` (`bg-input`, `hover:bg-input-hover`, `focus-visible:bg-input-focus`, `active:bg-input-active`) - The field fill. Light: the white raised surface, unchanged. Dark: a translucent step of the neutral ramp (base-50 at 7%, hover 10%, focus 7%, pressed 15%), so a field is a well 1.20:1 to 1.23:1 lighter than the page, a card or the overlay it sits on (guarded at 1.15:1), and the 3:1 edge (`--color-input-border`) stays. `--color-input-solid`, `-hover`, `-focus`, `-active` are the opaque fills a field takes inside a colour block (`.on-brand`, `.on-accent`, `.on-fill`). `overrides: { dark: { '--color-input': 'var(--color-surface-inset)', '--color-input-hover': 'var(--color-base-200)', '--color-input-focus': 'var(--color-base-150)', '--color-input-active': 'color-mix(in srgb, var(--zabi-base-50) 10%, var(--color-surface-inset))', '--color-input-placeholder': 'var(--color-base-600)' } }` restores the 9.0.0-alpha.4 opaque field
 - `--color-input-border` (`border-input-border`) - The edge of a form field (Input, Textarea, Select, DateField, TimeField). Held to 3:1 on the page and the card in both themes (WCAG 1.4.11), and on the field fill in light and over the page in dark (the lifted dark fill is 2.79:1 under it on a card and 2.50:1 on the overlay; the edge's other side, the surface, is 3.40 and 3.08); `--color-input-border-hover` is one step darker in light
 - `--color-progress-track-border` (`border-progress-track-border`) - The edge of the Progress track: the field edge by default (3:1 on the page and the card); `transparent` for a track that reaches 3:1 itself (`createTheme` writes that when it overrides the track)
-- `--color-progress-fill`, `--color-progress-track` (`bg-progress-fill`, `bg-progress-track`) - The fill and the track of Progress. The fill is `--color-action-primary` and the track `--color-input` (a darker well, `--color-base-75`, in dark), so the bar follows a pinned primary action. Held to 3:1 (fill on track) in both themes
+- `--color-progress-fill`, `--color-progress-track` (`bg-progress-fill`, `bg-progress-track`) - The fill and the track of Progress. The fill is `--color-brand-solid` and the track `--color-input` (a darker well, `--color-base-75`, in dark), so the bar follows a pinned primary action. Held to 3:1 (fill on track) in both themes
 - `--color-success`, `--color-warning`, `--color-error`, `--color-info` - States, each with `-subtle`, `-border` and `-text`. In dark the tint and edge are the hue thinned (16% / 36%) into the card surface, not a deep saturated step
 
 The full list is in [THEMING.md](./THEMING.md#roles-read-them-do-not-set-them).
@@ -150,7 +151,7 @@ The full list is in [THEMING.md](./THEMING.md#roles-read-them-do-not-set-them).
 
 ```css
 .my-element {
-  background-color: var(--color-action-primary);
+  background-color: var(--color-brand-solid);
   color: var(--color-on-brand);
 }
 ```

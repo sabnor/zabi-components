@@ -479,9 +479,9 @@
          * rule would beat any class or ancestor an app set them on.
          * The defaults below are the component's own and are not for apps.
          */
-        --_rating-on: var(--color-action-primary);
-        --_rating-on-hover: var(--color-action-primary-hover);
-        --_rating-on-active: var(--color-action-primary-active);
+        --_rating-on: var(--color-brand-solid);
+        --_rating-on-hover: var(--color-brand-solid-hover);
+        --_rating-on-active: var(--color-brand-solid-active);
         --_rating-on-edge: currentColor;
         /* The outline is all there is of an empty star, so it needs 3:1 against
            what it sits on (WCAG 1.4.11). `--color-border-medium` is 2.2:1 on

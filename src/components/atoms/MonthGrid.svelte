@@ -304,7 +304,7 @@
             background-color: var(--color-surface-hover);
         }
         .month[data-selected]:not([aria-disabled="true"]):hover .face {
-            background-color: var(--color-action-primary-hover);
+            background-color: var(--color-brand-solid-hover);
         }
     }
 
@@ -314,15 +314,15 @@
 
     .month[data-selected] .face,
     .month[data-selected]:active .face {
-        background-color: var(--color-action-primary);
-        color: var(--color-action-primary-text);
+        background-color: var(--color-brand-solid);
+        color: var(--color-brand-solid-text);
         font-weight: 600;
     }
 
     /* The month it is now: a ring and a heavier name, so it does not rest on
        colour. On the chosen month the ring moves inside the fill. */
     .month[data-now] .face {
-        outline: 2px solid var(--color-action-primary);
+        outline: 2px solid var(--color-brand-solid);
         outline-offset: -2px;
         font-weight: 700;
     }

@@ -319,7 +319,7 @@
     // The tile's edge is a 1px border plus a 2px inset outline when chosen (no
     // layout shift); keyboard focus is the library ring, a box-shadow.
     const tileClasses =
-        "tile relative flex flex-col items-center justify-center gap-2 p-3 text-center rounded-control border border-control-border bg-card cursor-pointer transition-colors duration-(--duration-base) not-has-[:disabled]:hover:bg-surface-hover not-has-[:disabled]:active:bg-surface-active has-[:checked]:border-action-primary has-[:checked]:outline-2 has-[:checked]:-outline-offset-1 has-[:checked]:outline-action-primary forced-colors:has-[:checked]:border-[Highlight] forced-colors:has-[:checked]:outline-[Highlight] has-[:focus-visible]:shadow-[0_0_0_2px_var(--color-focus-ring-offset),0_0_0_4px_var(--color-focus-ring)] has-[:disabled]:opacity-50 has-[:disabled]:cursor-not-allowed";
+        "tile relative flex flex-col items-center justify-center gap-2 p-3 text-center rounded-control border border-control-border bg-card cursor-pointer transition-colors duration-(--duration-base) not-has-[:disabled]:hover:bg-surface-hover not-has-[:disabled]:active:bg-surface-active has-[:checked]:border-brand-solid has-[:checked]:outline-2 has-[:checked]:-outline-offset-1 has-[:checked]:outline-brand-solid forced-colors:has-[:checked]:border-[Highlight] forced-colors:has-[:checked]:outline-[Highlight] has-[:focus-visible]:shadow-[0_0_0_2px_var(--color-focus-ring-offset),0_0_0_4px_var(--color-focus-ring)] has-[:disabled]:opacity-50 has-[:disabled]:cursor-not-allowed";
     /**
      * A held option is dimmed part by part, so the description, with the
      * reason, stays readable. It has none of the hover and pressed looks: the
@@ -493,7 +493,7 @@
     .tile:has(input:checked) {
         background: var(
             --zabi-tile-selected-bg,
-            color-mix(in srgb, var(--color-action-primary) 10%, var(--color-card))
+            color-mix(in srgb, var(--color-brand-solid) 10%, var(--color-card))
         );
     }
 
@@ -527,8 +527,8 @@
         width: var(--zabi-tile-badge-size, 1.25rem);
         height: var(--zabi-tile-badge-size, 1.25rem);
         border-radius: 9999px;
-        background: var(--color-action-primary);
-        color: var(--color-action-primary-text);
+        background: var(--color-brand-solid);
+        color: var(--color-brand-solid-text);
         opacity: 0;
         transform: scale(0.8);
         transition:

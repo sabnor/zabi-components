@@ -3086,7 +3086,7 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         required: false,
                         defaultValue: "headline",
                         description:
-                            "Text colour. On a filled block: inherit takes the block's own colour, on-brand and on-accent are the label colours of the primary and accent fills.",
+                            "Text colour. On a filled block: inherit takes the block's own colour, on-brand and on-accent are the label colours of the solid brand and accent fills.",
                     },
                     {
                         name: "variant",
@@ -12670,7 +12670,14 @@ pushToast({
                         type: "string",
                         required: false,
                         defaultValue: '""',
-                        description: "Brand text shown beside the logo area",
+                        description: "The app's name, drawn as text. With a logo it is what a screen reader says",
+                    },
+                    {
+                        name: "logo",
+                        type: "Snippet",
+                        required: false,
+                        defaultValue: "undefined",
+                        description: "A drawing in place of the name. Set brand as well: it is the accessible name",
                     },
                     {
                         name: "brandHref",

@@ -7,12 +7,12 @@ import { ACCENTS, type Accent } from "./brand-accents";
  * (which TopNavbar renders a second time inside the mobile menu, mounting and
  * unmounting it with the menu) and the demo on the theming page. While each
  * instance held its own choice, the one in the mobile menu started again at
- * Iris every time the menu opened, and applied it.
+ * the default every time the menu opened, and applied it.
  *
- * Not persisted. A reload returns to Iris, which is what a first-time visitor
+ * Not persisted. A reload returns to the default, which is what a first-time visitor
  * sees, unless the address carries `?brand=<id>`.
  */
-export const brand = $state<{ accent: Accent }>({ accent: "iris" });
+export const brand = $state<{ accent: Accent }>({ accent: "default" });
 
 export function isAccent(value: string | null): value is Accent {
     return ACCENTS.some((item) => item.id === value);

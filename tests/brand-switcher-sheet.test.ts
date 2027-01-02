@@ -13,7 +13,7 @@ import { brand } from "../src/lib/marketing/brand-state.svelte";
 
 afterEach(() => {
     cleanup();
-    brand.accent = "iris";
+    brand.accent = "default";
 });
 
 const menuButton = () => screen.getByRole("button", { name: /^(Open|Close) menu$/ });
@@ -30,8 +30,8 @@ describe("BrandSwitcher in the TopNavbar sheet", () => {
         const dialog = await screen.findByRole("dialog");
         const group = within(dialog).getByRole("group", { name: "Brand accent" });
         const radios = within(group).getAllByRole("radio") as HTMLInputElement[];
-        expect(radios.map((radio) => radio.value)).toEqual(["iris", "pine", "citron", "amber"]);
-        expect(radios.find((radio) => radio.checked)!.value).toBe("iris");
+        expect(radios.map((radio) => radio.value)).toEqual(["default", "pine", "citron", "amber"]);
+        expect(radios.find((radio) => radio.checked)!.value).toBe("default");
         // A row is at least 44px tall by its class, and the whole row is the label.
         expect(radios[0].closest("label")!.className.split(/\s+/)).toContain("min-h-11");
         // No second menu button in the sheet.

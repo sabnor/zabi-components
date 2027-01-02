@@ -7,7 +7,7 @@ import { resolveTokenColor } from "../scripts/resolve-tokens.js";
 
 import {
     ACCENTS,
-    IRIS,
+    DEFAULT_THEME,
     applyAccent,
     generatedTheme,
     tokensFor,
@@ -40,14 +40,14 @@ describe("the Iris map", () => {
      * card back to the default theme even while the switcher has put another
      * accent on `:root`. That only works while these match the stylesheet.
      */
-    it.each(Object.entries(IRIS.light))(
+    it.each(Object.entries(DEFAULT_THEME.light))(
         "%s matches the light value in app.css",
         (token, value) => {
             expect(declaredValue(token, false)).toBe(value);
         },
     );
 
-    it.each(Object.entries(IRIS.dark))(
+    it.each(Object.entries(DEFAULT_THEME.dark))(
         "%s matches the dark value in app.css",
         (token, value) => {
             expect(declaredValue(token, true)).toBe(value);
@@ -56,9 +56,9 @@ describe("the Iris map", () => {
 
     it("resolves to a full set of tokens in both themes", () => {
         for (const dark of [false, true]) {
-            const tokens = tokensFor("iris", dark);
+            const tokens = tokensFor("default", dark);
             expect(Object.keys(tokens).length).toBe(
-                Object.keys(IRIS.light).length,
+                Object.keys(DEFAULT_THEME.light).length,
             );
             expect(tokens["--color-action-primary"]).toBeTruthy();
         }
@@ -73,11 +73,11 @@ describe("the Iris map", () => {
             "",
         );
 
-        expect(tokensFor("iris", false)["--color-action-primary"]).toBe(
-            IRIS.light["--color-action-primary"],
+        expect(tokensFor("default", false)["--color-action-primary"]).toBe(
+            DEFAULT_THEME.light["--color-action-primary"],
         );
 
-        applyAccent(root, "iris", false);
+        applyAccent(root, "default", false);
         // Back to Iris means the stylesheet decides again, not a third blend.
         expect(root.style.getPropertyValue("--color-action-primary")).toBe("");
     });
@@ -86,7 +86,7 @@ describe("the Iris map", () => {
 /**
  * Contrast for every accent, in both themes.
  *
- * Only the Iris map used to be checked, and only for matching the stylesheet.
+ * Only the default map used to be checked, and only for matching the stylesheet.
  * Pine and Citron were tuned by eye in dark mode and shipped a light focus
  * ring at 2.08:1. The values are resolved the way the browser would: the
  * stylesheet's tokens for the theme, with the accent's overrides on top.
@@ -137,6 +137,9 @@ const PAIRS: [string, string, string, number][] = [
     ["button label on the active fill", "--color-action-primary-text", "--color-action-primary-active", 4.5],
     ["primary fill against the page", "--color-action-primary", "--color-surface-base", 3],
     ["primary fill against a card", "--color-action-primary", "--color-surface-raised", 3],
+    ["label on the solid brand fill", "--color-on-brand", "--color-brand-solid", 4.5],
+    ["solid brand fill against the page", "--color-brand-solid", "--color-surface-base", 3],
+    ["solid brand fill against a card", "--color-brand-solid", "--color-surface-raised", 3],
     ["focus ring on the page", "--color-focus-ring", "--color-surface-base", 3],
     ["focus ring on a card", "--color-focus-ring", "--color-surface-raised", 3],
     ["link on the page", "--color-link", "--color-surface-base", 4.5],
@@ -171,15 +174,23 @@ describe("the generated Amber brand", () => {
         expect(amber!.options.brand).toBe("#C17B00");
     });
 
-    it("overrides the physical ramps, not the roles", () => {
+    it("overrides the physical ramps, and only the brand button roles", () => {
         const names = Object.keys(tokensFor("amber", false));
         expect(names).toContain("--zabi-brand-600");
         expect(names).toContain("--zabi-base-900");
-        expect(names.filter((name) => name.startsWith("--color-"))).toEqual([]);
+        expect(names.filter((name) => name.startsWith("--color-"))).toEqual([
+            "--color-action-primary",
+            "--color-action-primary-hover",
+            "--color-action-primary-active",
+            "--color-action-primary-text",
+            "--color-brand-solid",
+            "--color-brand-solid-hover",
+            "--color-brand-solid-active",
+        ]);
     });
 
-    it("is one map for light and dark", () => {
-        expect(tokensFor("amber", true)).toEqual(tokensFor("amber", false));
+    it("sets the same names in light and dark, so a switch of mode leaves nothing behind", () => {
+        expect(Object.keys(tokensFor("amber", true)).sort()).toEqual(Object.keys(tokensFor("amber", false)).sort());
     });
 
     it("clears back to the stylesheet", () => {
@@ -188,7 +199,7 @@ describe("the generated Amber brand", () => {
         expect(root.style.getPropertyValue("--zabi-brand-600")).toBe(
             amber!.tokens["--zabi-brand-600"],
         );
-        applyAccent(root, "iris", false);
+        applyAccent(root, "default", false);
         expect(root.style.getPropertyValue("--zabi-brand-600")).toBe("");
         expect(root.style.getPropertyValue("--zabi-base-900")).toBe("");
     });

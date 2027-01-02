@@ -392,7 +392,7 @@
                         class={cn(
                             "focus-ring relative block size-full cursor-pointer overflow-hidden rounded-container border bg-surface-2 transition-colors duration-(--duration-base) motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50",
                             on
-                                ? "border-2 border-action-primary"
+                                ? "border-2 border-brand-solid"
                                 : "border-border enabled:hover:border-border-medium enabled:active:scale-[0.98]",
                         )}
                         aria-pressed={on}
@@ -440,7 +440,7 @@
                                 class={cn(
                                     badgeClasses,
                                     CHECK_RADIUS,
-                                    "start-1 top-1 bg-action-primary text-action-primary",
+                                    "start-1 top-1 bg-brand-solid text-brand-solid-text",
                                 )}
                                 data-media-grid-check
                             >

@@ -59,7 +59,7 @@
     // Nested corners: the avatar sits 0.5rem (`px-2 py-2`) inside the profile
     // button, so its radius is the button's less that gap.
     const avatarClasses =
-        "size-10 rounded-[calc(var(--radius-container)-0.5rem)] bg-action-primary text-action-primary flex items-center justify-center text-sm font-semibold shrink-0 ring-1 ring-border";
+        "size-10 rounded-[calc(var(--radius-container)-0.5rem)] bg-brand-solid text-brand-solid-text flex items-center justify-center text-sm font-semibold shrink-0 ring-1 ring-border";
 
     // `?? ""`: a prop default only applies to `undefined`, and a profile read
     // from an auth session is often `null` until it loads.

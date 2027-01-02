@@ -388,7 +388,7 @@
                     class={cn(
                         tileButton,
                         on
-                            ? "outline-2 -outline-offset-2 outline-(--color-action-primary)"
+                            ? "outline-2 -outline-offset-2 outline-(--color-brand-solid)"
                             : "outline-1 -outline-offset-1 outline-(--color-border) hover:outline-(--color-border-medium) active:scale-[0.98] motion-reduce:active:scale-100",
                     )}
                     aria-label={more ? `${name}, ${text.morePhotos(counts.hidden)}` : nameWithStatus(photo, name)}
@@ -432,7 +432,7 @@
                     {/if}
                     {#if on}
                         <span
-                            class={cn(cornerMark, "start-[4px] top-[4px] size-6 bg-action-primary text-action-primary")}
+                            class={cn(cornerMark, "start-[4px] top-[4px] size-6 bg-brand-solid text-brand-solid-text")}
                             data-photo-grid-check
                         >
                             <Check size={14} aria-hidden="true" />

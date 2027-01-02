@@ -13,15 +13,15 @@
         type Accent,
     } from "./brand-accents";
 
-    let accent = $state<Accent>("iris");
+    let accent = $state<Accent>("default");
     let checked = $state(true);
     let isDark = $state(false);
 
     $effect(() => watchDarkMode((dark) => (isDark = dark)));
 
     const snippet = $derived.by(() => {
-        if (accent === "iris") {
-            return `/* Iris is the default theme. Nothing to override. */`;
+        if (accent === "default") {
+            return `/* The default theme. Nothing to override. */`;
         }
         const tokens = tokensFor(accent, isDark);
         const lines = snippetTokens.map((name) => `  ${name}: ${tokens[name]};`);
@@ -105,7 +105,7 @@
         width: 0.75rem;
         height: 0.75rem;
         border-radius: 999px;
-        background: var(--color-action-primary);
+        background: var(--color-brand-solid);
         box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-headline) 15%, transparent);
     }
 </style>

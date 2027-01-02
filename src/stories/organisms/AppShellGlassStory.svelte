@@ -109,7 +109,7 @@
     >
         {#if brandBar}
             <!-- Directly under the bar, so the two read as one block. -->
-            <section class="on-brand bg-action-primary px-4 pt-2 pb-6">
+            <section class="on-brand bg-brand-solid px-4 pt-2 pb-6">
                 <p class="m-0 text-sm font-medium text-description">Tonight, 20:00</p>
                 <p class="m-0 mt-1 text-2xl font-bold text-headline">Music quiz</p>
                 <p class="m-0 mt-1 text-sm text-description">The Crown. Six teams signed up.</p>
@@ -118,7 +118,7 @@
         <div class="space-y-6 px-4 pt-2">
             {#if !brandBar}
                 <!-- Colour in the content layer, so the glass has something to show. -->
-                <section class="on-brand rounded-container bg-action-primary p-5">
+                <section class="on-brand rounded-container bg-brand-solid p-5">
                     <p class="m-0 text-sm font-medium text-description">Tonight, 20:00</p>
                     <p class="m-0 mt-1 text-2xl font-bold text-headline">Music quiz</p>
                     <p class="m-0 mt-1 text-sm text-description">The Crown. Six teams signed up.</p>

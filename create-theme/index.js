@@ -323,12 +323,52 @@ function checkPairs(tokens, darkTokens = {}, extraPairs = [], { gradients = true
     return { warnings, checked };
 }
 
+/* ---------- primary buttons ---------- */
+
+/**
+ * The library's own primary action is its ink (near-black in light, near-white
+ * in dark) and the brand marks what is chosen (`--color-brand-solid`). A theme
+ * made from a brand colour has brand buttons, so it says so: the primary action
+ * takes the brand steps, and the solid brand fill follows the primary action,
+ * so a pinned, mirrored or overridden primary is the same colour everywhere.
+ * `primary: 'neutral'` leaves both at the library's own.
+ */
+const BRAND_SOLID = {
+    '--color-brand-solid': 'var(--color-action-primary)',
+    '--color-brand-solid-hover': 'var(--color-action-primary-hover)',
+    '--color-brand-solid-active': 'var(--color-action-primary-active)',
+};
+const BRAND_PRIMARY = {
+    light: {
+        '--color-action-primary': 'var(--color-brand-600)',
+        '--color-action-primary-hover': 'var(--color-brand-700)',
+        '--color-action-primary-active': 'var(--color-brand-800)',
+        '--color-action-primary-text': 'var(--color-on-brand)',
+        ...BRAND_SOLID,
+    },
+    dark: {
+        '--color-action-primary': 'var(--zabi-brand-600)',
+        '--color-action-primary-hover': 'var(--zabi-brand-700)',
+        '--color-action-primary-active': 'var(--zabi-brand-800)',
+        '--color-action-primary-text': 'var(--color-on-brand)',
+        ...BRAND_SOLID,
+    },
+};
+
+function readPrimary(value) {
+    if (value === undefined || value === null) return 'brand';
+    if (value !== 'brand' && value !== 'neutral') {
+        throw new TypeError(`${TOOL}: primary must be "brand" or "neutral" (got ${typeof value === 'string' ? `"${value}"` : JSON.stringify(value)})`);
+    }
+    return value;
+}
+
 /* ---------- "on" colours ---------- */
 
 const ON_ROLES = {
     brand: {
         role: '--color-on-brand',
-        fills: ['--color-action-primary', '--color-action-primary-hover', '--color-action-primary-active'],
+        fills: ['--color-brand-solid', '--color-brand-solid-hover', '--color-brand-solid-active'],
     },
     accent: {
         role: '--color-on-accent',
@@ -1004,6 +1044,10 @@ export function createTheme(options) {
     const pin = readPin(options.pin);
     if (pin.accent && !inputs.accent) throw new TypeError(`${TOOL}: pin.accent needs an accent colour`);
     const pinning = pin.brand || pin.accent;
+    const primary = readPrimary(options.primary);
+    if (primary === 'neutral' && (pin.brand || darkPrimary === 'mirror')) {
+        throw new TypeError(`${TOOL}: primary "neutral" leaves the buttons at the library's own colour, so it cannot be combined with ${pin.brand ? 'pin' : 'darkPrimary "mirror"'}`);
+    }
 
     const warnings = [];
     const closest = {};
@@ -1054,6 +1098,15 @@ export function createTheme(options) {
             const ink = inkTokens(ramp, modes);
             tokens = { ...tokens, ...ink.light };
             darkTokens = ink.dark;
+        }
+    }
+
+    if (inputs.brand && primary === 'brand') {
+        tokens = { ...tokens, ...BRAND_PRIMARY.light };
+        // A role the app sets once for both modes is left alone in dark, or the
+        // brand step written there would undo it.
+        for (const [role, value] of Object.entries(BRAND_PRIMARY.dark)) {
+            if (!(role in modes.both)) darkTokens = { ...darkTokens, [role]: value };
         }
     }
 

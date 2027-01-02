@@ -44,7 +44,7 @@
         <Chip type="submit" loading progress={0.4} data-share="busy">Being sent</Chip>
         <Chip disabled progress={0.4}>Disabled</Chip>
     </div>
-    <div class="on-brand bg-action-primary p-4"><Chip progress={0.4} data-share="brand">Open now</Chip></div>
+    <div class="on-brand bg-brand-solid p-4"><Chip progress={0.4} data-share="brand">Open now</Chip></div>
     <div dir="rtl"><Chip progress={0.4} data-share="rtl">Open now</Chip></div>
     <div data-subgroup-row><ChipGroup label="Filters" layout="row"><ChipGroup label="Hours"><Chip wrapLabel>{LONG}</Chip></ChipGroup></ChipGroup></div>
     <div data-cut><Chip data-case-cut>{LONG}, {LONG}, {LONG}, {LONG}</Chip></div>

@@ -147,17 +147,17 @@
   --font-weight-bold: 700;
 
   /* Brand Color Scale — physical ramp + semantic aliases (same mirror pattern as pine / base) */
-  --zabi-brand-50: #f4f6ff;
-  --zabi-brand-100: #e9eeff;
-  --zabi-brand-200: #d3dcff;
-  --zabi-brand-300: #b5c6ff;
-  --zabi-brand-400: #92a9ff;
-  --zabi-brand-500: #6d87f1;
-  --zabi-brand-600: #4f68da;
-  --zabi-brand-700: #3c52ba;
-  --zabi-brand-800: #2b3e95;
-  --zabi-brand-900: #1c2c6d;
-  --zabi-brand-950: #111d49;
+  --zabi-brand-50: #f3f7ff;
+  --zabi-brand-100: #e8eeff;
+  --zabi-brand-200: #d0ddff;
+  --zabi-brand-300: #b2c7ff;
+  --zabi-brand-400: #8daaff;
+  --zabi-brand-500: #6486ff;
+  --zabi-brand-600: #4362ff;
+  --zabi-brand-700: #3141f7;
+  --zabi-brand-800: #242ec8;
+  --zabi-brand-900: #181f95;
+  --zabi-brand-950: #0e1564;
 
   --color-brand-50: var(--zabi-brand-50);
   --color-brand-100: var(--zabi-brand-100);
@@ -378,7 +378,7 @@
    * tab's pill in the BottomTabBar. */
   --color-bar: var(--color-surface-chrome);
   --color-bar-border: color-mix(in srgb, var(--color-headline) 10%, transparent);
-  --color-bar-brand: var(--color-action-primary);
+  --color-bar-brand: var(--color-brand-solid);
   --color-tabbar-active: var(--color-nav-menu-active);
   /* Inset — a recessed area ON a raised surface (a well, a code sample, a stat
    * strip inside a card). It is the ramp step between the page and the raised
@@ -450,11 +450,11 @@
    * own `--color-toggle-thumb` and `--color-toggle-thumb-checked` (declared
    * nowhere) come first; see `.bg-toggle-thumb`. */
   --color-toggle-knob: var(--color-base-500);
-  --color-toggle-knob-checked: var(--color-action-primary-text);
+  --color-toggle-knob-checked: var(--color-brand-solid-text);
 
   /* Progress — the bar of Progress. The fill is the primary action, so it
    * follows a pinned primary; the track is the field fill it always was. */
-  --color-progress-fill: var(--color-action-primary);
+  --color-progress-fill: var(--color-brand-solid);
   --color-progress-track: var(--color-input);
   /* The edge of the track. The default track is the field fill (white on the
    * white card), 1.00:1 on the card and 1.04:1 on the page, so its edge is the
@@ -712,15 +712,26 @@
   /* Primary Actions - Used by bg-action-primary utility class
    * 🎯 TO CHANGE bg-action-primary COLOR: edit --color-action-primary below.
    *
-   * Primary is brand-600 — the product actually looks like its brand. Hover
-   * and active go one and two steps DARKER in light mode; the .dark mirror
-   * flips that to lighter automatically, so "more pressed" always means "more
-   * contrast against the page" in both themes. Never point active at a step on
-   * the far side of the ramp: active used to be brand-400 against a brand-50
-   * label, which is 1.66:1 — the label vanished while the button was held. */
-  --color-action-primary: var(--color-brand-600);
-  --color-action-primary-hover: var(--color-brand-700);
-  --color-action-primary-active: var(--color-brand-800);
+   * What a person presses: the primary Button, IconButton and floating button.
+   * It is the ink of the theme, not the brand: near-black in light and, through
+   * the mirror, near-white in dark. The brand marks what is chosen or current
+   * (--color-brand-solid below), so an app without a brand of its own starts
+   * neutral. Hover and pressed go one and two steps towards the page; the label
+   * keeps 10:1 or more on all three. To have brand buttons, point these at
+   * --color-brand-solid (THEMING.md, "Buttons in the brand colour"); a theme
+   * from zabi-theme does that. */
+  --color-action-primary: var(--color-base-900);
+  --color-action-primary-hover: var(--color-base-800);
+  --color-action-primary-active: var(--color-base-700);
+  --color-action-primary-text: var(--color-base-50);
+  /* The brand as a solid fill: a ticked box, a selected date, the filled part of
+   * a slider, a chart's first series, a brand Badge, Card, Section or AppBar.
+   * brand-600, and one and two steps darker when hovered and pressed. Never
+   * point pressed at a step on the far side of the ramp: brand-400 under the
+   * label is 1.66:1. */
+  --color-brand-solid: var(--color-brand-600);
+  --color-brand-solid-hover: var(--color-brand-700);
+  --color-brand-solid-active: var(--color-brand-800);
   --color-action-primary-subtle: var(--color-brand-100);
   --color-action-primary-subtle-hover: var(--color-brand-200);
   /* Edge of a subtle brand badge when `bordered`; the tint's own darker step. */
@@ -731,7 +742,7 @@
    * step past hover is 1.42:1 against resting, and the icon (--color-link)
    * keeps 3.50:1 on it; a whole step would leave the icon at 3.01:1. */
   --color-action-primary-subtle-active: color-mix(in srgb, var(--color-brand-300) 50%, var(--color-brand-200));
-  /* "On brand" — the label on a primary fill.
+  /* "On brand" — the label on a solid brand fill.
    * White rather than brand-50: the ramp's lightest tint lands at exactly
    * 4.50:1 on brand-600 — passing, but with no margin. Pure white gives 4.86:1.
    * Dark has the same fill (step 600, physical) and the same label: white on
@@ -744,11 +755,11 @@
    *                          since the dark fill is the same step; set it to a dark
    *                          one for a pale dark primary
    * --color-on-brand is the role, remapped by .dark; components keep using
-   * --color-action-primary-text, which follows it. */
+   * --color-brand-solid-text, which follows it. */
   --zabi-on-brand: #ffffff;
   --zabi-on-brand-dark: var(--zabi-on-brand);
   --color-on-brand: var(--zabi-on-brand);
-  --color-action-primary-text: var(--color-on-brand);
+  --color-brand-solid-text: var(--color-on-brand);
 
   /* Secondary Actions - Used by bg-action-secondary utility class
    * A neutral alpha tint: reads as a real button on any surface level, and
@@ -1249,7 +1260,7 @@ body {
   --color-surface-chrome: var(--color-surface-base);
   --color-bar: var(--color-surface-chrome);
   --color-bar-border: color-mix(in srgb, var(--color-headline) 10%, transparent);
-  --color-bar-brand: var(--color-action-primary);
+  --color-bar-brand: var(--color-brand-solid);
   --color-tabbar-active: var(--color-nav-menu-active);
 
   /* Distinct from base, raised AND elevated — a neutral chip has no hue to
@@ -1328,7 +1339,7 @@ body {
   --color-input-solid-focus: var(--color-base-150);
   --color-input-solid-active: color-mix(in srgb, var(--zabi-base-50) 10%, var(--color-surface-inset));
   /* Restated here: the root value of a var() alias is resolved at :root. */
-  --color-progress-fill: var(--color-action-primary);
+  --color-progress-fill: var(--color-brand-solid);
   /* The field step is the page now, so the track takes its own: base-75
    * (#101013), a well just below the page: 1.06:1 on the page, 1.14:1 on the
    * card, 1.45:1 on the elevated surface. It was base-250 (#333338, 1.41:1 on
@@ -1361,7 +1372,7 @@ body {
   /* Toggle knob in dark: off, a light knob on the dark track (base-700, #d4d4d8:
    * 7.07:1 resting, 5.23:1 pressed); on, as in light (the same 4.86:1 and up). */
   --color-toggle-knob: var(--color-base-700);
-  --color-toggle-knob-checked: var(--color-action-primary-text);
+  --color-toggle-knob-checked: var(--color-brand-solid-text);
   /* Hover 10%: 1.10:1 above the resting well on the page, the card and the overlay, body 8.65:1
    * or more and placeholder 4.68:1 or more on it. Was base-200. */
   --color-input-hover: color-mix(in srgb, var(--zabi-base-50) 10%, transparent);
@@ -1462,24 +1473,29 @@ body {
      ACTION COLORS - Dark Mode Overrides
      ======================================== */
   
-  /* Primary Actions - the brand hue in dark too: the same physical steps as
+  /* Primary Actions - the ink again, through the mirror: the light end of the neutral ramp, with a
+   * near-black label. Restated, so an app's light-only override stays in light.
+   * 🎯 TO CHANGE bg-action-primary IN DARK MODE: override --color-action-primary under `dark`. */
+  --color-action-primary: var(--color-base-950);
+  --color-action-primary-hover: var(--color-base-850);
+  --color-action-primary-active: var(--color-base-750);
+  --color-action-primary-text: var(--color-base-50);
+  /* The solid brand fill keeps its hue in dark: the same physical steps as
    * light (600 / 700 / 800), not the mirrored ones, which would be the pale
    * 400 / 300 / 200. White on step 600 is 4.76 to 4.86:1 (every ramp is on one
-   * lightness curve); with the default brand the fill is 3.65:1 on the page,
-   * 3.39:1 on the card and 3.07:1 on the overlay (3:1 holds on all three, WCAG
-   * 1.4.11). Hover and pressed go darker, as in light.
-   * createTheme({ darkPrimary: 'mirror' }) writes the mirrored fills instead.
-   * 🎯 TO CHANGE bg-action-primary IN DARK MODE: override --color-action-primary under `dark`. */
-  --color-action-primary: var(--zabi-brand-600);
-  --color-action-primary-hover: var(--zabi-brand-700);
-  --color-action-primary-active: var(--zabi-brand-800);
+   * lightness curve), and the fill holds 3:1 on the page, the card and the
+   * overlay (WCAG 1.4.11). Hover and pressed go darker, as in light.
+   * createTheme({ darkPrimary: 'mirror' }) writes the mirrored fills instead. */
+  --color-brand-solid: var(--zabi-brand-600);
+  --color-brand-solid-hover: var(--zabi-brand-700);
+  --color-brand-solid-active: var(--zabi-brand-800);
   /* "On brand" in dark: --zabi-on-brand-dark, which follows the light label (white). If an app
    * moves the dark primary to a pale step, it sets the knob to a dark one.
-   * --color-action-primary-text is restated, as it always was here, so that an
+   * --color-brand-solid-text is restated, as it always was here, so that an
    * app's light-only override of it does not carry a different label onto the
    * dark fill. */
   --color-on-brand: var(--zabi-on-brand-dark);
-  --color-action-primary-text: var(--color-on-brand);
+  --color-brand-solid-text: var(--color-on-brand);
   /* Pinned like the other tints: light moved these a step darker. */
   --color-action-primary-subtle: var(--color-brand-100);
   --color-action-primary-subtle-hover: var(--color-brand-200);
@@ -2879,7 +2895,7 @@ body {
     --color-focus-ring: var(--color-on-brand);
     --color-focus-ring-muted: var(--color-on-brand);
     --color-nav-menu-focus: var(--color-on-brand);
-    --color-focus-ring-offset: var(--color-action-primary);
+    --color-focus-ring-offset: var(--color-brand-solid);
     --color-focus-ring-danger: var(--color-on-brand);
     --color-headline: var(--color-on-brand);
     --color-body: var(--color-on-brand);
@@ -2965,6 +2981,11 @@ body {
     --zabi-inv-primary-hover: var(--color-action-primary-hover);
     --zabi-inv-primary-active: var(--color-action-primary-active);
     --zabi-inv-primary-text: var(--color-action-primary-text);
+    --zabi-inv-primary-veil: var(--gradient-control);
+    --zabi-inv-brand: var(--color-brand-solid);
+    --zabi-inv-brand-hover: var(--color-brand-solid-hover);
+    --zabi-inv-brand-active: var(--color-brand-solid-active);
+    --zabi-inv-brand-text: var(--color-brand-solid-text);
     --zabi-inv-accent: var(--color-accent);
     --zabi-inv-accent-hover: var(--color-accent-hover);
     --zabi-inv-accent-active: var(--color-accent-active);
@@ -2986,9 +3007,18 @@ body {
   }
   :where(.on-brand) {
     --zabi-inv-primary: var(--color-on-brand);
-    --zabi-inv-primary-hover: color-mix(in srgb, var(--color-on-brand) 88%, var(--color-action-primary));
-    --zabi-inv-primary-active: color-mix(in srgb, var(--color-on-brand) 76%, var(--color-action-primary));
-    --zabi-inv-primary-text: var(--color-action-primary);
+    --zabi-inv-primary-hover: color-mix(in srgb, var(--color-on-brand) 88%, var(--color-brand-solid));
+    --zabi-inv-primary-active: color-mix(in srgb, var(--color-on-brand) 76%, var(--color-brand-solid));
+    /* One step past the fill's own colour: on the hovered and pressed mixes the fill's colour itself
+     * is about 4:1, this step is 4.5:1 or more on all three. */
+    --zabi-inv-primary-text: var(--color-brand-solid-hover);
+    /* No veil on an inverted fill: it is made for a label in the block's label colour, and its dark
+     * end took a brand label on white to about 4:1. */
+    --zabi-inv-primary-veil: none;
+    --zabi-inv-brand: var(--zabi-inv-primary);
+    --zabi-inv-brand-hover: var(--zabi-inv-primary-hover);
+    --zabi-inv-brand-active: var(--zabi-inv-primary-active);
+    --zabi-inv-brand-text: var(--zabi-inv-primary-text);
     --zabi-inv-star: var(--color-on-brand);
   }
   :where(.on-accent) {
@@ -3013,6 +3043,11 @@ body {
     --zabi-inv-primary-hover: color-mix(in srgb, var(--zabi-on-fill, currentColor) 88%, var(--zabi-fill, var(--color-card)));
     --zabi-inv-primary-active: color-mix(in srgb, var(--zabi-on-fill, currentColor) 76%, var(--zabi-fill, var(--color-card)));
     --zabi-inv-primary-text: var(--zabi-fill, var(--color-card));
+    --zabi-inv-primary-veil: none;
+    --zabi-inv-brand: var(--zabi-inv-primary);
+    --zabi-inv-brand-hover: var(--zabi-inv-primary-hover);
+    --zabi-inv-brand-active: var(--zabi-inv-primary-active);
+    --zabi-inv-brand-text: var(--zabi-inv-primary-text);
     --zabi-inv-star: var(--zabi-on-fill, currentColor);
   }
   /* Not a block itself: a brand block inside an accent block is a block again, and would take
@@ -3022,6 +3057,13 @@ body {
     --color-action-primary-hover: var(--zabi-inv-primary-hover);
     --color-action-primary-active: var(--zabi-inv-primary-active);
     --color-action-primary-text: var(--zabi-inv-primary-text);
+    --gradient-control: var(--zabi-inv-primary-veil);
+  }
+  :where(.bg-brand-solid:not(.on-brand, .on-accent, .on-fill)):where(.on-brand *, .on-accent *, .on-fill *) {
+    --color-brand-solid: var(--zabi-inv-brand);
+    --color-brand-solid-hover: var(--zabi-inv-brand-hover);
+    --color-brand-solid-active: var(--zabi-inv-brand-active);
+    --color-brand-solid-text: var(--zabi-inv-brand-text);
   }
   :where(.bg-action-secondary, .bg-action-secondary-active):where(.on-brand *, .on-accent *, .on-fill *) {
     --color-action-secondary: var(--zabi-inv-secondary);
@@ -3069,6 +3111,11 @@ body {
     --zabi-inv-primary-hover: var(--color-action-primary-hover);
     --zabi-inv-primary-active: var(--color-action-primary-active);
     --zabi-inv-primary-text: var(--color-action-primary-text);
+    --zabi-inv-primary-veil: var(--gradient-control);
+    --zabi-inv-brand: var(--color-brand-solid);
+    --zabi-inv-brand-hover: var(--color-brand-solid-hover);
+    --zabi-inv-brand-active: var(--color-brand-solid-active);
+    --zabi-inv-brand-text: var(--color-brand-solid-text);
     --zabi-inv-accent: var(--color-accent);
     --zabi-inv-accent-hover: var(--color-accent-hover);
     --zabi-inv-accent-active: var(--color-accent-active);
@@ -3305,7 +3352,7 @@ label:has([data-zabi-focus-visible]:focus) {
    a `bg-*` on the row wins. */
 @layer components {
   tr:has(> .table-select-cell :checked) {
-    background-color: color-mix(in srgb, var(--color-action-primary) 8%, transparent);
+    background-color: color-mix(in srgb, var(--color-brand-solid) 8%, transparent);
   }
 }
 
@@ -3430,6 +3477,27 @@ label:has([data-zabi-focus-visible]:focus) {
 .bg-action-primary:disabled {
   background-color: var(--color-action-disabled);
   color: var(--color-action-disabled-text);
+}
+
+/* The brand as a solid fill. `bg-action-primary` beside `on-brand` or
+   `text-on-brand` is how a brand block was written before 10.0, when the
+   primary action was the brand: it still gives the brand fill, which is the
+   one that label is made for. */
+.bg-brand-solid,
+.bg-action-primary:is(.on-brand, .text-on-brand) {
+  background-color: var(--color-brand-solid);
+}
+
+@media (hover: hover) {
+.bg-brand-solid:hover,
+.bg-action-primary:is(.on-brand, .text-on-brand):hover {
+  background-color: var(--color-brand-solid-hover);
+}
+}
+
+.bg-brand-solid:active,
+.bg-action-primary:is(.on-brand, .text-on-brand):active {
+  background-color: var(--color-brand-solid-active);
 }
 
 .bg-action-primary-subtle {

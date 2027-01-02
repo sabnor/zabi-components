@@ -89,10 +89,10 @@ async function open(page: Page, path: string, brand: Brand, mode: Mode): Promise
     // Three things have to be over before a colour is read, and each says so:
     // the page has hydrated; the switcher in the top bar has put the brand on
     // the root element, which it does after hydrating and reports in
-    // `data-brand` (the default brand is "iris"); and the colours have
+    // `data-brand` (the default brand is "default"); and the colours have
     // arrived, see `settled`.
     await waitForHydration(page);
-    await expect(page.locator("html")).toHaveAttribute("data-brand", brand === "amber" ? "amber" : "iris");
+    await expect(page.locator("html")).toHaveAttribute("data-brand", brand === "amber" ? "amber" : "default");
     expect(
         await page.evaluate(() => document.documentElement.style.getPropertyValue("--zabi-brand-600") !== ""),
         "The ramps are on the root element for a generated brand, and only then",

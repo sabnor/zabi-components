@@ -18,7 +18,7 @@ const HELP = `zabi-theme: generate brand tokens for zabi-components
 
 Usage
   zabi-theme --brand <hex> [--pin | --pin-nearest-aa] [--pin-dark auto|force|ramp|fill] [--accent <hex>] [--pin-accent] [--neutral <hex>]
-             [--neutral-chroma <n>] [--dark-primary brand|mirror]
+             [--neutral-chroma <n>] [--primary brand|neutral] [--dark-primary brand|mirror]
              [--out <file>] [--strict] [--set <token>=<value> ...]
              [--set-light <token>=<value> ...] [--set-dark <token>=<value> ...]
 
@@ -43,6 +43,10 @@ Options
                     tinted neutral. Needs --neutral. With it, the ink roles (secondary
                     button, hover and pressed tints, overlay edge, shadow colour)
                     follow the neutral ramp instead of staying grey.
+  --primary <brand|neutral>
+                    Primary buttons. brand (default): the brand colour. neutral: the
+                    library's near-black and near-white, with the brand on what is
+                    chosen, links and focus. Not with --pin or --dark-primary mirror.
   --dark-primary <brand|mirror>
                     Dark primary and danger fills. brand (default): the same steps as
                     light, with a white label. mirror: the 8.1 pale mirrored steps.
@@ -76,7 +80,7 @@ Import the file after the theme:
   @import "./brand.generated.css";
 `;
 
-const VALUE_OPTIONS = ['brand', 'accent', 'neutral', 'neutral-chroma', 'dark-primary', 'pin-dark', 'out'];
+const VALUE_OPTIONS = ['brand', 'accent', 'neutral', 'neutral-chroma', 'dark-primary', 'primary', 'pin-dark', 'out'];
 const FLAG_OPTIONS = ['strict', 'help', 'pin', 'pin-accent', 'pin-nearest-aa'];
 
 function usageError(message) {
@@ -138,6 +142,7 @@ try {
         neutral: options.neutral,
         // Left out when not asked for, so the options are what they always were.
         ...(options['neutral-chroma'] !== undefined ? { neutralChroma: parseChroma(options['neutral-chroma']) } : {}),
+        ...(options.primary !== undefined ? { primary: options.primary } : {}),
         ...(options['dark-primary'] !== undefined ? { darkPrimary: options['dark-primary'] } : {}),
         // `--set` alone is the flat map, as it always was; a mode flag makes it { light, dark, both }.
         overrides: options.modes && (options.modes.light || options.modes.dark) ? options.modes : options.modes?.both,

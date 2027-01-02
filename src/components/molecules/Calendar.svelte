@@ -468,7 +468,7 @@
             background-color: var(--color-surface-hover);
         }
         .day[data-selected]:not([aria-disabled="true"]):hover .face {
-            background-color: var(--color-action-primary-hover);
+            background-color: var(--color-brand-solid-hover);
         }
     }
 
@@ -478,15 +478,15 @@
 
     .day[data-selected] .face,
     .day[data-selected]:active .face {
-        background-color: var(--color-action-primary);
-        color: var(--color-action-primary-text);
+        background-color: var(--color-brand-solid);
+        color: var(--color-brand-solid-text);
         font-weight: 600;
     }
 
     /* Today: a ring and a heavier number, so it does not rest on colour. On
        the selected day the ring moves inside the fill and takes its text colour. */
     .day[data-today] .face {
-        outline: 2px solid var(--color-action-primary);
+        outline: 2px solid var(--color-brand-solid);
         outline-offset: -2px;
         font-weight: 700;
     }
@@ -524,7 +524,7 @@
         width: 4px;
         height: 4px;
         border-radius: var(--radius-pill);
-        background-color: var(--color-action-primary);
+        background-color: var(--color-brand-solid);
     }
     .dot[data-tone="success"] {
         background-color: var(--color-success);

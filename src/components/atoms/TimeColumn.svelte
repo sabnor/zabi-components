@@ -137,7 +137,7 @@
                 // Two class lists, never both: the hand-written colour classes
                 // sit outside the cascade layers, so a variant cannot beat them.
                 option.value === selected
-                    ? "bg-action-primary text-action-primary font-semibold"
+                    ? "bg-brand-solid text-brand-solid-text font-semibold"
                     : "text-body hover:bg-input-hover",
                 "aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent",
             )}

@@ -568,15 +568,15 @@ function main() {
         }
     }
 
-    // Components paint the label with --color-action-primary-text; apps set it
+    // Components paint the label with --color-brand-solid-text; apps set it
     // through --color-on-brand (--zabi-on-brand / --zabi-on-brand-dark). If the
     // two ever come apart, the documented knob stops reaching the button.
     for (const themeName of ['light', 'dark']) {
-        const label = resolve(themes[themeName], '--color-action-primary-text');
+        const label = resolve(themes[themeName], '--color-brand-solid-text');
         const onBrand = resolve(themes[themeName], '--color-on-brand');
         if (!label || label !== onBrand) {
             failures.push(
-                `${themeName} · --color-action-primary-text (${label}) must follow --color-on-brand (${onBrand})`,
+                `${themeName} · --color-brand-solid-text (${label}) must follow --color-on-brand (${onBrand})`,
             );
         }
     }

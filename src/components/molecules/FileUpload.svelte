@@ -342,7 +342,7 @@
             "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus-ring",
             disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-surface-hover",
             error ? "border-error" : "border-input-border",
-            dragDepth > 0 && "border-solid border-action-primary bg-surface-hover",
+            dragDepth > 0 && "border-solid border-brand-solid bg-surface-hover",
         )}
         data-dragging={dragDepth > 0 ? "true" : undefined}
         ondragenter={handleDragEnter}

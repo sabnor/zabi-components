@@ -146,7 +146,7 @@
         // `--zabi-toggle-checked-border-width` (no edge by default). It wears the control veil, as a primary Button does, but
         // not when disabled (a flat, dimmed switch).
         const colorClass = checked
-            ? `${isDisabled ? "" : "bg-control-gradient "}toggle-track-checked ring-toggle-track-checked bg-(color:--color-toggle-track-checked,var(--color-action-primary)) hover:bg-(color:--color-toggle-track-checked-hover,var(--color-toggle-track-checked,var(--color-action-primary-hover))) active:bg-(color:--color-toggle-track-checked-active,var(--color-toggle-track-checked-hover,var(--color-toggle-track-checked,var(--color-action-primary-active))))`
+            ? `${isDisabled ? "" : "bg-control-gradient "}toggle-track-checked ring-toggle-track-checked bg-(color:--color-toggle-track-checked,var(--color-brand-solid)) hover:bg-(color:--color-toggle-track-checked-hover,var(--color-toggle-track-checked,var(--color-brand-solid-hover))) active:bg-(color:--color-toggle-track-checked-active,var(--color-toggle-track-checked-hover,var(--color-toggle-track-checked,var(--color-brand-solid-active))))`
             : isDisabled
               ? "bg-(--color-toggle-track) ring-toggle-track"
               : "bg-toggle-track ring-toggle-track";
@@ -204,7 +204,7 @@
                      `--color-toggle-spinner` to a colour that reads on it. -->
                 <span
                     class="inline-block size-3 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-pulse {checked
-                        ? 'text-[color:var(--color-toggle-spinner,var(--color-toggle-track-checked,var(--color-action-primary)))]'
+                        ? 'text-[color:var(--color-toggle-spinner,var(--color-toggle-track-checked,var(--color-brand-solid)))]'
                         : 'text-[color:var(--color-toggle-spinner,var(--color-toggle-track))]'}"
                     aria-hidden="true"
                 ></span>

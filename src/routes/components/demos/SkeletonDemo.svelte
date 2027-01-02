@@ -51,7 +51,7 @@
         <Skeleton lines={3} />
     </div>
 {:else if exampleIndex === 8}
-    <div class="on-brand w-full rounded-container bg-action-primary p-4">
+    <div class="on-brand w-full rounded-container bg-brand-solid p-4">
         <Skeleton variant="block" tone="on-color" />
     </div>
 {:else}

@@ -138,7 +138,7 @@
             // pressed, and a badge is not a link.
             case "brand":
                 return solid
-                    ? "bg-action-primary text-action-primary border-transparent"
+                    ? "bg-brand-solid text-brand-solid-text border-transparent"
                     : `bg-[color:var(--zabi-badge-fill,var(--color-action-primary-subtle))] text-[color:var(--zabi-badge-text,var(--color-link))] ${edge("border-[color:var(--zabi-badge-border,var(--color-action-primary-border))]")}`;
             case "neutral":
             case "default":

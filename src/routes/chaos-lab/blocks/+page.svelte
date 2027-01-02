@@ -17,8 +17,8 @@
      * and in a block inside that card.
      */
     const BLOCKS = [
-        { id: "brand", fill: "bg-action-primary on-brand", inner: "bg-accent on-accent" },
-        { id: "accent", fill: "bg-accent on-accent", inner: "bg-action-primary on-brand" },
+        { id: "brand", fill: "bg-brand-solid on-brand", inner: "bg-accent on-accent" },
+        { id: "accent", fill: "bg-accent on-accent", inner: "bg-brand-solid on-brand" },
     ];
     const QUIET: ButtonVariant[] = ["outline", "ghost", "link", "secondary"];
     const OPTIONS = [

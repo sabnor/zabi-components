@@ -23,7 +23,7 @@
      *
      * Not persisted: the choice lives in `brand-state.svelte.ts`, so it
      * survives client-side navigation and is shared with the mobile-menu copy
-     * of this component and the theming page. A reload returns to Iris, which
+     * of this component and the theming page. A reload returns to the default, which
      * is what a first-time visitor sees, unless the address says otherwise:
      * `?brand=amber` opens any page in that brand.
      */
@@ -96,7 +96,7 @@
         <div class="grid grid-cols-2 gap-2">
             {#each ACCENTS as item (item.id)}
                 <label
-                    class="relative flex min-h-11 cursor-pointer items-center gap-3 rounded-control border border-border px-3 py-2 text-sm text-body transition-colors has-[:checked]:border-action-primary has-[:checked]:bg-surface-hover has-[:checked]:font-semibold has-[:checked]:text-headline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus-ring hover:bg-surface-hover"
+                    class="relative flex min-h-11 cursor-pointer items-center gap-3 rounded-control border border-border px-3 py-2 text-sm text-body transition-colors has-[:checked]:border-brand-solid has-[:checked]:bg-surface-hover has-[:checked]:font-semibold has-[:checked]:text-headline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus-ring hover:bg-surface-hover"
                 >
                     <input
                         type="radio"
@@ -113,7 +113,7 @@
                     ></span>
                     <span class="min-w-0 flex-1 truncate">{item.label}</span>
                     {#if item.id === accent}
-                        <Check size={16} aria-hidden="true" class="shrink-0 text-action-primary" />
+                        <Check size={16} aria-hidden="true" class="shrink-0 text-link" />
                     {/if}
                 </label>
             {/each}
@@ -162,7 +162,7 @@
                 ></span>
                 <span class="flex-1">{item.label}</span>
                 {#if item.id === accent}
-                    <Check size={16} aria-hidden="true" class="text-action-primary" />
+                    <Check size={16} aria-hidden="true" class="text-link" />
                 {/if}
             </button>
         {/each}

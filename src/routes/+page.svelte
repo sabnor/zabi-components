@@ -438,7 +438,7 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
         inset: -18% -12%;
         background: radial-gradient(
             closest-side,
-            color-mix(in srgb, var(--color-action-primary) 22%, transparent),
+            color-mix(in srgb, var(--color-brand-solid) 22%, transparent),
             transparent
         );
     }
@@ -481,7 +481,7 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
         position: absolute;
         inset: -3rem 0 -3rem 45%;
         background-image: radial-gradient(
-            color-mix(in srgb, var(--color-action-primary-text) 28%, transparent) 1.5px,
+            color-mix(in srgb, var(--color-brand-solid-text) 28%, transparent) 1.5px,
             transparent 1.5px
         );
         background-size: 1.5rem 1.5rem;

@@ -556,8 +556,8 @@ one changes nothing, and the value goes with a form. -->
     }
 
     :where(.segmented[data-tone="primary"]) input:checked + .segment-face {
-        background: var(--color-action-primary);
-        color: var(--color-action-primary-text);
+        background: var(--color-brand-solid);
+        color: var(--color-brand-solid-text);
         box-shadow: none;
     }
 
@@ -582,7 +582,7 @@ one changes nothing, and the value goes with a form. -->
     }
 
     .segmented[data-tone="primary"] .segment-indicator {
-        background: var(--color-action-primary);
+        background: var(--color-brand-solid);
         box-shadow: none;
     }
 

@@ -61,14 +61,14 @@ strings (G13), the
 `checkboxGroup` strings (G16), the `commandPalette` and `copyButton`
 strings, and `sortableList.refused`. Every renamed prop has a replacement that already works in
 9.2.0, so an app can move to the new names on 9.2.0 first and upgrade afterwards.
-Seven changes were not deprecated in 9.x first: SlideUp reports its own close through `onclose` in place of
+Eight changes were not deprecated in 9.x first: the default theme is neutral, SlideUp reports its own close through `onclose` in place of
 `onclick`, Modal and SlideUp are rendered in `document.body` by default, the seven sign-out and theme props of the
 sidebar are removed, Textarea `size` changes the field, SortableList reads what `onreorder`
 returns, `--color-action-secondary-text` has no default value, and a press on a control inside a Card with `onclick`
-does not run the card. The first two have no 9.2.0 step: 9.2.0 has no
+does not run the card. The first three have no 9.2.0 step: the theme changes with the version, and 9.2.0 has no
 `onclose` and no `portal` on SlideUp, so they are done after the upgrade. The others can be done on 9.2.0, by
 removing the props, by checking what the handler returns, by giving your own use of the token a fallback and by making a button without
-a handler plain text. All seven are under Breaking, and the two about overlays are made now so that every overlay has
+a handler plain text. All eight are under Breaking, and the two about overlays are made now so that every overlay has
 one contract for the whole of 10.x.
 `svelte-check` reports each old name still passed to a component in typed code. From untyped code, a dev build
 warns once for each component and name, with the name to use:
@@ -81,6 +81,18 @@ callback.
 `npx -p zabi-components@10 zabi-codemod v10 src` makes the renames (see Added).
 
 ### Breaking
+
+#### The default theme is neutral: primary buttons are near-black and near-white
+
+`--color-action-primary` is the neutral ink now, and the brand marks what is chosen or current through a new role,
+`--color-brand-solid` (`-hover`, `-active`, `-text`; `bg-brand-solid`): Checkbox, Radio, Toggle, Slider, Progress, Calendar, Stepper,
+charts, Rating, and the `brand` tone of Badge, Card, Section and AppBar. The default brand ramp is ultramarine
+(`#4362ff` at step 600) in place of periwinkle (`#4f68da`).
+
+A theme from `zabi-theme` or `createTheme` has brand buttons, as before: **run it again after the upgrade**. Every
+guarded colour pair of a regenerated theme resolves to the colours it had. An app that sets `--zabi-brand-*` by hand
+adds one rule to keep brand buttons. [MIGRATING-10.md](./docs/MIGRATING-10.md#the-default-theme-is-neutral-check-your-primary-buttons) has both, and what to do if you set
+`--color-action-primary` yourself.
 
 #### `isOpen` is removed: use `open`
 
@@ -438,6 +450,8 @@ component looks, so they are made in 10.0.
 
 ### Fixed
 
+- **A primary Button on a brand block** kept a label under 4.5:1 where its shading was darkest, and when hovered and
+  pressed. The inverted button is flat and its text one step darker: 4.68:1 or more in every state of the default theme.
 - **ChipGroup `layout="row"`** on a touch screen: a chip takes a touch over 44px of height. The row cut it to 40px for an
   `md` chip and 36px for an `sm` one. Leave 16px between two such rows, so that one does not cover the edge of the other.
 - **TopNavbar** on a touch screen: a brand link with a short name is at least 44px wide.
@@ -629,6 +643,9 @@ component looks, so they are made in 10.0.
 
 ### Added
 
+- **TopNavbar `logo`**: a snippet drawn in place of the name. `brand` stays the accessible name.
+- **`createTheme({ primary })` and `zabi-theme --primary brand|neutral`**: `neutral` keeps the library's near-black and
+  near-white buttons under your brand.
 - **`ZabiPlatformProvider`** hands the library an app's own functions, each optional: `haptic({ moment })` for a
   vibration, `copy({ text })` for CopyButton and CodeBlock, and `openLink({ url })` for a press of any link to another
   site. A handler that calls `preventDefault()` keeps the link; `stopPropagation()` or `return false` alone does not. A link in text

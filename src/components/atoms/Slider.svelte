@@ -211,7 +211,7 @@
     .slider {
         --zabi-slider-thumb: 1.25rem;
         --zabi-slider-track: 0.375rem;
-        --zabi-slider-fill: var(--color-action-primary);
+        --zabi-slider-fill: var(--color-brand-solid);
         --zabi-slider-rest: var(--color-control-track);
         --zabi-slider-halo: 0 0 0 0 transparent;
         /* The fill ends under the centre of the thumb, which travels less
@@ -242,14 +242,14 @@
     /* Only where a pointer can hover: after a tap, `:hover` stays on the slider until the next tap elsewhere. */
     @media (hover: hover) {
         .slider:hover {
-            --zabi-slider-fill: var(--color-action-primary-hover);
+            --zabi-slider-fill: var(--color-brand-solid-hover);
             --zabi-slider-rest: var(--color-control-track-hover);
             --zabi-slider-halo: 0 0 0 4px var(--color-surface-hover);
         }
     }
 
     .slider:active {
-        --zabi-slider-fill: var(--color-action-primary-active);
+        --zabi-slider-fill: var(--color-brand-solid-active);
         --zabi-slider-rest: var(--color-control-track-active);
         --zabi-slider-halo: 0 0 0 6px var(--color-surface-active);
     }

@@ -234,7 +234,7 @@
     /* The active mark keeps its outline (it is what carries 3:1); the fill
        becomes a tint of the glass. */
     .glass :global([data-app-shell-footer] a[aria-current="page"] > span:first-child) {
-        background: color-mix(in srgb, var(--color-action-primary) 16%, transparent);
+        background: color-mix(in srgb, var(--color-brand-solid) 16%, transparent);
     }
     /* The bar no longer takes room, so the content clears it itself. */
     .glass :global([data-app-shell-content]) {
@@ -260,13 +260,13 @@
     .glass :global(.glass-fab) {
         background-image: linear-gradient(
             to bottom,
-            color-mix(in srgb, white 22%, var(--color-action-primary)),
-            var(--color-action-primary)
+            color-mix(in srgb, white 22%, var(--color-brand-solid)),
+            var(--color-brand-solid)
         );
         box-shadow:
             inset 0 1px 0 rgb(255 255 255 / 0.4),
             0 2px 4px rgb(0 0 0 / 0.12),
-            0 12px 24px color-mix(in srgb, var(--color-action-primary) 40%, transparent);
+            0 12px 24px color-mix(in srgb, var(--color-brand-solid) 40%, transparent);
     }
 
     /* ---- Fallbacks: the 8.1.0 opaque surfaces ------------------------- */

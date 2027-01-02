@@ -283,10 +283,13 @@ for (const [sourceName, load] of Object.entries(TOKEN_SOURCES)) {
     const { light, dark } = load();
     const expected = {
       light: {
-        '--color-action-primary': '#4f68da',
-        '--color-action-primary-text': '#ffffff',
+        // The primary button is the ink, the brand marks a choice (10.0).
+        '--color-action-primary': '#18181b',
+        '--color-action-primary-text': '#fafafa',
+        '--color-brand-solid': '#4362ff',
+        '--color-brand-solid-text': '#ffffff',
         '--color-on-brand': '#ffffff',
-        '--color-focus-ring': '#4f68da',
+        '--color-focus-ring': '#4362ff',
         // Light did not move when the two roles below were added: the muted
         // ring and an empty star are still the grey they always were.
         '--color-border-strong': '#71717a',
@@ -294,7 +297,7 @@ for (const [sourceName, load] of Object.entries(TOKEN_SOURCES)) {
         '--color-focus-ring-muted': '#71717a',
         // The pressed Select trigger: 12% of the ink into the white field.
         '--color-input-active': '#e3e3e4',
-        '--color-link': '#3c52ba',
+        '--color-link': '#3141f7',
         '--color-surface-base': '#fafafa',
         '--color-surface-raised': '#ffffff',
         '--color-headline': '#18181b',
@@ -303,13 +306,15 @@ for (const [sourceName, load] of Object.entries(TOKEN_SOURCES)) {
         '--color-energetic': '#5d7900',
       },
       dark: {
-        // The primary keeps its hue in dark (Z-043): the light steps, a white label.
+        '--color-action-primary': '#fafafa',
+        '--color-action-primary-text': '#09090b',
+        // The solid brand keeps its hue in dark (Z-043): the light steps, a white label.
         // The ring, link and tints stay on the mirrored (light) steps.
-        '--color-action-primary': '#4f68da',
-        '--color-action-primary-text': '#ffffff',
+        '--color-brand-solid': '#4362ff',
+        '--color-brand-solid-text': '#ffffff',
         '--color-on-brand': '#ffffff',
-        '--color-focus-ring': '#92a9ff',
-        '--color-nav-menu-focus': '#92a9ff',
+        '--color-focus-ring': '#8daaff',
+        '--color-nav-menu-focus': '#8daaff',
         // The decorative edge stays on the mirror's fixed point; the two roles
         // that need 3:1 on the dark elevated and overlay surfaces are pinned
         // one step lighter.
@@ -317,7 +322,7 @@ for (const [sourceName, load] of Object.entries(TOKEN_SOURCES)) {
         '--color-control-border': '#a1a1aa',
         '--color-focus-ring-muted': '#a1a1aa',
         // The dark field fills are translucent steps of the ramp (below), so they have no flat colour here.
-        '--color-link': '#b5c6ff',
+        '--color-link': '#b2c7ff',
         // The dark surfaces are plain steps of the neutral ramp (D133/D134): page 900,
         // card 850, elevated and overlay 800 (two tone steps), overlay hover 750, inset 900.
         '--color-surface-base': '#18181b',
@@ -357,9 +362,9 @@ for (const [sourceName, load] of Object.entries(TOKEN_SOURCES)) {
 
     const expected = {
       light: {
-        '--color-action-primary': amber[600],
-        '--color-action-primary-hover': amber[700],
-        '--color-action-primary-active': amber[800],
+        '--color-brand-solid': amber[600],
+        '--color-brand-solid-hover': amber[700],
+        '--color-brand-solid-active': amber[800],
         '--color-action-primary-subtle': amber[100],
         '--color-primary': amber[600],
         '--color-focus-ring': amber[600],
@@ -371,9 +376,9 @@ for (const [sourceName, load] of Object.entries(TOKEN_SOURCES)) {
       dark: {
         // The dark fill is the same physical steps as light, so an override of
         // the ramp restyles it; the roles that are text or rings stay mirrored.
-        '--color-action-primary': amber[600],
-        '--color-action-primary-hover': amber[700],
-        '--color-action-primary-active': amber[800],
+        '--color-brand-solid': amber[600],
+        '--color-brand-solid-hover': amber[700],
+        '--color-brand-solid-active': amber[800],
         '--color-action-primary-subtle': amber[900],
         '--color-primary': amber[400],
         '--color-focus-ring': amber[400],
@@ -382,7 +387,7 @@ for (const [sourceName, load] of Object.entries(TOKEN_SOURCES)) {
         '--color-link-hover': amber[200],
         '--color-nav-menu-active': amber[900],
         // The dark label follows the light one (white): same fill, same label.
-        '--color-action-primary-text': '#ffffff',
+        '--color-brand-solid-text': '#ffffff',
       },
     };
     for (const [token, hex] of Object.entries(expected.light)) assert.equal(resolveTokenColor(light, token), hex, `light ${token}`);
@@ -404,26 +409,26 @@ for (const [sourceName, load] of Object.entries(TOKEN_SOURCES)) {
     const maps = load();
     // Amber-600 cannot carry white (3.19:1), which is the case the token exists for.
     const lightOnly = themed(maps, { ...overrideOf('brand', amber), '--zabi-on-brand': amber[950] });
-    assert.equal(resolveTokenColor(lightOnly.light, '--color-action-primary-text'), amber[950]);
-    assert.equal(resolveTokenColor(lightOnly.dark, '--color-action-primary-text'), amber[950]);
+    assert.equal(resolveTokenColor(lightOnly.light, '--color-brand-solid-text'), amber[950]);
+    assert.equal(resolveTokenColor(lightOnly.dark, '--color-brand-solid-text'), amber[950]);
 
     const both = themed(maps, { '--zabi-on-brand': '#000000', '--zabi-on-brand-dark': '#ffffff' });
-    assert.equal(resolveTokenColor(both.light, '--color-action-primary-text'), '#000000');
-    assert.equal(resolveTokenColor(both.dark, '--color-action-primary-text'), '#ffffff');
+    assert.equal(resolveTokenColor(both.light, '--color-brand-solid-text'), '#000000');
+    assert.equal(resolveTokenColor(both.dark, '--color-brand-solid-text'), '#ffffff');
     assert.equal(resolveTokenColor(both.light, '--color-on-brand'), '#000000');
     assert.equal(resolveTokenColor(both.dark, '--color-on-brand'), '#ffffff');
 
     // The dark knob alone must leave light as it was.
     const darkKnob = themed(maps, { '--zabi-on-brand-dark': '#ffffff' });
-    assert.equal(resolveTokenColor(darkKnob.light, '--color-action-primary-text'), '#ffffff');
-    assert.equal(resolveTokenColor(darkKnob.dark, '--color-action-primary-text'), '#ffffff');
+    assert.equal(resolveTokenColor(darkKnob.light, '--color-brand-solid-text'), '#ffffff');
+    assert.equal(resolveTokenColor(darkKnob.dark, '--color-brand-solid-text'), '#ffffff');
     const lightKnob = themed(maps, { '--zabi-on-brand': '#000000' });
     // The dark fill is the light fill, so the light label carries to dark
     // unless the dark knob is set (an amber brand sets one knob, not two).
-    assert.equal(resolveTokenColor(lightKnob.dark, '--color-action-primary-text'), '#000000');
+    assert.equal(resolveTokenColor(lightKnob.dark, '--color-brand-solid-text'), '#000000');
     const darkOnly = themed(maps, { '--zabi-on-brand-dark': '#111d49' });
-    assert.equal(resolveTokenColor(darkOnly.light, '--color-action-primary-text'), '#ffffff');
-    assert.equal(resolveTokenColor(darkOnly.dark, '--color-action-primary-text'), '#111d49');
+    assert.equal(resolveTokenColor(darkOnly.light, '--color-brand-solid-text'), '#ffffff');
+    assert.equal(resolveTokenColor(darkOnly.dark, '--color-brand-solid-text'), '#111d49');
   });
 
   test(`${sourceName}: one :root override of --zabi-accent-* restyles light and dark`, () => {

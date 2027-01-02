@@ -486,9 +486,9 @@
         margin-block: calc((var(--zabi-stepper-row) - var(--zabi-stepper-marker-block)) / 2);
         /* `--zabi-stepper-fill` is what a hovered or pressed step changes. */
         border: var(--zabi-stepper-marker-edge) solid
-            var(--zabi-stepper-fill, var(--color-action-primary));
+            var(--zabi-stepper-fill, var(--color-brand-solid));
         border-radius: 9999px;
-        background-color: var(--zabi-stepper-fill, var(--color-action-primary));
+        background-color: var(--zabi-stepper-fill, var(--color-brand-solid));
         color: var(--color-on-brand);
         font-weight: 600;
         font-variant-numeric: tabular-nums;
@@ -593,7 +593,7 @@
     }
 
     .stepper-step[data-state="completed"] > .stepper-connector {
-        border-block-start: 2px solid var(--color-action-primary);
+        border-block-start: 2px solid var(--color-brand-solid);
     }
 
     .stepper-summary {
@@ -668,13 +668,13 @@
 
     .stepper[data-orientation="vertical"] .stepper-step[data-state="completed"] > .stepper-connector {
         border-block-start: 0;
-        border-inline-start: 2px solid var(--color-action-primary);
+        border-inline-start: 2px solid var(--color-brand-solid);
     }
 
     @media (hover: hover) {
         button.stepper-body:hover,
         a.stepper-body:hover {
-            --zabi-stepper-fill: var(--color-action-primary-hover);
+            --zabi-stepper-fill: var(--color-brand-solid-hover);
         }
 
         button.stepper-body:hover .stepper-label {
@@ -690,7 +690,7 @@
     /* Pressed, on every pointer. */
     button.stepper-body:active,
     a.stepper-body:active {
-        --zabi-stepper-fill: var(--color-action-primary-active);
+        --zabi-stepper-fill: var(--color-brand-solid-active);
     }
 
     button.stepper-body:active .stepper-marker,

@@ -23,7 +23,7 @@
         <QrCode size="lg" value={url} label="Large" data-testid="lg" />
     </section>
 
-    <section class="on-brand bg-action-primary p-6">
+    <section class="on-brand bg-brand-solid p-6">
         <QrCode value={url} label="On a brand colour" data-testid="on-brand" />
     </section>
 

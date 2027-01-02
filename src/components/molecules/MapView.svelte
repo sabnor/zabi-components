@@ -893,8 +893,8 @@
                     ? "relative flex size-[32px] items-center justify-center"
                     : "relative flex size-[20px] items-center justify-center"
                 : size === 32
-                  ? "map-marker-frame relative flex size-[32px] items-center justify-center rounded-full border-2 border-(--map-mark-line,var(--color-action-primary)) bg-(--map-mark-fill,var(--map-marker-fill,var(--color-surface-overlay))) ring-2 ring-(--color-surface-overlay)"
-                  : "map-marker-frame relative flex size-[20px] items-center justify-center rounded-full border-[3px] border-(--map-mark-line,var(--color-action-primary)) bg-(--map-mark-fill,var(--color-surface-overlay)) ring-2 ring-(--color-surface-overlay)"}
+                  ? "map-marker-frame relative flex size-[32px] items-center justify-center rounded-full border-2 border-(--map-mark-line,var(--color-brand-solid)) bg-(--map-mark-fill,var(--map-marker-fill,var(--color-surface-overlay))) ring-2 ring-(--color-surface-overlay)"
+                  : "map-marker-frame relative flex size-[20px] items-center justify-center rounded-full border-[3px] border-(--map-mark-line,var(--color-brand-solid)) bg-(--map-mark-fill,var(--color-surface-overlay)) ring-2 ring-(--color-surface-overlay)"}
             style:--map-mark-line={mark?.line}
             style:--map-mark-fill={mark?.fill}
             data-map-mark-shape={mark ? shape : undefined}
@@ -924,7 +924,7 @@
                         stroke-width={edge}
                         style="fill: var(--map-mark-fill, {picture
                             ? 'var(--map-marker-fill, var(--color-surface-overlay))'
-                            : 'var(--color-surface-overlay)'}); stroke: var(--map-mark-line, var(--color-action-primary))"
+                            : 'var(--color-surface-overlay)'}); stroke: var(--map-mark-line, var(--color-brand-solid))"
                     />
                 </svg>
             {/if}
@@ -941,15 +941,15 @@
             {#if badge === "check"}
                 <span
                     class={size === 32
-                        ? "map-marker-badge absolute top-[-6px] left-[18px] flex size-[16px] items-center justify-center rounded-full bg-action-primary text-action-primary ring-2 ring-(--color-surface-overlay)"
-                        : "map-marker-badge absolute top-0 left-[12px] flex size-[16px] items-center justify-center rounded-full bg-action-primary text-action-primary ring-2 ring-(--color-surface-overlay)"}
+                        ? "map-marker-badge absolute top-[-6px] left-[18px] flex size-[16px] items-center justify-center rounded-full bg-brand-solid text-brand-solid-text ring-2 ring-(--color-surface-overlay)"
+                        : "map-marker-badge absolute top-0 left-[12px] flex size-[16px] items-center justify-center rounded-full bg-brand-solid text-brand-solid-text ring-2 ring-(--color-surface-overlay)"}
                     data-map-marker-badge
                 >
                     <Check size={10} strokeWidth={3} aria-hidden="true" />
                 </span>
             {:else if badge === "count"}
                 <span
-                    class="map-marker-badge absolute top-[-6px] left-[18px] flex h-[16px] min-w-[16px] items-center justify-center rounded-full border border-action-primary bg-surface-overlay px-[3px] text-[11px] leading-none font-semibold text-headline tabular-nums ring-2 ring-(--color-surface-overlay)"
+                    class="map-marker-badge absolute top-[-6px] left-[18px] flex h-[16px] min-w-[16px] items-center justify-center rounded-full border border-brand-solid bg-surface-overlay px-[3px] text-[11px] leading-none font-semibold text-headline tabular-nums ring-2 ring-(--color-surface-overlay)"
                     data-map-marker-count
                 >
                     {count}
@@ -987,8 +987,8 @@
                     <!-- Beside pictured marks the count is as tall as their discs. -->
                     <span
                         class={markerContent
-                            ? "map-marker-frame flex h-[32px] min-w-[32px] items-center justify-center rounded-full border-2 border-action-primary bg-surface-overlay px-[7px] text-[13px] leading-none font-semibold text-headline tabular-nums ring-2 ring-(--color-surface-overlay)"
-                            : "flex h-[28px] min-w-[28px] items-center justify-center rounded-full border-2 border-action-primary bg-surface-overlay px-[6px] text-[13px] leading-none font-semibold text-headline tabular-nums ring-2 ring-(--color-surface-overlay)"}
+                            ? "map-marker-frame flex h-[32px] min-w-[32px] items-center justify-center rounded-full border-2 border-brand-solid bg-surface-overlay px-[7px] text-[13px] leading-none font-semibold text-headline tabular-nums ring-2 ring-(--color-surface-overlay)"
+                            : "flex h-[28px] min-w-[28px] items-center justify-center rounded-full border-2 border-brand-solid bg-surface-overlay px-[6px] text-[13px] leading-none font-semibold text-headline tabular-nums ring-2 ring-(--color-surface-overlay)"}
                     >
                         {count}
                     </span>
@@ -999,7 +999,7 @@
                          included, and the 20px box in its middle. The check is a
                          badge whose centre is 12px right of and above the pin's. -->
                     <span
-                        class="map-marker-frame relative flex size-[32px] items-center justify-center rounded-full border-2 border-action-primary bg-(--map-marker-fill,var(--color-surface-overlay)) ring-2 ring-(--color-surface-overlay)"
+                        class="map-marker-frame relative flex size-[32px] items-center justify-center rounded-full border-2 border-brand-solid bg-(--map-marker-fill,var(--color-surface-overlay)) ring-2 ring-(--color-surface-overlay)"
                     >
                         <span
                             class="pointer-events-none flex size-[20px] items-center justify-center overflow-hidden"
@@ -1010,7 +1010,7 @@
                         </span>
                         {#if point.checked}
                             <span
-                                class="map-marker-badge absolute top-[-6px] left-[18px] flex size-[16px] items-center justify-center rounded-full bg-action-primary text-action-primary ring-2 ring-(--color-surface-overlay)"
+                                class="map-marker-badge absolute top-[-6px] left-[18px] flex size-[16px] items-center justify-center rounded-full bg-brand-solid text-brand-solid-text ring-2 ring-(--color-surface-overlay)"
                                 data-map-marker-badge
                             >
                                 <Check size={10} strokeWidth={3} aria-hidden="true" />
@@ -1019,13 +1019,13 @@
                     </span>
                 {:else if point.checked}
                     <span
-                        class="flex size-[24px] items-center justify-center rounded-full bg-action-primary text-action-primary ring-2 ring-(--color-surface-overlay)"
+                        class="flex size-[24px] items-center justify-center rounded-full bg-brand-solid text-brand-solid-text ring-2 ring-(--color-surface-overlay)"
                     >
                         <Check size={14} strokeWidth={3} aria-hidden="true" />
                     </span>
                 {:else}
                     <span
-                        class="size-[20px] rounded-full border-[3px] border-action-primary bg-surface-overlay ring-2 ring-(--color-surface-overlay)"
+                        class="size-[20px] rounded-full border-[3px] border-brand-solid bg-surface-overlay ring-2 ring-(--color-surface-overlay)"
                     ></span>
                 {/if}
                 <!-- Under the mark, in rem so it grows with the text; a press on
@@ -1047,7 +1047,7 @@
                  which keeps the halo apart from a pale ground. No pulse.
                  `--map-viewer-fill` on the host or above sets the fill. -->
             <span
-                class="absolute top-0 left-0 size-[20px] rounded-full border-[3px] border-(--color-surface-overlay) bg-(--map-viewer-fill,var(--color-action-primary)) shadow-sm ring-1 ring-border-strong"
+                class="absolute top-0 left-0 size-[20px] rounded-full border-[3px] border-(--color-surface-overlay) bg-(--map-viewer-fill,var(--color-brand-solid)) shadow-sm ring-1 ring-border-strong"
                 style:transform="translate({Math.round(viewerPixel.x - 10)}px, {Math.round(viewerPixel.y - 10)}px)"
                 role="img"
                 aria-label={text.viewer}

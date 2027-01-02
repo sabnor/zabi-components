@@ -193,7 +193,7 @@
         return item.avatarPicture || item.avatar || item.icon ? `${FLUSH_RING} ${RING_OVER_PICTURE}` : FLUSH_RING;
     });
     const EDGE = "border-[color:var(--zabi-list-row-border-color,transparent)]";
-    const CHOSEN = "bg-action-primary-subtle border-action-primary";
+    const CHOSEN = "bg-action-primary-subtle border-brand-solid";
 
     const itemClasses = $derived.by(() => {
         const baseClasses = `${shell} ${content}`;

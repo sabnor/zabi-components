@@ -46,7 +46,7 @@ export function toneSurface({ tone = "neutral", fill, onFill }: ToneSurfaceOptio
         case "tint":
             return { classes: "bg-card-tint", style: undefined, filled: true, scoped: false };
         case "brand":
-            return { classes: "bg-action-primary on-brand", style: undefined, filled: true, scoped: true };
+            return { classes: "bg-brand-solid on-brand", style: undefined, filled: true, scoped: true };
         case "accent":
             return { classes: "bg-accent on-accent", style: undefined, filled: true, scoped: true };
         default:

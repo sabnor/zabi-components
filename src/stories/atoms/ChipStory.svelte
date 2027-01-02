@@ -94,7 +94,7 @@
         <Chip type="checkbox" disabled selected {size}>Checkbox</Chip>
     </div>
 {:else}
-    <div class="on-brand flex flex-wrap items-center gap-2 rounded-container bg-action-primary p-4">
+    <div class="on-brand flex flex-wrap items-center gap-2 rounded-container bg-brand-solid p-4">
         <Chip href="#a" selected {size}>Selected</Chip>
         <Chip href="#b" {size}>At rest</Chip>
         <Chip type="checkbox" value="c" {size}>Checkbox</Chip>

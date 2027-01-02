@@ -4,6 +4,7 @@
     import Badge from "../../components/atoms/Badge.svelte";
     import Heading from "../../components/atoms/Heading.svelte";
     import Text from "../../components/atoms/Text.svelte";
+    import ZabiLogo from "./ZabiLogo.svelte";
     import { CHANGELOG_URL, GITHUB_URL, NPM_URL, STORYBOOK_URL, SITE_NAME, TAGLINE, VERSION } from "./content";
 
     interface FooterLink {
@@ -48,8 +49,8 @@
                 <div class="flex flex-wrap items-center gap-x-3">
                     <a
                         href="/"
-                        class="focus-ring display rounded-sm text-xl font-bold text-headline"
-                        >{SITE_NAME}</a
+                        class="focus-ring block rounded-sm text-headline"
+                        ><ZabiLogo /><span class="sr-only">{SITE_NAME}</span></a
                     >
                     <Badge size="sm">v{VERSION}</Badge>
                 </div>

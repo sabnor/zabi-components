@@ -51,6 +51,7 @@
     const scopedCode = `.checkout {
   --color-action-primary: #b45309;
   --color-action-primary-hover: #92400e;
+  --color-action-primary-text: #ffffff;
 }`;
 
     const importsCode = `// Everything from the package root. Start here.

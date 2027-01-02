@@ -120,13 +120,13 @@
     {#if props.loading}
         <span
             class="pointer-events-none absolute z-10 inline-block size-3 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-pulse {props.checked
-                ? 'text-action-primary'
+                ? 'text-brand-solid-text'
                 : 'text-brand-500'}"
             aria-hidden="true"
         ></span>
     {:else}
         <svg
-            class="absolute w-3 h-3 text-(color:--color-control-checked-text,var(--color-action-primary-text)) pointer-events-none z-10 opacity-0 group-has-checked/control:opacity-100"
+            class="absolute w-3 h-3 text-(color:--color-control-checked-text,var(--color-brand-solid-text)) pointer-events-none z-10 opacity-0 group-has-checked/control:opacity-100"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -147,7 +147,7 @@
              browser's "mixed" for assistive technology but no dash. -->
         {#if indeterminate != null}
             <span
-                class="selection-control-mixed pointer-events-none absolute -inset-0.5 z-10 flex items-center justify-center rounded-[inherit] bg-(color:--color-control-checked,var(--color-action-primary)) text-(color:--color-control-checked-text,var(--color-action-primary-text)) opacity-0 group-has-[input:indeterminate]/control:opacity-100"
+                class="selection-control-mixed pointer-events-none absolute -inset-0.5 z-10 flex items-center justify-center rounded-[inherit] bg-(color:--color-control-checked,var(--color-brand-solid)) text-(color:--color-control-checked-text,var(--color-brand-solid-text)) opacity-0 group-has-[input:indeterminate]/control:opacity-100"
                 aria-hidden="true"
             >
                 <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">

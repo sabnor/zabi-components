@@ -13,6 +13,7 @@ public: renaming or removing one is a breaking change (see
 The same guide, with a brand switcher to try it on real components, is on the
 docs site at [/theming](https://zabi-components.vercel.app/theming).
 
+- [Buttons are neutral, the brand marks a choice](#buttons-are-neutral-the-brand-marks-a-choice)
 - [The first thing to know: your colour is not pinned to a step](#the-first-thing-to-know-your-colour-is-not-pinned-to-a-step)
 - [Quick start](#quick-start)
 - [Import order](#import-order)
@@ -26,6 +27,37 @@ docs site at [/theming](https://zabi-components.vercel.app/theming).
 - [Stability](#stability)
 - [Reference: how the theme is built](#reference-how-the-theme-is-built)
 - [For maintainers](#for-maintainers)
+
+## Buttons are neutral, the brand marks a choice
+
+Without a brand of your own, the primary button is near-black in light and
+near-white in dark (`--color-action-primary`, from the neutral ramp). The brand
+colour, ultramarine until you change it, is on what is chosen or current: a
+ticked box, a selected date, a slider, links, the focus ring, the first series
+of a chart, a brand Badge, Card or AppBar. Its solid fill is a role of its own,
+`--color-brand-solid` (`bg-brand-solid`), with `-hover`, `-active` and `-text`.
+
+**A theme from `zabi-theme` has brand buttons**, so an app that runs it sees no
+neutral ones. `--primary neutral` keeps them.
+
+**Buttons in the brand colour, without the generator.** If you set
+`--zabi-brand-*` by hand, or keep the library's own brand, point the primary
+action at the brand:
+
+```css
+/* after the theme imports */
+:root,
+.dark,
+[data-theme="dark"],
+[data-theme="auto"] {
+  --color-action-primary: var(--color-brand-solid);
+  --color-action-primary-hover: var(--color-brand-solid-hover);
+  --color-action-primary-active: var(--color-brand-solid-active);
+  --color-action-primary-text: var(--color-on-brand);
+}
+```
+
+All four selectors are needed: dark writes these roles again.
 
 ## The first thing to know: your colour is not pinned to a step
 
@@ -160,17 +192,17 @@ Pitfall 6 in THEME.md. A separate prefix is planned for 10.0, not 9.x.
 
 | Token | Steps | What follows |
 |---|---|---|
-| `--zabi-brand-50` … `--zabi-brand-950` | 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950 | Primary actions, focus rings, links, brand tints, `--color-primary*` |
+| `--zabi-brand-50` … `--zabi-brand-950` | 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950 | What is chosen or current, focus rings, links, brand tints, `--color-primary*`, and the primary buttons of a theme from `zabi-theme` |
 | `--zabi-accent-50` … `--zabi-accent-950` | the same 11 | `--color-accent` and its roles: `bg-accent`, `text-accent`, `border-accent`. Defaults to the citron ramp. |
 | `--zabi-base-50` … `--zabi-base-950` | 50, 75, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 925, 950 | Text, borders, inputs, the page, cards and the four dark surface levels |
-| `--zabi-on-brand` | | Label on a primary fill in light. Default `#ffffff`. |
-| `--zabi-on-brand-dark` | | The same in dark. Default `var(--zabi-on-brand)` (white): the dark primary is the same step as light. Set a dark label here if the dark primary is a pale step. |
+| `--zabi-on-brand` | | Label on a solid brand fill in light. Default `#ffffff`. |
+| `--zabi-on-brand-dark` | | The same in dark. Default `var(--zabi-on-brand)` (white): the dark brand fill is the same step as light. Set a dark label here if the dark fill is a pale step. |
 | `--zabi-on-accent` | | Label on a solid accent fill in light. Default `#ffffff`. |
 | `--zabi-on-accent-dark` | | The same in dark. Default `var(--zabi-accent-950)`. |
 
 Each ramp runs light (50) to dark (950). Light mode puts fills on step 600;
-the primary and danger fills stay on step 600 in dark too (the physical
-`--zabi-*` steps, with a white label), so the main action keeps its colour. The
+the solid brand and danger fills stay on step 600 in dark too (the physical
+`--zabi-*` steps, with a white label), so the brand keeps its colour. The
 other roles mirror the ramp in dark (the ring, links and tints are the light
 steps there). `createTheme({ darkPrimary: "mirror" })` restores the 8.1 pale
 dark fills.
@@ -379,14 +411,15 @@ the components:
 ## Roles: read them, do not set them
 
 A role says what a colour is for. Components paint with roles, and your own CSS
-should too: `var(--color-action-primary)` or the `bg-action-primary` class, not
+should too: `var(--color-brand-solid)` or the `bg-brand-solid` class, not
 `var(--zabi-brand-600)`. A role is already the right step in each mode.
 
 | Roles | For |
 |---|---|
-| `--color-action-primary`, `-hover`, `-active`, `-text`, `-subtle`, `-subtle-hover` | Primary buttons and controls. The same set exists for `secondary` and `danger`; `--color-action-disabled`, `-disabled-text`, `-disabled-border` for disabled ones. |
+| `--color-action-primary`, `-hover`, `-active`, `-text`, `-subtle`, `-subtle-hover` | Primary buttons. `-subtle` is a tint of the brand, the fill of a chosen row or tab. The same set exists for `secondary` and `danger`; `--color-action-disabled`, `-disabled-text`, `-disabled-border` for disabled ones. |
 | `--color-action-secondary-text` | What is written on the secondary fill. It has no value until you set it: the label is then the text role the component writes with (`--color-headline` on a Button), and it follows a colour block or a scope of your own that moves that role. Set it, in both modes, when you set `--color-action-secondary` to a fill of its own. In your own CSS give it a fallback: `var(--color-action-secondary-text, var(--color-headline))` |
-| `--color-on-brand`, `--color-on-accent` | Text on a primary fill and on a solid accent fill |
+| `--color-brand-solid`, `-hover`, `-active`, `-text` | The brand as a solid fill: what is chosen or current, a brand Badge, Card, Section or AppBar |
+| `--color-on-brand`, `--color-on-accent` | Text on a solid brand fill and on a solid accent fill |
 | `--color-accent`, `-hover`, `-active`, `-subtle`, `-border`, `-text` | The second brand colour |
 | `--color-focus-ring`, `--color-focus-ring-offset`, `--color-focus` | The focus ring and the gap around it |
 | `--color-focus-ring-muted` | The neutral ring of ghost and link controls (`.focus-ring--muted`); 3:1 or more on every surface level |
@@ -673,16 +706,17 @@ document.documentElement.classList.toggle("dark");
 
 ## Text and controls on a brand or accent block
 
-A block filled with the brand colour (`bg-action-primary`) or the accent
+A block filled with the brand colour (`bg-brand-solid`) or the accent
 (`bg-accent`) is not a surface level: the text roles (`--color-headline`,
 `--color-body`) are chosen for the page and for cards, and on a brand fill
 they are about 2:1 to 3.7:1. Three things make a block work.
 
-**1. Say what the block is.** Add `on-brand` beside `bg-action-primary`, or
-`on-accent` beside `bg-accent`:
+**1. Say what the block is.** Add `on-brand` beside `bg-brand-solid`, or
+`on-accent` beside `bg-accent` (`bg-action-primary on-brand`, as it was written
+before 10.0, still gives the brand fill):
 
 ```svelte
-<section class="bg-action-primary on-brand rounded-container p-6">
+<section class="bg-brand-solid on-brand rounded-container p-6">
   <Heading level={2} tone="inherit">Dagens quiz</Heading>
   <Text tone="inherit">Tio frågor om Sverige.</Text>
   <Button variant="accent">Spela</Button>
@@ -699,7 +733,7 @@ no fill of its own (see 3).
 | `tone` | Colour | Use |
 |---|---|---|
 | `inherit` | the block's own text colour | inside `on-brand` / `on-accent`, or any block that sets a colour |
-| `on-brand` | `--color-on-brand` | on `bg-action-primary`, wherever the element is |
+| `on-brand` | `--color-on-brand` | on `bg-brand-solid`, wherever the element is |
 | `on-accent` | `--color-on-accent` | on `bg-accent` |
 
 `Heading` is `tone="headline"` by default and `Text` `tone="body"`. Inside a
@@ -728,7 +762,7 @@ block stops re-pointing one, or points it at something that does not read):
 
 | Inside | Default theme, light | Default theme, dark | `#0026EA` pinned + `#FDD715` pinned accent, light | The same, dark |
 |---|---|---|---|---|
-| `on-brand` | 4.86 | 7.21 | 8.52 | 7.07 |
+| `on-brand` | 4.74 | 4.74 | 8.52 | 7.07 |
 | `on-accent` | 5.02 | 7.11 | 11.66 | 11.66 |
 
 That is the label of a Checkbox, Radio, Toggle, Input, Select, Textarea and
@@ -779,23 +813,23 @@ roles a block re-points, so a filled Button or IconButton takes it from a class:
 
 The edge is the label colour, so it reads against the block as the label does.
 On the block above, in the default theme, light and dark, the button's fill is
-1.63:1 against the block and the edge 7.90:1; on an accent block the fill is
-1.03:1 in light and 2.11:1 in dark, the edge 5.00:1 and 7.12:1. The button is
+2.24:1 against the block in light and 7.57:1 in dark, and the edge 7.90:1; on an
+accent block the fill is 3.54:1 in light and 2.20:1 in dark, the edge 5.00:1 and 7.12:1. The button is
 2px wider and as tall as before. A `disabled` button has no edge; one that is
 `loading` or `unavailable` keeps it. Without the class nothing is drawn.
 
-The Button variants, on a brand block (`bg-action-primary`). "Label" is
+The Button variants, on a brand block (`bg-brand-solid`). "Label" is
 against the button's own fill, or against the block where the button has
 none; "fill" is the button's fill against the block (3:1 for the button to be
 seen as a shape):
 
 | `Button variant` | Default theme, light | Default theme, dark | `#0026EA` + `#FDD715` pinned, light | The same, dark |
 |---|---|---|---|---|
-| `outline`, `ghost`, `link` | label 4.86 | label 7.21 | label 8.52 | label 7.07 |
-| `secondary` | label 5.65 | label 7.75 | label 9.58 | label 7.63 |
-| `accent` | label 5.02, fill 1.03 | label 7.11, fill 1.03 | label 11.66, fill 6.05 | label 11.66, fill 1.60 |
+| `outline`, `ghost`, `link` | label 4.74 | label 4.74 | label 8.52 | label 7.07 |
+| `secondary` | label 5.55 | label 5.55 | label 9.58 | label 7.63 |
+| `accent` | label 5.02, fill 1.05 | label 7.11, fill 2.08 | label 11.66, fill 6.05 | label 11.66, fill 1.60 |
 | `danger` | label 4.78, fill 1.06 | label 7.10, fill 1.04 | label 4.78, fill 1.65 | label 7.10, fill 1.03 |
-| `primary` | inverted: label 4.86, fill 4.86 | label 7.21, fill 7.21 | label 8.52, fill 8.52 | label 7.07, fill 7.07 |
+| `primary` | inverted: label 6.50, fill 4.74 | label 6.50, fill 4.74 | label 8.52, fill 8.52 | label 7.07, fill 7.07 |
 
 On an accent block (`bg-accent`):
 
@@ -803,7 +837,7 @@ On an accent block (`bg-accent`):
 |---|---|---|---|---|
 | `outline`, `ghost`, `link` | label 5.02 | label 7.11 | label 11.66 | label 11.66 |
 | `secondary` | label 5.86 | label 7.73 | label 9.43 | label 11.92 |
-| `primary` | label 4.86, fill 1.03 | label 7.21, fill 1.03 | label 8.52, fill 6.05 | label 7.07, fill 1.60 |
+| `primary` | label 16.97, fill 3.54 | label 19.06, fill 2.20 | label 8.52, fill 6.05 | label 7.07, fill 1.60 |
 | `danger` | label 4.78, fill 1.03 | label 7.10, fill 1.01 | label 4.78, fill 3.66 | label 7.10, fill 1.65 |
 | `accent` | inverted: label 5.02, fill 5.02 | label 7.11, fill 7.11 | label 11.66, fill 11.66 | label 11.66, fill 11.66 |
 
@@ -813,11 +847,12 @@ own (`--color-action-secondary` and `--color-action-secondary-text`) keeps the
 pair on an accent block and in `on-fill`; on a brand block `secondary` is always
 the dark tint with the block's label. The block's own family (`primary` on a brand block,
 `accent` on an accent block) is inverted, so it is a button in the label
-colour (its hover and pressed fills are mixes of the two and are not
-measured). Another solid one keeps its own label; whether it also
+colour. Its hover and pressed fills are mixes of the two, and its text is the
+block's hover step, one step past the block: 4.68:1 or more on all three in the
+default theme. Another solid one keeps its own label; whether it also
 stands out as a shape depends on how far apart the two brand colours are: an
 ultramarine and a yellow are 6:1 apart in light, the library's own blue and
-citron 1.03:1. Where they are close, use a quiet variant for a second action,
+citron 1.05:1. Where they are close, use a quiet variant for a second action,
 or put the action on a card.
 
 **What a block cannot make legible: put it on a card.** Some parts of a
@@ -849,7 +884,7 @@ background the library cannot recognise (an inline style, a class of your
 own), add `on-surface`:
 
 ```svelte
-<section class="bg-action-primary on-brand p-6">
+<section class="bg-brand-solid on-brand p-6">
   <Button variant="outline">Hoppa över</Button>
   <div class="on-surface rounded-container p-4" style="background: #fffbeb">
     <Checkbox label="Kom ihåg mig" />
@@ -891,7 +926,7 @@ anything around it; they inherit.
 
 | Component | Property | What it colours | Default |
 |---|---|---|---|
-| `Rating` | `--zabi-rating-on` | a filled star | `--color-action-primary`; `--color-accent` with `tone="accent"` |
+| `Rating` | `--zabi-rating-on` | a filled star | `--color-brand-solid`; `--color-accent` with `tone="accent"` |
 | `Rating` | `--zabi-rating-on-hover`, `--zabi-rating-on-active` | the same under the pointer and while pressed | `--zabi-rating-on` if you set it, else the tone's hover and pressed roles |
 | `Rating` | `--zabi-rating-on-edge` | the outline of a filled star | the fill; `--color-accent-text` with `tone="accent"` |
 | `Rating` | `--zabi-rating-off` | the outline of an empty star | `--color-control-border` |
@@ -900,7 +935,7 @@ anything around it; they inherit.
 | `SpeechBubble` | `--zabi-bubble-text` | the quoted text; wins over `tone` (4.5:1 on your fill is yours to check) | the page colour; the headline colour with `tone="paper"` |
 | `SpeechBubble` | `--zabi-bubble-radius` | not a colour: the bubble's corners, any `border-radius` value, the eight-value form included | `1.5rem` |
 | `SpeechBubble` | `--zabi-bubble-tilt` | not a colour: turns the fill and the tail, never the text | `0deg` |
-| `LineChart`, `BarChart`, `PieChart`, `Sparkline` | `--zabi-chart-1` | the first series: a line, the bars, the first slice (3:1 on the surface under it is yours to check) | `--color-action-primary`: the blue a `Progress` fills with |
+| `LineChart`, `BarChart`, `PieChart`, `Sparkline` | `--zabi-chart-1` | the first series: a line, the bars, the first slice (3:1 on the surface under it is yours to check) | `--color-brand-solid`: the blue a `Progress` fills with |
 | `LineChart`, `PieChart` | `--zabi-chart-2` | the second series | `--color-accent-500`: the accent at its middle step |
 | `LineChart`, `PieChart` | `--zabi-chart-3` | the third series | `--color-brand-900`: the brand at its deepest step (its palest in dark) |
 | `LineChart`, `PieChart` | `--zabi-chart-4` | the fourth series | `--color-accent-700`: the accent, deep (pale in dark) |
@@ -920,7 +955,7 @@ The glass under a chart, as distinct from the marks, is the library's thick mate
 <Rating label="Betyg" tone="accent" bind:value />
 
 <!-- or a colour of your own, here for every rating in a block -->
-<section class="bg-action-primary on-brand" style="--zabi-rating-on: var(--color-accent); --zabi-rating-off: var(--color-on-brand)">
+<section class="bg-brand-solid on-brand" style="--zabi-rating-on: var(--color-accent); --zabi-rating-off: var(--color-on-brand)">
   <Rating label="Betyg" bind:value />
 </section>
 ```
@@ -1100,7 +1135,13 @@ there` on stderr and the file header say so.
   whichever reaches 4.5:1 on the fill, its hover and its active step. In dark
   the brand label tries white first (the dark primary is step 600), and falls
   back to the 950 step when an app has moved the dark primary to a pale step.
-- **`darkPrimary`.** `"brand"` (default) writes nothing: the library's dark
+- **`primary`.** `"brand"` (default) writes the primary action at the brand
+  steps, in light and under the dark selectors, and the solid brand fill
+  (`--color-brand-solid`) follows it, so a pinned or overridden primary is the
+  colour of a ticked box too. `"neutral"` writes neither: the buttons are the
+  library's near-black and near-white. It cannot be combined with `pin` for the
+  brand or with `darkPrimary: "mirror"`. CLI: `--primary brand|neutral`.
+- **`darkPrimary`.** `"brand"` (default): the dark
   primary and danger are step 600 with a white label. `"mirror"` writes the 8.1
   fills under the dark selectors: primary and danger on the mirrored 600, 700
   and 800 (pale in dark), danger's label as it was, the label chosen by the
@@ -1138,7 +1179,7 @@ A role pair below AA, which only happens when `--set` moves a role or `--pin`
 pins a colour that cannot carry it:
 
 ```
-zabi-theme: warning: light · on-brand label on primary: #2f1b00 on #9b6200 is 3.24:1, needs 4.5:1 (--color-on-brand on --color-action-primary)
+zabi-theme: warning: light · on-brand label on the brand fill: #2f1b00 on #9b6200 is 3.24:1, needs 4.5:1 (--color-on-brand on --color-brand-solid)
 ```
 
 ### `--strict` in CI
@@ -1210,6 +1251,7 @@ const { css, tokens, warnings, closest } = createTheme({
   overrides: { "--color-link": "var(--color-brand-800)" }, // optional; both modes. Or { light, dark, both }
   pin: true, // optional: the exact brand on the primary action; or { brand: true | "nearest-aa", accent: true, dark: "auto" | "force" | "ramp" }
   check: true, // optional: false skips the final check of every role pair (see "Per request")
+  primary: "brand", // optional: "brand" (default, buttons in the brand colour) or "neutral" (the library's near-black and near-white)
   darkPrimary: "brand", // optional: "brand" (default, step 600 in dark too) or "mirror" (the 8.1 pale dark fills)
 });
 
@@ -1222,9 +1264,9 @@ writeFileSync("src/lib/brand.generated.css", css);
 
 | Returned | |
 |---|---|
-| `css` | The stylesheet: a header comment and one `:root { … }` rule. With `pin`, `neutralChroma`, `darkPrimary: "mirror"` or `light` / `dark` overrides, two dark rules follow it. |
+| `css` | The stylesheet: a header comment and one `:root { … }` rule, and two dark rules when a role differs in dark (always with brand buttons). |
 | `tokens` | Every declaration of the `:root` rule, name to value. |
-| `darkTokens` | Only with `pin`, `neutralChroma`, `darkPrimary: "mirror"` or `light` / `dark` overrides: every declaration of the dark rules. |
+| `darkTokens` | Every declaration of the dark rules. Left out when there are none: `primary: "neutral"` and nothing else that differs in dark. |
 | `pinned` | Only with `pin`: `{ brand?, accent? }`, each `{ hex, light: { followed, onRamp, states }, dark: { pinned, followed, onRamp, states?, failed?, policy? } }`. Where `dark.pinned` is `false`, `failed` lists what would fail with the colour. |
 | `labels` | Always: `{ light: { brand, accent? }, dark: { brand, accent? } }`, the resolved `--color-on-brand` (and `--color-on-accent` when `accent` was given) of each mode as lowercase `#rrggbb`. `tokens["--zabi-on-brand"]` can be `var(--zabi-brand-950)`; this is that colour, so a contrast check needs no ramp lookup. E.g. `createTheme({ brand: "#f5c400", pin: true }).labels.light.brand` is the ramp's 950, `#281e00`. |
 | `warnings` | `{ type: "contrast", pair, mode, ratio, required, foreground, background, message }` for each role pair below AA, and `{ type: "input", option, message }` notes about the colours given. Empty when everything passes. |
@@ -1536,9 +1578,9 @@ The brand scale is used throughout the system:
 - **brand-50 to brand-100**: Subtle backgrounds, hover states
 - **brand-300 to brand-400**: Light accents, disabled states
 - **brand-500**: Medium emphasis
-- **brand-600**: **Primary buttons** (`action-primary`) and the focus ring, in both modes
-- **brand-700**: Primary hover, links
-- **brand-800**: Primary active, link hover
+- **brand-600**: **The solid brand fill** (`brand-solid`) and the focus ring, in both modes
+- **brand-700**: Solid brand hover, links
+- **brand-800**: Solid brand active, link hover
 - **brand-900 / 950**: Darkest brand shades
 
 Hover and active always move *toward* the dark end in light mode. The `.dark`
@@ -2042,7 +2084,7 @@ settable per mode:
 |---|---|---|
 | `--color-bar` (read by `material-bar`) | `var(--color-surface-chrome)` | A bar's fill at rest |
 | `--color-bar-border` (`border-bar`) | headline at 10% | The hairline once content is under the bar; decorative |
-| `--color-bar-brand` (`bg-bar-brand`) | `var(--color-action-primary)` | An on-brand AppBar; `--color-on-brand` is held at 4.5:1 on it |
+| `--color-bar-brand` (`bg-bar-brand`) | `var(--color-brand-solid)` | An on-brand AppBar; `--color-on-brand` is held at 4.5:1 on it |
 | `--color-tabbar-active` (`bg-tabbar-active`) | `var(--color-nav-menu-active)` | The active tab's pill; `--color-nav-menu-item-active` is held at 4.5:1 on it |
 
 `--color-bar` and headline are held at 4.5:1 as well. To get the raised bar fill
@@ -2306,12 +2348,14 @@ three, or if the `auto` copy differs from `.dark`.
 
 ### Dark mode action colours
 
-- **Primary.** The same physical steps as light: `.dark` points
-  `--color-action-primary`, `-hover` and `-active` at `--zabi-brand-600`, `700`
+- **Primary.** The neutral ramp: `--zabi-base-50`, `150` and `250`, with the
+  label on `950`. A theme from `zabi-theme` has the brand steps below.
+- **Solid brand.** The same physical steps as light: `.dark` points
+  `--color-brand-solid`, `-hover` and `-active` at `--zabi-brand-600`, `700`
   and `800` (not the mirrored `--color-brand-*`, which are the pale 400, 300
   and 200). The label is `--color-on-brand`, which `.dark` points at
-  `--zabi-on-brand-dark` (white). The fill is 3.72:1 on the dark page, 3.43:1
-  on a card and 3.10:1 on the overlay, held by guarded pairs. The ring, links,
+  `--zabi-on-brand-dark` (white). The fill is 3.74:1 on the dark page, 3.47:1
+  on a card and 3.14:1 on the overlay, held by guarded pairs. The ring, links,
   the tonal roles and the nav-active roles stay on the mirrored steps (they are
   text, rings and tints on a dark surface).
   `--color-primary*` is unchanged (still mirrored; no component reads it).

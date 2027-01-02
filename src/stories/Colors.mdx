@@ -55,15 +55,19 @@ These are the tokens to use in your own CSS. The swatches are live: switch the
   />
   <ColorItem
     title="Primary action"
-    subtitle="The fill, its states, and the text that sits on it. The text follows on-brand."
+    subtitle="The fill, its states, and the text that sits on it. Neutral until a theme puts the brand here."
     colors={semantic([
       'action-primary',
       'action-primary-hover',
       'action-primary-active',
       'action-primary-subtle',
       'action-primary-text',
-      'on-brand',
     ])}
+  />
+  <ColorItem
+    title="Solid brand"
+    subtitle="The brand as a fill: what is chosen or current. The text on it is on-brand."
+    colors={semantic(['brand-solid', 'brand-solid-hover', 'brand-solid-active', 'on-brand'])}
   />
   <ColorItem
     title="Accent"

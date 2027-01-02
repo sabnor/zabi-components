@@ -69,7 +69,7 @@ export interface ChartSeries {
 }
 
 const NAMED: Record<ChartColorName, string> = {
-    primary: "var(--color-action-primary)",
+    primary: "var(--color-brand-solid)",
     accent: "var(--color-accent)",
     success: "var(--color-success)",
     warning: "var(--color-warning)",
@@ -92,7 +92,7 @@ const NAMED: Record<ChartColorName, string> = {
  * brand turned toward red), for the rare chart with six series.
  */
 export const CHART_SERIES_COLORS: readonly string[] = [
-    "var(--zabi-chart-1, var(--color-action-primary))",
+    "var(--zabi-chart-1, var(--color-brand-solid))",
     "var(--zabi-chart-2, var(--color-accent-500))",
     "var(--zabi-chart-3, var(--color-brand-900))",
     "var(--zabi-chart-4, var(--color-accent-700))",

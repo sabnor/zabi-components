@@ -8,6 +8,7 @@
     import { watchReveals } from "../components/util/reveal.js";
     import TopNavbar, { type TopNavbarNavItem } from "../components/organisms/TopNavbar.svelte";
     import BrandSwitcher from "$lib/marketing/BrandSwitcher.svelte";
+    import ZabiLogo from "$lib/marketing/ZabiLogo.svelte";
     import { GITHUB_URL, STORYBOOK_URL } from "$lib/marketing/content";
     import { watchDarkMode } from "$lib/marketing/brand-accents";
 
@@ -129,6 +130,9 @@
         collapseAt="lg"
         currentPath={page.url.pathname}
     >
+        {#snippet logo()}
+            <ZabiLogo />
+        {/snippet}
         {#snippet actions()}
             <BrandSwitcher />
         {/snippet}
@@ -238,7 +242,7 @@
         right: 0;
         z-index: calc(var(--z-fixed) - 1);
         height: 2px;
-        background-color: var(--color-action-primary);
+        background-color: var(--color-brand-solid);
         pointer-events: none;
     }
 

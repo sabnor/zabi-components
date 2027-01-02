@@ -89,7 +89,7 @@
         </ChipGroup>
     </div>
 {:else}
-    <div class="on-brand w-[360px] max-w-full rounded-container bg-action-primary p-4">
+    <div class="on-brand w-[360px] max-w-full rounded-container bg-brand-solid p-4">
         <ChipGroup label="Filter pubs" layout="row" {edge}>
             {#each pubs as pub, index (pub)}
                 <Chip href={`#filter-${index + 1}`} selected={index === 2}>{pub}</Chip>

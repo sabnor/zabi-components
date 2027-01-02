@@ -38,6 +38,7 @@
     export type TopNavbarMenu = "sheet" | "inline";
 
     interface Props {
+        /** The name of the app. With a `logo` it is what a screen reader says, and is not drawn. */
         brand?: string;
         brandHref?: string;
         /** `aria-label` on `<nav>` when multiple nav landmarks exist. */
@@ -115,8 +116,9 @@
         scrollEdge = "auto",
         nav,
         actions,
+        logo,
         ...restProps
-    }: Props & { nav?: Snippet; actions?: Snippet } = $props();
+    }: Props & { nav?: Snippet; actions?: Snippet; logo?: Snippet } = $props();
 
     // Unknown props for the DOM, without the names 10.0 removed.
     const domProps = $derived(withoutRemovedProps("TopNavbar", restProps));
@@ -390,6 +392,16 @@
     }
 </script>
 
+<!-- The app's logo, drawn for the eye, with the name for a screen reader; or the name as text. -->
+{#snippet brandMark()}
+    {#if logo}
+        <span class="flex items-center pointer-coarse:min-h-11" aria-hidden={brand ? "true" : undefined}>{@render logo()}</span>
+        {#if brand}<span class="sr-only">{brand}</span>{/if}
+    {:else}
+        <span class="block truncate" {@attach cutTitle}>{brand}</span>
+    {/if}
+{/snippet}
+
 {#snippet defaultNavList(place: NavListPlace)}
     <ul class="{getListClasses(place)} list-none m-0 p-0">
         {#each items as item (item.href)}
@@ -480,10 +492,10 @@
                             href={brandHref}
                             class="focus-ring block min-w-0 truncate text-xl font-bold text-headline transition-colors hover:text-link active:text-link pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:leading-[2.75rem]"
                         >
-                            <span class="block truncate" {@attach cutTitle}>{brand}</span>
+                            {@render brandMark()}
                         </a>
                     {:else}
-                        <span class="block min-w-0 truncate text-xl font-bold text-headline" {@attach cutTitle}>{brand}</span>
+                        <div class="min-w-0 text-xl font-bold text-headline">{@render brandMark()}</div>
                     {/if}
                 </div>
 

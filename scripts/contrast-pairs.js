@@ -72,7 +72,7 @@ const UI_PARTS = [
  * 4.5:1 against it.
  */
 export const BLOCKS = [
-    { name: 'brand', selector: '.on-brand', fill: '--color-action-primary', on: '--color-on-brand' },
+    { name: 'brand', selector: '.on-brand', fill: '--color-brand-solid', on: '--color-on-brand' },
     { name: 'accent', selector: '.on-accent', fill: '--color-accent', on: '--color-on-accent' },
 ];
 
@@ -234,7 +234,7 @@ export function buildPairs() {
     // selected pill tab); the solid label is the primary fill's own.
     pairs.push(
         { name: 'badge subtle · brand', bg: '--color-action-primary-subtle', fg: '--color-link', min: AA_NORMAL },
-        { name: 'badge solid · brand', bg: '--color-action-primary', fg: '--color-action-primary-text', min: AA_NORMAL },
+        { name: 'badge solid · brand', bg: '--color-brand-solid', fg: '--color-brand-solid-text', min: AA_NORMAL },
     );
 
     // Accent — the second brand colour. Solid fills carry --color-on-accent
@@ -260,9 +260,9 @@ export function buildPairs() {
         // enough, which is what `orFg` says.
         { name: 'focus ring or its offset gap on an accent button', bg: '--color-accent', fg: '--color-focus-ring-offset', orFg: '--color-focus-ring', min: AA_LARGE },
         // "On brand" — the role components reach through --color-action-primary-text.
-        { name: 'on-brand label on primary', bg: '--color-action-primary', fg: '--color-on-brand', min: AA_NORMAL },
-        { name: 'on-brand label on primary :hover', bg: '--color-action-primary-hover', fg: '--color-on-brand', min: AA_NORMAL },
-        { name: 'on-brand label on primary :active', bg: '--color-action-primary-active', fg: '--color-on-brand', min: AA_NORMAL },
+        { name: 'on-brand label on the brand fill', bg: '--color-brand-solid', fg: '--color-on-brand', min: AA_NORMAL },
+        { name: 'on-brand label on the brand fill :hover', bg: '--color-brand-solid-hover', fg: '--color-on-brand', min: AA_NORMAL },
+        { name: 'on-brand label on the brand fill :active', bg: '--color-brand-solid-active', fg: '--color-on-brand', min: AA_NORMAL },
     );
 
     pairs.push(
@@ -326,6 +326,8 @@ export function buildPairs() {
         { name: 'focus ring against its offset gap', bg: '--color-focus-ring-offset', fg: '--color-focus-ring', min: AA_LARGE },
         // WCAG 1.4.11: a solid fill has to be seen against what it sits on.
         // `pin` held its own colour to this; the library's fills are held too.
+        { name: 'brand fill against the page', bg: '--color-surface-base', fg: '--color-brand-solid', min: AA_LARGE },
+        { name: 'brand fill against a card', bg: '--color-surface-raised', fg: '--color-brand-solid', min: AA_LARGE },
         { name: 'primary fill against the page', bg: '--color-surface-base', fg: '--color-action-primary', min: AA_LARGE },
         { name: 'primary fill against a card', bg: '--color-surface-raised', fg: '--color-action-primary', min: AA_LARGE },
         { name: 'danger fill against the page', bg: '--color-surface-base', fg: '--color-action-danger', min: AA_LARGE },
@@ -403,9 +405,9 @@ export function buildPairs() {
         { name: 'toggle knob on the off track', bg: '--color-toggle-track', fg: '--color-toggle-knob', min: AA_LARGE },
         { name: 'toggle knob on the off track :hover', bg: '--color-toggle-track-hover', fg: '--color-toggle-knob', min: AA_LARGE },
         { name: 'toggle knob on the off track :active', bg: '--color-toggle-track-active', fg: '--color-toggle-knob', min: AA_LARGE },
-        { name: 'toggle knob on the on track', bg: '--color-action-primary', fg: '--color-toggle-knob-checked', min: AA_LARGE },
-        { name: 'toggle knob on the on track :hover', bg: '--color-action-primary-hover', fg: '--color-toggle-knob-checked', min: AA_LARGE },
-        { name: 'toggle knob on the on track :active', bg: '--color-action-primary-active', fg: '--color-toggle-knob-checked', min: AA_LARGE },
+        { name: 'toggle knob on the on track', bg: '--color-brand-solid', fg: '--color-toggle-knob-checked', min: AA_LARGE },
+        { name: 'toggle knob on the on track :hover', bg: '--color-brand-solid-hover', fg: '--color-toggle-knob-checked', min: AA_LARGE },
+        { name: 'toggle knob on the on track :active', bg: '--color-brand-solid-active', fg: '--color-toggle-knob-checked', min: AA_LARGE },
         // WCAG 1.4.11: the fill of Progress must be seen against its track.
         { name: 'progress fill on track', bg: '--color-progress-track', fg: '--color-progress-fill', min: AA_LARGE },
         // Chip: a quiet neutral fill at rest, seen on the page and on a card

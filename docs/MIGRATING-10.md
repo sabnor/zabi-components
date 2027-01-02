@@ -4,17 +4,20 @@
 and seven props of SidebarFooter and SidebarNavigation that belonged to rows the footer does not
 draw. It also changes the markup of a few components where an accessibility scan showed it was wrong. No token,
 no string key and no existing `exports` path changes; `exports` paths and string keys are added. A page that already
-uses the new names looks in 10.0 as it did in 9.2.0, with these exceptions: a sidebar with `showProfile={false}` no
+uses the new names looks in 10.0 as it did in 9.2.0, with these exceptions: **primary buttons are neutral unless your
+theme says otherwise** (see
+[The default theme is neutral](#the-default-theme-is-neutral-check-your-primary-buttons)), a sidebar with `showProfile={false}` no
 longer draws an empty footer (see
 [SidebarFooter and SidebarNavigation](#sidebarfooter-and-sidebarnavigation-have-no-sign-out-or-theme-props)), a
 Textarea that passes `size="sm"` or `size="lg"`, which did nothing in 9, is drawn smaller or larger (see
 [Textarea](#textarea-size-changes-the-field)), and a few components look different with no prop changed (see
 [What looks different](#what-looks-different)).
 
-Seven changes were not deprecated in 9.x first:
+Eight changes were not deprecated in 9.x first:
 
 | Change | When you can do it |
 |---|---|
+| The default theme is neutral, and a theme file is generated again ([the theme](#the-default-theme-is-neutral-check-your-primary-buttons)) | after the upgrade |
 | SlideUp's `onclick` is `onclose` ([SlideUp](#slideup-onclick-is-now-onclose)) | after the upgrade |
 | Modal and SlideUp are rendered in `document.body` ([Modal and SlideUp](#modal-and-slideup-are-rendered-in-documentbody)) | after the upgrade |
 | Seven sign-out and theme props of the sidebar are gone ([sidebar](#sidebarfooter-and-sidebarnavigation-have-no-sign-out-or-theme-props)) | on 9.2.0: remove them |
@@ -42,7 +45,8 @@ npm run check && npm test                              # 5. your own checks, sti
 npm install zabi-components@10                         # 6. upgrade
 ```
 
-Then, on 10.0 and by hand:
+Then, on 10.0 and by hand, first run `zabi-theme` again if you have a file from it, or look at your primary buttons
+([The default theme is neutral](#the-default-theme-is-neutral-check-your-primary-buttons)). After that:
 
 7. Change each SlideUp `onclick` to `onclose` ([SlideUp](#slideup-onclick-is-now-onclose)). It could not be done
    in step 4: 9.2.0 has no `onclose` on SlideUp.
@@ -472,11 +476,47 @@ alone, and so are Enter and Space on it. Look for a button that has no handler a
 
 A handler on the inner button that called `stopPropagation()` to keep the card from running no longer needs to.
 
+### The default theme is neutral: check your primary buttons
+
+In 9 a primary button was the brand colour. In 10 it is near-black in light and near-white in dark, and the brand
+marks what is chosen or current: a ticked box, a selected date, links, focus, charts. The library's own brand is
+ultramarine (`#4362ff` at step 600) where it was periwinkle (`#4f68da`).
+
+| Your app | What you see | What to do |
+|---|---|---|
+| has no brand of its own | neutral buttons and the new blue | nothing, or the rule below |
+| has a file from `zabi-theme` or `createTheme`, without `--pin` | its own brand, but neutral buttons | run `zabi-theme` again with the same options: the buttons are the brand again |
+| has such a file with `--pin` | its buttons as before; ticked boxes and other chosen things on the nearest ramp step | run `zabi-theme` again |
+| sets `--zabi-brand-*` by hand | its own brand, but neutral buttons | add the rule below |
+| sets `--color-action-primary` by hand | its buttons as before; ticked boxes, sliders, progress bars and charts in the brand step | set `--color-brand-solid`, `-hover` and `-active` as well, in each mode you set the first, and `--color-action-primary-text` if you relied on the white label |
+
+To have brand buttons without the generator, after the theme imports:
+
+```css
+/* after the theme imports */
+:root,
+.dark,
+[data-theme="dark"],
+[data-theme="auto"] {
+  --color-action-primary: var(--color-brand-solid);
+  --color-action-primary-hover: var(--color-brand-solid-hover);
+  --color-action-primary-active: var(--color-brand-solid-active);
+  --color-action-primary-text: var(--color-on-brand);
+}
+```
+
+In your own CSS and markup, `bg-action-primary` and `var(--color-action-primary)` are the button colour now. Where you
+used them for the brand, write `bg-brand-solid` and `var(--color-brand-solid)`. `bg-action-primary` on the same element
+as `on-brand` or `text-on-brand` still gives the brand fill. Text in `--color-on-brand` on a `bg-action-primary` parent
+needs a change: it is white on near-white in dark.
+
 ### What looks different
 
 By hand, and only to look: no prop changed. 10.x promises no further change to how a component looks, so these
 are made in 10.0.
 
+- **A primary button on a brand block** (`on-brand`) is flat, without the shading of other buttons, and its text is one
+  step darker than the block. Its label was about 4:1 where the shading was darkest and when it was pressed.
 - **A Drawer in a page with `viewport-fit=cover`**, also the one of SidebarShell and SidebarNavigation with
   `mobile="drawer"`, keeps clear of the status bar and the notch. Room you made inside the Drawer, or with your own CSS
   for its header, is now there twice: take it away. A `pt-[env(safe-area-inset-top)]` in the Drawer's `class` can stay.

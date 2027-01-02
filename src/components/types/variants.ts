@@ -36,7 +36,7 @@ export type BadgeVariant = ExtendedSemanticVariant | 'accent' | 'brand';
 /**
  * Text colour of a Heading or Text that sits on a filled block.
  * - `inherit`: the block's own text colour (`currentColor`), for a block that
- *   sets one, such as `class="bg-action-primary text-on-brand"`.
+ *   sets one, such as `class="bg-brand-solid text-on-brand"`.
  * - `on-brand` / `on-accent`: the label colour of the primary and of the solid
  *   accent fill (`--color-on-brand`, `--color-on-accent`).
  */

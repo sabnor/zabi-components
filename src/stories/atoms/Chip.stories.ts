@@ -126,7 +126,7 @@ export const OnABrandBlock: Story = {
     parameters: {
         docs: {
             description: {
-                story: 'Chips inside a block filled with the brand colour (bg-action-primary on-brand): the neutral and tonal fills read against it.'
+                story: 'Chips inside a block filled with the brand colour (bg-brand-solid on-brand): the neutral and tonal fills read against it.'
             }
         }
     }

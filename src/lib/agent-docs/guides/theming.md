@@ -14,7 +14,8 @@ A role names what a colour is for. Components paint with roles, and app code sho
 | A recessed well | `bg-surface-inset` | `--color-surface-inset` |
 | Text | `text-headline`, `text-body`, `text-description`, `text-caption`, `text-label` | `--color-headline`, `--color-body`, `--color-description`, `--color-caption`, `--color-label` |
 | Borders | `border-border` | `--color-border`, `--color-border-weak`, `--color-border-strong` |
-| The primary action | `bg-action-primary`, `text-action-primary` | `--color-action-primary`, `--color-on-brand` for the label on it |
+| The primary action (near-black in light and near-white in dark, or the brand in a theme from `zabi-theme`) | `bg-action-primary`, `text-action-primary` | `--color-action-primary`, `--color-action-primary-text` for the label on it |
+| The brand as a solid fill, what is chosen or current | `bg-brand-solid`, `text-on-brand` | `--color-brand-solid`, `--color-on-brand` for the label on it |
 | The second brand colour | `bg-accent`, `text-accent` | `--color-accent`, `--color-on-accent` |
 | Links | | `--color-link`, `--color-link-hover` |
 | Status | `text-success`, `text-warning`, `text-error`, `text-info` | `--color-<family>`, `-subtle`, `-border`, `-text` for `success`, `warning`, `error`, `info`, `neutral` |
