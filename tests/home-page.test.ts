@@ -19,7 +19,7 @@ vi.mock("svelte", async () => (await import("./svelte-server.js")).svelteOnServe
 // SvelteKit's own modules load its browser client under this config. The page
 // needs two things from them: the address it is served at, and asset paths.
 vi.mock("$app/state", () => ({
-    page: { url: new URL("https://preview.example.test/?brand=amber") },
+    page: { url: new URL("https://preview.example.test/?brand=ledger") },
 }));
 vi.mock("$app/paths", () => ({ asset: (file: string) => `/${file}` }));
 
@@ -143,6 +143,7 @@ describe("the home page on the server", () => {
         for (const claim of [
             "SvelteKit 2 and 3",
             "--strict",
+            "One theme sets the font, corners, shadows and colors",
             "the built-in words",
             "44 by 44px",
             "No translations",

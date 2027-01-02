@@ -60,7 +60,7 @@ export const SELECTION_CONTROL_SHELL_STATE =
 export type SelectionControlShape = "square" | "circle";
 
 export function selectionControlShellClasses(shape: SelectionControlShape): string {
-    const rounding = shape === "circle" ? "rounded-full" : "rounded-sm";
+    const rounding = shape === "circle" ? "rounded-full" : "rounded-[min(var(--radius-control),0.25rem)]";
     return `${SELECTION_CONTROL_SHELL_STATE} ${rounding}`.trim();
 }
 
@@ -95,7 +95,7 @@ export const SELECTION_CONTROL_INPUT =
 export function selectionControlRingOverlayClasses(
     shape: SelectionControlShape,
 ): string {
-    const rounding = shape === "circle" ? "rounded-full" : "rounded-sm";
+    const rounding = shape === "circle" ? "rounded-full" : "rounded-[min(var(--radius-control),0.25rem)]";
     return `pointer-events-none absolute inset-0 ${rounding}`.trim();
 }
 

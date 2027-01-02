@@ -31,13 +31,13 @@
         <div class="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <a
                 href="/components"
-                class="focus-ring inline-flex h-12 items-center justify-center rounded-xl bg-action-primary px-6 text-base font-semibold text-action-primary transition-colors hover:bg-action-primary-hover"
+                class="focus-ring inline-flex h-12 items-center justify-center rounded-control bg-action-primary px-6 text-base font-semibold text-action-primary transition-colors hover:bg-action-primary-hover"
             >
                 Browse components
             </a>
             <a
                 href="/docs"
-                class="focus-ring inline-flex h-12 items-center justify-center rounded-xl border border-border-medium px-6 text-base font-semibold text-headline transition-colors hover:bg-card"
+                class="focus-ring inline-flex h-12 items-center justify-center rounded-control border border-border-medium px-6 text-base font-semibold text-headline transition-colors hover:bg-card"
             >
                 Get started
             </a>

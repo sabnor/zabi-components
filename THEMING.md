@@ -267,10 +267,10 @@ short names: the short ones follow.
 
 | Token | Default | What follows |
 |---|---|---|
-| `--radius-control` | `0.5rem` | Buttons, inputs, selects, toggles |
+| `--radius-control` | `0.5rem` | Buttons, inputs, selects, toggles. The box of a Checkbox too, up to `0.25rem` |
 | `--radius-container` | `0.75rem` | Cards, alerts, panels, list items, code blocks |
 | `--radius-overlay` | `1rem` | Modals, sheets, menus, popovers, toasts |
-| `--radius-pill` | `9999px` | Badges, avatars, status dots |
+| `--radius-pill` | `9999px` | Badges (up to half the height of one line), Progress bars, avatars |
 | `--shadow-color` | `24 24 27` (dark: `0 0 0`) | The colour of `shadow-sm` and `shadow-lg`, as three space-separated RGB channels |
 | `--shadow-opacity` | `0.10` (dark: `0.24`) | The strength of the wide, soft layer of each shadow |
 | `--shadow-opacity-contact` | `0.06` (dark: `0.3`) | The strength of the tight contact layer |

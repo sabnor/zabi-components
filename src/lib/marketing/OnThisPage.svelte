@@ -198,7 +198,7 @@
             : "border-transparent text-description hover:border-border-strong hover:text-headline");
 
     const disclosureLink = (isCurrent: boolean) =>
-        "focus-ring relative flex min-h-11 items-center rounded-xl px-3 text-sm transition-colors " +
+        "focus-ring relative flex min-h-11 items-center rounded-control px-3 text-sm transition-colors " +
         (isCurrent
             ? "bg-nav-menu-active font-semibold text-nav-menu-item-active"
             : "text-description hover:bg-surface-hover hover:text-headline");
@@ -207,9 +207,9 @@
 <nav class={className} aria-label={title} data-on-this-page data-tracking={tracking ? "" : undefined}>
     <!-- Below lg there is no column for the sticky list, so the same links
     fold into a disclosure ahead of the first section. -->
-    <details class="group rounded-2xl border border-border bg-card shadow-sm lg:hidden">
+    <details class="group rounded-container border border-border bg-card shadow-sm lg:hidden">
         <summary
-            class="focus-ring flex h-12 cursor-pointer list-none items-center justify-between rounded-2xl px-5 text-sm font-semibold text-headline [&::-webkit-details-marker]:hidden"
+            class="focus-ring flex h-12 cursor-pointer list-none items-center justify-between rounded-container px-5 text-sm font-semibold text-headline [&::-webkit-details-marker]:hidden"
         >
             {title}
             <ChevronDown

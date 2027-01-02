@@ -85,7 +85,7 @@
                 <section id="summary" aria-labelledby="summary-title">
                     <h2 id="summary-title" class="display text-3xl font-bold text-headline">Summary</h2>
                     <dl class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-accessibility-totals>
-                        <div class="rounded-2xl border border-border bg-card shadow-sm p-5">
+                        <div class="rounded-container border border-border bg-card shadow-sm p-5">
                             <dt class="text-sm font-semibold text-headline">Scanned with axe</dt>
                             <dd class="mt-1 text-base leading-7 text-description">
                                 <span data-total="scanned">{totals.scanned}</span> of
@@ -93,20 +93,20 @@
                                 <span data-total="scans">{totals.scans}</span> scans
                             </dd>
                         </div>
-                        <div class="rounded-2xl border border-border bg-card shadow-sm p-5">
+                        <div class="rounded-container border border-border bg-card shadow-sm p-5">
                             <dt class="text-sm font-semibold text-headline">Components where a rule fails</dt>
                             <dd class="mt-1 text-base leading-7 text-description">
                                 <span data-total="failing">{totals.failing}</span>;
                                 <span data-total="withExclusions">{totals.withExclusions}</span> more have a rule left out
                             </dd>
                         </div>
-                        <div class="rounded-2xl border border-border bg-card shadow-sm p-5">
+                        <div class="rounded-container border border-border bg-card shadow-sm p-5">
                             <dt class="text-sm font-semibold text-headline">Have a keyboard test</dt>
                             <dd class="mt-1 text-base leading-7 text-description">
                                 <span data-total="withKeyboardTest">{totals.withKeyboardTest}</span> of {totals.components} components
                             </dd>
                         </div>
-                        <div class="rounded-2xl border border-border bg-card shadow-sm p-5">
+                        <div class="rounded-container border border-border bg-card shadow-sm p-5">
                             <dt class="text-sm font-semibold text-headline">Screen reader, real phone</dt>
                             <dd class="mt-1 text-base leading-7 text-description">{NOT_TESTED}, for every component</dd>
                         </div>
@@ -215,7 +215,7 @@
                     </p>
                     <dl class="mt-6 space-y-4" data-exclusions={results.exclusions.length}>
                         {#each results.exclusions as exclusion (exclusion.where + exclusion.rule)}
-                            <div class="rounded-2xl border border-border bg-card shadow-sm p-5" data-exclusion={exclusion.where}>
+                            <div class="rounded-container border border-border bg-card shadow-sm p-5" data-exclusion={exclusion.where}>
                                 <dt class="text-base font-semibold text-headline">
                                     {exclusion.where}: <code class={inlineCode}>{exclusion.rule}</code>
                                 </dt>
@@ -231,7 +231,7 @@
                         "Has a test" in the keyboard column means the linked test files press keys on the
                         component. It does not mean every key is covered. "No test" means there is none.
                     </p>
-                    <Table class="mt-6 rounded-2xl border border-border bg-card" caption="Accessibility test results by component" captionHidden stacked="md" data-results-table>
+                    <Table class="mt-6 rounded-container border border-border bg-card" caption="Accessibility test results by component" captionHidden stacked="md" data-results-table>
                         <thead class="border-b border-border bg-surface-elevated">
                             <tr>
                                 <th scope="col" class={head}>Component</th>
@@ -284,7 +284,7 @@
                     <p class="mt-4 max-w-3xl text-base leading-7 text-description">
                         The site's own pages are scanned whole, header and footer included, in both color schemes.
                     </p>
-                    <Table class="mt-6 rounded-2xl border border-border bg-card" caption="axe results for the pages of this site" captionHidden stacked="sm" data-pages-table>
+                    <Table class="mt-6 rounded-container border border-border bg-card" caption="axe results for the pages of this site" captionHidden stacked="sm" data-pages-table>
                         <thead class="border-b border-border bg-surface-elevated">
                             <tr>
                                 <th scope="col" class={head}>Page</th>

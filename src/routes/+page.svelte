@@ -4,6 +4,7 @@
     import HeroSatellites from "$lib/marketing/home/HeroSatellites.svelte";
     import PhoneDemo from "$lib/marketing/home/PhoneDemo.svelte";
     import StringsDemo from "$lib/marketing/home/StringsDemo.svelte";
+    import LookPicker from "$lib/marketing/LookPicker.svelte";
     import InviteSpecimen from "$lib/marketing/InviteSpecimen.svelte";
     import RebrandDemo from "$lib/marketing/RebrandDemo.svelte";
     import Seo from "$lib/marketing/Seo.svelte";
@@ -47,8 +48,8 @@
 
 <Seo
     library
-    title="Svelte component library for mobile apps | Zabi Components"
-    description="Svelte 5 components for SvelteKit apps used on phones: bottom sheets, forms, charts and navigation, with 44px touch targets and contrast-checked themes."
+    title="Svelte component library you can theme | Zabi Components"
+    description="Svelte 5 components that take your look: one theme sets the font, corners, shadows and colors. Forms, charts, navigation and sheets for SvelteKit, on phones and desktops."
 />
 
 <svelte:head>
@@ -114,7 +115,7 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                         class="text-3xl leading-9 sm:text-6xl sm:leading-none"
                         data-zabi-entrance="rise"
                     >
-                        A Svelte component library <span class="text-link">built for mobile.</span>
+                        A Svelte component library <span class="text-link">you can make your own.</span>
                     </Heading>
                     <Text
                         tone="description"
@@ -122,8 +123,8 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                         data-zabi-entrance="rise"
                         style="--zabi-reveal-index: 1"
                     >
-                        Bottom sheets, forms, charts and navigation for SvelteKit apps. Safe areas, touch
-                        targets and the on-screen keyboard are handled inside the components.
+                        Forms, charts, navigation and sheets for SvelteKit apps. One theme sets the font, corners,
+                        shadows and colors.
                     </Text>
 
                     <div
@@ -133,6 +134,10 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                     >
                         <Button href="/components" size="lg" class="max-sm:w-full">Browse components</Button>
                         <CopyCommand command={INSTALL_COMMAND} />
+                    </div>
+
+                    <div data-zabi-entrance="rise" style="--zabi-reveal-index: 3">
+                        <LookPicker legend="Change the look of this page" class="mt-8 max-w-lg" />
                     </div>
 
                     <ul
@@ -175,14 +180,34 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
         <!-- A band of the components themselves, moved by the scroll. -->
         <ComponentRiver />
 
+        <!-- Your look -->
+        <section aria-labelledby="theming-title">
+            <Container class="grid items-center gap-10 {band} lg:grid-cols-12 {gutter}">
+                <div class="lg:col-span-6">
+                    {@render intro(
+                        "theming-title",
+                        "One theme file, a different look.",
+                        "Pick a look. The settings shown are all it took. With --strict, the generator fails when a text pair in the theme is below WCAG AA.",
+                    )}
+                    <div class="mt-8 space-y-4" data-zabi-reveal="rise">
+                        <CodeBlock compact language="bash" code={THEME_COMMAND} copyLabel="Copy theme command" />
+                        {@render go("/theming#generator", "How the generator works")}
+                    </div>
+                </div>
+                <div class="lg:col-span-6" data-zabi-reveal="scale" style="--zabi-reveal-index: 1">
+                    <RebrandDemo />
+                </div>
+            </Container>
+        </section>
+
         <!-- On a phone -->
-        <section aria-labelledby="phone-title">
+        <section class="border-t border-border" aria-labelledby="phone-title">
             <Container class="grid items-center gap-10 {band} lg:grid-cols-12 {gutter}">
                 <div class="lg:col-span-7">
                     {@render intro(
                         "phone-title",
-                        "The phone details are built in.",
-                        "Try the demo. Its button opens a bottom sheet you can drag.",
+                        "Ready for phones, too.",
+                        "The button in the demo opens a sheet you can drag.",
                     )}
                     <dl class="m-0 mt-8 grid gap-x-8 gap-y-5 sm:grid-cols-2" data-zabi-reveal="rise">
                         {#each phoneDetails as item (item.title)}
@@ -200,26 +225,6 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                 </div>
                 <div class="lg:col-span-5" data-zabi-reveal="scale">
                     <PhoneDemo />
-                </div>
-            </Container>
-        </section>
-
-        <!-- Your brand, checked -->
-        <section class="border-t border-border" aria-labelledby="theming-title">
-            <Container class="grid items-center gap-10 {band} lg:grid-cols-12 {gutter}">
-                <div class="lg:col-span-6">
-                    {@render intro(
-                        "theming-title",
-                        "Your brand color, checked for contrast.",
-                        "One command makes a light and a dark theme. With --strict it fails when one of the theme's text and background pairs is below WCAG AA.",
-                    )}
-                    <div class="mt-8 space-y-4" data-zabi-reveal="rise">
-                        <CodeBlock compact language="bash" code={THEME_COMMAND} copyLabel="Copy theme command" />
-                        {@render go("/theming#generator", "How the generator works")}
-                    </div>
-                </div>
-                <div class="lg:col-span-6" data-zabi-reveal="scale" style="--zabi-reveal-index: 1">
-                    <RebrandDemo />
                 </div>
             </Container>
         </section>
@@ -286,7 +291,7 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                     {@render intro(
                         "new-title",
                         `New in ${NEW_RELEASE}: command palette, QR code and more.`,
-                        "Coming from version 9? The codemod renames most removed props and lists lines to check. The migration guide covers what it cannot see.",
+                        "Coming from version 9? The codemod renames most removed props and lists lines to check.",
                     )}
                 </div>
                 <div class="flex flex-col gap-4 lg:col-span-6" data-zabi-reveal="rise" style="--zabi-reveal-index: 1">
@@ -334,7 +339,7 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                     {@render intro(
                         "start-title",
                         "Start in three steps.",
-                        "These steps use Tailwind CSS 4. The setup guide also covers plain CSS, theming and dark mode.",
+                        "With Tailwind CSS 4. The setup guide also covers plain CSS.",
                     )}
                     <div class="mt-4">
                         {@render go("/docs", "Read the setup guide")}
@@ -352,7 +357,7 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                     <ol class="relative m-0 list-none space-y-8 p-0">
                         {#each quickStart as step, index (step.title)}
                             <li class="relative grid gap-4 sm:grid-cols-[3rem_1fr]" data-zabi-reveal="rise">
-                                <Badge variant="brand" emphasis="solid" class="step size-12 justify-center rounded-full text-lg" aria-hidden="true">
+                                <Badge variant="brand" emphasis="solid" class="step size-12 justify-center rounded-pill text-lg" aria-hidden="true">
                                     {index + 1}
                                 </Badge>
                                 <div class="min-w-0">
@@ -375,13 +380,13 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
         <!-- Closing: the action again, and what follows it. -->
         <section class="border-t border-border" aria-labelledby="cta-title">
             <Container class="py-16 lg:py-24 {gutter}">
-                <Card tone="brand" size="lg" reveal="scale" class="cta relative overflow-clip rounded-[2rem] sm:p-12 lg:py-16">
+                <Card tone="brand" size="lg" reveal="scale" class="cta relative overflow-clip rounded-[calc(var(--radius-container)*2.5)] sm:p-12 lg:py-16">
                     <div class="cta-pattern m-drift m-decor" style="--depth: 40" aria-hidden="true"></div>
                     <div class="relative grid items-end gap-10 lg:grid-cols-12">
                         <div class="lg:col-span-7">
                             <Heading level={2} variant="display" fluid id="cta-title">Find the component you need.</Heading>
                             <Text size="lg" class="mt-5 max-w-lg">
-                                Each has its own page with live examples to copy.
+                                Each has live examples to copy.
                             </Text>
                         </div>
                         <div class="flex flex-col items-start gap-4 lg:col-span-5 lg:items-end">
@@ -399,7 +404,7 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
 <style>
     .landing :global(.display) {
         /* The site sets this token to its display face in +layout.svelte; a
-           brand that sets it (Amber does) changes these headings too. */
+           brand that sets it (a look does) changes these headings too. */
         font-family: var(--font-family-heading);
         letter-spacing: -0.02em;
         text-wrap: balance;
@@ -449,7 +454,7 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
     .stage-grid {
         position: absolute;
         inset: 0;
-        border-radius: 2rem;
+        border-radius: calc(var(--radius-container) * 2.5);
         background-color: var(--color-action-primary-subtle);
         background-image: radial-gradient(
             color-mix(in srgb, var(--color-brand-700) 55%, transparent) 1px,
@@ -469,7 +474,8 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
     @media (min-width: 1280px) {
         .stage-grid {
             inset: 0 -40vw 0 -2rem;
-            border-radius: 2rem 0 0 2rem;
+            border-start-end-radius: 0;
+            border-end-end-radius: 0;
         }
     }
 

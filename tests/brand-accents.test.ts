@@ -7,9 +7,9 @@ import { resolveTokenColor } from "../scripts/resolve-tokens.js";
 
 import {
     ACCENTS,
-    DEFAULT_THEME,
     applyAccent,
     generatedTheme,
+    settingsCode,
     tokensFor,
 } from "../src/lib/marketing/brand-accents";
 
@@ -21,65 +21,47 @@ const appCss = fs.readFileSync(
     "utf-8",
 );
 
-/** `@theme` holds the light values; `.dark` restates only what changes. */
-function declaredValue(token: string, dark: boolean): string | undefined {
-    const themeStart = appCss.indexOf("@theme");
-    const darkStart = appCss.indexOf("\n.dark");
-    const block = dark
-        ? appCss.slice(darkStart)
-        : appCss.slice(themeStart, darkStart);
-    const match = new RegExp(
-        `${token.replace(/[-]/g, "\\-")}:\\s*([^;]+);`,
-    ).exec(block);
-    return match ? match[1].split(/\s+/).join(" ") : undefined;
-}
+describe("the looks", () => {
+    const looks = ACCENTS.filter((item) => item.id !== "default");
 
-describe("the Iris map", () => {
-    /**
-     * Iris is written out rather than left empty, so the RebrandDemo can scope a
-     * card back to the default theme even while the switcher has put another
-     * accent on `:root`. That only works while these match the stylesheet.
-     */
-    it.each(Object.entries(DEFAULT_THEME.light))(
-        "%s matches the light value in app.css",
-        (token, value) => {
-            expect(declaredValue(token, false)).toBe(value);
-        },
-    );
+    it("the default sets nothing: the stylesheet decides", () => {
+        expect(tokensFor("default", false)).toEqual({});
+        expect(tokensFor("default", true)).toEqual({});
+    });
 
-    it.each(Object.entries(DEFAULT_THEME.dark))(
-        "%s matches the dark value in app.css",
-        (token, value) => {
-            expect(declaredValue(token, true)).toBe(value);
-        },
-    );
+    it.each(looks.map((item) => item.id))("%s changes more than colour", (id) => {
+        const tokens = tokensFor(id, false);
+        for (const name of ["--font-family-sans", "--radius-control", "--radius-container", "--radius-overlay", "--zabi-brand-600", "--zabi-base-500"]) {
+            expect(tokens[name], name).toBeTruthy();
+            expect(tokens[name], name).not.toBe(lightTokens[name]);
+        }
+        expect(generatedTheme(id)!.warnings).toEqual([]);
+    });
 
-    it("resolves to a full set of tokens in both themes", () => {
-        for (const dark of [false, true]) {
-            const tokens = tokensFor("default", dark);
-            expect(Object.keys(tokens).length).toBe(
-                Object.keys(DEFAULT_THEME.light).length,
-            );
-            expect(tokens["--color-action-primary"]).toBeTruthy();
+    it("no two looks share a font or a corner", () => {
+        for (const name of ["--font-family-sans", "--radius-control", "--radius-container"]) {
+            expect(new Set(looks.map((item) => tokensFor(item.id, false)[name])).size, name).toBe(looks.length);
         }
     });
 
-    it("scopes an accent without inheriting the document's", () => {
-        // The bug this exists for: Iris used to be an empty map, so a card
-        // scoped to Iris showed whatever the switcher had put on the root.
+    it("prints every setting of a look", () => {
+        const code = settingsCode("candy");
+        expect(code).toMatch(/^createTheme\(\{\n  brand: "#d6247f",/);
+        expect(code).toContain('"--zabi-button-radius": "9999px"');
+        // It is code: what it says is what the look was made from.
+        const read = new Function("createTheme", `return ${code.replace(/;$/, "")}`);
+        expect(read((options: unknown) => options)).toEqual(generatedTheme("candy")!.options);
+    });
+
+    it("leaves nothing behind when another look, or the default, goes on", () => {
         const root = document.documentElement;
-        applyAccent(root, "pine", false);
-        expect(root.style.getPropertyValue("--color-action-primary")).not.toBe(
-            "",
-        );
-
-        expect(tokensFor("default", false)["--color-action-primary"]).toBe(
-            DEFAULT_THEME.light["--color-action-primary"],
-        );
-
+        applyAccent(root, "candy", false);
+        expect(root.style.getPropertyValue("--zabi-button-radius")).toBe("9999px");
+        applyAccent(root, "ledger", false);
+        expect(root.style.getPropertyValue("--zabi-button-radius")).toBe("");
+        expect(root.style.getPropertyValue("--radius-control")).toBe("0px");
         applyAccent(root, "default", false);
-        // Back to Iris means the stylesheet decides again, not a third blend.
-        expect(root.style.getPropertyValue("--color-action-primary")).toBe("");
+        expect(root.getAttribute("style") ?? "").toBe("");
     });
 });
 
@@ -161,46 +143,11 @@ describe.each(ACCENTS.map((accent) => accent.id))("%s accent contrast", (id) => 
 });
 
 /**
- * Amber is a generated brand: the site applies whatever `createTheme` returns
- * for the inputs in brand-inputs.ts. The contrast block above already runs
- * over it; this holds it to being a clean result of the generator.
+ * A look is a clean result of the generator: physical values, and the roles of
+ * the brand buttons, in the same names for both modes.
  */
-describe("the generated Amber brand", () => {
-    const amber = generatedTheme("amber");
-
-    it("comes from createTheme with no warnings", () => {
-        expect(amber).toBeDefined();
-        expect(amber!.warnings).toEqual([]);
-        expect(amber!.options.brand).toBe("#C17B00");
-    });
-
-    it("overrides the physical ramps, and only the brand button roles", () => {
-        const names = Object.keys(tokensFor("amber", false));
-        expect(names).toContain("--zabi-brand-600");
-        expect(names).toContain("--zabi-base-900");
-        expect(names.filter((name) => name.startsWith("--color-"))).toEqual([
-            "--color-action-primary",
-            "--color-action-primary-hover",
-            "--color-action-primary-active",
-            "--color-action-primary-text",
-            "--color-brand-solid",
-            "--color-brand-solid-hover",
-            "--color-brand-solid-active",
-        ]);
-    });
-
+describe.each(ACCENTS.filter((item) => item.id !== "default").map((item) => item.id))("the generated file of %s", (id) => {
     it("sets the same names in light and dark, so a switch of mode leaves nothing behind", () => {
-        expect(Object.keys(tokensFor("amber", true)).sort()).toEqual(Object.keys(tokensFor("amber", false)).sort());
-    });
-
-    it("clears back to the stylesheet", () => {
-        const root = document.documentElement;
-        applyAccent(root, "amber", false);
-        expect(root.style.getPropertyValue("--zabi-brand-600")).toBe(
-            amber!.tokens["--zabi-brand-600"],
-        );
-        applyAccent(root, "default", false);
-        expect(root.style.getPropertyValue("--zabi-brand-600")).toBe("");
-        expect(root.style.getPropertyValue("--zabi-base-900")).toBe("");
+        expect(Object.keys(tokensFor(id, true)).sort()).toEqual(Object.keys(tokensFor(id, false)).sort());
     });
 });

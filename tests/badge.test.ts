@@ -16,9 +16,9 @@ const classes = (text: string) => screen.getByText(text).className.split(/\s+/);
 
 describe("Badge", () => {
     it.each([
-        ["sm", "min-h-5", "py-px", "rounded-[0.625rem]"],
-        ["md", "min-h-6", "py-[3px]", "rounded-[0.75rem]"],
-        ["lg", "min-h-7", "py-[3px]", "rounded-[0.875rem]"],
+        ["sm", "min-h-5", "py-px", "rounded-[min(var(--radius-pill),0.625rem)]"],
+        ["md", "min-h-6", "py-[3px]", "rounded-[min(var(--radius-pill),0.75rem)]"],
+        ["lg", "min-h-7", "py-[3px]", "rounded-[min(var(--radius-pill),0.875rem)]"],
     ] as const)("%s: a minimum height, the padding that makes one line that tall, and half of it as the corner", (size, height, padding, corner) => {
         render(Badge, { props: { text: "Bekräftad", size } });
         const own = classes("Bekräftad");

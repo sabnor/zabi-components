@@ -97,8 +97,8 @@ test.describe("reduced motion", () => {
         await gotoHydrated(page, "/");
         for (const name of [
             /^A Svelte component library/,
-            "The phone details are built in.",
-            "Your brand color, checked for contrast.",
+            "Ready for phones, too.",
+            "One theme file, a different look.",
             "Your language, set in one place.",
             "Svelte UI components, from a button to an app shell.",
             /^New in/,
@@ -152,7 +152,7 @@ test("nothing is hidden while the scripts are still loading", async ({ page }) =
     // The entrance is CSS and has run by now; reveals further down are
     // scroll-driven, so each block is checked where a reader would see it.
     for (const name of [
-        "The phone details are built in.",
+        "Ready for phones, too.",
         "Your language, set in one place.",
         "Svelte UI components, from a button to an app shell.",
         /^New in/,

@@ -4,12 +4,12 @@ import { gotoHydrated, waitForHydration } from "./helpers/hydration";
 
 /**
  * The two-brand proof: real component pages under the default brand and under
- * Amber, in light and dark, at desktop width and at 375px.
+ * Ledger, in light and dark, at desktop width and at 375px.
  *
- * Amber is not a fixture. It is what `createTheme` returns for the inputs in
- * src/lib/marketing/brand-inputs.ts (a warm brand colour, a warm neutral and a
- * serif heading face), built when the dev server starts and put on the
- * document by `?brand=amber`, the same way the switcher in the top bar does
+ * Ledger is not a fixture. It is what `createTheme` returns for the inputs in
+ * src/lib/marketing/brand-inputs.ts (a green brand, a warm neutral, a serif face and
+ * square corners), built when the dev server starts and put on the
+ * document by `?brand=ledger`, the same way the switcher in the top bar does
  * it: as `--zabi-*` ramp overrides on the root element, one set for both
  * modes.
  *
@@ -32,7 +32,7 @@ const WIDTHS = [
     { name: "375px", width: 375, height: 812 },
 ];
 
-type Brand = "default" | "amber";
+type Brand = "default" | "ledger";
 type Mode = "light" | "dark";
 
 interface Reading {
@@ -83,7 +83,7 @@ function distance(a: string, b: string): number {
 async function open(page: Page, path: string, brand: Brand, mode: Mode): Promise<void> {
     // The site's own boot script reads this and puts the `dark` class on <html>.
     await page.addInitScript((theme) => localStorage.setItem("theme", theme), mode);
-    await page.goto(brand === "amber" ? `${path}?brand=amber` : path, {
+    await page.goto(brand === "ledger" ? `${path}?brand=ledger` : path, {
         waitUntil: "domcontentloaded",
     });
     // Three things have to be over before a colour is read, and each says so:
@@ -92,11 +92,11 @@ async function open(page: Page, path: string, brand: Brand, mode: Mode): Promise
     // `data-brand` (the default brand is "default"); and the colours have
     // arrived, see `settled`.
     await waitForHydration(page);
-    await expect(page.locator("html")).toHaveAttribute("data-brand", brand === "amber" ? "amber" : "default");
+    await expect(page.locator("html")).toHaveAttribute("data-brand", brand === "ledger" ? "ledger" : "default");
     expect(
         await page.evaluate(() => document.documentElement.style.getPropertyValue("--zabi-brand-600") !== ""),
         "The ramps are on the root element for a generated brand, and only then",
-    ).toBe(brand === "amber");
+    ).toBe(brand === "ledger");
     await expect
         .poll(() => page.evaluate(() => document.documentElement.classList.contains("dark")))
         .toBe(mode === "dark");
@@ -210,14 +210,14 @@ for (const viewport of WIDTHS) {
                 const readings = {} as Record<Mode, Record<Brand, Reading>>;
                 for (const mode of ["light", "dark"] as const) {
                     readings[mode] = {} as Record<Brand, Reading>;
-                    for (const brand of ["default", "amber"] as const) {
+                    for (const brand of ["default", "ledger"] as const) {
                         await open(page, path, brand, mode);
                         readings[mode][brand] = await read(page);
                     }
                 }
 
                 for (const mode of ["light", "dark"] as const) {
-                    const { default: base, amber } = readings[mode];
+                    const { default: base, ledger } = readings[mode];
                     const where = `${path}, ${mode}`;
 
                     // The label on the primary fill, in all four combinations.
@@ -232,18 +232,18 @@ for (const viewport of WIDTHS) {
                         ).toBeGreaterThanOrEqual(3);
                     }
 
-                    expect(distance(base.fill, amber.fill), `${where}: primary fill`).toBeGreaterThan(40);
-                    expect(distance(base.focusRing, amber.focusRing), `${where}: focus ring`).toBeGreaterThan(40);
+                    expect(distance(base.fill, ledger.fill), `${where}: primary fill`).toBeGreaterThan(40);
+                    expect(distance(base.focusRing, ledger.focusRing), `${where}: focus ring`).toBeGreaterThan(40);
                     // The neutrals are a tint, so the page moves a little, but it moves.
-                    expect(distance(base.page, amber.page), `${where}: page surface`).toBeGreaterThan(1);
-                    expect(amber.headingFont, `${where}: heading font`).not.toBe(base.headingFont);
-                    expect(amber.headingFont).toContain("Georgia");
+                    expect(distance(base.page, ledger.page), `${where}: page surface`).toBeGreaterThan(1);
+                    expect(ledger.headingFont, `${where}: heading font`).not.toBe(base.headingFont);
+                    expect(ledger.headingFont).toContain("Newsreader");
                     // The site's own display face is its value for the same
                     // token, so the marketing headings follow the brand too.
                     expect(base.headingFont, `${where}: default heading font`).toContain("Familjen Grotesk");
                     if (path === "/theming") {
                         expect(base.displayFont, `${where}: default marketing heading`).toContain("Familjen Grotesk");
-                        expect(amber.displayFont, `${where}: marketing heading`).toContain("Georgia");
+                        expect(ledger.displayFont, `${where}: marketing heading`).toContain("Newsreader");
                     } else {
                         expect(base.displayFont).toBeNull();
                     }
@@ -253,17 +253,17 @@ for (const viewport of WIDTHS) {
                 // from the tinted ramp in dark. The label on the primary fill
                 // follows the light one in dark too (9.0, D135: the dark
                 // primary keeps the brand's hue under the same label).
-                expect(readings.light.amber.card).toBe(readings.light.default.card);
+                expect(readings.light.ledger.card).toBe(readings.light.default.card);
                 expect(
-                    distance(readings.dark.default.card, readings.dark.amber.card),
+                    distance(readings.dark.default.card, readings.dark.ledger.card),
                     `${path}: dark card surface`,
                 ).toBeGreaterThan(1);
-                expect(readings.dark.amber.label, `${path}: dark label on the primary fill`).toBe(
-                    readings.light.amber.label,
+                expect(readings.dark.ledger.label, `${path}: dark label on the primary fill`).toBe(
+                    readings.light.ledger.label,
                 );
 
                 // And the mode itself changed something, so "dark" was dark.
-                expect(distance(readings.light.amber.page, readings.dark.amber.page)).toBeGreaterThan(100);
+                expect(distance(readings.light.ledger.page, readings.dark.ledger.page)).toBeGreaterThan(100);
             });
         }
     });

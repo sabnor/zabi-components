@@ -1,7 +1,7 @@
 {
   "name": "zabi-components",
   "version": "10.0.0",
-  "description": "Svelte component library for SvelteKit apps used on phones. Svelte UI components written for Svelte 5: safe areas and 44px touch targets handled inside the components, built-in words you can replace from one place, light and dark themes from design tokens with a contrast check, TypeScript types and server rendering.",
+  "description": "Svelte component library you can make your own. Svelte UI components written for Svelte 5: one theme sets the font, corners, shadows and colors in light and dark, with a contrast check. Built-in words you can replace from one place, safe areas and 44px touch targets for phones, TypeScript types and server rendering.",
   "type": "module",
   "main": "dist/index.js",
   "module": "dist/index.js",

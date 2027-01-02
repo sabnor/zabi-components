@@ -1,6 +1,7 @@
 <script lang="ts">
     import "../app.css";
     import "$lib/marketing/motion.css";
+    import "$lib/marketing/looks.css";
     import type { Snippet } from "svelte";
     import { afterNavigate, onNavigate } from "$app/navigation";
     import { page } from "$app/state";
@@ -181,7 +182,7 @@
      * The site's heading face, set the way an app sets it: through the token.
      * Marketing headings (`.display`) and every component heading read it, so
      * a brand that sets --font-family-heading restyles all of them. The inline
-     * values a generated brand puts on <html> win over this rule.
+     * values a look puts on <html> win over this rule.
      */
     :global(:root) {
         --font-family-heading:

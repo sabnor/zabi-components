@@ -46,7 +46,7 @@
 </script>
 
 <div class="specimen" data-names={showNames}>
-    <div class="specimen-card rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
+    <div class="specimen-card rounded-overlay border border-border bg-card p-6 shadow-sm sm:p-8">
         <!-- Side by side, the toggle left the heading about 140px on a phone and
         broke it over two lines, so below sm it sits under the intro instead. -->
         <div class="flex flex-col items-start gap-4 sm:flex-row sm:justify-between">
@@ -60,7 +60,7 @@
             </div>
             <button
                 type="button"
-                class="focus-ring relative inline-flex h-7 shrink-0 cursor-pointer items-center rounded-full border border-border px-3 text-xs font-semibold text-label transition-colors before:absolute before:inset-x-0 before:-inset-y-[9px] hover:bg-surface-hover aria-pressed:bg-action-primary-subtle aria-pressed:text-headline"
+                class="focus-ring relative inline-flex h-7 shrink-0 cursor-pointer items-center rounded-pill border border-border px-3 text-xs font-semibold text-label transition-colors before:absolute before:inset-x-0 before:-inset-y-[9px] hover:bg-surface-hover aria-pressed:bg-action-primary-subtle aria-pressed:text-headline"
                 aria-pressed={showNames}
                 onclick={() => (showNames = !showNames)}
             >
@@ -119,7 +119,6 @@
                 <span class="tag" aria-hidden="true">Button</span>
                 <Button
                     variant="ghost"
-                    size="sm"
                     type="reset"
                     onclick={() => {
                         email = "";
@@ -132,7 +131,6 @@
                 </Button>
                 <Button
                     variant="primary"
-                    size="sm"
                     type="submit"
                     loading={sending}
                     disabled={seatsUsed >= seatsTotal}

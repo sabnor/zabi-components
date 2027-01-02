@@ -3,7 +3,7 @@
 [![npm version](https://img.shields.io/npm/v/zabi-components.svg)](https://www.npmjs.com/package/zabi-components)
 [![license](https://img.shields.io/npm/l/zabi-components.svg)](./LICENSE)
 
-A Svelte 5 UI component library with TypeScript types, Tailwind CSS v4 design tokens, light and dark themes, and server-side rendering support.
+A Svelte component library you can make your own. One theme sets the font, corners, shadows and colors, in light and dark, and the components follow. Written for Svelte 5 with TypeScript types, Tailwind CSS v4 design tokens and server-side rendering.
 
 Live examples and docs: **[zabi-components.vercel.app](https://zabi-components.vercel.app/)**
 

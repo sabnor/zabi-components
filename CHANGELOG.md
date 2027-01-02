@@ -450,6 +450,8 @@ component looks, so they are made in 10.0.
 
 ### Fixed
 
+- **Badge, Progress and Checkbox** follow the corners of the theme: with square `--radius-pill` and `--radius-control`
+  they are square. They had corners of their own. Nothing changes in the default theme.
 - **CodeField**: when the app sets or clears the value, the focus mark goes to the box the next character lands in, and
   the same code entered again after it was cleared calls `oncomplete` again (#28).
 - **A plain brand block** (`on-brand` on an element that is not a link or a button) no longer changes colour under the

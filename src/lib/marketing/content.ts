@@ -21,7 +21,7 @@ export const MIGRATING_URL = `${GITHUB_URL}/blob/main/docs/MIGRATING-10.md`;
 export const STORYBOOK_URL = "/storybook/index.html";
 
 /** The site's one line about the library: the home page headline, the footer and the sharing image. */
-export const TAGLINE = "A Svelte component library built for mobile.";
+export const TAGLINE = "A Svelte component library you can make your own.";
 /** A file in the repository, as a link to GitHub. */
 export const repoFile = (file: string) => `${GITHUB_URL}/blob/main/${file}`;
 /** A folder in the repository, as a link to GitHub. */

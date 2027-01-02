@@ -118,20 +118,20 @@ import { MapView } from "zabi-components/map";`;
                         Requirements
                     </h2>
                     <dl class="mt-6 grid gap-4 sm:grid-cols-3">
-                        <div class="rounded-2xl border border-border bg-card shadow-sm p-5">
+                        <div class="rounded-container border border-border bg-card shadow-sm p-5">
                             <dt class="text-sm font-semibold text-headline">Svelte</dt>
                             <dd class="mt-1 text-base leading-7 text-description">
                                 5.43.8 or newer. Components use runes.
                             </dd>
                         </div>
-                        <div class="rounded-2xl border border-border bg-card shadow-sm p-5">
+                        <div class="rounded-container border border-border bg-card shadow-sm p-5">
                             <dt class="text-sm font-semibold text-headline">Tailwind CSS</dt>
                             <dd class="mt-1 text-base leading-7 text-description">
                                 v4 is recommended. There is a
                                 <a href="#theme" class={textLink}>stylesheet without it</a>.
                             </dd>
                         </div>
-                        <div class="rounded-2xl border border-border bg-card shadow-sm p-5">
+                        <div class="rounded-container border border-border bg-card shadow-sm p-5">
                             <dt class="text-sm font-semibold text-headline">SvelteKit</dt>
                             <dd class="mt-1 text-base leading-7 text-description">
                                 Optional. Version 2 or 3 if you use it; components render on the server.
@@ -174,7 +174,7 @@ import { MapView } from "zabi-components/map";`;
                     </p>
                     <CodeBlock class="mt-6" code={themeStep.code} language="css" />
                     <p
-                        class="mt-6 max-w-3xl rounded-2xl border border-border bg-card shadow-sm p-5 text-base leading-7 text-body"
+                        class="mt-6 max-w-3xl rounded-container border border-border bg-card shadow-sm p-5 text-base leading-7 text-body"
                     >
                         <strong class="font-semibold text-headline">Components look unstyled?</strong>
                         The theme import is missing, or the package is 8.0.0 or older.
@@ -277,7 +277,7 @@ import { MapView } from "zabi-components/map";`;
                         has the full reference: every role, surfaces, radius, shadows and type.
                     </p>
                     <p
-                        class="mt-6 max-w-3xl rounded-2xl border border-border bg-card shadow-sm p-5 text-base leading-7 text-body"
+                        class="mt-6 max-w-3xl rounded-container border border-border bg-card shadow-sm p-5 text-base leading-7 text-body"
                     >
                         <strong class="font-semibold text-headline">Check the colors you change.</strong>
                         The generator checks the contrast of the brand it writes. Tokens you set
@@ -310,7 +310,7 @@ import { MapView } from "zabi-components/map";`;
                         Next steps
                     </h2>
                     <div class="mt-6 grid gap-4 sm:grid-cols-2">
-                        <div class="rounded-3xl border border-border bg-card shadow-sm p-6 sm:p-8">
+                        <div class="rounded-overlay border border-border bg-card shadow-sm p-6 sm:p-8">
                             <h3 class="display text-xl font-bold text-headline">
                                 Pick your first component
                             </h3>
@@ -331,19 +331,19 @@ import { MapView } from "zabi-components/map";`;
                             </p>
                             <a
                                 href="/components"
-                                class="focus-ring mt-6 inline-flex min-h-12 max-w-full items-center justify-center rounded-xl py-2 text-center bg-action-primary px-6 text-base font-semibold text-action-primary transition-colors hover:bg-action-primary-hover"
+                                class="focus-ring mt-6 inline-flex min-h-12 max-w-full items-center justify-center rounded-control py-2 text-center bg-action-primary px-6 text-base font-semibold text-action-primary transition-colors hover:bg-action-primary-hover"
                             >
                                 Browse components
                             </a>
                         </div>
-                        <div class="rounded-3xl border border-border bg-card shadow-sm p-6 sm:p-8">
+                        <div class="rounded-overlay border border-border bg-card shadow-sm p-6 sm:p-8">
                             <h3 class="display text-xl font-bold text-headline">Stuck on something?</h3>
                             <p class="mt-2 text-base leading-7 text-description">
                                 Open an issue on GitHub with what you tried and what you expected.
                             </p>
                             <a
                                 href={ISSUES_URL}
-                                class="focus-ring mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-border-medium px-6 text-base font-semibold text-headline transition-colors hover:bg-surface-hover"
+                                class="focus-ring mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-control border border-border-medium px-6 text-base font-semibold text-headline transition-colors hover:bg-surface-hover"
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >
@@ -411,7 +411,7 @@ import { MapView } from "zabi-components/map";`;
 <style>
     .guide :global(.display) {
         /* The site sets this token to its display face in +layout.svelte; a
-           brand that sets it (Amber does) changes these headings too. */
+           brand that sets it (a look does) changes these headings too. */
         font-family: var(--font-family-heading);
         letter-spacing: -0.02em;
         text-wrap: balance;
