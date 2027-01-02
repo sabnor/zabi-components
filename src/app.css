@@ -3513,6 +3513,11 @@ label:has([data-zabi-focus-visible]:focus) {
   background-color: var(--color-brand-solid);
 }
 
+.bg-brand-solid:disabled {
+  background-color: var(--color-action-disabled);
+  color: var(--color-action-disabled-text);
+}
+
 .bg-action-primary-subtle {
   background-color: var(--color-action-primary-subtle);
 }

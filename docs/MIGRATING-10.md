@@ -138,6 +138,8 @@ code.
 - **A spread on a component that has a renamed prop**: `<Modal {...props} />`. The codemod cannot see what the
   object carries. Look at where it is built.
 - **Textarea `size`.** It did nothing in 9 and works in 10: see [Textarea](#textarea-size-changes-the-field).
+- **A stylesheet with a theme from 9**, or one that sets the brand or the primary colour by hand: see
+  [The default theme is neutral](#the-default-theme-is-neutral-check-your-primary-buttons).
 
 ### What it does not see
 
@@ -489,7 +491,7 @@ ultramarine (`#4362ff` at step 600) where it was periwinkle (`#4f68da`).
 | has a file from `zabi-theme` or `createTheme`, without `--pin` | its own brand, but neutral buttons | run `zabi-theme` again with the same options: the buttons are the brand again |
 | has such a file with `--pin` | its own button colour with **a label that may not be readable** (near-white on a yellow, say), and ticked boxes and other chosen things on the nearest ramp step | run `zabi-theme` again before you release |
 | sets `--zabi-brand-*` by hand | its own brand, but neutral buttons | add the rule below |
-| sets `--color-action-primary` by hand | its own button colour, but the label and any state you did not set are the neutral ones, so **a label may not be readable**; ticked boxes, sliders, progress bars and charts in the brand step | in each mode, set `--color-action-primary-hover`, `-active` and `-text` too, and `--color-brand-solid`, `-hover` and `-active` for what is chosen |
+| sets `--color-action-primary` by hand | its own button colour, but the label and any state you did not set are the neutral ones, so **a label may not be readable**; ticked boxes, sliders, progress bars and charts in the brand step | in each mode, set `--color-action-primary-hover`, `-active` and `-text` too, and `--color-brand-solid`, `-hover`, `-active` and `-text` for what is chosen |
 
 To have brand buttons without the generator, after the theme imports:
 

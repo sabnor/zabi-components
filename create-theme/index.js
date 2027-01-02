@@ -357,16 +357,27 @@ const BRAND_PRIMARY = {
 
 /**
  * The same buttons inside a `.zabi-theme-scope`, which declares the library's
- * roles again on its own element. The steps are the same in light and dark, and
- * they resolve there, so a scope with a ramp of its own has its own brand on them.
+ * roles again on its own element: the values this theme ends up with, so a
+ * pinned, mirrored or overridden primary is the page's there too. A value that
+ * is a ramp step resolves on the scope, so one with a ramp of its own has its
+ * own brand on them. The selectors are those of the library's scope rules
+ * (scripts/theme-scope.js), which this file comes after.
  */
-const SCOPE_RULE = `
-.zabi-theme-scope,
-.zabi-theme-scope.dark,
-.zabi-theme-scope[data-theme] {
-${['', '-hover', '-active'].map((state, i) => `  --color-action-primary${state}: var(--zabi-brand-${600 + i * 100});\n`).join('')}  --color-action-primary-text: var(--color-on-brand);
+function scopeRule(tokens, darkTokens, media) {
+    const roles = [...Object.keys(BRAND_PRIMARY.light), '--color-brand-solid-text'];
+    const pick = (map) => roles.filter((role) => role in map).map((role) => `  ${role}: ${map[role]};`);
+    const block = (selectors, lines) => `\n${selectors.join(',\n')} {\n${lines.join('\n')}\n}\n`;
+    // In light --color-brand-600 is --zabi-brand-600, which is how dark names the same step.
+    const light = pick(tokens).map((line) => line.replace('var(--color-brand-', 'var(--zabi-brand-'));
+    const dark = pick({ ...tokens, ...darkTokens });
+    const S = '.zabi-theme-scope';
+    if (light.join() === dark.join()) return block([S, `${S}.dark`, `${S}[data-theme]`], light);
+    return (
+        block([S, `${S}[data-theme="light"]`, `${S}[data-theme="auto"]`], light) +
+        block([`:where(.dark, [data-theme="dark"]) ${S}`, `${S}.dark`, `${S}[data-theme="dark"]`], dark) +
+        `\n@media ${media} {${block([`:where([data-theme="auto"]) ${S}`, `${S}[data-theme="auto"]`], dark)}}\n`
+    );
 }
-`;
 
 function readPrimary(value) {
     if (value === undefined || value === null) return 'brand';
@@ -912,6 +923,7 @@ function render({ inputs, primary, closest, tokens, darkTokens, pinned, neutralC
         ' * is not pinned to a step: the exact hex may not appear below.',
         ]),
         ' *',
+        ...(inputs.brand && primary === 'neutral' ? [" * Primary buttons are the library's own (primary: neutral).", ' *'] : []),
         ' * Import after zabi-components/theme-only and zabi-components/theme-dark-only.',
         ' * One file covers light and dark.',
         ' *',
@@ -925,7 +937,7 @@ function render({ inputs, primary, closest, tokens, darkTokens, pinned, neutralC
     ];
     const body = Object.entries(tokens).map(([name, value]) => `  ${name}: ${value};`);
     const root = `${header.join('\n')}\n:root {\n${body.join('\n')}\n}\n`;
-    const scope = inputs.brand && primary === 'brand' ? SCOPE_RULE : '';
+    const scope = inputs.brand && primary === 'brand' ? scopeRule(tokens, darkTokens, data.darkSelectors.media) : '';
     if (!pinned && Object.keys(darkTokens).length === 0) return root + scope;
     // A role on `:root` is one value in light and in dark, so dark says its own,
     // under each selector the dark theme is published under.

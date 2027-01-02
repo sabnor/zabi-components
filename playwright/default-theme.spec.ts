@@ -1,4 +1,6 @@
 import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 
 import { readThemeMaps } from "../scripts/resolve-tokens.js";
@@ -94,3 +96,21 @@ for (const dark of [false, true]) {
         });
     });
 }
+
+test("a generated theme keeps its buttons in a themed subtree: from the ramp, pinned and mirrored", async ({ page }) => {
+    // The generator reads data its build writes, so the built one is what can be run.
+    execFileSync(process.execPath, ["scripts/build-create-theme.js"]);
+    const { createTheme } = await import(pathToFileURL("dist/create-theme/index.js").href);
+    for (const options of [{ brand: "#0a8f6a" }, { brand: "#ffd54f", pin: true }, { brand: "#0a8f6a", darkPrimary: "mirror" }]) {
+        const { css } = createTheme(options);
+        const light = await paint(page, false, css);
+        const dark = await paint(page, true, css);
+        const name = JSON.stringify(options);
+        expect(light.page, name).not.toBe("rgb(24, 24, 27)");
+        for (const fills of [light, dark]) {
+            expect(fills.scope, name).toBe(fills.page);
+            expect(fills.light, name).toBe(light.page);
+            expect(fills.dark, name).toBe(dark.page);
+        }
+    }
+});

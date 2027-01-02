@@ -563,8 +563,10 @@ free of those around it.
   out: with those, import `zabi-components/theme-scope` after them.
 - Tokens `createTheme` writes on `:root` are not re-resolved. With `pin`, the
   roles that are the brand colour are plain values there, and inside a scope
-  they are replaced by the roles resolving from `--zabi-brand-*` again. So a
-  pinned theme goes on the scope as its own declarations: the scope's light
+  all but the primary buttons and the solid brand are replaced by the roles
+  resolving from `--zabi-brand-*` again. Those two keep the page's pinned colour,
+  also in a scope that sets a ramp of its own. So a pinned theme, or another brand
+  on a page with a pinned one, goes on the scope as its own declarations: the scope's light
   declarations are `tokens`, its dark ones `{ ...tokens, ...darkTokens }`. Set
   them inline on the scope element (declarations on the element win over the
   scope rules), for the mode the scope is in:
@@ -582,7 +584,7 @@ free of those around it.
   ```
 
   A scope without `data-theme` that follows the page needs both sets, so give
-  it `data-theme`. Without `pin`, the `--zabi-brand-*` steps alone are enough for
+  it `data-theme`. Where neither is pinned, the `--zabi-brand-*` steps alone are enough for
   everything but the primary buttons. Those take the scope's brand when the page
   has brand buttons (a file from `zabi-theme`, or
   [the rule](#buttons-are-neutral-the-brand-marks-a-choice)), and are neutral when it has not.

@@ -476,7 +476,9 @@ test('a pinned file carries its dark half under every selector the dark theme is
     '.dark, [data-theme="dark"]',
     '@media (prefers-color-scheme: dark) [data-theme="auto"]',
     // The brand buttons again where a themed subtree restates the library's.
-    '.zabi-theme-scope, .zabi-theme-scope.dark, .zabi-theme-scope[data-theme]',
+    '.zabi-theme-scope, .zabi-theme-scope[data-theme="light"], .zabi-theme-scope[data-theme="auto"]',
+    ':where(.dark, [data-theme="dark"]) .zabi-theme-scope, .zabi-theme-scope.dark, .zabi-theme-scope[data-theme="dark"]',
+    '@media (prefers-color-scheme: dark) :where([data-theme="auto"]) .zabi-theme-scope, .zabi-theme-scope[data-theme="auto"]',
   ]);
   assert.deepEqual(rules[0][1], tokens);
   assert.deepEqual(rules[1][1], darkTokens);
@@ -833,18 +835,18 @@ test('without light or dark overrides the bytes are what they were before the op
   // Then for 10.0: a theme from a brand writes its brand buttons and the solid brand fill in both modes, because the library's own primary is the neutral ink. Every guarded pair resolves to the colours it had (32 themes compared, pinned, mirrored and overridden ones included).
   // Then for the label on the secondary fill (six pairs per mode), so the header counts 12 more; the `flat` case, whose card is light in dark too, also lists its three dark ones. No declaration moved.
   const before = {
-    plain: [{ brand: '#0026EA' }, '2560d6fd3401cb118010d901b7b50bde88680829dd19e51d5633eadcddb6de69'],
+    plain: [{ brand: '#0026EA' }, '2a7b7dac65dbc5087795de04cb92bcb9955d0a2afe17c3326b228590dfe9253c'],
     flat: [
       { brand: '#0026EA', overrides: { '--color-surface-raised': '#f8faff', '--color-link': 'var(--color-brand-800)' } },
-      '3bf297647ea19e7c2fd7d24ce17eb799dc1101fcadaf3f02b56f735446f34865',
+      'ab12e15e413a092c6566ca681be1661467ccf4889ecd3899734b33b03c67e6d8',
     ],
     pinned: [
       { brand: '#C17B00', accent: '#ff3366', pin: true, overrides: { '--color-link': 'var(--color-brand-800)' } },
-      'dd97e03276c36a987f70e0f3e267738fe2dd386d54eadba3602f9fa5ed94e64f',
+      'b6e71cb92ac254ad89c1b206077dcdbdb1b580f6a7be66152af1b97b6d69cdf2',
     ],
     neutral: [
       { brand: '#0026EA', neutral: '#607296', neutralChroma: 0.05, pin: { brand: true }, overrides: { '--shadow-color': '1 2 3' } },
-      'e39874dfd1cf6ed1f9e646f261fe3b148a41183a4f7da2cd4f9ae5c2321e7afc',
+      'e612d50c88fa0e590e2b4cd299abfe13b13fd00d7507d71c65b268213bf325cc',
     ],
   };
   for (const [name, [options, hash]] of Object.entries(before)) {
@@ -1656,10 +1658,10 @@ test('the new options change nothing when they are not given: output is byte-ide
   // `labels` came after those hashes; everything else in the result is what they cover.
   const sha = ({ labels, ...value }) => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
   const cases = [
-    [{ brand: '#0026EA' }, '1bada2c84416022a'],
-    [{ brand: '#C17B00', accent: '#0a8f6a', neutral: '#607296', neutralChroma: 0.05, pin: { brand: true, accent: true } }, '4db4ff8a57d93ad2'],
-    [{ brand: '#128978', pin: true }, 'b2b0e51de1626719'],
-    [{ brand: '#0026EA', darkPrimary: 'mirror', overrides: { light: { '--color-link': '#123456' } } }, '511975eee6d36e7b'],
+    [{ brand: '#0026EA' }, '66ee61a3182bcb73'],
+    [{ brand: '#C17B00', accent: '#0a8f6a', neutral: '#607296', neutralChroma: 0.05, pin: { brand: true, accent: true } }, 'b4691bcee45c933c'],
+    [{ brand: '#128978', pin: true }, '9a9cf7a52b1b1eae'],
+    [{ brand: '#0026EA', darkPrimary: 'mirror', overrides: { light: { '--color-link': '#123456' } } }, 'e635650851a9afeb'],
   ];
   for (const [options, expected] of cases) assert.equal(sha(createTheme(options)), expected, JSON.stringify(options));
   // Spelling the defaults out is the same as leaving them out.
@@ -2260,19 +2262,19 @@ test('the bin says which mode is not pinned when a role is set for the other one
 });
 
 const G9_UNCHANGED = [
-  [{"brand":"#0026EA","pin":true}, '0561aeb5ad22bfd0'],
-  [{"brand":"#2563eb","pin":true}, '80af4483a2f1dadd'],
-  [{"brand":"#0026EA","pin":true,"overrides":{"--color-link":"var(--color-brand-800)"}}, 'bfffc14a2554d204'],
-  [{"brand":"#0026EA","pin":true,"overrides":{"--color-action-primary":"#0033aa"}}, 'ade5eb593995bb80'],
-  [{"brand":"#2563eb","pin":true,"overrides":{"both":{"--color-action-primary-hover":"#1d4ed8"}}}, '54b996510b2fd840'],
-  [{"brand":"#2563eb","pin":true,"overrides":{"light":{"--color-action-primary":"#1d4ed8"},"dark":{"--color-action-primary":"#3b82f6"}}}, 'c5a2f73a0d7de383'],
-  [{"brand":"#2563eb","pin":true,"overrides":{"light":{"--color-surface-raised":"#f8faff"}}}, '1b783de829b5c515'],
-  [{"brand":"#0026EA","pin":true,"overrides":{"dark":{"--color-surface-raised":"#101826"}}}, '386a01892f435265'],
-  [{"brand":"#0026EA","overrides":{"dark":{"--color-action-primary":"#4f6dff"}}}, '5b888f334cbb3efc'],
-  [{"brand":"#0026EA","overrides":{"light":{"--color-action-primary":"#0033aa"}}}, 'e6c95a2d1972a516'],
-  [{"brand":"#C17B00","accent":"#0a8f6a","pin":{"brand":true,"accent":true,"dark":"force"},"overrides":{"--color-accent":"#0a7a5b"}}, '14e6cfab20fd9394'],
-  [{"brand":"#2563eb","pin":{"brand":true,"dark":"fill"},"overrides":{"dark":{"--color-surface-raised":"#101826"},"both":{"--color-focus":"#1d4ed8"}}}, 'b9c9ff23ac672433'],
-  [{"brand":"#0026EA","darkPrimary":"mirror","pin":{"brand":true,"dark":"ramp"},"neutral":"#607296","neutralChroma":0.05,"overrides":{"dark":{"--color-surface-hover":"rgba(255, 255, 255, 0.2)"}}}, '6f20e141dabebb20'],
+  [{"brand":"#0026EA","pin":true}, 'c8c0222660bde004'],
+  [{"brand":"#2563eb","pin":true}, 'a2222b98db137c35'],
+  [{"brand":"#0026EA","pin":true,"overrides":{"--color-link":"var(--color-brand-800)"}}, 'dfc1b08514c3dce0'],
+  [{"brand":"#0026EA","pin":true,"overrides":{"--color-action-primary":"#0033aa"}}, '9ec42a7c7fa36eb3'],
+  [{"brand":"#2563eb","pin":true,"overrides":{"both":{"--color-action-primary-hover":"#1d4ed8"}}}, 'b99bb17ca16988be'],
+  [{"brand":"#2563eb","pin":true,"overrides":{"light":{"--color-action-primary":"#1d4ed8"},"dark":{"--color-action-primary":"#3b82f6"}}}, '66f0be7eab33a0ca'],
+  [{"brand":"#2563eb","pin":true,"overrides":{"light":{"--color-surface-raised":"#f8faff"}}}, '3fcc8b4d61bd866f'],
+  [{"brand":"#0026EA","pin":true,"overrides":{"dark":{"--color-surface-raised":"#101826"}}}, '79c835ced4f6ddca'],
+  [{"brand":"#0026EA","overrides":{"dark":{"--color-action-primary":"#4f6dff"}}}, '9d1bdab1c6198f1f'],
+  [{"brand":"#0026EA","overrides":{"light":{"--color-action-primary":"#0033aa"}}}, '3fb142dd4aac301d'],
+  [{"brand":"#C17B00","accent":"#0a8f6a","pin":{"brand":true,"accent":true,"dark":"force"},"overrides":{"--color-accent":"#0a7a5b"}}, 'f04fe80160255ead'],
+  [{"brand":"#2563eb","pin":{"brand":true,"dark":"fill"},"overrides":{"dark":{"--color-surface-raised":"#101826"},"both":{"--color-focus":"#1d4ed8"}}}, 'ba2417501ef61d05'],
+  [{"brand":"#0026EA","darkPrimary":"mirror","pin":{"brand":true,"dark":"ramp"},"neutral":"#607296","neutralChroma":0.05,"overrides":{"dark":{"--color-surface-hover":"rgba(255, 255, 255, 0.2)"}}}, 'b6da7d823e2ac687'],
 ];
 
 test('a role set for both modes, or not at all, gives the bytes it gave before G9', () => {
@@ -2283,9 +2285,16 @@ test('a role set for both modes, or not at all, gives the bytes it gave before G
 });
 
 test('brand buttons: a themed subtree keeps them, and a label set for the primary is on the solid brand too', () => {
-  const scope = /\.zabi-theme-scope,\n\.zabi-theme-scope\.dark,\n\.zabi-theme-scope\[data-theme\] \{\n  --color-action-primary: var\(--zabi-brand-600\);/;
-  assert.match(createTheme({ brand: '#0a8f6a' }).css, scope);
-  assert.doesNotMatch(createTheme({ brand: '#0a8f6a', primary: 'neutral' }).css, /zabi-theme-scope/);
+  const plain = createTheme({ brand: '#0a8f6a' }).css;
+  assert.match(plain, /\.zabi-theme-scope,\n\.zabi-theme-scope\.dark,\n\.zabi-theme-scope\[data-theme\] \{\n  --color-action-primary: var\(--zabi-brand-600\);/);
+  const neutral = createTheme({ brand: '#0a8f6a', primary: 'neutral' }).css;
+  assert.doesNotMatch(neutral, /zabi-theme-scope/);
+  assert.match(neutral, /\(primary: neutral\)/);
+  // A pinned or mirrored primary is the page's in a scope too, in each mode.
+  const pinned = createTheme({ brand: '#ffd54f', pin: true });
+  assert.ok(pinned.css.includes(`.zabi-theme-scope[data-theme="light"],\n.zabi-theme-scope[data-theme="auto"] {\n  --color-action-primary: ${pinned.tokens['--color-action-primary']};`) || pinned.css.includes(`.zabi-theme-scope[data-theme] {\n  --color-action-primary: ${pinned.tokens['--color-action-primary']};`));
+  const mirrored = createTheme({ brand: '#0a8f6a', darkPrimary: 'mirror' });
+  assert.ok(mirrored.css.includes(`.zabi-theme-scope[data-theme="dark"] {\n  --color-action-primary: ${mirrored.darkTokens['--color-action-primary']};`));
   const own = createTheme({ brand: '#0a8f6a', overrides: { '--color-action-primary': '#ffd54f', '--color-action-primary-text': '#3e2723' } });
   for (const map of [own.tokens, { ...own.tokens, ...own.darkTokens }]) {
     assert.equal(map['--color-brand-solid-text'], 'var(--color-action-primary-text)');
