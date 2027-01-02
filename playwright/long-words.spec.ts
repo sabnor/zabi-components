@@ -45,7 +45,15 @@ test("a Textarea and a button aligned to the bottom end on the same line", async
     expect(Math.abs(ends[0] - ends[1])).toBeLessThanOrEqual(0.5);
 });
 
-test("an autogrow Textarea where the width comes from the content is still wide enough to write in", async ({ page }) => {
+for (const row of ["composer", "columns"]) {
+    test(`a narrow row with an autogrow Textarea fits at 320px: ${row}`, async ({ page }) => {
+        await open(page, 320);
+        expect(await page.getByTestId(row).evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    });
+}
+
+test("a width in class keeps the field clear of the button beside it", async ({ page }) => {
     await open(page, 390);
-    expect(await page.getByLabel("Short note").evaluate((el) => (el as HTMLElement).offsetWidth)).toBe(192);
+    const gap = await page.getByTestId("own-width").evaluate((row) => row.querySelector("button")!.getBoundingClientRect().left - row.querySelector("textarea")!.getBoundingClientRect().right);
+    expect(gap).toBeGreaterThanOrEqual(8);
 });

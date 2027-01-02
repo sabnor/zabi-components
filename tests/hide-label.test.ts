@@ -2,8 +2,11 @@ import { cleanup, render, screen } from "@testing-library/svelte";
 import { afterEach, describe, expect, it } from "vitest";
 
 import Input from "../src/components/atoms/Input.svelte";
+import DateField from "../src/components/atoms/DateField.svelte";
 import NumberField from "../src/components/atoms/NumberField.svelte";
+import Slider from "../src/components/atoms/Slider.svelte";
 import Textarea from "../src/components/atoms/Textarea.svelte";
+import DateInFormField from "./fixtures/DateInFormField.svelte";
 import RequiredInFormField from "./fixtures/RequiredInFormField.svelte";
 
 /** `hideLabel` hides the label and keeps the name (#29). */
@@ -38,4 +41,17 @@ it.each(["input", "textarea"] as const)("in a FormField the %s is named by the F
 it("NumberField keeps its name too", () => {
     render(NumberField, { props: { label: "Price", hideLabel: true } });
     expect(screen.getByRole("textbox", { name: "Price" })).toBeTruthy();
+});
+
+it("Slider keeps its name", () => {
+    render(Slider, { props: { label: "Volume", hideLabel: true } });
+    expect(screen.getByRole("slider", { name: "Volume" })).toBeTruthy();
+});
+
+it("DateField with a locale keeps its name, and in a FormField leaves it to the FormField", async () => {
+    render(DateField, { props: { label: "Inner", hideLabel: true, locale: "sv" } });
+    expect(await screen.findByRole("combobox", { name: "Inner" })).toBeTruthy();
+    cleanup();
+    render(DateInFormField);
+    expect(await screen.findByRole("combobox", { name: "Outer" })).toBeTruthy();
 });

@@ -9,7 +9,7 @@
     import { cn } from "../util/cn.js";
     import { fieldDescribedBy, fieldMessageState, type FieldError, firstFieldError, type FieldRequired, fieldRequiredState } from "../util/field.js";
     import { generateId } from "../util/ssr-safe.js";
-    import { formFieldId } from "../util/form-field.js";
+    import { formFieldId, hiddenFieldName } from "../util/form-field.js";
     import FieldMessages from "./FieldMessages.svelte";
     import IconButton from "./IconButton.svelte";
 
@@ -137,12 +137,8 @@
 
     const fallbackId = generateId("input");
     const inputId = $derived(idProp ?? fallbackId);
-    const labelledBy = formFieldId();
-    /** The name of a field whose label is not drawn. One the app gives wins, and so does a FormField's label. */
-    const hiddenName = $derived(
-        restProps["aria-label"] ??
-            (hideLabel && label && !restProps["aria-labelledby"] && labelledBy() !== inputId ? label : undefined),
-    );
+    const labelled = formFieldId();
+    const fieldName = $derived(hiddenFieldName({ label, hideLabel, id: inputId, labelled: labelled(), rest: restProps }));
     const isDisabled = $derived(disabled || loading);
 
     const status = $derived(fieldMessageState({ variant, message, hint, error }));
@@ -333,7 +329,7 @@
             aria-busy={loading ? "true" : undefined}
             aria-describedby={fieldDescribedBy(inputId, status, describedBy)}
             {...restProps}
-            aria-label={hiddenName}
+            aria-label={fieldName}
         />
         {#if leading}
             <span

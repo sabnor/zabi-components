@@ -19,6 +19,7 @@
     import { mergeStrings } from "../util/ready-made-strings.js";
     import { pickerOpened } from "../util/open-picker.js";
     import { generateId } from "../util/ssr-safe.js";
+    import { formFieldId, hiddenFieldName } from "../util/form-field.js";
     import {
         DATE_FIELD_STRINGS,
         TIME_FIELD_STRINGS,
@@ -241,7 +242,8 @@
      * a combobox (see PickerField), so the value is its value and `required` is `aria-required`;
      * neither is in the name.
      */
-    const hiddenLabelName = $derived(hideLabel && label ? label : undefined);
+    const labelled = formFieldId();
+    const hiddenLabelName = $derived(hiddenFieldName({ label, hideLabel, id: baseId, labelled: labelled(), rest: {} }));
 
     /**
      * `aria-invalid` given from outside, as DateRangeField gives it to the end of the range that

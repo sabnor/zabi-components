@@ -29,5 +29,17 @@
         <div class="min-w-0 flex-1"><Textarea label="Message" hideLabel rows={1} autogrow /></div>
         <Button text="Send" />
     </div>
-    <div class="mt-8 flex" data-testid="content-width"><Textarea label="Short note" autogrow rows={1} /></div>
+    <!-- Narrow on purpose, and empty: a growing field must not ask for more than its place. -->
+    <div class="mt-8 flex gap-2" data-testid="composer">
+        <div class="flex-1"><Textarea label="Reply" hideLabel rows={1} autogrow /></div>
+        <Button text="Add" /><Button text="Send" />
+    </div>
+    <div class="mt-8 grid grid-cols-2 gap-2" data-testid="columns">
+        <div><Textarea label="Left" autogrow rows={1} /></div>
+        <div><Textarea label="Right" autogrow rows={1} value={notes} /></div>
+    </div>
+    <div class="mt-8 flex gap-2" data-testid="own-width">
+        <Textarea label="Fixed" hideLabel autogrow rows={1} class="w-48" />
+        <Button text="Go" />
+    </div>
 </main>

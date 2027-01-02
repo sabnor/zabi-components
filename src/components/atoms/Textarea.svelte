@@ -2,7 +2,7 @@
     import type { HTMLTextareaAttributes } from 'svelte/elements';
     import type { SemanticVariant, SizeVariant } from '../types/variants.js';
     import { generateId } from "../util/ssr-safe.js";
-    import { formFieldId } from "../util/form-field.js";
+    import { formFieldId, hiddenFieldName } from "../util/form-field.js";
     import { defaultControlSize } from "../util/control-size.js";
     import { cn } from "../util/cn.js";
     import { fieldDescribedBy, fieldMessageState, type TextareaCount, type FieldError, firstFieldError, type FieldRequired, fieldRequiredState } from "../util/field.js";
@@ -131,12 +131,8 @@
 
     const fallbackId = generateId('textarea');
     const textareaId = $derived(idProp ?? fallbackId);
-    const labelledBy = formFieldId();
-    /** The name of a field whose label is not drawn. One the app gives wins, and so does a FormField's label. */
-    const hiddenName = $derived(
-        restProps["aria-label"] ??
-            (hideLabel && label && !restProps["aria-labelledby"] && labelledBy() !== textareaId ? label : undefined),
-    );
+    const labelled = formFieldId();
+    const fieldName = $derived(hiddenFieldName({ label, hideLabel, id: textareaId, labelled: labelled(), rest: restProps }));
     const isDisabled = $derived(disabled || loading);
 
     const status = $derived(fieldMessageState({ variant, message, hint, error }));
@@ -208,6 +204,9 @@
         cn(
             // One rule for the minimum on a touch screen: 44px, or the rows when they are taller.
             minHeight && 'min-h-(--zabi-textarea-min)',
+            // `field-sizing: content` makes the longest word the least width of the field, and a
+            // grid or a flex row around it grew to that. `anywhere` lets the word break there too.
+            autogrow && 'wrap-anywhere',
             sizing.coarse &&
                 (minHeight
                     ? 'pointer-coarse:min-h-[max(var(--zabi-textarea-min),2.75rem)]'
@@ -253,14 +252,11 @@
     }
 </script>
 
-<!-- `field-sizing: content` makes the longest word the least width of the field, and a grid
-or a flex row around it grew to that. Contained, the field only grows in height; 12rem is
-what it asks for where the width comes from the content. -->
-<div class={autogrow ? 'min-w-0' : undefined}>
+<div>
     {#if label && !hideLabel}
         <label for={textareaId} data-field-label class={labelClasses()}>{label}</label>
     {/if}
-    <div class={cn('relative', autogrow && '[contain:inline-size] [contain-intrinsic-inline-size:12rem]')}>
+    <div class="relative">
         <textarea
             bind:this={element}
             id={textareaId}
@@ -281,7 +277,7 @@ what it asks for where the width comes from the content. -->
             aria-busy={loading ? 'true' : undefined}
             aria-describedby={fieldDescription}
             {...restProps}
-            aria-label={hiddenName}
+            aria-label={fieldName}
         ></textarea>
         {#if loading}
             <span

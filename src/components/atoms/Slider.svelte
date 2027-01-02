@@ -2,6 +2,7 @@
     import type { HTMLInputAttributes } from "svelte/elements";
     import type { SemanticVariant, SizeVariant } from "../types/variants.js";
     import { generateId } from "../util/ssr-safe.js";
+    import { formFieldId, hiddenFieldName } from "../util/form-field.js";
     import { defaultControlSize } from "../util/control-size.js";
     import { cn } from "../util/cn.js";
     import { isRtl } from "../util/radio-keys.js";
@@ -23,7 +24,10 @@
         /** Extra classes for the host element. */
         class?: string;
         label?: string;
-        /** True when FormField supplies the visible `<label>`. */
+        /**
+         * The label is not drawn and stays as the field's name. Inside a
+         * FormField, whose label names the field, nothing is added.
+         */
         hideLabel?: boolean;
         disabled?: boolean;
         /** Height of the row, on the scale Input and Button use. Without it, that of the nearest `ZabiSizeProvider`, or `md`. */
@@ -84,6 +88,8 @@
 
     const fallbackId = generateId("slider");
     const inputId = $derived(idProp ?? fallbackId);
+    const labelled = formFieldId();
+    const fieldName = $derived(hiddenFieldName({ label, hideLabel, id: inputId, labelled: labelled(), rest: restProps }));
 
     /**
      * Row heights on the shared control scale (32 / 40 / 48), so a slider
@@ -184,6 +190,7 @@
             aria-invalid={variant === "error" ? "true" : undefined}
             aria-describedby={message ? `${inputId}-message` : undefined}
             {...restProps}
+            aria-label={fieldName}
         />
         {#if showValue && !labelVisible}
             {@render valueOutput()}

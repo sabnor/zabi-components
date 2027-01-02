@@ -3811,6 +3811,14 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         description: "Field label",
                     },
                     {
+                        name: "hideLabel",
+                        type: "boolean",
+                        required: false,
+                        defaultValue: "false",
+                        description:
+                            "The label is not drawn and stays as the field's name. Inside a FormField, whose label names the field, nothing is added.",
+                    },
+                    {
                         name: "resize",
                         type: "'auto' | 'none' | 'vertical'",
                         required: false,
