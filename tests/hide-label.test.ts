@@ -55,3 +55,16 @@ it("DateField with a locale keeps its name, and in a FormField leaves it to the 
     render(DateInFormField);
     expect(await screen.findByRole("combobox", { name: "Outer" })).toBeTruthy();
 });
+
+it.each([
+    ["aria-label", { "aria-label": "When" }],
+    ["aria-labelledby", { "aria-labelledby": "when-heading" }],
+])("DateField with a locale is named by the app's %s", async (_, name) => {
+    const heading = document.createElement("h2");
+    heading.id = "when-heading";
+    heading.textContent = "When";
+    document.body.append(heading);
+    render(DateField, { props: { ...name, locale: "sv" } });
+    expect(await screen.findByRole("combobox", { name: "When" })).toBeTruthy();
+    heading.remove();
+});

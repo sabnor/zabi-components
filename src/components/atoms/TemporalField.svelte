@@ -243,7 +243,12 @@
      * neither is in the name.
      */
     const labelled = formFieldId();
-    const hiddenLabelName = $derived(hiddenFieldName({ label, hideLabel, id: baseId, labelled: labelled(), rest: {} }));
+    const hiddenLabelName = $derived(hiddenFieldName({ label, hideLabel, id: baseId, labelled: labelled(), rest: restProps }));
+    /** An `aria-labelledby` from the app names whichever control is shown, as `aria-label` does. */
+    const namedBy = $derived.by(() => {
+        const given = (restProps as Record<string, unknown>)["aria-labelledby"];
+        return given ? { "aria-labelledby": String(given) } : {};
+    });
 
     /**
      * `aria-invalid` given from outside, as DateRangeField gives it to the end of the range that
@@ -470,6 +475,7 @@
             controls={isOpen ? sheetId : undefined}
             aria-describedby={describedBy}
             aria-label={hiddenLabelName}
+            {...namedBy}
             {...invalidFromOutside}
             data-readonly={readonly ? "" : undefined}
             onclick={openPicker}

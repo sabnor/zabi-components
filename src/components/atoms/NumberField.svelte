@@ -164,7 +164,10 @@
         name?: string;
         class?: string;
         label?: string;
-        /** True when FormField supplies the visible `<label>`. */
+        /**
+         * The label is not drawn and stays as the field's name. Inside a
+         * FormField, whose label names the field, nothing is added.
+         */
         hideLabel?: boolean;
         placeholder?: string;
         /** The field has to be filled in: the native `required`. `"mark"` only says so, with `aria-required` and the asterisk on the label: no native `required`, and the app does the checking. */

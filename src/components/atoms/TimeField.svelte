@@ -49,7 +49,10 @@
         /** Name the value is submitted under in a form. */
         name?: string;
         label?: string;
-        /** True when FormField supplies the visible `<label>`. */
+        /**
+         * The label is not drawn and stays as the field's name. Inside a
+         * FormField, whose label names the field, nothing is added.
+         */
         hideLabel?: boolean;
         /** Help text under the field, read out with it. */
         hint?: string;
