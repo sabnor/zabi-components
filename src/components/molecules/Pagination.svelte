@@ -437,7 +437,7 @@
         The row wraps instead of overflowing. On a narrow touch screen it is
         first made shorter (`SHOWN`) and tighter: seven controls of 44px fit
         on one line from 352px. -->
-        <ul class="m-0 flex min-w-0 list-none flex-wrap items-center justify-center gap-1 p-0 max-sm:pointer-coarse:gap-0.5" role="list">
+        <ul class="m-0 flex min-w-0 list-none flex-wrap items-center justify-center gap-1 p-0 max-sm:pointer-coarse:*:-mx-px" role="list">
             <li class="flex">
                 <Button
                     variant="outline"
