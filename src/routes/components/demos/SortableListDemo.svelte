@@ -116,9 +116,9 @@
         >
             {#snippet item(section, row)}
                 <Card fullWidth={true}>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         {@render row.handle()}
-                        <p class="min-w-0 flex-1 text-sm font-medium text-headline">
+                        <p class="min-w-0 flex-[1_1_3rem] text-sm font-medium text-headline">
                             {section.title}
                         </p>
                         {#if section.locked}

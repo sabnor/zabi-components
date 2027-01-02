@@ -45,7 +45,7 @@
     <div class="mx-auto max-w-7xl px-4 pt-12 pb-8 sm:px-6 lg:px-8">
         <div class="flex flex-col gap-10 md:flex-row md:justify-between md:gap-16">
             <div class="max-w-sm">
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-x-3">
                     <a
                         href="/"
                         class="focus-ring display rounded-sm text-xl font-bold text-headline"
@@ -58,7 +58,7 @@
                 >
             </div>
 
-            <div class="grid grid-cols-2 gap-x-10 gap-y-8 sm:gap-x-16">
+            <div class="flex flex-wrap gap-x-10 gap-y-8 max-sm:*:min-w-36 max-sm:*:flex-1 sm:gap-x-16">
                 {#each columns as column (column.title)}
                     <nav aria-label={column.title}>
                         <Heading level={2} size={6} class="text-sm!">{column.title}</Heading>

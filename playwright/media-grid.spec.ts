@@ -130,9 +130,10 @@ test.describe("MediaGrid — layout, keyboard and focus", () => {
 
         // The columns are read at each key press, so a narrower grid is followed too.
         await page.setViewportSize({ width: 360, height: 740 });
-        const narrowStart = await box(item(grid, "hero.jpg"));
         await page.keyboard.press("ArrowDown");
         const narrowLanded = await box(page.locator("[data-media-grid-item]:focus"));
+        // Measured after the press: moving focus may have scrolled the page.
+        const narrowStart = await box(item(grid, "hero.jpg"));
         expect(narrowLanded.x).toBe(narrowStart.x);
         expect(narrowLanded.y).toBeGreaterThan(narrowStart.y);
 

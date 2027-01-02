@@ -22,7 +22,7 @@
     <div class="w-full space-y-3">
         <Skeleton width="50%" />
         <Skeleton width={240} height={8} />
-        <Skeleton variant="block" class="w-64" />
+        <Skeleton variant="block" class="w-64 max-w-full" />
     </div>
 {:else if exampleIndex === 4}
     <div class="flex w-full items-center gap-3">

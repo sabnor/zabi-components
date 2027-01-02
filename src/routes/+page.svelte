@@ -401,7 +401,7 @@ screen. Pulled left by its padding so the text lines up with what is above it. -
                                 <!-- The best-known of the layer; the catalog index lists every one. -->
                                 <ul class="m-0 mt-6 flex list-none flex-wrap gap-2 p-0">
                                     {#each layer.featured as name (name)}
-                                        <li>
+                                        <li class="max-w-full">
                                             <Button href={`/components/${name}`} variant="outline" size="sm">{name}</Button>
                                         </li>
                                     {/each}

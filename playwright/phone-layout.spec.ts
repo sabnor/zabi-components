@@ -54,6 +54,12 @@ for (const width of [320, 390]) {
                     if (!EMPTY_BY_NATURE.has(path.split("/").at(-1) ?? "")) {
                         expect.soft(found.emptyPreviews, `${path}: an example with nothing in it`).toBe(0);
                     }
+
+                    // Text at twice the size, as a person can set it: the page still fits.
+                    if (width < 390) continue;
+                    await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+                    const large = await page.evaluate(() => document.documentElement.scrollWidth);
+                    expect.soft(large, `${path}: scrolls sideways with the text at 200%`).toBeLessThanOrEqual(width);
                 }
             });
         }

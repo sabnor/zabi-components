@@ -128,7 +128,7 @@ writeFileSync("src/lib/brand.generated.css", css);`;
     // A token name is one word, so it moves to the next line whole instead of
     // breaking at a hyphen.
     const inlineCode =
-        "whitespace-nowrap rounded bg-card px-2 py-0.5 text-[0.9em] text-headline";
+        "whitespace-nowrap max-sm:inline-block max-sm:max-w-full max-sm:whitespace-normal max-sm:wrap-anywhere rounded bg-card px-2 py-0.5 text-[0.9em] text-headline";
     // A cell holding several names has to wrap between them.
     const cellCode = "text-[0.9em] text-headline";
     // The cell classes the Table example in the catalog uses.
@@ -142,7 +142,7 @@ writeFileSync("src/lib/brand.generated.css", css);`;
 
 <!-- Each name whole on its line: a browser breaks after a hyphen, which left "-" and "active" on two. -->
 {#snippet tokenNames(names: string)}
-    <code class={cellCode}>{#each names.split(", ") as name, index (name)}{index > 0 ? ", " : ""}<span class="whitespace-nowrap">{name}</span>{/each}</code>
+    <code class={cellCode}>{#each names.split(", ") as name, index (name)}{index > 0 ? ", " : ""}<span class="inline-block max-w-full wrap-anywhere">{name}</span>{/each}</code>
 {/snippet}
 
 <Seo
@@ -167,7 +167,7 @@ writeFileSync("src/lib/brand.generated.css", css);`;
         pickers, and a section that fades in is a stacking context: what it
         opens would be painted under the section after it. -->
         <header class="max-w-3xl">
-            <h1 class="display text-5xl font-bold leading-none text-headline sm:text-6xl" data-zabi-entrance="rise">
+            <h1 class="display wrap-break-word text-5xl font-bold leading-none text-headline sm:text-6xl" data-zabi-entrance="rise">
                 Theming
             </h1>
             <p class="mt-6 text-lg leading-8 text-description sm:text-xl sm:leading-9" data-zabi-entrance="rise" style="--zabi-reveal-index: 1">

@@ -110,7 +110,7 @@
         <span class="text-sm text-description">Question {question}</span>
     </div>
 {:else if exampleIndex === 7}
-    <div class="flex w-full items-center gap-2" data-testid="button-demo-tall">
+    <div class="flex w-full flex-wrap items-center gap-2" data-testid="button-demo-tall">
         <Input class="h-11" aria-label="Place" bind:value={place} />
         <Button class="min-h-11">Search</Button>
         <IconButton class="size-11" variant="outline" label="Filter">

@@ -108,15 +108,16 @@
         />
     </section>
 
-    <Section
-        id="props"
-        title="Props"
-        description="The props you are most likely to need, with types and defaults."
-        padding="flush"
-        background="transparent"
-        maxWidth="none"
-        class="scroll-mt-20 sm:px-6 lg:px-8 lg:scroll-mt-4"
-    >
-        <PropsTable props={component.props} />
-    </Section>
+    <div id="props" class="scroll-mt-20 lg:scroll-mt-4">
+        <Section
+            title="Props"
+            description="The props you are most likely to need, with types and defaults."
+            padding="flush"
+            background="transparent"
+            maxWidth="none"
+            class="sm:px-6 lg:px-8"
+        >
+            <PropsTable props={component.props} />
+        </Section>
+    </div>
 </Page>

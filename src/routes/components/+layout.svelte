@@ -166,7 +166,7 @@
             >
                 <!-- The site's skip link lands here, past the top bar and the catalog. -->
                 <main id="content" tabindex="-1" class="flex-1 p-4 sm:p-8">
-                <div class="mb-6 flex items-center gap-3 lg:hidden">
+                <div class="mb-6 flex flex-wrap items-center gap-x-3 lg:hidden">
                     <button
                         type="button"
                         onclick={() => (sidebarOpen = !sidebarOpen)}

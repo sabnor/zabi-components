@@ -138,7 +138,7 @@
         >
             <h3 class="display text-2xl font-bold text-headline">
                 <!-- 44px tall: the one link of the tile, pressed with a thumb. -->
-                <a href={`/components/${entry.name}`} class="tile-link focus-ring inline-flex min-h-11 items-center rounded-sm">
+                <a href={`/components/${entry.name}`} class="tile-link focus-ring inline-flex max-w-full wrap-anywhere min-h-11 items-center rounded-sm">
                     {entry.name}<ArrowRight size={18} class="arrow ms-2 inline-block shrink-0 align-[-0.1em]" aria-hidden="true" />
                 </a>
             </h3>

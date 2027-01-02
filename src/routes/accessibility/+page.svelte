@@ -44,7 +44,7 @@
         new Date(`${results.scanned}T00:00:00Z`),
     );
 
-    const inlineCode = "whitespace-nowrap rounded bg-card px-2 py-0.5 text-[0.9em] text-headline";
+    const inlineCode = "whitespace-nowrap max-sm:inline-block max-sm:max-w-full max-sm:whitespace-normal max-sm:wrap-anywhere rounded bg-card px-2 py-0.5 text-[0.9em] text-headline";
     const textLink =
         "focus-ring rounded-sm font-semibold text-link underline underline-offset-4 hover:text-link-hover";
     const cell = "px-4 py-3 align-top text-body";
@@ -69,7 +69,7 @@
 <div class="guide bg-background text-body">
     <main class="mx-auto max-w-7xl px-4 pb-20 pt-14 sm:px-6 sm:pt-20 lg:px-8 lg:pb-28">
         <header class="max-w-3xl">
-            <h1 class="display text-5xl font-bold leading-none text-headline sm:text-6xl" data-zabi-entrance="rise">
+            <h1 class="display wrap-break-word text-5xl font-bold leading-none text-headline sm:text-6xl" data-zabi-entrance="rise">
                 Accessibility test results
             </h1>
             <p class="mt-6 text-lg leading-8 text-description sm:text-xl sm:leading-9" data-zabi-entrance="rise" style="--zabi-reveal-index: 1">

@@ -1523,18 +1523,18 @@
                     <Heading level={3} text="Subtitle Heading" />
                     <Heading level={4} text="Subsection" />
                     <!-- `fit`: the same size in both, stepped down in the narrow one. -->
-                    <div class="w-64 rounded-container border border-border p-4">
+                    <div class="w-64 max-w-full rounded-container border border-border p-4">
                         <Heading level={3} size={1} text="Alexandra Lindqvist" fit />
                     </div>
-                    <div class="w-44 rounded-container border border-border p-4">
+                    <div class="w-44 max-w-full rounded-container border border-border p-4">
                         <Heading level={3} size={1} text="Alexandra Lindqvist" fit />
                     </div>
                     <!-- And with the line as tall as in the wide one. -->
-                    <div class="w-44 rounded-container border border-border p-4">
+                    <div class="w-44 max-w-full rounded-container border border-border p-4">
                         <Heading level={3} size={1} text="Alexandra Lindqvist" fit={{ keepLineHeight: true }} />
                     </div>
                     <!-- On up to two lines, no smaller than 1rem. -->
-                    <div class="w-64 rounded-container border border-border p-4">
+                    <div class="w-64 max-w-full rounded-container border border-border p-4">
                         <Heading level={3} size={1} text="The history of the archipelago ferries" fit={{ min: "1rem", lines: 2 }} />
                     </div>
                 </div>
@@ -1570,7 +1570,7 @@
                     <div class="w-full space-y-3">
                         <Skeleton width="50%" />
                         <Skeleton width={240} height={8} />
-                        <Skeleton variant="block" class="w-64" />
+                        <Skeleton variant="block" class="w-64 max-w-full" />
                     </div>
                 {:else if exampleIndex === 4}
                     <div class="flex w-full items-center gap-3">
@@ -1823,7 +1823,7 @@
                 <Text tone="description">
                     Supporting body copy uses the description tone.
                 </Text>
-                <div class="mt-4 w-44 rounded-container border border-border p-4">
+                <div class="mt-4 w-44 max-w-full rounded-container border border-border p-4">
                     <Text size="lg" fit>Alexandra Lindqvist</Text>
                 </div>
             {:else if component.name === "ActionPanel"}
@@ -1998,18 +1998,18 @@
                     </NavigationMenu>
                 </div>
             {:else if component.name === "SidebarBrandHeader"}
-                <div class="w-64 rounded-xl border border-border bg-card p-3">
+                <div class="w-64 max-w-full rounded-xl border border-border bg-card p-3">
                     <SidebarBrandHeader brandName="Zabi" />
                 </div>
             {:else if component.name === "SidebarFooter"}
-                <div class="w-64 rounded-xl border border-border bg-card">
+                <div class="w-64 max-w-full rounded-xl border border-border bg-card">
                     <SidebarFooter
                         collapsed={false}
                         profileName="Alex Rivera"
                     />
                 </div>
             {:else if component.name === "SidebarNavSection"}
-                <div class="w-64 rounded-xl border border-border bg-card p-2">
+                <div class="w-64 max-w-full rounded-xl border border-border bg-card p-2">
                     <SidebarNavSection
                         title="Workspace"
                         listAriaLabel="Workspace navigation"
