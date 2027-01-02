@@ -794,6 +794,7 @@ component looks, so they are made in 10.0.
   then `<span data-list-row-actions>`; the selected style and `data-selected` are on the outer box. Without
   `actions` the markup is what it was. `trailing` is still drawn inside the row's control, so it is for text, a
   badge or an icon and not for controls. The List page has an example of a row that opens with actions beside it.
+  It also has one of a log of what has happened (`docs/GAPS.md` G83).
 - **Progress** warns in development when it has no `label`, `aria-label` or `aria-labelledby`: a progressbar
   without a name is announced as a bare percentage.
 - **Accessibility results page** on the docs site (`/accessibility`): the axe result for every component that

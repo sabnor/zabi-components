@@ -1,6 +1,7 @@
 <script lang="ts">
     import Bell from "@lucide/svelte/icons/bell";
     import CreditCard from "@lucide/svelte/icons/credit-card";
+    import Pencil from "@lucide/svelte/icons/pencil";
     import ReceiptText from "@lucide/svelte/icons/receipt-text";
     import Shield from "@lucide/svelte/icons/shield";
     import Trash2 from "@lucide/svelte/icons/trash-2";
@@ -27,6 +28,13 @@
     ];
     let paid = $state<string[]>(["rent"]);
     let removed = $state("nothing yet");
+    /** Newest first. `by` is the person who wrote a note; what the system logged has none. */
+    const log = [
+        { id: "answer", title: "Offer accepted", date: "2026-12-18", day: "18 December", by: "" },
+        { id: "call", title: "Called about the price", date: "2026-12-16", day: "16 December", by: "Mira", text: "They want to start in February." },
+        { id: "sent", title: "Offer sent", date: "2026-12-12", day: "12 December", by: "" },
+    ];
+    let correcting = $state("");
     function togglePaid(id: string) {
         paid = paid.includes(id) ? paid.filter((item) => item !== id) : [...paid, id];
     }
@@ -138,50 +146,20 @@
 {:else if exampleIndex === 1}
     <div class="w-full">
         <div class="list-group">
-            <List items={iconMixItems} aria-label="Security and notifications" />
+            <List items={accountItems} aria-label="Account settings" />
         </div>
     </div>
 {:else if exampleIndex === 2}
     <div class="w-full">
         <div class="list-group">
-            <List items={avatarItems} aria-label="People" />
+            <List items={iconMixItems} aria-label="Security and notifications" />
         </div>
     </div>
 {:else if exampleIndex === 3}
-    <!-- A row that opens something, with two controls of its own beside it.
-    They are next to the row's link, not inside it: a control inside a link
-    or a button is not valid, and a press on it would also open the row. -->
-    <div class="w-full space-y-2">
-        <ul class="list-group" role="list" aria-label="Budget posts">
-            {#each posts as post (post.id)}
-                <li>
-                    <ListItem item={post}>
-                        {#snippet trailing()}
-                            <span class="text-sm font-medium tabular-nums text-headline">{post.amount}</span>
-                        {/snippet}
-                        {#snippet actions()}
-                            <Toggle
-                                checked={paid.includes(post.id)}
-                                onchange={() => togglePaid(post.id)}
-                                aria-label={`${post.label} paid`}
-                            />
-                            <IconButton
-                                label={`Remove ${post.label}`}
-                                variant="ghost"
-                                size="sm"
-                                onclick={() => (removed = post.label)}
-                            >
-                                <Trash2 size={16} aria-hidden="true" />
-                            </IconButton>
-                        {/snippet}
-                    </ListItem>
-                </li>
-            {/each}
-        </ul>
-        <p class="text-sm text-description">
-            Paid: <span data-testid="list-demo-paid">{paid.length}</span> of {posts.length}. Last removed:
-            <span data-testid="list-demo-removed">{removed}</span>
-        </p>
+    <div class="w-full">
+        <div class="list-group">
+            <List items={avatarItems} aria-label="People" />
+        </div>
     </div>
 {:else if exampleIndex === 4}
     <div class="w-full">
@@ -236,14 +214,67 @@
         </div>
         <p class="text-sm text-description">Pays with: {paysWith}</p>
     </div>
-{:else}
-    <div class="w-full">
-        <div class="list-group">
-            <List
-                items={basicItems}
-                aria-label="Quick settings"
-                onclick={(item) => (opened = item.label)}
-            />
-        </div>
+{:else if exampleIndex === 10}
+    <!-- A row that opens something, with two controls of its own beside it.
+    They are next to the row's link, not inside it: a control inside a link
+    or a button is not valid, and a press on it would also open the row. -->
+    <div class="w-full space-y-2">
+        <ul class="list-group" role="list" aria-label="Budget posts">
+            {#each posts as post (post.id)}
+                <li>
+                    <ListItem item={post}>
+                        {#snippet trailing()}
+                            <span class="text-sm font-medium tabular-nums text-headline">{post.amount}</span>
+                        {/snippet}
+                        {#snippet actions()}
+                            <Toggle
+                                checked={paid.includes(post.id)}
+                                onchange={() => togglePaid(post.id)}
+                                aria-label={`${post.label} paid`}
+                            />
+                            <IconButton
+                                label={`Remove ${post.label}`}
+                                variant="ghost"
+                                size="sm"
+                                onclick={() => (removed = post.label)}
+                            >
+                                <Trash2 size={16} aria-hidden="true" />
+                            </IconButton>
+                        {/snippet}
+                    </ListItem>
+                </li>
+            {/each}
+        </ul>
+        <p class="text-sm text-description">
+            Paid: <span data-testid="list-demo-paid">{paid.length}</span> of {posts.length}. Last removed:
+            <span data-testid="list-demo-removed">{removed}</span>
+        </p>
+    </div>
+{:else if exampleIndex === 11}
+    <div class="w-full" data-testid="list-demo-log">
+        <ol role="list" aria-label="What has happened" class="m-0 list-none p-0">
+            {#each log as entry, index (entry.id)}
+                <li class="flex gap-3">
+                    <!-- A filled circle or an open square, both drawn by a border: a background is not drawn in forced colours. -->
+                    <span class="flex w-3 shrink-0 flex-col items-center gap-1 pt-1" aria-hidden="true">
+                        <span class={["size-3 shrink-0", entry.by ? "rounded-xs border-2 border-body" : "rounded-full border-[0.375rem] border-description"]}></span>
+                        {#if index < log.length - 1}<span class="flex-1 border-s border-border"></span>{/if}
+                    </span>
+                    <div class="flex min-w-0 flex-1 flex-wrap items-start gap-x-2 pb-6">
+                        <div class="min-w-0 flex-[1_1_8rem] text-sm wrap-break-word">
+                            <p class="font-medium text-headline">{entry.title}</p>
+                            <p class="text-description">
+                                <time datetime={entry.date}>{entry.day}</time> · {entry.by ? `Note by ${entry.by}` : "Logged automatically"}
+                            </p>
+                            {#if entry.text}<p class="mt-1 text-body">{entry.text}</p>{/if}
+                        </div>
+                        <IconButton label={`Correct the date of ${entry.title}`} variant="ghost" size="sm" onclick={() => (correcting = entry.title)}>
+                            <Pencil size={16} aria-hidden="true" />
+                        </IconButton>
+                    </div>
+                </li>
+            {/each}
+        </ol>
+        <p class="text-sm text-description" role="status">{correcting ? `Correct the date of: ${correcting}` : ""}</p>
     </div>
 {/if}
