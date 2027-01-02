@@ -58,6 +58,17 @@ import FileUploadDemo from "./FileUploadDemo.svelte";
 import FormDemo from "./FormDemo.svelte";
 import TableSortHeaderDemo from "./TableSortHeaderDemo.svelte";
 import TableSelectionDemo from "./TableSelectionDemo.svelte";
+import AppNavigationDemo from "./AppNavigationDemo.svelte";
+import AppShellHeaderPartDemo from "./AppShellHeaderPartDemo.svelte";
+import BlockDemo from "./BlockDemo.svelte";
+import ChipDemo from "./ChipDemo.svelte";
+import ChipGroupDemo from "./ChipGroupDemo.svelte";
+import DropdownItemDemo from "./DropdownItemDemo.svelte";
+import IconDemo from "./IconDemo.svelte";
+import PickerFieldDemo from "./PickerFieldDemo.svelte";
+import SidebarShellDemo from "./SidebarShellDemo.svelte";
+import SkeletonGroupDemo from "./SkeletonGroupDemo.svelte";
+import StatDemo from "./StatDemo.svelte";
 import type { DemoRendererProps } from "./types";
 
 const registry: Record<string, Component<DemoRendererProps>> = {
@@ -119,6 +130,17 @@ const registry: Record<string, Component<DemoRendererProps>> = {
     PieChart: PieChartDemo,
     FileUpload: FileUploadDemo,
     TableSortHeader: TableSortHeaderDemo,
+    AppNavigation: AppNavigationDemo,
+    AppShellHeaderPart: AppShellHeaderPartDemo,
+    Block: BlockDemo,
+    Chip: ChipDemo,
+    ChipGroup: ChipGroupDemo,
+    DropdownItem: DropdownItemDemo,
+    Icon: IconDemo,
+    PickerField: PickerFieldDemo,
+    SidebarShell: SidebarShellDemo,
+    SkeletonGroup: SkeletonGroupDemo,
+    Stat: StatDemo,
     // One demo for the three parts: sorting, selection and stacked rows together.
     TableSelectAll: TableSelectionDemo,
     TableRowSelect: TableSelectionDemo,

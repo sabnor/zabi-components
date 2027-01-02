@@ -13161,7 +13161,7 @@ pushToast({
     <SidebarBrandHeader {collapsed} brandName="Zabi" />
   {/snippet}
 
-  <SidebarNavSection title="Main" sectionKey="main" {collapsed}>
+  <SidebarNavSection title="Main" listAriaLabel="Main" sectionKey="main" {collapsed}>
     <li><a href="/">Dashboard</a></li>
   </SidebarNavSection>
 

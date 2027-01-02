@@ -108,3 +108,30 @@ export function paginationRange({
     if (at >= count - s - 2) return [...pages(1, 1), gapStart, ...pages(count - 2 * s - 2, count)];
     return [...pages(1, 1), gapStart, ...pages(at - s, at + s), gapEnd, ...pages(count, count)];
 }
+
+/**
+ * `paginationRange`, with what a narrow touch screen leaves out. Controls are
+ * 44px wide under a finger, and a row with siblings is wider than a phone: it
+ * wrapped, with Next alone on a second line. There the row shows what it would
+ * with no siblings: the first, the current and the last page, and the gaps.
+ *
+ * The markup holds both rows, and CSS chooses: the server does not know the
+ * screen. `on` says where an entry shows: everywhere, or only in the `wide` or
+ * the `narrow` row. The pages of the narrow row are all in the wide one.
+ */
+export function paginationRow(
+    options: Parameters<typeof paginationRange>[0],
+): (PaginationItem & { on: "all" | "wide" | "narrow" })[] {
+    const wide = paginationRange(options);
+    const narrow = paginationRange({ ...options, siblings: 0 });
+    const keyOf = (item: PaginationItem) => (item.type === "page" ? item.page : item.key);
+    const inNarrow = new Set(narrow.map(keyOf));
+    const inWide = new Set(wide.map(keyOf));
+    const row = wide.map((item) => ({ ...item, on: inNarrow.has(keyOf(item)) ? ("all" as const) : ("wide" as const) }));
+    // A gap the wide row does not need: after the first page, or before the last.
+    for (const item of narrow) {
+        if (item.type !== "gap" || inWide.has(item.key)) continue;
+        row.splice(item.key === "gap-start" ? 1 : row.length - 1, 0, { ...item, on: "narrow" });
+    }
+    return row;
+}

@@ -11,7 +11,7 @@
         PAGINATION_STRINGS,
         clampPage,
         normalizePageCount,
-        paginationRange,
+        paginationRow,
         type PaginationStrings,
     } from "../util/pagination.js";
     import Button from "../atoms/Button.svelte";
@@ -153,7 +153,7 @@
     const total = $derived(normalizePageCount(pageCount));
     /** The page shown as current: `page` held within the pages. */
     const shown = $derived(clampPage(page, total));
-    const items = $derived(paginationRange({ current: shown, total, siblings }));
+    const items = $derived(paginationRow({ current: shown, total, siblings }));
     const hasPrevious = $derived(shown > 1);
     const hasNext = $derived(shown < total);
 
@@ -204,6 +204,8 @@
      * it has focus, there is no page to move to: the app has to move focus.
      */
     let focused: HTMLElement | null = null;
+    /** Left out of the row on a narrow touch screen (`SHOWN`), so it cannot hold focus. */
+    const isHidden = (control: HTMLElement) => control.checkVisibility?.() === false;
     /** This component put focus on the current page in the latest update. */
     let movedFocus = false;
 
@@ -224,7 +226,8 @@
         const unavailable =
             !before.isConnected ||
             (before as HTMLButtonElement).disabled ||
-            before.getAttribute("aria-disabled") === "true";
+            before.getAttribute("aria-disabled") === "true" ||
+            isHidden(before);
         const stillThere = !active || active === document.body || active === before;
         if (!unavailable || !stillThere) return;
         const current = root.querySelector<HTMLElement>('[aria-current="page"]');
@@ -348,7 +351,8 @@
             const available =
                 root.contains(control) &&
                 !(control as HTMLButtonElement).disabled &&
-                control.getAttribute("aria-disabled") !== "true";
+                control.getAttribute("aria-disabled") !== "true" &&
+                !isHidden(control);
             const target = available ? control : root.querySelector<HTMLElement>('[aria-current="page"]');
             if (!target) return;
             target.focus({ preventScroll: true });
@@ -397,7 +401,13 @@
     });
 
     /** The same on every control; the box is the Button's, 32px and 44px on a coarse pointer. */
-    const PAGE_BOX = "min-w-8 px-2 tabular-nums pointer-coarse:min-w-11";
+    /** Where an entry of the row shows: see `paginationRow`. */
+    const SHOWN = {
+        all: "flex",
+        wide: "flex max-sm:pointer-coarse:hidden",
+        narrow: "hidden max-sm:pointer-coarse:flex",
+    };
+    const PAGE_BOX = "min-w-8 px-2 tabular-nums pointer-coarse:min-w-11 max-sm:pointer-coarse:px-1";
     /**
      * The current page is told apart by its fill, which forced colours take
      * away (Button only gives a fill variant a 1px border there). Two marks
@@ -424,9 +434,10 @@
         }}
     >
         <!-- `role`, because a list without bullets loses its role in Safari.
-        The row wraps instead of overflowing: at 320px the nine controls of
-        the default row do not fit on one line. -->
-        <ul class="m-0 flex min-w-0 list-none flex-wrap items-center justify-center gap-1 p-0" role="list">
+        The row wraps instead of overflowing. On a narrow touch screen it is
+        first made shorter (`SHOWN`) and tighter: seven controls of 44px fit
+        on one line from 352px. -->
+        <ul class="m-0 flex min-w-0 list-none flex-wrap items-center justify-center gap-1 p-0 max-sm:pointer-coarse:gap-0.5" role="list">
             <li class="flex">
                 <Button
                     variant="outline"
@@ -444,7 +455,7 @@
             </li>
             {#each items as item (item.type === "page" ? item.page : item.key)}
                 {#if item.type === "page"}
-                    <li class="flex">
+                    <li class={SHOWN[item.on]}>
                         <Button
                             variant={item.current ? "primary" : "ghost"}
                             size="sm"
@@ -461,7 +472,7 @@
                 {:else}
                     <!-- Not focusable, and not read: it stands for pages the
                     list does not name. -->
-                    <li class="flex min-w-8 items-center justify-center text-sm text-description pointer-coarse:min-w-11" aria-hidden="true" data-pagination-gap>
+                    <li class="{SHOWN[item.on]} min-w-8 items-center justify-center text-sm text-description pointer-coarse:min-w-11 max-sm:pointer-coarse:min-w-6" aria-hidden="true" data-pagination-gap>
                         &hellip;
                     </li>
                 {/if}

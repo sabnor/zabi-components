@@ -131,6 +131,8 @@
     let dropdownDemoAOpen = $state(false);
     let dropdownDemoBOpen = $state(false);
     let dropdownDemoCOpen = $state(false);
+    let dropdownDemoDOpen = $state(false);
+    let dropdownDemoDCloses = $state(0);
     const dropdownDemoOptions: DropdownOption[] = [
         { value: "edit", label: "Edit", icon: Pencil },
         {
@@ -562,7 +564,8 @@
                     <ContactForm />
                 </div>
             {:else if component.name === "Dropdown"}
-                <div class="w-full space-y-4">
+                {#if exampleIndex === 0}
+                <div class="flex w-full flex-wrap gap-4">
                     <Dropdown bind:open={dropdownDemoAOpen}>
                         {#snippet trigger(aria)}
                             <Button
@@ -625,6 +628,8 @@
                             </div>
                         {/snippet}
                     </Dropdown>
+                </div>
+                {:else if exampleIndex === 1}
                     <Dropdown
                         bind:open={dropdownDemoCOpen}
                         aria-label="Project actions"
@@ -641,7 +646,33 @@
                             />
                         {/snippet}
                     </Dropdown>
+                {:else}
+                <div class="flex w-full flex-col items-start gap-3">
+                    <Dropdown
+                        open={dropdownDemoDOpen}
+                        aria-label="Row actions"
+                        options={dropdownDemoOptions}
+                        onoptionclick={() => (dropdownDemoDOpen = false)}
+                        onclose={() => {
+                            dropdownDemoDOpen = false;
+                            dropdownDemoDCloses += 1;
+                        }}
+                    >
+                        {#snippet trigger(aria)}
+                            <Button
+                                text="Actions"
+                                variant="secondary"
+                                onclick={() =>
+                                    (dropdownDemoDOpen = !dropdownDemoDOpen)}
+                                {...aria}
+                            />
+                        {/snippet}
+                    </Dropdown>
+                    <p class="text-sm text-description">
+                        Closed itself: {dropdownDemoDCloses}
+                    </p>
                 </div>
+                {/if}
             {:else if component.name === "ImageUpload"}
                 <div class="w-full">
                     <ImageUpload
@@ -1339,8 +1370,9 @@
                     </div>
                 </div>
             {:else if component.name === "SidebarPanel"}
-                <div class="space-y-6">
+                <div class="w-full space-y-6">
                     <SidebarPanel
+                        widthClass="w-full sm:w-80"
                         title="Project picker"
                         subtitle="Search and switch projects"
                         searchPlaceholder="Search projects..."
@@ -1350,6 +1382,7 @@
                         bind:selectedItemId={selectedProjectId}
                     />
                     <SidebarPanel
+                        widthClass="w-full sm:w-80"
                         title="Empty list"
                         subtitle="First-time setup state"
                         searchPlaceholder="Search…"
@@ -1832,34 +1865,36 @@
                         />
                     </div>
                 {:else}
-                <Button
-                    text="Push sample toast"
-                    onclick={() =>
-                        pushToast({
-                            message: "Your changes were saved.",
-                            type: "success",
-                            title: "Saved",
-                        })}
-                />
-                <Button
-                    variant="outline"
-                    text="Push toast with Undo"
-                    onclick={() =>
-                        pushToast({
-                            title: "Project archived",
-                            message:
-                                "It is still in the archive, where you can restore it.",
-                            type: "success",
-                            action: {
-                                label: "Undo",
-                                onclick: () =>
-                                    pushToast({
-                                        message: "Project restored.",
-                                        type: "info",
-                                    }),
-                            },
-                        })}
-                />
+                    <div class="flex flex-wrap gap-2">
+                        <Button
+                            text="Push sample toast"
+                            onclick={() =>
+                                pushToast({
+                                    message: "Your changes were saved.",
+                                    type: "success",
+                                    title: "Saved",
+                                })}
+                        />
+                        <Button
+                            variant="outline"
+                            text="Push toast with Undo"
+                            onclick={() =>
+                                pushToast({
+                                    title: "Project archived",
+                                    message:
+                                        "It is still in the archive, where you can restore it.",
+                                    type: "success",
+                                    action: {
+                                        label: "Undo",
+                                        onclick: () =>
+                                            pushToast({
+                                                message: "Project restored.",
+                                                type: "info",
+                                            }),
+                                    },
+                                })}
+                        />
+                    </div>
                 {/if}
             {:else if component.name === "RadioGroup"}
                 <RadioGroup
@@ -2005,10 +2040,11 @@
                         profileName="Alex Rivera"
                         profileEmail="alex@example.com"
                         variant="elevated"
+                        widthClass="w-full sm:w-[320px]"
                     />
                 </div>
             {:else if component.name === "Tooltip"}
-                <div class="flex gap-4 items-center">
+                <div class="flex flex-wrap gap-4 items-center">
                     <Tooltip content="This is a tooltip">
                         <Button text="Hover me" />
                     </Tooltip>

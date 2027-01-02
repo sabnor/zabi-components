@@ -244,7 +244,7 @@
                         <tbody class="divide-y divide-border">
                             {#each componentRows as row (row.name)}
                                 <tr data-component={row.name}>
-                                    <th scope="row" class="{cell} text-start font-semibold">
+                                    <th scope="row" class="{cell} text-start font-semibold max-md:justify-start!">
                                         <!-- A link by itself in a cell: 44px tall, so it can be pressed on a phone. -->
                                         <a href="/components/{row.name}" class="{textLink} inline-flex min-h-11 items-center">{row.name}</a>
                                     </th>
@@ -266,7 +266,7 @@
                                             {:else}
                                                 Has a test:
                                                 {#each row.keyboard as file, index (file)}
-                                                    <a href={fileUrl(file)} class="{textLink} break-all">{fileName(file)}</a>{index < row.keyboard.length - 1 ? ", " : ""}
+                                                    <a href={fileUrl(file)} class="{textLink} wrap-break-word">{fileName(file)}</a>{index < row.keyboard.length - 1 ? ", " : ""}
                                                 {/each}
                                             {/if}
                                         </div>
@@ -294,7 +294,7 @@
                         <tbody class="divide-y divide-border">
                             {#each pageRows as row (row.name)}
                                 <tr data-page={row.name}>
-                                    <th scope="row" class="{cell} text-start font-semibold"><code class={inlineCode}>{row.name}</code></th>
+                                    <th scope="row" class="{cell} text-start font-semibold max-sm:justify-start!"><code class={inlineCode}>{row.name}</code></th>
                                     <td class={cell} data-cell="axe" data-label="axe">{axeCell(row)}</td>
                                 </tr>
                             {/each}

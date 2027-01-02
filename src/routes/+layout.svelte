@@ -135,7 +135,7 @@
 {/if}
 
 <!-- Reading progress, drawn by the page's own scroll position (motion.css).
-     The catalog scrolls inside its own area, so the page never moves there. -->
+     The catalog scrolls inside its own area on a wide screen, so it has none. -->
 {#if !isLab && !inCatalog}
     <div class="m-progress site-progress" aria-hidden="true"></div>
 {/if}

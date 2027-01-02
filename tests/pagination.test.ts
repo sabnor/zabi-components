@@ -18,7 +18,9 @@ const pageNumbers = () =>
     controls()
         .filter((control) => control.hasAttribute("data-page"))
         .map((control) => Number(control.getAttribute("data-page")));
-const gaps = () => nav().querySelectorAll("[data-pagination-gap]");
+/** The gaps of the full row. The ones only the shorter row of a phone has are hidden by CSS, which jsdom does not apply. */
+const gaps = () =>
+    [...nav().querySelectorAll("[data-pagination-gap]")].filter((gap) => !gap.classList.contains("hidden"));
 const bound = () => screen.getByTestId("bound").textContent;
 const previous = () => screen.getByRole("button", { name: "Previous" });
 const next = () => screen.getByRole("button", { name: "Next" });

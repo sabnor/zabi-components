@@ -140,6 +140,11 @@ writeFileSync("src/lib/brand.generated.css", css);`;
         "mt-6 max-w-3xl rounded-2xl border border-border bg-card shadow-sm p-5 text-base leading-7 text-body";
 </script>
 
+<!-- Each name whole on its line: a browser breaks after a hyphen, which left "-" and "active" on two. -->
+{#snippet tokenNames(names: string)}
+    <code class={cellCode}>{#each names.split(", ") as name, index (name)}{index > 0 ? ", " : ""}<span class="whitespace-nowrap">{name}</span>{/each}</code>
+{/snippet}
+
 <Seo
     title="Theming Zabi Components: one generated file, light and dark"
     description="Give Zabi Components your brand from one generated file of token overrides. Which tokens an app may set, light, dark and auto, the zabi-theme generator, and a live brand switcher."
@@ -329,7 +334,7 @@ writeFileSync("src/lib/brand.generated.css", css);`;
                                 <tbody class="divide-y divide-border">
                                     {#each table.rows as row (rowLabel(row))}
                                         <tr>
-                                            <td class={cell} data-label="Token"><code class={cellCode}>{rowLabel(row)}</code></td>
+                                            <td class={cell} data-label="Token">{@render tokenNames(rowLabel(row))}</td>
                                             <td class={cell} data-label={table.valueLabel}>{row.value}</td>
                                             <td class={cell} data-label="What follows">{row.follows}</td>
                                         </tr>
@@ -364,7 +369,7 @@ writeFileSync("src/lib/brand.generated.css", css);`;
                             <tbody class="divide-y divide-border">
                                 {#each ROLE_TOKENS as row (rowLabel(row))}
                                     <tr>
-                                        <td class={cell} data-label="Roles"><code class={cellCode}>{rowLabel(row)}</code></td>
+                                        <td class={cell} data-label="Roles">{@render tokenNames(rowLabel(row))}</td>
                                         <td class={cell} data-label="For">{row.follows}</td>
                                     </tr>
                                 {/each}

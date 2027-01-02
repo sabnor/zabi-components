@@ -12,10 +12,10 @@
 
 <div class="inline-block max-w-full">
     <div
-        class="inline-flex max-w-full items-center gap-3 rounded-2xl border border-border bg-card py-2 pl-4 pr-2 text-headline shadow-sm"
+        class="inline-flex max-w-full items-center gap-3 rounded-2xl border border-border bg-card py-2 pl-4 pr-2 max-sm:gap-2 max-sm:pl-3 text-headline shadow-sm"
     >
         <span class="text-description select-none" aria-hidden="true">$</span>
-        <code class="truncate text-[0.9375rem] font-semibold">{command}</code>
+        <code class="min-w-0 text-[0.9375rem] font-semibold wrap-break-word max-sm:text-[0.8125rem]">{command}</code>
         <CopyButton text={command} subject="install command" bind:state />
     </div>
 

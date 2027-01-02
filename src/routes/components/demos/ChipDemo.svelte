@@ -1,0 +1,25 @@
+<script lang="ts">
+    import Chip from "../../../components/atoms/Chip.svelte";
+    import type { DemoRendererProps } from "./types";
+
+    let { exampleIndex }: DemoRendererProps = $props();
+
+    let openNow = $state(true);
+    let loadingOpen = $state(true);
+    let nearMe = $state(false);
+    let late = $state(false);
+</script>
+
+<div class="flex w-full flex-wrap gap-2">
+    {#if exampleIndex === 0}
+        <Chip href="?filter=open" selected>Open</Chip>
+        <Chip href="?filter=all">All</Chip>
+    {:else if exampleIndex === 1}
+        <Chip bind:selected={openNow}>Open now</Chip>
+    {:else if exampleIndex === 2}
+        <Chip bind:selected={loadingOpen} progress={0.4}>Open now</Chip>
+        <Chip bind:selected={nearMe} progress>Near me</Chip>
+    {:else}
+        <Chip wrapLabel bind:selected={late}>Open late on public holidays and the day before</Chip>
+    {/if}
+</div>

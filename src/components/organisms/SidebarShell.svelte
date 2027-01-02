@@ -26,7 +26,7 @@
      *     {#snippet header({ collapsed })}
      *         <SidebarBrandHeader {collapsed} brandName="Zabi" />
      *     {/snippet}
-     *     <SidebarNavSection title="Main" sectionKey="main">…</SidebarNavSection>
+     *     <SidebarNavSection title="Main" listAriaLabel="Main" sectionKey="main">…</SidebarNavSection>
      *     {#snippet footer({ collapsed, insetX })}
      *         <SidebarFooter {collapsed} class={insetX} />
      *     {/snippet}

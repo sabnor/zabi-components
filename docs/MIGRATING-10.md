@@ -490,6 +490,10 @@ are made in 10.0.
   with Page, put it outside or set `safeArea={false}`. What you place under it by its height, 4rem, needs the inset
   added. The exception for padding named by your theme is as for a Drawer.
 - **A ColorPicker without a `label`** has its swatch beside the field. It was 24px lower.
+- **CardFooter** has 16px above it and no padding at its sides, where it had 24px at the sides and below and none above.
+  In a Card whose own padding you took away (`p-0`), or outside a Card, write `class="p-6 pt-0"` to have the old room.
+- **Pagination on a touch screen narrower than 640px** leaves the sibling pages out, so the row stays on one line. They
+  are in the markup, hidden: a test that counts the links counts them too.
 - **A Modal with more content than fits.** As a dialog, the content now scrolls between the header and the footer,
   which stay where they are. In 9 the whole dialog scrolled, and the title, the close button and the footer went
   with it. A Modal that fits is unchanged. CSS of your own that set a height or `overflow` on the inside of the

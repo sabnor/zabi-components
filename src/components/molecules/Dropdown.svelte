@@ -929,14 +929,32 @@
     }
 
     /* A header (Select's search field) stays under the sheet's own header
-       while the list scrolls beneath it. Wider than the list by the room a
-       focus ring takes, so no ring shows beside it. */
+       while the list scrolls beneath it. From edge to edge of the sheet (its
+       padding is 1rem), so neither a row nor its focus ring shows beside it. */
     .dropdown-sheet-header {
         position: sticky;
         top: 0;
         z-index: 1;
-        margin-inline: -4px;
-        padding-inline: 4px;
+        margin-inline: -1rem;
+        padding-inline: 1rem;
         background-color: var(--color-surface-overlay);
+    }
+    /* The sheet is translucent and this fill is not, so at rest it was a strip
+       of another colour behind the field. Where the browser can tie it to the
+       scroll, it is there only once a row is under it. */
+    @supports (animation-timeline: scroll()) {
+        @media (prefers-reduced-motion: no-preference) {
+            .dropdown-sheet-header {
+                background-color: transparent;
+                animation: dropdown-sheet-header-fill linear both;
+                animation-timeline: scroll(nearest block);
+                animation-range: 0 8px;
+            }
+        }
+    }
+    @keyframes dropdown-sheet-header-fill {
+        to {
+            background-color: var(--color-surface-overlay);
+        }
     }
 </style>

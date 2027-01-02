@@ -25,7 +25,8 @@ const previousOf = (host: Locator) => host.locator("[data-pagination-previous]")
 const nextOf = (host: Locator) => host.locator("[data-pagination-next]");
 const pageOf = (host: Locator, n: number) => host.locator(`[data-page="${n}"]`);
 const currentOf = (host: Locator) => host.locator('[aria-current="page"]');
-const controlsOf = (host: Locator) => host.locator("button, a[href], a[aria-disabled]");
+/** The ones on screen: a narrow touch screen leaves the siblings out. */
+const controlsOf = (host: Locator) => host.locator("button, a[href], a[aria-disabled]").filter({ visible: true });
 
 async function gotoHydrated(page: Page) {
     await page.goto("/components/Pagination", { waitUntil: "domcontentloaded" });
@@ -116,6 +117,24 @@ test.describe("Pagination on a phone, touch", () => {
         await pageOf(basic(page), 3).tap();
         await expect(basicValue(page)).toHaveText("3");
         await expect(pageOf(basic(page), 3)).toHaveAttribute("aria-current", "page");
+    });
+});
+
+test.describe("Pagination on a phone of 390px, touch", () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+    test("every row is one line, whatever its siblings, with the gaps the shorter row needs", async ({ page }) => {
+        await gotoHydrated(page);
+        for (const host of [basic(page), links(page), translated(page), ...(await large(page).locator("nav").all())]) {
+            const rows = new Set((await boxes(controlsOf(host))).map((box) => Math.round(box.y)));
+            expect(rows.size).toBe(1);
+            await expect(currentOf(host)).toBeVisible();
+            await expect(previousOf(host)).toBeVisible();
+            await expect(nextOf(host)).toBeVisible();
+        }
+        // Page 4 of 12: 1 … 4 … 12, where the full row is 1 2 3 4 5 … 12.
+        await expect(translated(page).locator("[data-pagination-gap]").filter({ visible: true })).toHaveCount(2);
+        await expect(pageOf(translated(page), 3)).toBeHidden();
     });
 });
 
