@@ -327,6 +327,16 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                             "A ghost danger button at the xs size for a dense card header",
                         code: '&lt;IconButton variant="ghost" tone="danger" size="xs" label="Delete"&gt;\n  &lt;Trash2 size={14} /&gt;\n&lt;/IconButton&gt;',
                     },
+                    {
+                        title: "Sizes",
+                        description: "xs, sm, md and lg",
+                        code: '&lt;IconButton variant="outline" size="sm" label="Favorite"&gt;\n  &lt;Heart size={16} /&gt;\n&lt;/IconButton&gt;',
+                    },
+                    {
+                        title: "Disabled and unavailable",
+                        description: "A disabled button cannot be reached with Tab; an unavailable one keeps focus and ignores presses",
+                        code: '&lt;IconButton disabled label="Favorite"&gt;\n  &lt;Heart /&gt;\n&lt;/IconButton&gt;\n&lt;IconButton variant="outline" unavailable label="Favorite, not right now"&gt;\n  &lt;Heart /&gt;\n&lt;/IconButton&gt;',
+                    },
                 ],
             },
             {
@@ -1879,6 +1889,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "Loading state",
                         description: "Disable and show a spinner while submitting.",
                         code: '&lt;Checkbox loading label="Saving…" checked={true} /&gt;',
+                    },
+                    {
+                        title: "Disabled",
+                        description: "A choice that cannot be changed",
+                        code: '&lt;Checkbox disabled={true} label="Not available" /&gt;',
                     },
                 ],
             },
@@ -3988,6 +4003,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         title: "Segmented",
                         description: "A count such as 4 of 19",
                         code: '<Progress value={4} max={19} segmented label="Round" />',
+                    },
+                    {
+                        title: "Small",
+                        description: "A thinner bar; without a label it needs an aria-label",
+                        code: '<Progress value={20} max={100} size="sm" aria-label="Upload" />',
                     },
                 ],
             },
@@ -6948,6 +6968,11 @@ export const componentsCatalog: Record<string, ComponentMetadata[]> = {
                         description:
                             "Navigation menu using sub-components for maximum flexibility",
                         code: '&lt;NavigationMenu&gt;\n  &lt;NavigationMenuList&gt;\n    &lt;NavigationMenuItem value="home"&gt;\n      &lt;NavigationMenuTrigger value="home"&gt;Home&lt;/NavigationMenuTrigger&gt;\n      &lt;NavigationMenuContent value="home"&gt;\n        &lt;NavigationMenuLink href="/docs"&gt;Introduction&lt;/NavigationMenuLink&gt;\n      &lt;/NavigationMenuContent&gt;\n    &lt;/NavigationMenuItem&gt;\n  &lt;/NavigationMenuList&gt;\n&lt;/NavigationMenu&gt;',
+                    },
+                    {
+                        title: "With icons",
+                        description: "A link takes any content",
+                        code: '&lt;NavigationMenuLink href="/done" class="flex flex-row items-center gap-2"&gt;\n  &lt;CircleCheck class="h-4 w-4" /&gt;\n  Done\n&lt;/NavigationMenuLink&gt;',
                     },
                 ],
             },

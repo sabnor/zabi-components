@@ -4,6 +4,6 @@
 
 <div class="bg-action-primary on-brand flex flex-wrap gap-8 rounded-container p-6">
     <Stat size="lg" value="4" unit="of 19" label="pubs visited" />
-    <Stat size="lg" value="5,0" label="Betyg" />
-    <Stat size="lg" value="2:a" unit="av 11" label="Placering" />
+    <Stat size="lg" value="5.0" label="Rating" />
+    <Stat size="lg" value="2nd" unit="of 11" label="place" />
 </div>

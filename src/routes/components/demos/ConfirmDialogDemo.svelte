@@ -77,7 +77,7 @@
         </h3>
         <ul bind:this={tripList} class="m-0 list-none space-y-1 p-0">
             {#each trips as trip (trip)}
-                <li class="flex items-center justify-between gap-3">
+                <li class="flex flex-wrap items-center justify-between gap-x-3">
                     <span class="text-body">{trip}</span>
                     <Button variant="ghost" size="sm" onclick={() => askDelete(trip)}>Delete {trip}</Button>
                 </li>

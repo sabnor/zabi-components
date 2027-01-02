@@ -213,3 +213,18 @@ test("a chosen chip that is disabled: Tab reaches the row, and a new choice stil
     expect(await room(page, "First is closed", "Area 24")).toBeGreaterThanOrEqual(3);
     expect(await checked()).toEqual([24]);
 });
+
+test.describe("on a touch screen", () => {
+    test.use({ hasTouch: true, isMobile: true });
+
+    test("the row has 8px of room for the chips' touch layer, and a margin or padding in class wins", async ({ page }) => {
+        const space = (name: string) =>
+            row(page, name).evaluate((element) => {
+                const style = getComputedStyle(element);
+                return [style.marginTop, style.marginBottom, style.paddingTop, style.paddingBottom];
+            });
+        expect(await space("Links")).toEqual(["-8px", "-8px", "8px", "8px"]);
+        expect(await space("Own margin")).toEqual(["16px", "-8px", "8px", "8px"]);
+        expect(await space("No room")).toEqual(["0px", "0px", "0px", "0px"]);
+    });
+});

@@ -321,7 +321,7 @@ import { MapView } from "zabi-components/map";`;
                             </p>
                             <a
                                 href="/components"
-                                class="focus-ring mt-6 inline-flex h-12 items-center justify-center rounded-xl bg-action-primary px-6 text-base font-semibold text-action-primary transition-colors hover:bg-action-primary-hover"
+                                class="focus-ring mt-6 inline-flex min-h-12 max-w-full items-center justify-center rounded-xl py-2 text-center bg-action-primary px-6 text-base font-semibold text-action-primary transition-colors hover:bg-action-primary-hover"
                             >
                                 Browse components
                             </a>

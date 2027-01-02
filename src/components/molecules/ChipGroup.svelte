@@ -435,9 +435,11 @@
         if (isGrid) return cn("chip-grid grid items-center gap-2", className);
         if (isRow) {
             // 4px of room on every side for the focus ring, which the scrolling box
-            // would clip, taken back by the negative margin (as Tabs does).
+            // would clip, taken back by the negative margin (as Tabs does). Above and
+            // below it is 8px on touch, for the chips' 44px touch layer. A variable, so
+            // that a margin or padding in `class` still wins there.
             return cn(
-                "chip-row -m-1 flex flex-nowrap items-center gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain p-1 pointer-coarse:-my-2 pointer-coarse:py-2 scroll-px-8 has-[>[data-chip-subgroup]]:gap-6",
+                "chip-row -mx-1 -my-(--chip-row-room) flex flex-nowrap items-center gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain px-1 py-(--chip-row-room) [--chip-row-room:0.25rem] pointer-coarse:[--chip-row-room:0.5rem] scroll-px-8 has-[>[data-chip-subgroup]]:gap-6",
                 className,
             );
         }

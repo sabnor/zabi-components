@@ -349,7 +349,7 @@
 </script>
 
 <fieldset
-    class={cn("space-y-3", className)}
+    class={cn("min-w-0 space-y-3", className)}
     aria-disabled={disabled ? "true" : undefined}
     role={groupRole}
     aria-required={required ? "true" : undefined}
@@ -437,7 +437,7 @@
                         </span>
                     {/if}
                 {/if}
-                <span class={cn("flex flex-col gap-1", tile && !rowTile && "items-center")}>
+                <span class={cn("flex min-w-0 flex-col gap-1 wrap-break-word", tile && !rowTile && "items-center")}>
                     {#if held}
                         <span class="text-sm font-medium text-label {HELD_LABEL}" data-field-choice>{option.label}</span>
                     {:else}

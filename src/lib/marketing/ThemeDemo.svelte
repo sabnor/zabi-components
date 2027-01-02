@@ -73,7 +73,7 @@
             </div>
             <Input label="Team name" placeholder="The Night Owls" class="min-w-0" />
             <div class="flex flex-wrap items-center gap-6">
-                <Checkbox label="Remember this team" bind:checked={remember} />
+                <Checkbox class="min-w-0" label="Remember this team" bind:checked={remember} />
                 <a
                     class="focus-ring relative rounded-sm text-sm font-semibold text-link underline underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-3 hover:text-link-hover"
                     href="#tokens"

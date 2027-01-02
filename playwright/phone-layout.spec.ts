@@ -13,6 +13,9 @@ const COMPONENTS = Object.values(componentsCatalog).flat().map((component) => co
 const PAGES = ["/", "/docs", "/theming", "/accessibility", "/components", ...COMPONENTS.map((name) => `/components/${name}`)];
 const GROUPS = 8;
 
+/** Wider than 320px with the text at 200%: docs/GAPS.md G85. */
+const WIDE_WITH_LARGE_TEXT = new Set(["SortableList", "NavigationMenu", "SidebarNavigation", "Calendar"]);
+
 /** Examples that draw nothing until something happens. */
 const EMPTY_BY_NATURE = new Set(["ConnectionStatus"]);
 
@@ -56,15 +59,20 @@ for (const width of [320, 390]) {
                     }
 
                     // Text at twice the size, as a person can set it: the page still fits.
-                    if (width < 390) continue;
-                    await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
-                    // Polled: what a component measures itself settles in a later frame.
-                    await expect
-                        .configure({ soft: true })
-                        .poll(() => page.evaluate(() => document.documentElement.scrollWidth), {
-                            message: `${path}: scrolls sideways with the text at 200%`,
-                        })
-                        .toBeLessThanOrEqual(width);
+                    if (width < 390 && WIDE_WITH_LARGE_TEXT.has(path.split("/").at(-1) ?? "")) continue;
+                    const large = await page.evaluate(async () => {
+                        document.documentElement.style.fontSize = "200%";
+                        // What a component measures itself settles in a later frame: read once it holds still.
+                        let last = -1;
+                        for (let still = 0, frame = 0; still < 5 && frame < 120; frame++) {
+                            await new Promise((resolve) => requestAnimationFrame(resolve));
+                            const now = document.documentElement.scrollWidth;
+                            still = now === last ? still + 1 : 0;
+                            last = now;
+                        }
+                        return last;
+                    });
+                    expect.soft(large, `${path}: scrolls sideways with the text at 200%`).toBeLessThanOrEqual(width);
                 }
             });
         }

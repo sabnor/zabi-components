@@ -52,6 +52,8 @@
     <button type="button" onclick={() => (round += 1)}>Draw again</button>
     <button type="button" onclick={() => ((round += 1), (link = "Area 24"))}>Draw again with Area 24</button>
     <button type="button" onclick={() => (last = !last)}>Take out or put back Area 24</button>
+    <ChipGroup label="Own margin" layout="row" class="mt-4">{@render links(still)}</ChipGroup>
+    <ChipGroup label="No room" layout="row" class="m-0 p-0">{@render links(still)}</ChipGroup>
     <ChipGroup label="Shorter" layout="row">
         {#each shown as name (name)}<Chip selected={link === name}>{name}</Chip>{/each}
     </ChipGroup>

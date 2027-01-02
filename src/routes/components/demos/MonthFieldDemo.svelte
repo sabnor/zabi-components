@@ -35,7 +35,7 @@
         <MonthField label="Started" locale="en-GB" openAt="2019-06" max="2026-12" bind:value={started} data-testid="month-demo-open-at" />
         <p class="text-sm text-description">
             <code>locale</code> translates the month names; the library's own words (Clear, Next year) stay English until you pass
-            <code>strings</code> or set them once with a <code>ZabiStringsProvider</code>.
+            <code>strings</code> or set them once with a <code class="wrap-anywhere">ZabiStringsProvider</code>.
         </p>
     </div>
 {:else if exampleIndex === 2}

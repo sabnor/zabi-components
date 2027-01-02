@@ -11,6 +11,8 @@
     let chosen = $state("Open");
     /** The chips are real links; this page has nothing to filter. */
     function choose(event: MouseEvent, filter: string) {
+        // A press with a modifier opens a new tab, as on any link.
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
         event.preventDefault();
         chosen = filter;
     }

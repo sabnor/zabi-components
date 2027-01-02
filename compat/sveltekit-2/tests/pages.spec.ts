@@ -7,8 +7,7 @@ import { manifest, waitForHydration, watch } from "./support";
  * with no console error or warning, no uncaught exception, no failed request and no response from 400 up.
  *
  * The component pages are the examples of the docs site (compat/generate-pages.js), one page for each
- * exported component that has an example; the pages under /extra are written by hand for the components no
- * docs example draws.
+ * exported component that has an example; the pages under /extra are written by hand.
  */
 
 test("the manifest has a page for every exported component, or says which page draws it", () => {

@@ -45,7 +45,7 @@
     <div class="flex flex-wrap items-center justify-between gap-4">
         <p id="accent-label" class="text-sm font-semibold text-label">Accent</p>
         <div
-            class="inline-flex max-w-full flex-wrap rounded-[1.5rem] border border-border bg-background p-1"
+            class="inline-flex max-w-full flex-wrap gap-y-4 rounded-3xl border border-border bg-background p-1"
             role="radiogroup"
             aria-labelledby="accent-label"
             tabindex="-1"

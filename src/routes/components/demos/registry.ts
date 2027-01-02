@@ -69,9 +69,41 @@ import PickerFieldDemo from "./PickerFieldDemo.svelte";
 import SidebarShellDemo from "./SidebarShellDemo.svelte";
 import SkeletonGroupDemo from "./SkeletonGroupDemo.svelte";
 import StatDemo from "./StatDemo.svelte";
+import HeadingDemo from "./HeadingDemo.svelte";
+import IconButtonDemo from "./IconButtonDemo.svelte";
+import BadgeDemo from "./BadgeDemo.svelte";
+import NavigationMenuDemo from "./NavigationMenuDemo.svelte";
+import FeatureCardDemo from "./FeatureCardDemo.svelte";
+import CheckboxDemo from "./CheckboxDemo.svelte";
+import ColorPickerDemo from "./ColorPickerDemo.svelte";
+import CodeBlockDemo from "./CodeBlockDemo.svelte";
+import TopNavbarDemo from "./TopNavbarDemo.svelte";
+import TextDemo from "./TextDemo.svelte";
+import TabsDemo from "./TabsDemo.svelte";
+import ThemeToggleDemo from "./ThemeToggleDemo.svelte";
+import EmptyStateDemo from "./EmptyStateDemo.svelte";
+import ImageUploadDemo from "./ImageUploadDemo.svelte";
+import OptimizedImageDemo from "./OptimizedImageDemo.svelte";
+import ProgressDemo from "./ProgressDemo.svelte";
 import type { DemoRendererProps } from "./types";
 
 const registry: Record<string, Component<DemoRendererProps>> = {
+    Heading: HeadingDemo,
+    IconButton: IconButtonDemo,
+    Badge: BadgeDemo,
+    NavigationMenu: NavigationMenuDemo,
+    FeatureCard: FeatureCardDemo,
+    Checkbox: CheckboxDemo,
+    ColorPicker: ColorPickerDemo,
+    CodeBlock: CodeBlockDemo,
+    TopNavbar: TopNavbarDemo,
+    Text: TextDemo,
+    Tabs: TabsDemo,
+    ThemeToggle: ThemeToggleDemo,
+    EmptyState: EmptyStateDemo,
+    ImageUpload: ImageUploadDemo,
+    OptimizedImage: OptimizedImageDemo,
+    Progress: ProgressDemo,
     Button: ButtonDemo,
     Input: InputDemo,
     CodeField: CodeFieldDemo,

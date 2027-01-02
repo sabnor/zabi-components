@@ -120,7 +120,7 @@ describe("ChipGroup layouts", () => {
     it("row is one line that scrolls sideways, keeps room for the focus ring, and hides its scrollbar", () => {
         render(ChipGroup, { props: { label: "A", layout: "row" } });
         const own = screen.getByRole("group").className.split(/\s+/);
-        expect(own).toEqual(expect.arrayContaining(["flex-nowrap", "overflow-x-auto", "overscroll-x-contain", "p-1", "-m-1", "scroll-px-8", "chip-row"]));
+        expect(own).toEqual(expect.arrayContaining(["flex-nowrap", "overflow-x-auto", "overscroll-x-contain", "px-1", "-mx-1", "py-(--chip-row-room)", "-my-(--chip-row-room)", "scroll-px-8", "chip-row"]));
         expect(own).not.toContain("flex-wrap");
     });
 

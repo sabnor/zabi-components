@@ -405,7 +405,7 @@ component looks, so they are made in 10.0.
   It now stays on one line where it has 320px of room (a 352px screen with 16px at the sides); with less it still wraps. The markup holds
   both rows and CSS chooses, so the server sends the same page to every screen.
 - **The search field of a Select or Dropdown in a sheet** has no strip of another colour behind it until the list
-  scrolls under it, in a browser with scroll-driven animations; without them, or with reduced motion, the strip is there.
+  scrolls under it, in a browser with scroll-driven animations; without them, with reduced motion or in forced colours, the strip is there.
 - **ComponentDemo and Header on a phone:** ComponentDemo has 16px of padding, and its Code button is nearer the corner (6px up
   and 12px out on a wide screen too). A title word wider than the screen
   breaks in Header instead of making the page wider.
@@ -434,8 +434,11 @@ component looks, so they are made in 10.0.
 
 ### Fixed
 
-- **ChipGroup `layout="row"`** on a touch screen: a chip takes a touch over 44px of height, as it does elsewhere. The row
-  cut it to 40px. Nothing looks different.
+- **ChipGroup `layout="row"`** on a touch screen: a chip takes a touch over 44px of height. The row cut it to 40px for an
+  `md` chip and 36px for an `sm` one. Leave 16px between two such rows, so that one does not cover the edge of the other.
+- **Large text on a small phone:** a Heading and the label of a Checkbox, Radio or RadioGroup option break a word that is wider than
+  their box. RadioGroup and CheckboxGroup get as narrow as the box they are in. ColorPicker's field gets narrower
+  before its swatch leaves the box, and the key of a PieChart has less room between its columns.
 - **ConfirmDialog** ignores the second tap of a double tap (`docs/GAPS.md` G47). On a phone the confirm button can land
   where the button that opened the dialog was, so a double tap could confirm at once. A press at the same spot is
   ignored until half a second after the dialog is drawn; the keyboard and a press elsewhere work at once.

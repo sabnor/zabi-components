@@ -368,7 +368,8 @@
         grid-column: 1 / -1;
         grid-template-columns: subgrid;
         align-items: center;
-        column-gap: 0.75rem;
+        /* 12px, and no more than that on a small phone with enlarged text. */
+        column-gap: min(0.75rem, 4vw);
         padding-block: 0.75rem;
         border-block-end: 1px solid var(--zabi-list-divider-color, var(--color-border));
     }

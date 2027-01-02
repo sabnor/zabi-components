@@ -61,7 +61,7 @@
     {:else}
         <form class="space-y-4" onsubmit={send} data-testid="number-field-demo-form">
             <NumberField label="Price excl. VAT" name="price" locale="en-GB" currency="GBP" required bind:value={price} />
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
                 <Button type="submit">Send</Button>
                 <Button type="reset" variant="secondary">Reset</Button>
             </div>

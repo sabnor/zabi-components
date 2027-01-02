@@ -275,7 +275,7 @@
             </span>
         {/if}
         {#if description}
-            <span class={cn("flex flex-col gap-1", labelTextClasses)}>
+            <span class={cn("flex min-w-0 flex-col gap-1 wrap-break-word", labelTextClasses)}>
                 <span class="text-sm font-medium text-label" data-field-choice>
                     {@render labelText()}
                 </span>
@@ -289,7 +289,7 @@
                 {/if}
             </span>
         {:else if label || labelContent}
-            <span class={cn("text-sm font-medium text-label", labelTextClasses)} data-field-choice>
+            <span class={cn("min-w-0 text-sm font-medium wrap-break-word text-label", labelTextClasses)} data-field-choice>
                 {@render labelText()}
             </span>
         {/if}

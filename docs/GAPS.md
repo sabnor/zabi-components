@@ -6,13 +6,13 @@ This repository is public: name the component and the need, not the app, its cus
 
 ## To do
 
-G48, G63 and G64 need an iPhone or a screen reader to try them on. G42 to G65 were reported from 2026-12-24 on, by apps on 9.1.0; G66 to G78 on 2026-12-25, G79 and G80 on 2026-12-26, and G81 to G83 on 2026-12-29. G84 was found on 2027-01-02, looking through the site at the width of a phone.
+G48, G63 and G64 need an iPhone or a screen reader to try them on. G42 to G65 were reported from 2026-12-24 on, by apps on 9.1.0; G66 to G78 on 2026-12-25, G79 and G80 on 2026-12-26, and G81 to G83 on 2026-12-29. G84 and G85 were found on 2027-01-02, looking through the site at the width of a phone.
 
 - [ ] **G48 StickyActionBar:** with the keyboard up on a page, the scroll padding counts the keyboard twice where the browser already measures from the visible part, so a field can end with its top 4 to 8px cut off. Same as on 9.1.0. Check on an iPhone before changing it.
 - [ ] **G63 Modal and BottomSheet:** try on an iPhone whether the keyboard comes up when a dialog opens with focus in a text field (`initialFocus`). Focus moves in a `setTimeout(…, 0)`, and Safari on iOS may open the keyboard only when focus moves within the tap itself; the person would then have to tap the field again. If so, move focus directly in the effect that opens the dialog, and try that on the phone too
 - [ ] **G64 Toast:** try with a screen reader whether a toast is read out while a dialog is open. Its region lies outside the dialog, which is `aria-modal`; from the code, not tested. `announce` puts its region inside the dialog.
 - [ ] **G83 A log of what has happened:** a recipe in the docs of List, not a component: it has no behaviour of its own ([#27](https://github.com/sabnor/zabi-components/issues/27))
-- [ ] **G84 The component pages:** some show the same live example under each of their titles (Heading, IconButton, Badge, NavigationMenu, FeatureCard, Checkbox, ColorPicker, CodeBlock, TopNavbar, Text, Tabs, ThemeToggle, EmptyState, ImageUpload, OptimizedImage and Progress), which makes them long on a phone. Each title needs an example of its own.
+- [ ] **G85 The smallest phones with text at 200%:** at 320px the examples of SortableList, NavigationMenu, SidebarNavigation and Calendar are wider than the screen when the text is twice the size. At 375px and up they fit, SortableList by 390px.
 
 G1 to G16 were reported 2026-12-22 and G17 to G41 and G47 2026-12-24 and G62 2026-12-25, by apps on 9.1.0. All are under Done.
 
@@ -97,6 +97,7 @@ G1 to G16 were reported 2026-12-22 and G17 to G41 and G47 2026-12-24 and G62 202
 - [x] **G80 TopNavbar:** on its own at the top of an app that draws under the status bar, it keeps clear of it and of the notch (10.0.0)
 - [x] **G81 Modal, BottomSheet, SlideUp and Drawer:** the field that has focus stays above the footer when the part that scrolls gets lower (10.0.0, [#25](https://github.com/sabnor/zabi-components/issues/25))
 - [x] **G82 Modal:** `titleClass`, as BottomSheet has (10.0.0, [#26](https://github.com/sabnor/zabi-components/issues/26))
+- [x] **G84 The component pages:** every title has an example of its own on the 16 pages that repeated one (docs site, 10.0.0)
 
 ## Details
 

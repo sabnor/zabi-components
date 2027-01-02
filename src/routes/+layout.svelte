@@ -146,8 +146,8 @@
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <!-- -1 keeps it out of the tab order; it only lets the skip link move
     focus here, so the next Tab starts in the page. -->
-    <!-- A word wider than the screen breaks instead of making the page wider. -->
-    <div class="site-content wrap-break-word" id={inCatalog ? undefined : "content"} tabindex={inCatalog ? undefined : -1}>
+    <!-- A word wider than the screen breaks instead of making the page wider. Not in the live examples: there a component shows what it does in an app. -->
+    <div class="site-content wrap-break-word [&_[data-demo-preview]]:wrap-normal" id={inCatalog ? undefined : "content"} tabindex={inCatalog ? undefined : -1}>
         {@render children()}
     </div>
 {/if}

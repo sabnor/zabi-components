@@ -58,7 +58,7 @@
                 >
             </div>
 
-            <div class="flex flex-wrap gap-x-10 gap-y-8 max-sm:*:min-w-36 max-sm:*:flex-1 sm:gap-x-16">
+            <div class="flex flex-wrap gap-x-10 gap-y-8 max-sm:*:min-w-28 max-sm:*:flex-1 sm:gap-x-16">
                 {#each columns as column (column.title)}
                     <nav aria-label={column.title}>
                         <Heading level={2} size={6} class="text-sm!">{column.title}</Heading>
